@@ -12,9 +12,11 @@ const publishedAt = (entry: Pick<PublicFeedEntry, 'createdAt'>) => Date.parse(en
  * Whether to offer the new entries of the writers the reader follows while the feed shows a tab they appear in
  * (`shown`): a push said one of them published, or, after a `resync` (the socket opened again, or the server
  * missed events) and on a slow poll, the newest entry of the Following tab is newer than the newest one shown,
- * so a push lost meanwhile is offered too. `entries` is what the feed shows, null until its first page has loaded,
- * so the first load is never offered. The entries are not loaded until the reader asks, so the page never moves
- * under them; what loads is read through the feed's own route.
+ * so a push lost meanwhile is offered too. `entries` is what the feed shows, null until its first page has loaded:
+ * a check asked for before then (the `resync` of a socket that opened first, or one landing in the commit that
+ * shows the page, before this hook has seen it) runs once the page shows, against it, so the first load is never
+ * offered but an entry published while it loaded is. The entries are not loaded until the reader asks, so the page
+ * never moves under them; what loads is read through the feed's own route.
  */
 export function useNewEntriesOffer(feedService: FeedService, shown: boolean, entries: readonly PublicFeedEntry[] | null) {
   const [offered, setOffered] = useState(false);
@@ -22,12 +24,18 @@ export function useNewEntriesOffer(feedService: FeedService, shown: boolean, ent
   useEffect(() => {
     latest.current = { shown, entries, offered };
   });
+  /** A check was asked for while the shown entries were not known yet. */
+  const pending = useRef(false);
   const pollMs = useRealtimePollInterval(FEED_NEW_ENTRIES_POLL_MS);
 
   /** Reads the Following tab's newest entry (one, the cheapest page) and offers it when nothing shown is as new. */
   const check = useCallback(() => {
     const { shown: checking, entries: before, offered: already } = latest.current;
-    if (!checking || before === null || already || document.visibilityState !== 'visible') return;
+    if (before === null) {
+      pending.current = true;
+      return;
+    }
+    if (!checking || already || document.visibilityState !== 'visible') return;
     void feedService.fetchPublicFeed('following', 1, 1).then((result) => {
       const newest = result.data?.entries[0];
       // Read against what shows by then: the tab, a reload or a filter may have changed meanwhile
@@ -39,6 +47,14 @@ export function useNewEntriesOffer(feedService: FeedService, shown: boolean, ent
       }
     });
   }, [feedService]);
+
+  // After the effect above, so the check reads the entries this commit shows
+  const known = entries !== null;
+  useEffect(() => {
+    if (!known || !pending.current) return;
+    pending.current = false;
+    check();
+  }, [known, check]);
 
   useRealtimeChanges((changes) => {
     if (changes.feed && shown) setOffered(true);

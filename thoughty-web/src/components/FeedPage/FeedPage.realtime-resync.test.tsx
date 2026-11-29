@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, type ComponentProps, type ReactNode } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RealtimeContext, REALTIME_FALLBACK_POLL_MS, type RealtimeChanges } from '../Realtime/realtime';
+import type EntryContentRendererType from '../EntryContentRenderer/EntryContentRenderer';
 import FeedPage from './FeedPage';
 import { FEED_NEW_ENTRIES_POLL_MS } from './useFeedRealtime';
 
@@ -13,6 +14,21 @@ const feedService = { fetchPublicFeed, fetchFollows, fetchComments: vi.fn(), set
 vi.mock('../../hooks/useFeedService', () => ({
   useFeedService: () => feedService,
 }));
+
+/** Called as an entry's content mounts, in the commit that shows it, before that commit's effects run. */
+let onEntryShown: (() => void) | null = null;
+
+vi.mock('../EntryContentRenderer/EntryContentRenderer', async (importOriginal) => {
+  const Real = (await importOriginal<{ default: typeof EntryContentRendererType }>()).default;
+  return {
+    default: function ProbedRenderer(props: ComponentProps<typeof EntryContentRendererType>) {
+      useLayoutEffect(() => {
+        onEntryShown?.();
+      }, []);
+      return <Real {...props} />;
+    },
+  };
+});
 
 vi.mock('../../contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 1, username: 'Me' } }),
@@ -69,6 +85,7 @@ describe('FeedPage after a resync or a slow poll', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    onEntryShown = null;
     listeners = new Set();
     fetchFollows.mockResolvedValue({ data: { following: [], topics: [], followers: [], followerCount: 0 }, error: null });
   });
@@ -105,6 +122,19 @@ describe('FeedPage after a resync or a slow poll', () => {
     expect(screen.queryByText('feedNewEntries')).not.toBeInTheDocument();
   });
 
+  it('checks a resync that arrives as the first page shows, before the feed has read it', async () => {
+    serve({ shown: [entry(1, 9)], newest: [entry(2, 10)] });
+    // The socket's resync lands in the commit that shows the first page, before the hook has seen its entries
+    onEntryShown = () => {
+      onEntryShown = null;
+      for (const listener of listeners) listener(changes({ resync: true }));
+    };
+    render(<FeedPage t={t} />, { wrapper: wrapper() });
+
+    expect(await screen.findByText('feedNewEntries')).toBeInTheDocument();
+    expect(checks()).toHaveLength(1);
+  });
+
   it('offers nothing for an entry older than the newest one shown, or shown further down', async () => {
     const pages = { shown: [entry(3, 12), entry(1, 9)], newest: [entry(2, 11)] };
     serve(pages);
@@ -127,7 +157,28 @@ describe('FeedPage after a resync or a slow poll', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('never offers the first load, but offers an entry to a feed that loaded empty', async () => {
+  it('checks a resync that came before the first page once it shows, and never offers what it shows', async () => {
+    let answer: (value: ReturnType<typeof page>) => void = () => undefined;
+    fetchPublicFeed.mockImplementationOnce(() => new Promise((resolve) => {
+      answer = resolve;
+    }));
+    serve({ shown: [entry(2, 10)], newest: [entry(2, 10)] });
+    render(<FeedPage t={t} />, { wrapper: wrapper() });
+
+    // The socket opens before the first page has answered: nothing to compare with yet
+    await push({ resync: true });
+    expect(checks()).toHaveLength(0);
+    await act(async () => answer(page([entry(2, 10)])));
+    await waitFor(() => expect(checks()).toHaveLength(1));
+    expect(screen.getByText('Entry 2')).toBeInTheDocument();
+    expect(screen.queryByText('feedNewEntries')).not.toBeInTheDocument();
+
+    // Only once: the next resync checks again
+    await push({ resync: true });
+    await waitFor(() => expect(checks()).toHaveLength(2));
+  });
+
+  it('offers an entry published while the first page loaded, and one to a feed that loaded empty', async () => {
     let answer: (value: ReturnType<typeof page>) => void = () => undefined;
     fetchPublicFeed.mockImplementationOnce(() => new Promise((resolve) => {
       answer = resolve;
@@ -135,12 +186,15 @@ describe('FeedPage after a resync or a slow poll', () => {
     serve({ shown: [], newest: [entry(2, 10)] });
     render(<FeedPage t={t} />, { wrapper: wrapper() });
 
-    // The socket opens before the first page has answered: nothing to compare with yet
     await push({ resync: true });
-    expect(checks()).toHaveLength(0);
-    await act(async () => answer(page([])));
-    expect(await screen.findByText('feedEmptyCommunity')).toBeInTheDocument();
+    await act(async () => answer(page([entry(1, 9)])));
+    expect(await screen.findByText('feedNewEntries')).toBeInTheDocument();
+    expect(screen.queryByText('Entry 2')).not.toBeInTheDocument();
+    expect(checks()).toHaveLength(1);
 
+    fireEvent.click(screen.getByRole('button', { name: 'feedShowNewEntries' }));
+    expect(await screen.findByText('feedEmptyCommunity')).toBeInTheDocument();
+    expect(screen.queryByText('feedNewEntries')).not.toBeInTheDocument();
     await push({ resync: true });
     expect(await screen.findByText('feedNewEntries')).toBeInTheDocument();
   });

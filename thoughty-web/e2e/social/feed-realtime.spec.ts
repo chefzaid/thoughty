@@ -85,7 +85,7 @@ test.describe('public entries in real time', () => {
       if (url.pathname === '/api/entries/feed' && url.searchParams.get('limit') === '1') requests.checks.push(realtime.sockets.length);
     });
     // The feed's first page waits until the resync of the socket opening has been read (the unread messages are
-    // read on load and again on it), so only the resync of the socket opening again can offer the entry
+    // read on load and again on it): that resync is checked once the page shows, and offers nothing it shows
     let releaseFeed = () => undefined as void;
     const feedHeld = new Promise<void>((resolve) => {
       releaseFeed = resolve;
@@ -99,6 +99,7 @@ test.describe('public entries in real time', () => {
     await expect.poll(() => requests.unreadMessages).toBeGreaterThanOrEqual(2);
     releaseFeed();
     await expectFeedLoaded(page);
+    await expect.poll(() => requests.checks).toEqual([1]);
     const banner = page.locator('.feed-new-entries');
     await expect(banner).toHaveCount(0);
 
@@ -108,7 +109,7 @@ test.describe('public entries in real time', () => {
 
     await expect(banner).toContainText('New entries from writers you follow', { timeout: PUSHED_WITHIN_MS });
     expect(realtime.sockets).toHaveLength(2);
-    expect(requests.checks).toEqual([2]);
+    expect(requests.checks).toEqual([1, 2]);
     await expect(page.getByText('Maya is back from the islands')).toHaveCount(0);
 
     await banner.getByRole('button', { name: 'Show' }).click();
