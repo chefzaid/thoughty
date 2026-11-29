@@ -3,6 +3,7 @@ import type { TranslationFunction } from '../../types';
 import { resolveLanguage } from '../../utils/language';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import { formatCardDate } from '../ShareImageCard/shareCardLayout';
+import { memberNames } from '../Messages/conversationTitle';
 
 const MESSAGE_KEYS: Record<Exclude<AppNotification['type'], 'message'>, string> = {
     comment: 'notificationComment',
@@ -23,16 +24,24 @@ const ICONS: Record<AppNotification['type'], string> = {
 
 /**
  * What a notification says: who did what, on which entry (its title, or else its day); for messages, who wrote
- * and how many are unread, without the number in quiet mode.
+ * and how many are unread, without the number in quiet mode, and in which group (its name, or else its members).
  */
 export function notificationMessage(notification: AppNotification, language: string, t: TranslationFunction, quiet = false): string {
     const { entry, conversation } = notification;
     const username = notification.actor.username;
     if (notification.type === 'message') {
         const count = conversation?.messageCount ?? 1;
+        const listLanguage = resolveLanguage(language);
+        const group = conversation?.group;
+        if (group) {
+            const name = group.name ?? (group.memberNames.length > 0 ? memberNames(group.memberNames, listLanguage) : t('notificationGroupUnnamed'));
+            return quiet
+                ? t('notificationGroupMessageQuiet', { group: name })
+                : pluralPhrase(t, 'notificationGroupMessage', count, listLanguage, { username, group: name });
+        }
         return quiet
             ? t('notificationMessageQuiet', { username })
-            : pluralPhrase(t, 'notificationMessage', count, resolveLanguage(language), { username });
+            : pluralPhrase(t, 'notificationMessage', count, listLanguage, { username });
     }
     let entryLabel = '';
     if (entry?.title) {

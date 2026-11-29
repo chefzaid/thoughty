@@ -71,6 +71,7 @@ export function createAuthServiceMocks(): AuthServiceMocks {
   const userRepository: Record<string, jest.Mock> = {
     findOne: jest.fn(),
     save: jest.fn(),
+    query: jest.fn().mockResolvedValue([]),
     exists: jest.fn().mockResolvedValue(false),
     createQueryBuilder: jest.fn(() => ({
       where: jest.fn().mockReturnThis(),

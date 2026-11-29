@@ -14,6 +14,7 @@ import { UserResponseDto } from '../dto';
 import { EmailService } from './email.service';
 import { findAccountLanguage } from './account-language';
 import { accountEmailFields } from './account-email';
+import { LEAVE_GROUPS_SQL } from '@/modules/messages/conversations.sql';
 
 /** The signed-in user's own account: reading its profile and deleting it. */
 @Injectable()
@@ -78,6 +79,8 @@ export class AccountService {
     user.deletedAt = new Date();
     user.deletionReason = 'User requested deletion';
     await this.userRepository.save(user);
+    // The account leaves its group conversations at once; its one-to-one conversations hide with it
+    await this.userRepository.query(LEAVE_GROUPS_SQL, [userId]);
 
     // Invalidate all refresh tokens and personal access tokens
     await this.refreshTokenRepository.delete({ userId });

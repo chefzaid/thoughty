@@ -242,6 +242,13 @@ export const CONTRACT_SUITES = {
     'DELETE /api/conversations/{conversationId}/messages/{messageId}',
     'DELETE /api/conversations/{conversationId}',
   ],
+  // Group conversations: made, renamed and grown by their creator, left by any member
+  'group-conversations': [
+    'POST /api/conversations/groups',
+    'PATCH /api/conversations/{conversationId}',
+    'PUT /api/conversations/{conversationId}/members/{userId}',
+    'POST /api/conversations/{conversationId}/leave',
+  ],
   calendar: ['GET /api/calendar', 'GET /api/calendar/events', 'GET /api/calendar/days', 'POST /api/calendar/import', 'DELETE /api/calendar'],
   featureFlags: ['GET /api/config/feature-flags'],
   // The flags read from an Unleash client API instead of FEATURE_FLAGS; its route is listed above

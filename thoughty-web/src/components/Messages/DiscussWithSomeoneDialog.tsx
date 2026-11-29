@@ -10,9 +10,13 @@ import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 import { mutedTextClass } from '../../utils/tintedText';
 import { formatEntryDay } from '../ShareLinks/shareLinkText';
+import { conversationTitle } from './conversationTitle';
 import { MESSAGE_MAX_LENGTH } from './MessageComposer';
-import { CONVERSATIONS_QUERY_KEY } from './useMessages';
+import { CONVERSATIONS_QUERY_KEY, useConversations } from './useMessages';
 import { useWritersToMessage } from './useWritersToMessage';
+
+/** Where the entry goes: the conversation with a writer, or one of the reader's groups. */
+type Target = { readonly kind: 'writer' | 'group'; readonly id: number };
 
 interface DiscussWithSomeoneDialogProps {
   readonly entry: {
@@ -29,16 +33,18 @@ interface DiscussWithSomeoneDialogProps {
 
 /**
  * "Discuss › With someone": sends one of the writer's public entries, with a message, to a writer they follow
- * who follows them back, then opens that conversation. Only an entry the other writer can already read in the
- * feed is shared, which the dialog says; a private entry is not offered, only the way to share it.
+ * who follows them back or in one of their groups, then opens that conversation. Each reader is shown the entry
+ * only while they can read it in the feed, which the dialog says; a private entry is not offered, only the way to
+ * share it.
  */
 export default function DiscussWithSomeoneDialog({ entry, isDark, language, onClose, t }: DiscussWithSomeoneDialogProps) {
   const service = useAuthenticatedService(createMessagesService);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const writers = useWritersToMessage();
+  const groups = (useConversations().list.data?.conversations ?? []).filter((conversation) => conversation.group);
   const isPublic = entry.visibility === 'public';
-  const [writerId, setWriterId] = useState<number | null>(null);
+  const [target, setTarget] = useState<Target | null>(null);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
@@ -58,13 +64,13 @@ export default function DiscussWithSomeoneDialog({ entry, isDark, language, onCl
     event.preventDefault();
     if (sending) return;
     const body = text.trim();
-    if (writerId === null || !body) {
-      setError(t(writerId === null ? 'discussWithSomeoneChooseWriter' : 'discussWithSomeoneWriteMessage'));
+    if (target === null || !body) {
+      setError(t(target === null ? 'discussWithSomeoneChooseWriter' : 'discussWithSomeoneWriteMessage'));
       return;
     }
     setSending(true);
     setError('');
-    const opened = await service.open(writerId);
+    const opened = target.kind === 'group' ? { data: { id: target.id }, error: null } : await service.open(target.id);
     const sent = opened.data ? await service.send(opened.data.id, body, entry.id) : null;
     if (!opened.data || !sent?.data) {
       setSending(false);
@@ -130,20 +136,31 @@ export default function DiscussWithSomeoneDialog({ entry, isDark, language, onCl
               {writers.isError && <p role="alert" className={errorClass}>{t('messagesLoadError')}</p>}
               {writers.data?.length === 0 && <p className={mutedTextClass(isDark)}>{t('discussWithSomeoneNoWriters')}</p>}
               {writers.data?.map((writer) => (
-                <label key={writer.id} className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 transition-colors ${choiceClass}`}>
-                  <input
-                    type="radio"
-                    name={name}
-                    value={writer.id}
-                    checked={writerId === writer.id}
-                    onChange={() => {
-                      setWriterId(writer.id);
-                      setError('');
-                    }}
-                    className="h-4 w-4 accent-sky-600"
-                  />
-                  <span>{writer.username}</span>
-                </label>
+                <TargetChoice
+                  key={`writer-${writer.id}`}
+                  name={name}
+                  label={writer.username}
+                  checked={target?.kind === 'writer' && target.id === writer.id}
+                  className={choiceClass}
+                  onChoose={() => {
+                    setTarget({ kind: 'writer', id: writer.id });
+                    setError('');
+                  }}
+                />
+              ))}
+              {groups.length > 0 && <p className="pt-1 font-medium">{t('discussWithSomeoneGroups')}</p>}
+              {groups.map((group) => (
+                <TargetChoice
+                  key={`group-${group.id}`}
+                  name={name}
+                  label={conversationTitle(group, language, t)}
+                  checked={target?.kind === 'group' && target.id === group.id}
+                  className={choiceClass}
+                  onChoose={() => {
+                    setTarget({ kind: 'group', id: group.id });
+                    setError('');
+                  }}
+                />
               ))}
             </fieldset>
             {error && <p id={errorId} role="alert" className={errorClass}>{error}</p>}
@@ -173,5 +190,23 @@ export default function DiscussWithSomeoneDialog({ entry, isDark, language, onCl
       </form>
     </div>,
     document.body,
+  );
+}
+
+interface TargetChoiceProps {
+  readonly name: string;
+  readonly label: string;
+  readonly checked: boolean;
+  readonly className: string;
+  readonly onChoose: () => void;
+}
+
+/** One writer or group the entry may go to, as a radio button. */
+function TargetChoice({ name, label, checked, className, onChoose }: TargetChoiceProps) {
+  return (
+    <label className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 transition-colors ${className}`}>
+      <input type="radio" name={name} checked={checked} onChange={onChoose} className="h-4 w-4 accent-sky-600" />
+      <span>{label}</span>
+    </label>
   );
 }

@@ -2,8 +2,9 @@ import type { Conversation } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 import { pluralPhrase } from '../../utils/pluralPhrase';
-import { FeedAvatar } from '../FeedPage/FeedAuthor';
 import { useQuietMode } from '../QuietMode/quietMode';
+import ConversationAvatar from './ConversationAvatar';
+import { conversationTitle } from './conversationTitle';
 
 interface ConversationListProps {
   readonly conversations: readonly Conversation[];
@@ -13,7 +14,10 @@ interface ConversationListProps {
   readonly t: TranslationFunction;
 }
 
-/** The conversations, the most recent first: who with, the newest message and when, and what is unread. */
+/**
+ * The conversations, the most recent first: who with (a group by its name or members), the newest message, by
+ * whom in a group, and when, and what is unread.
+ */
 export default function ConversationList({ conversations, selectedId, language, onSelect, t }: ConversationListProps) {
   const quiet = useQuietMode();
   const timeFormat = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
@@ -22,6 +26,9 @@ export default function ConversationList({ conversations, selectedId, language, 
       {conversations.map((conversation) => {
         const last = conversation.lastMessage;
         const unread = conversation.unreadCount > 0;
+        let preview = last?.body ?? '';
+        if (last?.mine) preview = t('messagesFromYou', { text: last.body });
+        else if (last && conversation.group) preview = t('groupMessageFrom', { username: last.sender.username, text: last.body });
         return (
           <li key={conversation.id}>
             <button
@@ -30,14 +37,10 @@ export default function ConversationList({ conversations, selectedId, language, 
               aria-current={conversation.id === selectedId ? 'true' : undefined}
               onClick={() => onSelect(conversation.id)}
             >
-              <FeedAvatar author={conversation.writer} />
+              <ConversationAvatar conversation={conversation} />
               <span className="messages-conversation-text">
-                <span className="messages-conversation-name">{conversation.writer.username}</span>
-                {last && (
-                  <span className="messages-conversation-preview privacy-text">
-                    {last.mine ? t('messagesFromYou', { text: last.body }) : last.body}
-                  </span>
-                )}
+                <span className="messages-conversation-name">{conversationTitle(conversation, language, t)}</span>
+                {last && <span className="messages-conversation-preview privacy-text">{preview}</span>}
               </span>
               <span className="messages-conversation-meta">
                 {last && <time dateTime={last.createdAt}>{timeFormat.format(new Date(last.createdAt))}</time>}

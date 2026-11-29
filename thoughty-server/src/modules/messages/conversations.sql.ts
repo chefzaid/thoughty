@@ -1,7 +1,8 @@
 /**
- * The SQL behind messages between writers, with the reader as `$1`. A conversation shows only while its other
- * writer's account is not deleted and neither has blocked the other; a writer may write in it only while they
- * follow each other, both follows approved.
+ * The SQL behind messages between writers, with the reader as `$1`. A one-to-one conversation shows only while its
+ * other writer's account is not deleted and neither has blocked the other; a writer may write in it only while
+ * they follow each other, both follows approved. A group shows to its members, who may all write in it; within
+ * it, the messages of a writer blocked either way, or whose account is deleted, are left out for the reader.
  */
 
 /** The writer in `column` and the reader follow each other, both follows approved. */
@@ -36,10 +37,42 @@ export function keptByReader(message: string, member: string): string {
 }
 
 /**
+ * The message in `message` shows to the reader, whose membership is `member`: they still have it, and its writer
+ * is the reader or a writer neither blocked by them nor blocking them, whose account is not deleted. Only a group
+ * can hold such a writer's messages: a one-to-one conversation with them is not shown at all.
+ */
+export function shownToReader(message: string, member: string): string {
+  return `${keptByReader(message, member)}
+    AND ${notBlockedEitherWay(`${message}.sender_id`)}
+    AND EXISTS (SELECT 1 FROM users ws WHERE ws.id = ${message}.sender_id AND ws.deleted_at IS NULL)`;
+}
+
+/** The other writer of a one-to-one conversation `c`, for the reader; none in a group. */
+export const DIRECT_WRITER_JOIN = `
+  LEFT JOIN users o ON NOT c.is_group
+   AND o.id = CASE WHEN c.direct_low_id = $1 THEN c.direct_high_id ELSE c.direct_low_id END
+`;
+
+/**
+ * The members of the group `conversation` other than the reader, by name, as a JSON array of `fields` (`gu` is
+ * each writer): only those whose account is not deleted and who neither blocked the reader nor are blocked by
+ * them. NULL one-to-one.
+ */
+export function groupMembersJson(conversation: string, fields: string): string {
+  return `CASE WHEN ${conversation}.is_group THEN (
+    SELECT COALESCE(json_agg(json_build_object(${fields}) ORDER BY lower(gu.username), gu.id), '[]'::json)
+      FROM conversation_members gm
+      JOIN users gu ON gu.id = gm.user_id AND gu.deleted_at IS NULL
+     WHERE gm.conversation_id = ${conversation}.id AND gm.user_id <> $1 AND ${notBlockedEitherWay('gu.id')}
+  ) END`;
+}
+
+/**
  * The entry a message (`m`) shares, as `se`, only while the reader may read it in the feed: public, visible to
- * moderation, not archived and outside the recycle bin, and either the reader's own or by a writer who does not
- * approve their followers or approved the reader's follow. Otherwise `se` is empty and the message says the
- * entry is no longer shared.
+ * moderation, not archived and outside the recycle bin, by a writer neither blocked by the reader nor blocking
+ * them, and either the reader's own or by a writer who does not approve their followers or approved the reader's
+ * follow. Otherwise `se` is empty and the message says the entry is no longer shared. In a group, each member is
+ * shown the entry by this rule for them.
  */
 const SHARED_ENTRY_JOIN = `
   LEFT JOIN entries se ON se.id = m.entry_id
@@ -47,6 +80,7 @@ const SHARED_ENTRY_JOIN = `
    AND se.moderation_status = 'visible'
    AND se.is_archived = false
    AND se.deleted_at IS NULL
+   AND ${notBlockedEitherWay('se.user_id')}
    AND (se.user_id = $1
      OR NOT EXISTS (SELECT 1 FROM users aw WHERE aw.id = se.user_id AND aw.followers_by_approval)
      OR EXISTS (
@@ -55,74 +89,87 @@ const SHARED_ENTRY_JOIN = `
      ))
 `;
 
-/** A message's columns, the entry it shares as `se`, from `messages m` and {@link SHARED_ENTRY_JOIN}. */
+/**
+ * A message's columns, its writer (`su`) and the entry it shares as `se`, from `messages m` and
+ * {@link SHARED_ENTRY_JOIN}.
+ */
 const MESSAGE_SELECT = `
-  SELECT m.id, m.conversation_id, m.sender_id, m.body, m.created_at,
+  SELECT m.id, m.conversation_id, m.sender_id, su.username AS sender_username, su.avatar_url AS sender_avatar_url,
+         m.body, m.created_at,
          m.entry_id AS shared_entry_ref, se.id AS entry_id, to_char(se.date, 'YYYY-MM-DD') AS entry_date,
          se.index AS entry_index, se.title AS entry_title
     FROM messages m
+    JOIN users su ON su.id = m.sender_id
     ${SHARED_ENTRY_JOIN}
 `;
 
 /**
- * A page of a conversation's messages (`$2`) the reader still has, the newest first, before the message `$3` when
+ * A page of a conversation's messages (`$2`) shown to the reader, the newest first, before the message `$3` when
  * given.
  */
 export const THREAD_PAGE_SQL = (limit: number) => `
   ${MESSAGE_SELECT}
     JOIN conversation_members me ON me.conversation_id = m.conversation_id AND me.user_id = $1
    WHERE m.conversation_id = $2 AND ($3::int IS NULL OR m.id < $3)
-     AND ${keptByReader('m', 'me')}
+     AND ${shownToReader('m', 'me')}
    ORDER BY m.id DESC
    LIMIT ${limit}
 `;
 
 /**
- * The reader's conversations they may see, each with its other writer, the newest message and the unread count
- * among the messages the reader still has.
+ * The reader's conversations they may see: each one-to-one with its other writer, each group with its name, its
+ * creator while still a member, its members and how many there are, and the newest message and the unread count
+ * among the messages shown to the reader.
  */
 export const CONVERSATION_SUMMARY_SQL = `
-  SELECT c.id, c.last_message_at,
+  SELECT c.id, c.last_message_at, c.is_group, c.name AS group_name,
          o.id AS writer_id, o.username, o.avatar_url,
-         lm.id AS last_id, lm.sender_id AS last_sender_id, lm.body AS last_body, lm.created_at AS last_created_at,
+         lm.id AS last_id, lm.sender_id AS last_sender_id, lm.sender_username AS last_sender_username,
+         lm.sender_avatar_url AS last_sender_avatar_url, lm.body AS last_body, lm.created_at AS last_created_at,
          lm.shared_entry_ref AS last_shared_entry_ref, lm.entry_id AS last_entry_id, lm.entry_date AS last_entry_date,
          lm.entry_index AS last_entry_index, lm.entry_title AS last_entry_title,
          (SELECT COUNT(*)::int FROM messages um
            WHERE um.conversation_id = c.id AND um.sender_id <> $1 AND um.id > me.last_read_message_id
-             AND ${keptByReader('um', 'me')}) AS unread_count,
-         ${followEachOther('o.id')} AS can_write
+             AND ${shownToReader('um', 'me')}) AS unread_count,
+         (c.is_group OR ${followEachOther('o.id')}) AS can_write,
+         ${groupMembersJson('c', `'id', gu.id, 'username', gu.username, 'avatarUrl', gu.avatar_url`)} AS members,
+         CASE WHEN c.is_group THEN (
+           SELECT COUNT(*)::int FROM conversation_members cm
+             JOIN users cu ON cu.id = cm.user_id AND cu.deleted_at IS NULL
+            WHERE cm.conversation_id = c.id
+         ) END AS member_count,
+         (SELECT cm.user_id FROM conversation_members cm
+            JOIN users cu ON cu.id = cm.user_id AND cu.deleted_at IS NULL
+           WHERE c.is_group AND cm.conversation_id = c.id AND cm.is_creator) AS creator_id
     FROM conversation_members me
     JOIN conversations c ON c.id = me.conversation_id
-    JOIN conversation_members om ON om.conversation_id = c.id AND om.user_id <> me.user_id
-    JOIN users o ON o.id = om.user_id AND o.deleted_at IS NULL
+    ${DIRECT_WRITER_JOIN}
     LEFT JOIN LATERAL (
       ${MESSAGE_SELECT}
-       WHERE m.conversation_id = c.id AND ${keptByReader('m', 'me')}
+       WHERE m.conversation_id = c.id AND ${shownToReader('m', 'me')}
        ORDER BY m.id DESC
        LIMIT 1
     ) lm ON true
    WHERE me.user_id = $1
-     AND ${notBlockedEitherWay('o.id')}
+     AND (c.is_group OR (o.id IS NOT NULL AND o.deleted_at IS NULL AND ${notBlockedEitherWay('o.id')}))
 `;
 
-/** Unread messages, among those the reader still has, across the conversations they may see. */
+/** Unread messages, among those shown to the reader, across the conversations they are in. */
 export const UNREAD_COUNT_SQL = `
   SELECT COUNT(*)::int AS count
     FROM conversation_members me
     JOIN messages m ON m.conversation_id = me.conversation_id AND m.sender_id <> $1 AND m.id > me.last_read_message_id
-    JOIN users s ON s.id = m.sender_id AND s.deleted_at IS NULL
    WHERE me.user_id = $1
-     AND ${keptByReader('m', 'me')}
-     AND ${notBlockedEitherWay('m.sender_id')}
+     AND ${shownToReader('m', 'me')}
 `;
 
-/** The reader's message `$3` in the conversation `$2`, while they still have it. */
+/** The message `$3` in the conversation `$2`, while it is shown to the reader. */
 export const KEPT_MESSAGE_SQL = `
   SELECT m.id
     FROM messages m
     JOIN conversation_members me ON me.conversation_id = m.conversation_id AND me.user_id = $1
    WHERE m.conversation_id = $2 AND m.id = $3
-     AND ${keptByReader('m', 'me')}
+     AND ${shownToReader('m', 'me')}
 `;
 
 /**
@@ -154,9 +201,46 @@ export const SHAREABLE_ENTRY_SQL = `
    WHERE e.id = $2 AND e.user_id = $1 AND e.deleted_at IS NULL
 `;
 
-/** Whether the reader (`$1`) may start a conversation with the writer `$2`. */
+/**
+ * Whether the reader (`$1`) may start a conversation with the writer `$2`, or, as a group's creator, add them to
+ * it: they follow each other and neither blocked the other.
+ */
 export const CAN_WRITE_TO_SQL = `
   SELECT ${followEachOther('u.id')} AS allowed
     FROM users u
    WHERE u.id = $2 AND u.deleted_at IS NULL AND ${notBlockedEitherWay('u.id')}
+`;
+
+/** Among the writers `$2`, those the reader (`$1`) may put in a group they make: as in {@link CAN_WRITE_TO_SQL}. */
+export const GROUP_CANDIDATES_SQL = `
+  SELECT u.id
+    FROM users u
+   WHERE u.id = ANY($2::int[]) AND u.deleted_at IS NULL AND ${notBlockedEitherWay('u.id')}
+     AND ${followEachOther('u.id')}
+`;
+
+/** How many writers are in the group `$1`, leaving out those whose account is deleted. */
+export const GROUP_MEMBER_COUNT_SQL = `
+  SELECT COUNT(*)::int AS count
+    FROM conversation_members cm
+    JOIN users cu ON cu.id = cm.user_id AND cu.deleted_at IS NULL
+   WHERE cm.conversation_id = $1
+`;
+
+/**
+ * Takes the writer `$1`, whose account is being deleted, out of every group they are in, and deletes the groups
+ * no one else is left in. Their messages stay hidden in the others' groups until the account is purged with them.
+ * (The outer statement still sees the memberships the inner one deletes, hence `r.user_id <> $1`.)
+ */
+export const LEAVE_GROUPS_SQL = `
+  WITH left_groups AS (
+    DELETE FROM conversation_members cm USING conversations c
+     WHERE c.id = cm.conversation_id AND c.is_group AND cm.user_id = $1
+    RETURNING cm.conversation_id
+  )
+  DELETE FROM conversations c USING left_groups l
+   WHERE c.id = l.conversation_id
+     AND NOT EXISTS (
+       SELECT 1 FROM conversation_members r WHERE r.conversation_id = c.id AND r.user_id <> $1
+     )
 `;

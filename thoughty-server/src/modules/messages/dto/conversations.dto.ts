@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsOptional, IsString, Length, Min } from 'class-validator';
 import { StrictInt } from '@/common/validation';
-import { MESSAGE_MAX_LENGTH } from '@/database/entities';
+import { GROUP_MEMBER_LIMIT, MESSAGE_MAX_LENGTH } from '@/database/entities';
 
 export class SendMessageDto {
   @ApiProperty({
@@ -75,6 +75,12 @@ export class MessageDto {
   @ApiProperty({ example: 2, description: 'Who wrote it' })
   senderId!: number;
 
+  @ApiProperty({
+    type: ConversationWriterDto,
+    description: 'Who wrote it, by name: in a group, also a member who has left since',
+  })
+  sender!: ConversationWriterDto;
+
   @ApiProperty({ description: 'The current user wrote it' })
   mine!: boolean;
 
@@ -99,12 +105,58 @@ export class MessageDto {
   entryUnavailable!: boolean;
 }
 
+/** A group conversation: its name, its creator and the other members the current user may see. */
+export class ConversationGroupDto {
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'Sunday walkers',
+    description: "The name its creator gave it; null shows the members' names instead",
+  })
+  name!: string | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 1,
+    description:
+      'The writer who made the group while still in it; null once they have left or their account is deleted, when no one can add members or rename it',
+  })
+  creatorId!: number | null;
+
+  @ApiProperty({ description: 'The current user made the group, so they may add members and rename it' })
+  isCreator!: boolean;
+
+  @ApiProperty({
+    description: `The current user may add a member now: they made the group and it holds fewer than ${GROUP_MEMBER_LIMIT} writers`,
+  })
+  canAddMembers!: boolean;
+
+  @ApiProperty({
+    type: [ConversationWriterDto],
+    description:
+      'The other members, by name, leaving out writers the current user blocked or who blocked them and deleted accounts',
+  })
+  members!: ConversationWriterDto[];
+}
+
 export class ConversationSummaryDto {
   @ApiProperty({ example: 7 })
   id!: number;
 
-  @ApiProperty({ type: ConversationWriterDto, description: 'The other writer in the conversation' })
-  writer!: ConversationWriterDto;
+  @ApiProperty({
+    type: ConversationWriterDto,
+    nullable: true,
+    description: 'The other writer in a one-to-one conversation; null for a group',
+  })
+  writer!: ConversationWriterDto | null;
+
+  @ApiProperty({
+    type: ConversationGroupDto,
+    nullable: true,
+    description: 'The group, for a group conversation; null one-to-one',
+  })
+  group!: ConversationGroupDto | null;
 
   @ApiProperty({
     type: MessageDto,
@@ -115,13 +167,13 @@ export class ConversationSummaryDto {
 
   @ApiProperty({
     example: 2,
-    description: 'Messages from the other writer the current user has not read',
+    description: 'Messages from the other writers the current user has not read',
   })
   unreadCount!: number;
 
   @ApiProperty({
     description:
-      'Whether the current user may write in it: they follow each other and neither blocked the other. Otherwise it can only be read',
+      'Whether the current user may write in it: one-to-one, they follow each other and neither blocked the other, otherwise it can only be read; always in a group they are in',
   })
   canWrite!: boolean;
 }

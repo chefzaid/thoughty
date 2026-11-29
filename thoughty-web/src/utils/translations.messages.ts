@@ -34,7 +34,7 @@ export type MessagesTranslationKey =
 export const messagesTranslations: Record<Language, Record<MessagesTranslationKey, string>> = {
   en: {
     messages: 'Messages',
-    messagesSubtitle: 'Write to the writers you follow who follow you back.',
+    messagesSubtitle: 'Write to the writers you follow who follow you back, one to one or in a group.',
     messagesStartTitle: 'Write to',
     messagesStartEmpty: 'Once you and another writer follow each other, you can write to them here.',
     messagesWriteTo: 'Write to {username}',
@@ -64,7 +64,7 @@ export const messagesTranslations: Record<Language, Record<MessagesTranslationKe
   },
   fr: {
     messages: 'Messages',
-    messagesSubtitle: 'Écrivez aux auteurs que vous suivez et qui vous suivent aussi.',
+    messagesSubtitle: 'Écrivez aux auteurs que vous suivez et qui vous suivent aussi, en tête-à-tête ou en groupe.',
     messagesStartTitle: 'Écrire à',
     messagesStartEmpty: 'Dès qu’un autre auteur et vous vous suivez l’un l’autre, vous pouvez lui écrire ici.',
     messagesWriteTo: 'Écrire à {username}',

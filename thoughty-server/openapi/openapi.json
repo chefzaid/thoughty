@@ -14818,7 +14818,14 @@
                       "conversation": {
                         "id": 7,
                         "messageCount": 3,
-                        "excerpt": "Your walk by the river made me want to go back there."
+                        "excerpt": "Your walk by the river made me want to go back there.",
+                        "group": {
+                          "name": "Sunday walkers",
+                          "memberNames": [
+                            "lena",
+                            "maya"
+                          ]
+                        }
                       }
                     }
                   ],
@@ -14968,10 +14975,28 @@
                         "username": "maya",
                         "avatarUrl": null
                       },
+                      "group": {
+                        "name": "Sunday walkers",
+                        "creatorId": 1,
+                        "isCreator": true,
+                        "canAddMembers": true,
+                        "members": [
+                          {
+                            "id": 2,
+                            "username": "maya",
+                            "avatarUrl": null
+                          }
+                        ]
+                      },
                       "lastMessage": {
                         "id": 120,
                         "conversationId": 7,
                         "senderId": 2,
+                        "sender": {
+                          "id": 2,
+                          "username": "maya",
+                          "avatarUrl": null
+                        },
                         "mine": true,
                         "body": "Your walk by the river made me want to go back there.",
                         "createdAt": "2026-11-28T08:30:00.000Z",
@@ -15093,10 +15118,28 @@
                     "username": "maya",
                     "avatarUrl": null
                   },
+                  "group": {
+                    "name": "Sunday walkers",
+                    "creatorId": 1,
+                    "isCreator": true,
+                    "canAddMembers": true,
+                    "members": [
+                      {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      }
+                    ]
+                  },
                   "lastMessage": {
                     "id": 120,
                     "conversationId": 7,
                     "senderId": 2,
+                    "sender": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null
+                    },
                     "mine": true,
                     "body": "Your walk by the river made me want to go back there.",
                     "createdAt": "2026-11-28T08:30:00.000Z",
@@ -15214,10 +15257,28 @@
                       "username": "maya",
                       "avatarUrl": null
                     },
+                    "group": {
+                      "name": "Sunday walkers",
+                      "creatorId": 1,
+                      "isCreator": true,
+                      "canAddMembers": true,
+                      "members": [
+                        {
+                          "id": 2,
+                          "username": "maya",
+                          "avatarUrl": null
+                        }
+                      ]
+                    },
                     "lastMessage": {
                       "id": 120,
                       "conversationId": 7,
                       "senderId": 2,
+                      "sender": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      },
                       "mine": true,
                       "body": "Your walk by the river made me want to go back there.",
                       "createdAt": "2026-11-28T08:30:00.000Z",
@@ -15237,6 +15298,11 @@
                       "id": 120,
                       "conversationId": 7,
                       "senderId": 2,
+                      "sender": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      },
                       "mine": true,
                       "body": "Your walk by the river made me want to go back there.",
                       "createdAt": "2026-11-28T08:30:00.000Z",
@@ -15381,6 +15447,160 @@
         "tags": [
           "Messages"
         ]
+      },
+      "patch": {
+        "operationId": "GroupConversationsController_rename",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameGroupDto"
+              },
+              "example": {
+                "name": "Sunday walkers"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The group",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationSummaryDto"
+                },
+                "example": {
+                  "id": 7,
+                  "writer": {
+                    "id": 2,
+                    "username": "maya",
+                    "avatarUrl": null
+                  },
+                  "group": {
+                    "name": "Sunday walkers",
+                    "creatorId": 1,
+                    "isCreator": true,
+                    "canAddMembers": true,
+                    "members": [
+                      {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      }
+                    ]
+                  },
+                  "lastMessage": {
+                    "id": 120,
+                    "conversationId": 7,
+                    "senderId": 2,
+                    "sender": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null
+                    },
+                    "mine": true,
+                    "body": "Your walk by the river made me want to go back there.",
+                    "createdAt": "2026-11-28T08:30:00.000Z",
+                    "entry": {
+                      "id": 42,
+                      "date": "2026-11-20",
+                      "index": 1,
+                      "title": "Morning walk by the river"
+                    },
+                    "entryUnavailable": true
+                  },
+                  "unreadCount": 2,
+                  "canWrite": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A name longer than 80 characters, or not a group (`CONVERSATION_NOT_GROUP`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A name longer than 80 characters, or not a group (`CONVERSATION_NOT_GROUP`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Another member made it (`GROUP_CREATOR_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Another member made it (`GROUP_CREATOR_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversation of yours with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No conversation of yours with this id",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a group you made, or take its name away",
+        "tags": [
+          "Messages"
+        ]
       }
     },
     "/api/conversations/{conversationId}/messages": {
@@ -15422,6 +15642,11 @@
                   "id": 120,
                   "conversationId": 7,
                   "senderId": 2,
+                  "sender": {
+                    "id": 2,
+                    "username": "maya",
+                    "avatarUrl": null
+                  },
                   "mine": true,
                   "body": "Your walk by the river made me want to go back there.",
                   "createdAt": "2026-11-28T08:30:00.000Z",
@@ -15657,6 +15882,397 @@
           }
         ],
         "summary": "Delete a message for yourself, one you wrote or received; the other writer still has it",
+        "tags": [
+          "Messages"
+        ]
+      }
+    },
+    "/api/conversations/groups": {
+      "post": {
+        "operationId": "GroupConversationsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGroupDto"
+              },
+              "example": {
+                "body": "Your walk by the river made me want to go back there.",
+                "entryId": 42,
+                "memberIds": [
+                  2,
+                  4
+                ],
+                "name": "Sunday walkers"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The group",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationSummaryDto"
+                },
+                "example": {
+                  "id": 7,
+                  "writer": {
+                    "id": 2,
+                    "username": "maya",
+                    "avatarUrl": null
+                  },
+                  "group": {
+                    "name": "Sunday walkers",
+                    "creatorId": 1,
+                    "isCreator": true,
+                    "canAddMembers": true,
+                    "members": [
+                      {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      }
+                    ]
+                  },
+                  "lastMessage": {
+                    "id": 120,
+                    "conversationId": 7,
+                    "senderId": 2,
+                    "sender": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null
+                    },
+                    "mine": true,
+                    "body": "Your walk by the river made me want to go back there.",
+                    "createdAt": "2026-11-28T08:30:00.000Z",
+                    "entry": {
+                      "id": 42,
+                      "date": "2026-11-20",
+                      "index": 1,
+                      "title": "Morning walk by the river"
+                    },
+                    "entryUnavailable": true
+                  },
+                  "unreadCount": 2,
+                  "canWrite": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fewer than 2 or more than 19 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Fewer than 2 or more than 19 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A writer who does not follow you, whom you do not follow or with a block either way (`USER_NOT_FOUND`), or no entry of yours with `entryId`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "A writer who does not follow you, whom you do not follow or with a block either way (`USER_NOT_FOUND`), or no entry of yours with `entryId`",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Make a group with writers who follow you and whom you follow, sending its first message",
+        "tags": [
+          "Messages"
+        ]
+      }
+    },
+    "/api/conversations/{conversationId}/members/{userId}": {
+      "put": {
+        "operationId": "GroupConversationsController_addMember",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The group",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationSummaryDto"
+                },
+                "example": {
+                  "id": 7,
+                  "writer": {
+                    "id": 2,
+                    "username": "maya",
+                    "avatarUrl": null
+                  },
+                  "group": {
+                    "name": "Sunday walkers",
+                    "creatorId": 1,
+                    "isCreator": true,
+                    "canAddMembers": true,
+                    "members": [
+                      {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      }
+                    ]
+                  },
+                  "lastMessage": {
+                    "id": 120,
+                    "conversationId": 7,
+                    "senderId": 2,
+                    "sender": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null
+                    },
+                    "mine": true,
+                    "body": "Your walk by the river made me want to go back there.",
+                    "createdAt": "2026-11-28T08:30:00.000Z",
+                    "entry": {
+                      "id": 42,
+                      "date": "2026-11-20",
+                      "index": 1,
+                      "title": "Morning walk by the river"
+                    },
+                    "entryUnavailable": true
+                  },
+                  "unreadCount": 2,
+                  "canWrite": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or not a group (`CONVERSATION_NOT_GROUP`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or not a group (`CONVERSATION_NOT_GROUP`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Another member made it (`GROUP_CREATOR_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Another member made it (`GROUP_CREATOR_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversation of yours with this id, or a writer who does not follow you, whom you do not follow or with a block either way (`USER_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No conversation of yours with this id, or a writer who does not follow you, whom you do not follow or with a block either way (`USER_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The group already has 20 writers (`GROUP_FULL`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "The group already has 20 writers (`GROUP_FULL`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a writer who follows you and whom you follow to a group you made; they get the messages from then on",
+        "tags": [
+          "Messages"
+        ]
+      }
+    },
+    "/api/conversations/{conversationId}/leave": {
+      "post": {
+        "operationId": "GroupConversationsController_leave",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How many messages are still unread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadMessagesDto"
+                },
+                "example": {
+                  "unreadCount": 3
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a group (`CONVERSATION_NOT_GROUP`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Not a group (`CONVERSATION_NOT_GROUP`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversation of yours with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No conversation of yours with this id",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave a group: it leaves your Messages, and the messages you wrote stay with the others",
         "tags": [
           "Messages"
         ]
@@ -31619,6 +32235,38 @@
           "excerpt": "What a lovely morning to read about."
         }
       },
+      "NotificationGroupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Sunday walkers"
+          },
+          "memberNames": {
+            "example": [
+              "lena",
+              "maya"
+            ],
+            "description": "The other members, by name, leaving out writers blocked either way and deleted accounts, for a group without a name",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "memberNames"
+        ],
+        "example": {
+          "name": "Sunday walkers",
+          "memberNames": [
+            "lena",
+            "maya"
+          ]
+        }
+      },
       "NotificationConversationDto": {
         "type": "object",
         "properties": {
@@ -31635,17 +32283,35 @@
             "type": "string",
             "example": "Your walk by the river made me want to go back there.",
             "description": "The newest unread message's first 140 characters"
+          },
+          "group": {
+            "nullable": true,
+            "description": "The group, when the messages are in one (the actor wrote the newest); null one-to-one",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationGroupDto"
+              }
+            ]
           }
         },
         "required": [
           "id",
           "messageCount",
-          "excerpt"
+          "excerpt",
+          "group"
         ],
         "example": {
           "id": 7,
           "messageCount": 3,
-          "excerpt": "Your walk by the river made me want to go back there."
+          "excerpt": "Your walk by the river made me want to go back there.",
+          "group": {
+            "name": "Sunday walkers",
+            "memberNames": [
+              "lena",
+              "maya"
+            ]
+          }
         }
       },
       "NotificationDto": {
@@ -31744,7 +32410,14 @@
           "conversation": {
             "id": 7,
             "messageCount": 3,
-            "excerpt": "Your walk by the river made me want to go back there."
+            "excerpt": "Your walk by the river made me want to go back there.",
+            "group": {
+              "name": "Sunday walkers",
+              "memberNames": [
+                "lena",
+                "maya"
+              ]
+            }
           }
         }
       },
@@ -31793,7 +32466,14 @@
               "conversation": {
                 "id": 7,
                 "messageCount": 3,
-                "excerpt": "Your walk by the river made me want to go back there."
+                "excerpt": "Your walk by the river made me want to go back there.",
+                "group": {
+                  "name": "Sunday walkers",
+                  "memberNames": [
+                    "lena",
+                    "maya"
+                  ]
+                }
               }
             }
           ],
@@ -31842,6 +32522,58 @@
           "id": 2,
           "username": "maya",
           "avatarUrl": null
+        }
+      },
+      "ConversationGroupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Sunday walkers",
+            "description": "The name its creator gave it; null shows the members' names instead"
+          },
+          "creatorId": {
+            "type": "number",
+            "nullable": true,
+            "example": 1,
+            "description": "The writer who made the group while still in it; null once they have left or their account is deleted, when no one can add members or rename it"
+          },
+          "isCreator": {
+            "type": "boolean",
+            "description": "The current user made the group, so they may add members and rename it"
+          },
+          "canAddMembers": {
+            "type": "boolean",
+            "description": "The current user may add a member now: they made the group and it holds fewer than 20 writers"
+          },
+          "members": {
+            "description": "The other members, by name, leaving out writers the current user blocked or who blocked them and deleted accounts",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConversationWriterDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "creatorId",
+          "isCreator",
+          "canAddMembers",
+          "members"
+        ],
+        "example": {
+          "name": "Sunday walkers",
+          "creatorId": 1,
+          "isCreator": true,
+          "canAddMembers": true,
+          "members": [
+            {
+              "id": 2,
+              "username": "maya",
+              "avatarUrl": null
+            }
+          ]
         }
       },
       "MessageEntryDto": {
@@ -31894,6 +32626,14 @@
             "example": 2,
             "description": "Who wrote it"
           },
+          "sender": {
+            "description": "Who wrote it, by name: in a group, also a member who has left since",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConversationWriterDto"
+              }
+            ]
+          },
           "mine": {
             "type": "boolean",
             "description": "The current user wrote it"
@@ -31925,6 +32665,7 @@
           "id",
           "conversationId",
           "senderId",
+          "sender",
           "mine",
           "body",
           "createdAt",
@@ -31935,6 +32676,11 @@
           "id": 120,
           "conversationId": 7,
           "senderId": 2,
+          "sender": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null
+          },
           "mine": true,
           "body": "Your walk by the river made me want to go back there.",
           "createdAt": "2026-11-28T08:30:00.000Z",
@@ -31955,10 +32701,22 @@
             "example": 7
           },
           "writer": {
-            "description": "The other writer in the conversation",
+            "nullable": true,
+            "description": "The other writer in a one-to-one conversation; null for a group",
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ConversationWriterDto"
+              }
+            ]
+          },
+          "group": {
+            "nullable": true,
+            "description": "The group, for a group conversation; null one-to-one",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConversationGroupDto"
               }
             ]
           },
@@ -31975,16 +32733,17 @@
           "unreadCount": {
             "type": "number",
             "example": 2,
-            "description": "Messages from the other writer the current user has not read"
+            "description": "Messages from the other writers the current user has not read"
           },
           "canWrite": {
             "type": "boolean",
-            "description": "Whether the current user may write in it: they follow each other and neither blocked the other. Otherwise it can only be read"
+            "description": "Whether the current user may write in it: one-to-one, they follow each other and neither blocked the other, otherwise it can only be read; always in a group they are in"
           }
         },
         "required": [
           "id",
           "writer",
+          "group",
           "lastMessage",
           "unreadCount",
           "canWrite"
@@ -31996,10 +32755,28 @@
             "username": "maya",
             "avatarUrl": null
           },
+          "group": {
+            "name": "Sunday walkers",
+            "creatorId": 1,
+            "isCreator": true,
+            "canAddMembers": true,
+            "members": [
+              {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null
+              }
+            ]
+          },
           "lastMessage": {
             "id": 120,
             "conversationId": 7,
             "senderId": 2,
+            "sender": {
+              "id": 2,
+              "username": "maya",
+              "avatarUrl": null
+            },
             "mine": true,
             "body": "Your walk by the river made me want to go back there.",
             "createdAt": "2026-11-28T08:30:00.000Z",
@@ -32038,10 +32815,28 @@
                 "username": "maya",
                 "avatarUrl": null
               },
+              "group": {
+                "name": "Sunday walkers",
+                "creatorId": 1,
+                "isCreator": true,
+                "canAddMembers": true,
+                "members": [
+                  {
+                    "id": 2,
+                    "username": "maya",
+                    "avatarUrl": null
+                  }
+                ]
+              },
               "lastMessage": {
                 "id": 120,
                 "conversationId": 7,
                 "senderId": 2,
+                "sender": {
+                  "id": 2,
+                  "username": "maya",
+                  "avatarUrl": null
+                },
                 "mine": true,
                 "body": "Your walk by the river made me want to go back there.",
                 "createdAt": "2026-11-28T08:30:00.000Z",
@@ -32106,10 +32901,28 @@
               "username": "maya",
               "avatarUrl": null
             },
+            "group": {
+              "name": "Sunday walkers",
+              "creatorId": 1,
+              "isCreator": true,
+              "canAddMembers": true,
+              "members": [
+                {
+                  "id": 2,
+                  "username": "maya",
+                  "avatarUrl": null
+                }
+              ]
+            },
             "lastMessage": {
               "id": 120,
               "conversationId": 7,
               "senderId": 2,
+              "sender": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null
+              },
               "mine": true,
               "body": "Your walk by the river made me want to go back there.",
               "createdAt": "2026-11-28T08:30:00.000Z",
@@ -32129,6 +32942,11 @@
               "id": 120,
               "conversationId": 7,
               "senderId": 2,
+              "sender": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null
+              },
               "mine": true,
               "body": "Your walk by the river made me want to go back there.",
               "createdAt": "2026-11-28T08:30:00.000Z",
@@ -32166,6 +32984,74 @@
         "example": {
           "body": "Your walk by the river made me want to go back there.",
           "entryId": 42
+        }
+      },
+      "CreateGroupDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "example": "Your walk by the river made me want to go back there.",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "entryId": {
+            "type": "number",
+            "description": "One of your public entries to share with the message, which the other writer can already read in the feed",
+            "minimum": 1,
+            "example": 42
+          },
+          "memberIds": {
+            "description": "The writers to put in the group with you, each following you and followed by you: 2 to 19",
+            "example": [
+              2,
+              4
+            ],
+            "minItems": 2,
+            "maxItems": 19,
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "example": "Sunday walkers",
+            "description": "The group's name; left out, empty or null shows its members' names instead"
+          }
+        },
+        "required": [
+          "body",
+          "memberIds"
+        ],
+        "example": {
+          "body": "Your walk by the river made me want to go back there.",
+          "entryId": 42,
+          "memberIds": [
+            2,
+            4
+          ],
+          "name": "Sunday walkers"
+        }
+      },
+      "RenameGroupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "example": "Sunday walkers",
+            "description": "The group's new name; empty or null takes the name away, so its members' names show"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "example": {
+          "name": "Sunday walkers"
         }
       },
       "MemoirProgramDto": {
@@ -36857,6 +37743,9 @@
           "CONVERSATION_READ_ONLY",
           "MESSAGE_ENTRY_NOT_PUBLIC",
           "MESSAGE_NOT_FOUND",
+          "CONVERSATION_NOT_GROUP",
+          "GROUP_CREATOR_ONLY",
+          "GROUP_FULL",
           "CONTACT_INVALID_REQUEST",
           "CONTACT_NOT_CONFIGURED",
           "CONTACT_NOT_SENT"

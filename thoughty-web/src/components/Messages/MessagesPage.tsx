@@ -7,10 +7,12 @@ import { FeedAvatar } from '../FeedPage/FeedAuthor';
 import PageHeader from '../PageHeader/PageHeader';
 import ConversationList from './ConversationList';
 import ConversationView from './ConversationView';
+import NewGroupForm from './NewGroupForm';
 import { useConversations } from './useMessages';
 import { useWritersToMessage } from './useWritersToMessage';
 import '../FeedPage/FeedPage.css';
 import './MessagesPage.css';
+import './MessagesGroups.css';
 
 export interface MessagesPageProps {
   readonly theme?: 'light' | 'dark';
@@ -22,8 +24,9 @@ export interface MessagesPageProps {
 }
 
 /**
- * Messages between writers who follow each other: the writers the reader may write to, their conversations
- * the most recent first, and the open one beside them (alone on a narrow screen, with a way back).
+ * Messages between writers who follow each other: the writers the reader may write to or put in a new group,
+ * their conversations the most recent first, and the open one beside them (alone on a narrow screen, with a way
+ * back).
  */
 export default function MessagesPage({ theme = 'dark', language: languageSetting, conversationId, onOpenConversation, t }: MessagesPageProps) {
   const language = resolveLanguage(languageSetting);
@@ -31,6 +34,7 @@ export default function MessagesPage({ theme = 'dark', language: languageSetting
   const writers = useWritersToMessage();
   const [openingId, setOpeningId] = useState<number | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
+  const [makingGroup, setMakingGroup] = useState(false);
 
   const writeTo = async (writer: FollowedUser) => {
     setOpeningId(writer.id);
@@ -69,6 +73,23 @@ export default function MessagesPage({ theme = 'dark', language: languageSetting
               </ul>
             )}
             {openError && <p className="messages-error" role="alert">{t(openError)}</p>}
+            {writers.data && writers.data.length > 1 && !makingGroup && (
+              <button type="button" className="messages-new-group-open" onClick={() => setMakingGroup(true)}>
+                <span className="codicon codicon-organization" aria-hidden="true" />
+                {t('groupNew')}
+              </button>
+            )}
+            {writers.data && makingGroup && (
+              <NewGroupForm
+                writers={writers.data}
+                onCreated={(id) => {
+                  setMakingGroup(false);
+                  onOpenConversation(id);
+                }}
+                onCancel={() => setMakingGroup(false)}
+                t={t}
+              />
+            )}
           </section>
           <section className="messages-panel" aria-labelledby="messages-conversations-heading">
             <h2 id="messages-conversations-heading">{t('messagesConversationsTitle')}</h2>

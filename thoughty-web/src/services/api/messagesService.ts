@@ -7,12 +7,15 @@ export type ConversationThread = components['schemas']['ConversationThreadDto'];
 export type ChatMessage = components['schemas']['MessageDto'];
 export type MessageSharedEntry = components['schemas']['MessageEntryDto'];
 export type UnreadMessages = components['schemas']['UnreadMessagesDto'];
+export type ConversationGroup = components['schemas']['ConversationGroupDto'];
+export type NewGroup = components['schemas']['CreateGroupDto'];
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 /**
- * Messages between writers who follow each other: the conversations, one conversation's messages, sending,
- * marking read and deleting for oneself. Errors are translation keys, or the API's coded reason.
+ * Messages between writers who follow each other, and in groups: the conversations, one conversation's messages,
+ * sending, marking read, deleting for oneself, and making, renaming, growing and leaving a group. Errors are
+ * translation keys, or the API's coded reason.
  */
 export const createMessagesService = (authFetch: AuthFetchFunction) => ({
   list(): Promise<ServiceResult<ConversationList>> {
@@ -61,6 +64,31 @@ export const createMessagesService = (authFetch: AuthFetchFunction) => ({
   /** Deletes the conversation for the writer alone, until a new message brings it back; answers what is left unread. */
   deleteConversation(conversationId: number): Promise<ServiceResult<UnreadMessages>> {
     return requestJson(authFetch(`/api/conversations/${conversationId}`, { method: 'DELETE' }), 'conversationDeleteError');
+  },
+
+  /** Makes a group with its first message; answers it. */
+  createGroup(group: NewGroup): Promise<ServiceResult<Conversation>> {
+    return requestJson(
+      authFetch('/api/conversations/groups', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(group) }),
+      'groupCreateError',
+    );
+  },
+
+  /** Names the group, or takes its name away with null. */
+  renameGroup(conversationId: number, name: string | null): Promise<ServiceResult<Conversation>> {
+    return requestJson(
+      authFetch(`/api/conversations/${conversationId}`, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify({ name }) }),
+      'groupRenameError',
+    );
+  },
+
+  addGroupMember(conversationId: number, userId: number): Promise<ServiceResult<Conversation>> {
+    return requestJson(authFetch(`/api/conversations/${conversationId}/members/${userId}`, { method: 'PUT' }), 'groupAddMemberError');
+  },
+
+  /** Leaves the group; answers what is left unread. */
+  leaveGroup(conversationId: number): Promise<ServiceResult<UnreadMessages>> {
+    return requestJson(authFetch(`/api/conversations/${conversationId}/leave`, { method: 'POST' }), 'groupLeaveError');
   },
 });
 

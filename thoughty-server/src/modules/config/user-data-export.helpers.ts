@@ -1,5 +1,10 @@
 import type { OptInEmailSetting } from '@/database/entities';
-import { keptByReader } from '@/modules/messages/conversations.sql';
+import {
+  DIRECT_WRITER_JOIN,
+  groupMembersJson,
+  keptByReader,
+  shownToReader,
+} from '@/modules/messages/conversations.sql';
 
 /** An opt-in email setting as the data download writes it, null when it was never saved. */
 export function exportOptInEmail(setting: OptInEmailSetting | null) {
@@ -18,18 +23,23 @@ export function exportOptInEmail(setting: OptInEmailSetting | null) {
 }
 
 /**
- * Every conversation the writer is in, with every message in it from either writer that they still have, oldest
- * first: what they wrote and what was written to them. A conversation hidden by a block is still theirs, so it is
- * included; the messages they deleted for themselves, one by one or with the conversation, are not.
+ * Every conversation the writer is in, with every message in it that they still have, oldest first: what they
+ * wrote and what was written to them. A one-to-one conversation hidden by a block is still theirs, so it is
+ * included; in a group, the messages of a writer blocked either way, or whose account is deleted, are left out as
+ * on the Messages page, and so are the messages they deleted for themselves, one by one or with the conversation,
+ * and the groups they left.
  */
 export const CONVERSATIONS_DOWNLOAD_SQL = `
-  SELECT c.id AS conversation_id, c.created_at AS conversation_created_at, o.id AS writer_id, o.username,
-         m.id AS message_id, m.sender_id, m.body, m.entry_id, m.created_at
+  SELECT c.id AS conversation_id, c.created_at AS conversation_created_at, c.is_group, c.name AS group_name,
+         me.is_creator AS created_by_me, o.id AS writer_id, o.username,
+         ${groupMembersJson('c', `'userId', gu.id, 'username', gu.username`)} AS members,
+         m.id AS message_id, m.sender_id, su.username AS sender_username, m.body, m.entry_id, m.created_at
     FROM conversation_members me
     JOIN conversations c ON c.id = me.conversation_id
-    JOIN conversation_members om ON om.conversation_id = c.id AND om.user_id <> me.user_id
-    JOIN users o ON o.id = om.user_id
-    LEFT JOIN messages m ON m.conversation_id = c.id AND ${keptByReader('m', 'me')}
+    ${DIRECT_WRITER_JOIN}
+    LEFT JOIN messages m ON m.conversation_id = c.id
+     AND (CASE WHEN c.is_group THEN ${shownToReader('m', 'me')} ELSE ${keptByReader('m', 'me')} END)
+    LEFT JOIN users su ON su.id = m.sender_id
    WHERE me.user_id = $1
    ORDER BY c.id, m.id
 `;
@@ -37,45 +47,74 @@ export const CONVERSATIONS_DOWNLOAD_SQL = `
 export interface ConversationDownloadRow {
   conversation_id: number;
   conversation_created_at: Date;
-  writer_id: number;
-  username: string;
+  is_group: boolean;
+  group_name: string | null;
+  created_by_me: boolean | null;
+  writer_id: number | null;
+  username: string | null;
+  members: { userId: number; username: string }[] | null;
   message_id: number | null;
   sender_id: number | null;
+  sender_username: string | null;
   body: string | null;
   entry_id: number | null;
   created_at: Date | null;
 }
 
+interface ExportedConversation {
+  id: number;
+  /** The other writer, one-to-one; null for a group. */
+  with: { userId: number; username: string } | null;
+  /** The group's name, whether the writer made it, and its other members; null one-to-one. */
+  group: {
+    name: string | null;
+    createdByMe: boolean;
+    members: { userId: number; username: string }[];
+  } | null;
+  createdAt: Date;
+  messages: {
+    id: number;
+    sentByMe: boolean;
+    from: { userId: number; username: string };
+    body: string;
+    sharedEntryId: number | null;
+    sentAt: Date;
+  }[];
+}
+
+function toExportedConversation(row: ConversationDownloadRow): ExportedConversation {
+  return {
+    id: Number(row.conversation_id),
+    with: row.is_group
+      ? null
+      : { userId: Number(row.writer_id), username: row.username as string },
+    group: row.is_group
+      ? {
+          name: row.group_name,
+          createdByMe: row.created_by_me === true,
+          members: (row.members ?? []).map((member) => ({
+            userId: Number(member.userId),
+            username: member.username,
+          })),
+        }
+      : null,
+    createdAt: row.conversation_created_at,
+    messages: [],
+  };
+}
+
 /** The rows of {@link CONVERSATIONS_DOWNLOAD_SQL} as one item per conversation, each with its messages. */
 export function exportConversations(rows: ConversationDownloadRow[], userId: number) {
-  const conversations = new Map<
-    number,
-    {
-      id: number;
-      with: { userId: number; username: string };
-      createdAt: Date;
-      messages: {
-        id: number;
-        sentByMe: boolean;
-        body: string;
-        sharedEntryId: number | null;
-        sentAt: Date;
-      }[];
-    }
-  >();
+  const conversations = new Map<number, ExportedConversation>();
   for (const row of rows) {
     const id = Number(row.conversation_id);
-    const conversation = conversations.get(id) ?? {
-      id,
-      with: { userId: Number(row.writer_id), username: row.username },
-      createdAt: row.conversation_created_at,
-      messages: [],
-    };
+    const conversation = conversations.get(id) ?? toExportedConversation(row);
     conversations.set(id, conversation);
     if (row.message_id !== null) {
       conversation.messages.push({
         id: Number(row.message_id),
         sentByMe: Number(row.sender_id) === userId,
+        from: { userId: Number(row.sender_id), username: row.sender_username as string },
         body: row.body as string,
         sharedEntryId: row.entry_id === null ? null : Number(row.entry_id),
         sentAt: row.created_at as Date,

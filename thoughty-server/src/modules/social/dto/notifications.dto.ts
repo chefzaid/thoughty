@@ -53,6 +53,20 @@ export class NotificationCommentDto {
   excerpt!: string;
 }
 
+/** The group a message notification is about: its name, or else its members' names. */
+export class NotificationGroupDto {
+  @ApiProperty({ type: String, nullable: true, example: 'Sunday walkers' })
+  name!: string | null;
+
+  @ApiProperty({
+    type: [String],
+    example: ['lena', 'maya'],
+    description:
+      'The other members, by name, leaving out writers blocked either way and deleted accounts, for a group without a name',
+  })
+  memberNames!: string[];
+}
+
 /** The conversation with unread messages, how many, and the newest one by its first words. */
 export class NotificationConversationDto {
   @ApiProperty({ example: 7 })
@@ -66,6 +80,13 @@ export class NotificationConversationDto {
     description: "The newest unread message's first 140 characters",
   })
   excerpt!: string;
+
+  @ApiProperty({
+    type: NotificationGroupDto,
+    nullable: true,
+    description: 'The group, when the messages are in one (the actor wrote the newest); null one-to-one',
+  })
+  group!: NotificationGroupDto | null;
 }
 
 export class NotificationDto {

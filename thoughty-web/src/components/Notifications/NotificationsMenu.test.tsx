@@ -38,7 +38,7 @@ const messageNotification: AppNotification = {
   actor: { id: 4, username: 'noa', avatarUrl: null },
   entry: null,
   comment: null,
-  conversation: { id: 9, messageCount: 3, excerpt: 'See you on Sunday' },
+  conversation: { id: 9, messageCount: 3, excerpt: 'See you on Sunday', group: null },
 };
 const notifications: AppNotification[] = [
   commentNotification,
@@ -229,11 +229,25 @@ describe('notificationMessage', () => {
   });
 
   it('counts the unread messages of a conversation in each language', () => {
-    const one = { ...messageNotification, conversation: { id: 9, messageCount: 1, excerpt: 'Hi' } };
+    const one = { ...messageNotification, conversation: { id: 9, messageCount: 1, excerpt: 'Hi', group: null } };
     expect(notificationMessage(one, 'en', en)).toBe('noa sent you a message');
     expect(notificationMessage(messageNotification, 'fr', fr)).toBe('noa vous a envoyé 3 messages');
     expect(notificationMessage(one, 'fr', fr, true)).toBe('noa vous a écrit');
     expect(notificationMessage({ ...messageNotification, conversation: null }, 'en', en)).toBe('noa sent you a message');
     expect(notificationIcon(messageNotification)).toBe('mail');
+  });
+
+  it('names the group of the messages by its name, or else its members, in each language', () => {
+    const inGroup = (messageCount: number, group: { name: string | null; memberNames: string[] }) =>
+      ({ ...messageNotification, conversation: { id: 12, messageCount, excerpt: 'Hi', group } });
+    expect(notificationMessage(inGroup(1, { name: 'Walkers', memberNames: ['lena', 'noa'] }), 'en', en)).toBe('noa wrote in Walkers');
+    expect(notificationMessage(inGroup(3, { name: null, memberNames: ['lena', 'noa'] }), 'en', en)).toBe(
+      '3 new messages in lena and noa, the newest from noa',
+    );
+    expect(notificationMessage(inGroup(2, { name: null, memberNames: ['lena', 'noa', 'sam'] }), 'fr', fr)).toBe(
+      '2 nouveaux messages dans lena, noa et sam, le dernier de noa',
+    );
+    expect(notificationMessage(inGroup(2, { name: 'Walkers', memberNames: [] }), 'en', en, true)).toBe('New messages in Walkers');
+    expect(notificationMessage(inGroup(1, { name: null, memberNames: [] }), 'fr', fr, true)).toBe('Nouveaux messages dans un groupe');
   });
 });

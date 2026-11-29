@@ -120,7 +120,7 @@ describePostgres('Conversations on PostgreSQL', () => {
     ]);
     expect((await conversations.list(ids.dan)).conversations).toEqual([]);
     expect(
-      (await conversations.list(ids.alice)).conversations.map((row) => row.writer.username),
+      (await conversations.list(ids.alice)).conversations.map((row) => row.writer?.username),
     ).toEqual(['bob']);
     await expect(conversations.thread(ids.dan, id)).rejects.toMatchObject({ status: 404 });
     // Dan's unread message no longer counts for alice

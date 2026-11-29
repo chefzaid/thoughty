@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
 import { NotificationRead } from '@/database/entities';
-import { keptByReader } from '@/modules/messages/conversations.sql';
+import { groupMembersJson, shownToReader } from '@/modules/messages/conversations.sql';
 import type { NotificationDto, NotificationsResponseDto, NotificationType } from './dto';
 
 /** How many notifications the list holds, the most recent first. */
@@ -14,9 +14,11 @@ export const NOTIFICATION_EXCERPT_LENGTH = 140;
  * What a writer is told about, read straight from where it is kept, with the reader as `$1`: comments on their
  * entries and likes on them, likes on their comments, new followers, requests to follow them still waiting
  * for their approval (which become a new follower once approved, and go once declined or withdrawn), and the
- * messages they have not read, one notification per conversation dated by its newest unread message, so a burst
- * of messages is one notification and reading the conversation takes it away (as does deleting those messages or
- * the conversation for themselves). Only what is still there counts: a like
+ * messages they have not read, one notification per conversation (one-to-one or group) dated by its newest unread
+ * message, so a burst of messages is one notification and reading the conversation takes it away (as does
+ * deleting those messages or the conversation for themselves, or leaving the group). In a group, the messages of
+ * a writer blocked either way or muted are not counted, and the notification names the newest other writer.
+ * Only what is still there counts: a like
  * taken back, a comment removed or hidden, a follow ended or an account deleted takes its notification away. It
  * leaves out the reader's own doings, everyone they blocked or who blocked them and the writers they muted, as
  * the feed does, and anything about an entry the feed no longer shows (private again, archived, moderated, in the
@@ -62,7 +64,8 @@ const ACTIVITY_CTE = `
                          AND m.sender_id <> $1
                          AND m.id > me.last_read_message_id
          WHERE me.user_id = $1
-           AND ${keptByReader('m', 'me')}
+           AND ${shownToReader('m', 'me')}
+           AND m.sender_id NOT IN (SELECT id FROM hidden)
          ORDER BY m.conversation_id, m.id DESC
       ) um
   )
@@ -70,7 +73,7 @@ const ACTIVITY_CTE = `
 
 /**
  * The notifications found by {@link ACTIVITY_CTE}, as `a`, with who did it (`u`), the entry (`e`), the comment
- * (`c`) and the newest unread message (`nm`). A message's writer deleted or blocked either way takes it away as
+ * (`c`), the newest unread message (`nm`) and the conversation it is in (`gc`). A message's writer deleted or blocked either way takes it away as
  * the conversation leaves the Messages page.
  */
 const ACTIVITY_FROM = `
@@ -80,6 +83,7 @@ const ACTIVITY_FROM = `
   LEFT JOIN users eu ON eu.id = e.user_id
   LEFT JOIN entry_comments c ON c.id = a.comment_id
   LEFT JOIN messages nm ON nm.id = a.message_id
+  LEFT JOIN conversations gc ON gc.id = a.conversation_id
   LEFT JOIN notification_reads r ON r.user_id = $1
   WHERE a.actor_id <> $1
     AND a.actor_id NOT IN (SELECT id FROM hidden)
@@ -114,6 +118,9 @@ interface NotificationRow {
   conversation_id: number | null;
   message_count: number | null;
   message_excerpt: string | null;
+  is_group: boolean | null;
+  group_name: string | null;
+  group_members: { username: string }[] | null;
 }
 
 @Injectable()
@@ -132,7 +139,8 @@ export class NotificationsService {
                 a.actor_id, u.username, u.avatar_url,
                 a.entry_id, to_char(e.date, 'YYYY-MM-DD') AS entry_date, e.index AS entry_index, e.title AS entry_title,
                 a.comment_id, left(c.content, ${NOTIFICATION_EXCERPT_LENGTH}) AS comment_excerpt,
-                a.conversation_id, a.message_count, left(nm.body, ${NOTIFICATION_EXCERPT_LENGTH}) AS message_excerpt
+                a.conversation_id, a.message_count, left(nm.body, ${NOTIFICATION_EXCERPT_LENGTH}) AS message_excerpt,
+                gc.is_group, gc.name AS group_name, ${groupMembersJson('gc', `'username', gu.username`)} AS group_members
          ${ACTIVITY_FROM}
          ORDER BY a.created_at DESC, a.type, a.actor_id DESC, a.comment_id DESC, a.entry_id DESC,
                   a.conversation_id DESC
@@ -212,6 +220,12 @@ function toNotification(row: NotificationRow): NotificationDto {
             id: Number(row.conversation_id),
             messageCount: Number(row.message_count),
             excerpt: row.message_excerpt as string,
+            group: row.is_group
+              ? {
+                  name: row.group_name,
+                  memberNames: (row.group_members ?? []).map((member) => member.username),
+                }
+              : null,
           },
   };
 }

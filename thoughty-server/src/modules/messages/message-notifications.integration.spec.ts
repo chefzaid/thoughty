@@ -83,7 +83,7 @@ describePostgres('Message notifications and shared entries on PostgreSQL', () =>
         actor: expect.objectContaining({ id: ids.bob, username: 'bob' }),
         entry: null,
         comment: null,
-        conversation: { id: withBob.id, messageCount: 2, excerpt: `Second ${'x'.repeat(133)}` },
+        conversation: { id: withBob.id, messageCount: 2, excerpt: `Second ${'x'.repeat(133)}`, group: null },
       }),
     );
     await expect(notifications.countUnread(ids.alice)).resolves.toBe(2);

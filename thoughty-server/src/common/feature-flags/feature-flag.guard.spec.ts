@@ -5,6 +5,7 @@ import { AttachmentsController } from '@/modules/attachments/attachments.control
 import { BooksController } from '@/modules/books/books.controller';
 import { CloudSyncController } from '@/modules/cloud-sync/cloud-sync.controller';
 import { ConversationsController } from '@/modules/messages/conversations.controller';
+import { GroupConversationsController } from '@/modules/messages/group-conversations.controller';
 import { ReviewController } from '@/modules/review/review.controller';
 import { ShareLinksController } from '@/modules/share-links/share-links.controller';
 import { SharedContentController } from '@/modules/share-links/shared-content.controller';
@@ -85,6 +86,8 @@ const GUARDED_ROUTES: Record<FeatureFlag, Array<[Controller, string]>> = {
     [LeaderboardController, 'getLeaderboard'],
     [ConversationsController, 'list'],
     [ConversationsController, 'send'],
+    [GroupConversationsController, 'create'],
+    [GroupConversationsController, 'leave'],
     [ShareLinksController, 'create'],
     [SharedContentController, 'open'],
     [SharedContentController, 'downloadBook'],

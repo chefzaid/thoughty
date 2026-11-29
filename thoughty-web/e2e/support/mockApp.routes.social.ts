@@ -5,6 +5,7 @@ import { authorId, feedEligibleEntries, likeState, setLiked } from './mockApp.so
 import { handleWriterControlRoutes } from './mockApp.routes.writer-controls';
 import { handleNotificationRoutes } from './mockApp.routes.notifications';
 import { handleMessageRoutes } from './mockApp.routes.messages';
+import { handleGroupRoutes } from './mockApp.routes.groups';
 import {
   authorFollowFields,
   followWriter,
@@ -284,6 +285,7 @@ export async function handleSocialRoutes(context: RouteContext): Promise<boolean
     || (await handleFollowApprovalRoutes(context))
     || (await handleWriterControlRoutes(context))
     || (await handleNotificationRoutes(context))
+    || (await handleGroupRoutes(context))
     || (await handleMessageRoutes(context))
     || (await handleFollowRoutes(context))
     || (await handleLikeRoutes(context))

@@ -8,7 +8,7 @@ import { createTestQueryClient } from '../../test/queryClient';
 import { getTranslation } from '../../utils/translations';
 import DiscussWithSomeoneDialog from './DiscussWithSomeoneDialog';
 
-const services = { open: vi.fn(), send: vi.fn(), fetchFollows: vi.fn() };
+const services = { open: vi.fn(), send: vi.fn(), fetchFollows: vi.fn(), list: vi.fn() };
 
 vi.mock('../../hooks/useAuthenticatedService', () => ({
   useAuthenticatedService: () => services,
@@ -55,6 +55,7 @@ describe('DiscussWithSomeoneDialog', () => {
     });
     services.open.mockResolvedValue({ data: { id: 7 }, error: null });
     services.send.mockResolvedValue({ data: { id: 31 }, error: null });
+    services.list.mockResolvedValue({ data: { conversations: [] }, error: null });
   });
 
   it('says what can be shared, sends the entry with a message to a writer who follows back, and opens the conversation', async () => {
@@ -82,6 +83,33 @@ describe('DiscussWithSomeoneDialog', () => {
     expect(services.open).toHaveBeenCalledWith(3);
     expect(services.send).toHaveBeenCalledWith(7, 'What do you think?', 42);
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('shares the entry in one of the reader’s groups, by its name or members, without opening a conversation', async () => {
+    const user = userEvent.setup();
+    const groupConversation = (id: number, name: string | null) => ({
+      id,
+      writer: null,
+      group: { name, creatorId: 1, isCreator: true, canAddMembers: true, members: [writer(2, 'maya'), writer(4, 'lena')] },
+      lastMessage: null,
+      unreadCount: 0,
+      canWrite: true,
+    });
+    services.list.mockResolvedValue({
+      data: { conversations: [groupConversation(12, 'Walkers'), groupConversation(13, null)] },
+      error: null,
+    });
+    renderDialog();
+
+    expect(await screen.findByText('Or in a group')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'maya and lena' })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Walkers' }));
+    await user.type(screen.getByLabelText('Your message'), 'For all of you');
+    await user.click(screen.getByRole('button', { name: 'Send and open the conversation' }));
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/messages?conversation=12'));
+    expect(services.open).not.toHaveBeenCalled();
+    expect(services.send).toHaveBeenCalledWith(12, 'For all of you', 42);
   });
 
   it('keeps the dialog open and says why when the message could not be sent', async () => {

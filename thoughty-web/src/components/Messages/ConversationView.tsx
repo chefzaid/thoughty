@@ -4,8 +4,10 @@ import type { ChatMessage } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
-import { FeedAvatar } from '../FeedPage/FeedAuthor';
 import LoadingSpinner from '../LoadingSpinner/LoadingSpinner';
+import ConversationAvatar from './ConversationAvatar';
+import { conversationTitle } from './conversationTitle';
+import GroupDetails from './GroupDetails';
 import MessageBubble from './MessageBubble';
 import MessageComposer from './MessageComposer';
 import { useConversationThread } from './useMessages';
@@ -23,9 +25,10 @@ interface ConversationViewProps {
 }
 
 /**
- * One conversation: who it is with, its messages oldest first (earlier ones on request), the field to answer in,
- * and deleting a message or the whole conversation for the reader, once confirmed. A deleted conversation goes
- * back to the list.
+ * One conversation: who it is with (a group by its name or members, with its members and actions), its messages
+ * oldest first (earlier ones on request, each by its writer in a group), the field to answer in, and deleting a
+ * message or the whole conversation for the reader, once confirmed. A deleted or left conversation goes back to
+ * the list.
  */
 export default function ConversationView({ conversationId, language, onBack, theme, t }: ConversationViewProps) {
   const { thread, messages, hasMore, loadingEarlier, loadEarlier, send, deleteMessage, deleteConversation } =
@@ -61,21 +64,30 @@ export default function ConversationView({ conversationId, language, onBack, the
     setDeleteError(await deleteMessage(target.message.id));
   };
 
-  const { writer, canWrite } = thread.data.conversation;
+  const { conversation } = thread.data;
+  const { group, canWrite } = conversation;
+  const title = conversationTitle(conversation, language, t);
+  const deletionMessage = group
+    ? t(pending === 'conversation' ? 'groupConversationDeleteConfirm' : 'groupMessageDeleteConfirm')
+    : t(pending === 'conversation' ? 'conversationDeleteConfirm' : 'messageDeleteConfirm', { username: title });
   return (
-    <section className="messages-thread" aria-label={t('messagesThreadLabel', { username: writer.username })}>
+    <section
+      className="messages-thread"
+      aria-label={group ? t('groupThreadLabel', { name: title }) : t('messagesThreadLabel', { username: title })}
+    >
       <header className="messages-thread-header">
         <button type="button" className="messages-back" onClick={onBack}>
           <span className="codicon codicon-arrow-left" aria-hidden="true" />
           {t('messagesBack')}
         </button>
-        <FeedAvatar author={writer} />
-        <h2>{writer.username}</h2>
+        <ConversationAvatar conversation={conversation} />
+        <h2>{title}</h2>
         <button type="button" className="messages-delete-conversation" onClick={() => setPending('conversation')}>
           <span className="codicon codicon-trash" aria-hidden="true" />
           {t('conversationDelete')}
         </button>
       </header>
+      {group && <GroupDetails conversationId={conversationId} group={group} onLeft={onBack} theme={theme} t={t} />}
       {deleteError && <p className="messages-error" role="alert">{t(deleteError)}</p>}
       {hasMore && (
         <button type="button" className="messages-earlier" disabled={loadingEarlier} onClick={() => void loadEarlier()}>
@@ -83,7 +95,7 @@ export default function ConversationView({ conversationId, language, onBack, the
         </button>
       )}
       {messages.length === 0 ? (
-        <p className="messages-note">{t('messagesThreadEmpty', { username: writer.username })}</p>
+        <p className="messages-note">{group ? t('groupThreadEmpty') : t('messagesThreadEmpty', { username: title })}</p>
       ) : (
         <div className="messages-log" ref={logRef} role="log" aria-live="polite">
           <ol>
@@ -91,6 +103,7 @@ export default function ConversationView({ conversationId, language, onBack, the
               <MessageBubble
                 key={message.id}
                 message={message}
+                showSender={group !== null && !message.mine}
                 language={language}
                 timeFormat={timeFormat}
                 onDelete={(target) => setPending({ message: target })}
@@ -101,14 +114,14 @@ export default function ConversationView({ conversationId, language, onBack, the
         </div>
       )}
       {canWrite
-        ? <MessageComposer key={conversationId} username={writer.username} onSend={send} t={t} />
+        ? <MessageComposer key={conversationId} username={title} onSend={send} t={t} />
         : <p className="messages-note" role="note">{t('messagesReadOnly')}</p>}
       <ConfirmModal
         isOpen={pending !== null}
         onClose={() => setPending(null)}
         onConfirm={() => void confirmDeletion()}
         title={t(pending === 'conversation' ? 'conversationDeleteTitle' : 'messageDeleteTitle')}
-        message={t(pending === 'conversation' ? 'conversationDeleteConfirm' : 'messageDeleteConfirm', { username: writer.username })}
+        message={deletionMessage}
         theme={theme}
         t={t}
       />

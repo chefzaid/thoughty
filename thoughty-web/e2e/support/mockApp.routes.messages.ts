@@ -14,10 +14,23 @@ interface MockMessage {
   entryId?: number;
 }
 
-/** A seeded conversation: who with, its messages oldest first, and the newest one the reader has read. */
+/** A group in the mock: its name, who made it while still in it, and the other members. */
+export interface MockGroup {
+  name: string | null;
+  creatorId: number | null;
+  members: ConversationWriter[];
+  /** Members who left, whose messages stay under their name. */
+  formerMembers?: ConversationWriter[];
+}
+
+/**
+ * A seeded conversation: who with (one writer, or a group), its messages oldest first, and the newest one the
+ * reader has read.
+ */
 export interface MockConversation {
   id: number;
-  writer: ConversationWriter;
+  writer: ConversationWriter | null;
+  group?: MockGroup;
   messages: MockMessage[];
   lastReadMessageId: number;
 }
@@ -42,9 +55,11 @@ export function createMockMessagesState(conversations: MockConversation[] = []):
 }
 
 const PAGE_SIZE = 50;
+/** How many writers a group holds, its creator included, as the API allows. */
+export const GROUP_MEMBER_LIMIT = 20;
 
 /** The writers the reader follows who follow them back, as `GET /api/follows` lists them. */
-function writerToMessage(state: MockAppState, id: number): ConversationWriter | null {
+export function writerToMessage(state: MockAppState, id: number): ConversationWriter | null {
   const follower = state.writers.followers.find((writer) => writer.id === id);
   return follower && state.followedUserIds.includes(id)
     ? { id: follower.id, username: follower.username, avatarUrl: follower.avatarUrl }
@@ -57,11 +72,19 @@ function publicEntry(state: MockAppState, entryId: number | undefined) {
   return entry && entry.visibility === 'public' && !entry.is_archived ? entry : null;
 }
 
-const toMessage = (state: MockAppState, conversationId: number, { entryId, ...message }: MockMessage) => {
+/** Who wrote a message: the reader, the other writer, or a member of the group now or before. */
+function senderOf(state: MockAppState, conversation: MockConversation, senderId: number): ConversationWriter {
+  if (senderId === state.user.id) return { id: state.user.id, username: state.user.username, avatarUrl: null };
+  const known = [conversation.writer, ...(conversation.group?.members ?? []), ...(conversation.group?.formerMembers ?? [])];
+  return known.find((writer) => writer?.id === senderId) ?? { id: senderId, username: `writer${senderId}`, avatarUrl: null };
+}
+
+const toMessage = (state: MockAppState, conversation: MockConversation, { entryId, ...message }: MockMessage) => {
   const entry = publicEntry(state, entryId);
   return {
     ...message,
-    conversationId,
+    conversationId: conversation.id,
+    sender: senderOf(state, conversation, message.senderId),
     mine: message.senderId === state.user.id,
     entry: entry ? { id: entry.id, date: entry.date, index: entry.index, title: entry.title ?? null } : null,
     entryUnavailable: entryId !== undefined && !entry,
@@ -71,18 +94,28 @@ const toMessage = (state: MockAppState, conversationId: number, { entryId, ...me
 const unreadIn = (state: MockAppState, conversation: MockConversation) =>
   conversation.messages.filter((message) => message.senderId !== state.user.id && message.id > conversation.lastReadMessageId).length;
 
-function toSummary(state: MockAppState, conversation: MockConversation) {
+export function toSummary(state: MockAppState, conversation: MockConversation) {
   const last = conversation.messages.at(-1);
+  const { group } = conversation;
   return {
     id: conversation.id,
     writer: conversation.writer,
-    lastMessage: last ? toMessage(state, conversation.id, last) : null,
+    group: group
+      ? {
+          name: group.name,
+          creatorId: group.creatorId,
+          isCreator: group.creatorId === state.user.id,
+          canAddMembers: group.creatorId === state.user.id && group.members.length + 1 < GROUP_MEMBER_LIMIT,
+          members: group.members,
+        }
+      : null,
+    lastMessage: last ? toMessage(state, conversation, last) : null,
     unreadCount: unreadIn(state, conversation),
-    canWrite: writerToMessage(state, conversation.writer.id) !== null,
+    canWrite: group !== undefined || (conversation.writer !== null && writerToMessage(state, conversation.writer.id) !== null),
   };
 }
 
-const unreadCount = (state: MockAppState) =>
+export const unreadCount = (state: MockAppState) =>
   state.messages.conversations.reduce((count, conversation) => count + unreadIn(state, conversation), 0);
 
 /**
@@ -95,15 +128,21 @@ export function messageNotifications(state: MockAppState): components['schemas']
     const newest = unread.at(-1);
     if (!newest) return [];
     const readAt = state.messages.notificationsReadAt;
+    const { group } = conversation;
     return [{
       id: `message:${conversation.id}`,
       type: 'message' as const,
       createdAt: newest.createdAt,
       unread: readAt === null || newest.createdAt > readAt,
-      actor: conversation.writer,
+      actor: senderOf(state, conversation, newest.senderId),
       entry: null,
       comment: null,
-      conversation: { id: conversation.id, messageCount: unread.length, excerpt: newest.body.slice(0, 140) },
+      conversation: {
+        id: conversation.id,
+        messageCount: unread.length,
+        excerpt: newest.body.slice(0, 140),
+        group: group ? { name: group.name, memberNames: group.members.map((member) => member.username) } : null,
+      },
     }];
   });
 }
@@ -154,7 +193,7 @@ async function handleConversationRoutes(context: RouteContext): Promise<boolean>
     const page = older.slice(-PAGE_SIZE);
     await fulfillJson(route, {
       conversation: toSummary(state, conversation),
-      messages: page.map((message) => toMessage(state, conversation.id, message)),
+      messages: page.map((message) => toMessage(state, conversation, message)),
       hasMore: older.length > page.length,
     });
     return true;
@@ -190,7 +229,7 @@ async function handleConversationRoutes(context: RouteContext): Promise<boolean>
     };
     conversation.messages.push(message);
     conversation.lastReadMessageId = message.id;
-    await fulfillJson(route, toMessage(state, conversation.id, message), { status: 201 });
+    await fulfillJson(route, toMessage(state, conversation, message), { status: 201 });
     return true;
   }
   if (match[2] === '/read' && method === 'PUT') {
@@ -201,7 +240,7 @@ async function handleConversationRoutes(context: RouteContext): Promise<boolean>
   return false;
 }
 
-/** Messages between the reader and the writers they follow who follow them back. */
+/** Messages between the reader and the writers they follow who follow them back, and in groups. */
 export async function handleMessageRoutes(context: RouteContext): Promise<boolean> {
   const { route, request, pathname, state } = context;
   if (pathname === '/api/conversations' && request.method() === 'GET') {
@@ -222,7 +261,7 @@ export async function handleMessageRoutes(context: RouteContext): Promise<boolea
       await fulfillApiError(route, 404, 'USER_NOT_FOUND', 'User not found');
       return true;
     }
-    let conversation = state.messages.conversations.find((candidate) => candidate.writer.id === writer.id);
+    let conversation = state.messages.conversations.find((candidate) => candidate.writer?.id === writer.id);
     if (!conversation) {
       conversation = { id: state.messages.nextConversationId++, writer, messages: [], lastReadMessageId: 0 };
       state.messages.conversations.push(conversation);

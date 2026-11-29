@@ -3,11 +3,15 @@ import { ConversationsService, MESSAGE_PAGE_SIZE } from './conversations.service
 
 const summaryRow = (overrides: Record<string, unknown> = {}) => ({
   id: 7,
+  is_group: false,
+  group_name: null,
   writer_id: 2,
   username: 'maya',
   avatar_url: null,
   last_id: 30,
   last_sender_id: 2,
+  last_sender_username: 'maya',
+  last_sender_avatar_url: null,
   last_body: 'See you there',
   last_created_at: new Date('2026-11-28T08:30:00Z'),
   last_shared_entry_ref: null,
@@ -17,6 +21,9 @@ const summaryRow = (overrides: Record<string, unknown> = {}) => ({
   last_entry_title: null,
   unread_count: '1',
   can_write: true,
+  members: null,
+  member_count: null,
+  creator_id: null,
   ...overrides,
 });
 
@@ -24,6 +31,8 @@ const messageRow = (id: number, senderId = 4, overrides: Record<string, unknown>
   id,
   conversation_id: 7,
   sender_id: senderId,
+  sender_username: `writer${senderId}`,
+  sender_avatar_url: null,
   body: `Message ${id}`,
   created_at: new Date('2026-11-28T08:00:00Z'),
   shared_entry_ref: null,
@@ -60,10 +69,12 @@ describe('ConversationsService', () => {
     expect(conversations[0]).toEqual({
       id: 7,
       writer: { id: 2, username: 'maya', avatarUrl: null },
+      group: null,
       lastMessage: {
         id: 30,
         conversationId: 7,
         senderId: 2,
+        sender: { id: 2, username: 'maya', avatarUrl: null },
         mine: false,
         body: 'See you there',
         createdAt: '2026-11-28T08:30:00.000Z',

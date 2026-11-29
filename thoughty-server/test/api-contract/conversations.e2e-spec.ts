@@ -153,7 +153,7 @@ describeContract('conversations', (context) => {
         id: `message:${conversation.id}`,
         actor: expect.objectContaining({ id: alice.id }),
         entry: null,
-        conversation: { id: conversation.id, messageCount: 2, excerpt: 'One more thing' },
+        conversation: { id: conversation.id, messageCount: 2, excerpt: 'One more thing', group: null },
       }),
     ]);
 

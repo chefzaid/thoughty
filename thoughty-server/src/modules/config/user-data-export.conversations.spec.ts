@@ -26,44 +26,52 @@ function build(followRepository: ReturnType<typeof emptyRepository>) {
   );
 }
 
+const downloadRow = (overrides: Record<string, unknown>) => ({
+  conversation_id: 7,
+  conversation_created_at: new Date('2026-11-20T08:00:00Z'),
+  is_group: false,
+  group_name: null,
+  created_by_me: null,
+  writer_id: 2,
+  username: 'maya',
+  members: null,
+  message_id: null,
+  sender_id: null,
+  sender_username: null,
+  body: null,
+  entry_id: null,
+  created_at: null,
+  ...overrides,
+});
+
 describe('UserDataExportService conversations', () => {
-  it('writes each conversation with its writer and every message both ways with the entry it shared, an empty one included', async () => {
+  it('writes each conversation with its writer or its group and every message both ways with who wrote it and the entry it shared, an empty one included', async () => {
     const follows = emptyRepository();
     const created = new Date('2026-11-20T08:00:00Z');
+    const sent = (id: number, senderId: number, username: string, body: string) => ({
+      message_id: id,
+      sender_id: senderId,
+      sender_username: username,
+      body,
+      created_at: new Date(`2026-11-20T08:0${id - 29}:00Z`),
+    });
     follows.query.mockResolvedValue([
-      {
-        conversation_id: 7,
-        conversation_created_at: created,
-        writer_id: 2,
-        username: 'maya',
-        message_id: 30,
-        sender_id: 1,
-        body: 'Hello',
-        entry_id: 42,
-        created_at: new Date('2026-11-20T08:01:00Z'),
-      },
-      {
-        conversation_id: 7,
-        conversation_created_at: created,
-        writer_id: 2,
-        username: 'maya',
-        message_id: 31,
-        sender_id: 2,
-        body: 'Hi!',
-        entry_id: null,
-        created_at: new Date('2026-11-20T08:02:00Z'),
-      },
-      {
-        conversation_id: 9,
-        conversation_created_at: created,
-        writer_id: 3,
-        username: 'omar',
-        message_id: null,
-        sender_id: null,
-        body: null,
-        entry_id: null,
-        created_at: null,
-      },
+      downloadRow({ ...sent(30, 1, 'alice', 'Hello'), entry_id: 42 }),
+      downloadRow(sent(31, 2, 'maya', 'Hi!')),
+      downloadRow({ conversation_id: 9, writer_id: 3, username: 'omar' }),
+      downloadRow({
+        conversation_id: 12,
+        is_group: true,
+        group_name: 'Sunday walkers',
+        created_by_me: false,
+        writer_id: null,
+        username: null,
+        members: [
+          { userId: 2, username: 'maya' },
+          { userId: 4, username: 'lena' },
+        ],
+        ...sent(32, 4, 'lena', 'Who is in?'),
+      }),
     ]);
 
     const data = await build(follows).downloadData(1);
@@ -73,11 +81,13 @@ describe('UserDataExportService conversations', () => {
       {
         id: 7,
         with: { userId: 2, username: 'maya' },
+        group: null,
         createdAt: created,
         messages: [
           {
             id: 30,
             sentByMe: true,
+            from: { userId: 1, username: 'alice' },
             body: 'Hello',
             sharedEntryId: 42,
             sentAt: new Date('2026-11-20T08:01:00Z'),
@@ -85,20 +95,58 @@ describe('UserDataExportService conversations', () => {
           {
             id: 31,
             sentByMe: false,
+            from: { userId: 2, username: 'maya' },
             body: 'Hi!',
             sharedEntryId: null,
             sentAt: new Date('2026-11-20T08:02:00Z'),
           },
         ],
       },
-      { id: 9, with: { userId: 3, username: 'omar' }, createdAt: created, messages: [] },
+      { id: 9, with: { userId: 3, username: 'omar' }, group: null, createdAt: created, messages: [] },
+      {
+        id: 12,
+        with: null,
+        group: {
+          name: 'Sunday walkers',
+          createdByMe: false,
+          members: [
+            { userId: 2, username: 'maya' },
+            { userId: 4, username: 'lena' },
+          ],
+        },
+        createdAt: created,
+        messages: [
+          {
+            id: 32,
+            sentByMe: false,
+            from: { userId: 4, username: 'lena' },
+            body: 'Who is in?',
+            sharedEntryId: null,
+            sentAt: new Date('2026-11-20T08:03:00Z'),
+          },
+        ],
+      },
     ]);
   });
 
-  it('leaves out the messages the writer deleted for themselves, one by one or with the conversation', () => {
+  it('writes a group without members left as an empty list', async () => {
+    const follows = emptyRepository();
+    follows.query.mockResolvedValue([
+      downloadRow({ is_group: true, created_by_me: true, writer_id: null, username: null }),
+    ]);
+
+    const data = await build(follows).downloadData(1);
+
+    expect(data.conversations).toEqual([
+      expect.objectContaining({ group: { name: null, createdByMe: true, members: [] } }),
+    ]);
+  });
+
+  it('leaves out the messages the writer deleted for themselves, one by one or with the conversation, and in a group those of writers blocked either way', () => {
     expect(CONVERSATIONS_DOWNLOAD_SQL).toContain('m.id > me.deleted_up_to_message_id');
     expect(CONVERSATIONS_DOWNLOAD_SQL).toContain(
       'SELECT 1 FROM message_deletions md WHERE md.message_id = m.id AND md.user_id = $1',
     );
+    expect(CONVERSATIONS_DOWNLOAD_SQL).toContain('ub.blocked_id = m.sender_id');
   });
 });

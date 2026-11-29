@@ -69,7 +69,7 @@ test.describe('messages', () => {
     await expect(maya).toContainText('2 new');
     // Only the writers who follow the reader back can be written to
     const writeTo = page.getByRole('region', { name: 'Write to' });
-    await expect(writeTo.getByRole('button')).toHaveCount(2);
+    await expect(writeTo.getByRole('button', { name: /^Write to / })).toHaveCount(2);
     await expect(writeTo.getByRole('button', { name: 'Write to lena' })).toBeVisible();
     await expect(writeTo.getByRole('button', { name: 'Write to maya' })).toBeVisible();
     expect(await axeViolations(page, '.messages-page')).toEqual([]);
@@ -112,7 +112,7 @@ test.describe('messages', () => {
     await thread.getByRole('button', { name: 'Send' }).click();
     await expect(thread.getByRole('log')).toContainText('Hello lena!');
     await expect(page.getByRole('region', { name: 'Conversations' }).getByRole('button', { name: /lena/ })).toContainText('You: Hello lena!');
-    expect(state.messages.conversations.map((conversation) => conversation.writer.username)).toEqual(['lena']);
+    expect(state.messages.conversations.map((conversation) => conversation.writer?.username)).toEqual(['lena']);
 
     // Back goes to the list without a conversation open
     await page.goBack();

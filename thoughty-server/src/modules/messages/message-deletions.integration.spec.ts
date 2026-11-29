@@ -78,7 +78,7 @@ describePostgres('Deleting messages and conversations for oneself on PostgreSQL'
       }),
     );
     const [bell] = await messageNotifications(ids.alice);
-    expect(bell.conversation).toEqual({ id, messageCount: 1, excerpt: 'Sure' });
+    expect(bell.conversation).toEqual({ id, messageCount: 1, excerpt: 'Sure', group: null });
     await expect(downloaded(ids.alice)).resolves.toEqual(['Lunch?', 'Sure']);
     // Bob still has it
     await expect(bodies(ids.bob, id)).resolves.toEqual(['Lunch?', 'Sure', 'Where?']);
@@ -119,7 +119,7 @@ describePostgres('Deleting messages and conversations for oneself on PostgreSQL'
 
   it('deletes a conversation for one writer until a new message brings it back with only what is newer', async () => {
     const [withCarol, withBob] = (await conversations.list(ids.alice)).conversations;
-    expect(withBob.writer.username).toBe('bob');
+    expect(withBob.writer?.username).toBe('bob');
 
     await expect(conversations.deleteConversation(ids.alice, withBob.id)).resolves.toEqual({
       unreadCount: 1,

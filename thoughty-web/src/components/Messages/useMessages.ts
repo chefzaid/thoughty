@@ -15,7 +15,7 @@ import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 
 export const CONVERSATIONS_QUERY_KEY = ['conversations'] as const;
 export const UNREAD_MESSAGES_QUERY_KEY = ['conversations', 'unread'] as const;
-const threadKey = (conversationId: number) => ['conversations', 'thread', conversationId] as const;
+export const threadKey = (conversationId: number) => ['conversations', 'thread', conversationId] as const;
 
 /** How often the open conversation, the list and the unread count are read again while the page is in front. */
 export const THREAD_POLL_MS = 20_000;

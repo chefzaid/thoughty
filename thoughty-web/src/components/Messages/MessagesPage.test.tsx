@@ -32,6 +32,7 @@ const message = (id: number, body: string, mine = false): ChatMessage => ({
   id,
   conversationId: 7,
   senderId: mine ? 1 : 2,
+  sender: mine ? { id: 1, username: 'reader', avatarUrl: null } : { id: 2, username: 'maya', avatarUrl: null },
   mine,
   body,
   createdAt: '2026-11-28T08:30:00.000Z',
@@ -41,6 +42,7 @@ const message = (id: number, body: string, mine = false): ChatMessage => ({
 const conversation = (overrides: Partial<Conversation> = {}): Conversation => ({
   id: 7,
   writer: { id: 2, username: 'maya', avatarUrl: null },
+  group: null,
   lastMessage: message(30, 'See you Sunday'),
   unreadCount: 2,
   canWrite: true,

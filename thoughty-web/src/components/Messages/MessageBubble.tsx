@@ -5,6 +5,8 @@ import MessageSharedEntry from './MessageSharedEntry';
 
 interface MessageBubbleProps {
   readonly message: ChatMessage;
+  /** Names its writer above it: another member's message in a group. */
+  readonly showSender?: boolean;
   readonly language: Language;
   readonly timeFormat: Intl.DateTimeFormat;
   /** Asks to delete the message for the reader. */
@@ -12,10 +14,14 @@ interface MessageBubbleProps {
   readonly t: TranslationFunction;
 }
 
-/** One message in a conversation: its text, the entry it shares, when it was sent, and deleting it for oneself. */
-export default function MessageBubble({ message, language, timeFormat, onDelete, t }: MessageBubbleProps) {
+/**
+ * One message in a conversation: who wrote it in a group, its text, the entry it shares, when it was sent, and
+ * deleting it for oneself.
+ */
+export default function MessageBubble({ message, showSender = false, language, timeFormat, onDelete, t }: MessageBubbleProps) {
   return (
     <li className={`messages-bubble${message.mine ? ' mine' : ''}`}>
+      {showSender && <span className="messages-bubble-sender">{message.sender.username}</span>}
       <p className="privacy-text">{message.body}</p>
       <MessageSharedEntry message={message} language={language} t={t} />
       <div className="messages-bubble-meta">

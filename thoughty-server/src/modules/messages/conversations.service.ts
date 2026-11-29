@@ -5,8 +5,17 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import type { DataSource, EntityManager } from 'typeorm';
+import type { DataSource } from 'typeorm';
 import { apiError } from '@/common/errors';
+import {
+  findSummary,
+  insertMessage,
+  lockConversation,
+  toMessage,
+  toSummary,
+  type MessageRow,
+  type SummaryRow,
+} from './conversation-rows';
 import {
   CAN_WRITE_TO_SQL,
   CONVERSATION_SUMMARY_SQL,
@@ -30,39 +39,6 @@ export const CONVERSATION_LIST_LIMIT = 100;
 /** How many messages a thread reads at once, the newest first. */
 export const MESSAGE_PAGE_SIZE = 50;
 
-interface SummaryRow {
-  id: number;
-  writer_id: number;
-  username: string;
-  avatar_url: string | null;
-  last_id: number | null;
-  last_sender_id: number | null;
-  last_body: string | null;
-  last_created_at: Date | null;
-  last_shared_entry_ref: number | null;
-  last_entry_id: number | null;
-  last_entry_date: string | null;
-  last_entry_index: number | null;
-  last_entry_title: string | null;
-  unread_count: number | string;
-  can_write: boolean;
-}
-
-interface MessageRow {
-  id: number;
-  conversation_id: number;
-  sender_id: number;
-  body: string;
-  created_at: Date;
-  /** The entry the message shares, whether or not the reader may still read it. */
-  shared_entry_ref: number | null;
-  /** That entry while the reader may read it, with its day, number and title; null otherwise. */
-  entry_id: number | null;
-  entry_date: string | null;
-  entry_index: number | null;
-  entry_title: string | null;
-}
-
 interface ShareableEntryRow {
   id: number;
   date: string;
@@ -72,8 +48,9 @@ interface ShareableEntryRow {
 }
 
 /**
- * One-to-one conversations between writers who follow each other. A conversation stays readable when they no
- * longer do, and leaves both lists while either has blocked the other or the other's account is deleted.
+ * Conversations: one-to-one between writers who follow each other, and groups (see GroupConversationsService).
+ * A one-to-one conversation stays readable when they no longer follow each other, and leaves both lists while
+ * either has blocked the other or the other's account is deleted.
  */
 @Injectable()
 export class ConversationsService {
@@ -159,8 +136,9 @@ export class ConversationsService {
   }
 
   /**
-   * Sends a message, which the sender has read; only while the two writers follow each other. It may share one
-   * of the sender's public entries, which the other writer can then already read in the feed.
+   * Sends a message, which the sender has read; one-to-one only while the two writers follow each other, in a
+   * group by any member. It may share one of the sender's public entries, which each reader is shown while they
+   * may read it in the feed.
    */
   async send(
     userId: number,
@@ -173,31 +151,28 @@ export class ConversationsService {
       throw apiError(ForbiddenException, 'CONVERSATION_READ_ONLY');
     }
     const entry = entryId === undefined ? null : await this.shareableEntry(userId, entryId);
-    const row = await this.dataSource.transaction(async (manager) => {
-      const [message] = (await manager.query(
-        `INSERT INTO messages (conversation_id, sender_id, body, entry_id) VALUES ($1, $2, $3, $4)
-         RETURNING id, conversation_id, sender_id, body, created_at`,
-        [conversationId, userId, body, entry?.id ?? null],
-      )) as MessageRow[];
-      await manager.query('UPDATE conversations SET last_message_at = $2 WHERE id = $1', [
-        conversationId,
-        message.created_at,
-      ]);
-      await manager.query(
-        `UPDATE conversation_members SET last_read_message_id = GREATEST(last_read_message_id, $3)
-          WHERE conversation_id = $1 AND user_id = $2`,
-        [conversationId, userId, message.id],
-      );
-      return message;
-    });
-    return { ...toMessage({ ...row, shared_entry_ref: null, entry_id: null }, userId), entry };
+    const row = await this.dataSource.transaction((manager) =>
+      insertMessage(manager, conversationId, userId, body, entry?.id ?? null),
+    );
+    const sent = toMessage(
+      {
+        ...row,
+        shared_entry_ref: null,
+        entry_id: null,
+        entry_date: null,
+        entry_index: null,
+        entry_title: null,
+      },
+      userId,
+    );
+    return { ...sent, entry };
   }
 
   /**
    * The sender's entry a message may share: a public one the feed shows. Anyone else's, or one in the recycle
    * bin, answers as missing.
    */
-  private async shareableEntry(userId: number, entryId: number): Promise<MessageEntryDto> {
+  async shareableEntry(userId: number, entryId: number): Promise<MessageEntryDto> {
     const [entry] = (await this.dataSource.query(SHAREABLE_ENTRY_SQL, [
       userId,
       entryId,
@@ -287,70 +262,7 @@ export class ConversationsService {
   }
 
   /** One conversation the reader is in and may see; any other answers as missing. */
-  private async summary(userId: number, conversationId: number): Promise<ConversationSummaryDto> {
-    const [row] = (await this.dataSource.query(`${CONVERSATION_SUMMARY_SQL} AND c.id = $2`, [
-      userId,
-      conversationId,
-    ])) as SummaryRow[];
-    if (!row) {
-      throw apiError(NotFoundException, 'CONVERSATION_NOT_FOUND');
-    }
-    return toSummary(row, userId);
+  private summary(userId: number, conversationId: number): Promise<ConversationSummaryDto> {
+    return findSummary(this.dataSource, userId, conversationId);
   }
-}
-
-/**
- * Holds the conversation's row until the transaction ends, so two writers deleting the same message at once
- * see each other's deletion and the second one deletes it for good.
- */
-async function lockConversation(manager: EntityManager, conversationId: number): Promise<void> {
-  await manager.query('SELECT id FROM conversations WHERE id = $1 FOR UPDATE', [conversationId]);
-}
-
-function toMessage(row: MessageRow, userId: number): MessageDto {
-  return {
-    id: Number(row.id),
-    conversationId: Number(row.conversation_id),
-    senderId: Number(row.sender_id),
-    mine: Number(row.sender_id) === userId,
-    body: row.body,
-    createdAt: new Date(row.created_at).toISOString(),
-    entry:
-      row.entry_id === null
-        ? null
-        : {
-            id: Number(row.entry_id),
-            date: row.entry_date as string,
-            index: Number(row.entry_index),
-            title: row.entry_title,
-          },
-    entryUnavailable: row.shared_entry_ref !== null && row.entry_id === null,
-  };
-}
-
-function toSummary(row: SummaryRow, userId: number): ConversationSummaryDto {
-  return {
-    id: Number(row.id),
-    writer: { id: Number(row.writer_id), username: row.username, avatarUrl: row.avatar_url },
-    lastMessage:
-      row.last_id === null
-        ? null
-        : toMessage(
-            {
-              id: row.last_id,
-              conversation_id: row.id,
-              sender_id: row.last_sender_id as number,
-              body: row.last_body as string,
-              created_at: row.last_created_at as Date,
-              shared_entry_ref: row.last_shared_entry_ref,
-              entry_id: row.last_entry_id,
-              entry_date: row.last_entry_date,
-              entry_index: row.last_entry_index,
-              entry_title: row.last_entry_title,
-            },
-            userId,
-          ),
-    unreadCount: Number(row.unread_count),
-    canWrite: row.can_write === true,
-  };
 }

@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { AccountService } from './account.service';
+import { LEAVE_GROUPS_SQL } from '@/modules/messages/conversations.sql';
 import {
   createAuthServiceMocks,
   createAuthServices,
@@ -79,6 +80,7 @@ describe('AccountService', () => {
       expect(result.success).toBe(true);
       expect(refreshTokenRepository.delete).toHaveBeenCalledWith({ userId: 1 });
       expect(accessTokenRepository.delete).toHaveBeenCalledWith({ userId: 1 });
+      expect(userRepository.query).toHaveBeenCalledWith(LEAVE_GROUPS_SQL, [1]);
       expect(emailService.sendAccountDeletionEmail).toHaveBeenCalledWith('test@example.com', undefined);
     });
 

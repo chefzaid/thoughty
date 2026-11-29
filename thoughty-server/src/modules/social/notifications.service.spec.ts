@@ -23,6 +23,9 @@ describe('NotificationsService', () => {
     conversation_id: null,
     message_count: null,
     message_excerpt: null,
+    is_group: null,
+    group_name: null,
+    group_members: null,
     ...overrides,
   });
 
@@ -74,7 +77,7 @@ describe('NotificationsService', () => {
         actor: { id: 7, username: 'noa', avatarUrl: null },
         entry: null,
         comment: null,
-        conversation: { id: 9, messageCount: 3, excerpt: 'See you' },
+        conversation: { id: 9, messageCount: 3, excerpt: 'See you', group: null },
       }),
     ]);
   });
@@ -110,6 +113,26 @@ describe('NotificationsService', () => {
     expect(statement).toContain('e.user_id NOT IN (SELECT id FROM blocked)');
     // New since last opened, or since ever without a row
     expect(statement).toContain("a.created_at > COALESCE(r.read_at, '-infinity'::timestamptz)");
+  });
+
+  it('names the group of a message notification by its name or its members, leaving out the hidden writers', async () => {
+    repository.query
+      .mockResolvedValueOnce([
+        row({ type: 'message', actor_id: 7, username: 'noa', conversation_id: 12, message_count: 1, message_excerpt: 'Hi all', is_group: true, group_name: 'Walkers', group_members: [{ username: 'lena' }, { username: 'noa' }] }),
+        row({ type: 'message', actor_id: 8, username: 'max', conversation_id: 13, message_count: 2, message_excerpt: 'Yo', is_group: true, group_members: null }),
+      ])
+      .mockResolvedValueOnce([{ count: 0 }]);
+
+    const { notifications } = await service.list(5);
+
+    expect(notifications.map((notification) => notification.conversation?.group)).toEqual([
+      { name: 'Walkers', memberNames: ['lena', 'noa'] },
+      { name: null, memberNames: [] },
+    ]);
+    // A group's messages from writers blocked either way, muted or deleted are not counted
+    expect(sql(0)).toContain('m.sender_id NOT IN (SELECT id FROM hidden)');
+    expect(sql(0)).toContain('ws.deleted_at IS NULL');
+    expect(sql(0)).toContain('LEFT JOIN conversations gc ON gc.id = a.conversation_id');
   });
 
   it('counts nothing when the database answers no row', async () => {
