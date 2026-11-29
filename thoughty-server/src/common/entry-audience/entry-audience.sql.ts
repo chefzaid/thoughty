@@ -40,15 +40,24 @@ export function audienceIncludes(e: string, viewer: string | null): string {
 }
 
 /**
- * The entry `e` is in the feed for the reader: its audience includes them, moderation shows it, and it is neither
- * archived nor in the recycle bin. (Its writer's account and blocks for a public entry are the caller's: they join
- * the writer differently.)
+ * The writer `u` (an alias of `users`) may not share for now: moderation suspended them until a later moment, or
+ * banned them for good. Their private journal is untouched; only what reaches someone else is.
+ */
+export function sharingRestricted(u: string): string {
+  return `(${u}.sharing_banned_at IS NOT NULL OR ${u}.sharing_suspended_until > CURRENT_TIMESTAMP)`;
+}
+
+/**
+ * The entry `e` is in the feed for the reader: its audience includes them, moderation shows it, its writer is not
+ * suspended or banned from sharing, and it is neither archived nor in the recycle bin. (Its writer's account and
+ * blocks for a public entry are the caller's: they join the writer differently.)
  */
 export function inFeedFor(e: string, viewer: string | null): string {
   return `${audienceIncludes(e, viewer)}
    AND ${e}.moderation_status = 'visible'
    AND ${e}.is_archived = false
-   AND ${e}.deleted_at IS NULL`;
+   AND ${e}.deleted_at IS NULL
+   AND NOT EXISTS (SELECT 1 FROM users ea_w WHERE ea_w.id = ${e}.user_id AND ${sharingRestricted('ea_w')})`;
 }
 
 /**

@@ -44,6 +44,12 @@ describe('ContactMessageDto', () => {
     await expect(invalidPropertiesLikeApi(ContactMessageDto, { ...valid, name: 'Tab\there' })).resolves.toEqual(['name']);
   });
 
+  it('takes a question or an appeal as its topic, and nothing else', async () => {
+    await expect(invalidPropertiesLikeApi(ContactMessageDto, { ...valid, topic: 'appeal' })).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(ContactMessageDto, { ...valid, topic: 'question' })).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(ContactMessageDto, { ...valid, topic: 'complaint' })).resolves.toEqual(['topic']);
+  });
+
   it('refuses unknown properties', async () => {
     await expect(invalidPropertiesLikeApi(ContactMessageDto, { ...valid, to: 'someone@example.com' })).resolves.toEqual(['to']);
   });

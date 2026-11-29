@@ -16,6 +16,7 @@ const LEGAL_SECTIONS: Record<LegalPageType, readonly (readonly [string, string])
     ['privacyDataTitle', 'privacyDataBody'],
     ['privacyControlTitle', 'privacyControlBody'],
     ['privacySecurityTitle', 'privacySecurityBody'],
+    ['privacyModerationTitle', 'privacyModerationBody'],
   ],
   terms: [
     ['termsUseTitle', 'termsUseBody'],

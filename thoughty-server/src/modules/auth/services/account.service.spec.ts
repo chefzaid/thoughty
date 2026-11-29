@@ -46,6 +46,12 @@ describe('AccountService', () => {
       expect(result.id).toBe(1);
       expect(result.email).toBe('test@example.com');
       expect(result.emailVerified).toBe(false);
+      expect(result.isAdmin).toBe(false);
+    });
+
+    it('says whether the account may open the moderation queue', async () => {
+      userRepository.findOne.mockResolvedValue({ ...mockUser, isAdmin: true });
+      expect(await service.getMe(1)).toMatchObject({ isAdmin: true });
     });
 
     it('says whether the account has a real address, and which one waits for its link', async () => {

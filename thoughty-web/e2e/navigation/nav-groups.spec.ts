@@ -12,6 +12,7 @@ const PATH_OF_PAGE: Record<NavPage, string> = {
   Feed: '/feed',
   Messages: '/messages',
   People: '/people',
+  Moderation: '/moderation',
   Stats: '/stats',
   'Year in review': '/review',
   'Manage Diaries': '/diaries',
@@ -26,6 +27,8 @@ async function signIn(page: Page, config: { theme?: 'dark' | 'light'; language?:
   const { state } = await setupMockApp(page, {
     startAuthenticated: true,
     config: { name: LONG_NAME, ...config },
+    // An admin, whom the navigation offers every page, the moderation page included
+    moderation: { isAdmin: true },
   });
   state.user.emailVerified = true;
   return state;

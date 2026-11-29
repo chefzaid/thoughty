@@ -203,3 +203,9 @@
         min-height: auto;
     }
 }
+
+.contact-panel .contact-appeal-note {
+    border-left: 3px solid currentColor;
+    padding-left: 0.75rem;
+    font-weight: 500;
+}

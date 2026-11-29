@@ -938,6 +938,7 @@
                   "emailMissing": true,
                   "pendingEmail": "writer@example.com",
                   "twoFactorEnabled": true,
+                  "isAdmin": true,
                   "createdAt": "2026-06-24T10:00:00.000Z"
                 }
               }
@@ -1337,6 +1338,7 @@
                   "emailMissing": true,
                   "pendingEmail": "writer@example.com",
                   "twoFactorEnabled": true,
+                  "isAdmin": true,
                   "createdAt": "2026-06-24T10:00:00.000Z"
                 }
               }
@@ -12686,6 +12688,7 @@
                 "name": "Camille",
                 "email": "camille@example.com",
                 "message": "How do I move my entries from Day One?",
+                "topic": "appeal",
                 "website": "example"
               }
             }
@@ -15335,6 +15338,12 @@
                             "maya"
                           ]
                         }
+                      },
+                      "moderation": {
+                        "action": "request_private",
+                        "reason": "violence",
+                        "deadline": "2026-12-02T23:59:59.000Z",
+                        "until": null
                       }
                     }
                   ],
@@ -15460,6 +15469,355 @@
         "summary": "Mark every notification until now as read",
         "tags": [
           "Social"
+        ]
+      }
+    },
+    "/api/entries/{entryId}/report": {
+      "post": {
+        "description": "One report per reader and entry. Its writer is never told who reported it. The entry text alone, with the reason, may go to the AI pre-check; the reporter and their note never do.",
+        "operationId": "ReportsController_report",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportEntryDto"
+              },
+              "example": {
+                "reason": "violence",
+                "note": "It names a place and a day."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The report is queued for an admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryReportResponseDto"
+                },
+                "example": {
+                  "entryId": 42,
+                  "reason": "violence",
+                  "reportedAt": "2026-11-29T09:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An unknown reason, a note over 500 characters, or your own entry (`REPORT_OWN_ENTRY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "An unknown reason, a note over 500 characters, or your own entry (`REPORT_OWN_ENTRY`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the followers its writer approved can read this entry (`FOLLOW_APPROVAL_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only the followers its writer approved can read this entry (`FOLLOW_APPROVAL_REQUIRED`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The entry is not visible to you in the feed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The entry is not visible to you in the feed",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "You already reported this entry (`REPORT_ALREADY_SENT`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "You already reported this entry (`REPORT_ALREADY_SENT`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many reports in the last hour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 429,
+                  "message": "Too many reports in the last hour",
+                  "error": "Too Many Requests",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Report an entry shared with you (public or with selected people) to the admins",
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
+    "/api/admin/moderation/reports": {
+      "get": {
+        "description": "Each entry with its text, its writer, the reasons given, how many readers reported it, the AI pre-check and the reporters’ notes; never who reported.",
+        "operationId": "AdminModerationController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The open cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationCasesResponseDto"
+                },
+                "example": {
+                  "cases": [
+                    {
+                      "entry": {
+                        "id": 42,
+                        "date": "2026-11-28",
+                        "title": null,
+                        "content": "The words reported.",
+                        "format": "plain",
+                        "visibility": "public",
+                        "moderationStatus": "visible",
+                        "writer": {
+                          "id": 2,
+                          "username": "maya",
+                          "sharingSuspendedUntil": null,
+                          "sharingBanned": false
+                        }
+                      },
+                      "reasons": [
+                        {
+                          "reason": "violence",
+                          "count": 2
+                        }
+                      ],
+                      "reporterCount": 3,
+                      "severity": "high",
+                      "aiResults": [
+                        {
+                          "reason": "violence",
+                          "status": "checked",
+                          "severity": "high",
+                          "rationale": "A direct threat against a named group."
+                        }
+                      ],
+                      "notes": [
+                        "example"
+                      ],
+                      "firstReportedAt": "2026-11-28T09:00:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an admin can do this (`ADMIN_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the entries with open reports, most severe first (admins only)",
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
+    "/api/admin/moderation/entries/{entryId}/decision": {
+      "post": {
+        "description": "Every action is written to the audit log with the admin who took it. The writer is told of each upheld action in their notifications, never who reported.",
+        "operationId": "AdminModerationController_decide",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationDecisionDto"
+              },
+              "example": {
+                "outcome": "uphold",
+                "reason": "violence",
+                "privateBy": "2026-12-02T23:59:59.000Z",
+                "hide": "hidden",
+                "suspendUntil": "2026-12-29T23:59:59.000Z",
+                "ban": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The reports are closed and the actions taken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationDecisionResponseDto"
+                },
+                "example": {
+                  "entryId": 42,
+                  "outcome": "uphold",
+                  "resolvedReports": 3,
+                  "actions": [
+                    "request_private",
+                    "suspend"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No action to uphold, an action to dismiss, a suspension with a ban (`MODERATION_ACTION_REQUIRED`), or a date that has passed (`MODERATION_DATE_IN_PAST`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "No action to uphold, an action to dismiss, a suspension with a ban (`MODERATION_ACTION_REQUIRED`), or a date that has passed (`MODERATION_DATE_IN_PAST`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an admin can do this (`ADMIN_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The entry has no open report (`MODERATION_CASE_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The entry has no open report (`MODERATION_CASE_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dismiss an entry’s open reports, or uphold them with the actions chosen (admins only)",
+        "tags": [
+          "Moderation"
         ]
       }
     },
@@ -23139,6 +23497,10 @@
           "twoFactorEnabled": {
             "type": "boolean"
           },
+          "isAdmin": {
+            "type": "boolean",
+            "description": "May open the moderation queue; set from the command line only, never through the API"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -23152,6 +23514,7 @@
           "emailVerified",
           "emailMissing",
           "twoFactorEnabled",
+          "isAdmin",
           "createdAt"
         ],
         "example": {
@@ -23164,6 +23527,7 @@
           "emailMissing": true,
           "pendingEmail": "writer@example.com",
           "twoFactorEnabled": true,
+          "isAdmin": true,
           "createdAt": "2026-06-24T10:00:00.000Z"
         }
       },
@@ -32447,6 +32811,15 @@
             "minLength": 10,
             "maxLength": 5000
           },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "question",
+              "appeal"
+            ],
+            "example": "appeal",
+            "description": "An appeal against a moderation decision is marked so in the subject; a question by default"
+          },
           "website": {
             "type": "string",
             "description": "Hidden bot-trap field; must be left empty by real users"
@@ -32461,6 +32834,7 @@
           "name": "Camille",
           "email": "camille@example.com",
           "message": "How do I move my entries from Day One?",
+          "topic": "appeal",
           "website": "example"
         }
       },
@@ -33827,6 +34201,60 @@
           }
         }
       },
+      "NotificationModerationDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "request_private",
+              "hide_entry",
+              "remove_entry",
+              "suspend",
+              "ban",
+              "auto_hide"
+            ],
+            "example": "request_private",
+            "description": "Make the entry private by `deadline`; the entry was hidden or removed (`auto_hide`: the deadline passed with it still shared); sharing suspended until `until`; banned from sharing"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "violence",
+              "hate",
+              "harassment",
+              "self_harm",
+              "sexual",
+              "spam",
+              "other"
+            ],
+            "nullable": true,
+            "example": "violence"
+          },
+          "deadline": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-02T23:59:59.000Z"
+          },
+          "until": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "action",
+          "reason",
+          "deadline",
+          "until"
+        ],
+        "example": {
+          "action": "request_private",
+          "reason": "violence",
+          "deadline": "2026-12-02T23:59:59.000Z",
+          "until": null
+        }
+      },
       "NotificationDto": {
         "type": "object",
         "properties": {
@@ -33843,7 +34271,8 @@
               "commentLike",
               "follow",
               "followRequest",
-              "message"
+              "message",
+              "moderation"
             ],
             "example": "comment"
           },
@@ -33857,7 +34286,14 @@
             "description": "Whether it came after the notifications were last opened"
           },
           "actor": {
-            "$ref": "#/components/schemas/NotificationActorDto"
+            "nullable": true,
+            "description": "Null for a moderation notice",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationActorDto"
+              }
+            ]
           },
           "entry": {
             "nullable": true,
@@ -33888,6 +34324,16 @@
                 "$ref": "#/components/schemas/NotificationConversationDto"
               }
             ]
+          },
+          "moderation": {
+            "nullable": true,
+            "description": "The decision (`moderation`), about `entry` (the one reported; null once deleted); null otherwise",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationModerationDto"
+              }
+            ]
           }
         },
         "required": [
@@ -33898,7 +34344,8 @@
           "actor",
           "entry",
           "comment",
-          "conversation"
+          "conversation",
+          "moderation"
         ],
         "example": {
           "id": "comment:7",
@@ -33931,6 +34378,12 @@
                 "maya"
               ]
             }
+          },
+          "moderation": {
+            "action": "request_private",
+            "reason": "violence",
+            "deadline": "2026-12-02T23:59:59.000Z",
+            "until": null
           }
         }
       },
@@ -33987,6 +34440,12 @@
                     "maya"
                   ]
                 }
+              },
+              "moderation": {
+                "action": "request_private",
+                "reason": "violence",
+                "deadline": "2026-12-02T23:59:59.000Z",
+                "until": null
               }
             }
           ],
@@ -34007,6 +34466,532 @@
         ],
         "example": {
           "unreadCount": 3
+        }
+      },
+      "ReportEntryDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "violence",
+              "hate",
+              "harassment",
+              "self_harm",
+              "sexual",
+              "spam",
+              "other"
+            ],
+            "example": "violence"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": "It names a place and a day.",
+            "description": "Read by the admin alone, never by the writer nor the AI pre-check; blank counts as none"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "example": {
+          "reason": "violence",
+          "note": "It names a place and a day."
+        }
+      },
+      "EntryReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "number",
+            "example": 42
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "violence",
+              "hate",
+              "harassment",
+              "self_harm",
+              "sexual",
+              "spam",
+              "other"
+            ],
+            "example": "violence"
+          },
+          "reportedAt": {
+            "type": "string",
+            "example": "2026-11-29T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "entryId",
+          "reason",
+          "reportedAt"
+        ],
+        "example": {
+          "entryId": 42,
+          "reason": "violence",
+          "reportedAt": "2026-11-29T09:00:00.000Z"
+        }
+      },
+      "ModerationWriterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 2
+          },
+          "username": {
+            "type": "string",
+            "example": "maya"
+          },
+          "sharingSuspendedUntil": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Until when sharing is suspended"
+          },
+          "sharingBanned": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "sharingSuspendedUntil",
+          "sharingBanned"
+        ],
+        "example": {
+          "id": 2,
+          "username": "maya",
+          "sharingSuspendedUntil": null,
+          "sharingBanned": false
+        }
+      },
+      "ModerationEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 42
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-11-28"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "content": {
+            "type": "string",
+            "example": "The words reported."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "plain",
+              "markdown"
+            ],
+            "example": "plain"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "public",
+              "selected"
+            ],
+            "example": "public"
+          },
+          "moderationStatus": {
+            "type": "string",
+            "enum": [
+              "visible",
+              "hidden",
+              "under_review",
+              "removed"
+            ],
+            "example": "visible"
+          },
+          "writer": {
+            "$ref": "#/components/schemas/ModerationWriterDto"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "title",
+          "content",
+          "format",
+          "visibility",
+          "moderationStatus",
+          "writer"
+        ],
+        "example": {
+          "id": 42,
+          "date": "2026-11-28",
+          "title": null,
+          "content": "The words reported.",
+          "format": "plain",
+          "visibility": "public",
+          "moderationStatus": "visible",
+          "writer": {
+            "id": 2,
+            "username": "maya",
+            "sharingSuspendedUntil": null,
+            "sharingBanned": false
+          }
+        }
+      },
+      "ModerationReasonCountDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "violence",
+              "hate",
+              "harassment",
+              "self_harm",
+              "sexual",
+              "spam",
+              "other"
+            ],
+            "example": "violence"
+          },
+          "count": {
+            "type": "number",
+            "example": 2
+          }
+        },
+        "required": [
+          "reason",
+          "count"
+        ],
+        "example": {
+          "reason": "violence",
+          "count": 2
+        }
+      },
+      "ModerationAiResultDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "violence",
+              "hate",
+              "harassment",
+              "self_harm",
+              "sexual",
+              "spam",
+              "other"
+            ],
+            "example": "violence"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "checked",
+              "not_checked"
+            ],
+            "example": "checked"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "none",
+              "low",
+              "medium",
+              "high"
+            ],
+            "nullable": true,
+            "example": "high"
+          },
+          "rationale": {
+            "type": "string",
+            "nullable": true,
+            "example": "A direct threat against a named group."
+          }
+        },
+        "required": [
+          "reason",
+          "status",
+          "severity",
+          "rationale"
+        ],
+        "example": {
+          "reason": "violence",
+          "status": "checked",
+          "severity": "high",
+          "rationale": "A direct threat against a named group."
+        }
+      },
+      "ModerationCaseDto": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/ModerationEntryDto"
+          },
+          "reasons": {
+            "description": "Each reason given, the most given first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModerationReasonCountDto"
+            }
+          },
+          "reporterCount": {
+            "type": "number",
+            "example": 3,
+            "description": "How many different readers reported it (accounts since purged included)"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "none",
+              "low",
+              "medium",
+              "high"
+            ],
+            "nullable": true,
+            "example": "high",
+            "description": "The highest severity the AI pre-check gave; null when no report was checked"
+          },
+          "aiResults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModerationAiResultDto"
+            }
+          },
+          "notes": {
+            "description": "The reporters’ notes, without who wrote them",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "firstReportedAt": {
+            "type": "string",
+            "example": "2026-11-28T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "entry",
+          "reasons",
+          "reporterCount",
+          "severity",
+          "aiResults",
+          "notes",
+          "firstReportedAt"
+        ],
+        "example": {
+          "entry": {
+            "id": 42,
+            "date": "2026-11-28",
+            "title": null,
+            "content": "The words reported.",
+            "format": "plain",
+            "visibility": "public",
+            "moderationStatus": "visible",
+            "writer": {
+              "id": 2,
+              "username": "maya",
+              "sharingSuspendedUntil": null,
+              "sharingBanned": false
+            }
+          },
+          "reasons": [
+            {
+              "reason": "violence",
+              "count": 2
+            }
+          ],
+          "reporterCount": 3,
+          "severity": "high",
+          "aiResults": [
+            {
+              "reason": "violence",
+              "status": "checked",
+              "severity": "high",
+              "rationale": "A direct threat against a named group."
+            }
+          ],
+          "notes": [
+            "example"
+          ],
+          "firstReportedAt": "2026-11-28T09:00:00.000Z"
+        }
+      },
+      "ModerationCasesResponseDto": {
+        "type": "object",
+        "properties": {
+          "cases": {
+            "description": "Entries with open reports, most severe first (high, medium, not checked yet, low, none), then the most reported; at most 50",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModerationCaseDto"
+            }
+          }
+        },
+        "required": [
+          "cases"
+        ],
+        "example": {
+          "cases": [
+            {
+              "entry": {
+                "id": 42,
+                "date": "2026-11-28",
+                "title": null,
+                "content": "The words reported.",
+                "format": "plain",
+                "visibility": "public",
+                "moderationStatus": "visible",
+                "writer": {
+                  "id": 2,
+                  "username": "maya",
+                  "sharingSuspendedUntil": null,
+                  "sharingBanned": false
+                }
+              },
+              "reasons": [
+                {
+                  "reason": "violence",
+                  "count": 2
+                }
+              ],
+              "reporterCount": 3,
+              "severity": "high",
+              "aiResults": [
+                {
+                  "reason": "violence",
+                  "status": "checked",
+                  "severity": "high",
+                  "rationale": "A direct threat against a named group."
+                }
+              ],
+              "notes": [
+                "example"
+              ],
+              "firstReportedAt": "2026-11-28T09:00:00.000Z"
+            }
+          ]
+        }
+      },
+      "ModerationDecisionDto": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "dismiss",
+              "uphold"
+            ],
+            "example": "uphold"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "violence",
+              "hate",
+              "harassment",
+              "self_harm",
+              "sexual",
+              "spam",
+              "other"
+            ],
+            "example": "violence",
+            "description": "The reason the writer is told; the reason most reports gave when left out"
+          },
+          "privateBy": {
+            "type": "string",
+            "example": "2026-12-02T23:59:59.000Z",
+            "description": "Ask the writer to make it private by then"
+          },
+          "hide": {
+            "type": "string",
+            "enum": [
+              "hidden",
+              "removed"
+            ],
+            "example": "hidden",
+            "description": "Take the entry out of the feed"
+          },
+          "suspendUntil": {
+            "type": "string",
+            "example": "2026-12-29T23:59:59.000Z",
+            "description": "Suspend the writer from sharing until then"
+          },
+          "ban": {
+            "type": "boolean",
+            "example": false,
+            "description": "Ban the writer from sharing for good"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "example": {
+          "outcome": "uphold",
+          "reason": "violence",
+          "privateBy": "2026-12-02T23:59:59.000Z",
+          "hide": "hidden",
+          "suspendUntil": "2026-12-29T23:59:59.000Z",
+          "ban": false
+        }
+      },
+      "ModerationDecisionResponseDto": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "number",
+            "example": 42
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "dismiss",
+              "uphold"
+            ],
+            "example": "uphold"
+          },
+          "resolvedReports": {
+            "type": "number",
+            "example": 3,
+            "description": "How many open reports the decision closed"
+          },
+          "actions": {
+            "example": [
+              "request_private",
+              "suspend"
+            ],
+            "description": "What the audit log recorded, in order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "entryId",
+          "outcome",
+          "resolvedReports",
+          "actions"
+        ],
+        "example": {
+          "entryId": 42,
+          "outcome": "uphold",
+          "resolvedReports": 3,
+          "actions": [
+            "request_private",
+            "suspend"
+          ]
         }
       },
       "ConversationWriterDto": {
@@ -39336,6 +40321,13 @@
           "CONVERSATION_NOT_GROUP",
           "GROUP_CREATOR_ONLY",
           "GROUP_FULL",
+          "SHARING_RESTRICTED",
+          "REPORT_OWN_ENTRY",
+          "REPORT_ALREADY_SENT",
+          "ADMIN_ONLY",
+          "MODERATION_CASE_NOT_FOUND",
+          "MODERATION_ACTION_REQUIRED",
+          "MODERATION_DATE_IN_PAST",
           "CONTACT_INVALID_REQUEST",
           "CONTACT_NOT_CONFIGURED",
           "CONTACT_NOT_SENT"

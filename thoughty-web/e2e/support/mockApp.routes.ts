@@ -41,6 +41,7 @@ import { handleContentLockRoutes, readMockUnlock } from "./mockApp.content-lock"
 import { handleAccountActivityRoutes } from "./mockApp.account-activity";
 import { handleContactRoutes } from "./mockApp.contact";
 import { handleAudienceRoutes } from "./mockApp.routes.audiences";
+import { handleModerationRoutes } from "./mockApp.moderation";
 
 async function handleAuthRoutes({
   route,
@@ -207,7 +208,7 @@ async function handleAuthRoutes({
     }
 
     const { isNewUser: _isNewUser, ...user } = state.user;
-    await fulfillJson(route, { ...user, createdAt: "2026-01-01T00:00:00.000Z" });
+    await fulfillJson(route, { ...user, isAdmin: state.moderation.isAdmin, createdAt: "2026-01-01T00:00:00.000Z" });
     return true;
   }
 
@@ -348,7 +349,7 @@ export async function registerMockAppRoutes(page: Page, state: MockAppState) {
     if (await handleAiCredentialRoutes(context)) {
       return;
     }
-    if (await handleFeatureRequestRoutes(context) || await handleContactRoutes(context)) {
+    if (await handleFeatureRequestRoutes(context) || await handleContactRoutes(context) || await handleModerationRoutes(context)) {
       return;
     }
     if (await handleDiaryRoutes(context)) {

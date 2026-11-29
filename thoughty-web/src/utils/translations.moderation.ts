@@ -1,0 +1,251 @@
+import type { Language } from './translations';
+
+/**
+ * Reporting a shared entry from the feed, the admins' moderation page, the notices a writer gets about a decision,
+ * and appealing one through the Contact page.
+ */
+export type ModerationTranslationKey =
+  | 'reportEntry'
+  | 'reportEntryTitle'
+  | 'reportEntryIntro'
+  | 'reportReasonLegend'
+  | 'reportReasonViolence'
+  | 'reportReasonHate'
+  | 'reportReasonHarassment'
+  | 'reportReasonSelfHarm'
+  | 'reportReasonSexual'
+  | 'reportReasonSpam'
+  | 'reportReasonOther'
+  | 'reportNoteLabel'
+  | 'reportNoteHint'
+  | 'reportChooseReason'
+  | 'reportSend'
+  | 'reportSending'
+  | 'reportSentTitle'
+  | 'reportSent'
+  | 'reportSelfHarmIntro'
+  | 'reportError'
+  | 'notificationModeration_request_private'
+  | 'notificationModeration_hide_entry'
+  | 'notificationModeration_remove_entry'
+  | 'notificationModeration_auto_hide'
+  | 'notificationModeration_suspend'
+  | 'notificationModeration_ban'
+  | 'notificationModerationReason'
+  | 'notificationModerationEntry'
+  | 'notificationModerationAppeal'
+  | 'moderation'
+  | 'moderationIntro'
+  | 'moderationEmpty'
+  | 'moderationLoadError'
+  | 'moderationReporters_one'
+  | 'moderationReporters_other'
+  | 'moderationFirstReported'
+  | 'moderationWriter'
+  | 'moderationWriterSuspended'
+  | 'moderationWriterBanned'
+  | 'moderationVisibility_public'
+  | 'moderationVisibility_selected'
+  | 'moderationVisibility_private'
+  | 'moderationStatus_hidden'
+  | 'moderationStatus_removed'
+  | 'moderationStatus_under_review'
+  | 'moderationReasonsHeading'
+  | 'moderationReasonCount'
+  | 'moderationAiHeading'
+  | 'moderationSeverity_high'
+  | 'moderationSeverity_medium'
+  | 'moderationSeverity_low'
+  | 'moderationSeverity_none'
+  | 'moderationSeverityUnknown'
+  | 'moderationAi_pending'
+  | 'moderationAi_not_checked'
+  | 'moderationNotesHeading'
+  | 'moderationDecisionLegend'
+  | 'moderationUphold'
+  | 'moderationDismiss'
+  | 'moderationReasonLabel'
+  | 'moderationActionsLegend'
+  | 'moderationActionPrivate'
+  | 'moderationActionPrivateBy'
+  | 'moderationHideLabel'
+  | 'moderationHideNone'
+  | 'moderationHideHidden'
+  | 'moderationHideRemoved'
+  | 'moderationActionSuspend'
+  | 'moderationActionSuspendUntil'
+  | 'moderationActionBan'
+  | 'moderationSubmitUphold'
+  | 'moderationSubmitDismiss'
+  | 'moderationSaving'
+  | 'moderationDecided'
+  | 'moderationPickAction'
+  | 'moderationPickDate'
+  | 'moderationSuspendOrBan'
+  | 'moderationDecisionError'
+  | 'contactAppealNote';
+
+export const moderationTranslations: Record<Language, Record<ModerationTranslationKey, string>> = {
+  en: {
+    reportEntry: 'Report this entry',
+    reportEntryTitle: 'Report this entry by {username}',
+    reportEntryIntro: 'An admin reads every report and decides what to do. {username} is never told who reported it.',
+    reportReasonLegend: 'Why are you reporting it?',
+    reportReasonViolence: 'Violence or threats',
+    reportReasonHate: 'Hate',
+    reportReasonHarassment: 'Harassment',
+    reportReasonSelfHarm: 'Self-harm',
+    reportReasonSexual: 'Sexual content',
+    reportReasonSpam: 'Spam',
+    reportReasonOther: 'Something else',
+    reportNoteLabel: 'Anything the admin should know (optional)',
+    reportNoteHint: 'Up to 500 characters. Only the admin reads it.',
+    reportChooseReason: 'Choose a reason.',
+    reportSend: 'Send report',
+    reportSending: 'Sending…',
+    reportSentTitle: 'Report sent',
+    reportSent: 'Thank you. An admin will look at this entry.',
+    reportSelfHarmIntro: 'If you are worried about them, or about yourself, you can talk to someone now:',
+    reportError: 'The report could not be sent. Try again.',
+    notificationModeration_request_private: 'An admin asks you to make {entry} private by {deadline}. If it is still shared then, it will be hidden from the feed.',
+    notificationModeration_hide_entry: 'An admin hid {entry} from the feed.',
+    notificationModeration_remove_entry: 'An admin removed {entry} from the feed.',
+    notificationModeration_auto_hide: 'The deadline passed with {entry} still shared, so it is now hidden from the feed.',
+    notificationModeration_suspend: 'An admin suspended your sharing until {until}. Your private journal is not affected.',
+    notificationModeration_ban: 'An admin stopped your sharing for good. Your private journal is not affected.',
+    notificationModerationReason: 'Reason: {reason}.',
+    notificationModerationEntry: 'your entry',
+    notificationModerationAppeal: 'Appeal this decision',
+    moderation: 'Moderation',
+    moderationIntro: 'Entries readers reported, the most severe first. Read each one, then dismiss the reports or uphold them with the actions it calls for. Every decision is logged, and the writer is never told who reported.',
+    moderationEmpty: 'No open report. Nothing waits for a decision.',
+    moderationLoadError: 'The reports could not be loaded.',
+    moderationReporters_one: 'Reported by {count} reader',
+    moderationReporters_other: 'Reported by {count} readers',
+    moderationFirstReported: 'First reported {date}',
+    moderationWriter: 'By {username}, {date}',
+    moderationWriterSuspended: 'Sharing suspended until {date}',
+    moderationWriterBanned: 'Banned from sharing',
+    moderationVisibility_public: 'Public',
+    moderationVisibility_selected: 'Shared with selected people',
+    moderationVisibility_private: 'Private now',
+    moderationStatus_hidden: 'Hidden from the feed',
+    moderationStatus_removed: 'Removed from the feed',
+    moderationStatus_under_review: 'Under review',
+    moderationReasonsHeading: 'Reasons given',
+    moderationReasonCount: '{reason}: {count}',
+    moderationAiHeading: 'AI pre-check',
+    moderationSeverity_high: 'High severity',
+    moderationSeverity_medium: 'Medium severity',
+    moderationSeverity_low: 'Low severity',
+    moderationSeverity_none: 'Nothing found',
+    moderationSeverityUnknown: 'Not rated by the AI',
+    moderationAi_pending: 'Waiting for the AI pre-check',
+    moderationAi_not_checked: 'Not checked by AI (none set up, the diary keeps its entries from AI, or it failed)',
+    moderationNotesHeading: 'Notes from readers',
+    moderationDecisionLegend: 'Decision',
+    moderationUphold: 'Uphold the reports',
+    moderationDismiss: 'Dismiss the reports',
+    moderationReasonLabel: 'Reason the writer is told',
+    moderationActionsLegend: 'Actions',
+    moderationActionPrivate: 'Ask the writer to make it private',
+    moderationActionPrivateBy: 'By',
+    moderationHideLabel: 'In the feed',
+    moderationHideNone: 'Leave it there',
+    moderationHideHidden: 'Hide it',
+    moderationHideRemoved: 'Remove it',
+    moderationActionSuspend: 'Suspend the writer from sharing',
+    moderationActionSuspendUntil: 'Until',
+    moderationActionBan: 'Ban the writer from sharing for good',
+    moderationSubmitUphold: 'Uphold',
+    moderationSubmitDismiss: 'Dismiss',
+    moderationSaving: 'Saving…',
+    moderationDecided: 'Decision saved for the entry by {username}.',
+    moderationPickAction: 'Choose at least one action.',
+    moderationPickDate: 'Choose a date for each action that needs one.',
+    moderationSuspendOrBan: 'Choose a suspension or a ban, not both.',
+    moderationDecisionError: 'The decision could not be saved.',
+    contactAppealNote: 'You are appealing a moderation decision. Say which entry or decision it is about and why you disagree: a person reads every appeal and answers by email.',
+  },
+  fr: {
+    reportEntry: 'Signaler cette entrée',
+    reportEntryTitle: 'Signaler cette entrée de {username}',
+    reportEntryIntro: 'Un administrateur lit chaque signalement et décide de la suite. {username} ne saura jamais qui l’a signalée.',
+    reportReasonLegend: 'Pourquoi la signalez-vous ?',
+    reportReasonViolence: 'Violence ou menaces',
+    reportReasonHate: 'Haine',
+    reportReasonHarassment: 'Harcèlement',
+    reportReasonSelfHarm: 'Automutilation',
+    reportReasonSexual: 'Contenu sexuel',
+    reportReasonSpam: 'Spam',
+    reportReasonOther: 'Autre chose',
+    reportNoteLabel: 'Ce que l’administrateur devrait savoir (facultatif)',
+    reportNoteHint: 'Jusqu’à 500 caractères. Seul l’administrateur le lit.',
+    reportChooseReason: 'Choisissez une raison.',
+    reportSend: 'Envoyer le signalement',
+    reportSending: 'Envoi…',
+    reportSentTitle: 'Signalement envoyé',
+    reportSent: 'Merci. Un administrateur va examiner cette entrée.',
+    reportSelfHarmIntro: 'Si vous vous inquiétez pour cette personne, ou pour vous, vous pouvez parler à quelqu’un dès maintenant :',
+    reportError: 'Le signalement n’a pas pu être envoyé. Réessayez.',
+    notificationModeration_request_private: 'Un administrateur vous demande de rendre {entry} privée d’ici le {deadline}. Si elle est encore partagée à cette date, elle sera masquée du fil.',
+    notificationModeration_hide_entry: 'Un administrateur a masqué {entry} du fil.',
+    notificationModeration_remove_entry: 'Un administrateur a retiré {entry} du fil.',
+    notificationModeration_auto_hide: 'La date limite est passée alors que {entry} était encore partagée : elle est désormais masquée du fil.',
+    notificationModeration_suspend: 'Un administrateur a suspendu vos partages jusqu’au {until}. Votre journal privé n’est pas concerné.',
+    notificationModeration_ban: 'Un administrateur a mis fin à vos partages définitivement. Votre journal privé n’est pas concerné.',
+    notificationModerationReason: 'Raison : {reason}.',
+    notificationModerationEntry: 'votre entrée',
+    notificationModerationAppeal: 'Contester cette décision',
+    moderation: 'Modération',
+    moderationIntro: 'Les entrées signalées par des lecteurs, les plus graves d’abord. Lisez chacune, puis classez les signalements ou donnez-leur suite avec les mesures qu’elle appelle. Chaque décision est consignée, et l’auteur ne sait jamais qui a signalé.',
+    moderationEmpty: 'Aucun signalement ouvert. Rien n’attend de décision.',
+    moderationLoadError: 'Les signalements n’ont pas pu être chargés.',
+    moderationReporters_one: 'Signalée par {count} lecteur',
+    moderationReporters_other: 'Signalée par {count} lecteurs',
+    moderationFirstReported: 'Premier signalement le {date}',
+    moderationWriter: 'Par {username}, le {date}',
+    moderationWriterSuspended: 'Partages suspendus jusqu’au {date}',
+    moderationWriterBanned: 'Exclu des partages',
+    moderationVisibility_public: 'Publique',
+    moderationVisibility_selected: 'Partagée avec des personnes choisies',
+    moderationVisibility_private: 'Désormais privée',
+    moderationStatus_hidden: 'Masquée du fil',
+    moderationStatus_removed: 'Retirée du fil',
+    moderationStatus_under_review: 'En cours d’examen',
+    moderationReasonsHeading: 'Raisons données',
+    moderationReasonCount: '{reason} : {count}',
+    moderationAiHeading: 'Pré-examen par l’IA',
+    moderationSeverity_high: 'Gravité élevée',
+    moderationSeverity_medium: 'Gravité moyenne',
+    moderationSeverity_low: 'Gravité faible',
+    moderationSeverity_none: 'Rien de trouvé',
+    moderationSeverityUnknown: 'Non évaluée par l’IA',
+    moderationAi_pending: 'En attente du pré-examen par l’IA',
+    moderationAi_not_checked: 'Non examinée par l’IA (aucune configurée, le journal tient ses entrées à l’écart de l’IA, ou elle a échoué)',
+    moderationNotesHeading: 'Notes des lecteurs',
+    moderationDecisionLegend: 'Décision',
+    moderationUphold: 'Donner suite aux signalements',
+    moderationDismiss: 'Classer les signalements',
+    moderationReasonLabel: 'Raison communiquée à l’auteur',
+    moderationActionsLegend: 'Mesures',
+    moderationActionPrivate: 'Demander à l’auteur de la rendre privée',
+    moderationActionPrivateBy: 'D’ici le',
+    moderationHideLabel: 'Dans le fil',
+    moderationHideNone: 'La laisser',
+    moderationHideHidden: 'La masquer',
+    moderationHideRemoved: 'La retirer',
+    moderationActionSuspend: 'Suspendre les partages de l’auteur',
+    moderationActionSuspendUntil: 'Jusqu’au',
+    moderationActionBan: 'Exclure l’auteur des partages définitivement',
+    moderationSubmitUphold: 'Donner suite',
+    moderationSubmitDismiss: 'Classer',
+    moderationSaving: 'Enregistrement…',
+    moderationDecided: 'Décision enregistrée pour l’entrée de {username}.',
+    moderationPickAction: 'Choisissez au moins une mesure.',
+    moderationPickDate: 'Choisissez une date pour chaque mesure qui en demande une.',
+    moderationSuspendOrBan: 'Choisissez une suspension ou une exclusion, pas les deux.',
+    moderationDecisionError: 'La décision n’a pas pu être enregistrée.',
+    contactAppealNote: 'Vous contestez une décision de modération. Dites de quelle entrée ou de quelle décision il s’agit et pourquoi vous n’êtes pas d’accord : une personne lit chaque contestation et répond par e-mail.',
+  },
+};

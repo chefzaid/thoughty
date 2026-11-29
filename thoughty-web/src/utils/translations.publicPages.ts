@@ -34,6 +34,8 @@ export type PublicPagesTranslationKey =
   | "privacyControlBody"
   | "privacySecurityTitle"
   | "privacySecurityBody"
+  | "privacyModerationTitle"
+  | "privacyModerationBody"
   | "termsTitle"
   | "termsSubtitle"
   | "termsUseTitle"
@@ -152,7 +154,7 @@ export const publicPagesTranslations: Record<Language, Record<PublicPagesTransla
     aboutTeamTitle: "Small, product-led, and close to the writing.",
     aboutTeamBody:
       "Thoughty is developed as a focused independent product with a simple standard: every new feature should make the journal more trustworthy, more useful, or easier to leave with your work intact.",
-    legalUpdatedLabel: "Last updated August 2026",
+    legalUpdatedLabel: "Last updated November 2026",
     privacyTitle: "Privacy Policy",
     privacySubtitle:
       "Thoughty is built for private journaling. This policy explains what the app needs to run and how your data stays under your control.",
@@ -168,6 +170,9 @@ export const publicPagesTranslations: Record<Language, Record<PublicPagesTransla
     privacySecurityTitle: "Security and providers",
     privacySecurityBody:
       "Authentication, cloud sync, storage, payments, and AI features may rely on configured providers. Thoughty keeps those integrations limited to the feature you choose to use.",
+    privacyModerationTitle: "Reports and moderation",
+    privacyModerationBody:
+      "Signed-in readers can report an entry shared with them. A report keeps the reason, an optional note and who sent it, which only Thoughty's admins see; the writer is never told who reported. Before an admin reads it, the entry's title and text (never the reporter, their note or the writer's name) may go to the AI provider the service uses, OpenRouter, for a first severity reading, unless the entry's diary keeps its entries from AI. An admin then dismisses the report or acts on it, and every decision is logged. Your data download holds the reports about your entries and every decision about you, and the reports you sent.",
     termsTitle: "Terms of Service",
     termsSubtitle:
       "These terms set the basic expectations for using Thoughty respectfully, keeping your account secure, and retaining ownership of your writing.",
@@ -305,7 +310,7 @@ export const publicPagesTranslations: Record<Language, Record<PublicPagesTransla
     aboutTeamTitle: "Petite, orientée produit, proche de l’écriture.",
     aboutTeamBody:
       "Thoughty est développé comme un produit indépendant et ciblé avec une règle simple : chaque nouveauté doit rendre le journal plus fiable, plus utile ou plus facile à quitter avec votre travail intact.",
-    legalUpdatedLabel: "Dernière mise à jour août 2026",
+    legalUpdatedLabel: "Dernière mise à jour novembre 2026",
     privacyTitle: "Politique de confidentialité",
     privacySubtitle:
       "Thoughty est conçu pour un journal privé. Cette politique explique ce dont l’application a besoin pour fonctionner et comment vos données restent sous votre contrôle.",
@@ -321,6 +326,9 @@ export const publicPagesTranslations: Record<Language, Record<PublicPagesTransla
     privacySecurityTitle: "Sécurité et fournisseurs",
     privacySecurityBody:
       "L’authentification, la synchronisation cloud, le stockage, les paiements et les fonctions IA peuvent utiliser des fournisseurs configurés. Thoughty limite ces intégrations à la fonction choisie.",
+    privacyModerationTitle: "Signalements et modération",
+    privacyModerationBody:
+      "Les lecteurs connectés peuvent signaler une entrée partagée avec eux. Un signalement conserve la raison, une note facultative et son auteur, que seuls les administrateurs de Thoughty voient ; l’auteur de l’entrée ne sait jamais qui l’a signalée. Avant qu’un administrateur le lise, le titre et le texte de l’entrée (jamais l’auteur du signalement, sa note ni le nom de l’auteur de l’entrée) peuvent être envoyés au fournisseur d’IA du service, OpenRouter, pour une première évaluation de la gravité, sauf si le journal de l’entrée la tient à l’écart de l’IA. Un administrateur classe ensuite le signalement ou y donne suite, et chaque décision est consignée. Le téléchargement de vos données contient les signalements de vos entrées, chaque décision vous concernant et les signalements que vous avez envoyés.",
     termsTitle: "Conditions d'utilisation",
     termsSubtitle:
       "Ces conditions posent les attentes de base pour utiliser Thoughty avec respect, sécuriser votre compte et conserver la propriété de vos écrits.",

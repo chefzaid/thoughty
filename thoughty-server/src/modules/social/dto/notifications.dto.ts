@@ -1,8 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { REPORT_REASONS, type ReportReason } from '@/database/entities';
 
 /**
  * What happened: a comment on your entry, a like on your entry or comment, a new follower, a request to follow
- * you waiting for your approval (Followers by approval), or messages you have not read in a conversation.
+ * you waiting for your approval (Followers by approval), messages you have not read in a conversation, or a
+ * moderation decision about your entry or your sharing.
  */
 export const notificationTypes = [
   'comment',
@@ -11,8 +13,40 @@ export const notificationTypes = [
   'follow',
   'followRequest',
   'message',
+  'moderation',
 ] as const;
 export type NotificationType = (typeof notificationTypes)[number];
+
+/** The moderation decisions a writer is told of (a dismissed report is not: they never knew of it). */
+export const moderationNoticeActions = [
+  'request_private',
+  'hide_entry',
+  'remove_entry',
+  'suspend',
+  'ban',
+  'auto_hide',
+] as const;
+export type ModerationNoticeAction = (typeof moderationNoticeActions)[number];
+
+/** A moderation decision: what was done, for which reason, and its deadline or end; never who reported. */
+export class NotificationModerationDto {
+  @ApiProperty({
+    enum: moderationNoticeActions,
+    example: 'request_private',
+    description:
+      'Make the entry private by `deadline`; the entry was hidden or removed (`auto_hide`: the deadline passed with it still shared); sharing suspended until `until`; banned from sharing',
+  })
+  action!: ModerationNoticeAction;
+
+  @ApiProperty({ enum: REPORT_REASONS, nullable: true, example: 'violence' })
+  reason!: ReportReason | null;
+
+  @ApiProperty({ type: String, nullable: true, example: '2026-12-02T23:59:59.000Z' })
+  deadline!: string | null;
+
+  @ApiProperty({ type: String, nullable: true, example: null })
+  until!: string | null;
+}
 
 /** Who commented, liked, followed, asked to follow or wrote to you. */
 export class NotificationActorDto {
@@ -105,8 +139,8 @@ export class NotificationDto {
   @ApiProperty({ example: true, description: 'Whether it came after the notifications were last opened' })
   unread!: boolean;
 
-  @ApiProperty({ type: NotificationActorDto })
-  actor!: NotificationActorDto;
+  @ApiProperty({ type: NotificationActorDto, nullable: true, description: 'Null for a moderation notice' })
+  actor!: NotificationActorDto | null;
 
   @ApiProperty({
     type: NotificationEntryDto,
@@ -129,6 +163,13 @@ export class NotificationDto {
       'The conversation with unread messages (`message`), one notification per conversation until it is read; null otherwise',
   })
   conversation!: NotificationConversationDto | null;
+
+  @ApiProperty({
+    type: NotificationModerationDto,
+    nullable: true,
+    description: 'The decision (`moderation`), about `entry` (the one reported; null once deleted); null otherwise',
+  })
+  moderation!: NotificationModerationDto | null;
 }
 
 export class NotificationsResponseDto {

@@ -26,7 +26,7 @@ export async function handleAccountEmailRoutes({ route, request, pathname, state
       user.pendingEmail = email.trim().toLowerCase();
       state.verificationResendCount += 1;
       const { isNewUser: _isNewUser, ...me } = user;
-      await fulfillJson(route, { ...me, createdAt: "2026-01-01T00:00:00.000Z" });
+      await fulfillJson(route, { ...me, isAdmin: state.moderation.isAdmin, createdAt: "2026-01-01T00:00:00.000Z" });
     }
     return true;
   }

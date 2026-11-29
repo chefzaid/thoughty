@@ -34,6 +34,14 @@ vi.mock('../Messages/WriteToWriterDialog', () => ({
   ),
 }));
 
+vi.mock('../Moderation/ReportEntryDialog', () => ({
+  default: ({ entryId, username, onClose }: { entryId: number; username: string; onClose: () => void }) => (
+    <div role="dialog" aria-label={`Report entry ${entryId} by ${username}`}>
+      <button type="button" onClick={onClose}>Cancel</button>
+    </div>
+  ),
+}));
+
 vi.mock('../../contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 1, username: 'Me' } }),
 }));
@@ -118,6 +126,19 @@ describe('FeedPage muting and blocking writers', () => {
     expect(screen.queryByRole('button', { name: 'More for Me' })).not.toBeInTheDocument();
   });
 
+  it('reports the entry a menu sits on, never a teaser it cannot read', async () => {
+    const teaser = { ...entry(2, 3, 'Noor'), locked: true };
+    fetchPublicFeed.mockResolvedValue(page([entry(1, 2, 'Maya'), teaser]));
+    render(<FeedPage t={t} />);
+
+    fireEvent.click(within(await openMenu('Maya')).getByRole('menuitem', { name: 'Report this entry' }));
+    const dialog = screen.getByRole('dialog', { name: 'Report entry 1 by Maya' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    expect(within(await openMenu('Noor')).queryByRole('menuitem', { name: 'Report this entry' })).not.toBeInTheDocument();
+  });
+
   it('asks before blocking, then drops the writer from the page and from the follows', async () => {
     fetchFollows.mockResolvedValue(follows({ following: [user(2, 'Maya')], followers: [user(2, 'Maya')], followerCount: 1 }));
     fetchPublicFeed.mockResolvedValue(page([entry(1, 2, 'Maya')]));
@@ -172,6 +193,8 @@ describe('FeedPage muting and blocking writers', () => {
     expect(within(menu).getByRole('menuitem', { name: 'Mute Maya' })).toHaveFocus();
     fireEvent.keyDown(menu, { key: 'ArrowUp' });
     expect(within(menu).getByRole('menuitem', { name: 'Write to Maya' })).toHaveFocus();
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    expect(within(menu).getByRole('menuitem', { name: 'Report this entry' })).toHaveFocus();
     fireEvent.keyDown(menu, { key: 'ArrowUp' });
     expect(within(menu).getByRole('menuitem', { name: 'Block Maya' })).toHaveFocus();
     fireEvent.keyDown(menu, { key: 'Tab' });

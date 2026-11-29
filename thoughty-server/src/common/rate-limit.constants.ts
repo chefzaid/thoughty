@@ -36,6 +36,8 @@ export const RATE_LIMITS = {
   sharedLinkFile: { limit: 600, ttl: FIFTEEN_MINUTES_MS },
   // The public Contact page form, per address: each message is an email to the deployment's inbox.
   contactMessage: { limit: 5, ttl: ONE_HOUR_MS },
+  // Reports of entries: each one is read by an admin, so few, and one per reader and entry anyway.
+  entryReport: { limit: 10, ttl: ONE_HOUR_MS },
   // PIN tries and changes; the per-account lockout in the database is what protects the PIN itself.
   contentPin: { limit: 20, ttl: FIFTEEN_MINUTES_MS },
 } as const;

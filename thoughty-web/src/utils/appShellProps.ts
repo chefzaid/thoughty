@@ -57,6 +57,8 @@ interface BuildAuthenticatedLayoutPropsParams {
   handleAiChat: AuthenticatedLayoutProps['onSendChat'];
   handleLoadAiChatHistory: AuthenticatedLayoutProps['onLoadChatHistory'];
   isEmailVerified: boolean;
+  /** May open the moderation page, which the navigation then offers. */
+  isAdmin?: boolean;
   offline: boolean;
   quickCapture?: AuthenticatedLayoutProps['quickCapture'];
   routingState: Pick<AppShellRoutingState, 'handleLogout' | 'handleViewChange'>;
@@ -120,6 +122,7 @@ export function buildAuthenticatedLayoutProps({
   handleAiChat,
   handleLoadAiChatHistory,
   isEmailVerified,
+  isAdmin = false,
   offline,
   quickCapture,
   routingState,
@@ -133,6 +136,7 @@ export function buildAuthenticatedLayoutProps({
     userName,
     avatarUrl,
     isEmailVerified,
+    isAdmin,
     offline,
     onViewChange: routingState.handleViewChange,
     onLogout: routingState.handleLogout,
@@ -200,6 +204,7 @@ export function buildAuthenticatedRoutesProps({
     return Promise.resolve(false);
   };
 
+  const pageProps = { theme: config.theme, language: config.language, t };
   return {
     feedRouteProps: {
       theme: config.theme,
@@ -242,16 +247,10 @@ export function buildAuthenticatedRoutesProps({
       diaries: diariesState.diaries,
       t,
     },
-    peopleRouteProps: {
-      theme: config.theme,
-      language: config.language,
-      t,
-    },
-    messagesRouteProps: {
-      theme: config.theme,
-      language: config.language,
-      t,
-    },
+    // The pages that need only the theme, the language and the words
+    peopleRouteProps: pageProps,
+    messagesRouteProps: pageProps,
+    moderationRouteProps: pageProps,
     recycleBinRouteProps: {
       theme: config.theme,
       language: config.language,

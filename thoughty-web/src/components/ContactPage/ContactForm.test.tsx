@@ -121,4 +121,22 @@ describe('ContactForm', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     consoleError.mockRestore();
   });
+
+  it('sends an appeal against a moderation decision when the page was opened for one', async () => {
+    const user = userEvent.setup();
+    authFetch.mockResolvedValue(json({ success: true }, 202));
+    window.history.pushState({}, '', '/contact?topic=appeal');
+    try {
+      render(<ContactForm t={t} />);
+      expect(screen.getByText('contactAppealNote')).toBeInTheDocument();
+      await fillIn(user);
+      await user.click(screen.getByRole('button', { name: 'Send message' }));
+
+      expect(JSON.parse((authFetch.mock.calls[0]?.[1] as RequestInit).body as string)).toEqual(
+        expect.objectContaining({ topic: 'appeal' }),
+      );
+    } finally {
+      window.history.pushState({}, '', '/');
+    }
+  });
 });

@@ -27,6 +27,11 @@ describe('NotificationsService', () => {
     is_group: null,
     group_name: null,
     group_members: null,
+    moderation_id: null,
+    moderation_action: null,
+    moderation_reason: null,
+    moderation_deadline: null,
+    moderation_until: null,
     ...overrides,
   });
 
@@ -61,6 +66,7 @@ describe('NotificationsService', () => {
         entry: { id: 42, date: '2026-11-20', index: 1, title: 'Walk' },
         comment: { id: 7, excerpt: 'Lovely' },
         conversation: null,
+        moderation: null,
       },
       expect.objectContaining({
         id: 'entryLike:42:3',
@@ -135,6 +141,43 @@ describe('NotificationsService', () => {
     expect(sql(0)).toContain('m.sender_id NOT IN (SELECT id FROM hidden)');
     expect(sql(0)).toContain('ws.deleted_at IS NULL');
     expect(sql(0)).toContain('LEFT JOIN conversations gc ON gc.id = a.conversation_id');
+  });
+
+  it('tells the writer of a moderation decision, from no one, with its reason and its dates', async () => {
+    repository.query
+      .mockResolvedValueOnce([
+        row({
+          type: 'moderation', actor_id: null, username: null, entry_id: 42, entry_date: '2026-11-20', entry_index: 1,
+          moderation_id: 3, moderation_action: 'request_private', moderation_reason: 'violence',
+          moderation_deadline: new Date('2026-12-02T23:59:59Z'),
+        }),
+        row({
+          type: 'moderation', actor_id: null, username: null, moderation_id: 4, moderation_action: 'suspend',
+          moderation_reason: 'hate', moderation_until: new Date('2026-12-29T00:00:00Z'),
+        }),
+      ])
+      .mockResolvedValueOnce([{ count: 2 }]);
+
+    const { notifications } = await service.list(5);
+
+    expect(notifications).toEqual([
+      expect.objectContaining({
+        id: 'moderation:3',
+        type: 'moderation',
+        actor: null,
+        entry: { id: 42, date: '2026-11-20', index: 1, title: null },
+        moderation: { action: 'request_private', reason: 'violence', deadline: '2026-12-02T23:59:59.000Z', until: null },
+      }),
+      expect.objectContaining({
+        id: 'moderation:4',
+        entry: null,
+        moderation: { action: 'suspend', reason: 'hate', deadline: null, until: '2026-12-29T00:00:00.000Z' },
+      }),
+    ]);
+    // Every decision about the writer but a dismissal (they never knew of the reports), whatever became of the entry
+    expect(sql(0)).toContain("WHERE ma.writer_id = $1 AND ma.action <> 'dismiss'");
+    expect(sql(0)).toContain("WHERE (a.type = 'moderation' OR (");
+    expect(sql(0)).toContain('LEFT JOIN moderation_actions ma ON ma.id = a.moderation_id');
   });
 
   it('counts nothing when the database answers no row', async () => {

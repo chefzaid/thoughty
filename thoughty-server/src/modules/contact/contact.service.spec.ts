@@ -35,6 +35,13 @@ describe('renderContactEmail', () => {
     });
     expect(renderContactEmail(dto)).not.toHaveProperty('html');
   });
+
+  it('marks an appeal against a moderation decision in the subject and the first lines', () => {
+    const email = renderContactEmail({ ...dto, topic: 'appeal' });
+    expect(email.subject).toBe('Thoughty appeal: Camille <b>');
+    expect(email.text).toContain('An appeal against a moderation decision, sent from the Thoughty Contact page.');
+    expect(renderContactEmail({ ...dto, topic: 'question' }).subject).toBe('Thoughty contact: Camille <b>');
+  });
 });
 
 describe('ContactService', () => {

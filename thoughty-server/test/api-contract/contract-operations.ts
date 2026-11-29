@@ -240,6 +240,12 @@ export const CONTRACT_SUITES = {
   // Followers by approval: requests, approving and declining them, and the teaser others read
   'follow-approval': ['PUT /api/follows/approval', 'PUT /api/follows/followers/{userId}'],
   notifications: ['GET /api/notifications', 'GET /api/notifications/unread', 'PUT /api/notifications/read'],
+  // Reporting a shared entry, and the admins' queue and decisions (`ADMIN_ONLY` for everyone else)
+  moderation: [
+    'POST /api/entries/{entryId}/report',
+    'GET /api/admin/moderation/reports',
+    'POST /api/admin/moderation/entries/{entryId}/decision',
+  ],
   conversations: [
     'GET /api/conversations',
     'GET /api/conversations/unread',

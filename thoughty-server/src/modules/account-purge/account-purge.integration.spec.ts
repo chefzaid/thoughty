@@ -151,11 +151,15 @@ describePostgres('PostgreSQL account purge', () => {
     return remaining;
   };
 
-  it('has every foreign key to users delete on cascade', async () => {
+  it('has every foreign key to users delete on cascade, but the two that keep moderation records anonymous', async () => {
     const references = await userReferences();
 
     expect(references.length).toBeGreaterThanOrEqual(20);
-    expect(references.filter((reference) => reference.deleteRule !== 'c')).toEqual([]);
+    // A purged reporter's report and a purged admin's decisions stay, without them (`SET NULL`)
+    expect(references.filter((reference) => reference.deleteRule !== 'c')).toEqual([
+      expect.objectContaining({ table: 'entry_reports', column: 'reporter_id', deleteRule: 'n' }),
+      expect.objectContaining({ table: 'moderation_actions', column: 'admin_id', deleteRule: 'n' }),
+    ]);
   });
 
   it('purges an account past its grace period with all its data, files, and its marks on other writers', async () => {

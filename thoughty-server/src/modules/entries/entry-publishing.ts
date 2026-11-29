@@ -1,6 +1,7 @@
 import { ConflictException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { isEntryLocked, type EntryLockFlags } from '@/common/content-lock';
+import { assertMayShare, type SharingQueryRunner } from '@/common/entry-audience';
 import type { FeatureFlagsService } from '@/common/feature-flags';
 import { entryPublished, notifyRealtime, type RealtimeQueryRunner } from '@/common/realtime/realtime-events';
 
@@ -9,18 +10,27 @@ export function isShared(visibility: string | null | undefined): boolean {
   return visibility === 'public' || visibility === 'selected';
 }
 
+/** What deciding whether a writer may share needs: the flags, a way to query, and the writer. */
+export interface PublishCheck {
+  readonly featureFlags: FeatureFlagsService;
+  readonly runner: SharingQueryRunner;
+  readonly userId: number;
+}
+
 /**
  * While the `publicSharing` flag is off, no entry becomes shared: making one public or shared with selected people
- * (a new one, or a private one changed) is refused with `503 FEATURE_DISABLED`. An entry already shared keeps its
- * visibility, and can be saved as it is or made private.
+ * (a new one, or a private one changed) is refused with `503 FEATURE_DISABLED`; while moderation suspended or banned
+ * the writer from sharing, with `403 SHARING_RESTRICTED`. An entry already shared keeps its visibility, and can be
+ * saved as it is or made private.
  */
 export async function assertMayPublish(
-  featureFlags: FeatureFlagsService,
+  { featureFlags, runner, userId }: PublishCheck,
   visibility: string | undefined,
   currentVisibility?: string,
 ): Promise<void> {
   if (isShared(visibility) && currentVisibility !== visibility) {
     await featureFlags.assertEnabled('publicSharing');
+    await assertMayShare(runner, userId);
   }
 }
 

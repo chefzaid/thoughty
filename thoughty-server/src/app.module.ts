@@ -38,6 +38,7 @@ import { AudiencesModule } from './modules/audiences';
 import { ComposerDraftsModule } from './modules/composer-drafts';
 import { ContentLockModule } from './modules/content-lock';
 import { AccessTokensModule } from './modules/access-tokens';
+import { ModerationModule } from './modules/moderation';
 import { HealthController } from './health.controller';
 import {
   AccountThrottlerGuard,
@@ -83,6 +84,7 @@ import {
     FeatureRequestsModule,
     ContactModule,
     SocialModule,
+    ModerationModule,
     MessagesModule,
     RealtimeModule,
     MemoirModule,

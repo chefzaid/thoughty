@@ -52,7 +52,7 @@ describePostgres('Blocks, shared entries and deleting for oneself in groups on P
     // Carol's message is not counted for bob, nor told in his bell, which names the newest writer he sees
     await expect(kit.conversations.countUnread(ids.bob)).resolves.toEqual({ unreadCount: 1 });
     const [bobsBell] = await kit.messageNotifications(ids.bob);
-    expect(bobsBell.actor.username).toBe('alice');
+    expect(bobsBell.actor?.username).toBe('alice');
     expect(bobsBell.conversation).toEqual(
       expect.objectContaining({
         messageCount: 1,

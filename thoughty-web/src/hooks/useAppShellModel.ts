@@ -436,6 +436,7 @@ export function useAppShellModel(): AppShellModel {
     handleAiChat,
     handleLoadAiChatHistory,
     isEmailVerified: user?.emailVerified ?? false,
+    isAdmin: user?.isAdmin === true,
     offline,
     quickCapture,
     routingState,

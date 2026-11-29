@@ -72,6 +72,16 @@ describe('NavMenu', () => {
     expect([...(panel?.querySelectorAll('button') ?? [])].map((option) => option.textContent)).toEqual(items);
   });
 
+  it('offers the moderation page under Social to an admin alone', () => {
+    const { rerender } = render(<NavMenu {...defaultProps} />);
+    openGroup('navGroupSocial');
+    expect(screen.queryByRole('button', { name: 'moderation' })).not.toBeInTheDocument();
+
+    rerender(<NavMenu {...defaultProps} isAdmin />);
+    fireEvent.click(screen.getByRole('button', { name: 'moderation' }));
+    expect(mockOnViewChange).toHaveBeenCalledWith('moderation');
+  });
+
   it.each([
     ['navGroupJournaling', 'journal', 'journal'],
     ['navGroupJournaling', 'memoir', 'memoir'],

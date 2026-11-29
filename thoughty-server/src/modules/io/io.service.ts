@@ -1,5 +1,6 @@
 import { Injectable, BadRequestException, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
+import { isSharingRestricted } from '@/common/entry-audience';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Entry, Setting, Diary, User } from '@/database/entities';
@@ -464,8 +465,9 @@ export class IoService {
       this.buildDuplicatesToSkip(userId, parsedEntries, skipDuplicates, dto.diaryId),
       this.getDefaultVisibility(userId, targetDiaryId),
     ]);
-    // While public sharing is off, nothing becomes public: every imported entry comes in private
-    const mayPublish = await this.featureFlags.isEnabled('publicSharing');
+    // While public sharing is off, or moderation keeps the writer from sharing, every imported entry comes in private
+    const mayPublish =
+      (await this.featureFlags.isEnabled('publicSharing')) && !(await isSharingRestricted(this.entryRepository, userId));
 
     let importedCount = 0;
     let skippedCount = 0;

@@ -28,6 +28,8 @@ interface AuthenticatedAppLayoutProps {
   readonly userName: string;
   readonly avatarUrl?: string;
   readonly isEmailVerified?: boolean;
+  /** Offers the moderation page in the navigation. */
+  readonly isAdmin?: boolean;
   /** Set while the journal is open without the API having confirmed the session. */
   readonly offline?: boolean;
   readonly onViewChange: (view: ViewType) => void;
@@ -65,6 +67,7 @@ function AuthenticatedAppLayout({
   userName,
   avatarUrl,
   isEmailVerified,
+  isAdmin = false,
   offline = false,
   onViewChange,
   onLogout,
@@ -140,6 +143,7 @@ function AuthenticatedAppLayout({
               name={userName}
               avatarUrl={avatarUrl}
               isEmailVerified={isEmailVerified}
+              isAdmin={isAdmin}
               t={t}
               onLogout={logOut}
               privacyBlur={privacyBlur}

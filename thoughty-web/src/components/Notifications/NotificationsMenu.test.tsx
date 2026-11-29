@@ -29,6 +29,7 @@ const commentNotification: AppNotification = {
   entry: { id: 42, date: '2026-11-20', index: 1, title: 'Morning walk' },
   comment: { id: 7, excerpt: 'What a lovely morning' },
   conversation: null,
+  moderation: null,
 };
 const messageNotification: AppNotification = {
   id: 'message:9',
@@ -39,6 +40,18 @@ const messageNotification: AppNotification = {
   entry: null,
   comment: null,
   conversation: { id: 9, messageCount: 3, excerpt: 'See you on Sunday', group: null },
+  moderation: null,
+};
+const moderationNotification: AppNotification = {
+  id: 'moderation:5',
+  type: 'moderation',
+  createdAt: '2026-11-22T09:00:00.000Z',
+  unread: true,
+  actor: null,
+  entry: { id: 42, date: '2026-11-20', index: 1, title: null },
+  comment: null,
+  conversation: null,
+  moderation: { action: 'request_private', reason: 'violence', deadline: '2026-12-02T12:00:00.000Z', until: null },
 };
 const notifications: AppNotification[] = [
   commentNotification,
@@ -51,6 +64,7 @@ const notifications: AppNotification[] = [
     entry: null,
     comment: null,
     conversation: null,
+    moderation: null,
   },
 ];
 
@@ -147,6 +161,20 @@ describe('NotificationsMenu', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/messages?conversation=9');
   });
 
+  it('tells the writer of a moderation decision from no one, and offers to appeal it on the Contact page', async () => {
+    service.list.mockResolvedValue({ data: { notifications: [moderationNotification], unreadCount: 1 }, error: null });
+    renderMenu();
+    fireEvent.click(await screen.findByRole('button', { name: 'Notifications, 3 new' }));
+
+    const panel = await screen.findByRole('region', { name: 'Notifications' });
+    expect(await within(panel).findByText(/An admin asks you to make your entry private by December 2, 2026/)).toHaveTextContent(
+      'Reason: Violence or threats.',
+    );
+    // Its entry may be out of the feed, so the notice leads nowhere but to the appeal
+    expect(within(panel).queryByRole('button', { name: /An admin/ })).not.toBeInTheDocument();
+    expect(within(panel).getByRole('link', { name: 'Appeal this decision' })).toHaveAttribute('href', '/contact?topic=appeal');
+  });
+
   it('leaves out how many messages came in quiet mode', async () => {
     service.list.mockResolvedValue({ data: { notifications: [messageNotification], unreadCount: 1 }, error: null });
     renderMenu({ quiet: true });
@@ -226,6 +254,25 @@ describe('notificationMessage', () => {
       'maya demande à vous suivre. Approuvez ou refusez dans l’onglet Abonnements du fil',
     );
     expect(notificationIcon(request)).toBe('person-add');
+  });
+
+  it('tells each moderation decision with its reason and dates, in each language', () => {
+    const decided = (moderation: AppNotification['moderation'], title: string | null = null) =>
+      ({ ...moderationNotification, entry: { id: 42, date: '2026-11-20', index: 1, title }, moderation });
+    expect(notificationMessage(decided({ action: 'hide_entry', reason: 'hate', deadline: null, until: null }, 'Walk'), 'en', en)).toBe(
+      'An admin hid “Walk” from the feed. Reason: Hate.',
+    );
+    expect(notificationMessage(decided({ action: 'auto_hide', reason: 'spam', deadline: null, until: null }), 'fr', fr)).toBe(
+      'La date limite est passée alors que votre entrée était encore partagée : elle est désormais masquée du fil. Raison : Spam.',
+    );
+    expect(notificationMessage(decided({ action: 'suspend', reason: 'harassment', deadline: null, until: '2026-12-29T12:00:00.000Z' }), 'en', en)).toMatch(
+      /^An admin suspended your sharing until December 29, 2026.*Your private journal is not affected\. Reason: Harassment\.$/,
+    );
+    expect(notificationMessage(decided({ action: 'ban', reason: null, deadline: null, until: null }), 'fr', fr)).toBe(
+      'Un administrateur a mis fin à vos partages définitivement. Votre journal privé n’est pas concerné.',
+    );
+    expect(notificationMessage({ ...moderationNotification, moderation: null }, 'en', en)).toBe('');
+    expect(notificationIcon(moderationNotification)).toBe('shield');
   });
 
   it('counts the unread messages of a conversation in each language', () => {

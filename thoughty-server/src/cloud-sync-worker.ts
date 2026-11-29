@@ -11,6 +11,7 @@ import { YearReviewDeliveryWorkerService } from './modules/year-review-email/yea
 import { RecycleBinPurgeWorkerService } from './modules/recycle-bin/recycle-bin-purge-worker.service';
 import { AccountPurgeWorkerService } from './modules/account-purge/account-purge-worker.service';
 import { TimeCapsuleDeliveryWorkerService } from './modules/time-capsules/time-capsule-delivery-worker.service';
+import { ModerationWorkerService } from './modules/moderation/moderation-worker.service';
 
 const logger = new JsonLogger('CloudSyncWorkerBootstrap');
 
@@ -44,6 +45,7 @@ async function bootstrap(): Promise<void> {
   await app.get(TimeCapsuleDeliveryWorkerService).start();
   await app.get(RecycleBinPurgeWorkerService).start();
   await app.get(AccountPurgeWorkerService).start();
+  await app.get(ModerationWorkerService).start();
 }
 
 bootstrap().catch((error: unknown) => {

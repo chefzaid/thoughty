@@ -29,6 +29,7 @@ describe('cloud-sync-worker bootstrap', () => {
     const FakeTimeCapsuleWorkerService = class {};
     const FakeRecycleBinWorkerService = class {};
     const FakeAccountPurgeWorkerService = class {};
+    const FakeModerationWorkerService = class {};
 
     jest.spyOn(process, 'once').mockImplementation(((signal: string, handler: () => void) => {
       handlers[signal] = handler;
@@ -64,6 +65,9 @@ describe('cloud-sync-worker bootstrap', () => {
     jest.doMock('./modules/account-purge/account-purge-worker.service', () => ({
       AccountPurgeWorkerService: FakeAccountPurgeWorkerService,
     }));
+    jest.doMock('./modules/moderation/moderation-worker.service', () => ({
+      ModerationWorkerService: FakeModerationWorkerService,
+    }));
 
     await import('./cloud-sync-worker');
     await flushBootstrap();
@@ -82,7 +86,8 @@ describe('cloud-sync-worker bootstrap', () => {
     expect(app.get).toHaveBeenCalledWith(FakeTimeCapsuleWorkerService);
     expect(app.get).toHaveBeenCalledWith(FakeRecycleBinWorkerService);
     expect(app.get).toHaveBeenCalledWith(FakeAccountPurgeWorkerService);
-    expect(start).toHaveBeenCalledTimes(9);
+    expect(app.get).toHaveBeenCalledWith(FakeModerationWorkerService);
+    expect(start).toHaveBeenCalledTimes(10);
     expect(typeof handlers.SIGINT).toBe('function');
     expect(typeof handlers.SIGTERM).toBe('function');
 
@@ -122,6 +127,7 @@ describe('cloud-sync-worker bootstrap', () => {
     }));
     jest.doMock('./modules/recycle-bin/recycle-bin-purge-worker.service', () => ({ RecycleBinPurgeWorkerService: class {} }));
     jest.doMock('./modules/account-purge/account-purge-worker.service', () => ({ AccountPurgeWorkerService: class {} }));
+    jest.doMock('./modules/moderation/moderation-worker.service', () => ({ ModerationWorkerService: class {} }));
 
     await import('./cloud-sync-worker');
     await flushBootstrap();

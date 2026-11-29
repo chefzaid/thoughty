@@ -21,12 +21,15 @@ export function resolveContactEmail(value: string | undefined): string | null {
 }
 
 /** The email the inbox receives: plain text, the visitor as reply-to, their words unchanged. */
-export function renderContactEmail({ name, email, message }: ContactMessageDto): PlainTextEmail {
+export function renderContactEmail({ name, email, message, topic }: ContactMessageDto): PlainTextEmail {
+  const appeal = topic === 'appeal';
   return {
-    subject: `Thoughty contact: ${name}`,
+    subject: `${appeal ? 'Thoughty appeal' : 'Thoughty contact'}: ${name}`,
     text: [
       `From: ${name} <${email}>`,
-      'Sent from the Thoughty Contact page. Reply to this email to answer.',
+      appeal
+        ? 'An appeal against a moderation decision, sent from the Thoughty Contact page. Reply to this email to answer.'
+        : 'Sent from the Thoughty Contact page. Reply to this email to answer.',
       '',
       message,
       '',

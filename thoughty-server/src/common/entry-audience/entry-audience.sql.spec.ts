@@ -1,4 +1,4 @@
-import { audienceIncludes, FORGET_READER_SQL, inFeedFor } from './entry-audience.sql';
+import { audienceIncludes, FORGET_READER_SQL, inFeedFor, sharingRestricted } from './entry-audience.sql';
 
 describe('entry audience rule', () => {
   it('lets someone signed out read public entries alone', () => {
@@ -25,6 +25,13 @@ describe('entry audience rule', () => {
     expect(sql).toContain("e.moderation_status = 'visible'");
     expect(sql).toContain('e.is_archived = false');
     expect(sql).toContain('e.deleted_at IS NULL');
+  });
+
+  it('keeps out the entries of a writer suspended or banned from sharing', () => {
+    expect(sharingRestricted('u')).toBe('(u.sharing_banned_at IS NOT NULL OR u.sharing_suspended_until > CURRENT_TIMESTAMP)');
+    expect(inFeedFor('e', '$1')).toContain(
+      `NOT EXISTS (SELECT 1 FROM users ea_w WHERE ea_w.id = e.user_id AND ${sharingRestricted('ea_w')})`,
+    );
   });
 
   it('forgets a former follower in the writer’s entries and lists alone', () => {

@@ -166,6 +166,22 @@ button.nav-notification {
     font-weight: 600;
 }
 
+.nav-notification-appeal {
+    align-self: flex-start;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.nav-menu.dark .nav-notification-appeal {
+    color: #93c5fd;
+}
+
+.nav-menu.light .nav-notification-appeal {
+    color: #1d4ed8;
+}
+
 .nav-menu.dark button.nav-notification:hover {
     background: rgba(55, 65, 81, 0.7);
 }

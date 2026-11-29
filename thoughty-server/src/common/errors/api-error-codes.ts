@@ -265,6 +265,14 @@ export const API_ERROR_MESSAGES = {
   CONVERSATION_NOT_GROUP: 'This conversation is not a group',
   GROUP_CREATOR_ONLY: 'Only the writer who made this group can do this',
   GROUP_FULL: 'This group already has 20 writers',
+  // Reporting shared entries, and moderating them.
+  SHARING_RESTRICTED: 'Moderation has paused sharing on your account for now; you can still write privately',
+  REPORT_OWN_ENTRY: 'You cannot report your own entry',
+  REPORT_ALREADY_SENT: 'You already reported this entry',
+  ADMIN_ONLY: 'Only an admin can do this',
+  MODERATION_CASE_NOT_FOUND: 'This entry has no open report',
+  MODERATION_ACTION_REQUIRED: 'Choose at least one action to uphold the reports, and none to dismiss them',
+  MODERATION_DATE_IN_PAST: 'Choose a date in the future',
 
   // The public Contact page form (`POST /api/contact`).
   CONTACT_INVALID_REQUEST: 'This message could not be accepted',

@@ -6,6 +6,7 @@ import { activityFor, entryChanged, notifyRealtime } from '@/common/realtime/rea
 import { Entry, EntryComment } from '@/database/entities';
 import { CommentPolicyService } from './comment-policy.service';
 import { LikesService, type LikeSummary } from './likes.service';
+import { assertMayShare } from '@/common/entry-audience';
 import { excludeHiddenWriters, findFeedVisibleEntry } from './public-feed-visibility';
 import type { EntryCommentDeletedDto, EntryCommentDto, EntryCommentsResponseDto } from './dto';
 
@@ -101,6 +102,8 @@ export class CommentsService {
   async create(userId: number, entryId: number, content: string): Promise<EntryCommentDto> {
     const entry = await findFeedVisibleEntry(this.entryRepository, entryId, userId);
     await this.commentPolicyService.assertMayComment(userId, entry);
+    // A writer moderation suspended or banned from sharing does not write where others read
+    await assertMayShare(this.entryRepository, userId);
     const saved = await this.commentRepository.save(
       this.commentRepository.create({ entryId, userId, content }),
     );

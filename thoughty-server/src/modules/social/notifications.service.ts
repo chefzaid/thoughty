@@ -8,7 +8,8 @@ import {
   requestToReader,
   shownToReader,
 } from '@/modules/messages/conversations.sql';
-import type { NotificationDto, NotificationsResponseDto, NotificationType } from './dto';
+import type { ReportReason } from '@/database/entities';
+import type { ModerationNoticeAction, NotificationDto, NotificationsResponseDto, NotificationType } from './dto';
 
 /** How many notifications the list holds, the most recent first. */
 export const NOTIFICATION_LIST_LIMIT = 30;
@@ -42,27 +43,28 @@ const ACTIVITY_CTE = `
   ),
   activity AS (
     SELECT 'comment' AS type, c.created_at, c.user_id AS actor_id, c.entry_id, c.id AS comment_id,
-           NULL::int AS conversation_id, NULL::int AS message_id, NULL::int AS message_count
+           NULL::int AS conversation_id, NULL::int AS message_id, NULL::int AS message_count,
+           NULL::int AS moderation_id
       FROM entry_comments c
       JOIN entries ce ON ce.id = c.entry_id
      WHERE ce.user_id = $1 AND c.hidden_at IS NULL
     UNION ALL
-    SELECT 'entryLike', l.created_at, l.user_id, l.entry_id, NULL, NULL, NULL, NULL
+    SELECT 'entryLike', l.created_at, l.user_id, l.entry_id, NULL, NULL, NULL, NULL, NULL
       FROM entry_likes l
       JOIN entries le ON le.id = l.entry_id
      WHERE le.user_id = $1
     UNION ALL
-    SELECT 'commentLike', cl.created_at, cl.user_id, lc.entry_id, lc.id, NULL, NULL, NULL
+    SELECT 'commentLike', cl.created_at, cl.user_id, lc.entry_id, lc.id, NULL, NULL, NULL, NULL
       FROM comment_likes cl
       JOIN entry_comments lc ON lc.id = cl.comment_id
      WHERE lc.user_id = $1
     UNION ALL
     SELECT CASE f.status WHEN 'pending' THEN 'followRequest' ELSE 'follow' END, f.created_at, f.follower_id,
-           NULL, NULL, NULL, NULL, NULL
+           NULL, NULL, NULL, NULL, NULL, NULL
       FROM user_follows f
      WHERE f.followed_id = $1
     UNION ALL
-    SELECT 'message', um.created_at, um.sender_id, NULL, NULL, um.conversation_id, um.id, um.message_count
+    SELECT 'message', um.created_at, um.sender_id, NULL, NULL, um.conversation_id, um.id, um.message_count, NULL
       FROM (
         SELECT DISTINCT ON (m.conversation_id) m.conversation_id, m.id, m.sender_id, m.created_at,
                (COUNT(*) OVER (PARTITION BY m.conversation_id))::int AS message_count
@@ -77,24 +79,32 @@ const ACTIVITY_CTE = `
            AND m.sender_id NOT IN (SELECT id FROM hidden)
          ORDER BY m.conversation_id, m.id DESC
       ) um
+    UNION ALL
+    SELECT 'moderation', ma.created_at, NULL, ma.entry_id, NULL, NULL, NULL, NULL, ma.id
+      FROM moderation_actions ma
+     WHERE ma.writer_id = $1 AND ma.action <> 'dismiss'
   )
 `;
 
 /**
  * The notifications found by {@link ACTIVITY_CTE}, as `a`, with who did it (`u`), the entry (`e`), the comment
  * (`c`), the newest unread message (`nm`) and the conversation it is in (`gc`). A message's writer deleted or blocked either way takes it away as
- * the conversation leaves the Messages page.
+ * the conversation leaves the Messages page. A moderation notice (`ma`: a request to make an entry private, the entry
+ * hidden or removed, a suspension or a ban) has no actor and stays whatever became of the entry, which it is about.
  */
 const ACTIVITY_FROM = `
   FROM activity a
-  JOIN users u ON u.id = a.actor_id AND u.deleted_at IS NULL
+  LEFT JOIN users u ON u.id = a.actor_id AND u.deleted_at IS NULL
   LEFT JOIN entries e ON e.id = a.entry_id
   LEFT JOIN users eu ON eu.id = e.user_id
   LEFT JOIN entry_comments c ON c.id = a.comment_id
   LEFT JOIN messages nm ON nm.id = a.message_id
   LEFT JOIN conversations gc ON gc.id = a.conversation_id
+  LEFT JOIN moderation_actions ma ON ma.id = a.moderation_id
   LEFT JOIN notification_reads r ON r.user_id = $1
-  WHERE a.actor_id <> $1
+  WHERE (a.type = 'moderation' OR (
+    u.id IS NOT NULL
+    AND a.actor_id <> $1
     AND a.actor_id NOT IN (SELECT id FROM hidden)
     AND (
       a.entry_id IS NULL OR (
@@ -103,6 +113,7 @@ const ACTIVITY_FROM = `
         AND e.user_id NOT IN (SELECT id FROM blocked)
       )
     )
+  ))
 `;
 
 /** Whether the notification came after the reader last opened their notifications (never, without a row). */
@@ -112,8 +123,8 @@ interface NotificationRow {
   type: NotificationType;
   created_at: Date;
   unread: boolean;
-  actor_id: number;
-  username: string;
+  actor_id: number | null;
+  username: string | null;
   avatar_url: string | null;
   entry_id: number | null;
   entry_date: string | null;
@@ -127,6 +138,11 @@ interface NotificationRow {
   is_group: boolean | null;
   group_name: string | null;
   group_members: { username: string }[] | null;
+  moderation_id: number | null;
+  moderation_action: ModerationNoticeAction | null;
+  moderation_reason: ReportReason | null;
+  moderation_deadline: Date | null;
+  moderation_until: Date | null;
 }
 
 @Injectable()
@@ -146,10 +162,12 @@ export class NotificationsService {
                 a.entry_id, to_char(e.date, 'YYYY-MM-DD') AS entry_date, e.index AS entry_index, e.title AS entry_title,
                 a.comment_id, left(c.content, ${NOTIFICATION_EXCERPT_LENGTH}) AS comment_excerpt,
                 a.conversation_id, a.message_count, left(nm.body, ${NOTIFICATION_EXCERPT_LENGTH}) AS message_excerpt,
-                gc.is_group, gc.name AS group_name, ${groupMembersJson('gc', `'username', gu.username`)} AS group_members
+                gc.is_group, gc.name AS group_name, ${groupMembersJson('gc', `'username', gu.username`)} AS group_members,
+                a.moderation_id, ma.action AS moderation_action, ma.reason AS moderation_reason,
+                ma.deadline AS moderation_deadline, ma.until AS moderation_until
          ${ACTIVITY_FROM}
          ORDER BY a.created_at DESC, a.type, a.actor_id DESC, a.comment_id DESC, a.entry_id DESC,
-                  a.conversation_id DESC
+                  a.conversation_id DESC, a.moderation_id DESC
          LIMIT ${NOTIFICATION_LIST_LIMIT}`,
         [userId],
       ) as Promise<NotificationRow[]>,
@@ -193,9 +211,15 @@ function notificationKey(row: NotificationRow): string {
       return `entryLike:${row.entry_id}:${row.actor_id}`;
     case 'message':
       return `message:${row.conversation_id}`;
+    case 'moderation':
+      return `moderation:${row.moderation_id}`;
     default:
       return `commentLike:${row.comment_id}:${row.actor_id}`;
   }
+}
+
+function isoOrNull(value: Date | null): string | null {
+  return value ? new Date(value).toISOString() : null;
 }
 
 function toNotification(row: NotificationRow): NotificationDto {
@@ -204,7 +228,11 @@ function toNotification(row: NotificationRow): NotificationDto {
     type: row.type,
     createdAt: new Date(row.created_at).toISOString(),
     unread: row.unread === true,
-    actor: { id: Number(row.actor_id), username: row.username, avatarUrl: row.avatar_url },
+    // A moderation notice comes from no one; everything else has the writer who did it
+    actor:
+      row.actor_id === null
+        ? null
+        : { id: Number(row.actor_id), username: row.username as string, avatarUrl: row.avatar_url },
     // Every entry and comment a notification names was joined by the query that found it
     entry:
       row.entry_id === null
@@ -233,5 +261,13 @@ function toNotification(row: NotificationRow): NotificationDto {
                 }
               : null,
           },
+    moderation: row.moderation_action
+      ? {
+          action: row.moderation_action,
+          reason: row.moderation_reason,
+          deadline: isoOrNull(row.moderation_deadline),
+          until: isoOrNull(row.moderation_until),
+        }
+      : null,
   };
 }

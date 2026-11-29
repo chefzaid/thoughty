@@ -48,6 +48,7 @@ export async function createIoServiceTestBed(flags: Parameters<typeof featureFla
     find: jest.fn(),
     save: jest.fn(),
     count: jest.fn(),
+    query: jest.fn().mockResolvedValue([]),
     createQueryBuilder: jest.fn(() => mockQueryBuilder),
   };
 

@@ -14,6 +14,11 @@ interface ContactFormProps {
   readonly t: (key: string, params?: Record<string, string | number>) => string;
 }
 
+/** `?topic=appeal`, from a moderation notice: the message appeals a decision, and the inbox's subject says so. */
+function isAppeal(): boolean {
+  return new URLSearchParams(globalThis.location?.search ?? '').get('topic') === 'appeal';
+}
+
 const fieldText = (data: FormData, name: string): string => {
   const value = data.get(name);
   return typeof value === 'string' ? value.trim() : '';
@@ -30,6 +35,7 @@ function ContactForm({ t }: Readonly<ContactFormProps>) {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [appeal] = useState(isAppeal);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,6 +51,7 @@ function ContactForm({ t }: Readonly<ContactFormProps>) {
         email: fieldText(data, 'email'),
         message: fieldText(data, 'message'),
         website: fieldText(data, 'website'),
+        ...(appeal ? { topic: 'appeal' as const } : {}),
       },
       'contactSendError',
     );
@@ -61,6 +68,7 @@ function ContactForm({ t }: Readonly<ContactFormProps>) {
     <form className="contact-panel contact-form" aria-labelledby="contact-form-title" aria-busy={sending} onSubmit={handleSubmit}>
       <h2 id="contact-form-title">{t('contactFormTitle')}</h2>
       <p>{t('contactFormIntro')}</p>
+      {appeal && <p className="contact-appeal-note">{t('contactAppealNote')}</p>}
       <div className="contact-honeypot" aria-hidden="true">
         <label htmlFor="contact-website">Website</label>
         <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />

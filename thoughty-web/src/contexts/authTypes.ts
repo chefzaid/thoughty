@@ -3,10 +3,10 @@ import type { components } from '../generated/openapi';
 type Schemas = components['schemas'];
 
 /**
- * The signed-in user: what a new session reports, plus the avatar `GET /api/auth/me` adds.
+ * The signed-in user: what a new session reports, plus the avatar and the admin flag `GET /api/auth/me` adds.
  * Derived from the API contract so a renamed field fails the type check.
  */
-export type User = Schemas['AuthUserDto'] & Partial<Pick<Schemas['UserResponseDto'], 'avatarUrl'>>;
+export type User = Schemas['AuthUserDto'] & Partial<Pick<Schemas['UserResponseDto'], 'avatarUrl' | 'isAdmin'>>;
 
 export interface AuthResult {
   success: boolean;

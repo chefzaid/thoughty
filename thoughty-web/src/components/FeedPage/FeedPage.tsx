@@ -20,6 +20,7 @@ import FeedTopicBar from './FeedTopicBar';
 import NewEntriesBanner from './NewEntriesBanner';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import WriteToWriterDialog from '../Messages/WriteToWriterDialog';
+import ReportEntryDialog from '../Moderation/ReportEntryDialog';
 import WriterMenu from './WriterMenu';
 import { useEntryLikesRefresh, useNewEntriesOffer } from './useFeedRealtime';
 import { useFeedSpeech } from './useFeedSpeech';
@@ -80,6 +81,7 @@ function FeedPage({
   const [error, setError] = useState<string | null>(null);
   const [imageEntry, setImageEntry] = useState<PublicFeedEntry | null>(null);
   const [writingTo, setWritingTo] = useState<PublicFeedEntry['author'] | null>(null);
+  const [reporting, setReporting] = useState<PublicFeedEntry | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -309,6 +311,7 @@ function FeedPage({
               onWrite={() => setWritingTo(entry.author)}
               onMute={() => writers.mute(entry.author)}
               onBlock={() => writers.requestBlock(entry.author)}
+              onReport={entry.locked ? undefined : () => setReporting(entry)}
               t={t}
             />
           );
@@ -443,6 +446,9 @@ function FeedPage({
         />
       )}
       {writingTo && <WriteToWriterDialog writer={writingTo} isDark={theme !== 'light'} onClose={() => setWritingTo(null)} t={t} />}
+      {reporting && (
+        <ReportEntryDialog entryId={reporting.id} username={reporting.author.username} isDark={theme !== 'light'} onClose={() => setReporting(null)} t={t} />
+      )}
       <ConfirmModal
         isOpen={writers.pendingBlock !== null}
         onClose={writers.cancelBlock}

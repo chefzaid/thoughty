@@ -44,7 +44,7 @@ describe('CommentsService', () => {
     delete: jest.fn(),
     query: jest.fn(),
   };
-  const entryRepository = { createQueryBuilder: jest.fn() };
+  const entryRepository = { createQueryBuilder: jest.fn(), query: jest.fn().mockResolvedValue([]) };
   const likesService = { summarizeCommentLikes: jest.fn() };
   const commentPolicyService = { stateFor: jest.fn(), assertMayComment: jest.fn() };
   let entryQb: Record<string, jest.Mock>;
@@ -183,6 +183,16 @@ describe('CommentsService', () => {
       'thoughty_realtime',
       ['{"type":"entry","entryId":8}', '{"type":"activity","userId":5}'],
     ]);
+  });
+
+  it('refuses a comment from a writer moderation suspended or banned from sharing', async () => {
+    entryRepository.query.mockResolvedValueOnce([{ restricted: 1 }]);
+
+    await expect(service.create(7, 8, 'Hello')).rejects.toEqual(
+      expect.objectContaining({ response: expect.objectContaining({ code: 'SHARING_RESTRICTED' }) }),
+    );
+    expect(entryRepository.query).toHaveBeenCalledWith(expect.stringContaining('sharing_suspended_until > CURRENT_TIMESTAMP'), [7]);
+    expect(commentRepository.save).not.toHaveBeenCalled();
   });
 
   it.each([

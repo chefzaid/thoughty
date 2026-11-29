@@ -60,7 +60,8 @@ const importExportIcon = (
 /**
  * The main navigation's groups, in order: writing, other people, looking back, and what organizes,
  * moves or holds the data itself (the diaries, the tags, import and export, the recycle bin). The views in
- * `hiddenViews` (a feature switched off) are left out, and a view in `badges` shows what waits on it.
+ * `hiddenViews` (a feature switched off, or the moderation page for anyone but an admin) are left out, and a view
+ * in `badges` shows what waits on it.
  */
 export function buildNavGroups(
     t: Translate,
@@ -86,6 +87,7 @@ export function buildNavGroups(
                 { view: 'feed', label: t('feed'), icon: codicon('rss') },
                 { view: 'messages', label: t('messages'), icon: codicon('mail') },
                 { view: 'people', label: t('people'), icon: codicon('organization') },
+                { view: 'moderation', label: t('moderation'), icon: codicon('shield') },
             ],
         },
         {

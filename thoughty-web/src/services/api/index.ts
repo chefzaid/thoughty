@@ -36,5 +36,6 @@ export * from './contentUnlockToken';
 export * from './accountActivityService';
 export * from './accessTokensService';
 export * from './notificationsService';
+export * from './moderationService';
 export * from './messagesService';
 export * from './audiencesService';

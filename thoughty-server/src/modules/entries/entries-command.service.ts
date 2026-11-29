@@ -15,7 +15,13 @@ import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.servic
 import { assertEntryNotSealed } from '@/modules/time-capsules/time-capsule.guard';
 import { FeatureFlagsService } from '@/common/feature-flags';
 import { deleteEntryTag, renameEntryTag } from './entry-tag-rename';
-import { announcePublished, assertMayPublish, assertStaysPrivateWhileLocked, isShared } from './entry-publishing';
+import {
+  announcePublished,
+  assertMayPublish,
+  assertStaysPrivateWhileLocked,
+  isShared,
+  type PublishCheck,
+} from './entry-publishing';
 import { assertEntryUnlocked, isEntryLocked, isEntryWithheld } from '@/common/content-lock';
 
 const DEFAULT_MAX_PINNED_ENTRIES = 3;
@@ -67,7 +73,7 @@ export class EntriesCommandService {
   ) {}
 
   async create(userId: number, dto: CreateEntryDto): Promise<{ success: boolean; entryId: number }> {
-    await assertMayPublish(this.featureFlags, dto.visibility);
+    await assertMayPublish(this.publishCheck(userId), dto.visibility);
     // A time capsule stays private, so it is shared with no one
     const audience = await this.audiences.plan(userId, dto.seal ? 'private' : dto.visibility ?? 'private', dto.audience);
     const targetDiaryId = await this.resolveTargetDiaryId(userId, dto.diaryId);
@@ -132,7 +138,7 @@ export class EntriesCommandService {
     assertEntryNotSealed(entry);
     assertEntryUnlocked(entry);
     assertStaysPrivateWhileLocked(entry, dto.visibility);
-    await assertMayPublish(this.featureFlags, dto.visibility, entry.visibility);
+    await assertMayPublish(this.publishCheck(userId), dto.visibility, entry.visibility);
     const audience = await this.audiences.plan(userId, dto.visibility ?? 'private', dto.audience, entry.visibility);
 
     const before = entryRevisionSnapshot(entry);
@@ -192,7 +198,7 @@ export class EntriesCommandService {
     }
     assertEntryNotSealed(entry);
     assertStaysPrivateWhileLocked(entry, visibility);
-    await assertMayPublish(this.featureFlags, visibility, entry.visibility);
+    await assertMayPublish(this.publishCheck(userId), visibility, entry.visibility);
     const plan = await this.audiences.plan(userId, visibility, audience, entry.visibility);
 
     const before = { visibility: entry.visibility };
@@ -383,7 +389,7 @@ export class EntriesCommandService {
     if (!visibility) {
       throw apiError(BadRequestException, 'VALIDATION_FAILED', 'Visibility value is required');
     }
-    await assertMayPublish(this.featureFlags, visibility);
+    await assertMayPublish(this.publishCheck(userId), visibility);
     const anySelected = visibility !== 'selected' && entries.some((entry) => entry.visibility === 'selected');
     const plan = await this.audiences.plan(userId, visibility, audience, anySelected ? 'selected' : undefined);
 
@@ -452,6 +458,10 @@ export class EntriesCommandService {
       remaining[index].index = index + 1;
       await this.entryRepository.save(remaining[index]);
     }
+  }
+
+  private publishCheck(userId: number): PublishCheck {
+    return { featureFlags: this.featureFlags, runner: this.entryRepository, userId };
   }
 
   private async getMaxPinnedEntries(userId: number): Promise<number> {

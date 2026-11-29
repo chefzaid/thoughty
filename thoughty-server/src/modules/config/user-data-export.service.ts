@@ -50,6 +50,7 @@ import {
   exportConversations,
   exportOptInEmail,
 } from './user-data-export.helpers';
+import { collectModerationForDownload } from '@/modules/moderation/moderation-download';
 
 @Injectable()
 export class UserDataExportService {
@@ -434,7 +435,7 @@ export class UserDataExportService {
 
   private async collectSocialData(userId: number) {
     const order = { createdAt: 'ASC' } as const;
-    const [follows, topics, comments, entryLikes, commentLikes, savedEntries, mutes, blocks, conversations] = await Promise.all([
+    const [follows, topics, comments, entryLikes, commentLikes, savedEntries, mutes, blocks, conversations, moderation] = await Promise.all([
       this.followRepository.find({
         where: { followerId: userId },
         relations: { followed: true },
@@ -448,6 +449,7 @@ export class UserDataExportService {
       this.muteRepository.find({ where: { userId }, relations: { muted: true }, order }),
       this.blockRepository.find({ where: { blockerId: userId }, relations: { blocked: true }, order }),
       this.followRepository.query(CONVERSATIONS_DOWNLOAD_SQL, [userId]) as Promise<ConversationDownloadRow[]>,
+      collectModerationForDownload(this.followRepository, userId),
     ]);
 
     return {
@@ -488,12 +490,11 @@ export class UserDataExportService {
           likedAt: like.createdAt,
         })),
       },
-      savedEntries: savedEntries.map((saved) => ({
-        entryId: saved.entryId,
-        savedAt: saved.createdAt,
-      })),
+      savedEntries: savedEntries.map((saved) => ({ entryId: saved.entryId, savedAt: saved.createdAt })),
       // Messages with other writers, both ways
       conversations: exportConversations(conversations, userId),
+      // Reports about the writer's entries and moderation decisions, never who reported; and the reports they sent
+      moderation,
     };
   }
 }

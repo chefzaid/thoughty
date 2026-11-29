@@ -4,8 +4,9 @@ import { resolveLanguage } from '../../utils/language';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import { formatCardDate } from '../ShareImageCard/shareCardLayout';
 import { memberNames } from '../Messages/conversationTitle';
+import { REPORT_REASON_LABELS } from '../Moderation/reportReasons';
 
-const MESSAGE_KEYS: Record<Exclude<AppNotification['type'], 'message'>, string> = {
+const MESSAGE_KEYS: Record<Exclude<AppNotification['type'], 'message' | 'moderation'>, string> = {
     comment: 'notificationComment',
     entryLike: 'notificationEntryLike',
     commentLike: 'notificationCommentLike',
@@ -20,7 +21,28 @@ const ICONS: Record<AppNotification['type'], string> = {
     follow: 'person-add',
     followRequest: 'person-add',
     message: 'mail',
+    moderation: 'shield',
 };
+
+/**
+ * What a moderation notice says: the decision about the writer's entry (its title, or else "your entry"), its
+ * deadline or the end of a suspension, and the reason given; never who reported.
+ */
+function moderationMessage(notification: AppNotification, language: string, t: TranslationFunction): string {
+    const moderation = notification.moderation;
+    if (!moderation) return '';
+    const dates = new Intl.DateTimeFormat(resolveLanguage(language), { dateStyle: 'long', timeStyle: 'short' });
+    const decision = t(`notificationModeration_${moderation.action}`, {
+        entry: notification.entry?.title
+            ? t('notificationEntryTitle', { title: notification.entry.title })
+            : t('notificationModerationEntry'),
+        deadline: moderation.deadline ? dates.format(new Date(moderation.deadline)) : '',
+        until: moderation.until ? dates.format(new Date(moderation.until)) : '',
+    });
+    return moderation.reason
+        ? `${decision} ${t('notificationModerationReason', { reason: t(REPORT_REASON_LABELS[moderation.reason]) })}`
+        : decision;
+}
 
 /**
  * What a notification says: who did what, on which entry (its title, or else its day); for messages, who wrote
@@ -28,7 +50,8 @@ const ICONS: Record<AppNotification['type'], string> = {
  */
 export function notificationMessage(notification: AppNotification, language: string, t: TranslationFunction, quiet = false): string {
     const { entry, conversation } = notification;
-    const username = notification.actor.username;
+    if (notification.type === 'moderation') return moderationMessage(notification, language, t);
+    const username = notification.actor?.username ?? '';
     if (notification.type === 'message') {
         const count = conversation?.messageCount ?? 1;
         const listLanguage = resolveLanguage(language);

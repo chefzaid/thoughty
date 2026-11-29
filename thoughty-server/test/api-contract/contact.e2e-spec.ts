@@ -56,7 +56,9 @@ describeContract(
     // Last: it uses up the address's messages for the hour
     it('allows five messages an hour from one address', async () => {
       const { alice } = context;
-      await call('POST /api/contact', { as: alice, json: { ...message, email: alice.email }, status: 202 });
+      // A writer appealing a moderation decision says so in the subject
+      await call('POST /api/contact', { as: alice, json: { ...message, email: alice.email, topic: 'appeal' }, status: 202 });
+      expect(mailsTo(INBOX)[1]).toMatchObject({ subject: 'Thoughty appeal: Camille Dupont' });
       await call('POST /api/contact', { json: message, status: 202 });
       expect(mailsTo(INBOX)).toHaveLength(3);
       expect(RATE_LIMITS.contactMessage.limit).toBe(5);

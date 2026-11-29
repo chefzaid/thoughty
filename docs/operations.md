@@ -127,6 +127,29 @@ SELECT id, username, auth_provider, pending_email, two_factor_enabled, created_a
 
 An account with email two-factor sign-in on cannot receive its code until it has an address, so it cannot sign in: once its owner has proven who they are another way, turn two-factor off for it (`UPDATE users SET two_factor_enabled = false WHERE id = …`) so they can sign in and add one. Rolling the migration back turns the placeholders into NULL again.
 
+## Admins
+
+Only an admin opens **Social › Moderation** (`/moderation`) and its API (`/api/admin/moderation/*`, `403 ADMIN_ONLY` for anyone else). The role is the `users.is_admin` flag, which no API route sets: the owner grants it from a shell with database access, by the account's address (any case; the account must not be deleted), and takes it back the same way. It takes effect on the next request, whatever access token is in use; the navigation offers the page once the web app reads `GET /api/auth/me` again (a reload).
+
+```bash
+# Development (thoughty-server, with the database settings of .env)
+npm run admin:grant -- owner@example.com
+npm run admin:revoke -- owner@example.com
+
+# Production, from the release image
+kubectl exec deployment/thoughty-server -n apps -- node dist/scripts/set-admin.js owner@example.com
+kubectl exec deployment/thoughty-server -n thoughty -- sh -c \
+  '. /vault/secrets/database && . /vault/secrets/app && node dist/scripts/set-admin.js owner@example.com --revoke'
+```
+
+List the admins with `SELECT id, username, email FROM users WHERE is_admin AND deleted_at IS NULL;`. Every decision an admin takes is in `moderation_actions` (`admin_id`, `writer_id`, `entry_id`, `action`, `reason`, `deadline`, `until`, `created_at`); `admin_id` is null for an entry the worker hid when its deadline passed (`auto_hide`).
+
+### Moderation queue
+
+- **AI pre-check.** The worker (`ModerationWorkerService`, every minute) classifies new reports with the shared `OPENROUTER_API_KEY` and `OPENROUTER_MODERATION_MODEL` (unset: `OPENROUTER_TAG_MODEL`, else `openai/gpt-4o-mini`). With no shared key, or the `ai` flag off, reports queue **Not checked** and nothing is sent; so do the reports of an entry whose diary keeps its entries from AI, and those the provider fails on (logged nowhere with their text). A report stays **Waiting for the AI pre-check** only while the worker is down: `SELECT COUNT(*) FROM entry_reports WHERE ai_status = 'pending';` should stay near zero. The admin can decide either way.
+- **Deadlines.** The same loop hides an entry still shared (public or with selected people) once the deadline the admin gave passed, and tells its writer. It checks each request once, at its deadline.
+- **Appeals** arrive by email from the Contact page, with the subject **Thoughty appeal: <name>**. Lifting a suspension or a ban has no screen yet (see `TODO.md` › Needs Input); until then, after deciding on an appeal, the owner can lift one by hand: `UPDATE users SET sharing_suspended_until = NULL, sharing_banned_at = NULL WHERE id = …;`, which the audit log does not record, so keep the appeal email as the record.
+
 ## Canary Rollouts
 
 Read the [canary limits](./deployment.md#canary-infrak8soverlaysswirl-cloud-canary) first.

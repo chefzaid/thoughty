@@ -11,14 +11,16 @@ interface WriterMenuProps {
   readonly onWrite?: () => void;
   readonly onMute: () => void;
   readonly onBlock: () => void;
+  /** Reporting the entry the menu sits on, when it can be read (not for a teaser). */
+  readonly onReport?: () => void;
   readonly t: Translate;
 }
 
 /**
- * **Write to** (a message, or a message request), **Mute** and **Block** for another writer, behind a "more"
- * button beside their name in the feed.
+ * **Write to** (a message, or a message request), **Mute** and **Block** for another writer, and **Report this
+ * entry** for the entry it sits on, behind a "more" button beside their name in the feed.
  */
-function WriterMenu({ username, disabled = false, onWrite, onMute, onBlock, t }: WriterMenuProps) {
+function WriterMenu({ username, disabled = false, onWrite, onMute, onBlock, onReport, t }: WriterMenuProps) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -96,6 +98,12 @@ function WriterMenu({ username, disabled = false, onWrite, onMute, onBlock, t }:
             <span className="codicon codicon-circle-slash" aria-hidden="true" />
             {t('blockWriter', { username })}
           </button>
+          {onReport && (
+            <button type="button" role="menuitem" className="danger" onClick={() => choose(onReport)}>
+              <span className="codicon codicon-report" aria-hidden="true" />
+              {t('reportEntry')}
+            </button>
+          )}
         </div>
       )}
     </div>

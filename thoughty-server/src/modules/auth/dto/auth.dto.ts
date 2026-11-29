@@ -248,6 +248,9 @@ export class UserResponseDto {
   @ApiProperty()
   twoFactorEnabled: boolean;
 
+  @ApiProperty({ description: 'May open the moderation queue; set from the command line only, never through the API' })
+  isAdmin: boolean;
+
   @ApiProperty()
   createdAt: Date;
 }

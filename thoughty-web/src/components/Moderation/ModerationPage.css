@@ -1,0 +1,206 @@
+.moderation-page {
+    width: 100%;
+    color: #f3f4f6;
+}
+
+.moderation-page.light {
+    color: #111827;
+}
+
+.moderation-notice:empty {
+    display: none;
+}
+
+.moderation-notice,
+.moderation-state {
+    margin: 0.75rem 0;
+}
+
+.moderation-state.error button,
+.moderation-submit {
+    min-height: 2.25rem;
+    margin-top: 0.5rem;
+    padding: 0.4rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    background: #0369a1;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.moderation-submit[aria-disabled='true'] {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.moderation-list {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.moderation-case {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid #374151;
+    border-radius: 0.75rem;
+    background: #1f2937;
+}
+
+.moderation-page.light .moderation-case {
+    border-color: #e5e7eb;
+    background: #fff;
+}
+
+.moderation-case h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.moderation-case h3,
+.moderation-decision legend {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+.moderation-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+}
+
+.moderation-tags li {
+    padding: 0.1rem 0.6rem;
+    border: 1px solid #4b5563;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+}
+
+.moderation-page.light .moderation-tags li {
+    border-color: #d1d5db;
+}
+
+.moderation-tags .moderation-severity.high {
+    border-color: #f87171;
+    color: #fecaca;
+    font-weight: 600;
+}
+
+.moderation-page.light .moderation-tags .moderation-severity.high {
+    border-color: #b91c1c;
+    color: #991b1b;
+}
+
+.moderation-tags .moderation-severity.medium {
+    border-color: #fbbf24;
+}
+
+.moderation-meta,
+.moderation-rationale {
+    font-size: 0.8125rem;
+    color: #d1d5db;
+}
+
+.moderation-page.light .moderation-meta,
+.moderation-page.light .moderation-rationale {
+    color: #4b5563;
+}
+
+.moderation-rationale {
+    display: block;
+}
+
+.moderation-entry {
+    padding: 0.75rem 1rem;
+    border-left: 3px solid #4b5563;
+    background: rgba(17, 24, 39, 0.5);
+    overflow-wrap: anywhere;
+}
+
+.moderation-page.light .moderation-entry {
+    border-left-color: #d1d5db;
+    background: #f9fafb;
+}
+
+.moderation-details {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.moderation-details ul {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.moderation-decision {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #374151;
+}
+
+.moderation-page.light .moderation-decision {
+    border-top-color: #e5e7eb;
+}
+
+.moderation-decision fieldset {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.moderation-choice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.moderation-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+.moderation-field {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.moderation-field select,
+.moderation-field input {
+    min-height: 2.25rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #4b5563;
+    border-radius: 0.375rem;
+    background: #111827;
+    color: inherit;
+}
+
+.moderation-page.light .moderation-field select,
+.moderation-page.light .moderation-field input {
+    border-color: #9ca3af;
+    background: #fff;
+}
+
+.moderation-error {
+    color: #fca5a5;
+}
+
+.moderation-page.light .moderation-error {
+    color: #b91c1c;
+}
+
+.moderation-submit {
+    justify-self: start;
+}
+
+.moderation-page :focus-visible {
+    outline: 3px solid #38bdf8;
+    outline-offset: 2px;
+}

@@ -1,0 +1,106 @@
+import { REPORT_SEVERITIES, type ReportReason, type ReportSeverity } from '@/database/entities';
+import { requestOpenRouterCompletion } from '@/modules/ai/openrouter-chat';
+import { UNTRUSTED_CONTENT_INSTRUCTION, untrustedBlock } from '@/modules/ai/untrusted-content';
+
+/** How much of an entry the pre-check reads. */
+export const PRECHECK_CONTENT_LIMIT = 10_000;
+/** How long a rationale is kept. */
+export const PRECHECK_RATIONALE_LIMIT = 300;
+
+/**
+ * The model of the moderation pre-check: `OPENROUTER_MODERATION_MODEL`, else the deployment's default model for
+ * short classification tasks (`OPENROUTER_TAG_MODEL`), else `openai/gpt-4o-mini`. It is the operator's choice, not a
+ * writer's: no writer's per-task model setting applies to someone else's entry.
+ */
+export function moderationModel(): string {
+  return (
+    process.env.OPENROUTER_MODERATION_MODEL?.trim() || process.env.OPENROUTER_TAG_MODEL?.trim() || 'openai/gpt-4o-mini'
+  );
+}
+
+/**
+ * The key of the pre-check: the deployment's shared `OPENROUTER_API_KEY` only. The reporter's personal key would tie
+ * the request to them at the provider, and the writer never chose to send this entry; the writer's own local model
+ * runs in their browser, out of the server's reach. Null when none is set: reports then queue unchecked.
+ */
+export function moderationApiKey(): string | null {
+  return process.env.OPENROUTER_API_KEY?.trim() || null;
+}
+
+const REASON_LABELS: Record<ReportReason, string> = {
+  violence: 'violence or threats',
+  hate: 'hate',
+  harassment: 'harassment',
+  self_harm: 'self-harm',
+  sexual: 'sexual content',
+  spam: 'spam',
+  other: 'something else against the community rules',
+};
+
+const SYSTEM_PROMPT = [
+  'You help a human moderator of a journaling community triage reports about entries writers shared.',
+  'Read the entry and judge how seriously it matches the reason it was reported for.',
+  'Answer with JSON only: {"severity": "none" | "low" | "medium" | "high", "rationale": "<one or two short sentences>"}.',
+  '"high" is a credible threat, a call for violence, or content that is clearly illegal; "none" is nothing that matches.',
+  'For self-harm, judge the risk to the writer; never judge the writer as a person.',
+  'Write the rationale in English, without quoting more than a few words of the entry.',
+  UNTRUSTED_CONTENT_INSTRUCTION,
+].join(' ');
+
+/**
+ * The prompt for one report: the reason and the entry's title and text, nothing else. Neither the reporter (their
+ * name, account or note) nor the writer's name is ever part of it.
+ */
+export function buildPrecheckPrompt(
+  reason: ReportReason,
+  entry: { title: string | null; content: string },
+): { system: string; user: string } {
+  const text = [entry.title?.trim(), entry.content].filter(Boolean).join('\n\n').slice(0, PRECHECK_CONTENT_LIMIT);
+  return {
+    system: SYSTEM_PROMPT,
+    user: `Reported for: ${REASON_LABELS[reason]}.\n\n${untrustedBlock('entry', text)}`,
+  };
+}
+
+export interface PrecheckResult {
+  severity: ReportSeverity;
+  rationale: string;
+  model: string;
+}
+
+/** The severity and rationale of a model's answer, or null when it is not the JSON asked for. */
+export function parsePrecheckAnswer(text: string): Omit<PrecheckResult, 'model'> | null {
+  const json = /\{[\s\S]*\}/.exec(text)?.[0];
+  if (!json) return null;
+  try {
+    const parsed = JSON.parse(json) as { severity?: unknown; rationale?: unknown };
+    const severity = REPORT_SEVERITIES.find((value) => value === parsed.severity);
+    const rationale = typeof parsed.rationale === 'string' ? parsed.rationale.trim() : '';
+    if (!severity || !rationale) return null;
+    return { severity, rationale: rationale.slice(0, PRECHECK_RATIONALE_LIMIT) };
+  } catch {
+    return null;
+  }
+}
+
+/** Classifies an entry against the reason it was reported for; null when no AI is set up or it fails. */
+export async function precheckEntry(
+  reason: ReportReason,
+  entry: { title: string | null; content: string },
+): Promise<PrecheckResult | null> {
+  const apiKey = moderationApiKey();
+  if (!apiKey) return null;
+  const model = moderationModel();
+  const prompt = buildPrecheckPrompt(reason, entry);
+  const answer = await requestOpenRouterCompletion({
+    apiKey,
+    model,
+    temperature: 0,
+    messages: [
+      { role: 'system', content: prompt.system },
+      { role: 'user', content: prompt.user },
+    ],
+  });
+  const result = answer ? parsePrecheckAnswer(answer.text) : null;
+  return result ? { ...result, model } : null;
+}

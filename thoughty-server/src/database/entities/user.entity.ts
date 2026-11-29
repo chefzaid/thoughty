@@ -100,6 +100,20 @@ export class User {
   @Column({ name: 'message_requests_enabled', type: 'boolean', default: false })
   messageRequestsEnabled: boolean;
 
+  /**
+   * May run the moderation pages. Set only from the command line (`npm run admin:grant`), never through the API.
+   */
+  @Column({ name: 'is_admin', type: 'boolean', default: false })
+  isAdmin: boolean;
+
+  /** Until when moderation keeps the writer from sharing (public or with selected people); null when not. */
+  @Column({ name: 'sharing_suspended_until', type: 'timestamptz', nullable: true })
+  sharingSuspendedUntil: Date | null;
+
+  /** When moderation banned the writer from sharing for good; null when it did not. */
+  @Column({ name: 'sharing_banned_at', type: 'timestamptz', nullable: true })
+  sharingBannedAt: Date | null;
+
   @Column({ name: 'deletion_reason', type: 'text', nullable: true })
   deletionReason: string | null;
 

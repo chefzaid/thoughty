@@ -51,3 +51,5 @@ export * from './reader-list.entity';
 export * from './reader-list-member.entity';
 export * from './entry-reader.entity';
 export * from './entry-reader-list.entity';
+export * from './entry-report.entity';
+export * from './moderation-action.entity';

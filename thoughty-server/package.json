@@ -31,6 +31,8 @@
     "db:seed": "npx ts-node -r tsconfig-paths/register scripts/seed.ts",
     "db:check": "npx ts-node -r tsconfig-paths/register scripts/check-db.ts",
     "db:nuke": "npx ts-node -r tsconfig-paths/register scripts/nuke-db.ts",
+    "admin:grant": "npx ts-node -r tsconfig-paths/register scripts/set-admin.ts",
+    "admin:revoke": "npx ts-node -r tsconfig-paths/register scripts/set-admin.ts --revoke",
     "kill-node": "npx ts-node scripts/kill-node.ts",
     "coverage-report": "npx ts-node scripts/coverage-report.ts",
     "openapi:export": "npx ts-node -r tsconfig-paths/register scripts/export-openapi.ts",

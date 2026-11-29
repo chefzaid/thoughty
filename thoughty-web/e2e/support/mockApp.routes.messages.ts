@@ -167,6 +167,7 @@ export function messageNotifications(state: MockAppState): components['schemas']
       actor: senderOf(state, conversation, newest.senderId),
       entry: null,
       comment: null,
+      moderation: null,
       conversation: {
         id: conversation.id,
         messageCount: unread.length,

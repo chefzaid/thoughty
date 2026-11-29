@@ -7,6 +7,7 @@ import FeedRoute from './FeedRoute';
 import ImportExportRoute from './ImportExportRoute';
 import JournalRoute from './JournalRoute';
 import MemoirRoute from './MemoirRoute';
+import ModerationPage from '../components/Moderation/ModerationPage';
 import MessagesRoute from './MessagesRoute';
 import PeopleRoute from './PeopleRoute';
 import ProfileRoute from './ProfileRoute';
@@ -26,6 +27,7 @@ interface AuthenticatedRoutesProps {
   journalRouteProps: ComponentProps<typeof JournalRoute>;
   memoirRouteProps: ComponentProps<typeof MemoirRoute>;
   messagesRouteProps: ComponentProps<typeof MessagesRoute>;
+  moderationRouteProps: ComponentProps<typeof ModerationPage>;
   peopleRouteProps: ComponentProps<typeof PeopleRoute>;
   profileRouteProps: ComponentProps<typeof ProfileRoute>;
   recycleBinRouteProps: ComponentProps<typeof RecycleBinRoute>;
@@ -43,6 +45,7 @@ function AuthenticatedRoutes({
   journalRouteProps,
   memoirRouteProps,
   messagesRouteProps,
+  moderationRouteProps,
   peopleRouteProps,
   profileRouteProps,
   recycleBinRouteProps,
@@ -62,6 +65,7 @@ function AuthenticatedRoutes({
       <Route path={getPathForView('diaries')} element={<DiariesRoute {...diariesRouteProps} />} />
       <Route path={getPathForView('feed')} element={<FeedRoute {...feedRouteProps} />} />
       <Route path={getPathForView('messages')} element={<MessagesRoute {...messagesRouteProps} />} />
+      <Route path={getPathForView('moderation')} element={<ModerationPage {...moderationRouteProps} />} />
       <Route path={getPathForView('memoir')} element={<MemoirRoute {...memoirRouteProps} />} />
       <Route path={getPathForView('memoirSimple')} element={<SimpleMemoirRoute {...memoirRouteProps} />} />
       <Route path={getPathForView('stats')} element={<StatsRoute {...statsRouteProps} />} />

@@ -17,6 +17,7 @@ import { createMockContentLockState, type MockContentLockState } from "./mockApp
 import type { MockCloudFile, MockCloudProvider, MockCloudProviderStatus, MockCloudSchedule } from "./mockApp.cloud";
 import { createMockSignUpState, type MockSignUpOptions, type MockSignUpState } from "./mockApp.sign-up";
 import { createMockContactState, type MockContactOptions, type MockContactState } from "./mockApp.contact";
+import { createMockModerationState, type MockModerationOptions, type MockModerationState } from "./mockApp.moderation";
 import { createMockFollowApprovalState, type MockFollowApprovalState } from "./mockApp.routes.follow-approval";
 import { createMockMessagesState, type MockConversation, type MockMessageRequestOptions, type MockMessagesState } from "./mockApp.routes.messages";
 
@@ -171,6 +172,7 @@ export interface SetupMockAppOptions {
   featureFlags?: MockFeatureFlags;
   signUp?: MockSignUpOptions;
   contact?: MockContactOptions;
+  moderation?: MockModerationOptions;
 }
 
 export interface MockAppState {
@@ -267,6 +269,7 @@ export interface MockAppState {
   lastLoginPayload: AuthPayload | null;
   signUp: MockSignUpState;
   contact: MockContactState;
+  moderation: MockModerationState;
   lastVerificationToken: string | null;
   verificationResendCount: number;
   twoFactorSetupCount: number;
@@ -405,8 +408,7 @@ export function createMockAppState(given: SetupMockAppOptions = {}): MockAppStat
       autoTagMaxTags: "0",
       highContrast: false,
       readDates: true,
-      // The fixtures are dated 2024, so the card would offer to pick up from them on every journal
-      // page; specs about the card turn it on
+      // The fixtures are dated 2024, so the card would offer to pick them up on every journal page; its specs turn it on
       streakCard: false,
       quietMode: false,
       ...options.config,
@@ -450,14 +452,12 @@ export function createMockAppState(given: SetupMockAppOptions = {}): MockAppStat
     memoir: createMockMemoirState(options.memoirProgram ?? null),
     appImport: createMockAppImportState(),
     review: createMockReviewState(),
-    nextEntryId:
-      [...(options.initialEntries || []), ...(options.initialTrash || [])].reduce(
-        (maxId, entry) => Math.max(maxId, entry.id),
-        0,
-      ) + 1,
+    nextEntryId: [...(options.initialEntries || []), ...(options.initialTrash || [])]
+      .reduce((maxId, entry) => Math.max(maxId, entry.id), 0) + 1,
     lastLoginPayload: null,
     signUp: createMockSignUpState(options.signUp),
     contact: createMockContactState(options.contact),
+    moderation: createMockModerationState(options.moderation),
     lastVerificationToken: null,
     verificationResendCount: 0,
     twoFactorSetupCount: 0,

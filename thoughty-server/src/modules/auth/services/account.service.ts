@@ -50,6 +50,7 @@ export class AccountService {
       emailVerified: user.emailVerified,
       ...accountEmailFields(user),
       twoFactorEnabled: Boolean(user.twoFactorEnabled),
+      isAdmin: user.isAdmin === true,
       createdAt: user.createdAt,
     };
   }

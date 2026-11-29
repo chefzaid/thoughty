@@ -30,6 +30,41 @@ export interface OpenRouterChatServices {
   readonly usageService?: AiUsageService;
 }
 
+/** One call to OpenRouter's chat completions with a given key and model. */
+export interface OpenRouterCompletion {
+  readonly apiKey: string;
+  readonly model: string;
+  readonly temperature: number;
+  readonly messages: readonly { readonly role: 'system' | 'user' | 'assistant'; readonly content: string }[];
+}
+
+/**
+ * Sends one chat completion to OpenRouter. The answer's text and the whole response (for its usage), or null when
+ * the call fails or answers nothing.
+ */
+export async function requestOpenRouterCompletion(
+  { apiKey, model, temperature, messages }: OpenRouterCompletion,
+): Promise<{ text: string; response: unknown } | null> {
+  try {
+    const response = await fetch(OPENROUTER_CHAT_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+        'X-Title': 'Thoughty',
+      },
+      body: JSON.stringify({ model, temperature, messages }),
+    });
+    if (!response.ok) {
+      return null;
+    }
+    const data = (await response.json()) as OpenRouterResponse;
+    return { text: data.choices?.[0]?.message?.content?.trim() ?? '', response: data };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Asks OpenRouter once for the writer, with their own key or the shared one, and records the usage.
  * The answer's text, or null when AI is not available to the writer, the call fails or the answer is empty.
@@ -43,29 +78,18 @@ export async function completeOpenRouterChat(
     const credential = await resolveOpenRouterCredential(configService, userId);
     if (!credential) return null;
     const model = await resolveAiModel(configService, userId, request.defaultModel, request.modelSetting);
-    const response = await fetch(OPENROUTER_CHAT_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${credential.apiKey}`,
-        'Content-Type': 'application/json',
-        'X-Title': 'Thoughty',
-      },
-      body: JSON.stringify({
-        model,
-        temperature: request.temperature,
-        messages: [
-          { role: 'system', content: request.system },
-          ...(typeof request.user === 'string' ? [{ role: 'user', content: request.user }] : request.user),
-        ],
-      }),
+    const answer = await requestOpenRouterCompletion({
+      apiKey: credential.apiKey,
+      model,
+      temperature: request.temperature,
+      messages: [
+        { role: 'system', content: request.system },
+        ...(typeof request.user === 'string' ? [{ role: 'user' as const, content: request.user }] : request.user),
+      ],
     });
-    if (!response.ok) {
-      return null;
-    }
-
-    const data = (await response.json()) as OpenRouterResponse;
-    await usageService?.recordResponse(userId, credential.source, model, data);
-    return data.choices?.[0]?.message?.content?.trim() || null;
+    if (!answer) return null;
+    await usageService?.recordResponse(userId, credential.source, model, answer.response);
+    return answer.text || null;
   } catch {
     return null;
   }
