@@ -21,7 +21,41 @@ export interface SessionsEndedEvent {
   at: number;
 }
 
-export type RealtimeEvent = ConversationChangedEvent | SessionsEndedEvent;
+/**
+ * Something changed in the writer's notifications: someone liked or commented on their entry, liked their
+ * comment, followed them or asked to (or took it back). The browser reads the bell's count again.
+ */
+export interface ActivityEvent {
+  type: 'activity';
+  userId: number;
+}
+
+/**
+ * A public entry's comments or likes changed. Each replica tells those of its writers the entry concerns (its
+ * writer and the writers who commented on it), found with one query when the event arrives, so the payload stays
+ * one id however many commented.
+ */
+export interface EntryChangedEvent {
+  type: 'entry';
+  entryId: number;
+}
+
+/**
+ * A writer published a public entry. Each replica tells those of its writers who follow them (an approved follow,
+ * neither muted nor blocked either way), found with one query, so the payload stays one id however many follow.
+ */
+export interface EntryPublishedEvent {
+  type: 'published';
+  authorId: number;
+}
+
+export type RealtimeEvent =
+  | ConversationChangedEvent
+  | SessionsEndedEvent
+  | ActivityEvent
+  | EntryChangedEvent
+  | EntryPublishedEvent;
+
 
 /** A `DataSource`, an `EntityManager` (inside a transaction) or a repository: anything that runs a query. */
 export interface RealtimeQueryRunner {
@@ -59,6 +93,30 @@ export async function notifySessionsEnded(
   await runner.query('SELECT pg_notify($1, $2)', [REALTIME_CHANNEL, JSON.stringify(event)]);
 }
 
+/** Sends the events in one statement: from a transaction, all of them when it commits and none when it rolls back. */
+export async function notifyRealtime(
+  runner: RealtimeQueryRunner,
+  events: readonly (ActivityEvent | EntryChangedEvent | EntryPublishedEvent)[],
+): Promise<void> {
+  if (events.length === 0) return;
+  await runner.query('SELECT pg_notify($1, payload) FROM unnest($2::text[]) AS payload', [
+    REALTIME_CHANNEL,
+    events.map((event) => JSON.stringify(event)),
+  ]);
+}
+
+/** The bell of `recipientId` changed because of `actorId`; nothing when they are the same writer. */
+export function activityFor(recipientId: number, actorId: number): ActivityEvent[] {
+  return recipientId === actorId ? [] : [{ type: 'activity', userId: recipientId }];
+}
+
+export const entryChanged = (entryId: number): EntryChangedEvent => ({ type: 'entry', entryId });
+
+export const entryPublished = (authorId: number): EntryPublishedEvent => ({
+  type: 'published',
+  authorId,
+});
+
 const isId = (value: unknown): value is number => Number.isInteger(value) && (value as number) > 0;
 
 /** A notification's payload as an event, or null when it is not one (it is never trusted further). */
@@ -81,5 +139,10 @@ export function parseRealtimeEvent(payload: string | undefined): RealtimeEvent |
   if (event.type === 'sessions' && isId(event.userId) && Number.isInteger(event.at)) {
     return { type: 'sessions', userId: event.userId, at: event.at as number };
   }
+  if (event.type === 'activity' && isId(event.userId)) {
+    return { type: 'activity', userId: event.userId };
+  }
+  if (event.type === 'entry' && isId(event.entryId)) return entryChanged(event.entryId);
+  if (event.type === 'published' && isId(event.authorId)) return entryPublished(event.authorId);
   return null;
 }

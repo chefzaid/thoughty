@@ -21,6 +21,8 @@ interface CommentThreadProps {
   readonly theme: 'light' | 'dark';
   readonly onTotalChange: Dispatch<SetStateAction<number>>;
   readonly hiddenAuthorIds?: ReadonlySet<number>;
+  /** A push said the entry's comments or likes changed while the thread is open. */
+  readonly onRemoteChange?: () => void;
   readonly t: Translate;
 }
 
@@ -33,9 +35,9 @@ function closedNote(policy: CommentThreadPolicy, authorName: string, t: Translat
 }
 
 /** Loads, posts, deletes, hides and pins the comments of one entry; mounted only while the thread is open. */
-function CommentThread({ entryId, authorName, currentUserId, feedService, theme, onTotalChange, hiddenAuthorIds, t }: CommentThreadProps) {
+function CommentThread({ entryId, authorName, currentUserId, feedService, theme, onTotalChange, hiddenAuthorIds, onRemoteChange, t }: CommentThreadProps) {
   const inputId = useId();
-  const thread = useCommentThread(entryId, feedService, onTotalChange, hiddenAuthorIds);
+  const thread = useCommentThread(entryId, feedService, onTotalChange, hiddenAuthorIds, onRemoteChange);
   const { comments, policy, loading, loadError, actionError } = thread;
   const [draft, setDraft] = useState('');
   const [posting, setPosting] = useState(false);
@@ -132,10 +134,12 @@ interface EntryCommentsProps {
   readonly hiddenAuthorIds?: ReadonlySet<number>;
   /** Whether the thread starts open, as on the one entry a notification leads to. */
   readonly initiallyOpen?: boolean;
+  /** While the thread is open, a push said the entry's comments or likes changed (they are read again). */
+  readonly onRemoteChange?: () => void;
   readonly t: Translate;
 }
 
-function EntryComments({ entryId, authorName, commentCount, currentUserId, actions, feedService, theme, hiddenAuthorIds, initiallyOpen = false, t }: EntryCommentsProps) {
+function EntryComments({ entryId, authorName, commentCount, currentUserId, actions, feedService, theme, hiddenAuthorIds, initiallyOpen = false, onRemoteChange, t }: EntryCommentsProps) {
   const threadId = useId();
   const quiet = useQuietMode();
   const [open, setOpen] = useState(initiallyOpen);
@@ -166,6 +170,7 @@ function EntryComments({ entryId, authorName, commentCount, currentUserId, actio
             theme={theme}
             onTotalChange={setTotal}
             hiddenAuthorIds={hiddenAuthorIds}
+            onRemoteChange={onRemoteChange}
             t={t}
           />
         )}

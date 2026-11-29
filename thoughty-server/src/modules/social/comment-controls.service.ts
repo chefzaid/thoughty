@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, IsNull, Not, Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
+import { entryChanged, notifyRealtime } from '@/common/realtime/realtime-events';
 import { type CommentPolicy, Entry, EntryComment } from '@/database/entities';
 import { toCommentDto } from './comments.service';
 import { LikesService } from './likes.service';
@@ -31,6 +32,7 @@ export class CommentControlsService {
   ): Promise<EntryCommentPolicyDto> {
     await this.findOwnEntry(userId, entryId);
     await this.entryRepository.update({ id: entryId, userId }, { commentPolicy: policy });
+    await notifyRealtime(this.entryRepository, [entryChanged(entryId)]);
     return { commentPolicy: policy, canComment: policy !== 'closed' };
   }
 
@@ -47,6 +49,7 @@ export class CommentControlsService {
       { id: commentId },
       hidden ? { hiddenAt: new Date(), pinnedAt: null } : { hiddenAt: null },
     );
+    await notifyRealtime(this.commentRepository, [entryChanged(entryId)]);
     return this.describe(userId, entryId, commentId);
   }
 
@@ -65,16 +68,16 @@ export class CommentControlsService {
       const comment = await this.findComment(comments, entryId, commentId);
       if (!pinned) {
         await comments.update({ id: commentId }, { pinnedAt: null });
-        return;
-      }
-      if (comment.hiddenAt) {
+      } else if (comment.hiddenAt) {
         throw apiError(BadRequestException, 'COMMENT_PIN_HIDDEN');
+      } else {
+        await comments.update(
+          { entryId, pinnedAt: Not(IsNull()), id: Not(commentId) },
+          { pinnedAt: null },
+        );
+        await comments.update({ id: commentId }, { pinnedAt: new Date() });
       }
-      await comments.update(
-        { entryId, pinnedAt: Not(IsNull()), id: Not(commentId) },
-        { pinnedAt: null },
-      );
-      await comments.update({ id: commentId }, { pinnedAt: new Date() });
+      await notifyRealtime(manager, [entryChanged(entryId)]);
     });
     return this.describe(userId, entryId, commentId);
   }

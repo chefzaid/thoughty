@@ -262,6 +262,11 @@ describe('realtime client', () => {
   it('reads only the events the server sends', () => {
     expect(parseRealtimeEvent('{"type":"resync"}')).toEqual({ type: 'resync' });
     expect(parseRealtimeEvent('{"type":"conversation","conversationId":"7"}')).toBeNull();
+    expect(parseRealtimeEvent('{"type":"activity","userId":2}')).toEqual({ type: 'activity' });
+    expect(parseRealtimeEvent('{"type":"feed","authorId":2}')).toEqual({ type: 'feed' });
+    expect(parseRealtimeEvent('{"type":"entry","entryId":8}')).toEqual({ type: 'entry', entryId: 8 });
+    expect(parseRealtimeEvent('{"type":"entry"}')).toBeNull();
+    expect(parseRealtimeEvent('{"type":"other"}')).toBeNull();
     expect(parseRealtimeEvent('not json')).toBeNull();
     expect(parseRealtimeEvent('null')).toBeNull();
     expect(parseRealtimeEvent(7)).toBeNull();

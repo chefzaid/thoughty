@@ -1,0 +1,39 @@
+import { RealtimeAudienceService } from './realtime-audience.service';
+
+describe('RealtimeAudienceService', () => {
+  const dataSource = { query: jest.fn() };
+  const service = new RealtimeAudienceService(dataSource as never);
+
+  beforeEach(() => dataSource.query.mockReset());
+
+  it("finds an author's followers among the connected writers with one query", async () => {
+    dataSource.query.mockResolvedValue([{ id: '4' }, { id: 6 }]);
+
+    await expect(service.followersOf(2, [4, 5, 6])).resolves.toEqual([4, 6]);
+
+    const [sql, parameters] = dataSource.query.mock.calls[0];
+    expect(parameters).toEqual([2, [4, 5, 6]]);
+    expect(sql).toContain("f.status = 'approved'");
+    expect(sql).toContain('f.follower_id = ANY($2::int[])');
+    expect(sql).toContain('user_mutes');
+    expect(sql).toContain('user_blocks');
+  });
+
+  it("finds an entry's writer and commenters among the connected writers with one query", async () => {
+    dataSource.query.mockResolvedValue([{ id: 5 }]);
+
+    await expect(service.entryAudience(8, [5, 7])).resolves.toEqual([5]);
+
+    const [sql, parameters] = dataSource.query.mock.calls[0];
+    expect(parameters).toEqual([8, [5, 7]]);
+    expect(sql).toContain('FROM entry_comments c');
+    expect(sql).toContain("e.visibility = 'public'");
+    expect(sql).toContain('user_blocks');
+  });
+
+  it('asks nothing for no connected writer', async () => {
+    await expect(service.followersOf(2, [])).resolves.toEqual([]);
+    await expect(service.entryAudience(8, [])).resolves.toEqual([]);
+    expect(dataSource.query).not.toHaveBeenCalled();
+  });
+});

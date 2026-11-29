@@ -12,6 +12,7 @@ import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import { FeatureFlagsService } from '@/common/feature-flags/feature-flags.service';
 import { RATE_LIMITS } from '@/common/rate-limit.constants';
 import type { RealtimeEvent } from '@/common/realtime/realtime-events';
+import { RealtimeAudienceService } from './realtime-audience.service';
 import { RealtimeAuthService } from './realtime-auth.service';
 import { RealtimeRejection, requestPath, writeRejection } from './realtime-handshake';
 import { RealtimeNotifyBridge } from './realtime-notify-bridge';
@@ -47,9 +48,11 @@ export const SHUTDOWN_CLOSE_MS = 1_000;
 
 /**
  * The real-time socket at `/api/realtime`: a signed-in writer's browser opens it and is told when one of their
- * conversations changed, `{"type":"conversation","conversationId":N}`, or to read everything again after this
- * replica missed events, `{"type":"resync"}`. It carries no message, name or count; the browser reads those
- * through the REST routes. Events reach every replica through PostgreSQL (`RealtimeNotifyBridge`).
+ * conversations changed, `{"type":"conversation","conversationId":N}`, when their notifications did,
+ * `{"type":"activity"}`, when the comments or likes of a public entry they wrote or commented on did,
+ * `{"type":"entry","entryId":N}`, when a writer they follow published a public entry, `{"type":"feed"}`, or to
+ * read everything again after this replica missed events, `{"type":"resync"}`. It carries no message, name,
+ * entry or count; the browser reads those through the REST routes. Events reach every replica through PostgreSQL (`RealtimeNotifyBridge`).
  *
  * Each upgrade is checked before any socket exists: the path, the origin, the `publicSharing` flag, the access
  * token, the account's connection rate, the account itself and the open sockets. A refusal is a plain HTTP
@@ -73,6 +76,7 @@ export class RealtimeGateway implements OnApplicationBootstrap, BeforeApplicatio
     private readonly bridge: RealtimeNotifyBridge,
     private readonly featureFlags: FeatureFlagsService,
     @InjectThrottlerStorage() private readonly storage: ThrottlerStorage,
+    private readonly audience: RealtimeAudienceService,
   ) {}
 
   /** Starts with the HTTP server only: the worker process, which has none, opens no socket and no `LISTEN`. */
@@ -224,16 +228,56 @@ export class RealtimeGateway implements OnApplicationBootstrap, BeforeApplicatio
 
   /** Delivers an event from any replica to this replica's sockets. */
   dispatch(event: RealtimeEvent): void {
-    if (event.type === 'sessions') {
-      this.auth.noteSessionsEnded(event.userId, event.at);
-      for (const live of this.byUser.get(event.userId) ?? []) {
-        live.socket.close(REALTIME_CLOSE.sessionsEnded, 'Sessions ended');
-      }
-      return;
+    switch (event.type) {
+      case 'sessions':
+        this.auth.noteSessionsEnded(event.userId, event.at);
+        for (const live of this.byUser.get(event.userId) ?? []) {
+          live.socket.close(REALTIME_CLOSE.sessionsEnded, 'Sessions ended');
+        }
+        return;
+      case 'conversation':
+        this.sendTo(event.userIds, { type: 'conversation', conversationId: event.conversationId });
+        return;
+      case 'activity':
+        this.sendTo([event.userId], { type: 'activity' });
+        return;
+      case 'entry':
+        void this.sendToAudience(
+          (connected) => this.audience.entryAudience(event.entryId, connected),
+          { type: 'entry', entryId: event.entryId },
+        );
+        return;
+      default:
+        void this.sendToAudience(
+          (connected) => this.audience.followersOf(event.authorId, connected),
+          { type: 'feed' },
+        );
     }
-    const message = JSON.stringify({ type: 'conversation', conversationId: event.conversationId });
-    for (const userId of event.userIds) {
+  }
+
+  private sendTo(userIds: readonly number[], payload: object): void {
+    const message = JSON.stringify(payload);
+    for (const userId of userIds) {
       for (const live of this.byUser.get(userId) ?? []) this.send(live, message);
+    }
+  }
+
+  /**
+   * Finds which of this replica's writers an event concerns, with one query over them, and tells them. Nothing is
+   * asked while no one is connected; a failed query loses that push, which the slow polling covers.
+   */
+  private async sendToAudience(
+    find: (connected: number[]) => Promise<number[]>,
+    payload: object,
+  ): Promise<void> {
+    if (this.byUser.size === 0) return;
+    try {
+      this.sendTo(await find([...this.byUser.keys()]), payload);
+    } catch (error) {
+      this.logger.warn('Real-time audience lookup failed', {
+        errorName: error instanceof Error ? error.name : 'UnknownError',
+        errorMessage: error instanceof Error ? error.message : String(error),
+      });
     }
   }
 

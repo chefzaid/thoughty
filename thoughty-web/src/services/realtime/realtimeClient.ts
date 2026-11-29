@@ -1,12 +1,19 @@
 /**
  * The browser's end of the API's real-time socket (`/api/realtime`, docs/architecture.md › Real-time updates).
- * The server only says that something changed in a conversation, or to read everything again; the app then
- * reads it through the REST routes. The socket reconnects with a growing, jittered wait, and sends nothing but
+ * The server only says that something changed (a conversation, the writer's notifications, the comments or likes
+ * of a public entry they wrote or commented on, the entries of the writers they follow), or to read everything
+ * again; the app then reads it through the REST routes. The socket reconnects with a growing, jittered wait, and sends nothing but
  * `ping`, to notice a connection that died without a word.
  */
 
 export type RealtimeEvent =
   | { type: 'conversation'; conversationId: number }
+  /** Someone liked, commented on or followed: the bell's count. */
+  | { type: 'activity' }
+  /** The comments or likes of this public entry. */
+  | { type: 'entry'; entryId: number }
+  /** A writer the reader follows published a public entry. */
+  | { type: 'feed' }
   /** Read everything again: the socket (re)opened, or the server missed events. */
   | { type: 'resync' };
 
@@ -62,12 +69,19 @@ export function parseRealtimeEvent(data: unknown): RealtimeEvent | null {
   } catch {
     return null;
   }
-  const event = value as Partial<{ type: unknown; conversationId: unknown }> | null;
-  if (event?.type === 'resync') return { type: 'resync' };
-  if (event?.type === 'conversation' && Number.isInteger(event.conversationId)) {
-    return { type: 'conversation', conversationId: event.conversationId as number };
+  const event = value as Partial<{ type: unknown; conversationId: unknown; entryId: unknown }> | null;
+  switch (event?.type) {
+    case 'resync':
+    case 'activity':
+    case 'feed':
+      return { type: event.type };
+    case 'conversation':
+      return Number.isInteger(event.conversationId) ? { type: 'conversation', conversationId: event.conversationId as number } : null;
+    case 'entry':
+      return Number.isInteger(event.entryId) ? { type: 'entry', entryId: event.entryId as number } : null;
+    default:
+      return null;
   }
-  return null;
 }
 
 export function createRealtimeClient({

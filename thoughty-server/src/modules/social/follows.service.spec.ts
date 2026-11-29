@@ -166,6 +166,11 @@ describe('FollowsService', () => {
     expect(insertQb.orIgnore).toHaveBeenCalled();
     // Following each other now turns a message request between the two into an ordinary conversation
     expect(manager.query).toHaveBeenCalledWith(SETTLE_MESSAGE_REQUESTS_SQL, [1]);
+    // The followed writer's bell is told, in the same transaction
+    expect(manager.query).toHaveBeenLastCalledWith(expect.stringContaining('pg_notify'), [
+      'thoughty_realtime',
+      ['{"type":"activity","userId":2}'],
+    ]);
   });
 
   it('asks to follow an author who approves their followers', async () => {
@@ -174,6 +179,8 @@ describe('FollowsService', () => {
     await expect(service.follow(1, 2)).resolves.toEqual({ userId: 2, following: false, requested: true });
     expect(insertQb.values).toHaveBeenCalledWith({ followerId: 1, followedId: 2, status: 'pending' });
     expect(manager.query).not.toHaveBeenCalledWith(SETTLE_MESSAGE_REQUESTS_SQL, expect.anything());
+    // A request to approve is a notification too
+    expect(manager.query.mock.calls.at(-1)?.[1]).toEqual(['thoughty_realtime', ['{"type":"activity","userId":2}']]);
   });
 
   it('keeps a follow already approved when asked again, and reads a vanished row as a request', async () => {
@@ -190,6 +197,10 @@ describe('FollowsService', () => {
 
     await expect(service.unfollow(1, 2)).resolves.toEqual({ userId: 2, following: false, requested: false });
     expect(followRepository.delete).toHaveBeenCalledWith({ followerId: 1, followedId: 2 });
+    expect(followRepository.query).toHaveBeenCalledWith(expect.stringContaining('pg_notify'), [
+      'thoughty_realtime',
+      ['{"type":"activity","userId":2}'],
+    ]);
   });
 
   it('removes a follower, or declines a request, quietly', async () => {

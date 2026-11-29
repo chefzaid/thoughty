@@ -13,7 +13,7 @@ import { EntryInlineImagesService } from './entry-inline-images.service';
 import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.service';
 import { assertEntryNotSealed } from '@/modules/time-capsules/time-capsule.guard';
 import { FeatureFlagsService } from '@/common/feature-flags';
-import { assertMayPublish, assertStaysPrivateWhileLocked } from './entry-publishing';
+import { announcePublished, assertMayPublish, assertStaysPrivateWhileLocked } from './entry-publishing';
 import { assertEntryUnlocked, isEntryLocked, isEntryWithheld } from '@/common/content-lock';
 
 const DEFAULT_MAX_PINNED_ENTRIES = 3;
@@ -100,6 +100,7 @@ export class EntriesCommandService {
       ? await this.timeCapsules.createSealed(userId, written, dto.seal)
       : await this.entryMentions.save(userId, written);
     await this.inlineImages.attachPlaced(userId, entry.id, placed);
+    await announcePublished(this.entryRepository, userId, [entry]);
 
     return { success: true, entryId: entry.id };
   }
@@ -135,7 +136,8 @@ export class EntriesCommandService {
     assertStaysPrivateWhileLocked(entry, dto.visibility);
     await assertMayPublish(this.featureFlags, dto.visibility, entry.visibility);
 
-    await this.revisionRepository.save(entryRevisionSnapshot(entry));
+    const before = entryRevisionSnapshot(entry);
+    await this.revisionRepository.save(before);
 
     const resolvedTags = await this.entryTaggingService.resolveSavedTags(userId, dto.text, dto.tags, entry.diaryId);
     const oldDate = entry.date;
@@ -165,6 +167,7 @@ export class EntriesCommandService {
 
     const updated = await this.entryMentions.save(userId, entry);
     await this.inlineImages.attachPlaced(userId, entry.id, placed);
+    await announcePublished(this.entryRepository, userId, [updated], [before]);
 
     if (oldDate !== dto.date) {
       await this.renumberDay(userId, oldDate);
@@ -186,8 +189,10 @@ export class EntriesCommandService {
     assertStaysPrivateWhileLocked(entry, visibility);
     await assertMayPublish(this.featureFlags, visibility, entry.visibility);
 
+    const before = { visibility: entry.visibility };
     entry.visibility = visibility;
     const updated = await this.entryRepository.save(entry);
+    await announcePublished(this.entryRepository, userId, [updated], [before]);
     return { success: true, entry: updated };
   }
 
@@ -279,7 +284,7 @@ export class EntriesCommandService {
       case 'delete':
         return this.bulkDelete(userId, entries, validIds);
       case 'visibility':
-        return this.bulkUpdateVisibility(userId, publishable.map((entry) => entry.id), dto.visibility);
+        return this.bulkUpdateVisibility(userId, publishable, dto.visibility);
       case 'tags':
         return this.bulkAddTags(openEntries, dto.tags);
       case 'move':
@@ -408,9 +413,10 @@ export class EntriesCommandService {
 
   private async bulkUpdateVisibility(
     userId: number,
-    validIds: number[],
+    entries: Entry[],
     visibility?: 'public' | 'private',
   ): Promise<{ success: boolean; affectedCount: number }> {
+    const validIds = entries.map((entry) => entry.id);
     if (!visibility) {
       throw apiError(BadRequestException, 'VALIDATION_FAILED', 'Visibility value is required');
     }
@@ -418,6 +424,7 @@ export class EntriesCommandService {
 
     if (validIds.length > 0) {
       await this.entryRepository.update({ id: In(validIds), userId }, { visibility });
+      await announcePublished(this.entryRepository, userId, entries.map(({ isArchived }) => ({ visibility, isArchived })), entries);
     }
     return { success: true, affectedCount: validIds.length };
   }

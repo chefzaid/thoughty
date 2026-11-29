@@ -41,6 +41,7 @@ describe('CommentsService', () => {
     findOne: jest.fn(),
     findOneOrFail: jest.fn(),
     delete: jest.fn(),
+    query: jest.fn(),
   };
   const entryRepository = { createQueryBuilder: jest.fn() };
   const likesService = { summarizeCommentLikes: jest.fn() };
@@ -178,6 +179,11 @@ describe('CommentsService', () => {
       where: { id: 3 },
       relations: { user: true },
     });
+    // The entry's readers re-read its comments, and its writer's bell its count
+    expect(commentRepository.query).toHaveBeenCalledWith(expect.stringContaining('pg_notify'), [
+      'thoughty_realtime',
+      ['{"type":"entry","entryId":8}', '{"type":"activity","userId":5}'],
+    ]);
   });
 
   it.each([
@@ -187,6 +193,9 @@ describe('CommentsService', () => {
     commentRepository.findOne.mockResolvedValue({ ...comment(1, 7, 'me'), entry: { userId: 5 } });
 
     await expect(service.remove(userId, 8, 1)).resolves.toEqual({ id: 1, deleted: true });
+    // The entry's writer is told when someone else removed a comment, never about their own doing
+    const events = userId === 5 ? ['{"type":"entry","entryId":8}'] : ['{"type":"entry","entryId":8}', '{"type":"activity","userId":5}'];
+    expect(commentRepository.query.mock.calls[0][1]).toEqual(['thoughty_realtime', events]);
     expect(commentRepository.findOne).toHaveBeenCalledWith({
       where: { id: 1, entryId: 8 },
       relations: { entry: true },

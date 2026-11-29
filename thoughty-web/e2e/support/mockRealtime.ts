@@ -1,7 +1,12 @@
 import type { Page, WebSocketRoute } from '@playwright/test';
 
 /** What the API's real-time socket pushes (docs/architecture.md › Real-time updates). */
-export type MockRealtimeEvent = { type: 'conversation'; conversationId: number } | { type: 'resync' };
+export type MockRealtimeEvent =
+  | { type: 'conversation'; conversationId: number }
+  | { type: 'activity' }
+  | { type: 'entry'; entryId: number }
+  | { type: 'feed' }
+  | { type: 'resync' };
 
 /**
  * The API's real-time socket in the mock app: every `/api/realtime` socket the page opens is answered here and

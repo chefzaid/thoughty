@@ -25,6 +25,7 @@ describe('RealtimeGateway', () => {
     stop: jest.fn().mockResolvedValue(undefined),
   };
   const flags = { isEnabled: jest.fn() };
+  const audience = { entryAudience: jest.fn(), followersOf: jest.fn() };
   let storage: ThrottlerStorageService;
   let auth: RealtimeAuthService;
   let gateway: RealtimeGateway;
@@ -42,6 +43,7 @@ describe('RealtimeGateway', () => {
       bridge as unknown as RealtimeNotifyBridge,
       flags as never,
       storage,
+      audience as never,
     );
   };
   const tick = () => (gateway as unknown as { tick: () => Promise<void> }).tick();
@@ -79,6 +81,50 @@ describe('RealtimeGateway', () => {
     expect(JSON.parse(await bob.next())).toEqual({ type: 'resync' });
     expect(JSON.parse(await carol.next())).toEqual({ type: 'resync' });
     expect(carol.messages).toHaveLength(1);
+  });
+
+  it("tells a writer about their own notifications, and finds an entry's or an author's audience among its sockets", async () => {
+    const bob = await open(http.baseUrl, { token: token(2) });
+    const carol = await open(http.baseUrl, { token: token(3) });
+
+    listener?.onEvent({ type: 'activity', userId: 2 });
+    expect(JSON.parse(await bob.next())).toEqual({ type: 'activity' });
+
+    audience.entryAudience.mockResolvedValueOnce([3]);
+    listener?.onEvent({ type: 'entry', entryId: 8 });
+    // Only which entry changed: no comment, like or count
+    expect(JSON.parse(await carol.next())).toEqual({ type: 'entry', entryId: 8 });
+    expect(audience.entryAudience).toHaveBeenCalledWith(8, [2, 3]);
+
+    audience.followersOf.mockResolvedValueOnce([2]);
+    listener?.onEvent({ type: 'published', authorId: 5 });
+    // Not even who published
+    expect(JSON.parse(await bob.next())).toEqual({ type: 'feed' });
+    expect(audience.followersOf).toHaveBeenCalledWith(5, [2, 3]);
+    expect(bob.messages).toHaveLength(2);
+    expect(carol.messages).toHaveLength(1);
+  });
+
+  it('asks nothing while no one is connected, and loses only the push when the lookup fails', async () => {
+    listener?.onEvent({ type: 'published', authorId: 5 });
+    expect(audience.followersOf).not.toHaveBeenCalled();
+
+    const warned = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const bob = await open(http.baseUrl, { token: token(2) });
+    audience.entryAudience.mockRejectedValueOnce(new Error('database down'));
+    listener?.onEvent({ type: 'entry', entryId: 8 });
+    await waitFor(() => warned.mock.calls.length > 0);
+    expect(warned).toHaveBeenCalledWith(
+      'Real-time audience lookup failed',
+      expect.objectContaining({ errorMessage: 'database down' }),
+    );
+    audience.entryAudience.mockRejectedValueOnce('down');
+    listener?.onEvent({ type: 'entry', entryId: 8 });
+    await waitFor(() => warned.mock.calls.length > 1);
+    expect(warned.mock.calls[1][1]).toMatchObject({ errorName: 'UnknownError', errorMessage: 'down' });
+    expect(bob.socket.readyState).toBe(bob.socket.OPEN);
+    expect(bob.messages).toEqual([]);
+    warned.mockRestore();
   });
 
   it.each([

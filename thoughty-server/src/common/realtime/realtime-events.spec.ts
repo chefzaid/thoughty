@@ -1,5 +1,9 @@
 import {
+  activityFor,
+  entryChanged,
+  entryPublished,
   notifyConversationMembers,
+  notifyRealtime,
   notifySessionsEnded,
   parseRealtimeEvent,
   REALTIME_CHANNEL,
@@ -34,7 +38,29 @@ describe('realtime events', () => {
     });
   });
 
+  it('sends several events in one statement, and none without any', async () => {
+    await notifyRealtime(runner, [entryChanged(8), ...activityFor(5, 7), entryPublished(7)]);
+
+    const [sql, parameters] = runner.query.mock.calls[0];
+    expect(sql).toBe('SELECT pg_notify($1, payload) FROM unnest($2::text[]) AS payload');
+    expect(parameters).toEqual([
+      REALTIME_CHANNEL,
+      [
+        '{"type":"entry","entryId":8}',
+        '{"type":"activity","userId":5}',
+        '{"type":"published","authorId":7}',
+      ],
+    ]);
+
+    // A writer's own doing is not news to their bell
+    await notifyRealtime(runner, activityFor(5, 5));
+    expect(runner.query).toHaveBeenCalledTimes(1);
+  });
+
   it('reads only well-formed events from a notification', () => {
+    expect(parseRealtimeEvent('{"type":"activity","userId":5}')).toEqual(activityFor(5, 0)[0]);
+    expect(parseRealtimeEvent('{"type":"entry","entryId":8}')).toEqual(entryChanged(8));
+    expect(parseRealtimeEvent('{"type":"published","authorId":7,"extra":1}')).toEqual(entryPublished(7));
     expect(
       parseRealtimeEvent('{"type":"conversation","conversationId":7,"userIds":[1,"2",3]}'),
     ).toEqual({
@@ -56,6 +82,9 @@ describe('realtime events', () => {
       '{"type":"conversation","conversationId":7}',
       '{"type":"sessions","userId":4}',
       '{"type":"other"}',
+      '{"type":"activity","userId":-1}',
+      '{"type":"entry","entryId":"8"}',
+      '{"type":"published"}',
     ]) {
       expect(parseRealtimeEvent(payload)).toBeNull();
     }

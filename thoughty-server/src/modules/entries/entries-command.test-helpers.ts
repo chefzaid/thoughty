@@ -26,6 +26,7 @@ export function createEntriesCommandTestBed(flags: Partial<Record<FeatureFlag, b
     delete: jest.fn(),
     find: jest.fn(),
     findOne: jest.fn(),
+    query: jest.fn().mockResolvedValue([]),
     save: jest.fn(),
     softDelete: jest.fn(),
     update: jest.fn(),

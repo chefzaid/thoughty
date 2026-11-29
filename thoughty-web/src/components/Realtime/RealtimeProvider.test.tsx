@@ -155,6 +155,32 @@ describe('RealtimeProvider', () => {
     expect(invalidate.mock.calls.map(([filters]) => filters?.queryKey)).toEqual([['conversations']]);
   });
 
+  it('gathers the pushes about public entries into one burst, which reads no conversation', async () => {
+    const changes = vi.fn();
+    renderHook(() => useRealtimeChanges(changes), { wrapper: wrapper() });
+    await opened();
+    expect(changes).toHaveBeenLastCalledWith(expect.objectContaining({ resync: true }));
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+
+    await act(async () => {
+      socket(0).onmessage?.({ data: '{"type":"activity"}' });
+      socket(0).onmessage?.({ data: '{"type":"entry","entryId":8}' });
+      socket(0).onmessage?.({ data: '{"type":"entry","entryId":9}' });
+      socket(0).onmessage?.({ data: '{"type":"feed"}' });
+      await vi.advanceTimersByTimeAsync(REALTIME_COALESCE_MS);
+    });
+
+    expect(changes).toHaveBeenCalledTimes(2);
+    expect(changes).toHaveBeenLastCalledWith({
+      resync: false,
+      conversations: new Set(),
+      activity: true,
+      entries: new Set([8, 9]),
+      feed: true,
+    });
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+
   it('opens nothing while public sharing is off or the session is offline', async () => {
     renderHook(() => null, { wrapper: wrapper({ publicSharing: false }) });
     auth.offline = true;

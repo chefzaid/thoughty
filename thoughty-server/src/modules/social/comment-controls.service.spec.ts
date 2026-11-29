@@ -33,8 +33,12 @@ const comment = (flags: { hiddenAt?: Date | null; pinnedAt?: Date | null } = {})
 describe('CommentControlsService', () => {
   const entryQb = createQueryBuilder();
   const commentQb = createQueryBuilder();
-  const entryRepository = { createQueryBuilder: jest.fn(() => entryQb), update: jest.fn() };
-  const commentRepository = { createQueryBuilder: jest.fn(() => commentQb), update: jest.fn() };
+  const entryRepository = { createQueryBuilder: jest.fn(() => entryQb), update: jest.fn(), query: jest.fn() };
+  const commentRepository = {
+    createQueryBuilder: jest.fn(() => commentQb),
+    update: jest.fn(),
+    query: jest.fn(),
+  };
   const manager = { query: jest.fn(), getRepository: jest.fn(() => commentRepository) };
   const dataSource = {
     transaction: jest.fn((work: (m: typeof manager) => Promise<unknown>) => work(manager)),
@@ -65,6 +69,11 @@ describe('CommentControlsService', () => {
       { id: 8, userId: 5 },
       { commentPolicy: 'closed' },
     );
+    // The browsers the entry concerns read its comments again
+    expect(entryRepository.query).toHaveBeenCalledWith(expect.stringContaining('pg_notify'), [
+      'thoughty_realtime',
+      ['{"type":"entry","entryId":8}'],
+    ]);
     await expect(service.setPolicy(5, 8, 'followers')).resolves.toEqual({
       commentPolicy: 'followers',
       canComment: true,
@@ -106,6 +115,11 @@ describe('CommentControlsService', () => {
 
     await service.setHidden(5, 8, 3, false);
     expect(commentRepository.update).toHaveBeenLastCalledWith({ id: 3 }, { hiddenAt: null });
+    expect(commentRepository.query).toHaveBeenCalledTimes(2);
+    expect(commentRepository.query.mock.calls[0][1]).toEqual([
+      'thoughty_realtime',
+      ['{"type":"entry","entryId":8}'],
+    ]);
   });
 
   it('refuses a comment that is not on the entry', async () => {
@@ -137,6 +151,11 @@ describe('CommentControlsService', () => {
       { id: 3 },
       { pinnedAt: expect.any(Date) },
     );
+    // Told in the same transaction
+    expect(manager.query).toHaveBeenLastCalledWith(expect.stringContaining('pg_notify'), [
+      'thoughty_realtime',
+      ['{"type":"entry","entryId":8}'],
+    ]);
   });
 
   it('unpins a comment, and refuses to pin a hidden one', async () => {

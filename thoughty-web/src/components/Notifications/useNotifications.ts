@@ -20,8 +20,8 @@ export interface NotificationsState {
 }
 
 /**
- * The writer's notifications: the count of new ones, read when the page opens, when a push says a conversation
- * changed (unread messages are notifications too), every minute while it is in front without the real-time socket
+ * The writer's notifications: the count of new ones, read when the page opens, when a push says someone liked,
+ * commented on or followed, or a conversation changed (unread messages are notifications too), every minute while it is in front without the real-time socket
  * (every five minutes with it) and again when it comes back to the front, and the list, loaded when opened.
  */
 export function useNotifications(): NotificationsState {
@@ -44,7 +44,10 @@ export function useNotifications(): NotificationsState {
       if (mountedRef.current && result.data && loads === loadsRef.current) setUnreadCount(result.data.unreadCount);
     });
   }, [service]);
-  useRealtimeChanges(refresh);
+  // Unread messages are notifications too
+  useRealtimeChanges((changes) => {
+    if (changes.resync || changes.activity || changes.conversations.size > 0) refresh();
+  });
 
   useEffect(() => {
     mountedRef.current = true;

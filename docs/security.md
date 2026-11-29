@@ -52,10 +52,10 @@ Thoughty accepts two kinds of accounts side by side, in every environment: local
 
 Once open:
 
-- The server sends only `conversation` (a conversation id) and `resync` events, to the writers of that conversation: no message, name or count, so a push reveals nothing the REST routes would not, which apply every visibility rule when the browser reads.
+- The server sends only `conversation` (a conversation id, to the writers of that conversation), `activity` (no id, to the writer whose notifications changed), `entry` (an entry id, to the entry's writer and the writers who commented on it), `feed` (no id, to a writer's approved followers when they publish) and `resync` events: no message, entry text, name or count, so a push reveals nothing the REST routes would not, which apply every visibility rule when the browser reads. Who hears about an entry or an author is found on each replica, among its connected writers only, with the rules a push must not break: a commenter blocked either way by the entry's writer, or any commenter once the entry leaves the feed (private, moderated, archived, in the recycle bin), hears nothing more of it; a follower whose follow waits for approval, who muted the author or has a block with them, hears nothing of their new entries. The `activity` and `entry` events a writer causes never name the writer, and no push reaches anyone for a write that failed (`pg_notify` runs after the write, or inside its transaction). A reader of an entry who neither wrote nor commented on it gets no push for it: the client sends only `ping`, so it cannot ask to watch an entry, and nothing can be learnt by asking.
 - The client may send only the text `ping` (answered `pong`), at most 5 times per 30-second heartbeat. Anything else, a binary frame or more pings closes the socket (`1008`); a frame over 64 bytes closes it (`1009`, `maxPayload`); compression is off (`perMessageDeflate: false`).
 - The server pings every 30 seconds and drops a socket that did not answer the last ping; it closes the socket when its access token expires (`4001`), and every socket (`1001`) before the HTTP server stops.
-- The client parses only those two events and ignores anything else.
+- The client parses only those events and ignores anything else.
 
 ## Public Surfaces
 
@@ -247,5 +247,5 @@ Runtime hardening and scanning are in [Deployment](./deployment.md#delivery-pipe
 - Does it send journal content to a third party, and is it in the AI table?
 - Does it need a larger body limit or a new upload path?
 - Does it add a secret, and how is it rotated?
-- Does it push on the real-time socket? Only an id of what changed, to the writers of that conversation; the browser reads the rest through the REST routes.
+- Does it push on the real-time socket? Only an id of what changed (or none), to the writers it concerns, found with the same block, mute and approval rules as the feed; the browser reads the rest through the REST routes.
 - Does it change security assumptions enough to need an ADR?

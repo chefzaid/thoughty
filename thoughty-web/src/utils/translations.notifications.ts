@@ -1,6 +1,9 @@
 import type { Language } from './translations';
 
-/** Notifications: the bell in the navigation, its list, and the one feed entry a notification opens. */
+/**
+ * Notifications: the bell in the navigation, its list, the one feed entry a notification opens, and the feed's
+ * banner offering the new entries of followed writers that the real-time socket announced.
+ */
 export type NotificationsTranslationKey =
   | 'notifications'
   | 'notificationsNew_one'
@@ -18,7 +21,9 @@ export type NotificationsTranslationKey =
   | 'notificationTheEntry'
   | 'feedOneEntry'
   | 'feedShowWholeFeed'
-  | 'feedEntryGone';
+  | 'feedEntryGone'
+  | 'feedNewEntries'
+  | 'feedShowNewEntries';
 
 export const notificationsTranslations: Record<Language, Record<NotificationsTranslationKey, string>> = {
   en: {
@@ -39,6 +44,8 @@ export const notificationsTranslations: Record<Language, Record<NotificationsTra
     feedOneEntry: 'One entry, from your notifications',
     feedShowWholeFeed: 'Show the whole feed',
     feedEntryGone: 'This entry is no longer in the feed.',
+    feedNewEntries: 'New entries from writers you follow',
+    feedShowNewEntries: 'Show',
   },
   fr: {
     notifications: 'Notifications',
@@ -58,5 +65,7 @@ export const notificationsTranslations: Record<Language, Record<NotificationsTra
     feedOneEntry: 'Une entrée, depuis vos notifications',
     feedShowWholeFeed: 'Afficher tout le fil',
     feedEntryGone: 'Cette entrée n’est plus dans le fil.',
+    feedNewEntries: 'Nouvelles entrées des auteurs que vous suivez',
+    feedShowNewEntries: 'Afficher',
   },
 };

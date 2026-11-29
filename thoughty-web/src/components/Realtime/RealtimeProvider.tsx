@@ -7,18 +7,47 @@ import {
   realtimeUrl,
   tokenExpiresSoon,
   type RealtimeClientOptions,
+  type RealtimeEvent,
 } from '../../services/realtime/realtimeClient';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 import { refreshConversations } from '../Messages/messagesRealtime';
-import { RealtimeContext, type RealtimeState } from './realtime';
+import { RealtimeContext, type RealtimeChanges, type RealtimeState } from './realtime';
 
 /** Pushes that come this close together are read once (a group's burst, several tabs). */
 export const REALTIME_COALESCE_MS = 250;
 
+interface PendingChanges extends RealtimeChanges {
+  readonly conversations: Set<number>;
+  readonly entries: Set<number>;
+}
+
+const noChanges = (): PendingChanges => ({
+  resync: false,
+  conversations: new Set(),
+  activity: false,
+  entries: new Set(),
+  feed: false,
+});
+
+/** Adds one push to the burst being gathered. */
+function addChange(changes: PendingChanges, event: RealtimeEvent): PendingChanges {
+  switch (event.type) {
+    case 'conversation':
+      changes.conversations.add(event.conversationId);
+      return changes;
+    case 'entry':
+      changes.entries.add(event.entryId);
+      return changes;
+    default:
+      return { ...changes, [event.type]: true };
+  }
+}
+
 /**
- * The signed-in writer's real-time socket while public sharing (which messages belong to) is on and the session
- * is online: a push about a conversation reads its thread, the list, the unread count and the notifications
- * again at once, and polling slows down while the socket is open. Quiet mode only changes how those show.
+ * The signed-in writer's real-time socket while public sharing (which messages and public entries belong to) is
+ * on and the session is online: a push about a conversation reads its thread, the list and the unread count again
+ * at once, and each listener (the bell, an open entry's comments, the feed) reads what it shows; polling slows down
+ * while the socket is open. Quiet mode only changes how those show.
  */
 export default function RealtimeProvider({
   children,
@@ -28,18 +57,20 @@ export default function RealtimeProvider({
   const publicSharing = useFeatureFlag('publicSharing');
   const queryClient = useQueryClient();
   const [connected, setConnected] = useState(false);
-  const listeners = useRef(new Set<() => void>());
+  const listeners = useRef(new Set<(changes: RealtimeChanges) => void>());
 
   useEffect(() => {
     if (!publicSharing || offline) return undefined;
-    let changed: Set<number> | 'all' | null = null;
+    let changes: PendingChanges | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const flush = () => {
       timer = undefined;
-      if (changed === null) return;
-      refreshConversations(queryClient, changed);
-      changed = null;
-      for (const listener of listeners.current) listener();
+      if (changes === null) return;
+      const burst = changes;
+      changes = null;
+      if (burst.resync) refreshConversations(queryClient, 'all');
+      else if (burst.conversations.size > 0) refreshConversations(queryClient, burst.conversations);
+      for (const listener of listeners.current) listener(burst);
     };
     const client = createRealtimeClient({
       url: realtimeUrl(window.location),
@@ -49,7 +80,7 @@ export default function RealtimeProvider({
         return refresh || tokenExpiresSoon(token) ? refreshAccessToken() : token;
       },
       onEvent: (event) => {
-        changed = event.type === 'resync' || changed === 'all' ? 'all' : (changed ?? new Set()).add(event.conversationId);
+        changes = addChange(changes ?? noChanges(), event);
         timer ??= setTimeout(flush, REALTIME_COALESCE_MS);
       },
       onConnectedChange: setConnected,
@@ -63,7 +94,7 @@ export default function RealtimeProvider({
     };
   }, [createSocket, getAccessToken, offline, publicSharing, queryClient, refreshAccessToken]);
 
-  const subscribe = useCallback((listener: () => void) => {
+  const subscribe = useCallback((listener: (changes: RealtimeChanges) => void) => {
     listeners.current.add(listener);
     return () => {
       listeners.current.delete(listener);

@@ -16,10 +16,18 @@ interface LikeButtonProps {
   readonly t: Translate;
 }
 
-/** Quiet mode keeps liking and leaves out every count, so an own entry or comment shows no likes at all. */
+/**
+ * Quiet mode keeps liking and leaves out every count, so an own entry or comment shows no likes at all. Fresh
+ * values from the page (read again after a push) replace what shows.
+ */
 function LikeButton({ liked: initialLiked, likeCount: initialCount, canLike, label, onChange, t }: LikeButtonProps) {
   const quiet = useQuietMode();
   const [state, setState] = useState({ liked: initialLiked, likeCount: initialCount });
+  const [given, setGiven] = useState({ liked: initialLiked, likeCount: initialCount });
+  if (given.liked !== initialLiked || given.likeCount !== initialCount) {
+    setGiven({ liked: initialLiked, likeCount: initialCount });
+    setState({ liked: initialLiked, likeCount: initialCount });
+  }
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 

@@ -17,9 +17,11 @@ import FeedAuthor, { type FollowControl } from './FeedAuthor';
 import FeedTeaser from './FeedTeaser';
 import FollowingPanel from './FollowingPanel';
 import FeedTopicBar from './FeedTopicBar';
+import NewEntriesBanner from './NewEntriesBanner';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import WriteToWriterDialog from '../Messages/WriteToWriterDialog';
 import WriterMenu from './WriterMenu';
+import { useEntryLikesRefresh, useNewEntriesOffer } from './useFeedRealtime';
 import { useFeedSpeech } from './useFeedSpeech';
 import { useFollows } from './useFollows';
 import { useWriterControls } from './useWriterControls';
@@ -79,6 +81,7 @@ function FeedPage({
   const [imageEntry, setImageEntry] = useState<PublicFeedEntry | null>(null);
   const [writingTo, setWritingTo] = useState<PublicFeedEntry['author'] | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const generationRef = useRef(0);
   /** In-flight page requests, so the infinite scroll and reading aloud share one request per page. */
@@ -119,15 +122,24 @@ function FeedPage({
     return request;
   }, [feedService, tag, search, entryId]);
 
-  useEffect(() => {
+  // Entries by the writers the reader follows show in these tabs, unless a topic, a search or one entry narrows them
+  const newEntries = useNewEntriesOffer((scope === 'community' || scope === 'following') && !tag && !search && !entryId);
+  const clearNewEntries = newEntries.clear;
+  const refreshEntryLikes = useEntryLikesRefresh(feedService, setEntries);
+
+  /** Loads the feed again from its first page. */
+  const reload = useCallback(() => {
     const generation = generationRef.current + 1;
     generationRef.current = generation;
+    clearNewEntries();
     setEntries([]);
     setPage(1);
     setTotal(0);
     setHasMore(false);
     void fetchPage(scope, 1, true, generation);
-  }, [fetchPage, scope]);
+  }, [clearNewEntries, fetchPage, scope]);
+
+  useEffect(reload, [reload]);
 
   /** A muted or blocked writer's entries leave the page at once; the next pages come without them. */
   const dropWriter = useCallback((writer: { id: number }, blocked: boolean) => {
@@ -156,6 +168,14 @@ function FeedPage({
   const changeScope = (nextScope: PublicFeedScope) => {
     speech.stop();
     setScope(nextScope);
+  };
+
+  /** The new entries a push announced, from the top; focus goes to the feed's heading, as the banner goes. */
+  const showNewEntries = () => {
+    speech.stop();
+    reload();
+    sectionRef.current?.scrollIntoView?.({ block: 'start' });
+    headingRef.current?.focus();
   };
 
   const changeFilters = (next: PublicFeedFilters) => {
@@ -196,6 +216,7 @@ function FeedPage({
       <PageHeader
         title={t('feed')}
         titleId="feed-heading"
+        titleRef={headingRef}
         theme={theme}
         actions={(
           <>
@@ -266,6 +287,7 @@ function FeedPage({
         {entries.length > 0 ? pluralPhrase(t, 'feedCount', entries.length, uiLanguage, { total: total.toLocaleString(uiLanguage) }) : ''}
       </p>
 
+      <NewEntriesBanner offered={newEntries.offered} onShow={showNewEntries} t={t} />
       <div className="feed-list">
         {entries.map((entry) => {
           const isOwn = scope === 'mine' || entry.author.id === currentUserId;
@@ -327,6 +349,7 @@ function FeedPage({
                 theme={theme}
                 hiddenAuthorIds={writers.hiddenIds}
                 initiallyOpen={entryId !== undefined}
+                onRemoteChange={() => refreshEntryLikes(entry.id)}
                 t={t}
                 actions={(
                   <>

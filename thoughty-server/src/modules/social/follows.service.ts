@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { apiError } from '@/common/errors';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { activityFor, notifyRealtime } from '@/common/realtime/realtime-events';
 import { Entry, type FollowStatus, User, UserFollow } from '@/database/entities';
 import { SETTLE_MESSAGE_REQUESTS_SQL } from '@/modules/messages/message-requests.sql';
 import { applyPublicFeedVisibility, excludeHiddenWriters } from './public-feed-visibility';
@@ -119,6 +120,8 @@ export class FollowsService {
       });
       // Following each other now makes a message request between the two an ordinary conversation
       if (stored?.status === 'approved') await manager.query(SETTLE_MESSAGE_REQUESTS_SQL, [userId]);
+      // A new follower, or a request to approve, in the writer's notifications
+      await notifyRealtime(manager, activityFor(targetUserId, userId));
       return stored?.status ?? 'pending';
     });
     return toFollowState(targetUserId, status);
@@ -127,6 +130,7 @@ export class FollowsService {
   /** Stops following a writer, or withdraws a request still waiting. */
   async unfollow(userId: number, targetUserId: number): Promise<FollowStateDto> {
     await this.followRepository.delete({ followerId: userId, followedId: targetUserId });
+    await notifyRealtime(this.followRepository, activityFor(targetUserId, userId));
     return toFollowState(targetUserId, null);
   }
 

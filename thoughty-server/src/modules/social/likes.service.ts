@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { apiError } from '@/common/errors';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { ObjectLiteral, Repository } from 'typeorm';
+import { activityFor, entryChanged, notifyRealtime } from '@/common/realtime/realtime-events';
 import { CommentLike, Entry, EntryComment, EntryLike } from '@/database/entities';
 import type { LikeStateDto } from './dto';
 import { excludeHiddenWriters, findFeedVisibleEntry } from './public-feed-visibility';
@@ -46,6 +47,10 @@ export class LikesService {
     } else {
       await this.entryLikeRepository.delete({ entryId, userId });
     }
+    await notifyRealtime(this.entryLikeRepository, [
+      entryChanged(entryId),
+      ...activityFor(entry.userId, userId),
+    ]);
     return (await this.summarizeEntryLikes(userId, [entryId])).get(entryId) ?? NO_LIKES;
   }
 
@@ -87,6 +92,10 @@ export class LikesService {
     } else {
       await this.commentLikeRepository.delete({ commentId, userId });
     }
+    await notifyRealtime(this.commentLikeRepository, [
+      entryChanged(entryId),
+      ...activityFor(comment.userId, userId),
+    ]);
     return (await this.summarizeCommentLikes(userId, [commentId])).get(commentId) ?? NO_LIKES;
   }
 

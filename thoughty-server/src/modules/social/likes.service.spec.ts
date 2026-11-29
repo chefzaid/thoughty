@@ -28,8 +28,10 @@ function createQueryBuilder() {
 }
 
 describe('LikesService', () => {
-  const entryLikeRepository = { createQueryBuilder: jest.fn(), delete: jest.fn() };
-  const commentLikeRepository = { createQueryBuilder: jest.fn(), delete: jest.fn() };
+  const entryLikeRepository = { createQueryBuilder: jest.fn(), delete: jest.fn(), query: jest.fn() };
+  const commentLikeRepository = { createQueryBuilder: jest.fn(), delete: jest.fn(), query: jest.fn() };
+  /** The events a call pushed, in order. */
+  const pushed = (repository: { query: jest.Mock }, call = 0) => repository.query.mock.calls[call][1][1] as string[];
   const commentRepository = { createQueryBuilder: jest.fn() };
   const entryRepository = { createQueryBuilder: jest.fn() };
   let entryQb: Record<string, jest.Mock>;
@@ -65,6 +67,12 @@ describe('LikesService', () => {
     });
     expect(summaryQb.andWhere).toHaveBeenCalledWith('u.deleted_at IS NULL');
     expect(summaryQb.setParameter).toHaveBeenCalledWith('userId', 7);
+    // The entry's readers and its writer's bell are told that something changed
+    expect(entryLikeRepository.query.mock.calls[0][0]).toContain('pg_notify');
+    expect(pushed(entryLikeRepository)).toEqual([
+      '{"type":"entry","entryId":8}',
+      '{"type":"activity","userId":5}',
+    ]);
   });
 
   it('unlikes an entry and reports zero likes when none remain', async () => {
@@ -124,6 +132,11 @@ describe('LikesService', () => {
 
     await service.setCommentLike(7, 8, 3, false);
     expect(commentLikeRepository.delete).toHaveBeenCalledWith({ commentId: 3, userId: 7 });
+    // The comment's writer is the one whose bell changes
+    expect(pushed(commentLikeRepository, 1)).toEqual([
+      '{"type":"entry","entryId":8}',
+      '{"type":"activity","userId":9}',
+    ]);
   });
 
   it('refuses own and missing comments', async () => {

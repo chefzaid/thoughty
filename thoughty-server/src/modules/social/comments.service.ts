@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { activityFor, entryChanged, notifyRealtime } from '@/common/realtime/realtime-events';
 import { Entry, EntryComment } from '@/database/entities';
 import { CommentPolicyService } from './comment-policy.service';
 import { LikesService, type LikeSummary } from './likes.service';
@@ -103,6 +104,10 @@ export class CommentsService {
     const saved = await this.commentRepository.save(
       this.commentRepository.create({ entryId, userId, content }),
     );
+    await notifyRealtime(this.commentRepository, [
+      entryChanged(entryId),
+      ...activityFor(entry.userId, userId),
+    ]);
     const comment = await this.commentRepository.findOneOrFail({
       where: { id: saved.id },
       relations: { user: true },
@@ -124,6 +129,10 @@ export class CommentsService {
     }
 
     await this.commentRepository.delete({ id: commentId });
+    await notifyRealtime(this.commentRepository, [
+      entryChanged(entryId),
+      ...activityFor(comment.entry.userId, userId),
+    ]);
     return { id: commentId, deleted: true };
   }
 }

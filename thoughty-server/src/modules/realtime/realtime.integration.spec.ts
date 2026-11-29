@@ -1,8 +1,3 @@
-import { Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import type { HttpAdapterHost } from '@nestjs/core';
-import { JwtService } from '@nestjs/jwt';
-import { ThrottlerStorageService } from '@nestjs/throttler';
 import type { DataSource } from 'typeorm';
 import { notifyConversationMembers, notifySessionsEnded } from '@/common/realtime/realtime-events';
 import {
@@ -12,11 +7,10 @@ import {
   type PostgresTestDatabase,
 } from '@/database/postgres-test-database.test-helpers';
 import { ConversationsService } from '../messages/conversations.service';
-import { RealtimeAuthService } from './realtime-auth.service';
-import { RealtimeNotifyBridge } from './realtime-notify-bridge';
-import { RealtimeGateway } from './realtime.gateway';
+import type { RealtimeNotifyBridge } from './realtime-notify-bridge';
+import { startRealtimeOnPostgres, type RealtimeOnPostgres } from './realtime-postgres.test-helpers';
 import { REALTIME_CLOSE } from './realtime.constants';
-import { open, startHttpServer, waitFor, type OpenedSocket } from './realtime.test-helpers';
+import type { OpenedSocket } from './realtime.test-helpers';
 
 /**
  * A message written on PostgreSQL reaches a writer's socket through `NOTIFY`, the bridge's own `LISTEN`
@@ -24,19 +18,15 @@ import { open, startHttpServer, waitFor, type OpenedSocket } from './realtime.te
  * the database.
  */
 describePostgres('Real-time notifications on PostgreSQL', () => {
-  const jwt = new JwtService({ secret: 'realtime-integration', signOptions: { expiresIn: '15m' } });
-  const flags = { isEnabled: jest.fn().mockResolvedValue(true) };
   let database: PostgresTestDatabase;
   let dataSource: DataSource;
+  let realtime: RealtimeOnPostgres;
   let bridge: RealtimeNotifyBridge;
-  let gateway: RealtimeGateway;
-  let storage: ThrottlerStorageService;
-  let http: Awaited<ReturnType<typeof startHttpServer>>;
   let conversations: ConversationsService;
   const ids = { alice: 0, bob: 0, carol: 0 };
 
   const query = (sql: string, parameters: unknown[] = []) => dataSource.query(sql, parameters);
-  const socketOf = (userId: number) => open(http.baseUrl, { token: jwt.sign({ userId }) });
+  const socketOf = (userId: number) => realtime.socketOf(userId);
   /** The listening connection's own backend, as `pg_stat_activity` shows it. */
   const listenerBackend = async () =>
     (await query(
@@ -58,34 +48,12 @@ describePostgres('Real-time notifications on PostgreSQL', () => {
     );
     conversations = new ConversationsService(dataSource);
 
-    const { hostname, port, username, password, pathname } = new URL(database.url);
-    const config = new ConfigService({
-      POSTGRES_HOST: hostname,
-      POSTGRES_PORT: port || '5432',
-      POSTGRES_USER: decodeURIComponent(username),
-      POSTGRES_PASSWORD: decodeURIComponent(password),
-      POSTGRES_DB: pathname.slice(1),
-    });
-    jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
-    jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
-    http = await startHttpServer();
-    bridge = new RealtimeNotifyBridge(config);
-    storage = new ThrottlerStorageService();
-    gateway = new RealtimeGateway(
-      { httpAdapter: { getHttpServer: () => http.server } } as unknown as HttpAdapterHost,
-      new RealtimeAuthService(jwt, dataSource),
-      bridge,
-      flags as never,
-      storage,
-    );
-    gateway.onApplicationBootstrap();
-    await waitFor(() => bridge.listening);
+    realtime = await startRealtimeOnPostgres(database);
+    bridge = realtime.bridge;
   }, POSTGRES_SETUP_TIMEOUT_MS);
 
   afterAll(async () => {
-    await gateway?.beforeApplicationShutdown();
-    storage?.onApplicationShutdown();
-    await http?.close();
+    await realtime?.stop();
     await database?.drop();
     jest.restoreAllMocks();
   });

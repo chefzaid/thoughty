@@ -6,8 +6,9 @@ import { open, refusal, type OpenedSocket } from '../../src/modules/realtime/rea
 
 /**
  * The real-time socket on the whole API, as `main.ts` runs it: a real WebSocket on the API's own HTTP server,
- * authenticated with the access token sign-in answers, pushed to through PostgreSQL when a message is sent
- * over REST, and closed when the writer's other sessions are revoked.
+ * authenticated with the access token sign-in answers, pushed to through PostgreSQL when a message is sent, an
+ * entry published, liked or commented on, or a writer followed over REST, and closed when the writer's other
+ * sessions are revoked.
  */
 describeContract('realtime', (context) => {
   let baseUrl = '';
@@ -71,6 +72,40 @@ describeContract('realtime', (context) => {
     ).body as { messages: { body: string }[] };
     expect(thread.messages.at(-1)?.body).toBe('Are you there?');
     socket.socket.close();
+  });
+
+  it("tells a follower that a writer published, and the writer and the entry's readers about a like and a comment", async () => {
+    const { alice, bob } = context;
+    const bobSocket = await socketOf(bob);
+
+    const entryId = await createEntry(context, alice, { text: 'Fresh out loud', visibility: 'public' });
+
+    // Only that something is new: the feed itself is read over REST
+    expect(JSON.parse(await bobSocket.next())).toEqual({ type: 'feed' });
+    const feed = (
+      await call('GET /api/entries/feed', { as: bob, query: { scope: 'following' }, status: 200 })
+    ).body as { entries: { id: number }[] };
+    expect(feed.entries.map((entry) => entry.id)).toContain(entryId);
+
+    const aliceSocket = await socketOf(alice);
+    await call('PUT /api/entries/{entryId}/like', { as: bob, params: { entryId }, status: 200 });
+    const toAlice = [JSON.parse(await aliceSocket.next()), JSON.parse(await aliceSocket.next())];
+    expect(toAlice).toEqual(expect.arrayContaining([{ type: 'activity' }, { type: 'entry', entryId }]));
+
+    await call('POST /api/entries/{entryId}/comments', {
+      as: bob,
+      params: { entryId },
+      json: { content: 'Out loud too' },
+      status: 201,
+    });
+    // bob commented, so the entry concerns him from now on, as it does alice; the like before did not
+    expect(JSON.parse(await bobSocket.next())).toEqual({ type: 'entry', entryId });
+    expect(bobSocket.messages).toHaveLength(2);
+    const unread = (await call('GET /api/notifications/unread', { as: alice, status: 200 })).body as {
+      unreadCount: number;
+    };
+    expect(unread.unreadCount).toBeGreaterThanOrEqual(2);
+    for (const socket of [aliceSocket, bobSocket]) socket.socket.close();
   });
 
   it('closes the sockets when the other sessions are revoked; the session still signed in comes back', async () => {
