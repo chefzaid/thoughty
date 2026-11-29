@@ -6,11 +6,15 @@ import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { TagMetadataMap } from '../../utils/tagMetadata';
 import type { Language } from '../../utils/translations';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
+import type { EntryAudienceInput } from '../../services/api/audiencesService';
+import AudienceDialog from '../Audience/AudienceDialog';
 
 export type BulkAction = 'delete' | 'visibility' | 'tags' | 'move' | 'archive' | 'rephrase' | 'book';
 
 export interface BulkActionOptions {
-    visibility?: 'public' | 'private';
+    visibility?: 'public' | 'private' | 'selected';
+    /** With `selected`, who every entry is shared with. */
+    audience?: EntryAudienceInput;
     tags?: string[];
     diaryId?: number;
     isArchived?: boolean;
@@ -43,6 +47,7 @@ export function BulkActionBar({
     const [showTagPicker, setShowTagPicker] = useState(false);
     const [showMovePicker, setShowMovePicker] = useState(false);
     const [showRephrasePicker, setShowRephrasePicker] = useState(false);
+    const [audienceOpen, setAudienceOpen] = useState(false);
     const [bulkTags, setBulkTags] = useState<string[]>([]);
     const rephraseButtonRef = useRef<HTMLButtonElement>(null);
     const tagsButtonRef = useRef<HTMLButtonElement>(null);
@@ -94,6 +99,24 @@ export function BulkActionBar({
                         {label}
                     </button>
                 ))}
+                {publicSharing && (
+                    <button type="button"
+                        onClick={() => setAudienceOpen(true)}
+                        className="px-3 py-1.5 text-xs font-medium bg-sky-700 hover:bg-sky-800 text-white rounded-lg transition-colors"
+                    >
+                        {t('bulkShareWithSelected')}
+                    </button>
+                )}
+                {audienceOpen && (
+                    <AudienceDialog
+                        initial={{ readerIds: [], listIds: [] }}
+                        isDark={isDark}
+                        language={language}
+                        t={t}
+                        onSave={(audience) => onBulkAction('visibility', { visibility: 'selected', audience })}
+                        onClose={() => setAudienceOpen(false)}
+                    />
+                )}
                 {aiOn && <div className="relative">
                     <button type="button"
                         ref={rephraseButtonRef}

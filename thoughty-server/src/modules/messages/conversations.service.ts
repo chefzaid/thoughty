@@ -21,6 +21,7 @@ import {
   CAN_WRITE_TO_SQL,
   CONVERSATION_SUMMARY_SQL,
   KEPT_MESSAGE_SQL,
+  OTHER_MEMBERS_SQL,
   PURGE_UNKEPT_MESSAGES_SQL,
   requestToReader,
   SHAREABLE_ENTRY_SQL,
@@ -47,6 +48,7 @@ interface ShareableEntryRow {
   index: number;
   title: string | null;
   shareable: boolean;
+  outsiders: number;
 }
 
 /**
@@ -142,8 +144,8 @@ export class ConversationsService {
 
   /**
    * Sends a message, which the sender has read; one-to-one only while the two writers follow each other, in a
-   * group by any member. It may share one of the sender's public entries, which each reader is shown while they
-   * may read it in the feed.
+   * group by any member. It may share one of the sender's entries in the feed (public, or shared with selected
+   * people who are every other member), which each reader is shown while they may read it in the feed.
    */
   async send(
     userId: number,
@@ -155,7 +157,10 @@ export class ConversationsService {
     if (!conversation.canWrite) {
       throw apiError(ForbiddenException, 'CONVERSATION_READ_ONLY');
     }
-    const entry = entryId === undefined ? null : await this.shareableEntry(userId, entryId);
+    const entry =
+      entryId === undefined
+        ? null
+        : await this.shareableEntry(userId, entryId, await this.otherMembers(conversationId, userId));
     const row = await this.dataSource.transaction((manager) =>
       insertMessage(manager, conversationId, userId, body, entry?.id ?? null),
     );
@@ -174,13 +179,16 @@ export class ConversationsService {
   }
 
   /**
-   * The sender's entry a message may share: a public one the feed shows. Anyone else's, or one in the recycle
-   * bin, answers as missing.
+   * The sender's entry a message to `recipientIds` may share: one the feed shows, public or shared with selected
+   * people, and shown by the feed to every recipient, so it is shared only with members who can read it
+   * (`400 MESSAGE_ENTRY_NOT_SHARED` otherwise, which tells the sender alone, who chose its readers). Anyone else's,
+   * or one in the recycle bin, answers as missing.
    */
-  async shareableEntry(userId: number, entryId: number): Promise<MessageEntryDto> {
+  async shareableEntry(userId: number, entryId: number, recipientIds: readonly number[]): Promise<MessageEntryDto> {
     const [entry] = (await this.dataSource.query(SHAREABLE_ENTRY_SQL, [
       userId,
       entryId,
+      recipientIds,
     ])) as ShareableEntryRow[];
     if (!entry) {
       throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
@@ -188,7 +196,16 @@ export class ConversationsService {
     if (!entry.shareable) {
       throw apiError(BadRequestException, 'MESSAGE_ENTRY_NOT_PUBLIC');
     }
+    if (Number(entry.outsiders) > 0) {
+      throw apiError(BadRequestException, 'MESSAGE_ENTRY_NOT_SHARED');
+    }
     return { id: Number(entry.id), date: entry.date, index: Number(entry.index), title: entry.title };
+  }
+
+  /** The writers a message in the conversation reaches: its members other than the sender, accounts not deleted. */
+  private async otherMembers(conversationId: number, userId: number): Promise<number[]> {
+    const rows = (await this.dataSource.query(OTHER_MEMBERS_SQL, [conversationId, userId])) as { id: number }[];
+    return rows.map((row) => Number(row.id));
   }
 
   /** The reader has read the conversation up to its newest message; answers what is left unread elsewhere. */

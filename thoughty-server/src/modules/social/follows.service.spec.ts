@@ -1,3 +1,4 @@
+import { FORGET_READER_SQL, inFeedFor } from '@/common/entry-audience';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { User, UserFollow } from '@/database/entities';
 import { SETTLE_MESSAGE_REQUESTS_SQL } from '@/modules/messages/message-requests.sql';
@@ -136,9 +137,7 @@ describe('FollowsService', () => {
 
     await expect(service.follow(1, 5)).rejects.toBeInstanceOf(NotFoundException);
     expect(entryQb.where).toHaveBeenCalledWith('e.user_id = :targetUserId', { targetUserId: 5 });
-    expect(entryQb.andWhere).toHaveBeenCalledWith('e.visibility = :visibility', {
-      visibility: 'public',
-    });
+    expect(entryQb.andWhere).toHaveBeenCalledWith(inFeedFor('e', ':feedViewerId'), { feedViewerId: expect.any(Number) });
     expect(entryQb.andWhere).toHaveBeenCalledWith('u.deleted_at IS NULL');
     // A writer blocked either way is not there to follow
     expect(entryQb.andWhere).toHaveBeenCalledWith(expect.stringContaining('user_blocks'), { viewerId: 1 });
@@ -197,6 +196,8 @@ describe('FollowsService', () => {
 
     await expect(service.unfollow(1, 2)).resolves.toEqual({ userId: 2, following: false, requested: false });
     expect(followRepository.delete).toHaveBeenCalledWith({ followerId: 1, followedId: 2 });
+    // The writer's entries shared with selected people and their lists forget the reader
+    expect(followRepository.query).toHaveBeenCalledWith(FORGET_READER_SQL, [2, 1]);
     expect(followRepository.query).toHaveBeenCalledWith(expect.stringContaining('pg_notify'), [
       'thoughty_realtime',
       ['{"type":"activity","userId":2}'],
@@ -208,6 +209,7 @@ describe('FollowsService', () => {
 
     await expect(service.removeFollower(1, 4)).resolves.toEqual({ userId: 4, following: false, requested: false });
     expect(followRepository.delete).toHaveBeenCalledWith({ followerId: 4, followedId: 1 });
+    expect(followRepository.query).toHaveBeenCalledWith(FORGET_READER_SQL, [1, 4]);
   });
 
   it('approves a request waiting, and an approved follower again without a change', async () => {

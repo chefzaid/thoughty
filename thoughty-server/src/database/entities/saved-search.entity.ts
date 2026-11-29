@@ -10,7 +10,7 @@ export interface SavedSearchFilters {
   tags: string[];
   /** `YYYY-MM-DD`, or null for any date. */
   date: string | null;
-  visibility: 'all' | 'public' | 'private';
+  visibility: 'all' | 'public' | 'private' | 'selected';
   archiveStatus: 'active' | 'archived' | 'all';
   favorites: boolean;
   /** Mood levels (`4,5`), `any`, `none`, or empty for any mood. */

@@ -1,3 +1,4 @@
+import { inFeedFor } from '@/common/entry-audience';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { CommentsService, MAX_LISTED_COMMENTS } from './comments.service';
 
@@ -106,9 +107,7 @@ describe('CommentsService', () => {
     expect(commentPolicyService.stateFor).toHaveBeenCalledWith(7, { id: 8, userId: 5 });
     expect(likesService.summarizeCommentLikes).toHaveBeenCalledWith(7, [2, 1]);
     expect(entryQb.where).toHaveBeenCalledWith('e.id = :entryId', { entryId: 8 });
-    expect(entryQb.andWhere).toHaveBeenCalledWith('e.visibility = :visibility', {
-      visibility: 'public',
-    });
+    expect(entryQb.andWhere).toHaveBeenCalledWith(inFeedFor('e', ':feedViewerId'), { feedViewerId: expect.any(Number) });
     expect(qb.andWhere).toHaveBeenCalledWith('u.deleted_at IS NULL');
     expect(qb.orderBy).toHaveBeenCalledWith('c.pinnedAt', 'DESC', 'NULLS LAST');
     expect(qb.addOrderBy).toHaveBeenCalledWith('c.createdAt', 'DESC');

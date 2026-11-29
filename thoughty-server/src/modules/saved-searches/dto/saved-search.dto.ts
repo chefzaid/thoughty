@@ -54,9 +54,9 @@ export class SavedSearchFiltersDto implements SavedSearchFilters {
   @IsISO8601({ strict: true })
   date!: string | null;
 
-  @ApiProperty({ enum: ['all', 'public', 'private'], example: 'all' })
-  @IsIn(['all', 'public', 'private'])
-  visibility!: 'all' | 'public' | 'private';
+  @ApiProperty({ enum: ['all', 'public', 'private', 'selected'], example: 'all' })
+  @IsIn(['all', 'public', 'private', 'selected'])
+  visibility!: 'all' | 'public' | 'private' | 'selected';
 
   @ApiProperty({ enum: ['active', 'archived', 'all'], example: 'active' })
   @IsIn(['active', 'archived', 'all'])

@@ -8,6 +8,7 @@ import useDismissibleMenu from './useDismissibleMenu';
 import PrintIcon from '../PrintSheet/PrintIcon';
 import RereadIcon from '../RereadReminder/RereadIcon';
 import type { EntryLockMenuAction } from '../ContentLock/useEntryLockAction';
+import VisibilityIcon from '../VisibilityIcon/VisibilityIcon';
 
 interface EntrySecondaryActionsMenuProps {
     isDark: boolean;
@@ -19,6 +20,8 @@ interface EntrySecondaryActionsMenuProps {
     onShareImage?: () => void;
     /** Opens the dialog that makes private share links for this entry. */
     onSharePrivately?: () => void;
+    /** Opens the dialog that chooses the approved followers who read this entry. */
+    onShareWithSelected?: () => void;
     /** Opens the dialog that prints this entry. */
     onPrint?: () => void;
     /** Opens the dialog that asks on which day to reread this entry. */
@@ -45,6 +48,7 @@ export default function EntrySecondaryActionsMenu({
     onShareEntry,
     onShareImage,
     onSharePrivately,
+    onShareWithSelected,
     onPrint,
     onRemindToReread,
     onToggleHistory,
@@ -142,6 +146,11 @@ export default function EntrySecondaryActionsMenu({
         closeMenuForDialog();
         onSharePrivately?.();
     }, [closeMenuForDialog, onSharePrivately]);
+
+    const handleShareWithSelected = useCallback(() => {
+        closeMenuForDialog();
+        onShareWithSelected?.();
+    }, [closeMenuForDialog, onShareWithSelected]);
 
     const handlePrint = useCallback(() => {
         closeMenuForDialog();
@@ -241,6 +250,16 @@ export default function EntrySecondaryActionsMenu({
                                 <path strokeLinecap="round" d="M8 11V8a4 4 0 018 0v3" />
                             </svg>
                             <span>{t('sharePrivately')}</span>
+                        </MenuActionButton>
+                    )}
+                    {onShareWithSelected && (
+                        <MenuActionButton
+                            onClick={handleShareWithSelected}
+                            className={secondaryActionClass}
+                            title={t('shareWithSelected')}
+                        >
+                            <VisibilityIcon visibility="selected" className="h-4 w-4 flex-shrink-0" />
+                            <span>{t('shareWithSelected')}</span>
                         </MenuActionButton>
                     )}
                     {onPrint && (

@@ -3,9 +3,10 @@ import { apiError } from '@/common/errors';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { activityFor, notifyRealtime } from '@/common/realtime/realtime-events';
+import { FORGET_READER_SQL } from '@/common/entry-audience';
 import { Entry, type FollowStatus, User, UserFollow } from '@/database/entities';
 import { SETTLE_MESSAGE_REQUESTS_SQL } from '@/modules/messages/message-requests.sql';
-import { applyPublicFeedVisibility, excludeHiddenWriters } from './public-feed-visibility';
+import { applyFeedVisibility, excludeHiddenWriters } from './public-feed-visibility';
 import type {
   FollowApprovalStateDto,
   FollowedUserDto,
@@ -83,11 +84,12 @@ export class FollowsService {
     // Only authors visible in the feed can be followed, so ids cannot be probed for private accounts; a
     // writer blocked either way is not visible to the other, so neither can follow the other.
     const isPublicAuthor = await excludeHiddenWriters(
-      applyPublicFeedVisibility(
+      applyFeedVisibility(
         this.entryRepository
           .createQueryBuilder('e')
           .innerJoin('e.user', 'u')
           .where('e.user_id = :targetUserId', { targetUserId }),
+        userId,
       ),
       'e.user_id',
       userId,
@@ -127,16 +129,24 @@ export class FollowsService {
     return toFollowState(targetUserId, status);
   }
 
-  /** Stops following a writer, or withdraws a request still waiting. */
+  /**
+   * Stops following a writer, or withdraws a request still waiting. The writer's entries shared with selected people
+   * and their lists no longer name the reader: following again gives none of them back.
+   */
   async unfollow(userId: number, targetUserId: number): Promise<FollowStateDto> {
     await this.followRepository.delete({ followerId: userId, followedId: targetUserId });
+    await this.followRepository.query(FORGET_READER_SQL, [targetUserId, userId]);
     await notifyRealtime(this.followRepository, activityFor(targetUserId, userId));
     return toFollowState(targetUserId, null);
   }
 
-  /** Drops a follower, or declines a request, without telling them; they may ask again, unless blocked. */
+  /**
+   * Drops a follower, or declines a request, without telling them; they may ask again, unless blocked. The writer's
+   * entries shared with selected people and their lists no longer name them.
+   */
   async removeFollower(userId: number, followerId: number): Promise<FollowStateDto> {
     await this.followRepository.delete({ followerId, followedId: userId });
+    await this.followRepository.query(FORGET_READER_SQL, [userId, followerId]);
     return toFollowState(followerId, null);
   }
 

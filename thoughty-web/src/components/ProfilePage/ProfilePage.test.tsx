@@ -34,6 +34,7 @@ vi.mock('./AccessTokensSection', () => ({ default: () => <section aria-label="ac
 
 vi.mock('./FollowApprovalSetting', () => ({ default: () => <section aria-label="followers by approval" /> }));
 vi.mock('./MessageRequestsSetting', () => ({ default: () => <section aria-label="message requests" /> }));
+vi.mock('../Audience/ReaderListsSetting', () => ({ default: () => <section aria-label="reader lists" /> }));
 
 vi.mock('../LifeEras/LifeErasSection', () => ({
   default: ({ language }: { language: string }) => <div data-testid="life-eras-section">{language}</div>,

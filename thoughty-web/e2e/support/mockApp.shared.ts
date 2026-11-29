@@ -47,7 +47,9 @@ export interface MockEntry {
   location?: components["schemas"]["EntryLocationResponseDto"] | null;
   content: string;
   tags: string[];
-  visibility: "public" | "private";
+  visibility: "public" | "private" | "selected";
+  /** Shared with selected people: who it is for (`mockApp.routes.audiences.ts`); the reader's id on another writer's. */
+  audience?: components["schemas"]["EntryAudienceInputDto"];
   is_favorite?: boolean;
   is_archived?: boolean;
   /** Only an app import pins an entry here (a Keep note pinned there); the mock journal has no pin button. */
@@ -96,7 +98,7 @@ export interface MockEntryRevision {
   tags: string[];
   date: string;
   format: "plain" | "markdown";
-  visibility: "public" | "private";
+  visibility: "public" | "private" | "selected";
   createdAt: string;
 }
 

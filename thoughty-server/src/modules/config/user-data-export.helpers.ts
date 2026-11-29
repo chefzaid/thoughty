@@ -135,3 +135,57 @@ export function exportConversations(rows: ConversationDownloadRow[], userId: num
   }
   return [...conversations.values()];
 }
+
+/** A writer as the download names them: by id and name. */
+const DOWNLOAD_WRITER = `json_build_object('userId', u.id, 'username', u.username)`;
+
+/**
+ * In one row, the writer `$1`'s reader lists with their members (`reader_lists`), and who each of their entries
+ * shared with selected people is for (`entry_audiences`: the writers chosen one by one and the lists chosen), those
+ * in the recycle bin included.
+ */
+export const AUDIENCES_DOWNLOAD_SQL = `
+  SELECT
+    (SELECT COALESCE(json_agg(json_build_object(
+              'id', l.id, 'name', l.name, 'createdAt', l.created_at,
+              'members', (SELECT COALESCE(json_agg(${DOWNLOAD_WRITER} ORDER BY lower(u.username), u.id), '[]'::json)
+                            FROM reader_list_members m JOIN users u ON u.id = m.member_id WHERE m.list_id = l.id)
+            ) ORDER BY l.id), '[]'::json)
+       FROM reader_lists l WHERE l.user_id = $1) AS reader_lists,
+    (SELECT COALESCE(json_agg(json_build_object(
+              'entryId', e.id,
+              'readers', (SELECT COALESCE(json_agg(${DOWNLOAD_WRITER} ORDER BY lower(u.username), u.id), '[]'::json)
+                            FROM entry_readers er JOIN users u ON u.id = er.reader_id WHERE er.entry_id = e.id),
+              'listIds', (SELECT COALESCE(json_agg(el.list_id ORDER BY el.list_id), '[]'::json)
+                            FROM entry_reader_lists el WHERE el.entry_id = e.id)
+            ) ORDER BY e.id), '[]'::json)
+       FROM entries e WHERE e.user_id = $1 AND e.visibility = 'selected') AS entry_audiences
+`;
+
+interface DownloadWriter {
+  userId: number;
+  username: string;
+}
+
+export interface DownloadedAudiences {
+  readerLists: { id: number; name: string; createdAt: string; members: DownloadWriter[] }[];
+  /** Who each entry shared with selected people is for, by entry id. */
+  byEntry: Map<number, { readers: DownloadWriter[]; listIds: number[] }>;
+}
+
+/** The writer's reader lists and the audience of each entry they shared with selected people. */
+export async function collectAudiences(
+  runner: { query(sql: string, parameters?: unknown[]): Promise<unknown> },
+  userId: number,
+): Promise<DownloadedAudiences> {
+  const [row] = (await runner.query(AUDIENCES_DOWNLOAD_SQL, [userId])) as {
+    reader_lists?: DownloadedAudiences['readerLists'];
+    entry_audiences?: { entryId: number; readers: DownloadWriter[]; listIds: number[] }[];
+  }[];
+  return {
+    readerLists: row?.reader_lists ?? [],
+    byEntry: new Map(
+      (row?.entry_audiences ?? []).map(({ entryId, readers, listIds }) => [entryId, { readers, listIds }]),
+    ),
+  };
+}

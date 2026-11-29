@@ -49,8 +49,9 @@ export const SHUTDOWN_CLOSE_MS = 1_000;
 /**
  * The real-time socket at `/api/realtime`: a signed-in writer's browser opens it and is told when one of their
  * conversations changed, `{"type":"conversation","conversationId":N}`, when their notifications did,
- * `{"type":"activity"}`, when the comments or likes of a public entry they wrote or commented on did,
- * `{"type":"entry","entryId":N}`, when a writer they follow published a public entry, `{"type":"feed"}`, or to
+ * `{"type":"activity"}`, when the comments or likes of an entry in their feed they wrote or commented on did,
+ * `{"type":"entry","entryId":N}`, when a writer they follow published an entry the feed shows them (public, or
+ * shared with them), `{"type":"feed"}`, or to
  * read everything again after this replica missed events, `{"type":"resync"}`. It carries no message, name,
  * entry or count; the browser reads those through the REST routes. Events reach every replica through PostgreSQL (`RealtimeNotifyBridge`).
  *
@@ -249,7 +250,7 @@ export class RealtimeGateway implements OnApplicationBootstrap, BeforeApplicatio
         return;
       default:
         void this.sendToAudience(
-          (connected) => this.audience.followersOf(event.authorId, connected),
+          (connected) => this.audience.followersOf(event.authorId, event.entryIds, connected),
           { type: 'feed' },
         );
     }

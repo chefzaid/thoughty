@@ -1816,7 +1816,8 @@
               "type": "string",
               "enum": [
                 "public",
-                "private"
+                "private",
+                "selected"
               ]
             }
           },
@@ -2105,6 +2106,15 @@
                 ],
                 "date": "2026-06-24",
                 "visibility": "private",
+                "audience": {
+                  "readerIds": [
+                    7,
+                    12
+                  ],
+                  "listIds": [
+                    3
+                  ]
+                },
                 "diaryId": 1,
                 "format": "plain",
                 "seal": {
@@ -2233,7 +2243,8 @@
               "type": "string",
               "enum": [
                 "public",
-                "private"
+                "private",
+                "selected"
               ]
             }
           },
@@ -2509,7 +2520,8 @@
               "type": "string",
               "enum": [
                 "public",
-                "private"
+                "private",
+                "selected"
               ]
             }
           },
@@ -2777,7 +2789,8 @@
               "type": "string",
               "enum": [
                 "public",
-                "private"
+                "private",
+                "selected"
               ]
             }
           },
@@ -3030,7 +3043,8 @@
               "type": "string",
               "enum": [
                 "public",
-                "private"
+                "private",
+                "selected"
               ]
             }
           },
@@ -3715,7 +3729,16 @@
                   1
                 ],
                 "action": "delete",
-                "visibility": "public",
+                "visibility": "private",
+                "audience": {
+                  "readerIds": [
+                    7,
+                    12
+                  ],
+                  "listIds": [
+                    3
+                  ]
+                },
                 "tags": [
                   "reflection"
                 ],
@@ -3897,7 +3920,16 @@
                   "reflection"
                 ],
                 "date": "2026-06-24",
-                "visibility": "public",
+                "visibility": "private",
+                "audience": {
+                  "readerIds": [
+                    7,
+                    12
+                  ],
+                  "listIds": [
+                    3
+                  ]
+                },
                 "format": "plain"
               }
             }
@@ -4353,7 +4385,16 @@
                 "$ref": "#/components/schemas/UpdateVisibilityDto"
               },
               "example": {
-                "visibility": "public"
+                "visibility": "private",
+                "audience": {
+                  "readerIds": [
+                    7,
+                    12
+                  ],
+                  "listIds": [
+                    3
+                  ]
+                }
               }
             }
           }
@@ -4425,8 +4466,40 @@
               }
             }
           },
+          "400": {
+            "description": "AUDIENCE_REQUIRED: `selected` names no one; AUDIENCE_NOT_FOLLOWER: someone named is not an approved follower",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "AUDIENCE_REQUIRED: `selected` names no one; AUDIENCE_NOT_FOLLOWER: someone named is not an approved follower",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ENTRY_NOT_FOUND, or READER_LIST_NOT_FOUND for a list that is not the writer’s",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "ENTRY_NOT_FOUND, or READER_LIST_NOT_FOUND for a list that is not the writer’s",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
           "409": {
-            "description": "The entry is a sealed time capsule, which stays private",
+            "description": "The entry is a sealed time capsule, or locked, which stays private",
             "content": {
               "application/json": {
                 "schema": {
@@ -4434,7 +4507,7 @@
                 },
                 "example": {
                   "statusCode": 409,
-                  "message": "The entry is a sealed time capsule, which stays private",
+                  "message": "The entry is a sealed time capsule, or locked, which stays private",
                   "error": "Conflict",
                   "code": "CONFLICT"
                 }
@@ -4442,7 +4515,7 @@
             }
           },
           "503": {
-            "description": "FEATURE_DISABLED: making a private entry public while public sharing is off",
+            "description": "FEATURE_DISABLED: sharing a private entry while public sharing is off",
             "content": {
               "application/json": {
                 "schema": {
@@ -4450,7 +4523,7 @@
                 },
                 "example": {
                   "statusCode": 503,
-                  "message": "FEATURE_DISABLED: making a private entry public while public sharing is off",
+                  "message": "FEATURE_DISABLED: sharing a private entry while public sharing is off",
                   "error": "Service Unavailable",
                   "code": "SERVICE_UNAVAILABLE"
                 }
@@ -4463,7 +4536,7 @@
             "bearer": []
           }
         ],
-        "summary": "Toggle visibility of an entry",
+        "summary": "Make an entry private, public, or shared with selected people (`audience`)",
         "tags": [
           "Entries"
         ]
@@ -4973,7 +5046,8 @@
               "type": "string",
               "enum": [
                 "public",
-                "private"
+                "private",
+                "selected"
               ]
             }
           },
@@ -6713,6 +6787,440 @@
           }
         ],
         "summary": "Remove an entry’s reread reminder, or mark it done",
+        "tags": [
+          "Entries"
+        ]
+      }
+    },
+    "/api/reader-lists": {
+      "get": {
+        "operationId": "ReaderListsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The lists, by name, with their members",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReaderListsResponseDto"
+                },
+                "example": {
+                  "lists": [
+                    {
+                      "id": 3,
+                      "name": "Family",
+                      "members": [
+                        {
+                          "id": 7,
+                          "username": "maya",
+                          "avatarUrl": null
+                        }
+                      ],
+                      "entryCount": 2,
+                      "createdAt": "2026-11-29T08:30:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the current user’s lists of approved followers, to share entries with",
+        "tags": [
+          "Social"
+        ]
+      },
+      "post": {
+        "operationId": "ReaderListsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReaderListDto"
+              },
+              "example": {
+                "name": "Family",
+                "memberIds": [
+                  7,
+                  12
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The list as saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReaderListDto"
+                },
+                "example": {
+                  "id": 3,
+                  "name": "Family",
+                  "members": [
+                    {
+                      "id": 7,
+                      "username": "maya",
+                      "avatarUrl": null
+                    }
+                  ],
+                  "entryCount": 2,
+                  "createdAt": "2026-11-29T08:30:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "AUDIENCE_NOT_FOLLOWER: a member is not an approved follower",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "AUDIENCE_NOT_FOLLOWER: a member is not an approved follower",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "READER_LIST_NAME_TAKEN: another list has this name; READER_LIST_LIMIT_REACHED: 50 lists already",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "READER_LIST_NAME_TAKEN: another list has this name; READER_LIST_LIMIT_REACHED: 50 lists already",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Make a list of approved followers (\"Family\")",
+        "tags": [
+          "Social"
+        ]
+      }
+    },
+    "/api/reader-lists/{id}": {
+      "put": {
+        "operationId": "ReaderListsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReaderListDto"
+              },
+              "example": {
+                "name": "Family",
+                "memberIds": [
+                  7,
+                  12
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The list as saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReaderListDto"
+                },
+                "example": {
+                  "id": 3,
+                  "name": "Family",
+                  "members": [
+                    {
+                      "id": 7,
+                      "username": "maya",
+                      "avatarUrl": null
+                    }
+                  ],
+                  "entryCount": 2,
+                  "createdAt": "2026-11-29T08:30:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "AUDIENCE_NOT_FOLLOWER: a member is not an approved follower",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "AUDIENCE_NOT_FOLLOWER: a member is not an approved follower",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "READER_LIST_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "READER_LIST_NOT_FOUND",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "READER_LIST_NAME_TAKEN: another list has this name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "READER_LIST_NAME_TAKEN: another list has this name",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a list and set its members; the entries shared with it follow at once",
+        "tags": [
+          "Social"
+        ]
+      },
+      "delete": {
+        "operationId": "ReaderListsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The list is deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "READER_LIST_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "READER_LIST_NOT_FOUND",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a list: the entries shared with it lose the readers it gave them",
+        "tags": [
+          "Social"
+        ]
+      }
+    },
+    "/api/entries/{id}/audience": {
+      "get": {
+        "operationId": "EntryAudienceController_find",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The writers and lists chosen, and who can read it now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryAudienceDto"
+                },
+                "example": {
+                  "readers": [
+                    {
+                      "id": 7,
+                      "username": "maya",
+                      "avatarUrl": null
+                    }
+                  ],
+                  "lists": [
+                    {
+                      "id": 3,
+                      "name": "Family"
+                    }
+                  ],
+                  "readerIds": [
+                    7,
+                    12,
+                    15
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ENTRY_NOT_FOUND: not the current user’s, or in the recycle bin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "ENTRY_NOT_FOUND: not the current user’s, or in the recycle bin",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Who the current user’s entry is shared with (empty unless it is shared with selected people)",
         "tags": [
           "Entries"
         ]
@@ -12368,6 +12876,7 @@
                       "likeCount": 3,
                       "liked": true,
                       "saved": true,
+                      "visibility": "public",
                       "locked": true,
                       "author": {
                         "id": 1,
@@ -15251,7 +15760,7 @@
             }
           },
           "400": {
-            "description": "The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+            "description": "The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with this writer (`MESSAGE_ENTRY_NOT_SHARED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -15259,7 +15768,7 @@
                 },
                 "example": {
                   "statusCode": 400,
-                  "message": "The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+                  "message": "The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with this writer (`MESSAGE_ENTRY_NOT_SHARED`)",
                   "error": "Bad Request",
                   "code": "VALIDATION_FAILED"
                 }
@@ -16294,7 +16803,7 @@
             }
           },
           "400": {
-            "description": "The message is empty or longer than 2000 characters, or the entry to share is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+            "description": "The message is empty or longer than 2000 characters, or the entry to share is not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with the other writers (`MESSAGE_ENTRY_NOT_SHARED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -16302,7 +16811,7 @@
                 },
                 "example": {
                   "statusCode": 400,
-                  "message": "The message is empty or longer than 2000 characters, or the entry to share is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+                  "message": "The message is empty or longer than 2000 characters, or the entry to share is not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with the other writers (`MESSAGE_ENTRY_NOT_SHARED`)",
                   "error": "Bad Request",
                   "code": "VALIDATION_FAILED"
                 }
@@ -16600,7 +17109,7 @@
             }
           },
           "400": {
-            "description": "Fewer than 2 or more than 19 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+            "description": "Fewer than 2 or more than 19 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with every member (`MESSAGE_ENTRY_NOT_SHARED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -16608,7 +17117,7 @@
                 },
                 "example": {
                   "statusCode": 400,
-                  "message": "Fewer than 2 or more than 19 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+                  "message": "Fewer than 2 or more than 19 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with every member (`MESSAGE_ENTRY_NOT_SHARED`)",
                   "error": "Bad Request",
                   "code": "VALIDATION_FAILED"
                 }
@@ -22119,6 +22628,15 @@
                 },
                 "text": "example",
                 "date": "2026-06-24",
+                "audience": {
+                  "readerIds": [
+                    7,
+                    12
+                  ],
+                  "listIds": [
+                    3
+                  ]
+                },
                 "diaryId": 1,
                 "format": "plain",
                 "tags": [
@@ -23162,7 +23680,12 @@
             ]
           },
           "visibility": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "private",
+              "public",
+              "selected"
+            ]
           },
           "is_favorite": {
             "type": "boolean"
@@ -24727,7 +25250,12 @@
             ]
           },
           "visibility": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "private",
+              "public",
+              "selected"
+            ]
           },
           "is_favorite": {
             "type": "boolean"
@@ -24854,6 +25382,45 @@
           "longitude": 2.3372
         }
       },
+      "EntryAudienceInputDto": {
+        "type": "object",
+        "properties": {
+          "readerIds": {
+            "example": [
+              7,
+              12
+            ],
+            "description": "Approved followers chosen one by one (at most 500)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "listIds": {
+            "example": [
+              3
+            ],
+            "description": "The writer's own lists whose members read it (at most 50)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "readerIds",
+          "listIds"
+        ],
+        "example": {
+          "readerIds": [
+            7,
+            12
+          ],
+          "listIds": [
+            3
+          ]
+        }
+      },
       "SealEntryDto": {
         "type": "object",
         "properties": {
@@ -24951,10 +25518,20 @@
           "visibility": {
             "type": "string",
             "enum": [
+              "private",
               "public",
-              "private"
+              "selected"
             ],
-            "default": "private"
+            "default": "private",
+            "description": "Who reads it: its writer alone (`private`), the public feed (`public`), or only the approved followers in `audience` (`selected`)"
+          },
+          "audience": {
+            "description": "With `selected`, who it is shared with: required for an entry not shared with selected people yet, kept as it is when left out otherwise; ignored for any other visibility, which takes its readers away",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryAudienceInputDto"
+              }
+            ]
           },
           "diaryId": {
             "type": "number",
@@ -25000,6 +25577,15 @@
           ],
           "date": "2026-06-24",
           "visibility": "private",
+          "audience": {
+            "readerIds": [
+              7,
+              12
+            ],
+            "listIds": [
+              3
+            ]
+          },
           "diaryId": 1,
           "format": "plain",
           "seal": {
@@ -25052,8 +25638,17 @@
           "visibility": {
             "type": "string",
             "enum": [
+              "private",
               "public",
-              "private"
+              "selected"
+            ]
+          },
+          "audience": {
+            "description": "With `visibility` `selected`, who every entry is shared with (required)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryAudienceInputDto"
+              }
             ]
           },
           "tags": {
@@ -25081,7 +25676,16 @@
             1
           ],
           "action": "delete",
-          "visibility": "public",
+          "visibility": "private",
+          "audience": {
+            "readerIds": [
+              7,
+              12
+            ],
+            "listIds": [
+              3
+            ]
+          },
           "tags": [
             "reflection"
           ],
@@ -25219,8 +25823,18 @@
           "visibility": {
             "type": "string",
             "enum": [
+              "private",
               "public",
-              "private"
+              "selected"
+            ],
+            "description": "Who reads it: its writer alone (`private`), the public feed (`public`), or only the approved followers in `audience` (`selected`)"
+          },
+          "audience": {
+            "description": "With `selected`, who it is shared with: required for an entry not shared with selected people yet, kept as it is when left out otherwise; ignored for any other visibility, which takes its readers away",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryAudienceInputDto"
+              }
             ]
           },
           "format": {
@@ -25255,7 +25869,16 @@
             "reflection"
           ],
           "date": "2026-06-24",
-          "visibility": "public",
+          "visibility": "private",
+          "audience": {
+            "readerIds": [
+              7,
+              12
+            ],
+            "listIds": [
+              3
+            ]
+          },
           "format": "plain"
         }
       },
@@ -25367,8 +25990,18 @@
           "visibility": {
             "type": "string",
             "enum": [
+              "private",
               "public",
-              "private"
+              "selected"
+            ],
+            "description": "Who reads it: its writer alone (`private`), the public feed (`public`), or only the approved followers in `audience` (`selected`)"
+          },
+          "audience": {
+            "description": "With `selected`, who it is shared with: required for an entry not shared with selected people yet, kept as it is when left out otherwise; ignored for any other visibility, which takes its readers away",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryAudienceInputDto"
+              }
             ]
           }
         },
@@ -25376,7 +26009,16 @@
           "visibility"
         ],
         "example": {
-          "visibility": "public"
+          "visibility": "private",
+          "audience": {
+            "readerIds": [
+              7,
+              12
+            ],
+            "listIds": [
+              3
+            ]
+          }
         }
       },
       "UpdateFavoriteDto": {
@@ -25476,7 +26118,8 @@
             "type": "string",
             "enum": [
               "public",
-              "private"
+              "private",
+              "selected"
             ]
           },
           "createdAt": {
@@ -27301,6 +27944,226 @@
         "example": {
           "rereadOn": "2026-11-07",
           "today": "2026-10-31"
+        }
+      },
+      "AudienceWriterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 7
+          },
+          "username": {
+            "type": "string",
+            "example": "maya"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "avatarUrl"
+        ],
+        "example": {
+          "id": 7,
+          "username": "maya",
+          "avatarUrl": null
+        }
+      },
+      "ReaderListDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 3
+          },
+          "name": {
+            "type": "string",
+            "example": "Family"
+          },
+          "members": {
+            "description": "Its members, by name; accounts deleted are left out",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AudienceWriterDto"
+            }
+          },
+          "entryCount": {
+            "type": "number",
+            "example": 2,
+            "description": "How many entries (outside the recycle bin) are shared with it: they lose its members if it is deleted"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-29T08:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "members",
+          "entryCount",
+          "createdAt"
+        ],
+        "example": {
+          "id": 3,
+          "name": "Family",
+          "members": [
+            {
+              "id": 7,
+              "username": "maya",
+              "avatarUrl": null
+            }
+          ],
+          "entryCount": 2,
+          "createdAt": "2026-11-29T08:30:00.000Z"
+        }
+      },
+      "ReaderListsResponseDto": {
+        "type": "object",
+        "properties": {
+          "lists": {
+            "description": "The current user’s lists, by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReaderListDto"
+            }
+          }
+        },
+        "required": [
+          "lists"
+        ],
+        "example": {
+          "lists": [
+            {
+              "id": 3,
+              "name": "Family",
+              "members": [
+                {
+                  "id": 7,
+                  "username": "maya",
+                  "avatarUrl": null
+                }
+              ],
+              "entryCount": 2,
+              "createdAt": "2026-11-29T08:30:00.000Z"
+            }
+          ]
+        }
+      },
+      "SaveReaderListDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Family",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Trimmed; unique among the current user’s lists whatever its case"
+          },
+          "memberIds": {
+            "example": [
+              7,
+              12
+            ],
+            "description": "Its members: approved followers of the current user (at most 500)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "memberIds"
+        ],
+        "example": {
+          "name": "Family",
+          "memberIds": [
+            7,
+            12
+          ]
+        }
+      },
+      "AudienceListRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 3
+          },
+          "name": {
+            "type": "string",
+            "example": "Family"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "example": {
+          "id": 3,
+          "name": "Family"
+        }
+      },
+      "EntryAudienceDto": {
+        "type": "object",
+        "properties": {
+          "readers": {
+            "description": "The writers chosen one by one, by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AudienceWriterDto"
+            }
+          },
+          "lists": {
+            "description": "The lists chosen",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AudienceListRefDto"
+            }
+          },
+          "readerIds": {
+            "example": [
+              7,
+              12,
+              15
+            ],
+            "description": "Everyone who can read it now: the chosen writers and the lists’ members who still follow the writer (approved), with no block either way and accounts not deleted",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "readers",
+          "lists",
+          "readerIds"
+        ],
+        "example": {
+          "readers": [
+            {
+              "id": 7,
+              "username": "maya",
+              "avatarUrl": null
+            }
+          ],
+          "lists": [
+            {
+              "id": 3,
+              "name": "Family"
+            }
+          ],
+          "readerIds": [
+            7,
+            12,
+            15
+          ]
         }
       },
       "DiaryResponseDto": {
@@ -30940,7 +31803,8 @@
             "enum": [
               "all",
               "public",
-              "private"
+              "private",
+              "selected"
             ],
             "example": "all"
           },
@@ -31703,6 +32567,14 @@
             "type": "boolean",
             "description": "Whether the entry is in the current user’s Saved list"
           },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "selected"
+            ],
+            "description": "Who reads it: the feed (`public`), or only the people its writer chose (`selected`): shown as \"Shared with you\" to them and \"Selected people\" to its writer; who else was chosen is never sent"
+          },
           "locked": {
             "type": "boolean",
             "description": "A teaser: the author approves their followers and has not approved the current user, so only the author, the day and the title are given (no text, tags, time of day, likes or comments), and liking, saving or commenting answers `FOLLOW_APPROVAL_REQUIRED` until they approve a follow request"
@@ -31725,6 +32597,7 @@
           "likeCount",
           "liked",
           "saved",
+          "visibility",
           "locked",
           "author"
         ],
@@ -31744,6 +32617,7 @@
           "likeCount": 3,
           "liked": true,
           "saved": true,
+          "visibility": "public",
           "locked": true,
           "author": {
             "id": 1,
@@ -31802,6 +32676,7 @@
               "likeCount": 3,
               "liked": true,
               "saved": true,
+              "visibility": "public",
               "locked": true,
               "author": {
                 "id": 1,
@@ -33301,7 +34176,7 @@
           },
           "entry": {
             "nullable": true,
-            "description": "The public entry the message shares, while the current user may read it in the feed; null otherwise",
+            "description": "The entry the message shares (public, or shared with the current user), while they may read it in the feed; null otherwise",
             "type": "object",
             "allOf": [
               {
@@ -33311,7 +34186,7 @@
           },
           "entryUnavailable": {
             "type": "boolean",
-            "description": "The message shared an entry the current user can no longer read (made private, archived, hidden by moderation or in the recycle bin)"
+            "description": "The message shared an entry the current user can no longer read (made private, no longer shared with them, archived, hidden by moderation or in the recycle bin)"
           }
         },
         "required": [
@@ -37999,9 +38874,11 @@
             "type": "string",
             "enum": [
               "public",
-              "private"
+              "private",
+              "selected"
             ],
-            "example": "private"
+            "example": "private",
+            "description": "`selected`: shared with people the writer chose, whom the API never lists"
           },
           "withheld": {
             "type": "boolean",
@@ -38173,6 +39050,14 @@
             "type": "string",
             "description": "Entry date (YYYY-MM-DD)"
           },
+          "audience": {
+            "description": "With `selected`, who it is shared with: required for an entry not shared with selected people yet, kept as it is when left out otherwise; ignored for any other visibility, which takes its readers away",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryAudienceInputDto"
+              }
+            ]
+          },
           "diaryId": {
             "type": "number",
             "description": "Diary ID"
@@ -38214,6 +39099,15 @@
           },
           "text": "example",
           "date": "2026-06-24",
+          "audience": {
+            "readerIds": [
+              7,
+              12
+            ],
+            "listIds": [
+              3
+            ]
+          },
           "diaryId": 1,
           "format": "plain",
           "tags": [
@@ -38426,10 +39320,16 @@
           "COMMENTS_FOLLOWERS_ONLY",
           "COMMENT_PIN_HIDDEN",
           "FEATURE_REQUEST_NOT_FOUND",
+          "AUDIENCE_REQUIRED",
+          "AUDIENCE_NOT_FOLLOWER",
+          "READER_LIST_NOT_FOUND",
+          "READER_LIST_NAME_TAKEN",
+          "READER_LIST_LIMIT_REACHED",
           "SOCIAL_CANNOT_MESSAGE_SELF",
           "CONVERSATION_NOT_FOUND",
           "CONVERSATION_READ_ONLY",
           "MESSAGE_ENTRY_NOT_PUBLIC",
+          "MESSAGE_ENTRY_NOT_SHARED",
           "MESSAGE_NOT_FOUND",
           "MESSAGE_REQUEST_PENDING",
           "MESSAGE_REQUEST_NOT_FOUND",

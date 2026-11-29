@@ -54,6 +54,10 @@ import {
   ConversationMember,
   Message,
   MessageDeletion,
+  ReaderList,
+  ReaderListMember,
+  EntryReader,
+  EntryReaderList,
 } from './entities';
 import { buildPostgresConnectionOptions } from './postgres-connection-options';
 import { buildPostgresPoolOptions } from './postgres-pool-options';
@@ -132,6 +136,10 @@ import { buildPostgresPoolOptions } from './postgres-pool-options';
           ConversationMember,
           Message,
           MessageDeletion,
+          ReaderList,
+          ReaderListMember,
+          EntryReader,
+          EntryReaderList,
         ],
         extra: buildPostgresPoolOptions({
           POSTGRES_POOL_MAX: configService.get<string>('POSTGRES_POOL_MAX'),

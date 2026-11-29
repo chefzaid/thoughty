@@ -2,13 +2,14 @@ import { useState, useCallback } from 'react';
 import type { Diary, Entry } from '../types';
 import { diaryAiMode, isDiaryAiModeRefusal } from '../utils/diaryAi';
 import type { AiAnswer, RephraseMode } from '../services/api/aiService';
+import type { EntryAudienceInput } from '../services/api/audiencesService';
 import { textAiForDiary } from '../services/localModel/localAiService';
 import { pluralPhrase } from '../utils/pluralPhrase';
 import { useApiServices } from './useApiServices';
 import type { Notifier } from './useAppNotice';
 
 type BulkAction = 'delete' | 'visibility' | 'tags' | 'move' | 'archive' | 'rephrase' | 'book';
-type BulkOptions = { visibility?: 'public' | 'private'; tags?: string[]; diaryId?: number; isArchived?: boolean; mode?: RephraseMode };
+type BulkOptions = { visibility?: Entry['visibility']; audience?: EntryAudienceInput; tags?: string[]; diaryId?: number; isArchived?: boolean; mode?: RephraseMode };
 
 /**
  * `aiOff`: the server refused the entry's diary for AI off, so the entry stays unchanged. A failure carries the
@@ -25,7 +26,7 @@ const rephraseSelectedEntry = async (
   entry: Entry,
   mode: RephraseMode,
   aiFixWriting: (content: string, mode?: RephraseMode, diaryId?: number | null) => Promise<AiAnswer<string>>,
-  updateEntry: (id: number, data: { text: string; tags: string[]; date: string; visibility: 'public' | 'private'; format: 'plain' | 'markdown' }) => Promise<boolean>,
+  updateEntry: (id: number, data: { text: string; tags: string[]; date: string; visibility: Entry['visibility']; format: 'plain' | 'markdown' }) => Promise<boolean>,
 ): Promise<BulkRephraseOutcome> => {
   if (!entry.content.trim()) {
     return FAILED;

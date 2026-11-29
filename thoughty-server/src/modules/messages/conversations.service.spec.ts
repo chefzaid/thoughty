@@ -232,14 +232,17 @@ describe('ConversationsService', () => {
     it('shares one of the sender\'s public entries with the message', async () => {
       dataSource.query
         .mockResolvedValueOnce([summaryRow()])
+        .mockResolvedValueOnce([{ id: '2' }])
         .mockResolvedValueOnce([
-          { id: 42, date: '2026-11-20', index: 1, title: 'Walk', shareable: true },
+          { id: 42, date: '2026-11-20', index: 1, title: 'Walk', shareable: true, outsiders: 0 },
         ]);
       manager.query.mockResolvedValueOnce([messageRow(31)]).mockResolvedValue([]);
 
       const message = await service.send(4, 7, 'Look', 42);
 
-      expect(dataSource.query.mock.calls[1][1]).toEqual([4, 42]);
+      // Checked against the conversation's other members, whom it would reach
+      expect(dataSource.query.mock.calls[1][1]).toEqual([7, 4]);
+      expect(dataSource.query.mock.calls[2][1]).toEqual([4, 42, [2]]);
       expect(manager.query.mock.calls[0][1]).toEqual([7, 4, 'Look', 42]);
       expect(message).toEqual(
         expect.objectContaining({
@@ -252,12 +255,24 @@ describe('ConversationsService', () => {
     it('refuses an entry that is not public, and answers as missing one that is not the sender\'s', async () => {
       dataSource.query
         .mockResolvedValueOnce([summaryRow()])
+        .mockResolvedValueOnce([{ id: 2 }])
         .mockResolvedValueOnce([
-          { id: 42, date: '2026-11-20', index: 1, title: null, shareable: false },
+          { id: 42, date: '2026-11-20', index: 1, title: null, shareable: false, outsiders: 0 },
         ]);
       await expect(service.send(4, 7, 'Look', 42)).rejects.toThrow(BadRequestException);
 
-      dataSource.query.mockResolvedValueOnce([summaryRow()]).mockResolvedValueOnce([]);
+      // Shared with selected people, but not with everyone the message reaches
+      dataSource.query
+        .mockResolvedValueOnce([summaryRow()])
+        .mockResolvedValueOnce([{ id: 2 }])
+        .mockResolvedValueOnce([
+          { id: 42, date: '2026-11-20', index: 1, title: null, shareable: true, outsiders: 1 },
+        ]);
+      await expect(service.send(4, 7, 'Look', 42)).rejects.toMatchObject({
+        response: expect.objectContaining({ code: 'MESSAGE_ENTRY_NOT_SHARED' }),
+      });
+
+      dataSource.query.mockResolvedValueOnce([summaryRow()]).mockResolvedValueOnce([]).mockResolvedValueOnce([]);
       await expect(service.send(4, 7, 'Look', 43)).rejects.toThrow(NotFoundException);
       expect(dataSource.transaction).not.toHaveBeenCalled();
     });

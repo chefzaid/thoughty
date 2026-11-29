@@ -1,4 +1,5 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
 import type { DataSource } from 'typeorm';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import {
@@ -59,6 +60,7 @@ describePostgres('PostgreSQL people', () => {
       timeCapsuleServiceOn(dataSource),
       new EntryInlineImagesService(dataSource.getRepository(Attachment), entries),
       featureFlagsWith(),
+      new EntryAudienceService(dataSource),
     );
     const search = new EntrySearchService(entries);
     calendar = new EntryCalendarService(entries, search);

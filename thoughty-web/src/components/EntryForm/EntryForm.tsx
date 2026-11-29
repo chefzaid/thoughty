@@ -2,10 +2,11 @@ import { type ComponentPropsWithoutRef, type Dispatch, type ReactNode, type SetS
 import TagPicker from '../TagPicker/TagPicker';
 import AttachmentUpload from '../AttachmentUpload/AttachmentUpload';
 import TypedDatePicker from '../TypedDatePicker/TypedDatePicker';
-import VisibilityIcon from '../VisibilityIcon/VisibilityIcon';
-import type { Attachment } from '../../types';
+import EntryVisibilityControls from './EntryVisibilityControls';
+import type { Attachment, Entry } from '../../types';
+import type { EntryAudienceInput } from '../../services/api/audiencesService';
 import type { TagMetadataMap } from '../../utils/tagMetadata';
-import { getVisibilityButtonClass } from '../../utils/entryVisibility';
+import { getVisibilityButtonClass, nextToggledVisibility, visibilityButtonTitle } from '../../utils/entryVisibility';
 import { entryTextStyle, type LetterSpacingPreference, type LineSpacingPreference } from '../../types/config';
 import type { EntryTemplate, EntryTemplateDraft } from '../../utils/entryTemplates';
 import AiSparkleIcon from '../AiSparkleIcon/AiSparkleIcon';
@@ -59,8 +60,11 @@ interface EntryFormProps {
     readonly setSelectedDate: Dispatch<SetStateAction<Date>>;
     readonly tags: string[];
     readonly setTags: Dispatch<SetStateAction<string[]>>;
-    readonly visibility: 'public' | 'private' | null;
-    readonly setVisibility: Dispatch<SetStateAction<'public' | 'private' | null>>;
+    readonly visibility: Entry['visibility'] | null;
+    readonly setVisibility: Dispatch<SetStateAction<Entry['visibility'] | null>>;
+    /** Who an entry shared with selected people is for; without `setAudience`, only private and public are offered. */
+    readonly audience?: EntryAudienceInput | null;
+    readonly setAudience?: (audience: EntryAudienceInput | null) => void;
     readonly format: 'plain' | 'markdown';
     readonly setFormat: Dispatch<SetStateAction<'plain' | 'markdown'>>;
     readonly allTags: string[];
@@ -123,16 +127,6 @@ function entryFormClasses({ theme, format, visibility }: Pick<EntryFormProps, 't
     return { inputClass, containerClass, markdownToggleClass };
 }
 
-/** Why the visibility button is as it is: locked by a time capsule or by public sharing being off, or what it does. */
-function visibilityButtonTitle(
-    { timeCapsule, publicSharing, visibility }: { timeCapsule: TimeCapsuleDraft | null; publicSharing: boolean; visibility: EntryFormProps['visibility'] },
-    t: EntryFormProps['t'],
-): string {
-    if (timeCapsule) return t('timeCapsuleVisibilityLocked');
-    if (!publicSharing) return t('featureOffPublicVisibility');
-    return visibility === 'public' ? t('publicTooltip') : t('privateTooltip');
-}
-
 function EntryForm({
     newEntryText,
     setNewEntryText,
@@ -154,6 +148,8 @@ function EntryForm({
     setTags,
     visibility,
     setVisibility,
+    audience = null,
+    setAudience,
     format,
     setFormat,
     allTags,
@@ -224,7 +220,7 @@ function EntryForm({
         name,
         content: newEntryText,
         tags,
-        visibility: visibility ?? 'private',
+        visibility: visibility === 'public' ? 'public' : 'private',
         format,
     }));
 
@@ -456,15 +452,21 @@ function EntryForm({
                             t={t}
                         />
                     )}
-                    <button
-                        type="button"
-                        onClick={() => setVisibility(v => v === 'private' ? 'public' : 'private')}
-                        disabled={timeCapsule !== null || !publicSharing}
-                        className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all disabled:cursor-not-allowed disabled:opacity-60 ${getVisibilityButtonClass(visibility ?? 'private', theme)}`}
-                        title={visibilityTitle}
-                    >
-                        <VisibilityIcon visibility={visibility ?? 'private'} className="w-5 h-5" />
-                    </button>
+                    <EntryVisibilityControls
+                        visibility={visibility ?? 'private'}
+                        onToggle={() => setVisibility(nextToggledVisibility)}
+                        toggleDisabled={timeCapsule !== null || !publicSharing}
+                        toggleTitle={visibilityTitle}
+                        audience={audience}
+                        onChooseAudience={setAudience && ((chosen) => {
+                            setAudience(chosen);
+                            setVisibility('selected');
+                        })}
+                        selectedDisabled={timeCapsule !== null || !publicSharing}
+                        theme={theme}
+                        language={resolveLanguage(language)}
+                        t={t}
+                    />
                     <button
                         type="submit"
                         className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold px-6 py-2 rounded-lg transition-all transform hover:scale-105 active:scale-95 shadow-md"

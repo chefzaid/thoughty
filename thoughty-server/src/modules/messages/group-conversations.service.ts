@@ -53,7 +53,7 @@ export class GroupConversationsService {
       throw apiError(NotFoundException, 'USER_NOT_FOUND');
     }
     const entry =
-      entryId === undefined ? null : await this.conversations.shareableEntry(userId, entryId);
+      entryId === undefined ? null : await this.conversations.shareableEntry(userId, entryId, memberIds);
     const conversationId = await this.dataSource.transaction(async (manager) => {
       const [group] = (await manager.query(
         'INSERT INTO conversations (is_group, name) VALUES (true, $1) RETURNING id',

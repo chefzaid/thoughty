@@ -55,7 +55,7 @@ test.describe('Undo after delete', () => {
     const { state } = await setupMockApp(page, { startAuthenticated: true, initialEntries: entries });
     await page.goto('/journal');
 
-    await page.getByRole('button', { name: 'Select' }).click();
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
     await page.locator(`#entry-${evening.id} input[type="checkbox"]`).check();
     await page.locator(`#entry-${morning.id} input[type="checkbox"]`).check();
     await page.getByRole('button', { name: 'Delete', exact: true }).click();

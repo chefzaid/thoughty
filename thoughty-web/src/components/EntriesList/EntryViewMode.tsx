@@ -33,6 +33,7 @@ import RereadReminderDialog from '../RereadReminder/RereadReminderDialog';
 import RereadReminderBadge from '../RereadReminder/RereadReminderBadge';
 import { canReplyToEntry, replyLabel } from './entryReply';
 import MoveToDiaryDialog from './MoveToDiaryDialog';
+import EntryAudienceDialog from '../Audience/EntryAudienceDialog';
 
 
 interface EntryViewModeProps {
@@ -113,7 +114,6 @@ function EntryViewMode(props: Readonly<EntryViewModeProps>) {
     ) : <OpenEntryViewMode {...props} />;
 }
 
-/** What the visibility button says: the entry's visibility, or why a private entry cannot be made public now. */
 /**
  * The favorite star's color. A favorite keeps its bright yellow fill (set on the icon); its outline
  * follows this text color, yellow-700 in the light theme (4.9:1 on the white card, where yellow-500
@@ -124,9 +124,18 @@ function favoriteStarClass(isFavorite: boolean | undefined, isDark: boolean): st
     return `${isDark ? 'text-yellow-500' : 'text-yellow-700'} hover:bg-yellow-500/10`;
 }
 
+/** What the visibility button says: the entry's visibility, or why a private entry cannot be made public now. */
 function entryVisibilityTitle(visibility: Entry['visibility'], publicSharing: boolean, t: TranslationFn): string {
     if (visibility === 'public') return t('publicTooltip');
+    if (visibility === 'selected') return t('selectedTooltip');
     return publicSharing ? t('privateTooltip') : t('featureOffPublicVisibility');
+}
+
+/** The visibility button's color: green for public, sky for selected people, gray for private. */
+function visibilityButtonColor(visibility: Entry['visibility'], isDark: boolean): string {
+    if (visibility === 'public') return `${isDark ? 'text-green-500' : 'text-green-600'} hover:bg-green-500/10`;
+    if (visibility === 'selected') return `${isDark ? 'text-sky-400' : 'text-sky-700'} hover:bg-sky-500/10`;
+    return 'text-gray-500 hover:bg-gray-500/10';
 }
 
 function OpenEntryViewMode({
@@ -184,6 +193,9 @@ function OpenEntryViewMode({
     const [moveOpen, setMoveOpen] = useLocalState(false);
     const isDark = config.theme !== 'light';
     const lockAction = useEntryLockAction(entry, config.theme, t);
+    const [audienceOpen, setAudienceOpen] = useLocalState(false);
+    // A locked entry stays private, so it is shared with no one
+    const mayShareWithSelected = publicSharing && !entry.is_locked && !entry.diary_locked;
     const archiveActionLabel = entry.is_archived ? t('unarchive') : t('archive');
     const entryPermalink = getEntryPermalink?.(entry.id);
     const {
@@ -231,10 +243,11 @@ function OpenEntryViewMode({
                         #{entry.index}
                     </span>
                     <IconActionButton
-                        onClick={() => onToggleVisibility(entry)}
-                        className={`p-1 ${entry.visibility === 'public' ? `${isDark ? 'text-green-500' : 'text-green-600'} hover:bg-green-500/10` : 'text-gray-500 hover:bg-gray-500/10'}`}
+                        // An entry shared with selected people opens who it is shared with, to change them or make it private
+                        onClick={() => (entry.visibility === 'selected' ? setAudienceOpen(true) : onToggleVisibility(entry))}
+                        className={`p-1 ${visibilityButtonColor(entry.visibility, isDark)}`}
                         // While public sharing is off a private entry cannot be made public; a public one can be made private
-                        disabled={!publicSharing && entry.visibility !== 'public'}
+                        disabled={!publicSharing && entry.visibility === 'private'}
                         title={entryVisibilityTitle(entry.visibility, publicSharing, t)}
                     >
                         <VisibilityIcon visibility={entry.visibility} />
@@ -319,6 +332,7 @@ function OpenEntryViewMode({
                         } : undefined}
                         onShareImage={() => setShareImage({ excerpt: selectedExcerpt(globalThis.getSelection?.()?.toString(), toCardText(entry.content, entry.format)) })}
                         onSharePrivately={() => setSharePrivatelyOpen(true)}
+                        onShareWithSelected={mayShareWithSelected ? () => setAudienceOpen(true) : undefined}
                         onPrint={() => setPrintOpen(true)}
                         onRemindToReread={() => setRereadOpen(true)}
                         onToggleHistory={onFetchHistory ? handleToggleHistory : undefined}
@@ -372,6 +386,15 @@ function OpenEntryViewMode({
                 onClose={() => setShareImage(null)}
                 t={t}
             />
+            {audienceOpen && (
+                <EntryAudienceDialog
+                    entry={entry}
+                    theme={config.theme ?? 'dark'}
+                    language={resolveLanguage(config.language)}
+                    t={t}
+                    onClose={() => setAudienceOpen(false)}
+                />
+            )}
             {sharePrivatelyOpen && (
                 <AuthenticatedShareLinkDialog
                     target={{ kind: 'entry', id: entry.id }}

@@ -1,4 +1,5 @@
 import { DataSource, type Repository } from 'typeorm';
+import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
 import {
   createPostgresTestDatabase,
   describePostgres,
@@ -65,6 +66,7 @@ describePostgres('PostgreSQL recycle bin', () => {
       timeCapsuleServiceOn(dataSource),
       new EntryInlineImagesService(attachments, entries),
       featureFlagsWith(),
+      new EntryAudienceService(dataSource),
     );
     queries = new EntriesQueryService(entries, revisions, timeCapsuleServiceOn(dataSource), rereadReminderServiceOn(dataSource), personDatesServiceOn(dataSource));
     removeStoredFiles = jest.fn().mockResolvedValue(undefined);

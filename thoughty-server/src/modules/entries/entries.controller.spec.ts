@@ -222,7 +222,7 @@ describe('EntriesController', () => {
       entriesService.updateVisibility!.mockResolvedValue(expected);
 
       const result = await controller.updateVisibility(mockUser as any, 5, dto);
-      expect(entriesService.updateVisibility).toHaveBeenCalledWith(1, 5, 'public');
+      expect(entriesService.updateVisibility).toHaveBeenCalledWith(1, 5, 'public', undefined);
       expect(result).toBe(expected);
     });
   });

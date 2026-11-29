@@ -1,3 +1,4 @@
+import { inFeedFor } from '@/common/entry-audience';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { UserBlock, UserMute } from '@/database/entities';
 import { WriterControlsService } from './writer-controls.service';
@@ -88,9 +89,7 @@ describe('WriterControlsService', () => {
     expect(insertQb.into).toHaveBeenCalledWith(UserMute);
     expect(insertQb.values).toHaveBeenCalledWith({ userId: 1, mutedId: 2 });
     expect(insertQb.orIgnore).toHaveBeenCalled();
-    expect(entryQb.andWhere).toHaveBeenCalledWith('e.visibility = :visibility', {
-      visibility: 'public',
-    });
+    expect(entryQb.andWhere).toHaveBeenCalledWith(inFeedFor('e', ':feedViewerId'), { feedViewerId: expect.any(Number) });
 
     entryRepository.createQueryBuilder.mockClear();
     await expect(service.setMuted(1, 2, false)).resolves.toEqual({ userId: 2, muted: false });

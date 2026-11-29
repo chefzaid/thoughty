@@ -3,6 +3,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { useSpeech, type SpeechEntry } from '../../hooks/useSpeech';
 import type { Attachment, Config, Diary, Entry, GroupedEntries, SourceEntryInfo, TranslationFunction as TranslationFn } from '../../types';
 import type { EntryLocationDraft } from '../../utils/entryLocation';
+import type { EntryAudienceInput } from '../../services/api/audiencesService';
 import type { TagMetadataMap } from '../../utils/tagMetadata';
 import EntryViewMode, { type EntryCardActions } from './EntryViewMode';
 import EntryDayHeading from './EntryDayHeading';
@@ -62,8 +63,10 @@ interface EntriesListProps extends EntryCardActions {
     setEditTags: Dispatch<SetStateAction<string[]>>;
     editDate: Date | null;
     setEditDate: Dispatch<SetStateAction<Date | null>>;
-    editVisibility: 'public' | 'private';
-    setEditVisibility: Dispatch<SetStateAction<'public' | 'private'>>;
+    editVisibility: Entry['visibility'];
+    setEditVisibility: Dispatch<SetStateAction<Entry['visibility']>>;
+    editAudience?: EntryAudienceInput | null;
+    setEditAudience?: (audience: EntryAudienceInput | null) => void;
     editFormat: 'plain' | 'markdown';
     setEditFormat: Dispatch<SetStateAction<'plain' | 'markdown'>>;
     editDiaryId?: number | null;
@@ -130,6 +133,8 @@ function EntriesList({
     setEditDate,
     editVisibility,
     setEditVisibility,
+    editAudience,
+    setEditAudience,
     editFormat,
     setEditFormat,
     editDiaryId,
@@ -430,6 +435,8 @@ function EntriesList({
                                             setEditTags={setEditTags}
                                             editVisibility={editVisibility}
                                             setEditVisibility={setEditVisibility}
+                                            editAudience={editAudience}
+                                            setEditAudience={setEditAudience}
                                             editFormat={editFormat}
                                             setEditFormat={setEditFormat}
                                             diaries={diaries}

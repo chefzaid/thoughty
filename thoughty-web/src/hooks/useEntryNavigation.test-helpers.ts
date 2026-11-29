@@ -60,7 +60,7 @@ export function createParams(overrides: Partial<UseEntryNavigationParams> = {}):
     setFilterEraId: createSetterSpy<number | null>(),
     setFilterPersonId: createSetterSpy<number | null>(),
     setFilterTags: createSetterSpy<string[]>(),
-    setFilterVisibility: createSetterSpy<'all' | 'public' | 'private'>(),
+    setFilterVisibility: createSetterSpy<'all' | 'public' | 'private' | 'selected'>(),
     setSearch: createSetterSpy<string>(),
     setSourceEntry: vi.fn(),
     setTargetEntryId: vi.fn(),

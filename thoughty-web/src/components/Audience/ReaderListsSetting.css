@@ -1,0 +1,72 @@
+.reader-lists-items {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reader-lists-items li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.reader-list-summary {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 12rem;
+  gap: 0.15rem;
+}
+
+.reader-list-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.reader-list-summary .setting-description {
+  overflow-wrap: anywhere;
+}
+
+.reader-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.reader-list-form fieldset {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.reader-list-field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+}
+
+.reader-list-members {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.reader-list-members legend {
+  margin-bottom: 0.3rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.reader-list-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}

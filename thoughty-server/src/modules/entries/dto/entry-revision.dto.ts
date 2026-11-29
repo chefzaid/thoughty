@@ -34,7 +34,7 @@ export class EntryRevisionResponseDto {
   @ApiProperty({ description: 'Text format of this version, such as plain or markdown' })
   format: string;
 
-  @ApiProperty({ enum: ['public', 'private'] })
+  @ApiProperty({ enum: ['public', 'private', 'selected'] })
   visibility: string;
 
   @ApiProperty({ description: 'When this version was replaced' })

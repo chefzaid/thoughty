@@ -35,7 +35,7 @@ export class GroupConversationsController {
   @ApiResponse({ status: 201, description: 'The group', type: ConversationSummaryDto })
   @ApiResponse({
     status: 400,
-    description: `Fewer than 2 or more than ${GROUP_MEMBER_LIMIT - 1} other writers, the same one twice, yourself (\`SOCIAL_CANNOT_MESSAGE_SELF\`), an empty message, a name longer than 80 characters, or an entry that is not public (\`MESSAGE_ENTRY_NOT_PUBLIC\`)`,
+    description: `Fewer than 2 or more than ${GROUP_MEMBER_LIMIT - 1} other writers, the same one twice, yourself (\`SOCIAL_CANNOT_MESSAGE_SELF\`), an empty message, a name longer than 80 characters, or an entry not in the feed (\`MESSAGE_ENTRY_NOT_PUBLIC\`) or not shared with every member (\`MESSAGE_ENTRY_NOT_SHARED\`)`,
   })
   @ApiResponse({
     status: 404,

@@ -9,7 +9,7 @@ import type {
   AchievementsResponseDto,
 } from './dto';
 import { FollowsService } from './follows.service';
-import { applyPublicFeedVisibility, joinEngagementByOthers } from './public-feed-visibility';
+import { applyFeedVisibility, joinEngagementByOthers } from './public-feed-visibility';
 
 /** Badges in display order; each is earned once its metric reaches the threshold. */
 export const BADGES: ReadonlyArray<{ id: string; metric: AchievementMetric; threshold: number }> = [
@@ -88,20 +88,20 @@ export class AchievementsService {
   }
 
   private publicEntriesOf(userId: number): SelectQueryBuilder<Entry> {
-    return applyPublicFeedVisibility(
+    // Badges count public engagement alone, as the leaderboard does
+    return applyFeedVisibility(
       this.entryRepository
         .createQueryBuilder('e')
         .innerJoin('e.user', 'u')
         .where('e.user_id = :userId', { userId }),
+      null,
     );
   }
 
   /** Likes by other active users on the user's comments under feed-visible entries. */
   private countCommentLikes(userId: number): Promise<number> {
     return countRows(
-      applyPublicFeedVisibility(
-        this.entryRepository.createQueryBuilder('e').innerJoin('e.user', 'u'),
-      )
+      applyFeedVisibility(this.entryRepository.createQueryBuilder('e').innerJoin('e.user', 'u'), null)
         .innerJoin('entry_comments', 'c', 'c.entry_id = e.id AND c.user_id = :userId', { userId })
         .innerJoin('comment_likes', 'x', 'x.comment_id = c.id')
         .innerJoin('users', 'xu', 'xu.id = x.user_id AND xu.deleted_at IS NULL'),

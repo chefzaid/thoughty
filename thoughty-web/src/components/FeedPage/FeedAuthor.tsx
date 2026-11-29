@@ -29,6 +29,11 @@ interface FeedAuthorProps {
   readonly follow?: FollowControl;
   /** After the follow button: what else the reader can do about this writer (mute, block). */
   readonly menu?: ReactNode;
+  /**
+   * For an entry shared with selected people: "Shared with you" for a reader, "Selected people" for its writer.
+   * Who else was chosen is never shown.
+   */
+  readonly audience?: 'sharedWithYou' | 'selectedPeople';
 }
 
 export interface FollowControl {
@@ -69,13 +74,19 @@ export function FollowButton({ author, follow, t }: { readonly author: PublicFee
   );
 }
 
-function FeedAuthor({ author, date, time, t, follow, menu }: FeedAuthorProps) {
+function FeedAuthor({ author, date, time, t, follow, menu, audience }: FeedAuthorProps) {
   return (
     <div className="feed-author">
       <FeedAvatar author={author} />
       <div className="feed-author-details">
         <strong>{author.username}</strong>
         <time dateTime={time ? `${date}T${time}` : date}>{time ? `${date} · ${time}` : date}</time>
+        {audience && (
+          <span className="feed-audience-mark">
+            <span className="codicon codicon-organization" aria-hidden="true" />
+            {t(audience === 'sharedWithYou' ? 'feedSharedWithYou' : 'selectedPeople')}
+          </span>
+        )}
       </div>
       {follow && <FollowButton author={author} follow={follow} t={t} />}
       {menu}

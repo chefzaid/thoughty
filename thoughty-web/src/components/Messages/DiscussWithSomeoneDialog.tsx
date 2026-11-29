@@ -14,6 +14,7 @@ import { conversationTitle } from './conversationTitle';
 import { MESSAGE_MAX_LENGTH } from './MessageComposer';
 import { CONVERSATIONS_QUERY_KEY, useConversations } from './useMessages';
 import { useWritersToMessage } from './useWritersToMessage';
+import { useEntryAudience } from '../Audience/useAudienceData';
 
 /** Where the entry goes: the conversation with a writer, or one of the reader's groups. */
 type Target = { readonly kind: 'writer' | 'group'; readonly id: number };
@@ -23,7 +24,7 @@ interface DiscussWithSomeoneDialogProps {
     readonly id: number;
     readonly date: string;
     readonly title?: string | null;
-    readonly visibility?: 'public' | 'private';
+    readonly visibility?: 'public' | 'private' | 'selected';
   };
   readonly isDark: boolean;
   readonly language: Language;
@@ -35,15 +36,23 @@ interface DiscussWithSomeoneDialogProps {
  * "Discuss › With someone": sends one of the writer's public entries, with a message, to a writer they follow
  * who follows them back or in one of their groups, then opens that conversation. Each reader is shown the entry
  * only while they can read it in the feed, which the dialog says; a private entry is not offered, only the way to
- * share it.
+ * share it. One shared with selected people goes only to those of them, or to a group whose other members all are.
  */
 export default function DiscussWithSomeoneDialog({ entry, isDark, language, onClose, t }: DiscussWithSomeoneDialogProps) {
   const service = useAuthenticatedService(createMessagesService);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const writers = useWritersToMessage();
-  const groups = (useConversations().list.data?.conversations ?? []).filter((conversation) => conversation.group);
-  const isPublic = entry.visibility === 'public';
+  const selected = entry.visibility === 'selected';
+  const audience = useEntryAudience(selected ? entry.id : null);
+  // For an entry shared with selected people, only those who read it now
+  const readers = new Set(audience.data?.readerIds ?? []);
+  const mayRead = (id: number) => !selected || readers.has(id);
+  const writerChoices = selected && !audience.data ? undefined : writers.data?.filter((writer) => mayRead(writer.id));
+  const groups = (useConversations().list.data?.conversations ?? []).filter(
+    (conversation) => conversation.group && conversation.group.members.every((member) => mayRead(member.id)),
+  );
+  const isPublic = entry.visibility === 'public' || selected;
   const [target, setTarget] = useState<Target | null>(null);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
@@ -110,7 +119,9 @@ export default function DiscussWithSomeoneDialog({ entry, isDark, language, onCl
         <header className={`border-b px-5 py-4 ${lineClass}`}>
           <h3 id={titleId} className="text-lg font-semibold">{t('discussWithSomeoneTitle')}</h3>
           <p className={`mt-1 text-sm ${mutedTextClass(isDark)}`}>{subject}</p>
-          <p id={ruleId} className={`mt-2 text-sm ${mutedTextClass(isDark)}`}>{t('discussWithSomeoneRule')}</p>
+          <p id={ruleId} className={`mt-2 text-sm ${mutedTextClass(isDark)}`}>
+            {t(selected ? 'discussWithSomeoneSelectedRule' : 'discussWithSomeoneRule')}
+          </p>
         </header>
         {isPublic ? (
           <div className="space-y-4 overflow-y-auto px-5 py-4 text-sm">
@@ -132,10 +143,12 @@ export default function DiscussWithSomeoneDialog({ entry, isDark, language, onCl
             </div>
             <fieldset className="m-0 space-y-2 border-0 p-0" aria-describedby={error ? errorId : undefined}>
               <legend className="mb-1 font-medium">{t('discussWithSomeoneWriters')}</legend>
-              {writers.isPending && <p className={mutedTextClass(isDark)}>{t('loading')}</p>}
-              {writers.isError && <p role="alert" className={errorClass}>{t('messagesLoadError')}</p>}
-              {writers.data?.length === 0 && <p className={mutedTextClass(isDark)}>{t('discussWithSomeoneNoWriters')}</p>}
-              {writers.data?.map((writer) => (
+              {(writers.isPending || (selected && audience.isPending)) && <p className={mutedTextClass(isDark)}>{t('loading')}</p>}
+              {(writers.isError || audience.isError) && <p role="alert" className={errorClass}>{t('messagesLoadError')}</p>}
+              {writerChoices?.length === 0 && (
+                <p className={mutedTextClass(isDark)}>{t(selected ? 'discussWithSomeoneNoReaders' : 'discussWithSomeoneNoWriters')}</p>
+              )}
+              {writerChoices?.map((writer) => (
                 <TargetChoice
                   key={`writer-${writer.id}`}
                   name={name}

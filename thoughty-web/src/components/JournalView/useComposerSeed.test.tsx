@@ -51,7 +51,7 @@ function Harness({ initialText = '', defaultVisibility, swapFieldOnFill = false,
     const [feelings, setFeelings] = useState<string[]>([]);
     const [tags, setTags] = useState<string[]>([]);
     const [timeCapsule, setTimeCapsule] = useState<TimeCapsuleDraft | null>(null);
-    const [visibility, setVisibility] = useState<'public' | 'private' | null>('private');
+    const [visibility, setVisibility] = useState<'public' | 'private' | 'selected' | null>('private');
     const [format, setFormat] = useState<'plain' | 'markdown'>('plain');
     const [selectedDate, setSelectedDate] = useState(new Date(2024, 0, 2));
     const [swapped, setSwapped] = useState(false);

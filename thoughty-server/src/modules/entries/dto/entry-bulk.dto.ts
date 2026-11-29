@@ -8,9 +8,13 @@ import {
   MaxLength,
   ArrayMaxSize,
   ArrayMinSize,
+  ValidateNested,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import { StrictBoolean, StrictInt } from '@/common/validation';
+import { ENTRY_VISIBILITIES, type EntryVisibilityLevel } from '@/database/entities/entry.entity';
+import { EntryAudienceInputDto } from '@/modules/audiences/dto';
 
 export class BulkOperationDto {
   @ApiProperty({ description: 'Entry IDs to operate on', type: [Number] })
@@ -26,10 +30,19 @@ export class BulkOperationDto {
   @IsEnum(['delete', 'visibility', 'tags', 'move', 'archive'])
   action: 'delete' | 'visibility' | 'tags' | 'move' | 'archive';
 
-  @ApiPropertyOptional({ enum: ['public', 'private'] })
+  @ApiPropertyOptional({ enum: ENTRY_VISIBILITIES })
   @IsOptional()
-  @IsEnum(['public', 'private'])
-  visibility?: 'public' | 'private';
+  @IsEnum(ENTRY_VISIBILITIES)
+  visibility?: EntryVisibilityLevel;
+
+  @ApiPropertyOptional({
+    type: EntryAudienceInputDto,
+    description: 'With `visibility` `selected`, who every entry is shared with (required)',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => EntryAudienceInputDto)
+  audience?: EntryAudienceInputDto;
 
   @ApiPropertyOptional({ description: 'Tags to set on entries', type: [String] })
   @IsOptional()

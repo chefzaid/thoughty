@@ -5,7 +5,8 @@ import { In, Repository } from 'typeorm';
 import { Entry, EntryRevision, Diary } from '@/database/entities';
 import { sanitizeString } from '@/common/utils';
 import { ConfigService } from '@/modules/config';
-import { CreateEntryDto, UpdateEntryDto, BulkOperationDto } from './dto';
+import { CreateEntryDto, UpdateEntryDto, BulkOperationDto, UpdateVisibilityDto } from './dto';
+import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
 import { EntryTaggingService } from './entry-tagging.service';
 import { applyEntryDetails, writtenEntryDetails } from './entry-details';
 import { EntryMentionsService } from './entry-mentions.service';
@@ -13,7 +14,8 @@ import { EntryInlineImagesService } from './entry-inline-images.service';
 import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.service';
 import { assertEntryNotSealed } from '@/modules/time-capsules/time-capsule.guard';
 import { FeatureFlagsService } from '@/common/feature-flags';
-import { announcePublished, assertMayPublish, assertStaysPrivateWhileLocked } from './entry-publishing';
+import { deleteEntryTag, renameEntryTag } from './entry-tag-rename';
+import { announcePublished, assertMayPublish, assertStaysPrivateWhileLocked, isShared } from './entry-publishing';
 import { assertEntryUnlocked, isEntryLocked, isEntryWithheld } from '@/common/content-lock';
 
 const DEFAULT_MAX_PINNED_ENTRIES = 3;
@@ -46,10 +48,6 @@ export function entryRevisionSnapshot(entry: Entry): Partial<EntryRevision> {
   };
 }
 
-function countOutsideBin(entries: Entry[]): number {
-  return entries.filter((entry) => !entry.deletedAt).length;
-}
-
 @Injectable()
 export class EntriesCommandService {
   constructor(
@@ -65,14 +63,13 @@ export class EntriesCommandService {
     private readonly timeCapsules: TimeCapsuleService,
     private readonly inlineImages: EntryInlineImagesService,
     private readonly featureFlags: FeatureFlagsService,
+    private readonly audiences: EntryAudienceService,
   ) {}
-
-  private sanitizeTagName(tag?: string | null): string {
-    return sanitizeString(String(tag ?? '').trim()).substring(0, 50);
-  }
 
   async create(userId: number, dto: CreateEntryDto): Promise<{ success: boolean; entryId: number }> {
     await assertMayPublish(this.featureFlags, dto.visibility);
+    // A time capsule stays private, so it is shared with no one
+    const audience = await this.audiences.plan(userId, dto.seal ? 'private' : dto.visibility ?? 'private', dto.audience);
     const targetDiaryId = await this.resolveTargetDiaryId(userId, dto.diaryId);
     const resolvedTags = await this.entryTaggingService.resolveSavedTags(userId, dto.text, dto.tags, targetDiaryId);
     const dateStr = dto.date || new Date().toISOString().split('T')[0];
@@ -100,6 +97,7 @@ export class EntriesCommandService {
       ? await this.timeCapsules.createSealed(userId, written, dto.seal)
       : await this.entryMentions.save(userId, written);
     await this.inlineImages.attachPlaced(userId, entry.id, placed);
+    await this.audiences.apply([entry.id], audience);
     await announcePublished(this.entryRepository, userId, [entry]);
 
     return { success: true, entryId: entry.id };
@@ -135,6 +133,7 @@ export class EntriesCommandService {
     assertEntryUnlocked(entry);
     assertStaysPrivateWhileLocked(entry, dto.visibility);
     await assertMayPublish(this.featureFlags, dto.visibility, entry.visibility);
+    const audience = await this.audiences.plan(userId, dto.visibility ?? 'private', dto.audience, entry.visibility);
 
     const before = entryRevisionSnapshot(entry);
     await this.revisionRepository.save(before);
@@ -167,6 +166,7 @@ export class EntriesCommandService {
 
     const updated = await this.entryMentions.save(userId, entry);
     await this.inlineImages.attachPlaced(userId, entry.id, placed);
+    await this.audiences.apply([entry.id], audience);
     await announcePublished(this.entryRepository, userId, [updated], [before]);
 
     if (oldDate !== dto.date) {
@@ -176,10 +176,15 @@ export class EntriesCommandService {
     return { success: true, entry: updated };
   }
 
+  /**
+   * Makes the entry private, public or shared with selected people. The visibility is saved before the readers, so
+   * an entry is never shown to anyone its writer did not choose, even for a moment.
+   */
   async updateVisibility(
     userId: number,
     id: number,
-    visibility: 'public' | 'private',
+    visibility: UpdateVisibilityDto['visibility'],
+    audience?: UpdateVisibilityDto['audience'],
   ): Promise<{ success: boolean; entry: Entry }> {
     const entry = await this.entryRepository.findOne({ where: { id, userId } });
     if (!entry) {
@@ -188,10 +193,12 @@ export class EntriesCommandService {
     assertEntryNotSealed(entry);
     assertStaysPrivateWhileLocked(entry, visibility);
     await assertMayPublish(this.featureFlags, visibility, entry.visibility);
+    const plan = await this.audiences.plan(userId, visibility, audience, entry.visibility);
 
     const before = { visibility: entry.visibility };
     entry.visibility = visibility;
     const updated = await this.entryRepository.save(entry);
+    await this.audiences.apply([entry.id], plan);
     await announcePublished(this.entryRepository, userId, [updated], [before]);
     return { success: true, entry: updated };
   }
@@ -278,13 +285,13 @@ export class EntriesCommandService {
     const validIds = entries.map((entry) => entry.id);
     // Sealed time capsules, and locked entries the request may not read, keep their tags, diary and privacy
     const openEntries = entries.filter((entry) => !entry.sealedUntil && !isEntryWithheld(entry));
-    const publishable = dto.visibility === 'public' ? openEntries.filter((entry) => !isEntryLocked(entry)) : openEntries;
+    const publishable = isShared(dto.visibility) ? openEntries.filter((entry) => !isEntryLocked(entry)) : openEntries;
 
     switch (dto.action) {
       case 'delete':
         return this.bulkDelete(userId, entries, validIds);
       case 'visibility':
-        return this.bulkUpdateVisibility(userId, publishable, dto.visibility);
+        return this.bulkUpdateVisibility(userId, publishable, dto);
       case 'tags':
         return this.bulkAddTags(openEntries, dto.tags);
       case 'move':
@@ -296,57 +303,12 @@ export class EntriesCommandService {
     }
   }
 
-  async renameTag(userId: number, oldTag: string, newTag: string): Promise<{ success: boolean; affectedCount: number }> {
-    const sourceTag = this.sanitizeTagName(oldTag);
-    const targetTag = this.sanitizeTagName(newTag);
-
-    if (!sourceTag || !targetTag) {
-      throw apiError(BadRequestException, 'VALIDATION_FAILED', 'Both old and new tags are required');
-    }
-
-    if (sourceTag === targetTag) {
-      throw apiError(BadRequestException, 'TAG_RENAME_SAME_NAME');
-    }
-
-    // Entries in the recycle bin follow the rename too, so restoring one never brings the old tag back
-    const entries = await this.entryRepository
-      .createQueryBuilder('e')
-      .withDeleted()
-      .where('e.user_id = :userId', { userId })
-      .andWhere(':sourceTag = ANY(e.tags)', { sourceTag })
-      .getMany();
-
-    if (entries.length === 0) {
-      throw apiError(NotFoundException, 'TAG_NOT_FOUND');
-    }
-
-    for (const entry of entries) {
-      entry.tags = [...new Set(entry.tags.map((tag) => (tag === sourceTag ? targetTag : tag)))].slice(0, 20);
-      await this.entryRepository.save(entry);
-    }
-
-    return { success: true, affectedCount: countOutsideBin(entries) };
+  renameTag(userId: number, oldTag: string, newTag: string): Promise<{ success: boolean; affectedCount: number }> {
+    return renameEntryTag(this.entryRepository, userId, oldTag, newTag);
   }
 
-  async deleteTag(userId: number, tag: string): Promise<{ success: boolean; affectedCount: number }> {
-    const targetTag = this.sanitizeTagName(tag);
-    if (!targetTag) {
-      throw apiError(BadRequestException, 'VALIDATION_FAILED', 'Tag is required');
-    }
-
-    const entries = await this.entryRepository
-      .createQueryBuilder('e')
-      .withDeleted()
-      .where('e.user_id = :userId', { userId })
-      .andWhere(':targetTag = ANY(e.tags)', { targetTag })
-      .getMany();
-
-    for (const entry of entries) {
-      entry.tags = entry.tags.filter((current) => current !== targetTag);
-      await this.entryRepository.save(entry);
-    }
-
-    return { success: true, affectedCount: countOutsideBin(entries) };
+  deleteTag(userId: number, tag: string): Promise<{ success: boolean; affectedCount: number }> {
+    return deleteEntryTag(this.entryRepository, userId, tag);
   }
 
   /**
@@ -411,20 +373,25 @@ export class EntriesCommandService {
     return { success: true, affectedCount: validIds.length };
   }
 
+  /** Every entry takes the visibility, and with `selected` the same audience (required), saved after it. */
   private async bulkUpdateVisibility(
     userId: number,
     entries: Entry[],
-    visibility?: 'public' | 'private',
+    { visibility, audience }: BulkOperationDto,
   ): Promise<{ success: boolean; affectedCount: number }> {
     const validIds = entries.map((entry) => entry.id);
     if (!visibility) {
       throw apiError(BadRequestException, 'VALIDATION_FAILED', 'Visibility value is required');
     }
     await assertMayPublish(this.featureFlags, visibility);
+    const anySelected = visibility !== 'selected' && entries.some((entry) => entry.visibility === 'selected');
+    const plan = await this.audiences.plan(userId, visibility, audience, anySelected ? 'selected' : undefined);
 
     if (validIds.length > 0) {
       await this.entryRepository.update({ id: In(validIds), userId }, { visibility });
-      await announcePublished(this.entryRepository, userId, entries.map(({ isArchived }) => ({ visibility, isArchived })), entries);
+      await this.audiences.apply(validIds, plan);
+      const after = entries.map(({ id, isArchived }) => ({ id, visibility, isArchived }));
+      await announcePublished(this.entryRepository, userId, after, entries);
     }
     return { success: true, affectedCount: validIds.length };
   }

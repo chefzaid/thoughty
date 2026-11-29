@@ -6,6 +6,7 @@ import { UserConfigModule } from '@/modules/config';
 import { TimeCapsulesModule } from '@/modules/time-capsules/time-capsules.module';
 import { RereadRemindersModule } from '@/modules/reread-reminders/reread-reminders.module';
 import { PersonDatesModule } from '@/modules/people/person-dates.module';
+import { AudiencesModule } from '@/modules/audiences/audiences.module';
 import { EntriesController } from './entries.controller';
 import { EntriesService } from './entries.service';
 import { EntriesQueryService } from './entries-query.service';
@@ -27,7 +28,7 @@ import { EntryChatController } from './entry-chat.controller';
 import { EntryChatService } from './entry-chat.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Entry, EntryRevision, Diary, Attachment]), UserConfigModule, AiModule, TimeCapsulesModule, RereadRemindersModule, PersonDatesModule],
+  imports: [TypeOrmModule.forFeature([Entry, EntryRevision, Diary, Attachment]), UserConfigModule, AiModule, TimeCapsulesModule, RereadRemindersModule, PersonDatesModule, AudiencesModule],
   controllers: [EntriesController, EntryChatController],
   providers: [
     EntriesService,

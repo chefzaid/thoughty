@@ -89,7 +89,7 @@ export function applyEntryListFilters(
     qb.andWhere('e.tags @> :tagList', { tagList });
   }
 
-  if (visibility === 'public' || visibility === 'private') {
+  if (visibility === 'public' || visibility === 'private' || visibility === 'selected') {
     qb.andWhere('e.visibility = :visibility', { visibility });
   }
 

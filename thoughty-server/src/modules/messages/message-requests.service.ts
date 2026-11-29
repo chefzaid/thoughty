@@ -169,7 +169,8 @@ export class MessageRequestsService {
     body: string,
     entryId?: number,
   ): Promise<number> {
-    const entry = entryId === undefined ? null : await this.conversations.shareableEntry(userId, entryId);
+    const entry =
+      entryId === undefined ? null : await this.conversations.shareableEntry(userId, entryId, [writerId]);
     const [low, high] = userId < writerId ? [userId, writerId] : [writerId, userId];
     return this.dataSource.transaction(async (manager) => {
       const [conversation] = (await manager.query(

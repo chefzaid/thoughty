@@ -1,4 +1,5 @@
 import { DataSource, type Repository } from 'typeorm';
+import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
 import {
   createPostgresTestDatabase,
   describePostgres,
@@ -38,6 +39,7 @@ describePostgres('PostgreSQL inline images', () => {
       timeCapsuleServiceOn(dataSource),
       inlineImages,
       featureFlagsWith(),
+      new EntryAudienceService(dataSource),
     );
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });

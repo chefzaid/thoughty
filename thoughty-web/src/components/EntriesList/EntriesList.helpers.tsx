@@ -2,10 +2,12 @@ import { useState, type Dispatch, type KeyboardEvent, type PointerEvent, type Se
 import TagPicker from '../TagPicker/TagPicker';
 import AttachmentUpload from '../AttachmentUpload/AttachmentUpload';
 import TypedDatePicker from '../TypedDatePicker/TypedDatePicker';
-import VisibilityIcon from '../VisibilityIcon/VisibilityIcon';
-import type { Attachment, Config, Diary, TranslationFunction as TranslationFn } from '../../types';
+import EntryVisibilityControls from '../EntryForm/EntryVisibilityControls';
+import type { Attachment, Config, Diary, Entry, TranslationFunction as TranslationFn } from '../../types';
+import type { EntryAudienceInput } from '../../services/api/audiencesService';
+import { nextToggledVisibility } from '../../utils/entryVisibility';
 import type { TagMetadataMap } from '../../utils/tagMetadata';
-import { getEditFormatButtonClass, getVisibilityButtonClass } from './EntriesList.utils';
+import { getEditFormatButtonClass } from './EntriesList.utils';
 import { entryTextStyle } from '../../types/config';
 import { useAutoGrowTextarea } from '../../hooks/useAutoGrowTextarea';
 import EntryTimeField from '../EntryForm/EntryTimeField';
@@ -157,8 +159,11 @@ interface EditFormProps {
     tagMetadata: TagMetadataMap;
     editTags: string[];
     setEditTags: Dispatch<SetStateAction<string[]>>;
-    editVisibility: 'public' | 'private';
-    setEditVisibility: Dispatch<SetStateAction<'public' | 'private'>>;
+    editVisibility: Entry['visibility'];
+    setEditVisibility: Dispatch<SetStateAction<Entry['visibility']>>;
+    /** New readers chosen for an entry shared with selected people; null keeps those it has. */
+    editAudience?: EntryAudienceInput | null;
+    setEditAudience?: (audience: EntryAudienceInput | null) => void;
     editFormat: 'plain' | 'markdown';
     setEditFormat: Dispatch<SetStateAction<'plain' | 'markdown'>>;
     /** The writer's diaries, and the diary the editor puts the entry in (`null`: the default diary). */
@@ -198,6 +203,8 @@ export function EditForm({
     setEditTags,
     editVisibility,
     setEditVisibility,
+    editAudience = null,
+    setEditAudience,
     editFormat,
     setEditFormat,
     diaries = [],
@@ -399,16 +406,25 @@ export function EditForm({
                         t={t}
                     />
                 )}
-                <button
-                    type="button"
-                    onClick={() => setEditVisibility((v) => v === 'private' ? 'public' : 'private')}
+                <EntryVisibilityControls
+                    visibility={editVisibility}
+                    onToggle={() => setEditVisibility(nextToggledVisibility)}
                     // While public sharing is off the editor can make an entry private, not public
-                    disabled={!publicSharing && editVisibility === 'private'}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all disabled:cursor-not-allowed disabled:opacity-60 ${getVisibilityButtonClass(editVisibility, config.theme)}`}
-                    title={!publicSharing && editVisibility === 'private' ? t('featureOffPublicVisibility') : t(editVisibility)}
-                >
-                    <VisibilityIcon visibility={editVisibility} />
-                </button>
+                    toggleDisabled={!publicSharing && editVisibility === 'private'}
+                    toggleTitle={!publicSharing && editVisibility === 'private' ? t('featureOffPublicVisibility') : t(editVisibility)}
+                    audience={editAudience}
+                    entryId={editAudience === null && editVisibility === 'selected' ? entryId : null}
+                    onChooseAudience={setEditAudience && ((chosen) => {
+                        setEditAudience(chosen);
+                        setEditVisibility('selected');
+                    })}
+                    selectedDisabled={!publicSharing}
+                    selectedDisabledTitle={t('featureOffPublicVisibility')}
+                    iconClassName="w-4 h-4"
+                    theme={config.theme}
+                    language={resolveLanguage(config.language)}
+                    t={t}
+                />
             </div>
             <div className="flex gap-2">
                 <button type="button"

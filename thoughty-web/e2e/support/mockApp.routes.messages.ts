@@ -1,6 +1,7 @@
 import type { components } from '../../src/generated/openapi';
 
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
+import { entryReaderIds } from './mockApp.routes.audiences';
 import type { MockAppState } from './mockApp.shared';
 
 type ConversationWriter = components['schemas']['ConversationWriterDto'];
@@ -85,10 +86,10 @@ export function writerToMessage(state: MockAppState, id: number): ConversationWr
     : null;
 }
 
-/** The reader's own public entry `entryId`, which a message may share and the other writer can read. */
+/** The reader's own entry `entryId` in the feed (public or shared with selected people), which a message may share. */
 function publicEntry(state: MockAppState, entryId: number | undefined) {
   const entry = state.entries.find((candidate) => candidate.id === entryId);
-  return entry && entry.visibility === 'public' && !entry.is_archived ? entry : null;
+  return entry && (entry.visibility === 'public' || entry.visibility === 'selected') && !entry.is_archived ? entry : null;
 }
 
 /** Who wrote a message: the reader, the other writer, or a member of the group now or before. */
@@ -245,6 +246,13 @@ async function handleConversationRoutes(context: RouteContext): Promise<boolean>
       }
       if (!publicEntry(state, own.id)) {
         await fulfillApiError(route, 400, 'MESSAGE_ENTRY_NOT_PUBLIC', 'Only a public entry can be shared in a message');
+        return true;
+      }
+      // One shared with selected people goes only to writers it is shared with
+      const readers = entryReaderIds(own, state);
+      const reached = [conversation.writer?.id, ...(conversation.group?.members ?? []).map((member) => member.id)];
+      if (own.visibility === 'selected' && reached.some((id) => id !== undefined && !readers.includes(id))) {
+        await fulfillApiError(route, 400, 'MESSAGE_ENTRY_NOT_SHARED', 'This entry is not shared with everyone this message would reach');
         return true;
       }
     }

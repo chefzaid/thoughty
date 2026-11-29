@@ -11,7 +11,7 @@ export interface ArchiveEntry {
   content: string;
   tags: string[];
   format: 'plain' | 'markdown';
-  visibility: 'public' | 'private';
+  visibility: 'public' | 'private' | 'selected';
   isFavorite: boolean;
   isArchived: boolean;
   /** When a sealed time capsule opens. */

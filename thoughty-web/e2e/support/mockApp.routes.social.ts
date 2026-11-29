@@ -78,6 +78,7 @@ async function handlePublicFeedRoute({ route, request, pathname, searchParams, s
       commentCount: visibleComments(state, entry).length,
       ...likeState(entry.likeCount, state.likedEntryIds, entry.id),
       saved: state.savedEntryIds.includes(entry.id),
+      visibility: entry.visibility === 'selected' ? 'selected' as const : 'public' as const,
       locked: false,
       author: {
         id: authorId(entry, state),

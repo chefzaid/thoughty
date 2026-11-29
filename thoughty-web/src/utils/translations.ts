@@ -69,6 +69,7 @@ import { landingTranslations, type LandingTranslationKey } from "./translations.
 import { aiChatTranslations, type AiChatTranslationKey } from "./translations.aiChat";
 import { entryActionsTranslations, type EntryActionsTranslationKey } from "./translations.entryActions";
 import { socialTranslations, type SocialTranslationKey } from "./translations.social";
+import { audiencesTranslations, type AudiencesTranslationKey } from "./translations.audiences";
 import { publicPagesTranslations, type PublicPagesTranslationKey } from "./translations.publicPages";
 import { searchFiltersTranslations, type SearchFiltersTranslationKey } from "./translations.searchFilters";
 import { savedSearchesTranslations, type SavedSearchesTranslationKey } from "./translations.savedSearches";
@@ -181,6 +182,7 @@ export type TranslationKey =
   | AiChatTranslationKey
   | EntryActionsTranslationKey
   | SocialTranslationKey
+  | AudiencesTranslationKey
   | PublicPagesTranslationKey
   | SearchFiltersTranslationKey
   | SavedSearchesTranslationKey
@@ -297,6 +299,7 @@ export const translations: Translations = {
     ...aiChatTranslations.en,
     ...entryActionsTranslations.en,
     ...socialTranslations.en,
+    ...audiencesTranslations.en,
     ...publicPagesTranslations.en,
     ...searchFiltersTranslations.en,
     ...savedSearchesTranslations.en,
@@ -406,6 +409,7 @@ export const translations: Translations = {
     ...aiChatTranslations.fr,
     ...entryActionsTranslations.fr,
     ...socialTranslations.fr,
+    ...audiencesTranslations.fr,
     ...publicPagesTranslations.fr,
     ...searchFiltersTranslations.fr,
     ...savedSearchesTranslations.fr,

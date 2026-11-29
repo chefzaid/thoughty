@@ -3,8 +3,8 @@ import { normalizeFeelings, normalizeMood } from './entry-mood.util';
 import { type FormatConfig, formatDate, parseDate, validateFormatConfig } from './file-converter-format.util';
 import {
   type EntryData,
+  importedVisibility,
   type EntryFormat,
-  type EntryVisibility,
   moodFields,
   normalizeEntryDate,
   type ParsedEntry,
@@ -75,7 +75,7 @@ function createParsedTextEntry(
   config: FormatConfig,
 ): ParsedEntry {
   const timeOfDay = normalizeTimeOfDay(match[2]);
-  const visibility = match[4] as EntryVisibility | undefined;
+  const visibility = importedVisibility(match[4]);
   const diaryName = match[5] || undefined;
   const format: EntryFormat = match[6] ? 'markdown' : 'plain';
   const title = normalizeEntryTitle(match[9]);
@@ -177,7 +177,7 @@ export function parseTextFile(
 
   // A header holds the date (or the same-day number), an optional time, the tags, and the optional
   // visibility, diary, Markdown flag, mood, feelings, and title, in that order
-  const metadataPattern = String.raw`(?: (\d{1,2}:\d{2}))?${escapedSuffix}${escapedTagOpen}([^\]]*?)${escapedTagClose}(?:--${escapedTagOpen}(public|private)${escapedTagClose})?(?:--\{diary:([^}]+)\})?(\{md\})?(?:--\{mood:([1-5])\})?(?:--\{feelings:([^}]*)\})?(?:--\{title:(.*)\})?$`;
+  const metadataPattern = String.raw`(?: (\d{1,2}:\d{2}))?${escapedSuffix}${escapedTagOpen}([^\]]*?)${escapedTagClose}(?:--${escapedTagOpen}(public|private|selected)${escapedTagClose})?(?:--\{diary:([^}]+)\})?(\{md\})?(?:--\{mood:([1-5])\})?(?:--\{feelings:([^}]*)\})?(?:--\{title:(.*)\})?$`;
   const datePattern = new RegExp(String.raw`^${escapedPrefix}(\d{4}[-./]\d{2}[-./]\d{2})${metadataPattern}`);
   const indexPattern = new RegExp(String.raw`^${escapedPrefix}(\d+)${metadataPattern}`);
   let awaitingTitleLine = false;

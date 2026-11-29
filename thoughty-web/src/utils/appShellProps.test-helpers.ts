@@ -177,6 +177,8 @@ export function createRoutesParams(
       setEditTimeOfDay: vi.fn(),
       setEditTitle: vi.fn(),
       setEditVisibility: vi.fn(),
+      editAudience: null,
+      setEditAudience: vi.fn(),
     },
     entryFormState: {
       addPendingFile: vi.fn(),
@@ -210,6 +212,8 @@ export function createRoutesParams(
       setTimeOfDay: vi.fn(),
       setTitle: vi.fn(),
       setVisibility: vi.fn(),
+      audience: null,
+      setAudience: vi.fn(),
       suggestingTags: false,
       tags: ['focus'],
       timeOfDay: '',

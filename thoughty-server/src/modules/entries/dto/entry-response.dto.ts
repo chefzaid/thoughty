@@ -49,8 +49,8 @@ export class EntryResponseDto {
   @ApiProperty({ enum: ['plain', 'markdown'] })
   format: 'plain' | 'markdown';
 
-  @ApiProperty()
-  visibility: 'public' | 'private';
+  @ApiProperty({ enum: ['private', 'public', 'selected'] })
+  visibility: 'public' | 'private' | 'selected';
 
   @ApiProperty()
   is_favorite: boolean;
@@ -278,8 +278,8 @@ export class EntryBacklinkDto {
   @ApiProperty({ enum: ['plain', 'markdown'] })
   format: 'plain' | 'markdown';
 
-  @ApiProperty()
-  visibility: 'public' | 'private';
+  @ApiProperty({ enum: ['private', 'public', 'selected'] })
+  visibility: 'public' | 'private' | 'selected';
 
   @ApiProperty()
   is_favorite: boolean;

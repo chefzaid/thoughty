@@ -34,6 +34,7 @@ import { OptInEmailModule } from './modules/opt-in-email';
 import { AccountPurgeModule } from './modules/account-purge';
 import { TimeCapsuleEmailModule } from './modules/time-capsules';
 import { ShareLinksModule } from './modules/share-links';
+import { AudiencesModule } from './modules/audiences';
 import { ComposerDraftsModule } from './modules/composer-drafts';
 import { ContentLockModule } from './modules/content-lock';
 import { AccessTokensModule } from './modules/access-tokens';
@@ -99,6 +100,7 @@ import {
     AccountPurgeModule,
     TimeCapsuleEmailModule,
     ShareLinksModule,
+    AudiencesModule,
     ComposerDraftsModule,
     ContentLockModule,
     AccessTokensModule,

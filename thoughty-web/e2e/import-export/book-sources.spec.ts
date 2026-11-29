@@ -27,7 +27,7 @@ test.describe('Book sources', () => {
     const { state } = await setupMockApp(page, { startAuthenticated: true, initialEntries: ENTRIES });
 
     await page.goto('/journal?diary=all');
-    await page.getByRole('button', { name: 'Select' }).click();
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
     for (const id of [301, 302, 303]) {
       await page.locator(`#entry-${id} input[type="checkbox"]`).check();
     }

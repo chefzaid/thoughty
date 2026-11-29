@@ -1,3 +1,4 @@
+import { inFeedFor } from '@/common/entry-audience';
 import { EXCERPT_LENGTH, LEADERBOARD_SIZE, LeaderboardService } from './leaderboard.service';
 
 function createQueryBuilder(rows: unknown[]) {
@@ -84,9 +85,7 @@ describe('LeaderboardService', () => {
     });
 
     for (const qb of [authors, liked, commented]) {
-      expect(qb.andWhere).toHaveBeenCalledWith('e.visibility = :visibility', {
-        visibility: 'public',
-      });
+      expect(qb.andWhere).toHaveBeenCalledWith(inFeedFor('e', null));
       expect(qb.andWhere).toHaveBeenCalledWith('u.deleted_at IS NULL');
       // Writers the viewer has a block with, either way, are left out of what they see
       expect(qb.andWhere).toHaveBeenCalledWith(expect.stringContaining('user_blocks'), {

@@ -35,6 +35,17 @@ describe('entriesService', () => {
       expect(JSON.parse(String(requestOptions?.body))).toEqual({ ...newEntry, format: 'plain' });
     });
 
+    it('sends who an entry shared with selected people is for, and no one for another visibility', async () => {
+      mockAuthFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve({ success: true, entryId: 45 }) });
+      const audience = { readerIds: [2], listIds: [5] };
+
+      await service.createEntry({ ...newEntry, visibility: 'selected', audience });
+      await service.createEntry({ ...newEntry, visibility: 'public', audience });
+
+      expect(JSON.parse(String(mockAuthFetch.mock.calls[0]?.[1]?.body))).toEqual(expect.objectContaining({ visibility: 'selected', audience }));
+      expect(JSON.parse(String(mockAuthFetch.mock.calls[1]?.[1]?.body))).not.toHaveProperty('audience');
+    });
+
     it('sends the mood and feelings only when they are recorded', async () => {
       mockAuthFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve({ success: true, entryId: 44 }) });
 

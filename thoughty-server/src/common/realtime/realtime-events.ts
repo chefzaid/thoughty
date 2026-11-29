@@ -31,9 +31,9 @@ export interface ActivityEvent {
 }
 
 /**
- * A public entry's comments or likes changed. Each replica tells those of its writers the entry concerns (its
- * writer and the writers who commented on it), found with one query when the event arrives, so the payload stays
- * one id however many commented.
+ * The comments or likes of an entry in the feed changed. Each replica tells those of its writers the entry concerns
+ * (its writer and the writers who commented on it and may still read it), found with one query when the event
+ * arrives, so the payload stays one id however many commented.
  */
 export interface EntryChangedEvent {
   type: 'entry';
@@ -41,13 +41,22 @@ export interface EntryChangedEvent {
 }
 
 /**
- * A writer published a public entry. Each replica tells those of its writers who follow them (an approved follow,
- * neither muted nor blocked either way), found with one query, so the payload stays one id however many follow.
+ * A writer published entries: made public, or shared with selected people (`entryIds`, at most
+ * {@link PUBLISHED_ENTRY_IDS_LIMIT}). Each replica tells those of its writers who follow them (an approved follow,
+ * neither muted nor blocked either way) and whom the feed shows one of them, found with one query, so the payload
+ * stays a few ids however many follow.
  */
 export interface EntryPublishedEvent {
   type: 'published';
   authorId: number;
+  entryIds: number[];
 }
+
+/**
+ * How many entry ids one `published` event carries, so it stays well within PostgreSQL's 8000-byte `NOTIFY`
+ * payload; a bulk publish of more announces its first ones, and the feed's polling finds the rest.
+ */
+export const PUBLISHED_ENTRY_IDS_LIMIT = 200;
 
 export type RealtimeEvent =
   | ConversationChangedEvent
@@ -112,9 +121,10 @@ export function activityFor(recipientId: number, actorId: number): ActivityEvent
 
 export const entryChanged = (entryId: number): EntryChangedEvent => ({ type: 'entry', entryId });
 
-export const entryPublished = (authorId: number): EntryPublishedEvent => ({
+export const entryPublished = (authorId: number, entryIds: readonly number[]): EntryPublishedEvent => ({
   type: 'published',
   authorId,
+  entryIds: entryIds.slice(0, PUBLISHED_ENTRY_IDS_LIMIT),
 });
 
 const isId = (value: unknown): value is number => Number.isInteger(value) && (value as number) > 0;
@@ -143,6 +153,8 @@ export function parseRealtimeEvent(payload: string | undefined): RealtimeEvent |
     return { type: 'activity', userId: event.userId };
   }
   if (event.type === 'entry' && isId(event.entryId)) return entryChanged(event.entryId);
-  if (event.type === 'published' && isId(event.authorId)) return entryPublished(event.authorId);
+  if (event.type === 'published' && isId(event.authorId) && Array.isArray(event.entryIds)) {
+    return entryPublished(event.authorId, event.entryIds.filter(isId));
+  }
   return null;
 }

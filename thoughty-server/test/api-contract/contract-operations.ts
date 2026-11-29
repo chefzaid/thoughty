@@ -229,6 +229,14 @@ export const CONTRACT_SUITES = {
     'DELETE /api/writers/{userId}/block',
     'DELETE /api/follows/followers/{userId}',
   ],
+  // Entries shared with selected people: the lists of approved followers, and who reads each entry
+  audiences: [
+    'GET /api/reader-lists',
+    'POST /api/reader-lists',
+    'PUT /api/reader-lists/{id}',
+    'DELETE /api/reader-lists/{id}',
+    'GET /api/entries/{id}/audience',
+  ],
   // Followers by approval: requests, approving and declining them, and the teaser others read
   'follow-approval': ['PUT /api/follows/approval', 'PUT /api/follows/followers/{userId}'],
   notifications: ['GET /api/notifications', 'GET /api/notifications/unread', 'PUT /api/notifications/read'],

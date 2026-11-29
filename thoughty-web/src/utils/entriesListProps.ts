@@ -55,6 +55,8 @@ export function buildEntriesListProps({
     setEditDate: entryEditState.setEditDate,
     editVisibility: entryEditState.editVisibility,
     setEditVisibility: entryEditState.setEditVisibility,
+    editAudience: entryEditState.editAudience,
+    setEditAudience: entryEditState.setEditAudience,
     editFormat: entryEditState.editFormat,
     setEditFormat: entryEditState.setEditFormat,
     editDiaryId: entryEditState.editDiaryId,

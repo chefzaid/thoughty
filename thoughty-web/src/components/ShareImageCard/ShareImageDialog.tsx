@@ -18,7 +18,7 @@ export interface ShareableEntry {
   readonly format?: 'plain' | 'markdown';
   readonly title?: string | null;
   readonly date: string;
-  readonly visibility?: 'public' | 'private';
+  readonly visibility?: 'public' | 'private' | 'selected';
 }
 
 interface ShareImageDialogProps {

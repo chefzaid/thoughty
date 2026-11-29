@@ -1,3 +1,4 @@
+import { inFeedFor } from '@/common/entry-audience';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { IsNull, Not } from 'typeorm';
 import { CommentControlsService } from './comment-controls.service';
@@ -78,9 +79,7 @@ describe('CommentControlsService', () => {
       commentPolicy: 'followers',
       canComment: true,
     });
-    expect(entryQb.andWhere).toHaveBeenCalledWith('e.visibility = :visibility', {
-      visibility: 'public',
-    });
+    expect(entryQb.andWhere).toHaveBeenCalledWith(inFeedFor('e', ':feedViewerId'), { feedViewerId: expect.any(Number) });
   });
 
   it('answers anyone else as if the entry were not there', async () => {

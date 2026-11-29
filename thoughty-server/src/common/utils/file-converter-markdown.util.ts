@@ -2,7 +2,7 @@ import { normalizeEntryTitle, normalizeTimeOfDay } from './entry-order.util';
 import { normalizeFeelings, normalizeMood } from './entry-mood.util';
 import {
   type EntryData,
-  type EntryVisibility,
+  importedVisibility,
   moodFields,
   normalizeEntryDate,
   type ParsedEntry,
@@ -18,7 +18,7 @@ interface MarkdownParseState {
   currentMood?: number;
   currentFeelings?: string[];
   currentTags: string[];
-  currentVisibility?: EntryVisibility;
+  currentVisibility?: 'public' | 'private';
   currentDiaryName?: string;
   contentLines: string[];
   inEntry: boolean;
@@ -30,7 +30,7 @@ interface MarkdownMetadata {
   mood?: number;
   feelings?: string[];
   tags: string[];
-  visibility?: EntryVisibility;
+  visibility?: 'public' | 'private';
   diaryName?: string;
 }
 
@@ -139,8 +139,8 @@ function applyMarkdownMetadataSection(section: string, result: MarkdownMetadata)
     if (!tags) return false;
     result.tags = tags.split(',').map(parseMarkdownTag).filter(Boolean);
   } else if (section.startsWith('**Visibility:**')) {
-    const visibility = section.slice('**Visibility:**'.length).trim();
-    if (visibility !== 'public' && visibility !== 'private') return false;
+    const visibility = importedVisibility(section.slice('**Visibility:**'.length).trim());
+    if (!visibility) return false;
     result.visibility = visibility;
   } else if (section.startsWith('**Sealed until:**')) {
     // Written so the file says the entry was sealed; an imported entry comes back open

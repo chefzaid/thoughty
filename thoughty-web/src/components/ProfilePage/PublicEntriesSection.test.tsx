@@ -8,6 +8,9 @@ vi.mock('./FollowApprovalSetting', () => ({
   default: ({ language }: { language: string }) => <div data-testid="follow-approval">{language}</div>,
 }));
 vi.mock('./MessageRequestsSetting', () => ({ default: () => <div data-testid="message-requests" /> }));
+vi.mock('../Audience/ReaderListsSetting', () => ({
+  default: ({ language }: { language: string }) => <div data-testid="reader-lists">{language}</div>,
+}));
 
 describe('PublicEntriesSection', () => {
   it('offers who may comment on public entries, everyone until chosen', () => {
@@ -30,6 +33,8 @@ describe('PublicEntriesSection', () => {
     // Followers by approval sits beside it, in the writer's language
     expect(screen.getByTestId('follow-approval')).toHaveTextContent('fr');
     expect(screen.getByTestId('message-requests')).toBeInTheDocument();
+    // And the lists of followers entries can be shared with
+    expect(screen.getByTestId('reader-lists')).toHaveTextContent('fr');
   });
 
   it('shows the saved choice', () => {

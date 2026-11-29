@@ -106,7 +106,7 @@ describe('GroupConversationsService', () => {
 
       await service.create(4, { memberIds: [2, 5], body: 'Look', entryId: 42 });
 
-      expect(conversations.shareableEntry).toHaveBeenCalledWith(4, 42);
+      expect(conversations.shareableEntry).toHaveBeenCalledWith(4, 42, [2, 5]);
       expect(manager.query.mock.calls[0][1]).toEqual([null]);
       expect(manager.query.mock.calls[2][1]).toEqual([12, 4, 'Look', 42]);
     });

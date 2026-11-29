@@ -2,21 +2,21 @@ import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import type { ObjectLiteral, Repository, SelectQueryBuilder } from 'typeorm';
 import type { Entry } from '@/database/entities';
+import { inFeedFor } from '@/common/entry-audience';
 
 /**
- * Restricts an entry query to what the public feed may show: public, moderation-visible,
- * unarchived entries outside the recycle bin, by authors whose accounts are not deleted. The
- * query must alias the entries table as `e` and join the author as `u`.
+ * Restricts an entry query to what the feed may show the viewer (`inFeedFor`): public entries, and those shared
+ * with selected people that are theirs or that they were chosen for, moderation-visible, unarchived and outside
+ * the recycle bin, by authors whose accounts are not deleted. Without a viewer (`null`: the leaderboard and the
+ * achievements, which count public engagement alone) only public entries. The query must alias the entries
+ * table as `e` and join the author as `u`.
  */
-export function applyPublicFeedVisibility<T extends ObjectLiteral>(
+export function applyFeedVisibility<T extends ObjectLiteral>(
   qb: SelectQueryBuilder<T>,
+  viewerId: number | null,
 ): SelectQueryBuilder<T> {
-  return qb
-    .andWhere('e.visibility = :visibility', { visibility: 'public' })
-    .andWhere('e.moderation_status = :moderationStatus', { moderationStatus: 'visible' })
-    .andWhere('e.is_archived = false')
-    .andWhere('e.deleted_at IS NULL')
-    .andWhere('u.deleted_at IS NULL');
+  if (viewerId === null) return qb.andWhere(inFeedFor('e', null)).andWhere('u.deleted_at IS NULL');
+  return qb.andWhere(inFeedFor('e', ':feedViewerId'), { feedViewerId: viewerId }).andWhere('u.deleted_at IS NULL');
 }
 
 /**
@@ -109,12 +109,13 @@ export async function findFeedVisibleEntry(
 ): Promise<Pick<Entry, 'id' | 'userId' | 'commentPolicy'>> {
   const visible = () =>
     excludeHiddenWriters(
-      applyPublicFeedVisibility(
+      applyFeedVisibility(
         entryRepository
           .createQueryBuilder('e')
           .innerJoin('e.user', 'u')
           .select(['e.id', 'e.userId', 'e.commentPolicy'])
           .where('e.id = :entryId', { entryId }),
+        viewerId,
       ),
       'e.user_id',
       viewerId,

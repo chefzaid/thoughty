@@ -1,6 +1,7 @@
 import { normalizeEntryTitle, normalizeTimeOfDay } from './entry-order.util';
 import {
   type EntryData,
+  importedVisibility,
   moodFields,
   normalizeEntryDate,
   type ParsedEntry,
@@ -84,8 +85,9 @@ export function parseJsonFile(content: string): ParsedEntry[] {
       if (location) {
         entry.location = location;
       }
-      if (e.visibility === 'public' || e.visibility === 'private') {
-        entry.visibility = e.visibility;
+      const visibility = importedVisibility(e.visibility);
+      if (visibility) {
+        entry.visibility = visibility;
       }
       if (typeof e.diary === 'string' && e.diary.trim()) {
         entry.diaryName = e.diary.trim();

@@ -97,16 +97,16 @@ describe('RealtimeGateway', () => {
     expect(audience.entryAudience).toHaveBeenCalledWith(8, [2, 3]);
 
     audience.followersOf.mockResolvedValueOnce([2]);
-    listener?.onEvent({ type: 'published', authorId: 5 });
+    listener?.onEvent({ type: 'published', authorId: 5, entryIds: [9] });
     // Not even who published
     expect(JSON.parse(await bob.next())).toEqual({ type: 'feed' });
-    expect(audience.followersOf).toHaveBeenCalledWith(5, [2, 3]);
+    expect(audience.followersOf).toHaveBeenCalledWith(5, [9], [2, 3]);
     expect(bob.messages).toHaveLength(2);
     expect(carol.messages).toHaveLength(1);
   });
 
   it('asks nothing while no one is connected, and loses only the push when the lookup fails', async () => {
-    listener?.onEvent({ type: 'published', authorId: 5 });
+    listener?.onEvent({ type: 'published', authorId: 5, entryIds: [9] });
     expect(audience.followersOf).not.toHaveBeenCalled();
 
     const warned = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);

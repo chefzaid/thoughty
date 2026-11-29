@@ -83,7 +83,7 @@ export class MessageRequestsController {
   @ApiResponse({
     status: 400,
     description:
-      'The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)',
+      'The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with this writer (`MESSAGE_ENTRY_NOT_SHARED`)',
   })
   @ApiResponse({
     status: 403,

@@ -13,12 +13,24 @@ export interface ParsedEntry {
   tags: string[];
   content: string;
   format: EntryFormat;
-  visibility?: EntryVisibility;
+  /** Never `selected`: a file does not say who an entry was shared with (see {@link importedVisibility}). */
+  visibility?: 'public' | 'private';
   diaryName?: string;
 }
 
 export type EntryFormat = 'plain' | 'markdown';
-export type EntryVisibility = 'public' | 'private';
+/** An exported entry's visibility, as stored: `selected` for one shared with selected people. */
+export type EntryVisibility = 'public' | 'private' | 'selected';
+
+/**
+ * The visibility an imported entry takes from what its file says: public stays public, and an entry the file says
+ * was shared with selected people comes back private, since no file carries who they were. Anything else is
+ * not a visibility (undefined).
+ */
+export function importedVisibility(value: unknown): 'public' | 'private' | undefined {
+  if (value === 'public') return 'public';
+  return value === 'private' || value === 'selected' ? 'private' : undefined;
+}
 
 export interface EntryData {
   date: string | Date;

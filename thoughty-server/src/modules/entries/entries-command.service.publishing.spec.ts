@@ -44,6 +44,9 @@ describe('EntriesCommandService while public sharing is off', () => {
 
     await expect(service.update(1, 3, { text: 'Edited', tags: [], date: '2024-01-15', visibility: 'public' })).rejects.toEqual(disabled);
     await expect(service.updateVisibility(1, 3, 'public')).rejects.toEqual(disabled);
+    // Sharing with selected people is sharing too
+    await expect(service.updateVisibility(1, 3, 'selected', { readerIds: [7], listIds: [] })).rejects.toEqual(disabled);
+    await expect(service.create(1, { text: 'Hello', tags: [], visibility: 'selected' })).rejects.toEqual(disabled);
     expect(revisionRepository.save).not.toHaveBeenCalled();
     expect(entryRepository.save).not.toHaveBeenCalled();
   });
@@ -84,7 +87,10 @@ describe('EntriesCommandService while public sharing is off', () => {
 });
 
 describe("EntriesCommandService telling the writer's followers", () => {
-  const PUBLISHED = ['thoughty_realtime', ['{"type":"published","authorId":1}']];
+  const published = (...entryIds: number[]) => [
+    'thoughty_realtime',
+    [JSON.stringify({ type: 'published', authorId: 1, entryIds })],
+  ];
   const entry = (visibility: 'public' | 'private', extra: Record<string, unknown> = {}) => ({
     id: 3,
     userId: 1,
@@ -113,7 +119,7 @@ describe("EntriesCommandService telling the writer's followers", () => {
 
     await service.create(1, { text: 'Hello', tags: [], visibility: 'public' });
     expect(entryRepository.query).toHaveBeenCalledTimes(1);
-    expect(entryRepository.query).toHaveBeenCalledWith(expect.stringContaining('pg_notify'), PUBLISHED);
+    expect(entryRepository.query).toHaveBeenCalledWith(expect.stringContaining('pg_notify'), published(8));
   });
 
   it('announces an entry made public by an edit or the visibility switch, not one public already', async () => {
@@ -135,7 +141,7 @@ describe("EntriesCommandService telling the writer's followers", () => {
     await service.update(1, 3, edit('public'));
     entryRepository.findOne.mockResolvedValue(entry('private'));
     await service.updateVisibility(1, 3, 'public');
-    expect(entryRepository.query.mock.calls.map(([, parameters]) => parameters)).toEqual([PUBLISHED, PUBLISHED]);
+    expect(entryRepository.query.mock.calls.map(([, parameters]) => parameters)).toEqual([published(3), published(3)]);
   });
 
   it('announces a bulk publish once, when one of the entries was private', async () => {
@@ -147,6 +153,49 @@ describe("EntriesCommandService telling the writer's followers", () => {
 
     entryRepository.find.mockResolvedValue([entry('public'), entry('private', { id: 4 }), entry('private', { id: 5 })]);
     await service.bulkOperation(1, { ids: [3, 4, 5], action: 'visibility', visibility: 'public' });
-    expect(entryRepository.query.mock.calls).toEqual([[expect.stringContaining('pg_notify'), PUBLISHED]]);
+    expect(entryRepository.query.mock.calls).toEqual([[expect.stringContaining('pg_notify'), published(4, 5)]]);
+  });
+
+  it('announces an entry shared with selected people once its readers are stored, and one made selected from public', async () => {
+    const { service, entryRepository, diaryRepository, audiences } = createEntriesCommandTestBed();
+    diaryRepository.findOne.mockResolvedValue({ id: 4 });
+    entryRepository.count.mockResolvedValue(0);
+    entryRepository.save.mockImplementation(async (value: object) => ({ id: 8, ...value }));
+    const plan = { kind: 'replace', readerIds: [7], listIds: [] };
+    audiences.plan.mockResolvedValue(plan);
+    const audience = { readerIds: [7], listIds: [] };
+
+    await service.create(1, { text: 'Hello', tags: [], visibility: 'selected', audience });
+    expect(audiences.plan).toHaveBeenCalledWith(1, 'selected', audience);
+    expect(audiences.apply).toHaveBeenCalledWith([8], plan);
+    expect(audiences.apply.mock.invocationCallOrder[0]).toBeLessThan(entryRepository.query.mock.invocationCallOrder[0]);
+    expect(entryRepository.query).toHaveBeenCalledWith(expect.stringContaining('pg_notify'), published(8));
+
+    entryRepository.query.mockClear();
+    entryRepository.findOne.mockResolvedValue(entry('public'));
+    await service.updateVisibility(1, 3, 'selected', audience);
+    expect(audiences.plan).toHaveBeenLastCalledWith(1, 'selected', audience, 'public');
+    expect(entryRepository.query.mock.calls).toEqual([[expect.stringContaining('pg_notify'), published(3)]]);
+  });
+
+  it('shares a time capsule with no one, and a bulk change with the same readers for every entry', async () => {
+    const { service, entryRepository, diaryRepository, audiences } = createEntriesCommandTestBed();
+    diaryRepository.findOne.mockResolvedValue({ id: 4 });
+    entryRepository.count.mockResolvedValue(0);
+    const seal = { opensOn: '2030-01-01', timeZone: 'UTC' };
+
+    await service.create(1, { text: 'Later', tags: [], visibility: 'selected', seal } as never);
+    expect(audiences.plan).toHaveBeenCalledWith(1, 'private', undefined);
+
+    const audience = { readerIds: [], listIds: [2] };
+    entryRepository.find.mockResolvedValue([entry('private'), entry('private', { id: 4 })]);
+    await service.bulkOperation(1, { ids: [3, 4], action: 'visibility', visibility: 'selected', audience });
+    expect(audiences.plan).toHaveBeenLastCalledWith(1, 'selected', audience, undefined);
+    expect(audiences.apply).toHaveBeenLastCalledWith([3, 4], { kind: 'keep' });
+
+    // Made private, entries that were shared with selected people lose their readers
+    entryRepository.find.mockResolvedValue([entry('private'), { ...entry('private', { id: 4 }), visibility: 'selected' }]);
+    await service.bulkOperation(1, { ids: [3, 4], action: 'visibility', visibility: 'private' });
+    expect(audiences.plan).toHaveBeenLastCalledWith(1, 'private', undefined, 'selected');
   });
 });

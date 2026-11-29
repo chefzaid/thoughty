@@ -317,6 +317,7 @@ function FeedPage({
                 t={t}
                 follow={isOwn ? undefined : follow}
                 menu={writerMenu}
+                audience={entry.visibility === 'selected' ? (isOwn ? 'selectedPeople' : 'sharedWithYou') : undefined}
               />
               {entry.title && <h2 className="feed-entry-title">{entry.title}</h2>}
               <div className="feed-content privacy-text">

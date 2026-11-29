@@ -96,6 +96,27 @@ describe('FeedPage', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).filter((heading) => heading.classList.contains('feed-entry-title'))).toHaveLength(1);
   });
 
+  it('marks an entry shared with the reader, and the writer’s own shared with selected people, never naming the others', async () => {
+    fetchPublicFeed.mockResolvedValueOnce({
+      data: {
+        entries: [
+          { ...createEntry(1, 'Ada'), visibility: 'selected' },
+          { ...createEntry(2, 'Me'), visibility: 'selected', author: { id: 1, username: 'Me', avatarUrl: null, isFollowed: false } },
+          { ...createEntry(3, 'Lin'), visibility: 'public' },
+        ],
+        total: 3, page: 1, totalPages: 1, hasMore: false,
+      },
+      error: null,
+    });
+    const en = (key: string, params?: Record<string, string | number>) => getTranslation('en', key, params);
+
+    render(<FeedPage t={en} />);
+
+    expect(await screen.findByText('Shared with you')).toBeInTheDocument();
+    expect(screen.getByText('Selected people')).toBeInTheDocument();
+    expect(document.querySelectorAll('.feed-audience-mark')).toHaveLength(2);
+  });
+
   it('replaces community entries when switching to the own-public preview', async () => {
     fetchPublicFeed
       .mockResolvedValueOnce({

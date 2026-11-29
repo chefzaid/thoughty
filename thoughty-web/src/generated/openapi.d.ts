@@ -826,7 +826,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Toggle visibility of an entry */
+        /** Make an entry private, public, or shared with selected people (`audience`) */
         patch: operations["EntriesController_updateVisibility"];
         trace?: never;
     };
@@ -1252,6 +1252,59 @@ export interface paths {
          * @description Highlights stops showing the entry. An entry without a reminder is left as it is.
          */
         delete: operations["RereadRemindersController_clear"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reader-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the current user’s lists of approved followers, to share entries with */
+        get: operations["ReaderListsController_list"];
+        put?: never;
+        /** Make a list of approved followers ("Family") */
+        post: operations["ReaderListsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reader-lists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rename a list and set its members; the entries shared with it follow at once */
+        put: operations["ReaderListsController_update"];
+        post?: never;
+        /** Delete a list: the entries shared with it lose the readers it gave them */
+        delete: operations["ReaderListsController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/entries/{id}/audience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who the current user’s entry is shared with (empty unless it is shared with selected people) */
+        get: operations["EntryAudienceController_find"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4209,7 +4262,8 @@ export interface components {
             content: string;
             /** @enum {string} */
             format: "plain" | "markdown";
-            visibility: string;
+            /** @enum {string} */
+            visibility: "private" | "public" | "selected";
             is_favorite: boolean;
             is_archived: boolean;
             is_pinned: boolean;
@@ -5341,7 +5395,8 @@ export interface components {
             content: string;
             /** @enum {string} */
             format: "plain" | "markdown";
-            visibility: string;
+            /** @enum {string} */
+            visibility: "private" | "public" | "selected";
             is_favorite: boolean;
             is_archived: boolean;
             is_pinned: boolean;
@@ -5405,6 +5460,34 @@ export interface components {
         };
         /**
          * @example {
+         *       "readerIds": [
+         *         7,
+         *         12
+         *       ],
+         *       "listIds": [
+         *         3
+         *       ]
+         *     }
+         */
+        EntryAudienceInputDto: {
+            /**
+             * @description Approved followers chosen one by one (at most 500)
+             * @example [
+             *       7,
+             *       12
+             *     ]
+             */
+            readerIds: number[];
+            /**
+             * @description The writer's own lists whose members read it (at most 50)
+             * @example [
+             *       3
+             *     ]
+             */
+            listIds: number[];
+        };
+        /**
+         * @example {
          *       "opensOn": "2031-10-27",
          *       "openHour": 9,
          *       "timeZone": "Europe/Paris"
@@ -5448,6 +5531,15 @@ export interface components {
          *       ],
          *       "date": "2026-06-24",
          *       "visibility": "private",
+         *       "audience": {
+         *         "readerIds": [
+         *           7,
+         *           12
+         *         ],
+         *         "listIds": [
+         *           3
+         *         ]
+         *       },
          *       "diaryId": 1,
          *       "format": "plain",
          *       "seal": {
@@ -5490,10 +5582,13 @@ export interface components {
             /** @description Entry date (YYYY-MM-DD) */
             date?: string;
             /**
+             * @description Who reads it: its writer alone (`private`), the public feed (`public`), or only the approved followers in `audience` (`selected`)
              * @default private
              * @enum {string}
              */
-            visibility: "public" | "private";
+            visibility: "private" | "public" | "selected";
+            /** @description With `selected`, who it is shared with: required for an entry not shared with selected people yet, kept as it is when left out otherwise; ignored for any other visibility, which takes its readers away */
+            audience?: components["schemas"]["EntryAudienceInputDto"];
             /** @description Diary ID */
             diaryId?: number;
             /**
@@ -5520,7 +5615,16 @@ export interface components {
          *         1
          *       ],
          *       "action": "delete",
-         *       "visibility": "public",
+         *       "visibility": "private",
+         *       "audience": {
+         *         "readerIds": [
+         *           7,
+         *           12
+         *         ],
+         *         "listIds": [
+         *           3
+         *         ]
+         *       },
          *       "tags": [
          *         "reflection"
          *       ],
@@ -5537,7 +5641,9 @@ export interface components {
              */
             action: "delete" | "visibility" | "tags" | "move" | "archive";
             /** @enum {string} */
-            visibility?: "public" | "private";
+            visibility?: "private" | "public" | "selected";
+            /** @description With `visibility` `selected`, who every entry is shared with (required) */
+            audience?: components["schemas"]["EntryAudienceInputDto"];
             /** @description Tags to set on entries */
             tags?: string[];
             /** @description Diary ID to move entries to */
@@ -5600,7 +5706,16 @@ export interface components {
          *         "reflection"
          *       ],
          *       "date": "2026-06-24",
-         *       "visibility": "public",
+         *       "visibility": "private",
+         *       "audience": {
+         *         "readerIds": [
+         *           7,
+         *           12
+         *         ],
+         *         "listIds": [
+         *           3
+         *         ]
+         *       },
          *       "format": "plain"
          *     }
          */
@@ -5636,8 +5751,13 @@ export interface components {
             tags: string[];
             /** @description Entry date (YYYY-MM-DD) */
             date: string;
-            /** @enum {string} */
-            visibility?: "public" | "private";
+            /**
+             * @description Who reads it: its writer alone (`private`), the public feed (`public`), or only the approved followers in `audience` (`selected`)
+             * @enum {string}
+             */
+            visibility?: "private" | "public" | "selected";
+            /** @description With `selected`, who it is shared with: required for an entry not shared with selected people yet, kept as it is when left out otherwise; ignored for any other visibility, which takes its readers away */
+            audience?: components["schemas"]["EntryAudienceInputDto"];
             /**
              * @default plain
              * @enum {string}
@@ -5732,12 +5852,26 @@ export interface components {
         };
         /**
          * @example {
-         *       "visibility": "public"
+         *       "visibility": "private",
+         *       "audience": {
+         *         "readerIds": [
+         *           7,
+         *           12
+         *         ],
+         *         "listIds": [
+         *           3
+         *         ]
+         *       }
          *     }
          */
         UpdateVisibilityDto: {
-            /** @enum {string} */
-            visibility: "public" | "private";
+            /**
+             * @description Who reads it: its writer alone (`private`), the public feed (`public`), or only the approved followers in `audience` (`selected`)
+             * @enum {string}
+             */
+            visibility: "private" | "public" | "selected";
+            /** @description With `selected`, who it is shared with: required for an entry not shared with selected people yet, kept as it is when left out otherwise; ignored for any other visibility, which takes its readers away */
+            audience?: components["schemas"]["EntryAudienceInputDto"];
         };
         /**
          * @example {
@@ -5802,7 +5936,7 @@ export interface components {
             /** @description Text format of this version, such as plain or markdown */
             format: string;
             /** @enum {string} */
-            visibility: "public" | "private";
+            visibility: "public" | "private" | "selected";
             /**
              * Format: date-time
              * @description When this version was replaced
@@ -6751,6 +6885,147 @@ export interface components {
              * @example 2026-10-31
              */
             today: string;
+        };
+        /**
+         * @example {
+         *       "id": 7,
+         *       "username": "maya",
+         *       "avatarUrl": null
+         *     }
+         */
+        AudienceWriterDto: {
+            /** @example 7 */
+            id: number;
+            /** @example maya */
+            username: string;
+            /** @example null */
+            avatarUrl: string | null;
+        };
+        /**
+         * @example {
+         *       "id": 3,
+         *       "name": "Family",
+         *       "members": [
+         *         {
+         *           "id": 7,
+         *           "username": "maya",
+         *           "avatarUrl": null
+         *         }
+         *       ],
+         *       "entryCount": 2,
+         *       "createdAt": "2026-11-29T08:30:00.000Z"
+         *     }
+         */
+        ReaderListDto: {
+            /** @example 3 */
+            id: number;
+            /** @example Family */
+            name: string;
+            /** @description Its members, by name; accounts deleted are left out */
+            members: components["schemas"]["AudienceWriterDto"][];
+            /**
+             * @description How many entries (outside the recycle bin) are shared with it: they lose its members if it is deleted
+             * @example 2
+             */
+            entryCount: number;
+            /** @example 2026-11-29T08:30:00.000Z */
+            createdAt: string;
+        };
+        /**
+         * @example {
+         *       "lists": [
+         *         {
+         *           "id": 3,
+         *           "name": "Family",
+         *           "members": [
+         *             {
+         *               "id": 7,
+         *               "username": "maya",
+         *               "avatarUrl": null
+         *             }
+         *           ],
+         *           "entryCount": 2,
+         *           "createdAt": "2026-11-29T08:30:00.000Z"
+         *         }
+         *       ]
+         *     }
+         */
+        ReaderListsResponseDto: {
+            /** @description The current user’s lists, by name */
+            lists: components["schemas"]["ReaderListDto"][];
+        };
+        /**
+         * @example {
+         *       "name": "Family",
+         *       "memberIds": [
+         *         7,
+         *         12
+         *       ]
+         *     }
+         */
+        SaveReaderListDto: {
+            /**
+             * @description Trimmed; unique among the current user’s lists whatever its case
+             * @example Family
+             */
+            name: string;
+            /**
+             * @description Its members: approved followers of the current user (at most 500)
+             * @example [
+             *       7,
+             *       12
+             *     ]
+             */
+            memberIds: number[];
+        };
+        /**
+         * @example {
+         *       "id": 3,
+         *       "name": "Family"
+         *     }
+         */
+        AudienceListRefDto: {
+            /** @example 3 */
+            id: number;
+            /** @example Family */
+            name: string;
+        };
+        /**
+         * @example {
+         *       "readers": [
+         *         {
+         *           "id": 7,
+         *           "username": "maya",
+         *           "avatarUrl": null
+         *         }
+         *       ],
+         *       "lists": [
+         *         {
+         *           "id": 3,
+         *           "name": "Family"
+         *         }
+         *       ],
+         *       "readerIds": [
+         *         7,
+         *         12,
+         *         15
+         *       ]
+         *     }
+         */
+        EntryAudienceDto: {
+            /** @description The writers chosen one by one, by name */
+            readers: components["schemas"]["AudienceWriterDto"][];
+            /** @description The lists chosen */
+            lists: components["schemas"]["AudienceListRefDto"][];
+            /**
+             * @description Everyone who can read it now: the chosen writers and the lists’ members who still follow the writer (approved), with no block either way and accounts not deleted
+             * @example [
+             *       7,
+             *       12,
+             *       15
+             *     ]
+             */
+            readerIds: number[];
         };
         /**
          * @example {
@@ -9103,7 +9378,7 @@ export interface components {
              * @example all
              * @enum {string}
              */
-            visibility: "all" | "public" | "private";
+            visibility: "all" | "public" | "private" | "selected";
             /**
              * @example active
              * @enum {string}
@@ -9557,6 +9832,7 @@ export interface components {
          *       "likeCount": 3,
          *       "liked": true,
          *       "saved": true,
+         *       "visibility": "public",
          *       "locked": true,
          *       "author": {
          *         "id": 1,
@@ -9595,6 +9871,11 @@ export interface components {
             liked: boolean;
             /** @description Whether the entry is in the current user’s Saved list */
             saved: boolean;
+            /**
+             * @description Who reads it: the feed (`public`), or only the people its writer chose (`selected`): shown as "Shared with you" to them and "Selected people" to its writer; who else was chosen is never sent
+             * @enum {string}
+             */
+            visibility: "public" | "selected";
             /** @description A teaser: the author approves their followers and has not approved the current user, so only the author, the day and the title are given (no text, tags, time of day, likes or comments), and liking, saving or commenting answers `FOLLOW_APPROVAL_REQUIRED` until they approve a follow request */
             locked: boolean;
             author: components["schemas"]["PublicFeedAuthorDto"];
@@ -9618,6 +9899,7 @@ export interface components {
          *           "likeCount": 3,
          *           "liked": true,
          *           "saved": true,
+         *           "visibility": "public",
          *           "locked": true,
          *           "author": {
          *             "id": 1,
@@ -10598,9 +10880,9 @@ export interface components {
             body: string;
             /** @example 2026-11-28T08:30:00.000Z */
             createdAt: string;
-            /** @description The public entry the message shares, while the current user may read it in the feed; null otherwise */
+            /** @description The entry the message shares (public, or shared with the current user), while they may read it in the feed; null otherwise */
             entry: components["schemas"]["MessageEntryDto"] | null;
-            /** @description The message shared an entry the current user can no longer read (made private, archived, hidden by moderation or in the recycle bin) */
+            /** @description The message shared an entry the current user can no longer read (made private, no longer shared with them, archived, hidden by moderation or in the recycle bin) */
             entryUnavailable: boolean;
         };
         /**
@@ -13696,10 +13978,11 @@ export interface components {
             /** @description Where the entry was written, or null */
             location: components["schemas"]["EntryLocationResponseDto"] | null;
             /**
+             * @description `selected`: shared with people the writer chose, whom the API never lists
              * @example private
              * @enum {string}
              */
-            visibility: "public" | "private";
+            visibility: "public" | "private" | "selected";
             /**
              * @description Locked behind the writer’s PIN: the API never unlocks, so its text, tags, mood, feelings and place are left out
              * @example false
@@ -13775,6 +14058,15 @@ export interface components {
          *       },
          *       "text": "example",
          *       "date": "2026-06-24",
+         *       "audience": {
+         *         "readerIds": [
+         *           7,
+         *           12
+         *         ],
+         *         "listIds": [
+         *           3
+         *         ]
+         *       },
          *       "diaryId": 1,
          *       "format": "plain",
          *       "tags": [
@@ -13812,6 +14104,8 @@ export interface components {
             text: string;
             /** @description Entry date (YYYY-MM-DD) */
             date?: string;
+            /** @description With `selected`, who it is shared with: required for an entry not shared with selected people yet, kept as it is when left out otherwise; ignored for any other visibility, which takes its readers away */
+            audience?: components["schemas"]["EntryAudienceInputDto"];
             /** @description Diary ID */
             diaryId?: number;
             /**
@@ -13847,7 +14141,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT";
         /**
          * @example {
          *       "statusCode": 401,
@@ -15477,7 +15771,7 @@ export interface operations {
                 ids?: string;
                 /** @description Comma-separated list of tags to filter by */
                 tags?: string;
-                visibility?: "public" | "private";
+                visibility?: "public" | "private" | "selected";
                 /** @description Filter by favorites only */
                 favorites?: boolean;
                 /** @description Filter by archive state */
@@ -15651,6 +15945,15 @@ export interface operations {
                  *       ],
                  *       "date": "2026-06-24",
                  *       "visibility": "private",
+                 *       "audience": {
+                 *         "readerIds": [
+                 *           7,
+                 *           12
+                 *         ],
+                 *         "listIds": [
+                 *           3
+                 *         ]
+                 *       },
                  *       "diaryId": 1,
                  *       "format": "plain",
                  *       "seal": {
@@ -15734,7 +16037,7 @@ export interface operations {
                 ids?: string;
                 /** @description Comma-separated list of tags to filter by */
                 tags?: string;
-                visibility?: "public" | "private";
+                visibility?: "public" | "private" | "selected";
                 /** @description Filter by favorites only */
                 favorites?: boolean;
                 /** @description Filter by archive state */
@@ -15873,7 +16176,7 @@ export interface operations {
                 ids?: string;
                 /** @description Comma-separated list of tags to filter by */
                 tags?: string;
-                visibility?: "public" | "private";
+                visibility?: "public" | "private" | "selected";
                 /** @description Filter by favorites only */
                 favorites?: boolean;
                 /** @description Filter by archive state */
@@ -16013,7 +16316,7 @@ export interface operations {
                 ids?: string;
                 /** @description Comma-separated list of tags to filter by */
                 tags?: string;
-                visibility?: "public" | "private";
+                visibility?: "public" | "private" | "selected";
                 /** @description Filter by favorites only */
                 favorites?: boolean;
                 /** @description Filter by archive state */
@@ -16154,7 +16457,7 @@ export interface operations {
                 ids?: string;
                 /** @description Comma-separated list of tags to filter by */
                 tags?: string;
-                visibility?: "public" | "private";
+                visibility?: "public" | "private" | "selected";
                 /** @description Filter by favorites only */
                 favorites?: boolean;
                 /** @description Filter by archive state */
@@ -16692,7 +16995,16 @@ export interface operations {
                  *         1
                  *       ],
                  *       "action": "delete",
-                 *       "visibility": "public",
+                 *       "visibility": "private",
+                 *       "audience": {
+                 *         "readerIds": [
+                 *           7,
+                 *           12
+                 *         ],
+                 *         "listIds": [
+                 *           3
+                 *         ]
+                 *       },
                  *       "tags": [
                  *         "reflection"
                  *       ],
@@ -16841,7 +17153,16 @@ export interface operations {
                  *         "reflection"
                  *       ],
                  *       "date": "2026-06-24",
-                 *       "visibility": "public",
+                 *       "visibility": "private",
+                 *       "audience": {
+                 *         "readerIds": [
+                 *           7,
+                 *           12
+                 *         ],
+                 *         "listIds": [
+                 *           3
+                 *         ]
+                 *       },
                  *       "format": "plain"
                  *     }
                  */
@@ -17248,7 +17569,16 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "visibility": "public"
+                 *       "visibility": "private",
+                 *       "audience": {
+                 *         "readerIds": [
+                 *           7,
+                 *           12
+                 *         ],
+                 *         "listIds": [
+                 *           3
+                 *         ]
+                 *       }
                  *     }
                  */
                 "application/json": components["schemas"]["UpdateVisibilityDto"];
@@ -17322,7 +17652,41 @@ export interface operations {
                     "application/json": components["schemas"]["EntryMutationResponseDto"];
                 };
             };
-            /** @description The entry is a sealed time capsule, which stays private */
+            /** @description AUDIENCE_REQUIRED: `selected` names no one; AUDIENCE_NOT_FOLLOWER: someone named is not an approved follower */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "AUDIENCE_REQUIRED: `selected` names no one; AUDIENCE_NOT_FOLLOWER: someone named is not an approved follower",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description ENTRY_NOT_FOUND, or READER_LIST_NOT_FOUND for a list that is not the writer’s */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "ENTRY_NOT_FOUND, or READER_LIST_NOT_FOUND for a list that is not the writer’s",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The entry is a sealed time capsule, or locked, which stays private */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -17331,7 +17695,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 409,
-                     *       "message": "The entry is a sealed time capsule, which stays private",
+                     *       "message": "The entry is a sealed time capsule, or locked, which stays private",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
                      *     }
@@ -17339,7 +17703,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description FEATURE_DISABLED: making a private entry public while public sharing is off */
+            /** @description FEATURE_DISABLED: sharing a private entry while public sharing is off */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -17348,7 +17712,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 503,
-                     *       "message": "FEATURE_DISABLED: making a private entry public while public sharing is off",
+                     *       "message": "FEATURE_DISABLED: sharing a private entry while public sharing is off",
                      *       "error": "Service Unavailable",
                      *       "code": "SERVICE_UNAVAILABLE"
                      *     }
@@ -17735,7 +18099,7 @@ export interface operations {
                 ids?: string;
                 /** @description Comma-separated list of tags to filter by */
                 tags?: string;
-                visibility?: "public" | "private";
+                visibility?: "public" | "private" | "selected";
                 /** @description Filter by favorites only */
                 favorites?: boolean;
                 /** @description Filter by archive state */
@@ -19236,6 +19600,401 @@ export interface operations {
                      *       "message": "The entry is a sealed time capsule",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    ReaderListsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lists, by name, with their members */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "lists": [
+                     *         {
+                     *           "id": 3,
+                     *           "name": "Family",
+                     *           "members": [
+                     *             {
+                     *               "id": 7,
+                     *               "username": "maya",
+                     *               "avatarUrl": null
+                     *             }
+                     *           ],
+                     *           "entryCount": 2,
+                     *           "createdAt": "2026-11-29T08:30:00.000Z"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ReaderListsResponseDto"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `publicSharing` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    ReaderListsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Family",
+                 *       "memberIds": [
+                 *         7,
+                 *         12
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["SaveReaderListDto"];
+            };
+        };
+        responses: {
+            /** @description The list as saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 3,
+                     *       "name": "Family",
+                     *       "members": [
+                     *         {
+                     *           "id": 7,
+                     *           "username": "maya",
+                     *           "avatarUrl": null
+                     *         }
+                     *       ],
+                     *       "entryCount": 2,
+                     *       "createdAt": "2026-11-29T08:30:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ReaderListDto"];
+                };
+            };
+            /** @description AUDIENCE_NOT_FOLLOWER: a member is not an approved follower */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "AUDIENCE_NOT_FOLLOWER: a member is not an approved follower",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description READER_LIST_NAME_TAKEN: another list has this name; READER_LIST_LIMIT_REACHED: 50 lists already */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "READER_LIST_NAME_TAKEN: another list has this name; READER_LIST_LIMIT_REACHED: 50 lists already",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `publicSharing` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    ReaderListsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Family",
+                 *       "memberIds": [
+                 *         7,
+                 *         12
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["SaveReaderListDto"];
+            };
+        };
+        responses: {
+            /** @description The list as saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 3,
+                     *       "name": "Family",
+                     *       "members": [
+                     *         {
+                     *           "id": 7,
+                     *           "username": "maya",
+                     *           "avatarUrl": null
+                     *         }
+                     *       ],
+                     *       "entryCount": 2,
+                     *       "createdAt": "2026-11-29T08:30:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ReaderListDto"];
+                };
+            };
+            /** @description AUDIENCE_NOT_FOLLOWER: a member is not an approved follower */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "AUDIENCE_NOT_FOLLOWER: a member is not an approved follower",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description READER_LIST_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "READER_LIST_NOT_FOUND",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description READER_LIST_NAME_TAKEN: another list has this name */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "READER_LIST_NAME_TAKEN: another list has this name",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `publicSharing` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    ReaderListsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The list is deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description READER_LIST_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "READER_LIST_NOT_FOUND",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `publicSharing` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    EntryAudienceController_find: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The writers and lists chosen, and who can read it now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "readers": [
+                     *         {
+                     *           "id": 7,
+                     *           "username": "maya",
+                     *           "avatarUrl": null
+                     *         }
+                     *       ],
+                     *       "lists": [
+                     *         {
+                     *           "id": 3,
+                     *           "name": "Family"
+                     *         }
+                     *       ],
+                     *       "readerIds": [
+                     *         7,
+                     *         12,
+                     *         15
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["EntryAudienceDto"];
+                };
+            };
+            /** @description ENTRY_NOT_FOUND: not the current user’s, or in the recycle bin */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "ENTRY_NOT_FOUND: not the current user’s, or in the recycle bin",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
                      *     }
                      */
                     "application/json": components["schemas"]["ApiErrorResponse"];
@@ -22971,6 +23730,7 @@ export interface operations {
                      *           "likeCount": 3,
                      *           "liked": true,
                      *           "saved": true,
+                     *           "visibility": "public",
                      *           "locked": true,
                      *           "author": {
                      *             "id": 1,
@@ -25505,7 +26265,7 @@ export interface operations {
                     "application/json": components["schemas"]["ConversationSummaryDto"];
                 };
             };
-            /** @description The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`) */
+            /** @description The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with this writer (`MESSAGE_ENTRY_NOT_SHARED`) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -25514,7 +26274,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 400,
-                     *       "message": "The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+                     *       "message": "The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with this writer (`MESSAGE_ENTRY_NOT_SHARED`)",
                      *       "error": "Bad Request",
                      *       "code": "VALIDATION_FAILED"
                      *     }
@@ -26465,7 +27225,7 @@ export interface operations {
                     "application/json": components["schemas"]["MessageDto"];
                 };
             };
-            /** @description The message is empty or longer than 2000 characters, or the entry to share is not public (`MESSAGE_ENTRY_NOT_PUBLIC`) */
+            /** @description The message is empty or longer than 2000 characters, or the entry to share is not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with the other writers (`MESSAGE_ENTRY_NOT_SHARED`) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -26474,7 +27234,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 400,
-                     *       "message": "The message is empty or longer than 2000 characters, or the entry to share is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+                     *       "message": "The message is empty or longer than 2000 characters, or the entry to share is not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with the other writers (`MESSAGE_ENTRY_NOT_SHARED`)",
                      *       "error": "Bad Request",
                      *       "code": "VALIDATION_FAILED"
                      *     }
@@ -26739,7 +27499,7 @@ export interface operations {
                     "application/json": components["schemas"]["ConversationSummaryDto"];
                 };
             };
-            /** @description Fewer than 2 or more than 19 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`) */
+            /** @description Fewer than 2 or more than 19 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with every member (`MESSAGE_ENTRY_NOT_SHARED`) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -26748,7 +27508,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 400,
-                     *       "message": "Fewer than 2 or more than 19 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+                     *       "message": "Fewer than 2 or more than 19 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with every member (`MESSAGE_ENTRY_NOT_SHARED`)",
                      *       "error": "Bad Request",
                      *       "code": "VALIDATION_FAILED"
                      *     }
@@ -31622,6 +32382,15 @@ export interface operations {
                  *       },
                  *       "text": "example",
                  *       "date": "2026-06-24",
+                 *       "audience": {
+                 *         "readerIds": [
+                 *           7,
+                 *           12
+                 *         ],
+                 *         "listIds": [
+                 *           3
+                 *         ]
+                 *       },
                  *       "diaryId": 1,
                  *       "format": "plain",
                  *       "tags": [

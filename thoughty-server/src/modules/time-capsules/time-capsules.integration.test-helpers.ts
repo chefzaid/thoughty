@@ -1,4 +1,5 @@
 import type { DataSource } from 'typeorm';
+import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
 import { Attachment, CommentLike, Diary, Entry, EntryComment, EntryLike, EntryRevision, Person, SavedEntry, Setting, UserFollow } from '@/database/entities';
 import { EntriesCommandService } from '@/modules/entries/entries-command.service';
 import { EntriesQueryService } from '@/modules/entries/entries-query.service';
@@ -47,6 +48,7 @@ export function buildTimeCapsuleBed(dataSource: DataSource) {
     timeCapsules,
     new EntryInlineImagesService(dataSource.getRepository(Attachment), entries),
     featureFlagsWith(),
+    new EntryAudienceService(dataSource),
   );
   const queries = new EntriesQueryService(entries, revisions, timeCapsules, rereadReminderServiceOn(dataSource), personDatesServiceOn(dataSource));
   const journal = new EntriesService(

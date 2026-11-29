@@ -10,6 +10,7 @@ import {
 import { Diary, User } from '@/database/entities';
 import { BookEntrySourceService } from '@/modules/books/book-entry-source.service';
 import { EntrySearchService } from '@/modules/entries/entry-search.service';
+import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
 import { StatsMoodService } from '@/modules/stats/stats-mood.service';
 import { StatsTopWordsService } from '@/modules/stats/stats-top-words.service';
 import { buildTimeCapsuleBed } from './time-capsules.integration.test-helpers';
@@ -102,6 +103,8 @@ describePostgres('PostgreSQL time capsules: every entry read path', () => {
       '/api/entries/highlights': [() => bed.journal.getHighlights(writerId, {})],
       '/api/entries/open-tasks': [() => bed.journal.getOpenTasks(writerId, {})],
       '/api/entries/tags': [() => bed.journal.getTagUsage(writerId)],
+      // Who it is shared with: names alone, and a sealed entry is shared with no one
+      '/api/entries/{id}/audience': [() => new EntryAudienceService(dataSource).find(writerId, sealedId)],
       '/api/entries/{id}/backlinks': [() => bed.journal.getBacklinks(writerId, openId), () => bed.journal.getBacklinks(writerId, sealedId)],
       '/api/entries/{id}/history': [() => bed.journal.getRevisions(writerId, sealedId)],
       '/api/entries/feed': [() => bed.feed.getFeed(writerId, { scope: 'all', limit: 50 } as never)],

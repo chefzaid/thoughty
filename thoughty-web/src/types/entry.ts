@@ -27,7 +27,7 @@ export interface Entry {
   content: string;
   tags: string[];
   date: string;
-  visibility: "public" | "private";
+  visibility: "public" | "private" | "selected";
   is_favorite?: boolean;
   is_archived?: boolean;
   is_pinned?: boolean;
@@ -98,7 +98,7 @@ export interface EntryBacklink {
   date: string;
   index: number;
   format?: "plain" | "markdown";
-  visibility?: "public" | "private";
+  visibility?: "public" | "private" | "selected";
   is_favorite?: boolean;
   is_archived?: boolean;
   is_pinned?: boolean;

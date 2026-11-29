@@ -193,7 +193,7 @@ test.describe('A diary on the writer’s own model', () => {
     await panel.getByRole('button', { name: 'Save model server' }).click();
 
     await page.goto('/journal?diary=2');
-    await page.getByRole('button', { name: 'Select' }).click();
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
     await page.locator('#entry-102 input[type="checkbox"]').check();
     await page.locator('button[aria-expanded]', { hasText: /^Rephrase$/ }).click();
     await page.getByRole('button', { name: 'Grammar/form only' }).click();

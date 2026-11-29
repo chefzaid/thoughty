@@ -89,8 +89,12 @@ export class PublicEntryDto {
   @ApiProperty({ type: EntryLocationResponseDto, nullable: true, description: 'Where the entry was written, or null' })
   location!: EntryLocationResponseDto | null;
 
-  @ApiProperty({ enum: ['public', 'private'], example: 'private' })
-  visibility!: 'public' | 'private';
+  @ApiProperty({
+    enum: ['public', 'private', 'selected'],
+    example: 'private',
+    description: '`selected`: shared with people the writer chose, whom the API never lists',
+  })
+  visibility!: 'public' | 'private' | 'selected';
 
   @ApiProperty({
     description: 'Locked behind the writer’s PIN: the API never unlocks, so its text, tags, mood, feelings and place are left out',

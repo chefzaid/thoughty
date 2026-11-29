@@ -11,7 +11,7 @@ export interface EntryCalendarQuery {
   readonly month: string;
   readonly search: string;
   readonly tags: readonly string[];
-  readonly visibility: 'all' | 'public' | 'private';
+  readonly visibility: 'all' | 'public' | 'private' | 'selected';
   readonly favorites: boolean;
   readonly archiveStatus: ArchiveStatusFilter;
   /** `any`, `none`, or levels such as `4,5`; empty for every entry. */

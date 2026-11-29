@@ -7,7 +7,7 @@ import type { GetPublicFeedQueryDto, PublicFeedEntryDto, PublicFeedResponseDto }
 import { LikesService } from './likes.service';
 import { applyEntrySearchMatch, EntrySearchService } from '@/modules/entries';
 import { applyFeedScope, applyFeedTopic } from './public-feed-filters';
-import { applyPublicFeedVisibility, excludeHiddenWriters, excludeUnreadable } from './public-feed-visibility';
+import { applyFeedVisibility, excludeHiddenWriters, excludeUnreadable } from './public-feed-visibility';
 import { SavedEntriesService } from './saved-entries.service';
 
 @Injectable()
@@ -40,13 +40,14 @@ export class PublicFeedService {
         'e.tags',
         'e.content',
         'e.format',
+        'e.visibility',
         'e.createdAt',
         'u.id',
         'u.username',
         'u.avatarUrl',
         'u.followersByApproval',
       ]);
-    applyPublicFeedVisibility(qb);
+    applyFeedVisibility(qb, userId);
     // Muting keeps a writer out of the stream tabs; the reader's own Saved list keeps what they chose, and
     // one entry asked for by its id (from a notification) is shown wherever it would be
     const oneEntry = query.entry !== undefined;
@@ -120,6 +121,7 @@ export class PublicFeedService {
           likeCount: likes.get(entry.id)?.likeCount ?? 0,
           liked: likes.get(entry.id)?.liked ?? false,
           saved,
+          visibility: feedVisibility(entry),
           locked: false,
           author,
         };
@@ -167,6 +169,11 @@ export class PublicFeedService {
   }
 }
 
+/** An entry in the feed is public or shared with selected people; the feed never holds a private one. */
+function feedVisibility(entry: Pick<Entry, 'visibility'>): PublicFeedEntryDto['visibility'] {
+  return entry.visibility === 'selected' ? 'selected' : 'public';
+}
+
 /** The reader sees only a teaser of another writer's entry when that writer approves followers and has not approved them. */
 function isTeaser(
   author: Pick<Entry['user'], 'id' | 'followersByApproval'>,
@@ -199,6 +206,7 @@ function toTeaser(
     likeCount: 0,
     liked: false,
     saved,
+    visibility: feedVisibility(entry),
     locked: true,
     author,
   };

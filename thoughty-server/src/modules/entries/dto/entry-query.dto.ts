@@ -66,11 +66,11 @@ export class EntryFilterQueryDto {
   @IsString()
   tags?: string;
 
-  @ApiPropertyOptional({ enum: ['public', 'private'] })
+  @ApiPropertyOptional({ enum: ['public', 'private', 'selected'] })
   @IsOptional()
   @Transform(({ value }) => (value === '' ? undefined : value))
-  @IsEnum(['public', 'private'])
-  visibility?: 'public' | 'private';
+  @IsEnum(['public', 'private', 'selected'])
+  visibility?: 'public' | 'private' | 'selected';
 
   @ApiPropertyOptional({ description: 'Filter by favorites only' })
   @IsOptional()

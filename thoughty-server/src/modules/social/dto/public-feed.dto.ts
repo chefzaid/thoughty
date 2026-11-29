@@ -126,6 +126,14 @@ export class PublicFeedEntryDto {
   saved: boolean;
 
   @ApiProperty({
+    enum: ['public', 'selected'],
+    description:
+      'Who reads it: the feed (`public`), or only the people its writer chose (`selected`): shown as "Shared with ' +
+      'you" to them and "Selected people" to its writer; who else was chosen is never sent',
+  })
+  visibility: 'public' | 'selected';
+
+  @ApiProperty({
     description:
       'A teaser: the author approves their followers and has not approved the current user, so only the author, ' +
       'the day and the title are given (no text, tags, time of day, likes or comments), and liking, saving or ' +

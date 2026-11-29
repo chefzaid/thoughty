@@ -3,7 +3,8 @@ import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, type ObjectLiteral, Repository, type SelectQueryBuilder } from 'typeorm';
 import { apiError } from '@/common/errors';
 import { Entry, UserBlock, UserFollow, UserMute } from '@/database/entities';
-import { applyPublicFeedVisibility } from './public-feed-visibility';
+import { applyFeedVisibility } from './public-feed-visibility';
+import { FORGET_READER_SQL } from '@/common/entry-audience';
 import type {
   HiddenWriterDto,
   HiddenWritersResponseDto,
@@ -93,8 +94,9 @@ export class WriterControlsService {
   }
 
   /**
-   * A block ends the follows both ways and takes each writer's entries out of the other's Saved list, in
-   * one transaction; the block itself then keeps them apart. Unblocking brings neither back.
+   * A block ends the follows both ways, takes each writer's entries out of the other's Saved list and each out of
+   * the entries the other shared with selected people and their lists, in one transaction; the block itself then
+   * keeps them apart. Unblocking brings none of it back.
    */
   async setBlocked(
     userId: number,
@@ -126,6 +128,8 @@ export class WriterControlsService {
             AND ((s.user_id = $1 AND e.user_id = $2) OR (s.user_id = $2 AND e.user_id = $1))`,
         [userId, targetUserId],
       );
+      await manager.query(FORGET_READER_SQL, [userId, targetUserId]);
+      await manager.query(FORGET_READER_SQL, [targetUserId, userId]);
     });
     return { userId: targetUserId, blocked: true };
   }
@@ -143,7 +147,7 @@ export class WriterControlsService {
       throw apiError(BadRequestException, selfCode);
     }
     const [writesInFeed, follows] = await Promise.all([
-      applyPublicFeedVisibility(
+      applyFeedVisibility(
         this.entryRepository
           .createQueryBuilder('e')
           .innerJoin('e.user', 'u')
@@ -155,6 +159,7 @@ export class WriterControlsService {
             ))`,
             { targetUserId },
           ),
+        userId,
       ).getExists(),
       this.followRepository
         .createQueryBuilder('f')

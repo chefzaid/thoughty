@@ -20,6 +20,15 @@ import { EntryLocationDto } from './entry-location.dto';
 import { MAX_ENTRY_TITLE_LENGTH, TIME_OF_DAY_PATTERN } from '@/common/utils/entry-order.util';
 import { MAX_FEELING_LENGTH, MAX_FEELINGS, MAX_MOOD, MIN_MOOD } from '@/common/utils/entry-mood.util';
 import { StrictBoolean, StrictInt } from '@/common/validation';
+import { ENTRY_VISIBILITIES, type EntryVisibilityLevel } from '@/database/entities/entry.entity';
+import { EntryAudienceInputDto } from '@/modules/audiences/dto';
+
+const VISIBILITY_DESCRIPTION =
+  'Who reads it: its writer alone (`private`), the public feed (`public`), or only the approved followers in ' +
+  '`audience` (`selected`)';
+const AUDIENCE_DESCRIPTION =
+  'With `selected`, who it is shared with: required for an entry not shared with selected people yet, kept as it ' +
+  'is when left out otherwise; ignored for any other visibility, which takes its readers away';
 
 /** The longest task text a tick can name (a task is one line of an entry). */
 export const MAX_TASK_TEXT_LENGTH = 10_000;
@@ -99,10 +108,16 @@ export class CreateEntryDto extends EntryDetailsDto {
   @IsDateString()
   date?: string;
 
-  @ApiPropertyOptional({ enum: ['public', 'private'], default: 'private' })
+  @ApiPropertyOptional({ enum: ENTRY_VISIBILITIES, default: 'private', description: VISIBILITY_DESCRIPTION })
   @IsOptional()
-  @IsEnum(['public', 'private'])
-  visibility?: 'public' | 'private';
+  @IsEnum(ENTRY_VISIBILITIES)
+  visibility?: EntryVisibilityLevel;
+
+  @ApiPropertyOptional({ type: EntryAudienceInputDto, description: AUDIENCE_DESCRIPTION })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => EntryAudienceInputDto)
+  audience?: EntryAudienceInputDto;
 
   @ApiPropertyOptional({ description: 'Diary ID' })
   @IsOptional()
@@ -144,10 +159,16 @@ export class UpdateEntryDto extends EntryDetailsDto {
   @IsDateString()
   date: string;
 
-  @ApiPropertyOptional({ enum: ['public', 'private'] })
+  @ApiPropertyOptional({ enum: ENTRY_VISIBILITIES, description: VISIBILITY_DESCRIPTION })
   @IsOptional()
-  @IsEnum(['public', 'private'])
-  visibility?: 'public' | 'private';
+  @IsEnum(ENTRY_VISIBILITIES)
+  visibility?: EntryVisibilityLevel;
+
+  @ApiPropertyOptional({ type: EntryAudienceInputDto, description: AUDIENCE_DESCRIPTION })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => EntryAudienceInputDto)
+  audience?: EntryAudienceInputDto;
 
   @ApiPropertyOptional({ enum: ['plain', 'markdown'], default: 'plain' })
   @IsOptional()
@@ -156,9 +177,15 @@ export class UpdateEntryDto extends EntryDetailsDto {
 }
 
 export class UpdateVisibilityDto {
-  @ApiProperty({ enum: ['public', 'private'] })
-  @IsEnum(['public', 'private'])
-  visibility: 'public' | 'private';
+  @ApiProperty({ enum: ENTRY_VISIBILITIES, description: VISIBILITY_DESCRIPTION })
+  @IsEnum(ENTRY_VISIBILITIES)
+  visibility: EntryVisibilityLevel;
+
+  @ApiPropertyOptional({ type: EntryAudienceInputDto, description: AUDIENCE_DESCRIPTION })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => EntryAudienceInputDto)
+  audience?: EntryAudienceInputDto;
 }
 
 export class UpdateFavoriteDto {

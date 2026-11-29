@@ -1,3 +1,4 @@
+import { inFeedFor } from '@/common/entry-audience';
 import { NOTIFICATION_LIST_LIMIT, NotificationsService } from './notifications.service';
 
 describe('NotificationsService', () => {
@@ -105,7 +106,8 @@ describe('NotificationsService', () => {
     expect(statement).toContain('u.deleted_at IS NULL');
     expect(statement).toContain('a.actor_id NOT IN (SELECT id FROM hidden)');
     expect(statement).toContain('UNION SELECT muted_id FROM user_mutes WHERE user_id = $1');
-    // Only about entries the feed still shows
+    // Only about entries the feed still shows the reader: public, or shared with them
+    expect(statement).toContain(inFeedFor('e', '$1'));
     expect(statement).toContain("e.visibility = 'public'");
     expect(statement).toContain("e.moderation_status = 'visible'");
     expect(statement).toContain('e.is_archived = false');

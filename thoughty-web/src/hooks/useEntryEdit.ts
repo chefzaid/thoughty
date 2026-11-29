@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import type { Attachment, Config, Diary, Entry } from '../types';
+import type { EntryAudienceInput } from '../services/api/audiencesService';
 import { getAutoTagLimit } from '../utils/autoTagLimit';
 import { formatEntryDate } from '../utils/entryDate';
 import { cleanEntryTitle } from '../utils/entryTime';
@@ -44,7 +45,9 @@ export const useEntryEdit = (
   const [editLocation, setEditLocation] = useState<EntryLocationDraft>(NO_LOCATION);
   const [editTags, setEditTags] = useState<string[]>([]);
   const [editDate, setEditDate] = useState<Date | null>(null);
-  const [editVisibility, setEditVisibility] = useState<'public' | 'private'>('private');
+  const [editVisibility, setEditVisibility] = useState<Entry['visibility']>('private');
+  /** New readers chosen for the entry; null keeps those it is shared with. */
+  const [editAudience, setEditAudience] = useState<EntryAudienceInput | null>(null);
   const [editFormat, setEditFormat] = useState<'plain' | 'markdown'>('plain');
   const [editDiaryId, setEditDiaryId] = useState<number | null>(null);
   const [editPendingFiles, setEditPendingFiles] = useState<File[]>([]);
@@ -64,6 +67,7 @@ export const useEntryEdit = (
     setEditLocation(locationDraft(entry.location));
     setEditTags(entry.tags || []);
     setEditVisibility(entry.visibility || 'private');
+    setEditAudience(null);
     setEditFormat(entry.format || 'plain');
     setEditDiaryId(entry.diary_id ?? null);
     setEditPendingFiles([]);
@@ -87,6 +91,7 @@ export const useEntryEdit = (
     setEditTags([]);
     setEditDate(null);
     setEditVisibility('private');
+    setEditAudience(null);
     setEditFormat('plain');
     setEditDiaryId(null);
     setEditPendingFiles([]);
@@ -117,6 +122,7 @@ export const useEntryEdit = (
       tags: editTags,
       date: formatEntryDate(editDate),
       visibility: editVisibility,
+      ...(editVisibility === 'selected' && editAudience ? { audience: editAudience } : {}),
       format: editFormat,
     });
 
@@ -163,7 +169,7 @@ export const useEntryEdit = (
 
     handleCancelEdit();
     onSave();
-  }, [aiFeature, attachmentsService, autoTagLimit, config.language, diaries, editDate, editDiaryId, editExistingAttachments, editFeelings, editFormat, editLocation, editMood, editPendingFiles, editTags, editText, editTimeOfDay, editTitle, editVisibility, editingEntry, entriesService, handleCancelEdit, localAiService, moveToDiary, notify, onSave, t]);
+  }, [aiFeature, attachmentsService, autoTagLimit, config.language, diaries, editDate, editAudience, editDiaryId, editExistingAttachments, editFeelings, editFormat, editLocation, editMood, editPendingFiles, editTags, editText, editTimeOfDay, editTitle, editVisibility, editingEntry, entriesService, handleCancelEdit, localAiService, moveToDiary, notify, onSave, t]);
 
   const addEditPendingFile = useCallback((file: File) => {
     setEditPendingFiles((prev) => [...prev, file]);
@@ -197,6 +203,8 @@ export const useEntryEdit = (
     setEditDate,
     editVisibility,
     setEditVisibility,
+    editAudience,
+    setEditAudience,
     editFormat,
     setEditFormat,
     editDiaryId,

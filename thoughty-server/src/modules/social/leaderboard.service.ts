@@ -10,7 +10,7 @@ import type {
   LeaderboardResponseDto,
 } from './dto';
 import {
-  applyPublicFeedVisibility,
+  applyFeedVisibility,
   excludeHiddenWriters,
   excludeUnreadable,
   joinEngagementByOthers,
@@ -97,9 +97,8 @@ export class LeaderboardService {
 
   private publicEntries(viewerId: number, since: Date | null): SelectQueryBuilder<Entry> {
     const qb = excludeHiddenWriters(
-      applyPublicFeedVisibility(
-        this.entryRepository.createQueryBuilder('e').innerJoin('e.user', 'u'),
-      ),
+      // Public entries alone: one shared with selected people never ranks, nor tells it is there
+      applyFeedVisibility(this.entryRepository.createQueryBuilder('e').innerJoin('e.user', 'u'), null),
       'e.user_id',
       viewerId,
     );

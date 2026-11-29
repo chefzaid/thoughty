@@ -30,6 +30,8 @@ interface CreateEntryInput {
   tags: string[];
   date: string;
   visibility: CreateEntryRequestDto['visibility'] | null;
+  /** With `selected`, who it is shared with. */
+  audience?: CreateEntryRequestDto['audience'];
   format?: CreateEntryRequestDto['format'];
   diaryId: number | null;
   /** Seals the entry as a time capsule until this local date and hour, in the writer's time zone. */
@@ -102,6 +104,7 @@ export const createEntriesService = (authFetch: (url: string, options?: RequestI
         tags: entry.tags,
         date: entry.date,
         visibility: entry.visibility ?? 'private',
+        ...(entry.visibility === 'selected' && entry.audience ? { audience: entry.audience } : {}),
         format: entry.format ?? 'plain',
         ...(entry.diaryId ? { diaryId: entry.diaryId } : {}),
         ...(entry.seal ? { seal: entry.seal, visibility: 'private' as const } : {}),

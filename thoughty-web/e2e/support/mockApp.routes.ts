@@ -40,6 +40,7 @@ import { handleAccountEmailRoutes } from "./mockApp.account-email";
 import { handleContentLockRoutes, readMockUnlock } from "./mockApp.content-lock";
 import { handleAccountActivityRoutes } from "./mockApp.account-activity";
 import { handleContactRoutes } from "./mockApp.contact";
+import { handleAudienceRoutes } from "./mockApp.routes.audiences";
 
 async function handleAuthRoutes({
   route,
@@ -421,7 +422,7 @@ export async function registerMockAppRoutes(page: Page, state: MockAppState) {
     if (await handleCloudSyncRoutes(context)) {
       return;
     }
-    if (await handleSocialRoutes(context)) {
+    if (await handleAudienceRoutes(context) || await handleSocialRoutes(context)) {
       return;
     }
     if (await handleMemoirRoutes(context)) {

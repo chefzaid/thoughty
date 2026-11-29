@@ -91,7 +91,8 @@ export function useJournalPeopleCheck<C extends ComposerProps, L extends ListPro
   }, [check, editText, editTitle, editVisibility, editingEntry, onSaveEdit, setEditText, setEditTitle]);
 
   const toggleVisibility = useCallback((entry: Entry) => {
-    if (entry.visibility === 'public') {
+    // Making an entry private shares nothing
+    if (entry.visibility !== 'private') {
       onToggleVisibility(entry);
       return;
     }

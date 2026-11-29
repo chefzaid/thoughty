@@ -1,5 +1,7 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { inFeedFor } from '@/common/entry-audience';
 import {
+  applyFeedVisibility,
   excludeUnreadable,
   findFeedVisibleEntry,
   readableBy,
@@ -32,6 +34,18 @@ describe('public feed visibility', () => {
     const qb = createQueryBuilder();
     excludeUnreadable(qb as never, 'e.user_id', 4);
     expect(qb.andWhere).toHaveBeenCalledWith(readableBy('e.user_id'), { viewerId: 4 });
+  });
+
+  it('shows a viewer public entries and those shared with them, and anyone else public entries alone', () => {
+    const forViewer = createQueryBuilder();
+    applyFeedVisibility(forViewer as never, 4);
+    expect(forViewer.andWhere).toHaveBeenCalledWith(inFeedFor('e', ':feedViewerId'), { feedViewerId: 4 });
+    expect(forViewer.andWhere).toHaveBeenCalledWith('u.deleted_at IS NULL');
+
+    const forNoOne = createQueryBuilder();
+    applyFeedVisibility(forNoOne as never, null);
+    expect(forNoOne.andWhere).toHaveBeenCalledWith(inFeedFor('e', null));
+    expect(String(forNoOne.andWhere.mock.calls[0][0])).not.toContain('selected');
   });
 
   it('finds an entry the viewer may read in one query', async () => {

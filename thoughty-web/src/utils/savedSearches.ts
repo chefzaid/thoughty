@@ -20,7 +20,7 @@ export interface JournalFilterState {
   readonly searchSort: EntrySearchSort;
   readonly filterTags: string[];
   readonly filterDateObj: Date | null;
-  readonly filterVisibility: 'all' | 'public' | 'private';
+  readonly filterVisibility: 'all' | 'public' | 'private' | 'selected';
   readonly filterFavorites: boolean;
   readonly filterArchiveStatus: ArchiveStatusFilter;
   readonly filterMood: MoodFilter;

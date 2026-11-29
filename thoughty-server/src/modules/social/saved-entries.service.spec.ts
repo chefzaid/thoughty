@@ -1,3 +1,4 @@
+import { inFeedFor } from '@/common/entry-audience';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { In } from 'typeorm';
 import { SavedEntry } from '@/database/entities';
@@ -51,9 +52,7 @@ describe('SavedEntriesService', () => {
     expect(insertQb.values).toHaveBeenCalledWith({ userId: 7, entryId: 8 });
     expect(insertQb.orIgnore).toHaveBeenCalled();
     expect(insertQb.execute).toHaveBeenCalled();
-    expect(entryQb.andWhere).toHaveBeenCalledWith('e.visibility = :visibility', {
-      visibility: 'public',
-    });
+    expect(entryQb.andWhere).toHaveBeenCalledWith(inFeedFor('e', ':feedViewerId'), { feedViewerId: expect.any(Number) });
   });
 
   it('removes a save', async () => {

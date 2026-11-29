@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import type { Diary, TranslationFunction as TranslationFn } from '../../types';
 import type { Language } from '../../utils/translations';
@@ -63,7 +64,8 @@ export default function MoveToDiaryDialog({ entry, diaries, isDark, language, on
         : 'border-gray-300 hover:bg-gray-100 has-[:checked]:border-sky-600 has-[:checked]:bg-sky-50';
     const errorClass = isDark ? 'text-red-300' : 'text-red-700';
 
-    return (
+    // Portaled to the body, so no transformed ancestor in the entry list puts a later card over the overlay
+    return createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             {/* Backdrop: a pointer target only; keyboard users close with Escape or Cancel. */}
             <button type="button" className="absolute inset-0 cursor-default bg-black/60" onClick={onClose} aria-hidden="true" tabIndex={-1} />
@@ -128,6 +130,7 @@ export default function MoveToDiaryDialog({ entry, diaries, isDark, language, on
                     </button>
                 </footer>
             </form>
-        </div>
+        </div>,
+        document.body,
     );
 }

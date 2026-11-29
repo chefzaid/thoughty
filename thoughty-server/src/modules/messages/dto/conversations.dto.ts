@@ -94,13 +94,13 @@ export class MessageDto {
     type: MessageEntryDto,
     nullable: true,
     description:
-      'The public entry the message shares, while the current user may read it in the feed; null otherwise',
+      'The entry the message shares (public, or shared with the current user), while they may read it in the feed; null otherwise',
   })
   entry!: MessageEntryDto | null;
 
   @ApiProperty({
     description:
-      'The message shared an entry the current user can no longer read (made private, archived, hidden by moderation or in the recycle bin)',
+      'The message shared an entry the current user can no longer read (made private, no longer shared with them, archived, hidden by moderation or in the recycle bin)',
   })
   entryUnavailable!: boolean;
 }

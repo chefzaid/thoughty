@@ -8,7 +8,7 @@ import { createTestQueryClient } from '../../test/queryClient';
 import { getTranslation } from '../../utils/translations';
 import DiscussWithSomeoneDialog from './DiscussWithSomeoneDialog';
 
-const services = { open: vi.fn(), send: vi.fn(), fetchFollows: vi.fn(), list: vi.fn() };
+const services = { open: vi.fn(), send: vi.fn(), fetchFollows: vi.fn(), list: vi.fn(), fetchEntryAudience: vi.fn() };
 
 vi.mock('../../hooks/useAuthenticatedService', () => ({
   useAuthenticatedService: () => services,
@@ -121,12 +121,44 @@ describe('DiscussWithSomeoneDialog', () => {
     await user.type(screen.getByLabelText('Your message'), 'Look');
     await user.click(screen.getByRole('button', { name: 'Send and open the conversation' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Only a public entry can be shared in a message.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(en('apiError_MESSAGE_ENTRY_NOT_PUBLIC'));
     expect(onClose).not.toHaveBeenCalled();
 
     services.open.mockResolvedValue({ data: null, error: 'messagesOpenError' });
     await user.click(screen.getByRole('button', { name: 'Send and open the conversation' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(en('messagesOpenError'));
+  });
+
+  it('offers an entry shared with selected people only to those of them it can go to, and groups of them alone', async () => {
+    const user = userEvent.setup();
+    services.fetchEntryAudience.mockResolvedValue({ data: { readers: [], lists: [], readerIds: [2, 4] }, error: null });
+    const member = (id: number, username: string) => ({ id, username, avatarUrl: null });
+    const group = (id: number, members: ReturnType<typeof member>[]) => ({
+      id,
+      writer: null,
+      group: { name: `Group ${id}`, creatorId: 1, isCreator: true, canAddMembers: true, members },
+    });
+    services.list.mockResolvedValue({
+      data: { conversations: [group(8, [member(2, 'maya'), member(4, 'lena')]), group(9, [member(2, 'maya'), member(3, 'omar')])] },
+      error: null,
+    });
+    renderDialog({ ...publicEntry, visibility: 'selected' }, { language: 'fr' });
+
+    const dialog = screen.getByRole('dialog', { name: fr('discussWithSomeoneTitle') });
+    expect(dialog).toHaveAccessibleDescription(fr('discussWithSomeoneSelectedRule'));
+    // Omar follows back but was not chosen; only the group whose other members were all chosen
+    await waitFor(() => expect(within(dialog).getAllByRole('radio').map((choice) => choice.closest('label')?.textContent)).toEqual(['maya', 'Group 8']));
+    expect(services.fetchEntryAudience).toHaveBeenCalledWith(42);
+    await user.click(screen.getByRole('radio', { name: 'maya' }));
+    await user.type(screen.getByLabelText(fr('discussWithSomeoneMessage')), 'Regarde');
+    await user.click(screen.getByRole('button', { name: fr('discussWithSomeoneSend') }));
+    await waitFor(() => expect(services.send).toHaveBeenCalledWith(7, 'Regarde', 42));
+  });
+
+  it('says when no writer it is shared with can be written to', async () => {
+    services.fetchEntryAudience.mockResolvedValue({ data: { readers: [], lists: [], readerIds: [9] }, error: null });
+    renderDialog({ ...publicEntry, visibility: 'selected' });
+    expect(await screen.findByText(en('discussWithSomeoneNoReaders'))).toBeInTheDocument();
   });
 
   it('only explains how to share a private entry', async () => {

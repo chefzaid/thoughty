@@ -43,6 +43,14 @@ vi.mock('../VisibilityIcon/VisibilityIcon', () => ({
     default: ({ visibility }: { visibility: string }) => <span data-testid="visibility-icon">{visibility}</span>,
 }));
 
+vi.mock('../Audience/SelectedPeopleButton', () => ({
+    default: ({ entryId, audience, onChoose }: { entryId: number | null; audience: unknown; onChoose: (audience: { readerIds: number[]; listIds: number[] }) => void }) => (
+        <button type="button" data-testid="selected-people" data-entry={String(entryId)} data-audience={JSON.stringify(audience)} onClick={() => onChoose({ readerIds: [], listIds: [5] })}>
+            people
+        </button>
+    ),
+}));
+
 vi.mock('@uiw/react-md-editor/nohighlight', () => ({
     default: ({ onChange }: { onChange?: (value?: string) => void }) => (
         <button type="button" data-testid="md-editor" onClick={() => onChange?.('markdown edit')}>
@@ -271,6 +279,45 @@ describe('EntriesList.helpers', () => {
         expect(onCancelEdit).toHaveBeenCalledTimes(1);
         expect(screen.getByTestId('attachment-upload')).toBeInTheDocument();
         expect(screen.getByTestId('visibility-icon')).toHaveTextContent('private');
+    });
+
+    it('chooses new readers for the entry being edited, keeping those it has until then', () => {
+        const setEditVisibility = vi.fn();
+        const setEditAudience = vi.fn();
+        const edit = (editVisibility: 'private' | 'selected', editAudience: { readerIds: number[]; listIds: number[] } | null) => (
+            <EditForm
+                config={{ theme: 'light' } as never}
+                entryId={42}
+                editText="Text"
+                setEditText={vi.fn()}
+                editDate={new Date('2024-01-15')}
+                setEditDate={vi.fn()}
+                allTags={[]}
+                tagMetadata={{}}
+                editTags={[]}
+                setEditTags={vi.fn()}
+                editVisibility={editVisibility}
+                setEditVisibility={setEditVisibility}
+                editAudience={editAudience}
+                setEditAudience={setEditAudience}
+                editFormat="plain"
+                setEditFormat={vi.fn()}
+                onSaveEdit={vi.fn()}
+                onCancelEdit={vi.fn()}
+                t={t}
+            />
+        );
+        const { rerender } = render(edit('selected', null));
+        // The entry's own readers are read while none is chosen here
+        expect(screen.getByTestId('selected-people')).toHaveAttribute('data-entry', '42');
+        fireEvent.click(screen.getByTestId('selected-people'));
+        expect(setEditAudience).toHaveBeenCalledWith({ readerIds: [], listIds: [5] });
+        expect(setEditVisibility).toHaveBeenCalledWith('selected');
+
+        rerender(edit('private', null));
+        expect(screen.getByTestId('selected-people')).toHaveAttribute('data-entry', 'null');
+        fireEvent.click(screen.getByTitle('private'));
+        expect(setEditVisibility.mock.calls.at(-1)?.[0]('private')).toBe('public');
     });
 
     it('shows the place field with Places on entries on, or for an entry that already has a place, and keeps it while it is cleared', () => {

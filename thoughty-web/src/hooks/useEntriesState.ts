@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { nextToggledVisibility } from '../utils/entryVisibility';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ArchiveStatusFilter, type Entry, type EntryBacklink, type EntrySearchSort, type GroupedEntries, type SourceEntryInfo } from '../types';
 import { useApiServices } from './useApiServices';
@@ -59,7 +60,7 @@ export const useEntries = (
   const sendingTasksRef = useRef(new Set<number>());
   const [filterTags, setFilterTags] = useState<string[]>([]);
   const [filterDateObj, setFilterDateObj] = useState<Date | null>(null);
-  const [filterVisibility, setFilterVisibility] = useState<'all' | 'public' | 'private'>('all');
+  const [filterVisibility, setFilterVisibility] = useState<'all' | 'public' | 'private' | 'selected'>('all');
   const [filterFavorites, setFilterFavorites] = useState<boolean>(false);
   const [filterArchiveStatus, setFilterArchiveStatus] = useState<ArchiveStatusFilter>('active');
   const [filterMood, setFilterMood] = useState<MoodFilter>('');
@@ -184,7 +185,7 @@ export const useEntries = (
   }, [queryClient]);
 
   const toggleVisibility = useCallback(async (entry: Entry) => {
-    const newVisibility = entry.visibility === 'public' ? 'private' : 'public';
+    const newVisibility = nextToggledVisibility(entry.visibility);
     const success = await entriesService.toggleVisibility(entry.id, newVisibility);
     if (success) {
       await refreshEntryQueries();

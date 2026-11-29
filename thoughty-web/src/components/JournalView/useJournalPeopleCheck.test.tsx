@@ -130,6 +130,11 @@ describe('useJournalPeopleCheck', () => {
     const shared = entry(6, 'Paul only', 'public');
     checked.entriesList.onToggleVisibility(shared);
     expect(props.entriesList.onToggleVisibility).toHaveBeenCalledWith(shared);
+    // One shared with selected people is made private by its switch too, without a check
+    const chosen = entry(8, 'Tea with Marie', 'selected');
+    checked.entriesList.onToggleVisibility(chosen);
+    expect(props.entriesList.onToggleVisibility).toHaveBeenLastCalledWith(chosen);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     const named = entry(7, 'Tea with Marie');
     checked.entriesList.onToggleVisibility(named);

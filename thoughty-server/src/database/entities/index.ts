@@ -47,3 +47,7 @@ export * from './conversation.entity';
 export * from './conversation-member.entity';
 export * from './message.entity';
 export * from './message-deletion.entity';
+export * from './reader-list.entity';
+export * from './reader-list-member.entity';
+export * from './entry-reader.entity';
+export * from './entry-reader-list.entity';

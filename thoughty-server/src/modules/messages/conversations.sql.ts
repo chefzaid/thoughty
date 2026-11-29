@@ -8,6 +8,8 @@
  * for them.
  */
 
+import { inFeedFor } from '@/common/entry-audience';
+
 /** The writer in `column` and the reader follow each other, both follows approved. */
 export function followEachOther(column: string): string {
   return `(EXISTS (
@@ -28,12 +30,12 @@ export function requestToReader(c: string): string {
   return `(${c}.request_status IN ('pending', 'declined') AND ${c}.requested_by_id <> $1)`;
 }
 
-/** The entry `e` is in the public feed: public, visible to moderation, not archived and outside the recycle bin. */
+/**
+ * The entry `e` is in the public feed, for anyone: public, visible to moderation, not archived and outside the
+ * recycle bin (`inFeedFor` without a reader).
+ */
 export function inPublicFeed(e: string): string {
-  return `${e}.visibility = 'public'
-   AND ${e}.moderation_status = 'visible'
-   AND ${e}.is_archived = false
-   AND ${e}.deleted_at IS NULL`;
+  return inFeedFor(e, null);
 }
 
 /** Neither the reader nor the writer in `column` has blocked the other. */
@@ -88,15 +90,15 @@ export function groupMembersJson(conversation: string, fields: string): string {
 }
 
 /**
- * The entry a message (`m`) shares, as `se`, only while the reader may read it in the feed: public, visible to
- * moderation, not archived and outside the recycle bin, by a writer neither blocked by the reader nor blocking
- * them, and either the reader's own or by a writer who does not approve their followers or approved the reader's
- * follow. Otherwise `se` is empty and the message says the entry is no longer shared. In a group, each member is
- * shown the entry by this rule for them.
+ * The entry a message (`m`) shares, as `se`, only while the reader may read it in the feed (`inFeedFor`): public or
+ * shared with them, visible to moderation, not archived and outside the recycle bin, by a writer neither blocked by
+ * the reader nor blocking them, and either the reader's own or by a writer who does not approve their followers or
+ * approved the reader's follow. Otherwise `se` is empty and the message says the entry is no longer shared. In a
+ * group, each member is shown the entry by this rule for them.
  */
 const SHARED_ENTRY_JOIN = `
   LEFT JOIN entries se ON se.id = m.entry_id
-   AND ${inPublicFeed('se')}
+   AND ${inFeedFor('se', '$1')}
    AND ${notBlockedEitherWay('se.user_id')}
    AND (se.user_id = $1
      OR NOT EXISTS (SELECT 1 FROM users aw WHERE aw.id = se.user_id AND aw.followers_by_approval)
@@ -218,14 +220,26 @@ export const PURGE_UNKEPT_MESSAGES_SQL = `
 `;
 
 /**
- * The sender's (`$1`) entry `$2` when a message may share it: theirs, public, visible to moderation, not archived
- * and outside the recycle bin, so the writer they follow each other with can already read it in the feed.
+ * The sender's (`$1`) entry `$2` when a message may share it: theirs, public or shared with selected people,
+ * visible to moderation, not archived and outside the recycle bin, so the writers they follow each other with can
+ * read it in the feed; and, among the writers it would reach (`$3`), those the feed does not show it to
+ * (`outsiders`): someone an entry shared with selected people was not shared with.
  */
 export const SHAREABLE_ENTRY_SQL = `
   SELECT e.id, to_char(e.date, 'YYYY-MM-DD') AS date, e.index, e.title,
-         (e.visibility = 'public' AND e.moderation_status = 'visible' AND e.is_archived = false) AS shareable
+         (e.visibility IN ('public', 'selected') AND e.moderation_status = 'visible' AND e.is_archived = false)
+           AS shareable,
+         (SELECT COUNT(*)::int FROM unnest($3::int[]) AS r(id) WHERE NOT (${inFeedFor('e', 'r.id')})) AS outsiders
     FROM entries e
    WHERE e.id = $2 AND e.user_id = $1 AND e.deleted_at IS NULL
+`;
+
+/** The writers other than the sender (`$2`) in the conversation `$1` whose accounts are not deleted. */
+export const OTHER_MEMBERS_SQL = `
+  SELECT cm.user_id AS id
+    FROM conversation_members cm
+    JOIN users cu ON cu.id = cm.user_id AND cu.deleted_at IS NULL
+   WHERE cm.conversation_id = $1 AND cm.user_id <> $2
 `;
 
 /**

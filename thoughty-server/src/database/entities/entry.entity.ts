@@ -14,6 +14,13 @@ import { User } from './user.entity';
 import { Diary } from './diary.entity';
 import { Attachment } from './attachment.entity';
 
+/**
+ * Who reads an entry: its writer alone (`private`), the public feed (`public`), or only the approved followers its
+ * writer chose, one by one or by list (`selected`, see `entry_readers` and `entry_reader_lists`).
+ */
+export const ENTRY_VISIBILITIES = ['private', 'public', 'selected'] as const;
+export type EntryVisibilityLevel = (typeof ENTRY_VISIBILITIES)[number];
+
 /** Who may comment on a public entry: anyone, the writer's followers, or no one (`closed`). */
 export const COMMENT_POLICIES = ['everyone', 'followers', 'closed'] as const;
 export type CommentPolicy = (typeof COMMENT_POLICIES)[number];
@@ -104,7 +111,7 @@ export class Entry {
   format: 'plain' | 'markdown';
 
   @Column({ type: 'varchar', length: 20, default: 'private' })
-  visibility: 'public' | 'private';
+  visibility: EntryVisibilityLevel;
 
   @Column({ name: 'moderation_status', type: 'varchar', length: 20, default: 'visible' })
   moderationStatus: 'visible' | 'hidden' | 'under_review' | 'removed';

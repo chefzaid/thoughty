@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
 import { NotificationRead } from '@/database/entities';
+import { inFeedFor } from '@/common/entry-audience';
 import {
   groupMembersJson,
   requestToReader,
@@ -26,8 +27,9 @@ export const NOTIFICATION_EXCERPT_LENGTH = 140;
  * Only what is still there counts: a like
  * taken back, a comment removed or hidden, a follow ended or an account deleted takes its notification away. It
  * leaves out the reader's own doings, everyone they blocked or who blocked them and the writers they muted, as
- * the feed does, and anything about an entry the feed no longer shows (private again, archived, moderated, in the
- * recycle bin, or by a writer blocked either way), since that is where a notification leads.
+ * the feed does, and anything about an entry the feed no longer shows the reader (private again, no longer shared
+ * with them, archived, moderated, in the recycle bin, or by a writer blocked either way), since that is where a
+ * notification leads.
  */
 const ACTIVITY_CTE = `
   WITH blocked AS (
@@ -96,10 +98,7 @@ const ACTIVITY_FROM = `
     AND a.actor_id NOT IN (SELECT id FROM hidden)
     AND (
       a.entry_id IS NULL OR (
-        e.visibility = 'public'
-        AND e.moderation_status = 'visible'
-        AND e.is_archived = false
-        AND e.deleted_at IS NULL
+        ${inFeedFor('e', '$1')}
         AND eu.deleted_at IS NULL
         AND e.user_id NOT IN (SELECT id FROM blocked)
       )

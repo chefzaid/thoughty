@@ -312,7 +312,7 @@ describe('EntriesService', () => {
 
     const result = await service.updateVisibility(1, 1, 'public');
 
-    expect(entriesCommandService.updateVisibility).toHaveBeenCalledWith(1, 1, 'public');
+    expect(entriesCommandService.updateVisibility).toHaveBeenCalledWith(1, 1, 'public', undefined);
     expect(result).toEqual({ success: true, entry: expect.objectContaining({ id: 1, visibility: 'public' }) });
   });
 

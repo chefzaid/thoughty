@@ -5,6 +5,7 @@ import {
   type MockAppState,
   type MockEntry,
 } from './mockApp.shared';
+import { withAudience } from './mockApp.routes.audiences';
 import { fulfillApiError, fulfillJson, mockLocation, readQueryFlag, toEntryMutationResponse, toRevisionResponse, type RouteContext } from './mockApp.route-utils';
 import type { components } from '../../src/generated/openapi';
 import { matchMockSearch, type MockSearchResult } from './mockApp.search';
@@ -145,7 +146,8 @@ async function handleEntriesCollectionRoute({ route, request, pathname, state }:
     location?: components['schemas']['EntryLocationDto'] | null;
     tags: string[];
     date: string;
-    visibility?: 'public' | 'private' | null;
+    visibility?: MockEntry['visibility'] | null;
+    audience?: MockEntry['audience'];
     format?: 'plain' | 'markdown';
     diaryId?: number | null;
     seal?: { opensOn: string; openHour?: number };
@@ -162,7 +164,7 @@ async function handleEntriesCollectionRoute({ route, request, pathname, state }:
     location: mockLocation(payload.location),
     content: payload.text,
     tags: resolveTags(state, payload.tags, payload.diaryId ?? state.diaries.find((diary) => diary.isDefault)?.id ?? 1),
-    visibility: payload.visibility || 'private',
+    ...withAudience(null, payload.visibility || 'private', payload.audience),
     format: payload.format || 'plain',
     // Without a diary the API writes to the default one, as quick capture relies on
     diaryId: payload.diaryId ?? state.diaries.find((diary) => diary.isDefault)?.id ?? 1,
@@ -209,7 +211,8 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
     const payload = request.postDataJSON() as {
       ids: number[];
       action: 'delete' | 'visibility' | 'tags' | 'move' | 'archive' | 'rephrase';
-      visibility?: 'public' | 'private';
+      visibility?: MockEntry['visibility'];
+      audience?: MockEntry['audience'];
       tags?: string[];
       diaryId?: number;
       isArchived?: boolean;
@@ -226,7 +229,7 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
         }
 
         if (payload.action === 'visibility' && payload.visibility) {
-          return { ...entry, visibility: payload.visibility };
+          return { ...entry, ...withAudience(entry, payload.visibility, payload.audience) };
         }
         if (payload.action === 'tags') {
           return { ...entry, tags: unique([...(entry.tags || []), ...(payload.tags || [])]) };
@@ -303,7 +306,8 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
       location?: components['schemas']['EntryLocationDto'] | null;
       tags: string[];
       date: string;
-      visibility: 'public' | 'private';
+      visibility: MockEntry['visibility'];
+      audience?: MockEntry['audience'];
       format?: 'plain' | 'markdown';
     };
 
@@ -340,7 +344,7 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
         content: payload.text,
         tags: resolveTags(state, payload.tags, entry.diaryId ?? 1),
         date: payload.date,
-        visibility: payload.visibility,
+        ...withAudience(entry, payload.visibility, payload.audience),
         format: payload.format || 'plain',
       };
       placeInlineImages(state, updated, entry.content);
@@ -418,10 +422,10 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
   const toggleVisibilityMatch = /^\/api\/entries\/(\d+)\/visibility$/.exec(pathname);
   if (toggleVisibilityMatch && request.method() === 'PATCH') {
     const entryId = Number(toggleVisibilityMatch[1]);
-    const payload = request.postDataJSON() as { visibility: 'public' | 'private' };
+    const payload = request.postDataJSON() as { visibility: MockEntry['visibility']; audience?: MockEntry['audience'] };
 
     state.entries = state.entries.map((entry) =>
-      entry.id === entryId ? { ...entry, visibility: payload.visibility } : entry,
+      entry.id === entryId ? { ...entry, ...withAudience(entry, payload.visibility, payload.audience) } : entry,
     );
     await fulfillJson(route, toEntryMutationResponse(state, entryId));
     return true;

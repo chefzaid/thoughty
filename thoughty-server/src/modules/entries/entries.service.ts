@@ -4,6 +4,7 @@ import {
   CreateEntryDto,
   UpdateEntryDto,
   UpdateEntryTaskDto,
+  UpdateVisibilityDto,
   GetEntriesQueryDto,
   GetFirstEntryQueryDto,
   GetEntryByDateQueryDto,
@@ -135,9 +136,10 @@ export class EntriesService {
   async updateVisibility(
     userId: number,
     id: number,
-    visibility: 'public' | 'private',
+    visibility: UpdateVisibilityDto['visibility'],
+    audience?: UpdateVisibilityDto['audience'],
   ): Promise<EntryMutationResponseDto> {
-    const result = await this.entriesCommandService.updateVisibility(userId, id, visibility);
+    const result = await this.entriesCommandService.updateVisibility(userId, id, visibility, audience);
     return { success: result.success, entry: toEntryResponse(result.entry) };
   }
 

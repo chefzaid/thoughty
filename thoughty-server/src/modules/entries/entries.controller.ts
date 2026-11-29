@@ -349,17 +349,22 @@ export class EntriesController {
   }
 
   @Patch(':id/visibility')
-  @ApiOperation({ summary: 'Toggle visibility of an entry' })
+  @ApiOperation({ summary: 'Make an entry private, public, or shared with selected people (`audience`)' })
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Visibility updated', type: EntryMutationResponseDto })
-  @ApiResponse({ status: 409, description: 'The entry is a sealed time capsule, which stays private' })
-  @ApiResponse({ status: 503, description: 'FEATURE_DISABLED: making a private entry public while public sharing is off' })
+  @ApiResponse({
+    status: 400,
+    description: 'AUDIENCE_REQUIRED: `selected` names no one; AUDIENCE_NOT_FOLLOWER: someone named is not an approved follower',
+  })
+  @ApiResponse({ status: 404, description: 'ENTRY_NOT_FOUND, or READER_LIST_NOT_FOUND for a list that is not the writer’s' })
+  @ApiResponse({ status: 409, description: 'The entry is a sealed time capsule, or locked, which stays private' })
+  @ApiResponse({ status: 503, description: 'FEATURE_DISABLED: sharing a private entry while public sharing is off' })
   async updateVisibility(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateVisibilityDto,
   ) {
-    return this.entriesService.updateVisibility(user.userId, id, dto.visibility);
+    return this.entriesService.updateVisibility(user.userId, id, dto.visibility, dto.audience);
   }
 
   @Patch(':id/favorite')

@@ -53,7 +53,7 @@ export interface Config {
 
 export type Theme = 'light' | 'dark';
 export type Visibility = 'public' | 'private';
-export type VisibilityFilter = 'all' | 'public' | 'private';
+export type VisibilityFilter = 'all' | 'public' | 'private' | 'selected';
 export type ArchiveStatusFilter = 'all' | 'active' | 'archived';
 
 export type FontFamilyPreference = 'system' | 'serif' | 'modern' | 'mono' | 'legible';

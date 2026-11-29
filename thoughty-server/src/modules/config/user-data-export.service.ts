@@ -44,6 +44,7 @@ import { isPlaceholderEmail } from '@/common/utils/placeholder-email.util';
 import { entryLocationOf } from '@/common/utils/entry-location.util';
 import { AccountActivityService } from '@/modules/auth/account-activity/account-activity.service';
 import {
+  collectAudiences,
   CONVERSATIONS_DOWNLOAD_SQL,
   type ConversationDownloadRow,
   exportConversations,
@@ -129,7 +130,7 @@ export class UserDataExportService {
     if (!isContentUnlocked(userId) && (await holdsLockedContent(this.entryRepository, userId))) {
       throw apiError(ContentLockedException, 'CONTENT_LOCKED');
     }
-    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail] = await Promise.all([
+    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail, audiences] = await Promise.all([
       this.userRepository.findOne({ where: { id: userId } }),
       // With each diary's own writing reminder hour, when it has one
       this.diaryRepository.find({ where: { userId }, order: { position: 'ASC' }, relations: { writingReminder: true } }),
@@ -161,6 +162,7 @@ export class UserDataExportService {
       this.writingReminderEmailRepository.findOne({ where: { userId } }),
       this.calendarEventRepository.find({ where: { userId }, order: { createdAt: 'ASC', id: 'ASC' } }),
       this.yearReviewEmailRepository.findOne({ where: { userId } }),
+      collectAudiences(this.entryRepository, userId),
     ]);
 
     const safeUser = user
@@ -225,6 +227,8 @@ export class UserDataExportService {
         tags: entry.tags,
         format: entry.format,
         visibility: entry.visibility,
+        // Shared with selected people: the writers chosen one by one and the lists chosen (`readerLists`)
+        audience: audiences.byEntry.get(entry.id) ?? null,
         commentPolicy: entry.commentPolicy,
         isFavorite: entry.isFavorite,
         createdAt: entry.createdAt,
@@ -234,6 +238,8 @@ export class UserDataExportService {
         importedAt: entry.importedAt,
         isLocked: entry.isLocked,
       })),
+      // The lists of approved followers the writer shares entries with
+      readerLists: audiences.readerLists,
       revisions: revisions.map((revision) => ({
         id: revision.id,
         entryId: revision.entryId,

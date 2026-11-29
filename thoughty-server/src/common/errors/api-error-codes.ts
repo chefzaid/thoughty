@@ -245,11 +245,19 @@ export const API_ERROR_MESSAGES = {
   COMMENTS_FOLLOWERS_ONLY: 'Only followers of its writer can comment on this entry',
   COMMENT_PIN_HIDDEN: 'Show this comment again before pinning it',
   FEATURE_REQUEST_NOT_FOUND: 'Feature request not found',
+  // Entries shared with selected people, and the lists of approved followers to share them with.
+  AUDIENCE_REQUIRED: 'Choose at least one person or list to share this entry with',
+  AUDIENCE_NOT_FOLLOWER: 'Only your approved followers can be chosen',
+  READER_LIST_NOT_FOUND: 'List not found',
+  READER_LIST_NAME_TAKEN: 'You already have a list with this name',
+  READER_LIST_LIMIT_REACHED: 'You have reached the limit of 50 lists',
   // Messages between writers who follow each other.
   SOCIAL_CANNOT_MESSAGE_SELF: 'You cannot write to yourself',
   CONVERSATION_NOT_FOUND: 'Conversation not found',
   CONVERSATION_READ_ONLY: 'You can write only to a writer who follows you and whom you follow',
-  MESSAGE_ENTRY_NOT_PUBLIC: 'Only a public entry can be shared in a message',
+  MESSAGE_ENTRY_NOT_PUBLIC: 'Only a public entry, or one shared with selected people, can be shared in a message',
+  // An entry shared with selected people goes only to writers it was shared with.
+  MESSAGE_ENTRY_NOT_SHARED: 'This entry is not shared with everyone this message would reach',
   MESSAGE_NOT_FOUND: 'Message not found',
   MESSAGE_REQUEST_PENDING: 'Your message request is waiting for this writer to accept it',
   MESSAGE_REQUEST_NOT_FOUND: 'Message request not found',

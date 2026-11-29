@@ -29,6 +29,12 @@ describe('EntriesCommandService with locked entries', () => {
     entryRepository.save.mockImplementation(async (value: unknown) => value);
 
     await expectApiError(service.updateVisibility(1, 3, 'public'), ConflictException, 'CONTENT_LOCKED_PRIVATE');
+    // Nor is it shared with selected people
+    await expectApiError(
+      service.updateVisibility(1, 3, 'selected', { readerIds: [7], listIds: [] }),
+      ConflictException,
+      'CONTENT_LOCKED_PRIVATE',
+    );
     await expect(service.updateVisibility(1, 3, 'private')).resolves.toMatchObject({ success: true });
   });
 

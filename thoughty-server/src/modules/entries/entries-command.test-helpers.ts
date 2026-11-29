@@ -13,6 +13,7 @@ export interface EntriesCommandTestBed {
   entryMentions: Record<string, jest.Mock>;
   timeCapsules: Record<string, jest.Mock>;
   inlineImages: Record<string, jest.Mock>;
+  audiences: Record<string, jest.Mock>;
 }
 
 /**
@@ -65,6 +66,12 @@ export function createEntriesCommandTestBed(flags: Partial<Record<FeatureFlag, b
     attachPlaced: jest.fn().mockResolvedValue(undefined),
   };
 
+  // Sharing with selected people keeps every audience as it is unless a spec says otherwise
+  const audiences = {
+    plan: jest.fn().mockResolvedValue({ kind: 'keep' }),
+    apply: jest.fn().mockResolvedValue(undefined),
+  };
+
   const service = new EntriesCommandService(
     entryRepository as never,
     revisionRepository as never,
@@ -75,7 +82,8 @@ export function createEntriesCommandTestBed(flags: Partial<Record<FeatureFlag, b
     timeCapsules as never,
     inlineImages as never,
     featureFlagsWith(flags),
+    audiences as never,
   );
 
-  return { service, entryRepository, revisionRepository, diaryRepository, entryTaggingService, configService, entryMentions, timeCapsules, inlineImages };
+  return { service, entryRepository, revisionRepository, diaryRepository, entryTaggingService, configService, entryMentions, timeCapsules, inlineImages, audiences };
 }

@@ -14,7 +14,7 @@ import type { Person } from '../../services/api/peopleService';
 import PersonFilterSelect from './PersonFilterSelect';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 
-type VisibilityFilter = 'all' | 'public' | 'private';
+type VisibilityFilter = 'all' | 'public' | 'private' | 'selected';
 
 interface FilterControlsProps {
     readonly search: string;
@@ -136,7 +136,7 @@ function FilterControls({
     };
 
     const cycleVisibility = (): void => {
-        const order: VisibilityFilter[] = ['all', 'public', 'private'];
+        const order: VisibilityFilter[] = ['all', 'public', 'private', 'selected'];
         const currentIndex = order.indexOf(filterVisibility);
         const nextIndex = (currentIndex + 1) % order.length;
         setFilterVisibility(order[nextIndex] ?? 'all');
@@ -148,6 +148,9 @@ function FilterControls({
         }
         if (filterVisibility === 'private') {
             return `bg-gray-500/10 border-gray-500/50 ${tintedTextClass('gray', theme)} hover:bg-gray-500/20`;
+        }
+        if (filterVisibility === 'selected') {
+            return `bg-sky-500/10 border-sky-500/50 ${tintedTextClass('sky', theme)} hover:bg-sky-500/20`;
         }
 
         if (isLight) {
@@ -218,10 +221,8 @@ function FilterControls({
     };
 
     const getVisibilityIcon = () => {
-        if (filterVisibility === 'public') {
-            return <VisibilityIcon visibility="public" className="h-4 w-4" />;
-        } else if (filterVisibility === 'private') {
-            return <VisibilityIcon visibility="private" className="h-4 w-4" />;
+        if (filterVisibility !== 'all') {
+            return <VisibilityIcon visibility={filterVisibility} className="h-4 w-4" />;
         }
         return (
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

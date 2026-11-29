@@ -68,7 +68,7 @@ test.describe('Recycle bin', () => {
     const { state } = await setupMockApp(page, { startAuthenticated: true, initialEntries: [harbor, market], initialTrash: [orphan] });
     await page.goto('/journal?diary=all');
 
-    await page.getByRole('button', { name: 'Select' }).click();
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
     await page.locator('#entry-501 input[type="checkbox"]').check();
     await page.locator('#entry-502 input[type="checkbox"]').check();
     await page.getByRole('button', { name: 'Delete', exact: true }).click();

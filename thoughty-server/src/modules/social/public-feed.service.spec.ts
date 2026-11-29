@@ -1,3 +1,4 @@
+import { inFeedFor } from '@/common/entry-audience';
 import { PublicFeedService } from './public-feed.service';
 
 function createQueryBuilder() {
@@ -105,6 +106,7 @@ describe('PublicFeedService', () => {
           likeCount: 6,
           liked: true,
           saved: true,
+          visibility: 'public',
           locked: false,
           author: {
             id: 3,
@@ -135,9 +137,8 @@ describe('PublicFeedService', () => {
     // Recorded moods are private: the feed neither reads nor returns them
     expect(qb.select.mock.calls[0][0]).not.toEqual(expect.arrayContaining(['e.mood']));
     expect(qb.select.mock.calls[0][0]).not.toEqual(expect.arrayContaining(['e.feelings']));
-    expect(qb.andWhere).toHaveBeenCalledWith('e.moderation_status = :moderationStatus', {
-      moderationStatus: 'visible',
-    });
+    // The one rule for what the feed shows the reader: public entries and those shared with them
+    expect(qb.andWhere).toHaveBeenCalledWith(inFeedFor('e', ':feedViewerId'), { feedViewerId: 7 });
     expect(qb.andWhere).toHaveBeenCalledWith('e.user_id != :userId', { userId: 7 });
     expect(qb.andWhere).toHaveBeenCalledWith('u.deleted_at IS NULL');
     expect(qb.orderBy).toHaveBeenCalledWith('e.createdAt', 'DESC');
@@ -165,7 +166,7 @@ describe('PublicFeedService', () => {
     await service.getFeed(7, { scope: 'following' });
 
     const [condition, parameters] = qb.andWhere.mock.calls.find(([sql]) =>
-      String(sql).includes('user_follows'),
+      String(sql).includes('topic_follows'),
     )!;
     expect(condition).toContain(
       "e.user_id IN (SELECT f.followed_id FROM user_follows f WHERE f.follower_id = :userId AND f.status = 'approved')",
@@ -386,6 +387,7 @@ describe('PublicFeedService', () => {
       likeCount: 0,
       liked: false,
       saved: true,
+      visibility: 'public',
       locked: true,
       author: {
         id: 3,

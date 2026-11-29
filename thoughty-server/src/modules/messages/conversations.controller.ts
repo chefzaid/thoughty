@@ -106,7 +106,7 @@ export class ConversationsController {
   @ApiResponse({
     status: 400,
     description:
-      'The message is empty or longer than 2000 characters, or the entry to share is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)',
+      'The message is empty or longer than 2000 characters, or the entry to share is not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with the other writers (`MESSAGE_ENTRY_NOT_SHARED`)',
   })
   @ApiResponse({ status: 403, description: 'You and the other writer no longer follow each other' })
   @ApiResponse({

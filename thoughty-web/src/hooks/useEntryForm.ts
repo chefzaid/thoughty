@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import type { Attachment, Config, Diary } from '../types';
+import type { Attachment, Config, Diary, Entry } from '../types';
+import type { EntryAudienceInput } from '../services/api/audiencesService';
 import { getAutoTagLimit } from '../utils/autoTagLimit';
 import { composerDiaryId, diaryAiMode, isDiaryAiModeRefusal } from '../utils/diaryAi';
 import { confirmAiRequest, type AiRequestDiary, type RequestAiConsent } from '../components/DiaryAi/aiConsent';
@@ -36,7 +37,7 @@ interface SavedComposer {
   readonly location: EntryLocationDraft;
   readonly timeCapsule: TimeCapsuleDraft | null;
   readonly tags: string[];
-  readonly chosenVisibility: 'public' | 'private' | null;
+  readonly chosenVisibility: Entry['visibility'] | null;
   readonly pendingFiles: readonly File[];
   readonly uploadedAttachments: readonly Attachment[];
 }
@@ -67,7 +68,9 @@ export const useEntryForm = (
   const [timeCapsule, setTimeCapsule] = useState<TimeCapsuleDraft | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [chosenVisibility, setVisibility] = useState<'public' | 'private' | null>(null);
+  const [chosenVisibility, setVisibility] = useState<Entry['visibility'] | null>(null);
+  /** Who a new entry shared with selected people is for; chosen in its dialog, saved with the entry. */
+  const [audience, setAudience] = useState<EntryAudienceInput | null>(null);
   // While public sharing is switched off, a new entry is saved private whatever the default or the choice
   const publicSharing = useFeatureFlag('publicSharing');
   const visibility = publicSharing ? chosenVisibility : 'private';
@@ -206,6 +209,7 @@ export const useEntryForm = (
         tags,
         date: formatEntryDate(selectedDate),
         visibility,
+        ...(visibility === 'selected' && audience ? { audience } : {}),
         format,
         diaryId: currentDiaryId,
         seal: timeCapsule ? { ...timeCapsule, timeZone: browserTimeZone() } : null,
@@ -230,6 +234,7 @@ export const useEntryForm = (
 
       setSavedEntry({ id: result.entryId, mood, crisisSignal: hasCrisisSignal(title, newEntryText) });
       onDraftPublished();
+      setAudience(null);
       clearSavedEntry({ text: newEntryText, title, timeOfDay, mood, feelings, location, timeCapsule, tags, chosenVisibility, pendingFiles, uploadedAttachments });
       onSuccess();
       if (composerAiMode === 'local' && aiFeature) {
@@ -253,7 +258,7 @@ export const useEntryForm = (
     } finally {
       saving.current = false;
     }
-  }, [aiFeature, attachmentsService, autoTagLimit, chosenVisibility, clearSavedEntry, composerAiMode, config.language, currentDiaryId, entriesService, feelings, format, localAiService, location, mood, newEntryText, onDraftPublished, onSuccess, pendingFiles, selectedDate, tags, timeCapsule, timeOfDay, title, uploadedAttachments, validateEntryForm, visibility]);
+  }, [aiFeature, attachmentsService, audience, autoTagLimit, chosenVisibility, clearSavedEntry, composerAiMode, config.language, currentDiaryId, entriesService, feelings, format, localAiService, location, mood, newEntryText, onDraftPublished, onSuccess, pendingFiles, selectedDate, tags, timeCapsule, timeOfDay, title, uploadedAttachments, validateEntryForm, visibility]);
 
   const addPendingFile = useCallback((file: File) => {
     setPendingFiles((prev) => [...prev, file]);
@@ -317,6 +322,8 @@ export const useEntryForm = (
     setSelectedDate,
     visibility,
     setVisibility,
+    audience,
+    setAudience,
     format,
     setFormat,
     formError,

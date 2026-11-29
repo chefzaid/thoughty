@@ -115,9 +115,16 @@ describe('FilterControls', () => {
     expect(mockSetFilterVisibility).toHaveBeenCalledWith('private');
   });
 
-  it('cycles from private to all', () => {
-    render(<FilterControls {...defaultProps} filterVisibility="private" />);
+  it('cycles from private to selected people, and from selected people to all', () => {
+    const { unmount } = render(<FilterControls {...defaultProps} filterVisibility="private" />);
+    fireEvent.click(screen.getByTitle('visibilityFilter'));
+    expect(mockSetFilterVisibility).toHaveBeenCalledWith('selected');
+    unmount();
+
+    render(<FilterControls {...defaultProps} filterVisibility="selected" />);
     const visibilityButton = screen.getByTitle('visibilityFilter');
+    expect(visibilityButton).toHaveTextContent('selected');
+    expect(visibilityButton.className).toContain('border-sky-500/50');
     fireEvent.click(visibilityButton);
     expect(mockSetFilterVisibility).toHaveBeenCalledWith('all');
   });

@@ -29,7 +29,7 @@ test.describe('Journal bulk archive actions', () => {
     });
 
     await page.goto('/journal?diary=all');
-    await page.getByRole('button', { name: 'Select' }).click();
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
     await page.locator('#entry-101 input[type="checkbox"]').check();
     await page.locator('#entry-103 input[type="checkbox"]').check();
 

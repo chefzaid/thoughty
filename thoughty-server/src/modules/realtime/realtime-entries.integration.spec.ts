@@ -160,7 +160,7 @@ describePostgres('Real-time public entries on PostgreSQL', () => {
 
     await expect(
       dataSource.transaction(async (manager) => {
-        await notifyRealtime(manager, [entryPublished(ids.alice)]);
+        await notifyRealtime(manager, [entryPublished(ids.alice, [entryId])]);
         throw new Error('rolled back');
       }),
     ).rejects.toThrow('rolled back');
@@ -168,7 +168,7 @@ describePostgres('Real-time public entries on PostgreSQL', () => {
     await notifyRealtime(dataSource, activityFor(ids.bob, ids.alice));
     expect(await nextEvent(bob)).toEqual({ type: 'activity' });
 
-    await announcePublished(dataSource, ids.alice, [{ visibility: 'public' }]);
+    await announcePublished(dataSource, ids.alice, [{ id: entryId, visibility: 'public' }]);
 
     // Not even who published
     expect(await nextEvent(bob)).toEqual({ type: 'feed' });
