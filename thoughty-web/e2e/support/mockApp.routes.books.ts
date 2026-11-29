@@ -2,6 +2,7 @@ import type { components } from "../../src/generated/openapi";
 import { type MockAppState, type MockEntry } from "./mockApp.shared";
 import { fulfillApiError, fulfillJson, readQueryFlag, type RouteContext } from "./mockApp.route-utils";
 import { getFilteredEntries } from "./mockApp.routes.entries";
+import { ownEntries } from "./mockApp.social-shared";
 import { byStart, mockEraContains, type MockLifeEra } from "./mockApp.routes.life-eras";
 import { buildMockBookPdf } from "./mockBookPdf";
 import { bookInlineImages } from "./mockApp.routes.attachments";
@@ -53,7 +54,7 @@ function pickedIds(raw: string | null): number[] {
 }
 
 /** The entries a book can hold, as `BookEntrySourceService` reads them: sealed time capsules stay out until they open. */
-const bookableEntries = (state: MockAppState) => state.entries.filter((entry) => !isMockSealed(entry));
+const bookableEntries = (state: MockAppState) => ownEntries(state).filter((entry) => !isMockSealed(entry));
 
 /** The entries a book request selects, as `BookEntrySourceService` selects them; the recycle bin is never among them. */
 function selectEntries(state: MockAppState, params: URLSearchParams): BookSelection {

@@ -12,6 +12,7 @@ import { mockCurrentDate, mockOnThisDay } from './mockApp.on-this-day';
 import { buildMockGoals } from './mockApp.goals';
 import { buildMockStreak } from './mockApp.streak';
 import { getFilteredEntries } from './mockApp.routes.entries';
+import { ownEntries } from './mockApp.social-shared';
 
 function getAiFixPrefix(mode?: string): string {
   if (mode === 'rewrite') {
@@ -28,13 +29,13 @@ async function handleStatsAndAiRoutes(context: RouteContext): Promise<boolean> {
   if (pathname === '/api/stats') {
     const diaryId = searchParams.get('diaryId');
     const filteredEntries = diaryId
-      ? state.entries.filter((entry) => String(entry.diaryId ?? 1) === diaryId)
-      : state.entries;
+      ? ownEntries(state).filter((entry) => String(entry.diaryId ?? 1) === diaryId)
+      : ownEntries(state);
 
     const today = searchParams.get('today') ?? new Date().toISOString().slice(0, 10);
     await fulfillJson(route, {
       ...buildStats(filteredEntries, searchParams.get('timeZone') ?? undefined, today),
-      goals: buildMockGoals(state.entries, state.diaries, diaryId ? Number(diaryId) : null, today),
+      goals: buildMockGoals(ownEntries(state), state.diaries, diaryId ? Number(diaryId) : null, today),
     });
     return true;
   }
@@ -234,16 +235,16 @@ async function handleStatsAndAiRoutes(context: RouteContext): Promise<boolean> {
 
 async function handleEntryReferenceRoutes({ route, pathname, searchParams, state }: RouteContext): Promise<boolean> {
   if (pathname === '/api/entries/dates') {
-    await fulfillJson(route, { dates: sortStrings(unique(state.entries.map((entry) => entry.date))) });
+    await fulfillJson(route, { dates: sortStrings(unique(ownEntries(state).map((entry) => entry.date))) });
     return true;
   }
 
   if (pathname === '/api/entries/first') {
-    const years = unique(state.entries.map((entry) => Number(entry.date.slice(0, 4)))).sort(
+    const years = unique(ownEntries(state).map((entry) => Number(entry.date.slice(0, 4)))).sort(
       (left, right) => left - right,
     );
     // Each month with entries as YYYY-MM, newest first, as the API lists them
-    const months = sortStrings(unique(state.entries.map((entry) => entry.date.slice(0, 7)))).reverse();
+    const months = sortStrings(unique(ownEntries(state).map((entry) => entry.date.slice(0, 7)))).reverse();
 
     // The first entry, oldest first, of the year and month asked for among the journal filters
     const year = searchParams.get('year');
@@ -278,8 +279,8 @@ async function handleEntryReferenceRoutes({ route, pathname, searchParams, state
 
   if (pathname === '/api/entries/highlights' || pathname === '/api/highlights') {
     const scopedEntries = searchParams.get('diaryId')
-      ? state.entries.filter((entry) => String(entry.diaryId ?? 1) === searchParams.get('diaryId'))
-      : state.entries;
+      ? ownEntries(state).filter((entry) => String(entry.diaryId ?? 1) === searchParams.get('diaryId'))
+      : ownEntries(state);
     const sorted = sortEntries(scopedEntries.filter((entry) => !isMockSealed(entry)));
     const randomEntry = sorted[0] ?? null;
     // The writer's day the app sends, else the UTC day, as the API reads it

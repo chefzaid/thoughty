@@ -4,6 +4,9 @@ import { sharedWithReader } from './mockApp.routes.audiences';
 /** What the feed, comment and like routes of the mock API share. */
 export const authorId = (entry: MockEntry, state: MockAppState) => entry.userId ?? state.user.id;
 
+/** The writer's own entries: the journal, its stats and books list only these, as the API does; others' show in the feed. */
+export const ownEntries = (state: MockAppState) => state.entries.filter((entry) => authorId(entry, state) === state.user.id);
+
 export function likeState(baseCount: number | undefined, likedIds: number[], id: number) {
   const liked = likedIds.includes(id);
   return { liked, likeCount: (baseCount ?? 0) + (liked ? 1 : 0) };

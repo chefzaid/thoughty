@@ -123,7 +123,12 @@ function FeedPage({
   }, [feedService, tag, search, entryId]);
 
   // Entries by the writers the reader follows show in these tabs, unless a topic, a search or one entry narrows them
-  const newEntries = useNewEntriesOffer((scope === 'community' || scope === 'following') && !tag && !search && !entryId);
+  const newEntries = useNewEntriesOffer(
+    feedService,
+    (scope === 'community' || scope === 'following') && !tag && !search && !entryId,
+    // Null until a first page shows (or the feed is known to be empty), so its first load is never offered
+    entries.length > 0 || (!loading && !error) ? entries : null,
+  );
   const clearNewEntries = newEntries.clear;
   const refreshEntryLikes = useEntryLikesRefresh(feedService, setEntries);
 

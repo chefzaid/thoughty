@@ -1,6 +1,7 @@
 import { unique, type MockEntry } from './mockApp.shared';
 import { fulfillApiError, fulfillJson, sortStrings, toEntryResponse, type RouteContext } from './mockApp.route-utils';
 import { getFilteredEntries } from './mockApp.routes.entries';
+import { ownEntries } from './mockApp.social-shared';
 
 /** An entry's place in the list as ascending values, as the API's cursors hold them (`lead_date_time_index_id`). */
 type ListKey = [lead: number, day: number, timed: number, time: string, index: number, id: number];
@@ -77,7 +78,7 @@ export async function handleEntryListRoute({ route, request, pathname, searchPar
     offset: start,
     nextCursor: hasNext && batch.length > 0 ? cursorOf(batch.at(-1)!) : null,
     prevCursor: start > 0 && batch.length > 0 ? cursorOf(batch[0]!) : null,
-    allTags: sortStrings(unique(state.entries.flatMap((entry) => entry.tags))),
+    allTags: sortStrings(unique(ownEntries(state).flatMap((entry) => entry.tags))),
   });
   return true;
 }

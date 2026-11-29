@@ -38,10 +38,7 @@ async function signIn(page: Page, options: SetupMockAppOptions = {}) {
   return setup;
 }
 
-/**
- * Waits for the feed's first page. Not for the text alone: the mock journal lists Maya's entry too, so it shows
- * before the lazy feed has loaded, and an entry added then would come with that first load instead of the banner.
- */
+/** Waits for the feed's first page: an entry added before it loads would come with it instead of the banner. */
 async function expectFeedLoaded(page: Page) {
   await expect(page.locator('.feed-entry', { hasText: 'Maya writes about the harbour' })).toBeVisible();
 }
@@ -76,6 +73,47 @@ test.describe('public entries in real time', () => {
     await expect(page.locator('.feed-entry').first()).toContainText('Maya is back from the islands');
     await expect(banner).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Feed', level: 1 })).toBeFocused();
+  });
+
+  test('offers an entry published while the socket was closed once it reconnects', async ({ page }) => {
+    const { state, realtime } = await signIn(page);
+    // Each check for new entries (one entry of the Following tab), with how many sockets had opened when it was sent
+    const requests = { unreadMessages: 0, checks: [] as number[] };
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (url.pathname === '/api/conversations/unread') requests.unreadMessages += 1;
+      if (url.pathname === '/api/entries/feed' && url.searchParams.get('limit') === '1') requests.checks.push(realtime.sockets.length);
+    });
+    // The feed's first page waits until the resync of the socket opening has been read (the unread messages are
+    // read on load and again on it), so only the resync of the socket opening again can offer the entry
+    let releaseFeed = () => undefined as void;
+    const feedHeld = new Promise<void>((resolve) => {
+      releaseFeed = resolve;
+    });
+    await page.route(/\/api\/entries\/feed\?.*limit=10/, async (route) => {
+      await feedHeld;
+      await route.fallback();
+    });
+    await page.goto('/feed');
+    await expect.poll(() => realtime.openCount).toBe(1);
+    await expect.poll(() => requests.unreadMessages).toBeGreaterThanOrEqual(2);
+    releaseFeed();
+    await expectFeedLoaded(page);
+    const banner = page.locator('.feed-new-entries');
+    await expect(banner).toHaveCount(0);
+
+    // The access token expired; Maya publishes before the socket is back, and the push about it is lost
+    await realtime.close(4001);
+    state.entries.push(publicEntry(3, 2, 'maya', 'Maya is back from the islands', { createdAt: '2026-11-28T09:00:00.000Z' }));
+
+    await expect(banner).toContainText('New entries from writers you follow', { timeout: PUSHED_WITHIN_MS });
+    expect(realtime.sockets).toHaveLength(2);
+    expect(requests.checks).toEqual([2]);
+    await expect(page.getByText('Maya is back from the islands')).toHaveCount(0);
+
+    await banner.getByRole('button', { name: 'Show' }).click();
+    await expect(page.locator('.feed-entry').first()).toContainText('Maya is back from the islands');
+    await expect(banner).toHaveCount(0);
   });
 
   test('offers them in French, in quiet mode and the light theme, with no number', async ({ page }) => {

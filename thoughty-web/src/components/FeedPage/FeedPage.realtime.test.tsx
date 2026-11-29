@@ -151,7 +151,7 @@ describe('FeedPage in real time', () => {
 
     // A read that fails keeps what shows; an entry gone from the feed keeps its count
     fetchComments.mockResolvedValueOnce({ data: null, error: 'commentsLoadError' });
-    fetchPublicFeed.mockResolvedValueOnce(page([]));
+    fetchPublicFeed.mockResolvedValue(page([]));
     await push({ resync: true });
     await waitFor(() => expect(fetchComments).toHaveBeenCalledTimes(3));
     expect(screen.getByText('Second')).toBeInTheDocument();

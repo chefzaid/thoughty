@@ -6,6 +6,7 @@ import {
   type MockEntry,
 } from './mockApp.shared';
 import { withAudience } from './mockApp.routes.audiences';
+import { ownEntries } from './mockApp.social-shared';
 import { fulfillApiError, fulfillJson, mockLocation, readQueryFlag, toEntryMutationResponse, toRevisionResponse, type RouteContext } from './mockApp.route-utils';
 import type { components } from '../../src/generated/openapi';
 import { matchMockSearch, type MockSearchResult } from './mockApp.search';
@@ -41,7 +42,8 @@ export function getFilteredEntries(
   state: MockAppState,
   searchParams: URLSearchParams,
 ): { filtered: MockEntry[]; searchResults: Map<number, MockSearchResult> | null; leadOf: (entry: MockEntry) => number } {
-  let filtered = sortEntries(state.entries);
+  // Like `EntryListService`, only the writer's own entries
+  let filtered = sortEntries(ownEntries(state));
   const search = (searchParams.get('search') || '').trim();
   const sort = searchParams.get('sort') || 'relevance';
   const tags = (searchParams.get('tags') || '').split(',').filter(Boolean);
