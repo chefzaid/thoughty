@@ -1,4 +1,4 @@
-import type { OptInEmailSetting } from '@/database/entities';
+import type { MessageRequestStatus, OptInEmailSetting } from '@/database/entities';
 import {
   DIRECT_WRITER_JOIN,
   groupMembersJson,
@@ -27,10 +27,14 @@ export function exportOptInEmail(setting: OptInEmailSetting | null) {
  * wrote and what was written to them. A one-to-one conversation hidden by a block is still theirs, so it is
  * included; in a group, the messages of a writer blocked either way, or whose account is deleted, are left out as
  * on the Messages page, and so are the messages they deleted for themselves, one by one or with the conversation,
- * and the groups they left.
+ * and the groups they left. A one-to-one conversation begun as a message request says where it stands, a declined
+ * one as still waiting to its sender, who is not told.
  */
 export const CONVERSATIONS_DOWNLOAD_SQL = `
   SELECT c.id AS conversation_id, c.created_at AS conversation_created_at, c.is_group, c.name AS group_name,
+         CASE WHEN c.request_status = 'declined' AND c.requested_by_id = $1 THEN 'pending'
+              ELSE c.request_status END AS request_status,
+         c.requested_by_id = $1 AS request_sent_by_me,
          me.is_creator AS created_by_me, o.id AS writer_id, o.username,
          ${groupMembersJson('c', `'userId', gu.id, 'username', gu.username`)} AS members,
          m.id AS message_id, m.sender_id, su.username AS sender_username, m.body, m.entry_id, m.created_at
@@ -49,6 +53,8 @@ export interface ConversationDownloadRow {
   conversation_created_at: Date;
   is_group: boolean;
   group_name: string | null;
+  request_status: MessageRequestStatus | null;
+  request_sent_by_me: boolean | null;
   created_by_me: boolean | null;
   writer_id: number | null;
   username: string | null;
@@ -71,6 +77,8 @@ interface ExportedConversation {
     createdByMe: boolean;
     members: { userId: number; username: string }[];
   } | null;
+  /** Begun as a message request: where it stands and whether the writer sent it; null for any other. */
+  request: { status: MessageRequestStatus; sentByMe: boolean } | null;
   createdAt: Date;
   messages: {
     id: number;
@@ -98,6 +106,10 @@ function toExportedConversation(row: ConversationDownloadRow): ExportedConversat
           })),
         }
       : null,
+    request:
+      row.request_status === null
+        ? null
+        : { status: row.request_status, sentByMe: row.request_sent_by_me === true },
     createdAt: row.conversation_created_at,
     messages: [],
   };

@@ -59,6 +59,7 @@ const group = (overrides: Partial<ConversationGroup> = {}, conversation: Partial
   lastMessage: message(30, 'Sunday?'),
   unreadCount: 0,
   canWrite: true,
+  request: null,
   ...conversation,
 });
 

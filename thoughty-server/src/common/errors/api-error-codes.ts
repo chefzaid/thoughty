@@ -251,6 +251,8 @@ export const API_ERROR_MESSAGES = {
   CONVERSATION_READ_ONLY: 'You can write only to a writer who follows you and whom you follow',
   MESSAGE_ENTRY_NOT_PUBLIC: 'Only a public entry can be shared in a message',
   MESSAGE_NOT_FOUND: 'Message not found',
+  MESSAGE_REQUEST_PENDING: 'Your message request is waiting for this writer to accept it',
+  MESSAGE_REQUEST_NOT_FOUND: 'Message request not found',
   // Group conversations: only their creator adds members or renames them, up to 20 writers.
   CONVERSATION_NOT_GROUP: 'This conversation is not a group',
   GROUP_CREATOR_ONLY: 'Only the writer who made this group can do this',

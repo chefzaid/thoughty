@@ -20,7 +20,7 @@ test.describe('AI auto-tagging', () => {
     await page.getByRole('button', { name: 'Save Changes' }).click();
     await page.getByText('Saved successfully').waitFor();
 
-    await page.getByText('back').click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByPlaceholder("What's on your mind?")).toBeVisible();
 
     await page.getByPlaceholder("What's on your mind?").fill('This entry relies on automatic AI tags during save.');

@@ -5,6 +5,7 @@ const summaryRow = (overrides: Record<string, unknown> = {}) => ({
   id: 7,
   is_group: false,
   group_name: null,
+  request_sent_by_me: null,
   writer_id: 2,
   username: 'maya',
   avatar_url: null,
@@ -70,6 +71,7 @@ describe('ConversationsService', () => {
       id: 7,
       writer: { id: 2, username: 'maya', avatarUrl: null },
       group: null,
+      request: null,
       lastMessage: {
         id: 30,
         conversationId: 7,

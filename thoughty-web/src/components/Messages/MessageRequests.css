@@ -1,0 +1,86 @@
+/* The Conversations and Requests tabs, and the answers to a message request in place of the composer. */
+.messages-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.6rem;
+  border-bottom: 1px solid #374151;
+}
+
+.messages-page.light .messages-tabs {
+  border-bottom-color: #e5e7eb;
+}
+
+.messages-tabs [role='tab'] {
+  margin-bottom: -1px;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.messages-tabs [role='tab'][aria-selected='true'] {
+  border-bottom-color: #2dd4bf;
+  font-weight: 600;
+}
+
+.messages-page.light .messages-tabs [role='tab'][aria-selected='true'] {
+  border-bottom-color: #0f766e;
+}
+
+.messages-request {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.messages-request .messages-note {
+  margin: 0;
+}
+
+.messages-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.messages-request-actions button {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.75rem;
+  border: 1px solid #4b5563;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.messages-page.light .messages-request-actions button {
+  border-color: #d1d5db;
+}
+
+.messages-request-actions .messages-request-accept,
+.messages-page.light .messages-request-actions .messages-request-accept {
+  border-color: transparent;
+  background: #0f766e;
+  color: #fff;
+  font-weight: 600;
+}
+
+.messages-request-actions .danger {
+  color: #f87171;
+}
+
+.messages-page.light .messages-request-actions .danger {
+  color: #b91c1c;
+}
+
+.messages-request-actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}

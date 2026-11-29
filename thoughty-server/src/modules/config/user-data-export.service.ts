@@ -173,6 +173,7 @@ export class UserDataExportService {
           avatarUrl: user.avatarUrl,
           emailVerified: user.emailVerified,
           followersByApproval: user.followersByApproval,
+          messageRequestsEnabled: user.messageRequestsEnabled,
           createdAt: user.createdAt,
           updatedAt: user.updatedAt,
         }

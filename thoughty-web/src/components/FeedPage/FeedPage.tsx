@@ -18,6 +18,7 @@ import FeedTeaser from './FeedTeaser';
 import FollowingPanel from './FollowingPanel';
 import FeedTopicBar from './FeedTopicBar';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
+import WriteToWriterDialog from '../Messages/WriteToWriterDialog';
 import WriterMenu from './WriterMenu';
 import { useFeedSpeech } from './useFeedSpeech';
 import { useFollows } from './useFollows';
@@ -76,6 +77,7 @@ function FeedPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [imageEntry, setImageEntry] = useState<PublicFeedEntry | null>(null);
+  const [writingTo, setWritingTo] = useState<PublicFeedEntry['author'] | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const generationRef = useRef(0);
@@ -277,6 +279,7 @@ function FeedPage({
             <WriterMenu
               username={entry.author.username}
               disabled={writers.pendingIds.has(entry.author.id)}
+              onWrite={() => setWritingTo(entry.author)}
               onMute={() => writers.mute(entry.author)}
               onBlock={() => writers.requestBlock(entry.author)}
               t={t}
@@ -410,6 +413,7 @@ function FeedPage({
           t={t}
         />
       )}
+      {writingTo && <WriteToWriterDialog writer={writingTo} isDark={theme !== 'light'} onClose={() => setWritingTo(null)} t={t} />}
       <ConfirmModal
         isOpen={writers.pendingBlock !== null}
         onClose={writers.cancelBlock}

@@ -19,6 +19,7 @@ const services = {
   deleteMessage: vi.fn(),
   deleteConversation: vi.fn(),
   fetchFollows: vi.fn(),
+  requests: vi.fn(),
 };
 
 vi.mock('../../hooks/useAuthenticatedService', () => ({
@@ -46,6 +47,7 @@ const conversation = (overrides: Partial<Conversation> = {}): Conversation => ({
   lastMessage: message(30, 'See you Sunday'),
   unreadCount: 2,
   canWrite: true,
+  request: null,
   ...overrides,
 });
 
@@ -80,6 +82,7 @@ describe('MessagesPage', () => {
       error: null,
     });
     services.markRead.mockResolvedValue({ data: { unreadCount: 0 }, error: null });
+    services.requests.mockResolvedValue({ data: { conversations: [] }, error: null });
   });
 
   it('offers to write only to the writers who follow the reader back, and opens the conversation', async () => {

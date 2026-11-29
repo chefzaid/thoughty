@@ -2436,6 +2436,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/conversations/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the message requests waiting for you, the most recent first */
+        get: operations["MessageRequestsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversations/requests/setting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether you accept message requests from writers you do not follow back */
+        get: operations["MessageRequestsController_getSetting"];
+        /** Turn message requests on or off; the requests already waiting stay until you accept or decline them */
+        put: operations["MessageRequestsController_setSetting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversations/with/{userId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write to a writer: in your conversation while you follow each other, otherwise as a message request when they accept them */
+        post: operations["MessageRequestsController_writeTo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversations/{conversationId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a message request: both of you may then write */
+        post: operations["MessageRequestsController_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversations/{conversationId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline a message request: it is deleted for you, and its writer, who is not told, may not write again until you follow each other */
+        post: operations["MessageRequestsController_decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/conversations": {
         parameters: {
             query?: never;
@@ -10447,6 +10533,15 @@ export interface components {
         };
         /**
          * @example {
+         *       "sentByMe": true
+         *     }
+         */
+        ConversationRequestDto: {
+            /** @description The current user sent it, and may write again once it is accepted; otherwise it was sent to them and waits in their Requests for them to accept or decline it */
+            sentByMe: boolean;
+        };
+        /**
+         * @example {
          *       "id": 42,
          *       "date": "2026-11-20",
          *       "index": 1,
@@ -10529,6 +10624,9 @@ export interface components {
          *           }
          *         ]
          *       },
+         *       "request": {
+         *         "sentByMe": true
+         *       },
          *       "lastMessage": {
          *         "id": 120,
          *         "conversationId": 7,
@@ -10560,6 +10658,8 @@ export interface components {
             writer: components["schemas"]["ConversationWriterDto"] | null;
             /** @description The group, for a group conversation; null one-to-one */
             group: components["schemas"]["ConversationGroupDto"] | null;
+            /** @description A one-to-one conversation begun as a message request and not accepted yet; null for any other conversation */
+            request: components["schemas"]["ConversationRequestDto"] | null;
             /** @description The newest message, null before the first one */
             lastMessage: components["schemas"]["MessageDto"] | null;
             /**
@@ -10567,7 +10667,7 @@ export interface components {
              * @example 2
              */
             unreadCount: number;
-            /** @description Whether the current user may write in it: one-to-one, they follow each other and neither blocked the other, otherwise it can only be read; always in a group they are in */
+            /** @description Whether the current user may write in it: one-to-one, they follow each other or it is an accepted message request (never while a request waits), otherwise it can only be read; always in a group they are in */
             canWrite: boolean;
         };
         /**
@@ -10592,6 +10692,9 @@ export interface components {
          *                 "avatarUrl": null
          *               }
          *             ]
+         *           },
+         *           "request": {
+         *             "sentByMe": true
          *           },
          *           "lastMessage": {
          *             "id": 120,
@@ -10622,6 +10725,30 @@ export interface components {
         ConversationListDto: {
             /** @description Conversations with at least one message, the most recent first */
             conversations: components["schemas"]["ConversationSummaryDto"][];
+        };
+        /**
+         * @example {
+         *       "enabled": true
+         *     }
+         */
+        MessageRequestSettingDto: {
+            /** @description Accept message requests from writers you don't follow back: a writer you do not follow each other with, who can see you in the public feed, may send you one first message, which waits in Requests until you accept or decline it */
+            enabled: boolean;
+        };
+        /**
+         * @example {
+         *       "body": "Your walk by the river made me want to go back there.",
+         *       "entryId": 42
+         *     }
+         */
+        SendMessageDto: {
+            /** @example Your walk by the river made me want to go back there. */
+            body: string;
+            /**
+             * @description One of your public entries to share with the message, which the other writer can already read in the feed
+             * @example 42
+             */
+            entryId?: number;
         };
         /**
          * @example {
@@ -10656,6 +10783,9 @@ export interface components {
          *               "avatarUrl": null
          *             }
          *           ]
+         *         },
+         *         "request": {
+         *           "sentByMe": true
          *         },
          *         "lastMessage": {
          *           "id": 120,
@@ -10711,21 +10841,6 @@ export interface components {
             messages: components["schemas"]["MessageDto"][];
             /** @description Older messages remain: ask again with `before` set to the first one here */
             hasMore: boolean;
-        };
-        /**
-         * @example {
-         *       "body": "Your walk by the river made me want to go back there.",
-         *       "entryId": 42
-         *     }
-         */
-        SendMessageDto: {
-            /** @example Your walk by the river made me want to go back there. */
-            body: string;
-            /**
-             * @description One of your public entries to share with the message, which the other writer can already read in the feed
-             * @example 42
-             */
-            entryId?: number;
         };
         /**
          * @example {
@@ -13732,7 +13847,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT";
         /**
          * @example {
          *       "statusCode": 401,
@@ -25113,6 +25228,582 @@ export interface operations {
             };
         };
     };
+    MessageRequestsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requests, each with its message; they count no unread message */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "conversations": [
+                     *         {
+                     *           "id": 7,
+                     *           "writer": {
+                     *             "id": 2,
+                     *             "username": "maya",
+                     *             "avatarUrl": null
+                     *           },
+                     *           "group": {
+                     *             "name": "Sunday walkers",
+                     *             "creatorId": 1,
+                     *             "isCreator": true,
+                     *             "canAddMembers": true,
+                     *             "members": [
+                     *               {
+                     *                 "id": 2,
+                     *                 "username": "maya",
+                     *                 "avatarUrl": null
+                     *               }
+                     *             ]
+                     *           },
+                     *           "request": {
+                     *             "sentByMe": true
+                     *           },
+                     *           "lastMessage": {
+                     *             "id": 120,
+                     *             "conversationId": 7,
+                     *             "senderId": 2,
+                     *             "sender": {
+                     *               "id": 2,
+                     *               "username": "maya",
+                     *               "avatarUrl": null
+                     *             },
+                     *             "mine": true,
+                     *             "body": "Your walk by the river made me want to go back there.",
+                     *             "createdAt": "2026-11-28T08:30:00.000Z",
+                     *             "entry": {
+                     *               "id": 42,
+                     *               "date": "2026-11-20",
+                     *               "index": 1,
+                     *               "title": "Morning walk by the river"
+                     *             },
+                     *             "entryUnavailable": true
+                     *           },
+                     *           "unreadCount": 2,
+                     *           "canWrite": true
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ConversationListDto"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `publicSharing` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    MessageRequestsController_getSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The switch */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "enabled": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["MessageRequestSettingDto"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `publicSharing` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    MessageRequestsController_setSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "enabled": true
+                 *     }
+                 */
+                "application/json": components["schemas"]["MessageRequestSettingDto"];
+            };
+        };
+        responses: {
+            /** @description The switch as saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "enabled": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["MessageRequestSettingDto"];
+                };
+            };
+            /** @description `enabled` is not a boolean */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "`enabled` is not a boolean",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `publicSharing` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    MessageRequestsController_writeTo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "body": "Your walk by the river made me want to go back there.",
+                 *       "entryId": 42
+                 *     }
+                 */
+                "application/json": components["schemas"]["SendMessageDto"];
+            };
+        };
+        responses: {
+            /** @description The conversation, with the message sent */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 7,
+                     *       "writer": {
+                     *         "id": 2,
+                     *         "username": "maya",
+                     *         "avatarUrl": null
+                     *       },
+                     *       "group": {
+                     *         "name": "Sunday walkers",
+                     *         "creatorId": 1,
+                     *         "isCreator": true,
+                     *         "canAddMembers": true,
+                     *         "members": [
+                     *           {
+                     *             "id": 2,
+                     *             "username": "maya",
+                     *             "avatarUrl": null
+                     *           }
+                     *         ]
+                     *       },
+                     *       "request": {
+                     *         "sentByMe": true
+                     *       },
+                     *       "lastMessage": {
+                     *         "id": 120,
+                     *         "conversationId": 7,
+                     *         "senderId": 2,
+                     *         "sender": {
+                     *           "id": 2,
+                     *           "username": "maya",
+                     *           "avatarUrl": null
+                     *         },
+                     *         "mine": true,
+                     *         "body": "Your walk by the river made me want to go back there.",
+                     *         "createdAt": "2026-11-28T08:30:00.000Z",
+                     *         "entry": {
+                     *           "id": 42,
+                     *           "date": "2026-11-20",
+                     *           "index": 1,
+                     *           "title": "Morning walk by the river"
+                     *         },
+                     *         "entryUnavailable": true
+                     *       },
+                     *       "unreadCount": 2,
+                     *       "canWrite": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ConversationSummaryDto"];
+                };
+            };
+            /** @description The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Your conversation with this writer can only be read: you no longer follow each other (`CONVERSATION_READ_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Your conversation with this writer can only be read: you no longer follow each other (`CONVERSATION_READ_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description No writer you may write to: none with this id, a deleted account, a block either way, or a writer who does not follow you back and does not take message requests or share publicly (`USER_NOT_FOUND`); or no entry of yours with `entryId` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "No writer you may write to: none with this id, a deleted account, a block either way, or a writer who does not follow you back and does not take message requests or share publicly (`USER_NOT_FOUND`); or no entry of yours with `entryId`",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Your message request to this writer is still waiting for them to accept it (`MESSAGE_REQUEST_PENDING`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "Your message request to this writer is still waiting for them to accept it (`MESSAGE_REQUEST_PENDING`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `publicSharing` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    MessageRequestsController_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The conversation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 7,
+                     *       "writer": {
+                     *         "id": 2,
+                     *         "username": "maya",
+                     *         "avatarUrl": null
+                     *       },
+                     *       "group": {
+                     *         "name": "Sunday walkers",
+                     *         "creatorId": 1,
+                     *         "isCreator": true,
+                     *         "canAddMembers": true,
+                     *         "members": [
+                     *           {
+                     *             "id": 2,
+                     *             "username": "maya",
+                     *             "avatarUrl": null
+                     *           }
+                     *         ]
+                     *       },
+                     *       "request": {
+                     *         "sentByMe": true
+                     *       },
+                     *       "lastMessage": {
+                     *         "id": 120,
+                     *         "conversationId": 7,
+                     *         "senderId": 2,
+                     *         "sender": {
+                     *           "id": 2,
+                     *           "username": "maya",
+                     *           "avatarUrl": null
+                     *         },
+                     *         "mine": true,
+                     *         "body": "Your walk by the river made me want to go back there.",
+                     *         "createdAt": "2026-11-28T08:30:00.000Z",
+                     *         "entry": {
+                     *           "id": 42,
+                     *           "date": "2026-11-20",
+                     *           "index": 1,
+                     *           "title": "Morning walk by the river"
+                     *         },
+                     *         "entryUnavailable": true
+                     *       },
+                     *       "unreadCount": 2,
+                     *       "canWrite": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ConversationSummaryDto"];
+                };
+            };
+            /** @description No message request sent to you and waiting with this id (`MESSAGE_REQUEST_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "No message request sent to you and waiting with this id (`MESSAGE_REQUEST_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `publicSharing` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    MessageRequestsController_decline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requests still waiting */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "conversations": [
+                     *         {
+                     *           "id": 7,
+                     *           "writer": {
+                     *             "id": 2,
+                     *             "username": "maya",
+                     *             "avatarUrl": null
+                     *           },
+                     *           "group": {
+                     *             "name": "Sunday walkers",
+                     *             "creatorId": 1,
+                     *             "isCreator": true,
+                     *             "canAddMembers": true,
+                     *             "members": [
+                     *               {
+                     *                 "id": 2,
+                     *                 "username": "maya",
+                     *                 "avatarUrl": null
+                     *               }
+                     *             ]
+                     *           },
+                     *           "request": {
+                     *             "sentByMe": true
+                     *           },
+                     *           "lastMessage": {
+                     *             "id": 120,
+                     *             "conversationId": 7,
+                     *             "senderId": 2,
+                     *             "sender": {
+                     *               "id": 2,
+                     *               "username": "maya",
+                     *               "avatarUrl": null
+                     *             },
+                     *             "mine": true,
+                     *             "body": "Your walk by the river made me want to go back there.",
+                     *             "createdAt": "2026-11-28T08:30:00.000Z",
+                     *             "entry": {
+                     *               "id": 42,
+                     *               "date": "2026-11-20",
+                     *               "index": 1,
+                     *               "title": "Morning walk by the river"
+                     *             },
+                     *             "entryUnavailable": true
+                     *           },
+                     *           "unreadCount": 2,
+                     *           "canWrite": true
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ConversationListDto"];
+                };
+            };
+            /** @description No message request sent to you and waiting with this id (`MESSAGE_REQUEST_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "No message request sent to you and waiting with this id (`MESSAGE_REQUEST_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `publicSharing` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     ConversationsController_list: {
         parameters: {
             query?: never;
@@ -25150,6 +25841,9 @@ export interface operations {
                      *                 "avatarUrl": null
                      *               }
                      *             ]
+                     *           },
+                     *           "request": {
+                     *             "sentByMe": true
                      *           },
                      *           "lastMessage": {
                      *             "id": 120,
@@ -25279,6 +25973,9 @@ export interface operations {
                      *           }
                      *         ]
                      *       },
+                     *       "request": {
+                     *         "sentByMe": true
+                     *       },
                      *       "lastMessage": {
                      *         "id": 120,
                      *         "conversationId": 7,
@@ -25400,6 +26097,9 @@ export interface operations {
                      *               "avatarUrl": null
                      *             }
                      *           ]
+                     *         },
+                     *         "request": {
+                     *           "sentByMe": true
                      *         },
                      *         "lastMessage": {
                      *           "id": 120,
@@ -25612,6 +26312,9 @@ export interface operations {
                      *             "avatarUrl": null
                      *           }
                      *         ]
+                     *       },
+                     *       "request": {
+                     *         "sentByMe": true
                      *       },
                      *       "lastMessage": {
                      *         "id": 120,
@@ -26006,6 +26709,9 @@ export interface operations {
                      *           }
                      *         ]
                      *       },
+                     *       "request": {
+                     *         "sentByMe": true
+                     *       },
                      *       "lastMessage": {
                      *         "id": 120,
                      *         "conversationId": 7,
@@ -26124,6 +26830,9 @@ export interface operations {
                      *             "avatarUrl": null
                      *           }
                      *         ]
+                     *       },
+                     *       "request": {
+                     *         "sentByMe": true
                      *       },
                      *       "lastMessage": {
                      *         "id": 120,

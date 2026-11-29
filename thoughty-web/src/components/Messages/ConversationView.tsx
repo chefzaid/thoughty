@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { ChatMessage } from '../../services/api';
+import type { ChatMessage, Conversation } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
@@ -10,6 +10,7 @@ import { conversationTitle } from './conversationTitle';
 import GroupDetails from './GroupDetails';
 import MessageBubble from './MessageBubble';
 import MessageComposer from './MessageComposer';
+import MessageRequestActions from './MessageRequestActions';
 import { useConversationThread } from './useMessages';
 
 /** What the reader asked to delete for themselves: one message, or the whole conversation. */
@@ -28,7 +29,8 @@ interface ConversationViewProps {
  * One conversation: who it is with (a group by its name or members, with its members and actions), its messages
  * oldest first (earlier ones on request, each by its writer in a group), the field to answer in, and deleting a
  * message or the whole conversation for the reader, once confirmed. A deleted or left conversation goes back to
- * the list.
+ * the list. A message request shows what it waits for instead of the composer: its writer's answer to the
+ * reader who sent it, or the reader's own (see MessageRequestActions).
  */
 export default function ConversationView({ conversationId, language, onBack, theme, t }: ConversationViewProps) {
   const { thread, messages, hasMore, loadingEarlier, loadEarlier, send, deleteMessage, deleteConversation } =
@@ -65,7 +67,8 @@ export default function ConversationView({ conversationId, language, onBack, the
   };
 
   const { conversation } = thread.data;
-  const { group, canWrite } = conversation;
+  const { group, canWrite, request, writer } = conversation;
+  const requestToReader = request !== null && !request.sentByMe;
   const title = conversationTitle(conversation, language, t);
   const deletionMessage = group
     ? t(pending === 'conversation' ? 'groupConversationDeleteConfirm' : 'groupMessageDeleteConfirm')
@@ -82,10 +85,12 @@ export default function ConversationView({ conversationId, language, onBack, the
         </button>
         <ConversationAvatar conversation={conversation} />
         <h2>{title}</h2>
-        <button type="button" className="messages-delete-conversation" onClick={() => setPending('conversation')}>
-          <span className="codicon codicon-trash" aria-hidden="true" />
-          {t('conversationDelete')}
-        </button>
+        {!requestToReader && (
+          <button type="button" className="messages-delete-conversation" onClick={() => setPending('conversation')}>
+            <span className="codicon codicon-trash" aria-hidden="true" />
+            {t('conversationDelete')}
+          </button>
+        )}
       </header>
       {group && <GroupDetails conversationId={conversationId} group={group} onLeft={onBack} theme={theme} t={t} />}
       {deleteError && <p className="messages-error" role="alert">{t(deleteError)}</p>}
@@ -113,9 +118,17 @@ export default function ConversationView({ conversationId, language, onBack, the
           </ol>
         </div>
       )}
-      {canWrite
-        ? <MessageComposer key={conversationId} username={title} onSend={send} t={t} />
-        : <p className="messages-note" role="note">{t('messagesReadOnly')}</p>}
+      <ConversationFooter
+        conversationId={conversationId}
+        title={title}
+        canWrite={canWrite}
+        request={request}
+        writer={writer}
+        onSend={send}
+        onBack={onBack}
+        theme={theme}
+        t={t}
+      />
       <ConfirmModal
         isOpen={pending !== null}
         onClose={() => setPending(null)}
@@ -126,5 +139,27 @@ export default function ConversationView({ conversationId, language, onBack, the
         t={t}
       />
     </section>
+  );
+}
+
+interface ConversationFooterProps extends Pick<Conversation, 'canWrite' | 'request' | 'writer'> {
+  readonly conversationId: number;
+  readonly title: string;
+  readonly onSend: (body: string) => Promise<string | null>;
+  readonly onBack: () => void;
+  readonly theme: 'light' | 'dark';
+  readonly t: TranslationFunction;
+}
+
+/** Under the messages: the composer, or why there is none, or the answers to a message request. */
+function ConversationFooter({ conversationId, title, canWrite, request, writer, onSend, onBack, theme, t }: ConversationFooterProps) {
+  if (request && !request.sentByMe && writer) {
+    return <MessageRequestActions conversationId={conversationId} writer={writer} onGone={onBack} theme={theme} t={t} />;
+  }
+  if (canWrite) return <MessageComposer key={conversationId} username={title} onSend={onSend} t={t} />;
+  return (
+    <p className="messages-note" role="note">
+      {request ? t('messageRequestSent', { username: title }) : t('messagesReadOnly')}
+    </p>
   );
 }

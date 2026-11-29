@@ -31,6 +31,8 @@ const downloadRow = (overrides: Record<string, unknown>) => ({
   conversation_created_at: new Date('2026-11-20T08:00:00Z'),
   is_group: false,
   group_name: null,
+  request_status: null,
+  request_sent_by_me: null,
   created_by_me: null,
   writer_id: 2,
   username: 'maya',
@@ -82,6 +84,7 @@ describe('UserDataExportService conversations', () => {
         id: 7,
         with: { userId: 2, username: 'maya' },
         group: null,
+        request: null,
         createdAt: created,
         messages: [
           {
@@ -102,7 +105,14 @@ describe('UserDataExportService conversations', () => {
           },
         ],
       },
-      { id: 9, with: { userId: 3, username: 'omar' }, group: null, createdAt: created, messages: [] },
+      {
+        id: 9,
+        with: { userId: 3, username: 'omar' },
+        group: null,
+        request: null,
+        createdAt: created,
+        messages: [],
+      },
       {
         id: 12,
         with: null,
@@ -114,6 +124,7 @@ describe('UserDataExportService conversations', () => {
             { userId: 4, username: 'lena' },
           ],
         },
+        request: null,
         createdAt: created,
         messages: [
           {
@@ -140,6 +151,24 @@ describe('UserDataExportService conversations', () => {
     expect(data.conversations).toEqual([
       expect.objectContaining({ group: { name: null, createdByMe: true, members: [] } }),
     ]);
+  });
+
+  it('says where a message request stands and who sent it, a declined one as waiting to its sender', async () => {
+    const follows = emptyRepository();
+    follows.query.mockResolvedValue([
+      downloadRow({ request_status: 'pending', request_sent_by_me: true }),
+      downloadRow({ conversation_id: 9, request_status: 'accepted', request_sent_by_me: false }),
+    ]);
+
+    const data = await build(follows).downloadData(1);
+
+    expect(data.conversations).toEqual([
+      expect.objectContaining({ id: 7, request: { status: 'pending', sentByMe: true } }),
+      expect.objectContaining({ id: 9, request: { status: 'accepted', sentByMe: false } }),
+    ]);
+    expect(CONVERSATIONS_DOWNLOAD_SQL).toContain(
+      "WHEN c.request_status = 'declined' AND c.requested_by_id = $1 THEN 'pending'",
+    );
   });
 
   it('leaves out the messages the writer deleted for themselves, one by one or with the conversation, and in a group those of writers blocked either way', () => {

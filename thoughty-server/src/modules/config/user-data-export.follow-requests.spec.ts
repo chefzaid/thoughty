@@ -19,9 +19,9 @@ function build(userRepository: ReturnType<typeof emptyRepository>, followReposit
 }
 
 describe('UserDataExportService followers by approval', () => {
-  it('lists the switch, the writers followed and the requests still waiting apart', async () => {
+  it('lists the switches, the writers followed and the requests still waiting apart', async () => {
     const users = emptyRepository();
-    users.findOne.mockResolvedValue({ id: 1, username: 'me', email: 'me@example.com', followersByApproval: true });
+    users.findOne.mockResolvedValue({ id: 1, username: 'me', email: 'me@example.com', followersByApproval: true, messageRequestsEnabled: true });
     const follows = emptyRepository();
     follows.find.mockResolvedValue([
       { followedId: 2, status: 'approved', followed: { username: 'maya' }, createdAt: new Date('2024-02-01') },
@@ -30,7 +30,7 @@ describe('UserDataExportService followers by approval', () => {
 
     const data = await build(users, follows).downloadData(1);
 
-    expect(data.user).toEqual(expect.objectContaining({ followersByApproval: true }));
+    expect(data.user).toEqual(expect.objectContaining({ followersByApproval: true, messageRequestsEnabled: true }));
     expect(data.following).toEqual([{ userId: 2, username: 'maya', followedAt: new Date('2024-02-01') }]);
     expect(data.followRequests).toEqual([{ userId: 3, username: 'omar', requestedAt: new Date('2024-02-02') }]);
   });

@@ -140,6 +140,15 @@ export class ConversationGroupDto {
   members!: ConversationWriterDto[];
 }
 
+/** A message request not accepted yet, as the current user sees it. */
+export class ConversationRequestDto {
+  @ApiProperty({
+    description:
+      'The current user sent it, and may write again once it is accepted; otherwise it was sent to them and waits in their Requests for them to accept or decline it',
+  })
+  sentByMe!: boolean;
+}
+
 export class ConversationSummaryDto {
   @ApiProperty({ example: 7 })
   id!: number;
@@ -159,6 +168,14 @@ export class ConversationSummaryDto {
   group!: ConversationGroupDto | null;
 
   @ApiProperty({
+    type: ConversationRequestDto,
+    nullable: true,
+    description:
+      'A one-to-one conversation begun as a message request and not accepted yet; null for any other conversation',
+  })
+  request!: ConversationRequestDto | null;
+
+  @ApiProperty({
     type: MessageDto,
     nullable: true,
     description: 'The newest message, null before the first one',
@@ -173,7 +190,7 @@ export class ConversationSummaryDto {
 
   @ApiProperty({
     description:
-      'Whether the current user may write in it: one-to-one, they follow each other and neither blocked the other, otherwise it can only be read; always in a group they are in',
+      'Whether the current user may write in it: one-to-one, they follow each other or it is an accepted message request (never while a request waits), otherwise it can only be read; always in a group they are in',
   })
   canWrite!: boolean;
 }

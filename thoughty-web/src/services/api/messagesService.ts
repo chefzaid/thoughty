@@ -9,13 +9,15 @@ export type MessageSharedEntry = components['schemas']['MessageEntryDto'];
 export type UnreadMessages = components['schemas']['UnreadMessagesDto'];
 export type ConversationGroup = components['schemas']['ConversationGroupDto'];
 export type NewGroup = components['schemas']['CreateGroupDto'];
+export type MessageRequestSetting = components['schemas']['MessageRequestSettingDto'];
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 /**
  * Messages between writers who follow each other, and in groups: the conversations, one conversation's messages,
- * sending, marking read, deleting for oneself, and making, renaming, growing and leaving a group. Errors are
- * translation keys, or the API's coded reason.
+ * sending, marking read, deleting for oneself, and making, renaming, growing and leaving a group; and message
+ * requests: the switch, writing to any writer, and accepting or declining a request. Errors are translation keys,
+ * or the API's coded reason.
  */
 export const createMessagesService = (authFetch: AuthFetchFunction) => ({
   list(): Promise<ServiceResult<ConversationList>> {
@@ -84,6 +86,39 @@ export const createMessagesService = (authFetch: AuthFetchFunction) => ({
 
   addGroupMember(conversationId: number, userId: number): Promise<ServiceResult<Conversation>> {
     return requestJson(authFetch(`/api/conversations/${conversationId}/members/${userId}`, { method: 'PUT' }), 'groupAddMemberError');
+  },
+
+  /** The message requests waiting for the writer, the most recent first. */
+  requests(): Promise<ServiceResult<ConversationList>> {
+    return requestJson(authFetch('/api/conversations/requests'), 'messageRequestsLoadError');
+  },
+
+  requestSetting(): Promise<ServiceResult<MessageRequestSetting>> {
+    return requestJson(authFetch('/api/conversations/requests/setting'), 'messageRequestsSettingLoadError');
+  },
+
+  setRequestSetting(enabled: boolean): Promise<ServiceResult<MessageRequestSetting>> {
+    return requestJson(
+      authFetch('/api/conversations/requests/setting', { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ enabled }) }),
+      'messageRequestsSettingSaveError',
+    );
+  },
+
+  /** Writes to a writer: in the conversation while they follow each other, otherwise as a message request. */
+  writeTo(userId: number, body: string): Promise<ServiceResult<Conversation>> {
+    return requestJson(
+      authFetch(`/api/conversations/with/${userId}/messages`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ body }) }),
+      'messageSendError',
+    );
+  },
+
+  acceptRequest(conversationId: number): Promise<ServiceResult<Conversation>> {
+    return requestJson(authFetch(`/api/conversations/${conversationId}/accept`, { method: 'POST' }), 'messageRequestActionError');
+  },
+
+  /** Declines a request; answers the requests still waiting. */
+  declineRequest(conversationId: number): Promise<ServiceResult<ConversationList>> {
+    return requestJson(authFetch(`/api/conversations/${conversationId}/decline`, { method: 'POST' }), 'messageRequestActionError');
   },
 
   /** Leaves the group; answers what is left unread. */

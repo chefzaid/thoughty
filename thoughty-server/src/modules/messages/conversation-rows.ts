@@ -2,13 +2,15 @@ import { NotFoundException } from '@nestjs/common';
 import type { DataSource, EntityManager } from 'typeorm';
 import { apiError } from '@/common/errors';
 import { GROUP_MEMBER_LIMIT } from '@/database/entities';
-import { CONVERSATION_SUMMARY_SQL } from './conversations.sql';
+import { CONVERSATION_SUMMARY_SQL, PURGE_UNKEPT_MESSAGES_SQL } from './conversations.sql';
 import type { ConversationSummaryDto, ConversationWriterDto, MessageDto } from './dto';
 
 export interface SummaryRow {
   id: number;
   is_group: boolean;
   group_name: string | null;
+  /** A message request not accepted yet: whether the reader sent it; null for any other conversation. */
+  request_sent_by_me: boolean | null;
   writer_id: number | null;
   username: string | null;
   avatar_url: string | null;
@@ -71,6 +73,36 @@ export async function findSummary(
  */
 export async function lockConversation(manager: EntityManager, conversationId: number): Promise<void> {
   await manager.query('SELECT id FROM conversations WHERE id = $1 FOR UPDATE', [conversationId]);
+}
+
+/**
+ * Deletes the conversation for the reader alone, under its lock: every message in it so far leaves them (and is
+ * read), while the other writers keep theirs, and the messages no writer has any more are deleted for good.
+ */
+export async function deleteForReader(
+  manager: EntityManager,
+  conversationId: number,
+  userId: number,
+): Promise<void> {
+  await lockConversation(manager, conversationId);
+  const [{ newest }] = (await manager.query(
+    'SELECT COALESCE(MAX(id), 0)::int AS newest FROM messages WHERE conversation_id = $1',
+    [conversationId],
+  )) as { newest: number }[];
+  await manager.query(
+    `UPDATE conversation_members
+        SET deleted_up_to_message_id = GREATEST(deleted_up_to_message_id, $3),
+            last_read_message_id = GREATEST(last_read_message_id, $3)
+      WHERE conversation_id = $1 AND user_id = $2`,
+    [conversationId, userId, newest],
+  );
+  // The messages the reader deleted one by one are now covered by the conversation's mark
+  await manager.query(
+    `DELETE FROM message_deletions md USING messages m
+      WHERE md.message_id = m.id AND md.user_id = $2 AND m.conversation_id = $1 AND m.id <= $3`,
+    [conversationId, userId, newest],
+  );
+  await manager.query(PURGE_UNKEPT_MESSAGES_SQL, [conversationId, 0, newest]);
 }
 
 /** Writes a message, which its sender has then read, and dates the conversation by it. */
@@ -175,6 +207,7 @@ export function toSummary(row: SummaryRow, userId: number): ConversationSummaryD
           })),
         }
       : null,
+    request: row.request_sent_by_me === null ? null : { sentByMe: row.request_sent_by_me === true },
     lastMessage: toLastMessage(row, userId),
     unreadCount: Number(row.unread_count),
     canWrite: row.can_write === true,

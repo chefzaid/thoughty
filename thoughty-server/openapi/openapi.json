@@ -14954,6 +14954,626 @@
         ]
       }
     },
+    "/api/conversations/requests": {
+      "get": {
+        "operationId": "MessageRequestsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The requests, each with its message; they count no unread message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationListDto"
+                },
+                "example": {
+                  "conversations": [
+                    {
+                      "id": 7,
+                      "writer": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      },
+                      "group": {
+                        "name": "Sunday walkers",
+                        "creatorId": 1,
+                        "isCreator": true,
+                        "canAddMembers": true,
+                        "members": [
+                          {
+                            "id": 2,
+                            "username": "maya",
+                            "avatarUrl": null
+                          }
+                        ]
+                      },
+                      "request": {
+                        "sentByMe": true
+                      },
+                      "lastMessage": {
+                        "id": 120,
+                        "conversationId": 7,
+                        "senderId": 2,
+                        "sender": {
+                          "id": 2,
+                          "username": "maya",
+                          "avatarUrl": null
+                        },
+                        "mine": true,
+                        "body": "Your walk by the river made me want to go back there.",
+                        "createdAt": "2026-11-28T08:30:00.000Z",
+                        "entry": {
+                          "id": 42,
+                          "date": "2026-11-20",
+                          "index": 1,
+                          "title": "Morning walk by the river"
+                        },
+                        "entryUnavailable": true
+                      },
+                      "unreadCount": 2,
+                      "canWrite": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the message requests waiting for you, the most recent first",
+        "tags": [
+          "Messages"
+        ]
+      }
+    },
+    "/api/conversations/requests/setting": {
+      "get": {
+        "operationId": "MessageRequestsController_getSetting",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The switch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageRequestSettingDto"
+                },
+                "example": {
+                  "enabled": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether you accept message requests from writers you do not follow back",
+        "tags": [
+          "Messages"
+        ]
+      },
+      "put": {
+        "operationId": "MessageRequestsController_setSetting",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageRequestSettingDto"
+              },
+              "example": {
+                "enabled": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The switch as saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageRequestSettingDto"
+                },
+                "example": {
+                  "enabled": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`enabled` is not a boolean",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "`enabled` is not a boolean",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn message requests on or off; the requests already waiting stay until you accept or decline them",
+        "tags": [
+          "Messages"
+        ]
+      }
+    },
+    "/api/conversations/with/{userId}/messages": {
+      "post": {
+        "operationId": "MessageRequestsController_writeTo",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageDto"
+              },
+              "example": {
+                "body": "Your walk by the river made me want to go back there.",
+                "entryId": 42
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The conversation, with the message sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationSummaryDto"
+                },
+                "example": {
+                  "id": 7,
+                  "writer": {
+                    "id": 2,
+                    "username": "maya",
+                    "avatarUrl": null
+                  },
+                  "group": {
+                    "name": "Sunday walkers",
+                    "creatorId": 1,
+                    "isCreator": true,
+                    "canAddMembers": true,
+                    "members": [
+                      {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      }
+                    ]
+                  },
+                  "request": {
+                    "sentByMe": true
+                  },
+                  "lastMessage": {
+                    "id": 120,
+                    "conversationId": 7,
+                    "senderId": 2,
+                    "sender": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null
+                    },
+                    "mine": true,
+                    "body": "Your walk by the river made me want to go back there.",
+                    "createdAt": "2026-11-28T08:30:00.000Z",
+                    "entry": {
+                      "id": 42,
+                      "date": "2026-11-20",
+                      "index": 1,
+                      "title": "Morning walk by the river"
+                    },
+                    "entryUnavailable": true
+                  },
+                  "unreadCount": 2,
+                  "canWrite": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "The message is empty or too long, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), or an entry that is not public (`MESSAGE_ENTRY_NOT_PUBLIC`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your conversation with this writer can only be read: you no longer follow each other (`CONVERSATION_READ_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Your conversation with this writer can only be read: you no longer follow each other (`CONVERSATION_READ_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No writer you may write to: none with this id, a deleted account, a block either way, or a writer who does not follow you back and does not take message requests or share publicly (`USER_NOT_FOUND`); or no entry of yours with `entryId`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No writer you may write to: none with this id, a deleted account, a block either way, or a writer who does not follow you back and does not take message requests or share publicly (`USER_NOT_FOUND`); or no entry of yours with `entryId`",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Your message request to this writer is still waiting for them to accept it (`MESSAGE_REQUEST_PENDING`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "Your message request to this writer is still waiting for them to accept it (`MESSAGE_REQUEST_PENDING`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Write to a writer: in your conversation while you follow each other, otherwise as a message request when they accept them",
+        "tags": [
+          "Messages"
+        ]
+      }
+    },
+    "/api/conversations/{conversationId}/accept": {
+      "post": {
+        "operationId": "MessageRequestsController_accept",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationSummaryDto"
+                },
+                "example": {
+                  "id": 7,
+                  "writer": {
+                    "id": 2,
+                    "username": "maya",
+                    "avatarUrl": null
+                  },
+                  "group": {
+                    "name": "Sunday walkers",
+                    "creatorId": 1,
+                    "isCreator": true,
+                    "canAddMembers": true,
+                    "members": [
+                      {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      }
+                    ]
+                  },
+                  "request": {
+                    "sentByMe": true
+                  },
+                  "lastMessage": {
+                    "id": 120,
+                    "conversationId": 7,
+                    "senderId": 2,
+                    "sender": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null
+                    },
+                    "mine": true,
+                    "body": "Your walk by the river made me want to go back there.",
+                    "createdAt": "2026-11-28T08:30:00.000Z",
+                    "entry": {
+                      "id": 42,
+                      "date": "2026-11-20",
+                      "index": 1,
+                      "title": "Morning walk by the river"
+                    },
+                    "entryUnavailable": true
+                  },
+                  "unreadCount": 2,
+                  "canWrite": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No message request sent to you and waiting with this id (`MESSAGE_REQUEST_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No message request sent to you and waiting with this id (`MESSAGE_REQUEST_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept a message request: both of you may then write",
+        "tags": [
+          "Messages"
+        ]
+      }
+    },
+    "/api/conversations/{conversationId}/decline": {
+      "post": {
+        "operationId": "MessageRequestsController_decline",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requests still waiting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationListDto"
+                },
+                "example": {
+                  "conversations": [
+                    {
+                      "id": 7,
+                      "writer": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      },
+                      "group": {
+                        "name": "Sunday walkers",
+                        "creatorId": 1,
+                        "isCreator": true,
+                        "canAddMembers": true,
+                        "members": [
+                          {
+                            "id": 2,
+                            "username": "maya",
+                            "avatarUrl": null
+                          }
+                        ]
+                      },
+                      "request": {
+                        "sentByMe": true
+                      },
+                      "lastMessage": {
+                        "id": 120,
+                        "conversationId": 7,
+                        "senderId": 2,
+                        "sender": {
+                          "id": 2,
+                          "username": "maya",
+                          "avatarUrl": null
+                        },
+                        "mine": true,
+                        "body": "Your walk by the river made me want to go back there.",
+                        "createdAt": "2026-11-28T08:30:00.000Z",
+                        "entry": {
+                          "id": 42,
+                          "date": "2026-11-20",
+                          "index": 1,
+                          "title": "Morning walk by the river"
+                        },
+                        "entryUnavailable": true
+                      },
+                      "unreadCount": 2,
+                      "canWrite": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No message request sent to you and waiting with this id (`MESSAGE_REQUEST_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No message request sent to you and waiting with this id (`MESSAGE_REQUEST_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Decline a message request: it is deleted for you, and its writer, who is not told, may not write again until you follow each other",
+        "tags": [
+          "Messages"
+        ]
+      }
+    },
     "/api/conversations": {
       "get": {
         "operationId": "ConversationsController_list",
@@ -14987,6 +15607,9 @@
                             "avatarUrl": null
                           }
                         ]
+                      },
+                      "request": {
+                        "sentByMe": true
                       },
                       "lastMessage": {
                         "id": 120,
@@ -15131,6 +15754,9 @@
                       }
                     ]
                   },
+                  "request": {
+                    "sentByMe": true
+                  },
                   "lastMessage": {
                     "id": 120,
                     "conversationId": 7,
@@ -15269,6 +15895,9 @@
                           "avatarUrl": null
                         }
                       ]
+                    },
+                    "request": {
+                      "sentByMe": true
                     },
                     "lastMessage": {
                       "id": 120,
@@ -15500,6 +16129,9 @@
                         "avatarUrl": null
                       }
                     ]
+                  },
+                  "request": {
+                    "sentByMe": true
                   },
                   "lastMessage": {
                     "id": 120,
@@ -15938,6 +16570,9 @@
                       }
                     ]
                   },
+                  "request": {
+                    "sentByMe": true
+                  },
                   "lastMessage": {
                     "id": 120,
                     "conversationId": 7,
@@ -16072,6 +16707,9 @@
                         "avatarUrl": null
                       }
                     ]
+                  },
+                  "request": {
+                    "sentByMe": true
                   },
                   "lastMessage": {
                     "id": 120,
@@ -32576,6 +33214,21 @@
           ]
         }
       },
+      "ConversationRequestDto": {
+        "type": "object",
+        "properties": {
+          "sentByMe": {
+            "type": "boolean",
+            "description": "The current user sent it, and may write again once it is accepted; otherwise it was sent to them and waits in their Requests for them to accept or decline it"
+          }
+        },
+        "required": [
+          "sentByMe"
+        ],
+        "example": {
+          "sentByMe": true
+        }
+      },
       "MessageEntryDto": {
         "type": "object",
         "properties": {
@@ -32720,6 +33373,16 @@
               }
             ]
           },
+          "request": {
+            "nullable": true,
+            "description": "A one-to-one conversation begun as a message request and not accepted yet; null for any other conversation",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConversationRequestDto"
+              }
+            ]
+          },
           "lastMessage": {
             "nullable": true,
             "description": "The newest message, null before the first one",
@@ -32737,13 +33400,14 @@
           },
           "canWrite": {
             "type": "boolean",
-            "description": "Whether the current user may write in it: one-to-one, they follow each other and neither blocked the other, otherwise it can only be read; always in a group they are in"
+            "description": "Whether the current user may write in it: one-to-one, they follow each other or it is an accepted message request (never while a request waits), otherwise it can only be read; always in a group they are in"
           }
         },
         "required": [
           "id",
           "writer",
           "group",
+          "request",
           "lastMessage",
           "unreadCount",
           "canWrite"
@@ -32767,6 +33431,9 @@
                 "avatarUrl": null
               }
             ]
+          },
+          "request": {
+            "sentByMe": true
           },
           "lastMessage": {
             "id": 120,
@@ -32828,6 +33495,9 @@
                   }
                 ]
               },
+              "request": {
+                "sentByMe": true
+              },
               "lastMessage": {
                 "id": 120,
                 "conversationId": 7,
@@ -32852,6 +33522,45 @@
               "canWrite": true
             }
           ]
+        }
+      },
+      "MessageRequestSettingDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Accept message requests from writers you don't follow back: a writer you do not follow each other with, who can see you in the public feed, may send you one first message, which waits in Requests until you accept or decline it"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "example": {
+          "enabled": true
+        }
+      },
+      "SendMessageDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "example": "Your walk by the river made me want to go back there.",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "entryId": {
+            "type": "number",
+            "description": "One of your public entries to share with the message, which the other writer can already read in the feed",
+            "minimum": 1,
+            "example": 42
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "example": {
+          "body": "Your walk by the river made me want to go back there.",
+          "entryId": 42
         }
       },
       "UnreadMessagesDto": {
@@ -32914,6 +33623,9 @@
                 }
               ]
             },
+            "request": {
+              "sentByMe": true
+            },
             "lastMessage": {
               "id": 120,
               "conversationId": 7,
@@ -32960,30 +33672,6 @@
             }
           ],
           "hasMore": true
-        }
-      },
-      "SendMessageDto": {
-        "type": "object",
-        "properties": {
-          "body": {
-            "type": "string",
-            "example": "Your walk by the river made me want to go back there.",
-            "minLength": 1,
-            "maxLength": 2000
-          },
-          "entryId": {
-            "type": "number",
-            "description": "One of your public entries to share with the message, which the other writer can already read in the feed",
-            "minimum": 1,
-            "example": 42
-          }
-        },
-        "required": [
-          "body"
-        ],
-        "example": {
-          "body": "Your walk by the river made me want to go back there.",
-          "entryId": 42
         }
       },
       "CreateGroupDto": {
@@ -37743,6 +38431,8 @@
           "CONVERSATION_READ_ONLY",
           "MESSAGE_ENTRY_NOT_PUBLIC",
           "MESSAGE_NOT_FOUND",
+          "MESSAGE_REQUEST_PENDING",
+          "MESSAGE_REQUEST_NOT_FOUND",
           "CONVERSATION_NOT_GROUP",
           "GROUP_CREATOR_ONLY",
           "GROUP_FULL",

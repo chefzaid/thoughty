@@ -47,8 +47,10 @@ test.describe('muting and blocking writers', () => {
     const menuButton = page.getByRole('button', { name: 'More for Maya' });
     await menuButton.click();
     const menu = page.getByRole('menu', { name: 'More for Maya' });
-    await expect(menu.getByRole('menuitem', { name: 'Mute Maya' })).toBeFocused();
+    await expect(menu.getByRole('menuitem', { name: 'Write to Maya' })).toBeFocused();
     expect(await axeViolations(page, '.feed-page')).toEqual([]);
+    await page.keyboard.press('ArrowDown');
+    await expect(menu.getByRole('menuitem', { name: 'Mute Maya' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByText('Maya writes about mornings')).toHaveCount(0);
     await expect(page.getByRole('status').filter({ hasText: 'You muted Maya' })).toBeVisible();

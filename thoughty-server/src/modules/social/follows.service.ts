@@ -3,6 +3,7 @@ import { apiError } from '@/common/errors';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Entry, type FollowStatus, User, UserFollow } from '@/database/entities';
+import { SETTLE_MESSAGE_REQUESTS_SQL } from '@/modules/messages/message-requests.sql';
 import { applyPublicFeedVisibility, excludeHiddenWriters } from './public-feed-visibility';
 import type {
   FollowApprovalStateDto,
@@ -116,6 +117,8 @@ export class FollowsService {
         where: { followerId: userId, followedId: targetUserId },
         select: { status: true },
       });
+      // Following each other now makes a message request between the two an ordinary conversation
+      if (stored?.status === 'approved') await manager.query(SETTLE_MESSAGE_REQUESTS_SQL, [userId]);
       return stored?.status ?? 'pending';
     });
     return toFollowState(targetUserId, status);
@@ -133,7 +136,10 @@ export class FollowsService {
     return toFollowState(followerId, null);
   }
 
-  /** Approves a request to follow the reader; approving a follower already approved changes nothing. */
+  /**
+   * Approves a request to follow the reader; approving a follower already approved changes nothing. Like every
+   * follow approved, it makes a message request between two writers who now follow each other ordinary.
+   */
   async approveFollower(userId: number, followerId: number): Promise<FollowStateDto> {
     const { affected } = await this.followRepository.update(
       { followerId, followedId: userId, status: 'pending' },
@@ -142,6 +148,8 @@ export class FollowsService {
     if (!affected) {
       const follows = await this.followRepository.exists({ where: { followerId, followedId: userId } });
       if (!follows) throw apiError(NotFoundException, 'FOLLOW_REQUEST_NOT_FOUND');
+    } else {
+      await this.followRepository.query(SETTLE_MESSAGE_REQUESTS_SQL, [userId]);
     }
     return toFollowState(followerId, 'approved');
   }
@@ -159,6 +167,7 @@ export class FollowsService {
         { followedId: userId, status: 'pending' },
         { status: 'approved' },
       );
+      if (affected) await manager.query(SETTLE_MESSAGE_REQUESTS_SQL, [userId]);
       return { required, approved: affected ?? 0 };
     });
   }

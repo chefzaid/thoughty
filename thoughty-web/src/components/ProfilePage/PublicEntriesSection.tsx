@@ -3,6 +3,7 @@ import type { Language } from '../../utils/translations';
 import type { ProfileConfig, TranslationFunction } from './types';
 import { COMMENT_POLICY_OPTIONS } from '../FeedPage/commentPolicyOptions';
 import FollowApprovalSetting from './FollowApprovalSetting';
+import MessageRequestsSetting from './MessageRequestsSetting';
 
 interface PublicEntriesSectionProps {
   readonly defaultCommentPolicy: ProfileConfig['defaultCommentPolicy'];
@@ -14,7 +15,8 @@ interface PublicEntriesSectionProps {
 
 /**
  * What applies to every public entry unless the entry says otherwise: who may comment on it; and who reads them:
- * everyone, or only the followers approved (Followers by approval).
+ * everyone, or only the followers approved (Followers by approval); and whether writers who are not followed back
+ * may send a message request.
  */
 function PublicEntriesSection({ defaultCommentPolicy, handleChange, isDark, language, t }: PublicEntriesSectionProps) {
   return (
@@ -45,6 +47,7 @@ function PublicEntriesSection({ defaultCommentPolicy, handleChange, isDark, lang
           </select>
         </div>
         <FollowApprovalSetting isDark={isDark} language={language} t={t} />
+        <MessageRequestsSetting t={t} />
       </div>
     </div>
   );

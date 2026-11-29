@@ -3,6 +3,9 @@
  * other writer's account is not deleted and neither has blocked the other; a writer may write in it only while
  * they follow each other, both follows approved. A group shows to its members, who may all write in it; within
  * it, the messages of a writer blocked either way, or whose account is deleted, are left out for the reader.
+ * A one-to-one conversation begun as a message request is shown to its sender as waiting, and to the writer it
+ * was sent to in their Requests (see {@link requestToReader}) until they accept it; once declined, it is gone
+ * for them.
  */
 
 /** The writer in `column` and the reader follow each other, both follows approved. */
@@ -14,6 +17,23 @@ export function followEachOther(column: string): string {
       SELECT 1 FROM user_follows fb
        WHERE fb.follower_id = ${column} AND fb.followed_id = $1 AND fb.status = 'approved'
     ))`;
+}
+
+/**
+ * The conversation `c` is a message request sent to the reader that they have not accepted: waiting in their
+ * Requests, or declined. NULL (not true) for any other conversation, so test it with `IS NOT TRUE` to leave such
+ * requests out.
+ */
+export function requestToReader(c: string): string {
+  return `(${c}.request_status IN ('pending', 'declined') AND ${c}.requested_by_id <> $1)`;
+}
+
+/** The entry `e` is in the public feed: public, visible to moderation, not archived and outside the recycle bin. */
+export function inPublicFeed(e: string): string {
+  return `${e}.visibility = 'public'
+   AND ${e}.moderation_status = 'visible'
+   AND ${e}.is_archived = false
+   AND ${e}.deleted_at IS NULL`;
 }
 
 /** Neither the reader nor the writer in `column` has blocked the other. */
@@ -76,10 +96,7 @@ export function groupMembersJson(conversation: string, fields: string): string {
  */
 const SHARED_ENTRY_JOIN = `
   LEFT JOIN entries se ON se.id = m.entry_id
-   AND se.visibility = 'public'
-   AND se.moderation_status = 'visible'
-   AND se.is_archived = false
-   AND se.deleted_at IS NULL
+   AND ${inPublicFeed('se')}
    AND ${notBlockedEitherWay('se.user_id')}
    AND (se.user_id = $1
      OR NOT EXISTS (SELECT 1 FROM users aw WHERE aw.id = se.user_id AND aw.followers_by_approval)
@@ -119,19 +136,23 @@ export const THREAD_PAGE_SQL = (limit: number) => `
 /**
  * The reader's conversations they may see: each one-to-one with its other writer, each group with its name, its
  * creator while still a member, its members and how many there are, and the newest message and the unread count
- * among the messages shown to the reader.
+ * among the messages shown to the reader. A message request not accepted yet shows whether the reader sent it
+ * (a declined one still shows to its sender as waiting, and no more to the writer who declined it); one sent to
+ * the reader counts no unread message, and no one writes in it until it is accepted.
  */
 export const CONVERSATION_SUMMARY_SQL = `
   SELECT c.id, c.last_message_at, c.is_group, c.name AS group_name,
+         CASE WHEN c.request_status IN ('pending', 'declined') THEN c.requested_by_id = $1 END AS request_sent_by_me,
          o.id AS writer_id, o.username, o.avatar_url,
          lm.id AS last_id, lm.sender_id AS last_sender_id, lm.sender_username AS last_sender_username,
          lm.sender_avatar_url AS last_sender_avatar_url, lm.body AS last_body, lm.created_at AS last_created_at,
          lm.shared_entry_ref AS last_shared_entry_ref, lm.entry_id AS last_entry_id, lm.entry_date AS last_entry_date,
          lm.entry_index AS last_entry_index, lm.entry_title AS last_entry_title,
-         (SELECT COUNT(*)::int FROM messages um
+         CASE WHEN ${requestToReader('c')} THEN 0 ELSE (SELECT COUNT(*)::int FROM messages um
            WHERE um.conversation_id = c.id AND um.sender_id <> $1 AND um.id > me.last_read_message_id
-             AND ${shownToReader('um', 'me')}) AS unread_count,
-         (c.is_group OR ${followEachOther('o.id')}) AS can_write,
+             AND ${shownToReader('um', 'me')}) END AS unread_count,
+         (c.is_group OR c.request_status IS NOT DISTINCT FROM 'accepted'
+           OR (c.request_status IS NULL AND ${followEachOther('o.id')})) AS can_write,
          ${groupMembersJson('c', `'id', gu.id, 'username', gu.username, 'avatarUrl', gu.avatar_url`)} AS members,
          CASE WHEN c.is_group THEN (
            SELECT COUNT(*)::int FROM conversation_members cm
@@ -152,14 +173,20 @@ export const CONVERSATION_SUMMARY_SQL = `
     ) lm ON true
    WHERE me.user_id = $1
      AND (c.is_group OR (o.id IS NOT NULL AND o.deleted_at IS NULL AND ${notBlockedEitherWay('o.id')}))
+     AND (c.request_status = 'declined' AND c.requested_by_id <> $1) IS NOT TRUE
 `;
 
-/** Unread messages, among those shown to the reader, across the conversations they are in. */
+/**
+ * Unread messages, among those shown to the reader, across the conversations they are in, leaving out the message
+ * requests sent to them: those wait in Requests.
+ */
 export const UNREAD_COUNT_SQL = `
   SELECT COUNT(*)::int AS count
     FROM conversation_members me
+    JOIN conversations c ON c.id = me.conversation_id
     JOIN messages m ON m.conversation_id = me.conversation_id AND m.sender_id <> $1 AND m.id > me.last_read_message_id
    WHERE me.user_id = $1
+     AND ${requestToReader('c')} IS NOT TRUE
      AND ${shownToReader('m', 'me')}
 `;
 

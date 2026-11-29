@@ -1,5 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { User, UserFollow } from '@/database/entities';
+import { SETTLE_MESSAGE_REQUESTS_SQL } from '@/modules/messages/message-requests.sql';
 import { FollowsService } from './follows.service';
 
 function createQueryBuilder() {
@@ -36,6 +37,7 @@ describe('FollowsService', () => {
     createQueryBuilder: jest.fn(),
     delete: jest.fn(),
     exists: jest.fn(),
+    query: jest.fn(),
     update: jest.fn(),
     manager: { transaction: jest.fn((work: (inner: typeof manager) => unknown) => work(manager)) },
   };
@@ -162,6 +164,8 @@ describe('FollowsService', () => {
     expect(insertQb.into).toHaveBeenCalledWith(UserFollow);
     expect(insertQb.values).toHaveBeenCalledWith({ followerId: 1, followedId: 2, status: 'approved' });
     expect(insertQb.orIgnore).toHaveBeenCalled();
+    // Following each other now turns a message request between the two into an ordinary conversation
+    expect(manager.query).toHaveBeenCalledWith(SETTLE_MESSAGE_REQUESTS_SQL, [1]);
   });
 
   it('asks to follow an author who approves their followers', async () => {
@@ -169,6 +173,7 @@ describe('FollowsService', () => {
 
     await expect(service.follow(1, 2)).resolves.toEqual({ userId: 2, following: false, requested: true });
     expect(insertQb.values).toHaveBeenCalledWith({ followerId: 1, followedId: 2, status: 'pending' });
+    expect(manager.query).not.toHaveBeenCalledWith(SETTLE_MESSAGE_REQUESTS_SQL, expect.anything());
   });
 
   it('keeps a follow already approved when asked again, and reads a vanished row as a request', async () => {
@@ -202,6 +207,7 @@ describe('FollowsService', () => {
       { status: 'approved' },
     );
     expect(followRepository.exists).not.toHaveBeenCalled();
+    expect(followRepository.query).toHaveBeenCalledWith(SETTLE_MESSAGE_REQUESTS_SQL, [1]);
 
     followRepository.update.mockResolvedValueOnce({ affected: 0 });
     followRepository.exists.mockResolvedValueOnce(true);
@@ -225,14 +231,17 @@ describe('FollowsService', () => {
 
     manager.update.mockResolvedValueOnce({}).mockResolvedValueOnce({ affected: 2 });
     await expect(service.setApproval(1, false)).resolves.toEqual({ required: false, approved: 2 });
+    expect(manager.query).toHaveBeenCalledWith(SETTLE_MESSAGE_REQUESTS_SQL, [1]);
     expect(manager.update).toHaveBeenLastCalledWith(
       UserFollow,
       { followedId: 1, status: 'pending' },
       { status: 'approved' },
     );
 
+    manager.query.mockClear();
     manager.update.mockResolvedValueOnce({}).mockResolvedValueOnce({});
     await expect(service.setApproval(1, false)).resolves.toEqual({ required: false, approved: 0 });
+    expect(manager.query).not.toHaveBeenCalled();
   });
 
   it('counts only active, approved followers', async () => {

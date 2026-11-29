@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
 import { NotificationRead } from '@/database/entities';
-import { groupMembersJson, shownToReader } from '@/modules/messages/conversations.sql';
+import {
+  groupMembersJson,
+  requestToReader,
+  shownToReader,
+} from '@/modules/messages/conversations.sql';
 import type { NotificationDto, NotificationsResponseDto, NotificationType } from './dto';
 
 /** How many notifications the list holds, the most recent first. */
@@ -17,7 +21,8 @@ export const NOTIFICATION_EXCERPT_LENGTH = 140;
  * messages they have not read, one notification per conversation (one-to-one or group) dated by its newest unread
  * message, so a burst of messages is one notification and reading the conversation takes it away (as does
  * deleting those messages or the conversation for themselves, or leaving the group). In a group, the messages of
- * a writer blocked either way or muted are not counted, and the notification names the newest other writer.
+ * a writer blocked either way or muted are not counted, and the notification names the newest other writer. A
+ * message request sent to the reader raises none: it waits, quietly, in Messages › Requests.
  * Only what is still there counts: a like
  * taken back, a comment removed or hidden, a follow ended or an account deleted takes its notification away. It
  * leaves out the reader's own doings, everyone they blocked or who blocked them and the writers they muted, as
@@ -60,10 +65,12 @@ const ACTIVITY_CTE = `
         SELECT DISTINCT ON (m.conversation_id) m.conversation_id, m.id, m.sender_id, m.created_at,
                (COUNT(*) OVER (PARTITION BY m.conversation_id))::int AS message_count
           FROM conversation_members me
+          JOIN conversations rc ON rc.id = me.conversation_id
           JOIN messages m ON m.conversation_id = me.conversation_id
                          AND m.sender_id <> $1
                          AND m.id > me.last_read_message_id
          WHERE me.user_id = $1
+           AND ${requestToReader('rc')} IS NOT TRUE
            AND ${shownToReader('m', 'me')}
            AND m.sender_id NOT IN (SELECT id FROM hidden)
          ORDER BY m.conversation_id, m.id DESC

@@ -242,6 +242,15 @@ export const CONTRACT_SUITES = {
     'DELETE /api/conversations/{conversationId}/messages/{messageId}',
     'DELETE /api/conversations/{conversationId}',
   ],
+  // Message requests: the switch, the first message to a writer who does not follow you back, accepting and declining
+  'message-requests': [
+    'GET /api/conversations/requests',
+    'GET /api/conversations/requests/setting',
+    'PUT /api/conversations/requests/setting',
+    'POST /api/conversations/with/{userId}/messages',
+    'POST /api/conversations/{conversationId}/accept',
+    'POST /api/conversations/{conversationId}/decline',
+  ],
   // Group conversations: made, renamed and grown by their creator, left by any member
   'group-conversations': [
     'POST /api/conversations/groups',

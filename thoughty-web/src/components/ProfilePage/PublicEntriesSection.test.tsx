@@ -7,6 +7,7 @@ import PublicEntriesSection from './PublicEntriesSection';
 vi.mock('./FollowApprovalSetting', () => ({
   default: ({ language }: { language: string }) => <div data-testid="follow-approval">{language}</div>,
 }));
+vi.mock('./MessageRequestsSetting', () => ({ default: () => <div data-testid="message-requests" /> }));
 
 describe('PublicEntriesSection', () => {
   it('offers who may comment on public entries, everyone until chosen', () => {
@@ -28,6 +29,7 @@ describe('PublicEntriesSection', () => {
     expect(handleChange).toHaveBeenCalledWith(expect.objectContaining({ target: expect.objectContaining({ name: 'defaultCommentPolicy' }) }));
     // Followers by approval sits beside it, in the writer's language
     expect(screen.getByTestId('follow-approval')).toHaveTextContent('fr');
+    expect(screen.getByTestId('message-requests')).toBeInTheDocument();
   });
 
   it('shows the saved choice', () => {

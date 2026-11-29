@@ -18,7 +18,7 @@ import type { MockCloudFile, MockCloudProvider, MockCloudProviderStatus, MockClo
 import { createMockSignUpState, type MockSignUpOptions, type MockSignUpState } from "./mockApp.sign-up";
 import { createMockContactState, type MockContactOptions, type MockContactState } from "./mockApp.contact";
 import { createMockFollowApprovalState, type MockFollowApprovalState } from "./mockApp.routes.follow-approval";
-import { createMockMessagesState, type MockConversation, type MockMessagesState } from "./mockApp.routes.messages";
+import { createMockMessagesState, type MockConversation, type MockMessageRequestOptions, type MockMessagesState } from "./mockApp.routes.messages";
 
 export type { MockCloudFile, MockCloudProvider, MockCloudProviderStatus, MockCloudSchedule } from "./mockApp.cloud";
 
@@ -143,6 +143,8 @@ export interface SetupMockAppOptions {
   notifications?: components["schemas"]["NotificationDto"][];
   /** The reader's conversations with other writers. */
   conversations?: MockConversation[];
+  /** The reader's message request switch, and the writers who take a message request from them. */
+  messageRequests?: MockMessageRequestOptions;
   /** Feed topics followed, in lower case. */
   followedTopics?: string[];
   /** A started guided memoir (defaults filled in), or null/omitted for one not started yet. */
@@ -429,7 +431,7 @@ export function createMockAppState(
     likedCommentIds: [...(options.likedCommentIds || [])],
     savedEntryIds: [...(options.savedEntryIds || [])],
     notifications: (options.notifications || []).map((notification) => ({ ...notification })),
-    messages: createMockMessagesState(options.conversations),
+    messages: createMockMessagesState(options.conversations, options.messageRequests),
     followedTopics: [...(options.followedTopics || [])],
     bookVersions: [],
     bookVersionManifests: {},

@@ -8,6 +8,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 import { apiError } from '@/common/errors';
 import {
+  deleteForReader,
   findSummary,
   insertMessage,
   lockConversation,
@@ -21,6 +22,7 @@ import {
   CONVERSATION_SUMMARY_SQL,
   KEPT_MESSAGE_SQL,
   PURGE_UNKEPT_MESSAGES_SQL,
+  requestToReader,
   SHAREABLE_ENTRY_SQL,
   THREAD_PAGE_SQL,
   UNREAD_COUNT_SQL,
@@ -48,7 +50,8 @@ interface ShareableEntryRow {
 }
 
 /**
- * Conversations: one-to-one between writers who follow each other, and groups (see GroupConversationsService).
+ * Conversations: one-to-one between writers who follow each other, or begun as a message request (see
+ * MessageRequestsService), and groups (see GroupConversationsService).
  * A one-to-one conversation stays readable when they no longer follow each other, and leaves both lists while
  * either has blocked the other or the other's account is deleted.
  */
@@ -58,11 +61,13 @@ export class ConversationsService {
 
   /**
    * The conversations with at least one message the reader still has, the most recent first by that message, so
-   * one they deleted for themselves is left out until a new message comes.
+   * one they deleted for themselves is left out until a new message comes. The message requests sent to the
+   * reader wait in their Requests instead (see MessageRequestsService).
    */
   async list(userId: number): Promise<ConversationListDto> {
     const rows = (await this.dataSource.query(
       `${CONVERSATION_SUMMARY_SQL}
+         AND ${requestToReader('c')} IS NOT TRUE
          AND lm.id IS NOT NULL
        ORDER BY lm.id DESC
        LIMIT ${CONVERSATION_LIST_LIMIT}`,
@@ -237,27 +242,7 @@ export class ConversationsService {
    */
   async deleteConversation(userId: number, conversationId: number): Promise<UnreadMessagesDto> {
     await this.summary(userId, conversationId);
-    await this.dataSource.transaction(async (manager) => {
-      await lockConversation(manager, conversationId);
-      const [{ newest }] = (await manager.query(
-        'SELECT COALESCE(MAX(id), 0)::int AS newest FROM messages WHERE conversation_id = $1',
-        [conversationId],
-      )) as { newest: number }[];
-      await manager.query(
-        `UPDATE conversation_members
-            SET deleted_up_to_message_id = GREATEST(deleted_up_to_message_id, $3),
-                last_read_message_id = GREATEST(last_read_message_id, $3)
-          WHERE conversation_id = $1 AND user_id = $2`,
-        [conversationId, userId, newest],
-      );
-      // The messages the reader deleted one by one are now covered by the conversation's mark
-      await manager.query(
-        `DELETE FROM message_deletions md USING messages m
-          WHERE md.message_id = m.id AND md.user_id = $2 AND m.conversation_id = $1 AND m.id <= $3`,
-        [conversationId, userId, newest],
-      );
-      await manager.query(PURGE_UNKEPT_MESSAGES_SQL, [conversationId, 0, newest]);
-    });
+    await this.dataSource.transaction((manager) => deleteForReader(manager, conversationId, userId));
     return this.countUnread(userId);
   }
 

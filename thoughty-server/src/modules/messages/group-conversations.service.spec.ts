@@ -11,6 +11,7 @@ const groupRow = (overrides: Record<string, unknown> = {}) => ({
   id: 12,
   is_group: true,
   group_name: 'Walkers',
+  request_sent_by_me: null,
   writer_id: null,
   username: null,
   avatar_url: null,

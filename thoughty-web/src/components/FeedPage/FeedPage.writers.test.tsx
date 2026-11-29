@@ -26,6 +26,14 @@ vi.mock('../../hooks/useFeedService', () => ({
   useFeedService: () => feedService,
 }));
 
+vi.mock('../Messages/WriteToWriterDialog', () => ({
+  default: ({ writer, onClose }: { writer: { username: string }; onClose: () => void }) => (
+    <div role="dialog" aria-label={`Write to ${writer.username}`}>
+      <button type="button" onClick={onClose}>Cancel</button>
+    </div>
+  ),
+}));
+
 vi.mock('../../contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 1, username: 'Me' } }),
 }));
@@ -98,7 +106,7 @@ describe('FeedPage muting and blocking writers', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Comments (1)' }));
     expect(await screen.findByText('A comment by Maya')).toBeInTheDocument();
     const menu = await openMenu('Maya');
-    expect(within(menu).getByRole('menuitem', { name: 'Mute Maya' })).toHaveFocus();
+    expect(within(menu).getByRole('menuitem', { name: 'Write to Maya' })).toHaveFocus();
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'Mute Maya' }));
 
     await waitFor(() => expect(screen.queryByText('Entry 1')).not.toBeInTheDocument());
@@ -145,15 +153,27 @@ describe('FeedPage muting and blocking writers', () => {
     expect(screen.getByText('Entry 1')).toBeInTheDocument();
   });
 
+  it('opens the dialog to write to a writer from their menu, and closes it', async () => {
+    fetchPublicFeed.mockResolvedValue(page([entry(1, 2, 'Maya')]));
+    render(<FeedPage t={t} />);
+
+    fireEvent.click(within(await openMenu('Maya')).getByRole('menuitem', { name: 'Write to Maya' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Write to Maya' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('moves through the menu with the arrow keys and closes it with Escape or a click outside', async () => {
     fetchPublicFeed.mockResolvedValue(page([entry(1, 2, 'Maya')]));
     render(<FeedPage t={t} />);
 
     const menu = await openMenu('Maya');
     fireEvent.keyDown(menu, { key: 'ArrowDown' });
-    expect(within(menu).getByRole('menuitem', { name: 'Block Maya' })).toHaveFocus();
-    fireEvent.keyDown(menu, { key: 'ArrowUp' });
     expect(within(menu).getByRole('menuitem', { name: 'Mute Maya' })).toHaveFocus();
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    expect(within(menu).getByRole('menuitem', { name: 'Write to Maya' })).toHaveFocus();
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    expect(within(menu).getByRole('menuitem', { name: 'Block Maya' })).toHaveFocus();
     fireEvent.keyDown(menu, { key: 'Tab' });
     fireEvent.keyDown(menu, { key: 'Escape' });
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();

@@ -11,6 +11,8 @@ interface ConversationListProps {
   readonly selectedId: number | null;
   readonly language: Language;
   readonly onSelect: (id: number) => void;
+  /** What the list is, when it is not the conversations (the message requests). */
+  readonly label?: string;
   readonly t: TranslationFunction;
 }
 
@@ -18,11 +20,11 @@ interface ConversationListProps {
  * The conversations, the most recent first: who with (a group by its name or members), the newest message, by
  * whom in a group, and when, and what is unread.
  */
-export default function ConversationList({ conversations, selectedId, language, onSelect, t }: ConversationListProps) {
+export default function ConversationList({ conversations, selectedId, language, onSelect, label, t }: ConversationListProps) {
   const quiet = useQuietMode();
   const timeFormat = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
   return (
-    <ul className="messages-conversations">
+    <ul className="messages-conversations" aria-label={label}>
       {conversations.map((conversation) => {
         const last = conversation.lastMessage;
         const unread = conversation.unreadCount > 0;

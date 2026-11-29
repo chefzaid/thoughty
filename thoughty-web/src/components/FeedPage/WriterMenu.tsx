@@ -7,13 +7,18 @@ type Translate = (key: string, params?: Record<string, string | number>) => stri
 interface WriterMenuProps {
   readonly username: string;
   readonly disabled?: boolean;
+  /** Writing to them, when messages are on. */
+  readonly onWrite?: () => void;
   readonly onMute: () => void;
   readonly onBlock: () => void;
   readonly t: Translate;
 }
 
-/** **Mute** and **Block** for another writer, behind a "more" button beside their name in the feed. */
-function WriterMenu({ username, disabled = false, onMute, onBlock, t }: WriterMenuProps) {
+/**
+ * **Write to** (a message, or a message request), **Mute** and **Block** for another writer, behind a "more"
+ * button beside their name in the feed.
+ */
+function WriterMenu({ username, disabled = false, onWrite, onMute, onBlock, t }: WriterMenuProps) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -77,6 +82,12 @@ function WriterMenu({ username, disabled = false, onMute, onBlock, t }: WriterMe
       </button>
       {open && (
         <div role="menu" aria-label={label} className="feed-writer-menu-list">
+          {onWrite && (
+            <button type="button" role="menuitem" onClick={() => choose(onWrite)}>
+              <span className="codicon codicon-mail" aria-hidden="true" />
+              {t('writeToWriter', { username })}
+            </button>
+          )}
           <button type="button" role="menuitem" onClick={() => choose(onMute)}>
             <span className="codicon codicon-mute" aria-hidden="true" />
             {t('muteWriter', { username })}

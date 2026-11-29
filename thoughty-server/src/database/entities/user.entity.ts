@@ -93,6 +93,13 @@ export class User {
   @Column({ name: 'followers_by_approval', type: 'boolean', default: false })
   followersByApproval: boolean;
 
+  /**
+   * Message requests: writers this one does not follow each other with may send them one first message, which
+   * waits in Messages › Requests until accepted or declined. Off unless the writer turns it on.
+   */
+  @Column({ name: 'message_requests_enabled', type: 'boolean', default: false })
+  messageRequestsEnabled: boolean;
+
   @Column({ name: 'deletion_reason', type: 'text', nullable: true })
   deletionReason: string | null;
 

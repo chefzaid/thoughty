@@ -5,14 +5,15 @@ import type { TranslationFunction } from '../../types';
 import { resolveLanguage } from '../../utils/language';
 import { FeedAvatar } from '../FeedPage/FeedAuthor';
 import PageHeader from '../PageHeader/PageHeader';
-import ConversationList from './ConversationList';
 import ConversationView from './ConversationView';
+import ConversationsPanel from './ConversationsPanel';
 import NewGroupForm from './NewGroupForm';
 import { useConversations } from './useMessages';
 import { useWritersToMessage } from './useWritersToMessage';
 import '../FeedPage/FeedPage.css';
 import './MessagesPage.css';
 import './MessagesGroups.css';
+import './MessageRequests.css';
 
 export interface MessagesPageProps {
   readonly theme?: 'light' | 'dark';
@@ -25,12 +26,12 @@ export interface MessagesPageProps {
 
 /**
  * Messages between writers who follow each other: the writers the reader may write to or put in a new group,
- * their conversations the most recent first, and the open one beside them (alone on a narrow screen, with a way
- * back).
+ * their conversations the most recent first with the message requests waiting for them, and the open one beside
+ * them (alone on a narrow screen, with a way back).
  */
 export default function MessagesPage({ theme = 'dark', language: languageSetting, conversationId, onOpenConversation, t }: MessagesPageProps) {
   const language = resolveLanguage(languageSetting);
-  const { list, open } = useConversations();
+  const { open } = useConversations();
   const writers = useWritersToMessage();
   const [openingId, setOpeningId] = useState<number | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
@@ -45,7 +46,6 @@ export default function MessagesPage({ theme = 'dark', language: languageSetting
     else setOpenError(result.error ?? 'messagesOpenError');
   };
 
-  const conversations = list.data?.conversations ?? [];
   return (
     <section className={`messages-page ${theme}${conversationId === null ? '' : ' has-thread'}`}>
       <PageHeader title={t('messages')} subtitle={t('messagesSubtitle')} theme={theme} />
@@ -91,20 +91,7 @@ export default function MessagesPage({ theme = 'dark', language: languageSetting
               />
             )}
           </section>
-          <section className="messages-panel" aria-labelledby="messages-conversations-heading">
-            <h2 id="messages-conversations-heading">{t('messagesConversationsTitle')}</h2>
-            {list.isError && <p className="messages-error" role="alert">{t(list.error.message)}</p>}
-            {list.data && conversations.length === 0 && <p className="messages-note">{t('messagesConversationsEmpty')}</p>}
-            {conversations.length > 0 && (
-              <ConversationList
-                conversations={conversations}
-                selectedId={conversationId}
-                language={language}
-                onSelect={onOpenConversation}
-                t={t}
-              />
-            )}
-          </section>
+          <ConversationsPanel selectedId={conversationId} language={language} onSelect={onOpenConversation} t={t} />
         </div>
         <div className="messages-main">
           {conversationId === null

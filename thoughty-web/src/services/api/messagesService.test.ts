@@ -33,6 +33,29 @@ describe('messagesService', () => {
     expect(authFetch.mock.calls[5]?.[1]?.body).toBe(JSON.stringify({ body: 'Hello' }));
   });
 
+  it('calls each message request route', async () => {
+    const authFetch = vi.fn().mockImplementation(() => Promise.resolve(ok({ ok: true })));
+    const service = createMessagesService(authFetch);
+
+    await service.requests();
+    await service.requestSetting();
+    await service.setRequestSetting(true);
+    await service.writeTo(2, 'Hello');
+    await service.acceptRequest(7);
+    await service.declineRequest(7);
+
+    expect(authFetch.mock.calls.map(([url, options]) => [url, options?.method])).toEqual([
+      ['/api/conversations/requests', undefined],
+      ['/api/conversations/requests/setting', undefined],
+      ['/api/conversations/requests/setting', 'PUT'],
+      ['/api/conversations/with/2/messages', 'POST'],
+      ['/api/conversations/7/accept', 'POST'],
+      ['/api/conversations/7/decline', 'POST'],
+    ]);
+    expect(authFetch.mock.calls[2]?.[1]?.body).toBe(JSON.stringify({ enabled: true }));
+    expect(authFetch.mock.calls[3]?.[1]?.body).toBe(JSON.stringify({ body: 'Hello' }));
+  });
+
   it('sends the entry a message shares', async () => {
     const authFetch = vi.fn().mockImplementation(() => Promise.resolve(ok({ ok: true })));
 

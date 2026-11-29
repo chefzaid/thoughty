@@ -33,6 +33,14 @@ export interface MockConversation {
   group?: MockGroup;
   messages: MockMessage[];
   lastReadMessageId: number;
+  /** Begun as a message request: who sent it and where it stands (declined ones leave the reader's state). */
+  request?: { sentByMe: boolean; status: 'pending' | 'accepted' };
+}
+
+export interface MockMessageRequestOptions {
+  enabled?: boolean;
+  /** The writers who accept message requests and share publicly, so the reader may send them one. */
+  acceptingWriterIds?: number[];
 }
 
 /** Messages in the mock API: the reader's conversations, the ids the next ones take, and when the bell was opened. */
@@ -41,9 +49,14 @@ export interface MockMessagesState {
   nextConversationId: number;
   nextMessageId: number;
   notificationsReadAt: string | null;
+  requestsEnabled: boolean;
+  acceptingWriterIds: number[];
 }
 
-export function createMockMessagesState(conversations: MockConversation[] = []): MockMessagesState {
+export function createMockMessagesState(
+  conversations: MockConversation[] = [],
+  requests: MockMessageRequestOptions = {},
+): MockMessagesState {
   const copies = conversations.map((conversation) => ({ ...conversation, messages: [...conversation.messages] }));
   const messageIds = copies.flatMap((conversation) => conversation.messages.map((message) => message.id));
   return {
@@ -51,8 +64,14 @@ export function createMockMessagesState(conversations: MockConversation[] = []):
     nextConversationId: Math.max(0, ...copies.map((conversation) => conversation.id)) + 1,
     nextMessageId: Math.max(0, ...messageIds) + 1,
     notificationsReadAt: null,
+    requestsEnabled: requests.enabled ?? false,
+    acceptingWriterIds: [...(requests.acceptingWriterIds ?? [])],
   };
 }
+
+/** A message request sent to the reader, waiting in their Requests: no unread count, no notification. */
+export const waitsForReader = (conversation: MockConversation) =>
+  conversation.request?.status === 'pending' && !conversation.request.sentByMe;
 
 const PAGE_SIZE = 50;
 /** How many writers a group holds, its creator included, as the API allows. */
@@ -92,7 +111,14 @@ const toMessage = (state: MockAppState, conversation: MockConversation, { entryI
 };
 
 const unreadIn = (state: MockAppState, conversation: MockConversation) =>
-  conversation.messages.filter((message) => message.senderId !== state.user.id && message.id > conversation.lastReadMessageId).length;
+  waitsForReader(conversation) ? 0 : conversation.messages.filter((message) => message.senderId !== state.user.id && message.id > conversation.lastReadMessageId).length;
+
+/** In a group always; one-to-one while they follow each other or once a request is accepted, never while it waits. */
+function canWriteIn(state: MockAppState, conversation: MockConversation): boolean {
+  if (conversation.group !== undefined || conversation.request?.status === 'accepted') return true;
+  if (conversation.request) return false;
+  return conversation.writer !== null && writerToMessage(state, conversation.writer.id) !== null;
+}
 
 export function toSummary(state: MockAppState, conversation: MockConversation) {
   const last = conversation.messages.at(-1);
@@ -111,7 +137,8 @@ export function toSummary(state: MockAppState, conversation: MockConversation) {
       : null,
     lastMessage: last ? toMessage(state, conversation, last) : null,
     unreadCount: unreadIn(state, conversation),
-    canWrite: group !== undefined || (conversation.writer !== null && writerToMessage(state, conversation.writer.id) !== null),
+    request: conversation.request?.status === 'pending' ? { sentByMe: conversation.request.sentByMe } : null,
+    canWrite: canWriteIn(state, conversation),
   };
 }
 
@@ -124,6 +151,7 @@ export const unreadCount = (state: MockAppState) =>
  */
 export function messageNotifications(state: MockAppState): components['schemas']['NotificationDto'][] {
   return state.messages.conversations.flatMap((conversation) => {
+    if (waitsForReader(conversation)) return [];
     const unread = conversation.messages.filter((message) => message.senderId !== state.user.id && message.id > conversation.lastReadMessageId);
     const newest = unread.at(-1);
     if (!newest) return [];
@@ -245,7 +273,7 @@ export async function handleMessageRoutes(context: RouteContext): Promise<boolea
   const { route, request, pathname, state } = context;
   if (pathname === '/api/conversations' && request.method() === 'GET') {
     const conversations = state.messages.conversations
-      .filter((conversation) => conversation.messages.length > 0)
+      .filter((conversation) => conversation.messages.length > 0 && !waitsForReader(conversation))
       .sort((left, right) => (right.messages.at(-1)?.id ?? 0) - (left.messages.at(-1)?.id ?? 0));
     await fulfillJson(route, { conversations: conversations.map((conversation) => toSummary(state, conversation)) });
     return true;
