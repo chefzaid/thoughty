@@ -1,5 +1,6 @@
 import { fulfillApiError, fulfillJson, type RouteContext } from "./mockApp.route-utils";
 import type { MockAppState, MockEntry } from "./mockApp.shared";
+import { ownEntries, ownEntry } from "./mockApp.social-shared";
 
 type MockAttachment = NonNullable<MockEntry["attachments"]>[number];
 
@@ -41,7 +42,7 @@ export function findUnplacedAttachment(state: MockAppState, id: number): { attac
 }
 
 function findAttachment(state: MockAppState, id: number): MockAttachment | undefined {
-  return [...state.entries.flatMap((entry) => entry.attachments ?? []), ...poolOf(state)].find((attachment) => attachment.id === id);
+  return [...ownEntries(state).flatMap((entry) => entry.attachments ?? []), ...poolOf(state)].find((attachment) => attachment.id === id);
 }
 
 const INLINE_IMAGE = /!\[((?:\\.|[^\\\]\n])*)\]\(attachment:([^\s)]+)\)/g;
@@ -77,7 +78,7 @@ const TRANSCRIPT_MAX_LENGTH = 50_000;
  * of a diary set to "My own model only", as the API does, refusing any other.
  */
 async function storeLocalTranscript({ route, request, state }: Pick<RouteContext, "route" | "request" | "state">, id: number): Promise<void> {
-  const entry = state.entries.find((candidate) => candidate.attachments?.some((attachment) => attachment.id === id));
+  const entry = ownEntries(state).find((candidate) => candidate.attachments?.some((attachment) => attachment.id === id));
   const attachment = entry?.attachments?.find((candidate) => candidate.id === id) ?? poolOf(state).find((candidate) => candidate.id === id);
   const text = String((request.postDataJSON() as { transcript?: unknown }).transcript ?? "").trim();
   if (!attachment) {
@@ -118,7 +119,7 @@ export async function handleAttachmentRoutes({ route, request, pathname, state }
       size: file && /^(video|audio)\//.test(file.type) ? file.body.length : 68,
     };
     if (file && /^(video|audio)\//.test(file.type)) storedFiles.set(attachment.stored_filename, { body: file.body, contentType: file.type });
-    const entry = entryId === null ? undefined : state.entries.find((candidate) => candidate.id === entryId);
+    const entry = entryId === null ? undefined : ownEntry(state, entryId);
     if (entry) entry.attachments = [...(entry.attachments ?? []), attachment];
     else poolOf(state).push(attachment);
     await fulfillJson(route, record(attachment, entry ? entry.id : null), { status: 201 });
@@ -130,7 +131,7 @@ export async function handleAttachmentRoutes({ route, request, pathname, state }
     const { entryId } = request.postDataJSON() as { entryId: number };
     const pool = poolOf(state);
     const index = pool.findIndex((attachment) => attachment.id === Number(link[1]));
-    const entry = state.entries.find((candidate) => candidate.id === entryId);
+    const entry = ownEntry(state, entryId);
     const linked = entry?.attachments?.find((attachment) => attachment.id === Number(link[1]));
     if (!entry || (!linked && index < 0)) {
       await fulfillApiError(route, 404, "ATTACHMENT_NOT_FOUND", "Attachment not found");
@@ -155,7 +156,7 @@ export async function handleAttachmentRoutes({ route, request, pathname, state }
     } else {
       attachment.poster_filename = `poster-${attachment.id}.jpg`;
       storedFiles.set(attachment.poster_filename, { body: file.body, contentType: "image/jpeg" });
-      const entry = state.entries.find((candidate) => candidate.attachments?.includes(attachment));
+      const entry = ownEntries(state).find((candidate) => candidate.attachments?.includes(attachment));
       await fulfillJson(route, record(attachment, entry ? entry.id : null), { status: 201 });
     }
     return true;
@@ -170,7 +171,7 @@ export async function handleAttachmentRoutes({ route, request, pathname, state }
   const removal = /^\/api\/attachments\/(\d+)$/.exec(pathname);
   if (removal && method === "DELETE") {
     const id = Number(removal[1]);
-    for (const entry of state.entries) {
+    for (const entry of ownEntries(state)) {
       entry.attachments = entry.attachments?.filter((attachment) => attachment.id !== id);
     }
     await fulfillJson(route, { success: true });

@@ -1,6 +1,7 @@
 import type { components } from '../../src/generated/openapi';
 import { fulfillApiError, fulfillJson, toEntryResponse, type RouteContext } from './mockApp.route-utils';
 import type { MockAppState, MockEntry } from './mockApp.shared';
+import { isOwnEntry, ownEntries, ownEntry } from './mockApp.social-shared';
 
 /** The mock's PIN lock, as the API keeps it: one PIN, its wrong tries, and the one unlock the page holds. */
 export interface MockContentLockState {
@@ -31,9 +32,9 @@ export function readMockUnlock({ request, state }: Pick<RouteContext, 'request' 
   state.contentLock.requestUnlocked = state.contentLock.token !== null && header === state.contentLock.token;
 }
 
-/** Whether the entry is locked, by its own flag or its diary's. */
+/** Whether the entry is locked, by its own flag or its diary's (the writer's diaries hold only their own entries). */
 export function isMockEntryLocked(entry: MockEntry, state: MockAppState): boolean {
-  const diary = state.diaries.find((candidate) => candidate.id === (entry.diaryId ?? 1));
+  const diary = isOwnEntry(entry, state) ? state.diaries.find((candidate) => candidate.id === (entry.diaryId ?? 1)) : undefined;
   return Boolean(entry.isLocked || diary?.isLocked);
 }
 
@@ -43,7 +44,7 @@ export function isMockWithheld(entry: MockEntry, state: MockAppState): boolean {
 }
 
 function hasLockedContent(state: MockAppState): boolean {
-  return state.diaries.some((diary) => diary.isLocked) || [...state.entries, ...state.trash].some((entry) => isMockEntryLocked(entry, state));
+  return state.diaries.some((diary) => diary.isLocked) || [...ownEntries(state), ...state.trash].some((entry) => isMockEntryLocked(entry, state));
 }
 
 function status(state: MockAppState): components['schemas']['ContentLockStatusDto'] {
@@ -106,7 +107,7 @@ async function handleLockToggle(context: RouteContext): Promise<boolean> {
   const id = Number(match[2]);
   const { locked } = request.postDataJSON() as components['schemas']['SetLockDto'];
   const target = match[1] === 'entries'
-    ? state.entries.find((entry) => entry.id === id)
+    ? ownEntry(state, id)
     : state.diaries.find((diary) => diary.id === id);
   if (!target) {
     await fulfillApiError(route, 404, match[1] === 'entries' ? 'ENTRY_NOT_FOUND' : 'DIARY_NOT_FOUND', 'Not found');
@@ -118,7 +119,7 @@ async function handleLockToggle(context: RouteContext): Promise<boolean> {
     target.isLocked = locked;
     if (locked) target.visibility = 'private';
     if (match[1] === 'diaries') {
-      if (locked) for (const entry of state.entries.filter((candidate) => (candidate.diaryId ?? 1) === id)) entry.visibility = 'private';
+      if (locked) for (const entry of ownEntries(state).filter((candidate) => (candidate.diaryId ?? 1) === id)) entry.visibility = 'private';
       await fulfillJson(route, target);
     } else {
       await fulfillJson(route, { success: true, entry: toEntryResponse(target as MockEntry, state) });
@@ -153,7 +154,7 @@ export async function handleContentLockRoutes(context: RouteContext): Promise<bo
       await fulfillApiError(route, 409, 'CONTENT_PIN_NOT_SET', 'Set a PIN in your profile first');
     } else if (await checkProof(context, request.postDataJSON() as components['schemas']['ContentPinProofDto'])) {
       Object.assign(lock, { pin: null, token: null, failedAttempts: 0, blockedUntil: null });
-      for (const holder of [...state.diaries, ...state.entries, ...state.trash]) holder.isLocked = false;
+      for (const holder of [...state.diaries, ...ownEntries(state), ...state.trash]) holder.isLocked = false;
       await fulfillJson(route, { success: true });
     }
     return true;

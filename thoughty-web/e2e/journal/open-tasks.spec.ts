@@ -157,6 +157,21 @@ test.describe('Open tasks', () => {
     await expect(boxes.last()).toHaveAccessibleName('Task 53');
   });
 
+  test("lists only the writer's own tasks, never those in another writer's public entry", async ({ page }) => {
+    const mayas: MockEntry = { ...errands, id: 804, userId: 2, authorUsername: 'maya', visibility: 'public', content: '- [ ] Call the bank for Maya' };
+    await setupMockApp(page, { startAuthenticated: true, initialEntries: [trip, mayas] });
+    await page.goto('/tasks?diary=all');
+
+    await expect(page.getByRole('checkbox', { name: 'Book the train' })).toBeVisible();
+    await expect(page.getByText('1 open task', { exact: true })).toBeVisible();
+    await expect(page.getByRole('article')).toHaveCount(1);
+    await expect(page.getByText('Call the bank for Maya')).toHaveCount(0);
+
+    // Her task is in the feed, where it shows and cannot be ticked
+    await page.goto('/feed');
+    await expect(page.locator('.feed-entry').getByRole('checkbox', { name: 'Call the bank for Maya' })).toBeDisabled();
+  });
+
   test('says there is nothing to do yet', async ({ page }) => {
     await setupMockApp(page, { startAuthenticated: true, initialEntries: [plain] });
     await page.goto('/tasks?diary=all');

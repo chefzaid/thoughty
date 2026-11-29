@@ -2,6 +2,7 @@ import { DEFAULT_FORMAT_CONFIG, sortEntries } from "./mockApp.shared";
 import { buildExportBody, parseImportedEntries } from "./mockApp.io-formats";
 import { fulfillJson, readQueryFlag, type RouteContext } from "./mockApp.route-utils";
 import { importedInlineImages } from "./mockApp.routes.attachments";
+import { ownEntries, ownEntriesOn } from "./mockApp.social-shared";
 
 export async function handleIoRoutes({
   route,
@@ -55,9 +56,7 @@ export async function handleIoRoutes({
     const importedAt = new Date().toISOString();
 
     for (const imported of importedEntries) {
-      const sameDayEntries = state.entries.filter(
-        (entry) => entry.date === imported.date,
-      );
+      const sameDayEntries = ownEntriesOn(state, imported.date);
       state.entries.push({
         id: state.nextEntryId++,
         date: imported.date,
@@ -85,7 +84,7 @@ export async function handleIoRoutes({
   if (pathname === "/api/io/export") {
     state.lastExportRequestUrl = url;
     const { body, contentType, extension } = buildExportBody(
-      state.entries,
+      ownEntries(state),
       searchParams.get("format"),
       readQueryFlag(searchParams, "includeVisibility", false),
       readQueryFlag(searchParams, "includeLocation", false),

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { unique, type MockAppState } from "./mockApp.shared";
+import type { MockAppState } from "./mockApp.shared";
 import { fulfillApiError, fulfillJson, type RouteContext } from "./mockApp.route-utils";
 import { handleCloudSyncRoutes } from "./mockApp.routes.cloud-sync";
 import { handleAiCredentialRoutes } from "./mockApp.routes.ai-credentials";
@@ -235,17 +235,6 @@ async function handleConfigRoutes({
       route,
       Object.fromEntries(Object.entries(state.config).map(([key, value]) => [key, String(value)])),
     );
-    return true;
-  }
-
-  if (pathname === "/api/config/profile-stats") {
-    const years = state.entries.map((entry) => Number(entry.date.slice(0, 4)));
-
-    await fulfillJson(route, {
-      totalEntries: state.entries.length,
-      uniqueTags: unique(state.entries.flatMap((entry) => entry.tags)).length,
-      firstEntryYear: years.length > 0 ? Math.min(...years) : 2024,
-    });
     return true;
   }
 

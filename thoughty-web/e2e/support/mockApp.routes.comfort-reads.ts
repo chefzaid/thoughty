@@ -1,5 +1,6 @@
 import { isMockSealed } from './mockApp.routes.time-capsules';
 import { fulfillJson, type RouteContext } from './mockApp.route-utils';
+import { ownEntries } from './mockApp.social-shared';
 
 /** The tags that mark an entry written with gratitude, compared without case, as the API reads them. */
 const GRATITUDE_TAGS = ['gratitude', 'grateful', 'reconnaissance'];
@@ -14,7 +15,7 @@ export async function handleComfortReadsRoutes({ route, request, pathname, searc
   }
 
   const excludeId = Number(searchParams.get('excludeId') || '0');
-  const candidates = state.entries.filter((entry) => entry.id !== excludeId
+  const candidates = ownEntries(state).filter((entry) => entry.id !== excludeId
     && !isMockSealed(entry)
     && (entry.is_favorite || entry.tags.some((tag) => GRATITUDE_TAGS.includes(tag.toLowerCase()))));
   const picked = candidates

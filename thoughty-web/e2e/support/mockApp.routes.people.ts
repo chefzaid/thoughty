@@ -5,6 +5,7 @@ import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route
 import { mockMergedPersonDates, mockPersonDatesRefusal, mockSavedPersonDates } from './mockApp.person-dates';
 import { mockContactRefusal, mockLastMentionedOn } from './mockApp.reach-outs';
 import { mockMentionsOverTime } from './mockApp.person-mentions';
+import { ownEntries } from './mockApp.social-shared';
 
 export const MOCK_PEOPLE_LIMIT = 1000;
 
@@ -61,7 +62,7 @@ export function mockMentions(entry: Pick<MockEntry, 'content'>, person: Pick<Moc
 }
 
 function toResponse(state: MockAppState, person: MockPerson): PersonResponse {
-  const entries = state.entries.filter((entry) => mockMentions(entry, person));
+  const entries = ownEntries(state).filter((entry) => mockMentions(entry, person));
   return {
     ...person,
     dates: person.dates ?? [],

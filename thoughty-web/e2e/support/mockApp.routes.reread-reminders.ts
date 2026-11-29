@@ -3,6 +3,7 @@ import type { components } from '../../src/generated/openapi';
 import type { MockAppState, MockEntry } from './mockApp.shared';
 import { fulfillApiError, fulfillJson, toEntryMutationResponse, toEntryResponse, type RouteContext } from './mockApp.route-utils';
 import { isMockSealed } from './mockApp.routes.time-capsules';
+import { ownEntry } from './mockApp.social-shared';
 
 /** Reminders Highlights shows at most, as the API does. */
 const HIGHLIGHT_LIMIT = 10;
@@ -35,7 +36,7 @@ export async function handleRereadReminderRoutes({ route, request, pathname, sta
   if (!match || !['PUT', 'DELETE'].includes(request.method())) return false;
 
   const entryId = Number(match[1]);
-  const entry = state.entries.find((candidate) => candidate.id === entryId);
+  const entry = ownEntry(state, entryId);
   if (!entry) {
     await fulfillApiError(route, 404, 'ENTRY_NOT_FOUND', 'Entry not found');
     return true;

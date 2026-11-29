@@ -2,6 +2,7 @@ import { sortEntries, type MockAppState, type MockTrashedEntry } from './mockApp
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import { isMockSealed } from './mockApp.routes.time-capsules';
 import { isMockWithheld } from './mockApp.content-lock';
+import { isOwnEntry, ownEntriesOn } from './mockApp.social-shared';
 
 const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -43,10 +44,10 @@ function restore(state: MockAppState, ids: Set<number> | null, inPlace = false) 
     if (!hasDiary) {
       movedToDefaultCount += 1;
     }
-    const sameDay = state.entries.filter((candidate) => candidate.date === entry.date);
+    const sameDay = ownEntriesOn(state, entry.date);
     const index = inPlace ? Math.min(Math.max(entry.index, 1), sameDay.length + 1) : sameDay.length + 1;
     state.entries = state.entries.map((candidate) => (
-      candidate.date === entry.date && candidate.index >= index ? { ...candidate, index: candidate.index + 1 } : candidate
+      isOwnEntry(candidate, state) && candidate.date === entry.date && candidate.index >= index ? { ...candidate, index: candidate.index + 1 } : candidate
     ));
     state.entries.push({ ...entry, index, diaryId: hasDiary ? entry.diaryId : defaultDiaryId });
   }

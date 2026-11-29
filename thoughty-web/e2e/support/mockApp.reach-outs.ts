@@ -2,6 +2,7 @@ import type { components } from '../../src/generated/openapi';
 import type { MockAppState, MockEntry } from './mockApp.shared';
 import { isMockSealed } from './mockApp.routes.time-capsules';
 import { mockMentions } from './mockApp.routes.people';
+import { ownEntries } from './mockApp.social-shared';
 
 type ApiErrorCode = components['schemas']['ApiErrorCode'];
 
@@ -28,7 +29,7 @@ export function mockReachOuts(state: MockAppState, today: string): components['s
   return state.people
     .flatMap((person) => {
       if (!person.reachOutDays) return [];
-      const lastMentionedOn = mockLastMentionedOn(state.entries.filter((entry) => !isMockSealed(entry) && mockMentions(entry, person)));
+      const lastMentionedOn = mockLastMentionedOn(ownEntries(state).filter((entry) => !isMockSealed(entry) && mockMentions(entry, person)));
       const lastContactOn = person.lastContactOn ?? null;
       const lastInTouch = [lastContactOn, lastMentionedOn].filter((day): day is string => day !== null).sort().at(-1) ?? null;
       const daysSince = lastInTouch === null ? null : Math.round((Date.parse(today) - Date.parse(lastInTouch)) / DAY_MS);

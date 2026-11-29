@@ -3,6 +3,7 @@ import type { components } from '../../src/generated/openapi';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import { entryReaderIds } from './mockApp.routes.audiences';
 import type { MockAppState } from './mockApp.shared';
+import { ownEntry } from './mockApp.social-shared';
 
 type ConversationWriter = components['schemas']['ConversationWriterDto'];
 
@@ -86,7 +87,7 @@ export function writerToMessage(state: MockAppState, id: number): ConversationWr
     : null;
 }
 
-/** The reader's own entry `entryId` in the feed (public or shared with selected people), which a message may share. */
+/** The entry `entryId` while it is in the feed (public or shared with selected people): the one a message shares. */
 function publicEntry(state: MockAppState, entryId: number | undefined) {
   const entry = state.entries.find((candidate) => candidate.id === entryId);
   return entry && (entry.visibility === 'public' || entry.visibility === 'selected') && !entry.is_archived ? entry : null;
@@ -239,7 +240,7 @@ async function handleConversationRoutes(context: RouteContext): Promise<boolean>
       return true;
     }
     if (posted.entryId !== undefined) {
-      const own = state.entries.find((entry) => entry.id === posted.entryId && (entry.userId ?? state.user.id) === state.user.id);
+      const own = ownEntry(state, posted.entryId);
       if (!own) {
         await fulfillApiError(route, 404, 'ENTRY_NOT_FOUND', 'Entry not found');
         return true;

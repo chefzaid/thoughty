@@ -1,17 +1,18 @@
 import { buildMockReview, mockReflectionWeek } from "./mockApp.review";
 import { fulfillApiError, fulfillJson, type RouteContext } from "./mockApp.route-utils";
+import { ownEntries } from "./mockApp.social-shared";
 
 export async function handleReviewRoutes({ route, request, pathname, searchParams, state }: RouteContext): Promise<boolean> {
   if (pathname === "/api/review" && request.method() === "GET") {
     const diaryId = searchParams.get("diaryId");
-    await fulfillJson(route, buildMockReview(state.entries, Number(searchParams.get("year")), diaryId ? Number(diaryId) : null, state.review));
+    await fulfillJson(route, buildMockReview(ownEntries(state), Number(searchParams.get("year")), diaryId ? Number(diaryId) : null, state.review));
     return true;
   }
 
   if (pathname === "/api/review/mood" && request.method() === "POST") {
     const payload = request.postDataJSON() as { year: number; diaryId?: number };
     state.review.moodRequests.push(payload);
-    const review = buildMockReview(state.entries, payload.year, payload.diaryId ?? null, state.review);
+    const review = buildMockReview(ownEntries(state), payload.year, payload.diaryId ?? null, state.review);
     const months = review.months
       .filter((month) => month.entries > 0)
       .map((month, index) => ({
@@ -27,7 +28,7 @@ export async function handleReviewRoutes({ route, request, pathname, searchParam
 
   if (pathname === "/api/review/week" && request.method() === "GET") {
     const diaryId = searchParams.get("diaryId");
-    const week = mockReflectionWeek(state.entries, searchParams.get("today") ?? "", diaryId ? Number(diaryId) : null);
+    const week = mockReflectionWeek(ownEntries(state), searchParams.get("today") ?? "", diaryId ? Number(diaryId) : null);
     const saved = state.review.reflections[diaryId ?? "all"];
     const reflection = saved && saved.weekEnd >= week.weekStart && saved.weekEnd <= week.weekEnd ? saved : null;
     await fulfillJson(route, { ...week, reflection, aiAvailable: state.review.aiAvailable });
@@ -37,7 +38,7 @@ export async function handleReviewRoutes({ route, request, pathname, searchParam
   if (pathname === "/api/review/week" && request.method() === "POST") {
     const payload = request.postDataJSON() as { today: string; diaryId?: number };
     state.review.reflectionRequests.push(payload);
-    const week = mockReflectionWeek(state.entries, payload.today, payload.diaryId ?? null);
+    const week = mockReflectionWeek(ownEntries(state), payload.today, payload.diaryId ?? null);
     if (week.entries === 0) {
       await fulfillApiError(route, 400, "REVIEW_WEEK_EMPTY", "There are no entries to read in the past seven days");
       return true;

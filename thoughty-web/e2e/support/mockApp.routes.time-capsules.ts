@@ -2,6 +2,7 @@ import type { components } from '../../src/generated/openapi';
 
 import type { MockAppState, MockEntry } from './mockApp.shared';
 import { fulfillApiError, fulfillJson, toEntryMutationResponse, toEntryResponse, type RouteContext } from './mockApp.route-utils';
+import { ownEntry } from './mockApp.social-shared';
 
 /** Days Highlights shows a capsule after it opens, as the API does. */
 const OPENED_HIGHLIGHT_MS = 7 * 24 * 60 * 60 * 1000;
@@ -43,7 +44,7 @@ export async function handleTimeCapsuleRoutes({ route, request, pathname, state 
   const unseal = /^\/api\/entries\/(\d+)\/unseal$/.exec(pathname);
   const edit = /^\/api\/entries\/(\d+)(?:\/visibility|\/tasks)?$/.exec(pathname);
   const entryId = Number((unseal ?? edit)?.[1]);
-  const entry = state.entries.find((candidate) => candidate.id === entryId);
+  const entry = ownEntry(state, entryId);
 
   if (unseal && request.method() === 'POST') {
     if (!entry) {

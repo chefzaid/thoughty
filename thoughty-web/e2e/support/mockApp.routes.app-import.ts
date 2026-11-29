@@ -2,6 +2,7 @@ import { sortEntries } from "./mockApp.shared";
 import { fulfillApiError, fulfillJson, mockLocation, type RouteContext } from "./mockApp.route-utils";
 import type { components } from "../../src/generated/openapi";
 import { mockDiary } from "./mockApp.diaries";
+import { ownEntries, ownEntriesOn, ownEntry } from "./mockApp.social-shared";
 
 interface AppImportPayload {
   source: string;
@@ -64,13 +65,13 @@ export async function handleAppImportRoutes({ route, request, pathname, state }:
       return id;
     };
 
-    let pinned = state.entries.filter((entry) => entry.is_pinned).length;
+    let pinned = ownEntries(state).filter((entry) => entry.is_pinned).length;
     const importedAt = new Date().toISOString();
     const entries = payload.entries.map((item) => {
       const ref = `${payload.source}:${item.sourceId}`;
       const existingId = state.appImport.refs[ref];
       if (existingId) {
-        const existing = state.entries.find((entry) => entry.id === existingId);
+        const existing = ownEntry(state, existingId);
         return {
           sourceId: item.sourceId,
           entryId: existingId,
@@ -86,7 +87,7 @@ export async function handleAppImportRoutes({ route, request, pathname, state }:
       state.entries.push({
         id,
         date: item.date,
-        index: state.entries.filter((entry) => entry.date === item.date).length + 1,
+        index: ownEntriesOn(state, item.date).length + 1,
         title: item.title ?? null,
         time_of_day: item.timeOfDay ?? null,
         location: mockLocation(item.location),
@@ -121,7 +122,7 @@ export async function handleAppImportRoutes({ route, request, pathname, state }:
       const entryId = entryIds[index]!;
       const id = 900 + state.appImport.uploads.length;
       state.appImport.uploads.push({ entryId, ...file });
-      state.entries.find((entry) => entry.id === entryId)?.attachments?.push({
+      ownEntry(state, entryId)?.attachments?.push({
         id,
         original_filename: file.name,
         stored_filename: `${id}-${file.name}`,
@@ -132,7 +133,7 @@ export async function handleAppImportRoutes({ route, request, pathname, state }:
     });
     // The inline photos naming these files now point at them, as `resolveImportedFiles` does
     for (const attachment of attachments) {
-      const entry = state.entries.find((candidate) => candidate.id === attachment.entryId);
+      const entry = ownEntry(state, attachment.entryId);
       if (entry) entry.content = entry.content.replaceAll(`(attachment:${encodeURIComponent(attachment.originalFilename)})`, `(attachment:${attachment.id})`);
     }
 

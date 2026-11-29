@@ -1,6 +1,7 @@
 import { isMockSealed } from './mockApp.routes.time-capsules';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import { sortEntries, type MockEntry } from './mockApp.shared';
+import { ownEntries } from './mockApp.social-shared';
 
 /** An unticked task list item: the marker (in a quote or nested), an empty box, then its text. */
 const OPEN_TASK_LINE = /^(?:[\t ]*>)*[\t ]{0,3}(?:[*+-]|\d{1,9}[.)])[\t ]+\[ \][\t ]+(\S.*?)\s*$/;
@@ -69,7 +70,7 @@ export async function handleOpenTaskRoutes({ route, request, pathname, searchPar
 
   const inScope = (entry: MockEntry) => entry.format === 'markdown' && !isMockSealed(entry)
     && (diaryId === null || (entry.diaryId ?? 1) === diaryId);
-  const entries = sortEntries(state.entries.filter(inScope));
+  const entries = sortEntries(ownEntries(state).filter(inScope));
   const tasks = entries.flatMap((entry) => mockOpenTasks(entry.content).map((task) => ({
     position: [entry.date, entry.time_of_day || '', entry.index, entry.id, task.line] as TaskPosition,
     task: { entryId: entry.id, date: entry.date, title: entry.title ?? null, ...task },

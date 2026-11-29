@@ -1,7 +1,7 @@
 import { fulfillJson, type RouteContext } from './mockApp.route-utils';
 import type { MockEntry } from './mockApp.shared';
 import { handleCommentRoutes, visibleComments } from './mockApp.routes.comments';
-import { authorId, feedEligibleEntries, likeState, setLiked } from './mockApp.social-shared';
+import { authorId, feedEligibleEntries, likeState, ownEntries, setLiked } from './mockApp.social-shared';
 import { handleWriterControlRoutes } from './mockApp.routes.writer-controls';
 import { handleNotificationRoutes } from './mockApp.routes.notifications';
 import { handleMessageRoutes } from './mockApp.routes.messages';
@@ -253,7 +253,7 @@ async function handleAchievementsRoute({ route, request, pathname, state }: Rout
     return false;
   }
 
-  const own = state.entries.filter((entry) => authorId(entry, state) === state.user.id);
+  const own = ownEntries(state);
   const ownPublicIds = new Set(feedEligibleEntries(state).filter((entry) => own.includes(entry)).map((entry) => entry.id));
   const stats = {
     publicEntries: ownPublicIds.size,

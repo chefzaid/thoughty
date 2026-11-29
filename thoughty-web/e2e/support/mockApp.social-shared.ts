@@ -4,8 +4,20 @@ import { sharedWithReader } from './mockApp.routes.audiences';
 /** What the feed, comment and like routes of the mock API share. */
 export const authorId = (entry: MockEntry, state: MockAppState) => entry.userId ?? state.user.id;
 
-/** The writer's own entries: the journal, its stats and books list only these, as the API does; others' show in the feed. */
-export const ownEntries = (state: MockAppState) => state.entries.filter((entry) => authorId(entry, state) === state.user.id);
+/** Whether the signed-in writer wrote the entry. */
+export const isOwnEntry = (entry: MockEntry, state: MockAppState) => authorId(entry, state) === state.user.id;
+
+/**
+ * The writer's own entries: every journal read of the API (the journal, stats, books, open tasks, backlinks, reviews,
+ * people, highlights, AI reads and the export) holds only these; others' show in the feed.
+ */
+export const ownEntries = (state: MockAppState) => state.entries.filter((entry) => isOwnEntry(entry, state));
+
+/** The writer's own entry `id`, as the API finds one by id: anyone else's is not found. */
+export const ownEntry = (state: MockAppState, id: number) => ownEntries(state).find((entry) => entry.id === id);
+
+/** The writer's own entries on `date`, which the API numbers apart from every other writer's. */
+export const ownEntriesOn = (state: MockAppState, date: string) => ownEntries(state).filter((entry) => entry.date === date);
 
 export function likeState(baseCount: number | undefined, likedIds: number[], id: number) {
   const liked = likedIds.includes(id);

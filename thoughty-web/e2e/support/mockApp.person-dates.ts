@@ -4,6 +4,7 @@ import type { MockAppState } from './mockApp.shared';
 import { toEntryResponse } from './mockApp.route-utils';
 import { isMockSealed } from './mockApp.routes.time-capsules';
 import { mockMentions } from './mockApp.routes.people';
+import { ownEntries } from './mockApp.social-shared';
 
 type PersonDateInput = components['schemas']['PersonDateInputDto'];
 type PersonDate = components['schemas']['PersonDateDto'];
@@ -80,7 +81,7 @@ export function mockPersonDates(state: MockAppState, today: string): components[
     .sort((left, right) => left.name.toLowerCase().localeCompare(right.name.toLowerCase()) || left.id - right.id)
     .flatMap((person) => (person.dates ?? []).filter(onDay).map((date) => ({ person, date })))
     .map(({ person, date }) => {
-      const entries = state.entries
+      const entries = ownEntries(state)
         .filter((entry) => !isMockSealed(entry) && mockMentions(entry, person))
         .sort((left, right) => right.date.localeCompare(left.date) || right.index - left.index);
       return {

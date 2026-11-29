@@ -1,6 +1,7 @@
 import type { components } from '../../src/generated/openapi';
 import { mockDiary, type MockDiary } from './mockApp.diaries';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
+import { isOwnEntry } from './mockApp.social-shared';
 
 type Schemas = components['schemas'];
 const SUCCESS: Schemas['SuccessResponseDto'] = { success: true };
@@ -100,9 +101,9 @@ export async function handleDiaryRoutes({ route, request, pathname, state }: Rou
     const defaultDiaryId = state.diaries.find((candidate) => candidate.isDefault)?.id ?? 1;
     state.diaries = state.diaries.filter((candidate) => candidate.id !== diary.id);
     state.diaryWritingReminders = state.diaryWritingReminders.filter((reminder) => reminder.diaryId !== diary.id);
-    // Entries, and those in the recycle bin, move to the default diary as the API moves them
+    // The writer's entries, and those in the recycle bin, move to the default diary as the API moves them
     state.entries = state.entries.map((entry) =>
-      (entry.diaryId ?? 1) === diary.id ? { ...entry, diaryId: defaultDiaryId } : entry,
+      isOwnEntry(entry, state) && (entry.diaryId ?? 1) === diary.id ? { ...entry, diaryId: defaultDiaryId } : entry,
     );
     state.trash = state.trash.map((entry) =>
       (entry.diaryId ?? 1) === diary.id ? { ...entry, diaryId: defaultDiaryId } : entry,

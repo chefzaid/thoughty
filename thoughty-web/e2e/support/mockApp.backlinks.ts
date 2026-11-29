@@ -1,4 +1,5 @@
 import { sortEntries, type MockAppState, type MockEntry } from './mockApp.shared';
+import { ownEntries, ownEntry } from './mockApp.social-shared';
 
 // The same reference syntaxes the API's entry-references.util recognises: `[[date]]`, `[[date#n]]`
 // and the legacy `entry(date)` / `entry(date--n)`. A reference without a number points at entry #1.
@@ -18,16 +19,16 @@ function referencesEntry(content: string, target: MockEntry): boolean {
  * The `GET /api/entries/:id/backlinks` body: the user's other live entries that reference the
  * entry, in journal order, across every diary and archived or not. Entries in the recycle bin are
  * not in `state.entries`, so they neither have nor give backlinks, as the API's soft delete does.
- * Returns null when the entry is not in the journal (the API answers 404).
+ * Returns null when the entry is not in the writer's journal (the API answers 404, also for anyone else's).
  */
 export function getMockBacklinks(state: MockAppState, entryId: number) {
-  const target = state.entries.find((entry) => entry.id === entryId);
+  const target = ownEntry(state, entryId);
   if (!target) {
     return null;
   }
 
   return {
-    backlinks: sortEntries(state.entries)
+    backlinks: sortEntries(ownEntries(state))
       .filter((entry) => entry.id !== entryId && referencesEntry(entry.content, target))
       .map((entry) => {
         const diary = state.diaries.find((candidate) => candidate.id === (entry.diaryId ?? 1));

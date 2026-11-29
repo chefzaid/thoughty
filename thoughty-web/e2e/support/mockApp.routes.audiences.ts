@@ -2,6 +2,7 @@ import type { components } from '../../src/generated/openapi';
 
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import type { MockAppState, MockEntry } from './mockApp.shared';
+import { ownEntries, ownEntry } from './mockApp.social-shared';
 
 type ReaderList = components['schemas']['ReaderListDto'];
 type EntryAudienceInput = components['schemas']['EntryAudienceInputDto'];
@@ -61,7 +62,7 @@ const writerOf = (state: MockAppState, id: number) => {
 export async function handleAudienceRoutes({ route, request, pathname, state }: RouteContext): Promise<boolean> {
   const audienceMatch = /^\/api\/entries\/(\d+)\/audience$/.exec(pathname);
   if (audienceMatch && request.method() === 'GET') {
-    const entry = state.entries.find((candidate) => candidate.id === Number(audienceMatch[1]));
+    const entry = ownEntry(state, Number(audienceMatch[1]));
     if (!entry) {
       await fulfillApiError(route, 404, 'ENTRY_NOT_FOUND', 'Entry not found');
       return true;
@@ -83,7 +84,7 @@ export async function handleAudienceRoutes({ route, request, pathname, state }: 
   const method = request.method();
   if (!listMatch[1] && method === 'GET') {
     const entryCount = (list: ReaderList) =>
-      state.entries.filter((entry) => entry.visibility === 'selected' && entry.audience?.listIds.includes(list.id)).length;
+      ownEntries(state).filter((entry) => entry.visibility === 'selected' && entry.audience?.listIds.includes(list.id)).length;
     await fulfillJson(route, {
       lists: [...lists].sort((a, b) => a.name.localeCompare(b.name)).map((list) => ({ ...list, entryCount: entryCount(list) })),
     });
@@ -97,7 +98,7 @@ export async function handleAudienceRoutes({ route, request, pathname, state }: 
   }
   if (method === 'DELETE' && existing) {
     listsByState.set(state, lists.filter((list) => list !== existing));
-    for (const entry of state.entries) {
+    for (const entry of ownEntries(state)) {
       if (entry.audience) entry.audience = { ...entry.audience, listIds: entry.audience.listIds.filter((id) => id !== listId) };
     }
     await fulfillJson(route, { success: true });

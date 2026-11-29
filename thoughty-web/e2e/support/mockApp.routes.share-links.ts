@@ -4,6 +4,7 @@ import type { MockAppState } from "./mockApp.shared";
 import { fulfillApiError, fulfillJson, type RouteContext } from "./mockApp.route-utils";
 import { MOCK_PNG } from "./mockApp.routes.attachments";
 import { isMockSealed } from "./mockApp.routes.time-capsules";
+import { ownEntry } from "./mockApp.social-shared";
 
 type ShareLinkResponse = components["schemas"]["ShareLinkResponseDto"];
 type ShareLinkDraft = components["schemas"]["CreateShareLinkDto"];
@@ -34,7 +35,7 @@ const viewsLeft = (link: MockShareLink) => link.maxViews === null || link.viewCo
 /** The writer's entry or book version a link names, as the API checks it; null when it is not theirs. */
 function findTarget(state: MockAppState, kind: string, id: number) {
   return kind === "entry"
-    ? state.entries.find((entry) => entry.id === id) ?? null
+    ? ownEntry(state, id) ?? null
     : state.bookVersions.find((version) => version.id === id) ?? null;
 }
 

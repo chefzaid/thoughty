@@ -6,7 +6,7 @@ import {
   type MockEntry,
 } from './mockApp.shared';
 import { withAudience } from './mockApp.routes.audiences';
-import { ownEntries } from './mockApp.social-shared';
+import { isOwnEntry, ownEntries, ownEntriesOn } from './mockApp.social-shared';
 import { fulfillApiError, fulfillJson, mockLocation, readQueryFlag, toEntryMutationResponse, toRevisionResponse, type RouteContext } from './mockApp.route-utils';
 import type { components } from '../../src/generated/openapi';
 import { matchMockSearch, type MockSearchResult } from './mockApp.search';
@@ -154,7 +154,7 @@ async function handleEntriesCollectionRoute({ route, request, pathname, state }:
     diaryId?: number | null;
     seal?: { opensOn: string; openHour?: number };
   };
-  const sameDayEntries = state.entries.filter((entry) => entry.date === payload.date);
+  const sameDayEntries = ownEntriesOn(state, payload.date);
   const newEntry: MockEntry = {
     id: state.nextEntryId++,
     date: payload.date,
@@ -182,6 +182,12 @@ async function handleEntriesCollectionRoute({ route, request, pathname, state }:
 }
 
 async function handleEntryMutationRoutes({ route, request, pathname, searchParams, state }: RouteContext): Promise<boolean> {
+  // The API changes an entry found by id among the writer's own only: anyone else's is not found
+  const byId = /^\/api\/entries\/(\d+)(?:\/(?:tasks|favorite|visibility|archive))?$/.exec(pathname);
+  if (byId && request.method() !== 'GET' && state.entries.some((entry) => entry.id === Number(byId[1]) && !isOwnEntry(entry, state))) {
+    await fulfillApiError(route, 404, 'ENTRY_NOT_FOUND', 'Entry not found');
+    return true;
+  }
   if (pathname === '/api/entries/all' && request.method() === 'DELETE') {
     const diaryId = searchParams.get('diaryId');
     state.lastDeleteAllRequestUrl = new URL(request.url());
@@ -194,7 +200,7 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
     const payload = request.postDataJSON() as { date: string; orderedIds: number[] };
     state.lastReorderPayload = payload;
     // The listed entries trade the indexes they hold, so the rest of the day keeps its numbers.
-    const dayEntries = state.entries.filter((entry) => entry.date === payload.date);
+    const dayEntries = ownEntriesOn(state, payload.date);
     const listed = [...new Set(payload.orderedIds)].filter((id) => dayEntries.some((entry) => entry.id === id));
     const indexes = listed
       .map((id) => dayEntries.find((entry) => entry.id === id)!.index)
@@ -226,7 +232,7 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
       moveToTrash(state, (entry) => selectedIds.has(entry.id));
     } else {
       state.entries = state.entries.map((entry) => {
-        if (!selectedIds.has(entry.id)) {
+        if (!selectedIds.has(entry.id) || !isOwnEntry(entry, state)) {
           return entry;
         }
 
@@ -254,7 +260,7 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
 
   if (pathname === '/api/entries/tags' && request.method() === 'GET') {
     const counts = new Map<string, number>();
-    state.entries.forEach((entry) => {
+    ownEntries(state).forEach((entry) => {
       unique(entry.tags).forEach((tag) => counts.set(tag, (counts.get(tag) ?? 0) + 1));
     });
     await fulfillJson(route, {
@@ -269,7 +275,7 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
     const tag = new URL(request.url()).searchParams.get('tag') ?? '';
     let affectedCount = 0;
     state.entries = state.entries.map((entry) => {
-      if (!entry.tags.includes(tag)) {
+      if (!isOwnEntry(entry, state) || !entry.tags.includes(tag)) {
         return entry;
       }
       affectedCount += 1;
@@ -283,7 +289,7 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
     const payload = request.postDataJSON() as { oldTag: string; newTag: string };
     let affectedCount = 0;
     state.entries = state.entries.map((entry) => {
-      if (!entry.tags.includes(payload.oldTag)) {
+      if (!isOwnEntry(entry, state) || !entry.tags.includes(payload.oldTag)) {
         return entry;
       }
       affectedCount += 1;

@@ -12,7 +12,7 @@ import { mockCurrentDate, mockOnThisDay } from './mockApp.on-this-day';
 import { buildMockGoals } from './mockApp.goals';
 import { buildMockStreak } from './mockApp.streak';
 import { getFilteredEntries } from './mockApp.routes.entries';
-import { ownEntries } from './mockApp.social-shared';
+import { isOwnEntry, ownEntries, ownEntry } from './mockApp.social-shared';
 
 function getAiFixPrefix(mode?: string): string {
   if (mode === 'rewrite') {
@@ -43,7 +43,7 @@ async function handleStatsAndAiRoutes(context: RouteContext): Promise<boolean> {
   if (pathname === '/api/stats/streak') {
     const diaryId = searchParams.get('diaryId');
     const today = searchParams.get('today') ?? new Date().toISOString().slice(0, 10);
-    await fulfillJson(route, buildMockStreak(state.entries, diaryId ? Number(diaryId) : null, today));
+    await fulfillJson(route, buildMockStreak(ownEntries(state), diaryId ? Number(diaryId) : null, today));
     return true;
   }
 
@@ -101,7 +101,7 @@ async function handleStatsAndAiRoutes(context: RouteContext): Promise<boolean> {
   if (pathname === '/api/ai/summarize') {
     const payload = request.postDataJSON() as { entryId: number; aiConsent?: boolean };
     state.lastAiSummaryPayload = payload;
-    const entry = state.entries.find((candidate) => candidate.id === payload.entryId);
+    const entry = ownEntry(state, payload.entryId);
     if (await refusedForDiary(context, entry ? entry.diaryId ?? 1 : null, payload.aiConsent)) {
       return true;
     }
@@ -123,8 +123,8 @@ async function handleStatsAndAiRoutes(context: RouteContext): Promise<boolean> {
     const payload = request.postDataJSON() as { diaryId?: number };
     state.lastAiDuplicatePayload = payload;
     const entries = payload.diaryId == null
-      ? state.entries
-      : state.entries.filter((entry) => (entry.diaryId ?? 1) === payload.diaryId);
+      ? ownEntries(state)
+      : ownEntries(state).filter((entry) => (entry.diaryId ?? 1) === payload.diaryId);
     const matches = entries.slice(0, 2);
 
     await fulfillJson(route, {
@@ -150,18 +150,14 @@ async function handleStatsAndAiRoutes(context: RouteContext): Promise<boolean> {
   if (pathname === '/api/ai/semantic-search') {
     const payload = request.postDataJSON() as { query: string; diaryId?: number };
     state.lastAiSemanticSearchPayload = payload;
-    const entries = (payload.diaryId == null
-      ? state.entries
-      : state.entries.filter((entry) => (entry.diaryId ?? 1) === payload.diaryId))
-      .filter((entry) => entry.tags.includes('semantic-match'));
+    const scoped = payload.diaryId == null
+      ? ownEntries(state)
+      : ownEntries(state).filter((entry) => (entry.diaryId ?? 1) === payload.diaryId);
+    const entries = scoped.filter((entry) => entry.tags.includes('semantic-match'));
 
     await fulfillJson(route, {
-      analyzedEntries: payload.diaryId == null
-        ? state.entries.length
-        : state.entries.filter((entry) => (entry.diaryId ?? 1) === payload.diaryId).length,
-      totalEntries: payload.diaryId == null
-        ? state.entries.length
-        : state.entries.filter((entry) => (entry.diaryId ?? 1) === payload.diaryId).length,
+      analyzedEntries: scoped.length,
+      totalEntries: scoped.length,
       truncated: false,
       matches: entries.map((entry, index) => ({
         entryId: entry.id,
@@ -174,7 +170,7 @@ async function handleStatsAndAiRoutes(context: RouteContext): Promise<boolean> {
   if (pathname === '/api/ai/chat') {
     const payload = request.postDataJSON() as { entryId: number; aiConsent?: boolean };
     state.lastAiChatPayload = payload;
-    const entry = state.entries.find((candidate) => candidate.id === payload.entryId);
+    const entry = ownEntry(state, payload.entryId);
     if (await refusedForDiary(context, entry ? entry.diaryId ?? 1 : null, payload.aiConsent)) {
       return true;
     }
@@ -183,12 +179,13 @@ async function handleStatsAndAiRoutes(context: RouteContext): Promise<boolean> {
   }
 
   if (pathname === '/api/ai/journal-retag/preview') {
+    const entries = ownEntries(state);
     await fulfillJson(route, {
-      analyzedEntries: state.entries.length,
-      totalEntries: state.entries.length,
+      analyzedEntries: entries.length,
+      totalEntries: entries.length,
       truncated: false,
       themes: ['growth', 'work'],
-      entries: state.entries.map((entry, index) => ({
+      entries: entries.map((entry, index) => ({
         id: entry.id,
         date: entry.date,
         index: entry.index,
@@ -208,7 +205,7 @@ async function handleStatsAndAiRoutes(context: RouteContext): Promise<boolean> {
     const assignments = new Map(payload.assignments.map((item) => [item.entryId, item.tags]));
     state.entries = state.entries.map((entry) => {
       const tags = assignments.get(entry.id);
-      if (!tags) return entry;
+      if (!tags || !isOwnEntry(entry, state)) return entry;
       return {
         ...entry,
         tags: payload.mode === 'add' ? unique([...entry.tags, ...tags]) : tags,
@@ -262,7 +259,7 @@ async function handleEntryReferenceRoutes({ route, pathname, searchParams, state
     const entryId = Number(searchParams.get('id') || '0');
     const date = searchParams.get('date');
     const entryIndex = Number(searchParams.get('index') || '0');
-    const sortedEntries = sortEntries(state.entries);
+    const sortedEntries = sortEntries(ownEntries(state));
     const matchedEntry =
       entryId > 0
         ? sortedEntries.find((entry) => entry.id === entryId)

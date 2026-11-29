@@ -343,19 +343,21 @@ export function sortEntries(entries: MockEntry[]): MockEntry[] {
   });
 }
 
-/** Moves entries to the recycle bin and closes the gaps they leave in their days, as the API does. */
+/** Moves the writer's own entries `isTrashed` picks to the recycle bin and closes the gaps in their days, as the API does. */
 export function moveToTrash(state: MockAppState, isTrashed: (entry: MockEntry) => boolean): number {
   const deletedAt = new Date().toISOString();
-  const trashed = state.entries.filter(isTrashed);
+  const writerOf = (entry: MockEntry) => entry.userId ?? state.user.id;
+  const trashed = state.entries.filter((entry) => writerOf(entry) === state.user.id && isTrashed(entry));
   state.trash.push(...trashed.map((entry) => ({ ...entry, deletedAt })));
-  // Gaps close in index order, whatever times the entries have.
+  // Gaps close in index order in each writer's own days, whatever times the entries have.
   const remaining = state.entries
-    .filter((entry) => !isTrashed(entry))
+    .filter((entry) => !trashed.includes(entry))
     .sort((left, right) => left.date.localeCompare(right.date) || left.index - right.index);
   const dayCounts = new Map<string, number>();
   state.entries = sortEntries(remaining.map((entry) => {
-    const index = (dayCounts.get(entry.date) ?? 0) + 1;
-    dayCounts.set(entry.date, index);
+    const day = `${writerOf(entry)}:${entry.date}`;
+    const index = (dayCounts.get(day) ?? 0) + 1;
+    dayCounts.set(day, index);
     return { ...entry, index };
   }));
   return trashed.length;
