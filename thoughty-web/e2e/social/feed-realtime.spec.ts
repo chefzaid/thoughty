@@ -38,6 +38,14 @@ async function signIn(page: Page, options: SetupMockAppOptions = {}) {
   return setup;
 }
 
+/**
+ * Waits for the feed's first page. Not for the text alone: the mock journal lists Maya's entry too, so it shows
+ * before the lazy feed has loaded, and an entry added then would come with that first load instead of the banner.
+ */
+async function expectFeedLoaded(page: Page) {
+  await expect(page.locator('.feed-entry', { hasText: 'Maya writes about the harbour' })).toBeVisible();
+}
+
 async function expectNoAxeViolations(page: Page, selector: string) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -51,7 +59,7 @@ test.describe('public entries in real time', () => {
     const { state, realtime } = await signIn(page);
     await page.goto('/journal');
     await goToView(page, 'Feed');
-    await expect(page.getByText('Maya writes about the harbour')).toBeVisible();
+    await expectFeedLoaded(page);
     await expect.poll(() => realtime.openCount).toBe(1);
 
     state.entries.push(publicEntry(3, 2, 'maya', 'Maya is back from the islands', { createdAt: '2026-11-28T09:00:00.000Z' }));
@@ -74,7 +82,7 @@ test.describe('public entries in real time', () => {
     const { state, realtime } = await signIn(page, { config: { language: 'fr', quietMode: true, theme: 'light' } });
     await page.goto('/journal');
     await goToView(page, 'Fil public', 'fr');
-    await expect(page.getByText('Maya writes about the harbour')).toBeVisible();
+    await expectFeedLoaded(page);
     await expect.poll(() => realtime.openCount).toBe(1);
 
     state.entries.push(publicEntry(3, 2, 'maya', 'Maya est rentrée des îles', { createdAt: '2026-11-28T09:00:00.000Z' }));
