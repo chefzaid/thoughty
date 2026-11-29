@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { apiError } from '@/common/errors';
+import { notifySessionsEnded } from '@/common/realtime/realtime-events';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
@@ -85,6 +86,7 @@ export class AccountService {
     // Invalidate all refresh tokens and personal access tokens
     await this.refreshTokenRepository.delete({ userId });
     await this.accessTokenRepository.delete({ userId });
+    await notifySessionsEnded(this.refreshTokenRepository, userId);
 
     // The confirmation, in the account's language (its settings are erased with it later)
     try {

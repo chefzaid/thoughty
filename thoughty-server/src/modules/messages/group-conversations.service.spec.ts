@@ -198,6 +198,7 @@ describe('GroupConversationsService', () => {
     dataSource.query
       .mockResolvedValueOnce([groupRow()])
       .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([groupRow({ group_name: null })]);
 
     const group = await service.rename(4, 12, null);
@@ -206,6 +207,9 @@ describe('GroupConversationsService', () => {
       'UPDATE conversations SET name = $2 WHERE id = $1',
       [12, null],
     ]);
+    // Every member's browser is told
+    expect(dataSource.query.mock.calls[2][0]).toContain('pg_notify');
+    expect(dataSource.query.mock.calls[2][1]).toEqual(['thoughty_realtime', 12, []]);
     expect(group.group?.name).toBeNull();
     expect(group.group?.canAddMembers).toBe(true);
   });
@@ -237,10 +241,12 @@ describe('GroupConversationsService', () => {
 
       await service.leave(4, 12);
 
-      expect(manager.query.mock.calls.at(-1)).toEqual([
+      expect(manager.query.mock.calls.at(-2)).toEqual([
         'DELETE FROM conversations WHERE id = $1',
         [12],
       ]);
+      // No member is left to tell, but the leaver's other browsers are
+      expect(manager.query.mock.calls.at(-1)?.[1]).toEqual(['thoughty_realtime', 12, [4]]);
     });
 
     it('refuses to leave a one-to-one conversation', async () => {

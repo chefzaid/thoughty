@@ -20,6 +20,7 @@
     "infra/k8s/overlays/swirl-cloud/api-ingress-patch.yaml",
     "infra/k8s/overlays/swirl-cloud/sso-ingress.yaml",
     "infra/k8s/overlays/swirl-cloud/upload-ingress-patch.yaml",
+    "infra/k8s/overlays/swirl-cloud/realtime-ingress-patch.yaml",
     "infra/k8s/overlays/swirl-cloud/database-setup-job.yaml",
     "infra/k8s/overlays/swirl-cloud/unleash.yaml",
     "infra/k8s/overlays/swirl-cloud/unleash-database-setup-job.yaml",

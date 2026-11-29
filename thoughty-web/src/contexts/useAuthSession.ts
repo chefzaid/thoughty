@@ -384,6 +384,10 @@ export function useAuthSession() {
     [getAccessToken, reconnect, refreshSession, setOfflineMode]
   );
 
+  // A new access token from the refresh cookie, for what cannot go through authFetch (the real-time socket); a
+  // refresh the server refuses ends the session, as for any request
+  const refreshAccessToken = useCallback(async (): Promise<string | null> => (await refreshSession()).token, [refreshSession]);
+
   // A connection coming back gets the session back at once, not only at the next request
   useEffect(() => {
     if (!offline && !unreachable) return undefined;
@@ -469,6 +473,7 @@ export function useAuthSession() {
     unreachable,
     retrySession: reconnect,
     getAccessToken,
+    refreshAccessToken,
     startSession,
     signOutLocally,
     authFetch,

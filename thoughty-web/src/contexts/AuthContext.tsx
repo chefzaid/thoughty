@@ -54,6 +54,8 @@ interface AuthContextValue {
   deleteAccount: (password: string) => Promise<AuthResult>;
   authFetch: (url: string, options?: RequestInit) => Promise<Response>;
   getAccessToken: () => string | null;
+  /** A new access token from the refresh cookie (null without one); a refused refresh ends the session. */
+  refreshAccessToken: () => Promise<string | null>;
   googleClientId: string;
 }
 
@@ -77,6 +79,7 @@ export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
     unreachable,
     retrySession,
     getAccessToken,
+    refreshAccessToken,
     startSession,
     signOutLocally,
     authFetch,
@@ -127,6 +130,7 @@ export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
     deleteAccount,
     authFetch,
     getAccessToken,
+    refreshAccessToken,
     googleClientId: GOOGLE_CLIENT_ID,
   }), [
     user,
@@ -153,6 +157,7 @@ export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
     deleteAccount,
     authFetch,
     getAccessToken,
+    refreshAccessToken,
   ]);
 
   return <AuthContext value={value}>{children}</AuthContext>;

@@ -79,6 +79,10 @@ describe('AccountService', () => {
 
       expect(result.success).toBe(true);
       expect(refreshTokenRepository.delete).toHaveBeenCalledWith({ userId: 1 });
+      expect(refreshTokenRepository.query).toHaveBeenCalledWith('SELECT pg_notify($1, $2)', [
+        'thoughty_realtime',
+        expect.stringContaining('"type":"sessions","userId":1,'),
+      ]);
       expect(accessTokenRepository.delete).toHaveBeenCalledWith({ userId: 1 });
       expect(userRepository.query).toHaveBeenCalledWith(LEAVE_GROUPS_SQL, [1]);
       expect(emailService.sendAccountDeletionEmail).toHaveBeenCalledWith('test@example.com', undefined);

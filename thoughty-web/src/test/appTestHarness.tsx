@@ -37,6 +37,7 @@ export interface MockAuthState {
   deleteAccount: ReturnType<typeof vi.fn>;
   authFetch: ReturnType<typeof vi.fn>;
   getAccessToken: () => string;
+  refreshAccessToken: ReturnType<typeof vi.fn>;
   googleClientId: string;
 }
 
@@ -68,6 +69,7 @@ function createMockAuthState(overrides: Partial<MockAuthState> = {}): MockAuthSt
     deleteAccount: vi.fn(),
     authFetch: vi.fn((input: string | URL | Request, init?: RequestInit) => mockFetch(input, init)),
     getAccessToken: () => 'mock-token',
+    refreshAccessToken: vi.fn().mockResolvedValue('mock-token'),
     googleClientId: '',
   };
 

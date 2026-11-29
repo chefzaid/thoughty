@@ -6,6 +6,7 @@ import AiConsentDialog from './components/DiaryAi/AiConsentDialog';
 import { AiConsentContext } from './components/DiaryAi/aiConsentContext';
 import NotificationsMenu from './components/Notifications/NotificationsMenu';
 import { useUnreadMessages } from './components/Messages/useMessages';
+import RealtimeProvider from './components/Realtime/RealtimeProvider';
 import IntroPage from './components/IntroPage/IntroPage';
 import { DisplayLanguageContext } from './contexts/displayLanguage';
 import { useAppShellModel, type AppShellModel } from './hooks/useAppShellModel';
@@ -38,11 +39,13 @@ function renderLazy(children: ReactNode) {
   );
 }
 
-/** The signed-in layout, with the notifications bell and the count of unread messages in its navigation. */
-function SignedInLayout({ layoutProps, children }: Readonly<{
+interface SignedInLayoutProps {
   layoutProps: AppShellModel['authenticatedLayoutProps'];
   children: ReactNode;
-}>) {
+}
+
+/** The signed-in layout, with the notifications bell and the count of unread messages in its navigation. */
+function SignedInLayoutContent({ layoutProps, children }: Readonly<SignedInLayoutProps>) {
   const unreadMessages = useUnreadMessages();
   return (
     <AuthenticatedAppLayout
@@ -52,6 +55,15 @@ function SignedInLayout({ layoutProps, children }: Readonly<{
     >
       {children}
     </AuthenticatedAppLayout>
+  );
+}
+
+/** The signed-in app, kept up to date by the real-time socket while it is open. */
+function SignedInLayout(props: Readonly<SignedInLayoutProps>) {
+  return (
+    <RealtimeProvider>
+      <SignedInLayoutContent {...props} />
+    </RealtimeProvider>
   );
 }
 

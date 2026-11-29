@@ -3,11 +3,13 @@ import { configure } from '@testing-library/react';
 import { vi } from 'vitest';
 import { createElement, type ChangeEvent } from 'react';
 import { installFileBroadcastChannel } from './broadcastChannel';
+import { installInertWebSocket } from './webSocket';
 
 // Lazy renderers can take a few seconds to resolve on a contended CI node.
 configure({ asyncUtilTimeout: 10000 });
 
 installFileBroadcastChannel();
+installInertWebSocket();
 
 // Mock the Web Speech API globally for all tests
 if (!globalThis.speechSynthesis) {

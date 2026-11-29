@@ -17,6 +17,12 @@
   path: /spec/routes/7/match
   value: Host(`thoughty.swirlit.dev`) && Path(`/api/attachments/upload`)
 - op: replace
+  path: /spec/routes/8/match
+  value: Host(`thoughty.swirlit.dev`) && Path(`/api/realtime`) && Header(`X-Thoughty-Canary`, `always`)
+- op: replace
+  path: /spec/routes/9/match
+  value: Host(`thoughty.swirlit.dev`) && Path(`/api/realtime`)
+- op: replace
   path: /spec/tls/secretName
   value: swirlit-dev-tls
 - op: replace

@@ -156,6 +156,29 @@ Read the [canary limits](./deployment.md#canary-infrak8soverlaysswirl-cloud-cana
 
 4. To abort, set the canary weight to `0`, save both canary logs, and run `kubectl delete -k infra/k8s/overlays/swirl-cloud-canary`. The stable routes keep working.
 
+## Real-time Socket
+
+The web app keeps one WebSocket per tab open to `/api/realtime` while public sharing is on ([Architecture](./architecture.md#real-time-updates), [Security](./security.md#real-time-socket)). What carries it:
+
+- **Ingress.** `thoughty-realtime-ingress` (`infra/k8s/base/ingress.yaml`, exact path `/api/realtime` to `thoughty-server:3001`; host, TLS secret and sync wave 1 set by `overlays/swirl-cloud/realtime-ingress-patch.yaml`) has no middleware: the `thoughty-upload-limit` buffering on `/api` is for request bodies, and a WebSocket must take over the connection. Traefik passes `Upgrade` and `Connection` itself and keeps an upgraded connection open with no per-route timeout. The canary IngressRoute has the matching two routes (`components/canary/canary.yaml`, priorities 480 with the override header and 380 through `thoughty-api-rollout`; their hosts in `overlays/swirl-cloud-canary/canary-ingress-patch.yaml`, routes 8 and 9). Traefik's entry point timeouts are the platform's static configuration, not these manifests: after a deploy, check that a socket stays open past a minute (below); if sockets close every 60 seconds, the `websecure` entry point's `respondingTimeouts.readTimeout` cuts them, and it needs `0` (or a value above the token lifetime) for upgraded connections.
+- **The web image's NGINX**, where it proxies `/api` itself (standalone, Docker): `location = /api/realtime` (`thoughty-web/nginx.conf`) speaks HTTP/1.1 to the API, passes `Upgrade: $http_upgrade` and `Connection: $connection_upgrade` (a `map`: `upgrade` when asked, else `close`), buffers nothing, and allows 120 seconds without a frame either way (`proxy_read_timeout`, `proxy_send_timeout`); the API pings every 30 seconds, so a socket stays open until its access token expires (15 minutes) and the browser opens the next one. Vite's dev proxy passes it too (`ws: true`).
+- **CSP.** `connect-src` lists `wss://$host` beside `'self'` (`thoughty-web/nginx-security-headers.conf`).
+- **The `LISTEN` connection.** Each API replica opens one PostgreSQL connection of its own, outside the pool (`application_name` `thoughty-realtime`), to `POSTGRES_HOST` (the primary, never a read replica), with TCP keepalive. Count one per API pod, canary included, when sizing `max_connections`. It must reach PostgreSQL directly: through a transaction-mode pooler (PgBouncer) `LISTEN` is lost. The worker opens none.
+
+Checks: one `LISTEN` connection per API pod (with `psql` on the database, as in [Troubleshooting](#troubleshooting)):
+
+```sql
+select pid, client_addr, backend_start, state from pg_stat_activity where application_name = 'thoughty-realtime';
+```
+
+A socket through the ingress, with a fresh access token (`$TOKEN`, from `POST /api/auth/refresh`; never paste it in a ticket) and the app's origin; it should answer `101`, then `pong` to `ping`, and stay open past a minute:
+
+```bash
+websocat -H 'Origin: https://thoughty.swirlit.dev' --protocol "thoughty.v1, thoughty.auth.$TOKEN" wss://thoughty.swirlit.dev/api/realtime
+```
+
+What the logs say: `Real-time notifications connection lost` (warning, with the error and the next wait: 1 s doubling to 30 s) and `Real-time notifications listening again` when the `LISTEN` connection drops and comes back; the browsers are told to read everything again then. `Real-time upgrade failed` (error) is a check that threw (the database not answering); the browser got `500` and retries. While the connection is down, pushes from other replicas do not reach that replica's sockets, and its browsers fall back to the five-minute poll until it is back. Refused upgrades are not logged; the browser retries with backoff and polls meanwhile.
+
 ## Troubleshooting
 
 | Symptom | Check |
@@ -163,6 +186,7 @@ Read the [canary limits](./deployment.md#canary-infrak8soverlaysswirl-cloud-cana
 | Startup failure, DB auth or decryption errors | `kubectl describe externalsecret <name> -n apps`; `CONFIG_ENCRYPTION_SECRET` set. Check names only, never print values. |
 | Restarts under load | Liveness fails after a minute of slow `/api/health`. Check node CPU and the 500m / 512Mi limits. |
 | `02-deploy` timeout | Argo CD status and hook logs. |
+| Messages show only after a while, not at once | The real-time socket: [Real-time Socket](#real-time-socket) (the ingress route, Traefik's entry point timeouts, the `thoughty-realtime` connection in `pg_stat_activity`, `Real-time notifications connection lost` in the API log). Polling keeps messages coming meanwhile. |
 | Attachment errors | S3 endpoint, bucket, credentials; each `stored_filename` exists in the bucket. |
 | AI or cloud provider errors | `OPENROUTER_API_KEY`; OAuth client IDs, secrets, and redirect URIs. |
 | SSO fails ("SSO sign-in did not complete" on the sign-in page) | `oauth2-proxy`, the `thoughty-sso` Middleware on the `thoughty-sso-ingress` route, and the `KEYCLOAK_*` values. Local accounts keep working meanwhile. Never trust identity headers alone. |

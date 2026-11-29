@@ -1,6 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { REALTIME_FALLBACK_POLL_MS, RealtimeContext } from '../Realtime/realtime';
 import { NOTIFICATIONS_POLL_MS, useNotifications } from './useNotifications';
 
 const service = { list: vi.fn(), countUnread: vi.fn(), markRead: vi.fn() };
@@ -134,5 +136,64 @@ describe('useNotifications', () => {
     await loading;
 
     expect(service.markRead).not.toHaveBeenCalled();
+  });
+
+  it('reads how many are new on each push, and only every five minutes while the socket is open', async () => {
+    vi.useFakeTimers();
+    let pushed = () => undefined as void;
+    const subscribe = vi.fn((listener: () => void) => {
+      pushed = listener;
+      return () => undefined;
+    });
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(RealtimeContext, { value: { connected: true, subscribe } }, children);
+    const { result } = renderHook(() => useNotifications(), { wrapper });
+    await act(async () => undefined);
+    expect(service.countUnread).toHaveBeenCalledTimes(1);
+
+    service.countUnread.mockResolvedValue({ data: { unreadCount: 5 }, error: null });
+    await act(async () => {
+      pushed();
+    });
+    expect(result.current.unreadCount).toBe(5);
+    expect(service.countUnread).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      vi.advanceTimersByTime(NOTIFICATIONS_POLL_MS);
+    });
+    expect(service.countUnread).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      vi.advanceTimersByTime(REALTIME_FALLBACK_POLL_MS - NOTIFICATIONS_POLL_MS);
+    });
+    expect(service.countUnread).toHaveBeenCalledTimes(3);
+  });
+
+  it('reads no count while the list is loading and being marked read, which would bring the old count back', async () => {
+    let answerMarkRead: (value: unknown) => void = () => undefined;
+    service.list.mockResolvedValue({ data: { notifications: [notification], unreadCount: 2 }, error: null });
+    service.markRead.mockReturnValue(new Promise((resolve) => (answerMarkRead = resolve)));
+    const { result } = renderHook(() => useNotifications());
+    await waitFor(() => expect(result.current.unreadCount).toBe(2));
+
+    let loaded: Promise<void> = Promise.resolve();
+    act(() => {
+      loaded = result.current.load();
+    });
+    await waitFor(() => expect(service.markRead).toHaveBeenCalled());
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'));
+    });
+    expect(service.countUnread).toHaveBeenCalledTimes(1);
+    expect(result.current.unreadCount).toBe(0);
+
+    await act(async () => {
+      answerMarkRead({ data: { unreadCount: 0 }, error: null });
+      await loaded;
+    });
+    service.countUnread.mockResolvedValue({ data: { unreadCount: 0 }, error: null });
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'));
+    });
+    expect(service.countUnread).toHaveBeenCalledTimes(2);
   });
 });

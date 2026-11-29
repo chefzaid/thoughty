@@ -7,6 +7,7 @@ import {
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 import { apiError } from '@/common/errors';
+import { notifyConversationMembers } from '@/common/realtime/realtime-events';
 import type { MessageRequestStatus } from '@/database/entities';
 import {
   deleteForReader,
@@ -158,6 +159,7 @@ export class MessageRequestsService {
         WHERE id = $1 AND request_status IN ('pending', 'declined')`,
       [conversationId],
     );
+    await notifyConversationMembers(this.dataSource, conversationId);
   }
 
   /** Makes the request with its first message; a request made at the same moment answers `MESSAGE_REQUEST_PENDING`. */

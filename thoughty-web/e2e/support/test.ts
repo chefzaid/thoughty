@@ -37,6 +37,8 @@ export const test = base.extend({
         json: { message: `No e2e mock answers ${route.request().method()} ${new URL(route.request().url()).pathname}` },
       }),
     );
+    // A page opened without the mock app gets no real-time socket either (the mock app routes its own)
+    await context.routeWebSocket(/\/api\/realtime$/, (socket) => socket.close({ code: 1011, reason: 'No e2e mock' }));
     takeContractViolations();
     await use(context);
     await leaveApp(context);

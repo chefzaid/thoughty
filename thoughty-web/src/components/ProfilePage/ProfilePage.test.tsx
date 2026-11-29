@@ -99,6 +99,7 @@ function createAuthValue(overrides: Partial<MockAuthValue> = {}): MockAuthValue 
         deleteAccount: vi.fn().mockResolvedValue({ success: true }),
         authFetch: vi.fn().mockResolvedValue(new Response()),
         getAccessToken: vi.fn().mockReturnValue('token'),
+        refreshAccessToken: vi.fn().mockResolvedValue('token'),
         googleClientId: '',
         ...overrides,
     };

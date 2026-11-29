@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { apiError } from '@/common/errors';
+import { notifySessionsEnded } from '@/common/realtime/realtime-events';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -203,6 +204,8 @@ export class AuthSessionService {
     }
 
     await this.refreshTokenRepository.delete({ id: sessionId, userId });
+    // The writer's real-time sockets close; the sessions still signed in open theirs again after a refresh
+    await notifySessionsEnded(this.refreshTokenRepository, userId);
     await this.activity.record(userId, 'sessions_revoked');
     return { success: true };
   }
@@ -223,6 +226,7 @@ export class AuthSessionService {
         currentTokenHash: hashRefreshToken(currentRefreshToken),
       })
       .execute();
+    await notifySessionsEnded(this.refreshTokenRepository, userId);
     await this.activity.record(userId, 'sessions_revoked');
 
     return { success: true };

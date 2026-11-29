@@ -137,9 +137,12 @@ describe('MessageRequestsService', () => {
       dataSource.query
         .mockResolvedValueOnce([target({ conversation_id: 7, request_status: 'pending', requested_by_id: 2 })])
         .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([])
         .mockResolvedValueOnce([summaryRow({ request_sent_by_me: null, can_write: true })]);
       await service.writeTo(4, 2, 'Welcome');
-      expect(dataSource.query.mock.calls.at(-2)?.[0]).toContain("SET request_status = 'accepted'");
+      expect(dataSource.query.mock.calls.at(-3)?.[0]).toContain("SET request_status = 'accepted'");
+      // Both writers' browsers are told the request became a conversation
+      expect(dataSource.query.mock.calls.at(-2)?.[1]).toEqual(['thoughty_realtime', 7, []]);
       expect(conversations.send).toHaveBeenCalledWith(4, 7, 'Welcome', undefined);
     });
 
@@ -157,6 +160,7 @@ describe('MessageRequestsService', () => {
     dataSource.query
       .mockResolvedValueOnce([summaryRow()])
       .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([summaryRow({ request_sent_by_me: null, can_write: true })]);
 
     await expect(service.accept(4, 7)).resolves.toEqual(expect.objectContaining({ request: null, canWrite: true }));
@@ -173,6 +177,8 @@ describe('MessageRequestsService', () => {
     expect(manager.query.mock.calls[0][0]).toContain("SET request_status = 'declined'");
     expect(manager.query.mock.calls[1][0]).toContain('FOR UPDATE');
     expect(manager.query.mock.calls[3][0]).toContain('SET deleted_up_to_message_id');
+    // The sender is not told: nothing is sent at all
+    expect(manager.query.mock.calls.some(([sql]) => String(sql).includes('pg_notify'))).toBe(false);
   });
 
   it('answers anything but a request waiting for the reader as missing', async () => {

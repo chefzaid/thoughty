@@ -264,6 +264,11 @@ describe('AuthSessionService', () => {
     expect(result).toEqual({ success: true });
     expect(refreshTokenRepository.findOne).toHaveBeenCalledWith({ where: { id: 2, userId: 1 } });
     expect(refreshTokenRepository.delete).toHaveBeenCalledWith({ id: 2, userId: 1 });
+    // The writer's real-time sockets close; the sessions still signed in open theirs again
+    expect(refreshTokenRepository.query).toHaveBeenCalledWith('SELECT pg_notify($1, $2)', [
+      'thoughty_realtime',
+      expect.stringContaining('"type":"sessions","userId":1,'),
+    ]);
     expect(activity.record).toHaveBeenCalledWith(1, 'sessions_revoked');
   });
 
@@ -303,6 +308,10 @@ describe('AuthSessionService', () => {
       currentTokenHash: hashRefreshToken('current_refresh_token'),
     });
     expect(execute).toHaveBeenCalled();
+    expect(refreshTokenRepository.query).toHaveBeenCalledWith('SELECT pg_notify($1, $2)', [
+      'thoughty_realtime',
+      expect.stringContaining('"type":"sessions","userId":1,'),
+    ]);
     expect(activity.record).toHaveBeenCalledWith(1, 'sessions_revoked');
   });
 

@@ -66,6 +66,8 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:3001',
         changeOrigin: true,
+        // The real-time socket (/api/realtime)
+        ws: true,
         configure: (proxy) => {
           proxy.on('error', () => {
             // Silently ignore proxy errors (server not ready yet)

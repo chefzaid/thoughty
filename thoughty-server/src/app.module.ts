@@ -18,6 +18,7 @@ import { FeatureRequestsModule } from './modules/feature-requests';
 import { ContactModule } from './modules/contact';
 import { SocialModule } from './modules/social';
 import { MessagesModule } from './modules/messages';
+import { RealtimeModule } from './modules/realtime';
 import { MemoirModule } from './modules/memoir';
 import { ReviewModule } from './modules/review';
 import { RecycleBinModule } from './modules/recycle-bin';
@@ -82,6 +83,7 @@ import {
     ContactModule,
     SocialModule,
     MessagesModule,
+    RealtimeModule,
     MemoirModule,
     ReviewModule,
     RecycleBinModule,

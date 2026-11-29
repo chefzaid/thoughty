@@ -251,6 +251,8 @@ export const CONTRACT_SUITES = {
     'POST /api/conversations/{conversationId}/accept',
     'POST /api/conversations/{conversationId}/decline',
   ],
+  // The real-time socket (not a REST operation): pushes for messages sent over REST, closed with revoked sessions
+  realtime: [],
   // Group conversations: made, renamed and grown by their creator, left by any member
   'group-conversations': [
     'POST /api/conversations/groups',

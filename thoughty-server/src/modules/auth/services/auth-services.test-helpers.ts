@@ -112,6 +112,8 @@ function createCollaboratorMocks() {
       save: jest.fn(),
       delete: jest.fn(),
       createQueryBuilder: jest.fn(),
+      // Real-time notifications (`pg_notify`) go through it
+      query: jest.fn().mockResolvedValue([]),
     },
     accessTokenRepository: { delete: jest.fn().mockResolvedValue({ affected: 0 }) },
     settingRepository: { findOne: jest.fn().mockResolvedValue(null) },

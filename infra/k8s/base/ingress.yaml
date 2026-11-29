@@ -81,6 +81,37 @@ spec:
                 port:
                   number: 3001
 ---
+# The real-time socket (docs/operations.md, "Real-time socket"): a GET that upgrades to a WebSocket and stays
+# open until its access token expires. Traefik passes the Upgrade and Connection headers itself and keeps an
+# upgraded connection open without a per-route timeout; the API pings every 30 seconds. No buffering
+# middleware: it is for request bodies, which an upgrade has none of, and a WebSocket must take over the
+# connection. Being the longer, exact path, it wins over /api.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: thoughty-realtime-ingress
+  namespace: thoughty
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - thoughty.example.com
+      secretName: thoughty-tls
+  rules:
+    - host: thoughty.example.com
+      http:
+        paths:
+          - path: /api/realtime
+            pathType: Exact
+            backend:
+              service:
+                name: thoughty-server
+                port:
+                  number: 3001
+---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:

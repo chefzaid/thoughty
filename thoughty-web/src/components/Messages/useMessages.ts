@@ -12,12 +12,16 @@ import {
   type UnreadMessages,
 } from '../../services/api';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
+import { useRealtimePollInterval } from '../Realtime/realtime';
 
 export const CONVERSATIONS_QUERY_KEY = ['conversations'] as const;
 export const UNREAD_MESSAGES_QUERY_KEY = ['conversations', 'unread'] as const;
 export const threadKey = (conversationId: number) => ['conversations', 'thread', conversationId] as const;
 
-/** How often the open conversation, the list and the unread count are read again while the page is in front. */
+/**
+ * How often the open conversation, the list and the unread count are read again while the page is in front and
+ * the real-time socket is closed; while it is open they are read when a push says so, and every five minutes.
+ */
 export const THREAD_POLL_MS = 20_000;
 export const CONVERSATIONS_POLL_MS = 30_000;
 export const UNREAD_MESSAGES_POLL_MS = 60_000;
@@ -30,8 +34,8 @@ async function dataOf<T>(request: Promise<ServiceResult<T>>, fallback: string): 
 }
 
 /**
- * How many messages are unread across every conversation, for the navigation: read on load and every minute
- * while the page is in front; 0 while public sharing is switched off, when nothing is asked.
+ * How many messages are unread across every conversation, for the navigation: read on load, on each push and every
+ * minute while the page is in front without the socket; 0 while public sharing is switched off, when nothing is asked.
  */
 export function useUnreadMessages(): number {
   const service = useAuthenticatedService(createMessagesService);
@@ -40,7 +44,7 @@ export function useUnreadMessages(): number {
     queryKey: UNREAD_MESSAGES_QUERY_KEY,
     queryFn: () => dataOf(service.countUnread(), 'messagesLoadError'),
     enabled: publicSharing,
-    refetchInterval: UNREAD_MESSAGES_POLL_MS,
+    refetchInterval: useRealtimePollInterval(UNREAD_MESSAGES_POLL_MS),
   });
   return publicSharing ? unread.data?.unreadCount ?? 0 : 0;
 }
@@ -51,14 +55,15 @@ export function useConversations() {
   const list = useQuery({
     queryKey: CONVERSATIONS_QUERY_KEY,
     queryFn: () => dataOf(service.list(), 'messagesLoadError'),
-    refetchInterval: CONVERSATIONS_POLL_MS,
+    refetchInterval: useRealtimePollInterval(CONVERSATIONS_POLL_MS),
   });
   const open = useCallback((userId: number) => service.open(userId), [service]);
   return { list, open };
 }
 
 /**
- * One conversation: its newest messages, read again every 20 seconds while the page is in front, the earlier
+ * One conversation: its newest messages, read again on each push about it (every 20 seconds while the page is in
+ * front without the real-time socket), the earlier
  * ones loaded on request, sending, marking it read whenever it shows unread messages, and deleting a message or
  * the whole conversation for the reader.
  */
@@ -68,7 +73,7 @@ export function useConversationThread(conversationId: number) {
   const thread = useQuery({
     queryKey: threadKey(conversationId),
     queryFn: () => dataOf(service.thread(conversationId), 'messagesLoadError'),
-    refetchInterval: THREAD_POLL_MS,
+    refetchInterval: useRealtimePollInterval(THREAD_POLL_MS),
   });
   // The earlier messages loaded, for the conversation they belong to: another one starts without them
   const [loaded, setLoaded] = useState<{ conversationId: number; messages: ChatMessage[]; hasMore: boolean } | null>(null);

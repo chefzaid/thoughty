@@ -30,6 +30,10 @@ patches:
     target:
       kind: Ingress
       name: thoughty-upload-ingress
+  - path: realtime-ingress-patch.yaml
+    target:
+      kind: Ingress
+      name: thoughty-realtime-ingress
   - path: postgres-backup-patch.yaml
   - path: web-patch.yaml
   - path: worker-patch.yaml

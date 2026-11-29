@@ -7,6 +7,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { apiError } from '@/common/errors';
+import { notifySessionsEnded } from '@/common/realtime/realtime-events';
 import { BackgroundTasks } from '@/common/utils/background-tasks.util';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -76,8 +77,9 @@ export class PasswordService implements BeforeApplicationShutdown {
     user.passwordHash = await bcrypt.hash(dto.newPassword, 12);
     await this.userRepository.save(user);
 
-    // Invalidate all refresh tokens
+    // Invalidate all refresh tokens, and close the real-time sockets
     await this.refreshTokenRepository.delete({ userId });
+    await notifySessionsEnded(this.refreshTokenRepository, userId);
     await this.activity.record(userId, 'password_changed');
 
     return { success: true, message: 'Password changed successfully' };
@@ -161,6 +163,7 @@ export class PasswordService implements BeforeApplicationShutdown {
       const id = (claimed.raw as Array<{ id?: number }> | undefined)?.[0]?.id;
       if (id) {
         await manager.delete(RefreshToken, { userId: id });
+        await notifySessionsEnded(manager, id);
       }
       return id;
     });

@@ -54,6 +54,11 @@ describe('PasswordService', () => {
 
       expect(result.success).toBe(true);
       expect(refreshTokenRepository.delete).toHaveBeenCalledWith({ userId: 1 });
+      // The account's real-time sockets close on every replica
+      expect(refreshTokenRepository.query).toHaveBeenCalledWith('SELECT pg_notify($1, $2)', [
+        'thoughty_realtime',
+        expect.stringContaining('"type":"sessions","userId":1,'),
+      ]);
       expect(activity.record).toHaveBeenCalledWith(1, 'password_changed');
     });
 
@@ -212,7 +217,7 @@ describe('PasswordService', () => {
 
   describe('resetPassword', () => {
     let queryBuilder: Record<string, jest.Mock>;
-    let manager: { createQueryBuilder: jest.Mock; delete: jest.Mock };
+    let manager: { createQueryBuilder: jest.Mock; delete: jest.Mock; query: jest.Mock };
 
     beforeEach(() => {
       queryBuilder = {
@@ -226,6 +231,7 @@ describe('PasswordService', () => {
       manager = {
         createQueryBuilder: jest.fn(() => queryBuilder),
         delete: jest.fn().mockResolvedValue({ affected: 2 }),
+        query: jest.fn().mockResolvedValue([]),
       };
       userRepository.manager = {
         transaction: jest.fn((work: (entityManager: typeof manager) => Promise<unknown>) => work(manager)),
@@ -253,6 +259,11 @@ describe('PasswordService', () => {
       expect(queryBuilder.andWhere).toHaveBeenCalledWith('reset_token_expires > :now', { now: expect.any(Date) });
       expect(queryBuilder.andWhere).toHaveBeenCalledWith('deleted_at IS NULL');
       expect(manager.delete).toHaveBeenCalledWith(RefreshToken, { userId: 7 });
+      // In the same transaction: the sockets close once the reset commits
+      expect(manager.query).toHaveBeenCalledWith('SELECT pg_notify($1, $2)', [
+        'thoughty_realtime',
+        expect.stringContaining('"type":"sessions","userId":7,'),
+      ]);
       expect(activity.record).toHaveBeenCalledWith(7, 'password_reset');
     });
 

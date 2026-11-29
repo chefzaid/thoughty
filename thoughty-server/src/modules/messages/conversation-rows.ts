@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import type { DataSource, EntityManager } from 'typeorm';
 import { apiError } from '@/common/errors';
+import { notifyConversationMembers } from '@/common/realtime/realtime-events';
 import { GROUP_MEMBER_LIMIT } from '@/database/entities';
 import { CONVERSATION_SUMMARY_SQL, PURGE_UNKEPT_MESSAGES_SQL } from './conversations.sql';
 import type { ConversationSummaryDto, ConversationWriterDto, MessageDto } from './dto';
@@ -105,7 +106,10 @@ export async function deleteForReader(
   await manager.query(PURGE_UNKEPT_MESSAGES_SQL, [conversationId, 0, newest]);
 }
 
-/** Writes a message, which its sender has then read, and dates the conversation by it. */
+/**
+ * Writes a message, which its sender has then read, and dates the conversation by it. Every member's browser is
+ * told once the transaction commits.
+ */
 export async function insertMessage(
   manager: EntityManager,
   conversationId: number,
@@ -136,6 +140,7 @@ export async function insertMessage(
       WHERE conversation_id = $1 AND user_id = $2`,
     [conversationId, userId, message.id],
   );
+  await notifyConversationMembers(manager, conversationId);
   return message;
 }
 

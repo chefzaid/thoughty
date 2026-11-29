@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import { useFeedService } from '../../hooks/useFeedService';
 import { createMessagesService, type ConversationList } from '../../services/api';
+import { useRealtimePollInterval } from '../Realtime/realtime';
 import { CONVERSATIONS_POLL_MS, CONVERSATIONS_QUERY_KEY, threadKey } from './useMessages';
 
 export const MESSAGE_REQUESTS_QUERY_KEY = ['conversations', 'requests'] as const;
@@ -21,7 +22,7 @@ export function useMessageRequests() {
       if (!result.data) throw new Error(result.error ?? 'messageRequestsLoadError');
       return result.data;
     },
-    refetchInterval: CONVERSATIONS_POLL_MS,
+    refetchInterval: useRealtimePollInterval(CONVERSATIONS_POLL_MS),
   });
 }
 

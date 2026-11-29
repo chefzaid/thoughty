@@ -7,6 +7,7 @@ import { createGlobalValidationPipe } from './common/validation';
 import {
   attachCspNonce,
   buildHelmetOptions,
+  getCorsOrigins,
   getRequestPayloadLimits,
   RequestPayloadLimits,
   useImportBodyParser,
@@ -44,12 +45,8 @@ export function configureApp(app: NestExpressApplication): ConfiguredApp {
   app.use(compression());
 
   // CORS
-  const corsOrigins = process.env.CORS_ORIGIN?.split(',') || [
-    'http://localhost:5173',
-    'http://localhost:3000',
-  ];
   app.enableCors({
-    origin: corsOrigins,
+    origin: getCorsOrigins(),
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Content-Unlock'],
     credentials: true,

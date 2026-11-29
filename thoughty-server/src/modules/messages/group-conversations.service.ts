@@ -8,6 +8,7 @@ import {
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource, EntityManager } from 'typeorm';
 import { apiError } from '@/common/errors';
+import { notifyConversationMembers } from '@/common/realtime/realtime-events';
 import { GROUP_MEMBER_LIMIT } from '@/database/entities';
 import { findSummary, insertMessage, lockConversation } from './conversation-rows';
 import {
@@ -108,6 +109,7 @@ export class GroupConversationsService {
            FROM (SELECT COALESCE(MAX(id), 0)::int AS newest FROM messages WHERE conversation_id = $1) m`,
         [conversationId, writerId],
       );
+      await notifyConversationMembers(manager, conversationId);
     });
     return findSummary(this.dataSource, userId, conversationId);
   }
@@ -123,6 +125,7 @@ export class GroupConversationsService {
       conversationId,
       name,
     ]);
+    await notifyConversationMembers(this.dataSource, conversationId);
     return findSummary(this.dataSource, userId, conversationId);
   }
 
@@ -148,6 +151,8 @@ export class GroupConversationsService {
         [conversationId, userId],
       );
       await removeIfEmpty(manager, conversationId);
+      // The members left, and the leaver's other browsers
+      await notifyConversationMembers(manager, conversationId, [userId]);
     });
     return this.conversations.countUnread(userId);
   }

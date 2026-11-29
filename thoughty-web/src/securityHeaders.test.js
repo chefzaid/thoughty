@@ -26,9 +26,11 @@ describe('web security headers', () => {
     expect(csp['base-uri']).toEqual(["'self'"]);
     expect(csp['frame-ancestors']).toEqual(["'none'"]);
     expect(csp['form-action']).toEqual(["'self'"]);
-    // Besides the API, the writer's own model server: any https address, or plain http on this device's loopback
-    // addresses only (no cleartext to the network)
-    expect(csp['connect-src']).toEqual(["'self'", 'https:', 'http://localhost:*', 'http://127.0.0.1:*']);
+    // Besides the API and its real-time socket on the page's own host, the writer's own model server: any https
+    // address, or plain http on this device's loopback addresses only (no cleartext to the network)
+    expect(csp['connect-src']).toEqual(["'self'", 'wss://$host', 'https:', 'http://localhost:*', 'http://127.0.0.1:*']);
+    expect(csp['connect-src']).not.toContain('ws:');
+    expect(csp['connect-src']).not.toContain('wss:');
     expect(csp['connect-src']).not.toContain('http:');
   });
 
@@ -63,6 +65,21 @@ describe('web security headers', () => {
     expect(config).toContain('access_log /var/log/nginx/access.log main if=$thoughty_access_log;');
     expect(snippet).toContain('add_header Referrer-Policy $referrer_policy always;');
     expect(snippet).toContain('add_header X-Robots-Tag $robots_tag always;');
+  });
+
+  it('passes the real-time socket upgrade on to the API, unbuffered, kept open between the API pings', () => {
+    const config = read('nginx.conf');
+    const block = /location = \/api\/realtime \{([^}]*)\}/.exec(config)?.[1] ?? '';
+
+    expect(config).toMatch(/map \$http_upgrade \$connection_upgrade \{\s*default\s+upgrade;\s*''\s+close;\s*\}/);
+    expect(block).toContain('proxy_pass http://thoughty-server:3001;');
+    expect(block).toContain('proxy_http_version 1.1;');
+    expect(block).toContain('proxy_set_header Upgrade $http_upgrade;');
+    expect(block).toContain('proxy_set_header Connection $connection_upgrade;');
+    expect(block).toContain('proxy_buffering off;');
+    expect(block).toContain('proxy_read_timeout 120s;');
+    // It sets no header of its own, so it keeps the server's security headers
+    expect(block).not.toContain('add_header');
   });
 
   it('turns a share posted where no service worker received it into a relative redirect, its body unread', () => {

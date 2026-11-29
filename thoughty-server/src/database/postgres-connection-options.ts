@@ -23,14 +23,27 @@ interface PostgresConnectionEnv {
 
 const DEFAULT_POSTGRES_PORT = 5432;
 
-export function buildPostgresConnectionOptions(env: PostgresConnectionEnv): PostgresConnectionRuntimeOptions {
-  const primary = {
+export interface PostgresPrimaryConnection {
+  host: string;
+  port: number;
+  username: string;
+  password: string;
+  database: string;
+}
+
+/** The primary (writable) server: every write, and the real-time `LISTEN` connection, go there. */
+export function buildPostgresPrimaryConnection(env: PostgresConnectionEnv): PostgresPrimaryConnection {
+  return {
     host: toStringValue(env.POSTGRES_HOST, 'localhost'),
     port: parsePositiveInteger(env.POSTGRES_PORT, DEFAULT_POSTGRES_PORT),
     username: toStringValue(env.POSTGRES_USER, 'postgres'),
     password: toStringValue(env.POSTGRES_PASSWORD, 'password'),
     database: toStringValue(env.POSTGRES_DB, 'journal'),
   };
+}
+
+export function buildPostgresConnectionOptions(env: PostgresConnectionEnv): PostgresConnectionRuntimeOptions {
+  const primary = buildPostgresPrimaryConnection(env);
   const replicaHosts = parseList(env.POSTGRES_READ_REPLICA_HOSTS);
 
   if (replicaHosts.length === 0) {
