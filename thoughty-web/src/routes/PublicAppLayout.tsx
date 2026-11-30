@@ -7,8 +7,8 @@ import { useRouteChangeFocus } from '../hooks/useRouteChangeFocus';
 import type { VisitorPreferences } from '../hooks/useVisitorPreferences';
 import {
   DEFAULT_PAGE_LANGUAGE,
+  getLocalizedPagePath,
   getLocalizedPublicPage,
-  getPublicPathForView,
   type TranslationFunction,
 } from '../types';
 import type { Language } from '../utils/translations';
@@ -34,11 +34,11 @@ function PublicAppLayout({ children, t, visitorPreferences, preferredLanguage = 
   // other language's: a reader who reads another is sent to their own
   const page = getLocalizedPublicPage(location.pathname);
   const redirectTo = page?.language === DEFAULT_PAGE_LANGUAGE && preferredLanguage && preferredLanguage !== DEFAULT_PAGE_LANGUAGE
-    ? getPublicPathForView(page.view, preferredLanguage)
+    ? getLocalizedPagePath(page, preferredLanguage)
     : null;
 
-  // The same page in another language keeps its place and focus
-  useRouteChangeFocus(page ? `page:${page.view}` : location.pathname, contentRef);
+  // The same page in another language keeps its place and focus (a help article is a page of its own)
+  useRouteChangeFocus(page ? `page:${page.view}${page.subpath ?? ''}` : location.pathname, contentRef);
   usePublicPageLinks(redirectTo ? null : page);
 
   if (redirectTo) {
@@ -53,7 +53,7 @@ function PublicAppLayout({ children, t, visitorPreferences, preferredLanguage = 
       chooseLanguage: (language: Language) => {
         visitorPreferences.chooseLanguage(language);
         if (language !== page.language) {
-          navigate({ pathname: getPublicPathForView(page.view, language), search: location.search, hash: location.hash });
+          navigate({ pathname: getLocalizedPagePath(page, language), search: location.search, hash: location.hash });
         }
       },
     }

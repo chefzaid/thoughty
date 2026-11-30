@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import NavMenu from './NavMenu';
+import { DisplayLanguageContext } from '../../contexts/displayLanguage';
 import type { ViewType } from '../../types';
 
 describe('NavMenu', () => {
@@ -37,6 +38,15 @@ describe('NavMenu', () => {
     const bell = screen.getByRole('button', { name: 'bell' });
     expect(bell.parentElement).toHaveClass('nav-user-section');
     expect(bell.parentElement?.firstElementChild).toBe(bell);
+  });
+
+  it('leads to the help center in the language being read', () => {
+    const { unmount } = render(<NavMenu {...defaultProps} />);
+    expect(screen.getByRole('link', { name: 'helpNav' })).toHaveAttribute('href', '/help');
+    expect(screen.getByRole('link', { name: 'helpNav' })).toHaveAttribute('title', 'helpCenterTitle');
+    unmount();
+    render(<DisplayLanguageContext.Provider value="fr"><NavMenu {...defaultProps} /></DisplayLanguageContext.Provider>);
+    expect(screen.getByRole('link', { name: 'helpNav' })).toHaveAttribute('href', '/fr/help');
   });
 
   it('closes an open group when the brand takes you to the journal', () => {

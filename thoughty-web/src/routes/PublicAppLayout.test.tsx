@@ -100,6 +100,18 @@ describe('PublicAppLayout', () => {
       expect(headLinks()).toEqual([]);
     });
 
+    it('names a help article’s own addresses, and sends a French reader to the same article in French', () => {
+      const origin = globalThis.location.origin;
+      renderAt('/help/writing/composer?q=x', visitorReading('fr'));
+      expect(screen.getByTestId('path')).toHaveTextContent('/fr/help/writing/composer?q=x');
+      expect(headLinks()).toEqual([
+        ['canonical', '', `${origin}/fr/help/writing/composer`],
+        ['alternate', 'en', `${origin}/help/writing/composer`],
+        ['alternate', 'fr', `${origin}/fr/help/writing/composer`],
+        ['alternate', 'x-default', `${origin}/help/writing/composer`],
+      ]);
+    });
+
     it('names no address on the other public pages', () => {
       renderAt('/login', visitorReading('en'));
       expect(headLinks()).toEqual([]);

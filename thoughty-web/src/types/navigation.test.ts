@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  getLocalizedPagePath,
   getLocalizedPublicPage,
   getPublicPageAlternates,
   getPublicPathForView,
@@ -40,6 +41,23 @@ describe('localized public paths', () => {
       { hreflang: 'en', path: '/terms' },
       { hreflang: 'fr', path: '/fr/terms' },
       { hreflang: 'x-default', path: '/terms' },
+    ]);
+  });
+
+  it('reads the pages below the help center, in either language, with their path below it', () => {
+    expect(getLocalizedPublicPage('/help')).toEqual({ view: 'help', language: 'en' });
+    expect(getLocalizedPublicPage('/help/writing/composer/')).toEqual({ view: 'help', language: 'en', subpath: '/writing/composer' });
+    expect(getLocalizedPublicPage('/fr/help/writing')).toEqual({ view: 'help', language: 'fr', subpath: '/writing' });
+    expect(getPublicViewForPath('/fr/help/getting-started/first-entry')).toBe('help');
+    for (const path of ['/helpful', '/about/team', '/fr/about/team', '/fr/helpful']) {
+      expect(getLocalizedPublicPage(path)).toBeNull();
+    }
+    expect(getLocalizedPagePath({ view: 'help', subpath: '/writing' }, 'fr')).toBe('/fr/help/writing');
+    expect(getLocalizedPagePath({ view: 'about' }, 'en')).toBe('/about');
+    expect(getPublicPageAlternates('help', '/writing/markdown')).toEqual([
+      { hreflang: 'en', path: '/help/writing/markdown' },
+      { hreflang: 'fr', path: '/fr/help/writing/markdown' },
+      { hreflang: 'x-default', path: '/help/writing/markdown' },
     ]);
   });
 });

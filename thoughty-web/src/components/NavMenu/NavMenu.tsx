@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import './NavMenu.css';
-import type { ViewType } from '../../types';
+import { getPublicPathForView, type ViewType } from '../../types';
 import NavGroup from './NavGroup';
 import { buildNavGroups, type NavGroupId } from './navGroups';
 import PrivacyBlurButton from '../PrivacyBlur/PrivacyBlurButton';
@@ -90,6 +90,10 @@ function NavMenu({ currentView, onViewChange, theme, name, avatarUrl, isEmailVer
                     <QuickCaptureButton isOpen={quickCapture.isOpen} onOpen={quickCapture.open} className="nav-icon-btn nav-capture-btn" t={t} />
                 )}
                 {privacyBlur && <PrivacyBlurButton privacyBlur={privacyBlur} className="nav-icon-btn nav-privacy-btn" t={t} />}
+                {/* The help centre, a public page in the writer's language */}
+                <a href={getPublicPathForView('help', language)} className="nav-icon-btn nav-help-btn" title={t('helpCenterTitle')} aria-label={t('helpNav')}>
+                    <span className="codicon codicon-question" aria-hidden="true" />
+                </a>
                 <button type="button"
                     className={`nav-profile-btn ${currentView === 'profile' ? 'active' : ''}`}
                     onClick={() => onViewChange('profile')}

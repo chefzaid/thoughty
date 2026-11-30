@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:e2e:install": "node ./scripts/install-playwright.mjs",
     "test:e2e": "playwright test",
+    "help:screenshots": "playwright test -c playwright.help.config.ts",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit && tsc --noEmit -p e2e/tsconfig.json && tsc --noEmit -p tsconfig.node.json",

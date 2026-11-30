@@ -1,7 +1,7 @@
 // Navigation and view types
 
 export type ViewType = 'welcome' | 'journal' | 'feed' | 'messages' | 'memoir' | 'memoirSimple' | 'tags' | 'people' | 'tasks' | 'profile' | 'diaries' | 'stats' | 'review' | 'importExport' | 'recycleBin' | 'moderation';
-export type PublicViewType = 'intro' | 'login' | 'register' | 'completeSignUp' | 'resetPassword' | 'verifyEmail' | 'unsubscribe' | 'about' | 'privacy' | 'terms' | 'contact' | 'feedback' | 'blog' | 'memoirQuestions' | 'journalTemplates';
+export type PublicViewType = 'intro' | 'login' | 'register' | 'completeSignUp' | 'resetPassword' | 'verifyEmail' | 'unsubscribe' | 'about' | 'privacy' | 'terms' | 'contact' | 'feedback' | 'blog' | 'memoirQuestions' | 'journalTemplates' | 'help';
 export type DiaryScopedViewType = 'journal' | 'diaries' | 'tasks' | 'stats' | 'importExport';
 export type DiaryReturnViewType = Exclude<DiaryScopedViewType, 'diaries'>;
 export type ImportExportSection = 'export' | 'import' | 'book';
@@ -62,6 +62,7 @@ export const PUBLIC_VIEW_PATHS: Record<PublicViewType, string> = {
   blog: '/blog',
   memoirQuestions: '/memoir-questions',
   journalTemplates: '/journal-templates',
+  help: '/help',
 };
 
 export function getPathForView(view: ViewType): string {
@@ -78,8 +79,14 @@ export function getViewForPath(pathname: string): ViewType | null {
  * `/fr` (`/fr/` for the presentation page). The sign-in, sign-up and emailed-link pages are not among them.
  */
 export const LOCALIZED_PUBLIC_VIEWS = [
-  'intro', 'about', 'blog', 'memoirQuestions', 'journalTemplates', 'feedback', 'contact', 'privacy', 'terms',
+  'intro', 'about', 'blog', 'memoirQuestions', 'journalTemplates', 'feedback', 'contact', 'privacy', 'terms', 'help',
 ] as const satisfies readonly PublicViewType[];
+
+/**
+ * The localized pages whose path also opens the pages below it, in the same languages: the help centre
+ * (`/help`, a topic at `/help/<topic>`, an article at `/help/<topic>/<article>`, and the same under `/fr`).
+ */
+const PUBLIC_VIEWS_WITH_SUBPAGES = ['help'] as const satisfies readonly LocalizedPublicView[];
 export type LocalizedPublicView = typeof LOCALIZED_PUBLIC_VIEWS[number];
 
 /**
@@ -95,6 +102,8 @@ const LANGUAGE_PATH_PREFIXES: Record<PageLanguage, string> = { en: '', fr: '/fr'
 export interface LocalizedPublicPage {
   readonly view: LocalizedPublicView;
   readonly language: PageLanguage;
+  /** The part of the path below the page's own (`/writing/composer` for a help article), or empty. */
+  readonly subpath?: string;
 }
 
 function isLocalizedPublicView(view: PublicViewType | null): view is LocalizedPublicView {
@@ -117,15 +126,26 @@ export function getLocalizedPublicPage(pathname: string): LocalizedPublicPage | 
     return prefix !== '' && (path === prefix || path.startsWith(`${prefix}/`));
   });
   const language = prefixed ?? DEFAULT_PAGE_LANGUAGE;
-  const view = getViewFromPath(PUBLIC_VIEW_PATHS, path.slice(LANGUAGE_PATH_PREFIXES[language].length) || '/');
-  return isLocalizedPublicView(view) ? { view, language } : null;
+  const pagePath = path.slice(LANGUAGE_PATH_PREFIXES[language].length) || '/';
+  const view = getViewFromPath(PUBLIC_VIEW_PATHS, pagePath);
+  if (isLocalizedPublicView(view)) return { view, language };
+  const parent = PUBLIC_VIEWS_WITH_SUBPAGES.find((candidate) => pagePath.startsWith(`${PUBLIC_VIEW_PATHS[candidate]}/`));
+  return parent ? { view: parent, language, subpath: pagePath.slice(PUBLIC_VIEW_PATHS[parent].length) } : null;
+}
+
+/** The address of a localized page (and the page below it, if any) in `language`. */
+export function getLocalizedPagePath(page: Pick<LocalizedPublicPage, 'view' | 'subpath'>, language: PageLanguage): string {
+  return getPublicPathForView(page.view, language) + (page.subpath ?? '');
 }
 
 /** A localized page's address in each language, and the one for every other language (`x-default`). */
-export function getPublicPageAlternates(view: LocalizedPublicView): readonly { readonly hreflang: string; readonly path: string }[] {
+export function getPublicPageAlternates(
+  view: LocalizedPublicView,
+  subpath = '',
+): readonly { readonly hreflang: string; readonly path: string }[] {
   return [
-    ...PAGE_LANGUAGES.map((language) => ({ hreflang: language, path: getPublicPathForView(view, language) })),
-    { hreflang: 'x-default', path: getPublicPathForView(view, DEFAULT_PAGE_LANGUAGE) },
+    ...PAGE_LANGUAGES.map((language) => ({ hreflang: language, path: getLocalizedPagePath({ view, subpath }, language) })),
+    { hreflang: 'x-default', path: getLocalizedPagePath({ view, subpath }, DEFAULT_PAGE_LANGUAGE) },
   ];
 }
 

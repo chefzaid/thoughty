@@ -1,4 +1,7 @@
+import helpContent from '../help/en/index.ts';
+import { helpSubpath } from '../help/paths.ts';
 import {
+  getLocalizedPagePath,
   getPublicPageAlternates,
   LOCALIZED_PUBLIC_VIEWS,
   PAGE_LANGUAGES,
@@ -19,15 +22,27 @@ function escapeXml(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-/** Every localized public page in every language, each listing its other languages (`xhtml:link`). */
+/** The help centre's topics and articles, below `/help`: the same paths in every language. */
+function helpSubpaths(): string[] {
+  return [
+    ...Object.keys(helpContent.categories).map((category) => helpSubpath(category as keyof typeof helpContent.categories)),
+    ...helpContent.articles.map((article) => helpSubpath(article.category, article.id)),
+  ];
+}
+
+/** Every localized public page in every language (the help centre's topics and articles too), each listing its other languages (`xhtml:link`). */
 export function buildSitemap(origin: string): string {
-  const urls = LOCALIZED_PUBLIC_VIEWS.flatMap((view) => {
-    const alternates = getPublicPageAlternates(view)
+  const pages = [
+    ...LOCALIZED_PUBLIC_VIEWS.map((view) => ({ view, subpath: '' })),
+    ...helpSubpaths().map((subpath) => ({ view: 'help' as const, subpath })),
+  ];
+  const urls = pages.flatMap(({ view, subpath }) => {
+    const alternates = getPublicPageAlternates(view, subpath)
       .map(({ hreflang, path }) => `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${escapeXml(origin + path)}"/>`)
       .join('\n');
     return PAGE_LANGUAGES.map((language) => [
       '  <url>',
-      `    <loc>${escapeXml(origin + getPublicPathForView(view, language))}</loc>`,
+      `    <loc>${escapeXml(origin + getLocalizedPagePath({ view, subpath }, language))}</loc>`,
       alternates,
       '  </url>',
     ].join('\n'));

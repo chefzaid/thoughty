@@ -7,6 +7,7 @@ import type CompleteSignUpPage from '../components/CompleteSignUpPage/CompleteSi
 import type ResetPasswordPage from '../components/ResetPasswordPage/ResetPasswordPage';
 import type ContactPage from '../components/ContactPage/ContactPage';
 import type FeedbackPage from '../components/FeedbackPage/FeedbackPage';
+import type HelpCentrePage from '../components/HelpCentre/HelpCentrePage';
 import type IntroPage from '../components/IntroPage/IntroPage';
 import type JournalTemplatesPage from '../components/PublicLibrary/JournalTemplatesPage';
 import type MemoirQuestionsPage from '../components/PublicLibrary/MemoirQuestionsPage';
@@ -24,6 +25,7 @@ export type AboutPageProps = ComponentProps<typeof AboutPage>;
 export type BlogPageProps = ComponentProps<typeof BlogPage>;
 export type ContactPageProps = ComponentProps<typeof ContactPage>;
 export type FeedbackPageProps = ComponentProps<typeof FeedbackPage>;
+export type HelpCentrePageProps = ComponentProps<typeof HelpCentrePage>;
 export type MemoirQuestionsPageProps = ComponentProps<typeof MemoirQuestionsPage>;
 export type JournalTemplatesPageProps = ComponentProps<typeof JournalTemplatesPage>;
 export type AuthPageProps = ComponentProps<typeof AuthPage>;
@@ -92,6 +94,14 @@ export function buildPublicShellProps({
     t,
     onBackHome: () => routingState.handlePublicViewChange('intro'),
     onSignIn: () => routingState.handlePublicViewChange('login'),
+  };
+
+  const helpCentrePageProps: HelpCentrePageProps = {
+    theme,
+    t,
+    language,
+    isAuthenticated,
+    onOpenJournal: () => routingState.handleViewChange(landingView ?? 'journal'),
   };
 
   const memoirQuestionsPageProps: MemoirQuestionsPageProps = {
@@ -166,6 +176,7 @@ export function buildPublicShellProps({
     blogPageProps,
     contactPageProps,
     feedbackPageProps,
+    helpCentrePageProps,
     memoirQuestionsPageProps,
     journalTemplatesPageProps,
     legalPageProps,

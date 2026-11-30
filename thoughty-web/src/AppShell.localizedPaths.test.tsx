@@ -109,4 +109,21 @@ describe('AppShell localized public pages', () => {
     expect(await screen.findByRole('heading', { level: 1, name: INTRO_TITLE.en })).toBeInTheDocument();
     expect(globalThis.location.pathname).toBe('/');
   });
+
+  it('opens the help center at /help and /fr/help, its articles below them, for visitors and writers', async () => {
+    globalThis.history.replaceState({}, '', '/fr/help/writing/composer');
+    setMockAuthState({ user: null, isAuthenticated: false });
+    const visitor = renderAppShell();
+    expect(await screen.findByRole('heading', { level: 1, name: 'L’éditeur, champ par champ' })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('fr');
+    expect(alternates()).toEqual(['en /help/writing/composer', 'fr /fr/help/writing/composer', 'x-default /help/writing/composer']);
+    visitor.unmount();
+
+    globalThis.history.replaceState({}, '', '/help');
+    setMockAuthState({ isAuthenticated: true });
+    renderAppShell();
+    expect(await screen.findByRole('heading', { level: 1, name: en('helpHomeTitle') })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: en('helpBackToApp') })).toBeInTheDocument();
+    expect(screen.getByRole('contentinfo').querySelector('a[href="/help"]')).toHaveTextContent(en('helpCenterTitle'));
+  });
 });

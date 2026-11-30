@@ -15,6 +15,7 @@ describe('Footer', () => {
                 contact: 'Contact Us',
                 footerMemoirQuestions: 'Memoir questions',
                 footerJournalTemplates: 'Journal templates',
+                helpCenterTitle: 'Help center',
             };
             return translations[key] || key;
         },
@@ -35,6 +36,7 @@ describe('Footer', () => {
         expect(screen.getByText('Contact Us')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Memoir questions' })).toHaveAttribute('href', '/memoir-questions');
         expect(screen.getByRole('link', { name: 'Journal templates' })).toHaveAttribute('href', '/journal-templates');
+        expect(screen.getByRole('link', { name: 'Help center' })).toHaveAttribute('href', '/help');
     });
 
     it('leads to the public pages in the language being read', () => {

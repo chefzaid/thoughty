@@ -38,6 +38,7 @@ import {
   type ResetPasswordPageProps,
   type ContactPageProps,
   type FeedbackPageProps,
+  type HelpCentrePageProps,
   type IntroPageProps,
   type JournalTemplatesPageProps,
   type LegalPageProps,
@@ -67,6 +68,7 @@ export interface AppShellModel {
   blogPageProps: BlogPageProps;
   contactPageProps: ContactPageProps;
   feedbackPageProps: FeedbackPageProps;
+  helpCentrePageProps: HelpCentrePageProps;
   memoirQuestionsPageProps: MemoirQuestionsPageProps;
   journalTemplatesPageProps: JournalTemplatesPageProps;
   legalPageProps: Omit<LegalPageProps, 'page'>;
@@ -370,6 +372,7 @@ export function useAppShellModel(): AppShellModel {
     blogPageProps,
     contactPageProps,
     feedbackPageProps,
+    helpCentrePageProps,
     memoirQuestionsPageProps,
     journalTemplatesPageProps,
     legalPageProps,
@@ -464,6 +467,7 @@ export function useAppShellModel(): AppShellModel {
     blogPageProps,
     contactPageProps,
     feedbackPageProps,
+    helpCentrePageProps,
     memoirQuestionsPageProps,
     journalTemplatesPageProps,
     legalPageProps,

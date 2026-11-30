@@ -274,7 +274,8 @@
 .nav-menu.dark .nav-privacy-btn:hover,
 .nav-menu.dark .nav-privacy-btn[aria-pressed="true"],
 .nav-menu.dark .nav-capture-btn:hover,
-.nav-menu.dark .nav-capture-btn[aria-expanded="true"] {
+.nav-menu.dark .nav-capture-btn[aria-expanded="true"],
+.nav-menu.dark .nav-help-btn:hover {
     background: rgba(59, 130, 246, 0.2);
     color: #93c5fd;
 }
@@ -282,13 +283,15 @@
 .nav-menu.light .nav-privacy-btn:hover,
 .nav-menu.light .nav-privacy-btn[aria-pressed="true"],
 .nav-menu.light .nav-capture-btn:hover,
-.nav-menu.light .nav-capture-btn[aria-expanded="true"] {
+.nav-menu.light .nav-capture-btn[aria-expanded="true"],
+.nav-menu.light .nav-help-btn:hover {
     background: #dbeafe;
     color: #1d4ed8;
 }
 
 .nav-privacy-btn .codicon,
-.nav-capture-btn .codicon {
+.nav-capture-btn .codicon,
+.nav-help-btn .codicon {
     font-size: 1.25rem;
 }
 

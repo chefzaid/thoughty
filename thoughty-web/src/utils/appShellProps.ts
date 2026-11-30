@@ -23,6 +23,7 @@ export {
   type ResetPasswordPageProps,
   type ContactPageProps,
   type FeedbackPageProps,
+  type HelpCentrePageProps,
   type IntroPageProps,
   type JournalTemplatesPageProps,
   type LegalPageProps,

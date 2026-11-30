@@ -56,6 +56,7 @@ import { messageRequestsTranslations, type MessageRequestsTranslationKey } from 
 import { commentControlsTranslations, type CommentControlsTranslationKey } from "./translations.commentControls";
 import { peopleCheckTranslations, type PeopleCheckTranslationKey } from "./translations.peopleCheck";
 import { navigationTranslations, type NavigationTranslationKey } from "./translations.navigation";
+import { helpTranslations, type HelpTranslationKey } from "./translations.help";
 import { quickCaptureTranslations, type QuickCaptureTranslationKey } from "./translations.quickCapture";
 import { quietModeTranslations, type QuietModeTranslationKey } from "./translations.quietMode";
 import { featureFlagsTranslations, type FeatureFlagsTranslationKey } from "./translations.featureFlags";
@@ -170,6 +171,7 @@ export type TranslationKey =
   | GroupConversationTranslationKey
   | MessageRequestsTranslationKey
   | NavigationTranslationKey
+  | HelpTranslationKey
   | QuickCaptureTranslationKey
   | QuietModeTranslationKey
   | FeatureFlagsTranslationKey
@@ -288,6 +290,7 @@ export const translations: Translations = {
     ...commentControlsTranslations.en,
     ...peopleCheckTranslations.en,
     ...navigationTranslations.en,
+    ...helpTranslations.en,
     ...quickCaptureTranslations.en,
     ...quietModeTranslations.en,
     ...featureFlagsTranslations.en,
@@ -399,6 +402,7 @@ export const translations: Translations = {
     ...commentControlsTranslations.fr,
     ...peopleCheckTranslations.fr,
     ...navigationTranslations.fr,
+    ...helpTranslations.fr,
     ...quickCaptureTranslations.fr,
     ...quietModeTranslations.fr,
     ...featureFlagsTranslations.fr,

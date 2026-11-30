@@ -5,6 +5,7 @@ import { mutedTextClass } from '../../utils/tintedText';
 /** The public pages the footer leads to, with the label of each link. */
 const FOOTER_LINKS: readonly (readonly [PublicViewType, string])[] = [
     ['about', 'about'],
+    ['help', 'helpCenterTitle'],
     ['memoirQuestions', 'footerMemoirQuestions'],
     ['journalTemplates', 'footerJournalTemplates'],
     ['privacy', 'privacy'],

@@ -24,12 +24,23 @@ describe('search engine files', () => {
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 
     expect(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">')).toBe(true);
-    expect(locs).toHaveLength(18);
+    // Ten pages, then the help center's 15 topics and 13 articles, each in English and French
+    expect(locs).toHaveLength(76);
     expect(locs).toEqual(expect.arrayContaining([
       `${ORIGIN}/`, `${ORIGIN}/fr/`, `${ORIGIN}/about`, `${ORIGIN}/fr/about`, `${ORIGIN}/fr/memoir-questions`,
       `${ORIGIN}/fr/journal-templates`, `${ORIGIN}/fr/blog`, `${ORIGIN}/fr/contact`, `${ORIGIN}/fr/privacy`, `${ORIGIN}/fr/terms`,
     ]));
     expect(locs.some((loc) => /login|register|journal$/.test(loc ?? ''))).toBe(false);
+    expect(locs).toEqual(expect.arrayContaining([
+      `${ORIGIN}/help`, `${ORIGIN}/fr/help`, `${ORIGIN}/help/writing`, `${ORIGIN}/fr/help/messages`,
+      `${ORIGIN}/help/writing/recycle-bin`, `${ORIGIN}/fr/help/writing/recycle-bin`,
+    ]));
+    expect(sitemap).toContain([
+      `    <loc>${ORIGIN}/help/diaries-and-tags/tags</loc>`,
+      `    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}/help/diaries-and-tags/tags"/>`,
+      `    <xhtml:link rel="alternate" hreflang="fr" href="${ORIGIN}/fr/help/diaries-and-tags/tags"/>`,
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}/help/diaries-and-tags/tags"/>`,
+    ].join('\n'));
     expect(sitemap).toContain([
       `    <loc>${ORIGIN}/fr/about</loc>`,
       `    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}/about"/>`,
@@ -47,7 +58,8 @@ describe('search engine files', () => {
 
     expect(robots.startsWith('User-agent: *\n')).toBe(true);
     expect(robots).toContain(`\nSitemap: ${ORIGIN}/sitemap.xml\n`);
-    for (const path of ['/', '/fr/', '/about', '/fr/about', '/feedback', '/fr/feedback', '/memoir-questions', '/journal-templates', '/fr/journal-templates', '/blog?post=tips']) {
+    for (const path of ['/', '/fr/', '/about', '/fr/about', '/feedback', '/fr/feedback', '/memoir-questions', '/journal-templates', '/fr/journal-templates', '/blog?post=tips',
+      '/help', '/help/writing/composer', '/fr/help/getting-started/first-entry', '/help-screenshots/en/composer-overview.webp']) {
       expect(crawlable(robots, path), path).toBe(true);
     }
     for (const path of ['/api/entries', '/journal?diary=all', '/feed', '/memoir', '/memoir/simple', '/profile', '/login', '/register',

@@ -19,6 +19,7 @@ const AuthPage = lazy(() => import('./components/AuthPage/AuthPage'));
 const BlogPage = lazy(() => import('./components/BlogPage/BlogPage'));
 const ContactPage = lazy(() => import('./components/ContactPage/ContactPage'));
 const FeedbackPage = lazy(() => import('./components/FeedbackPage/FeedbackPage'));
+const HelpCentrePage = lazy(() => import('./components/HelpCentre/HelpCentrePage'));
 const MemoirQuestionsPage = lazy(() => import('./components/PublicLibrary/MemoirQuestionsPage'));
 const JournalTemplatesPage = lazy(() => import('./components/PublicLibrary/JournalTemplatesPage'));
 const LegalPage = lazy(() => import('./components/LegalPage/LegalPage'));
@@ -78,6 +79,7 @@ function AppShellScreens({
   blogPageProps,
   contactPageProps,
   feedbackPageProps,
+  helpCentrePageProps,
   memoirQuestionsPageProps,
   journalTemplatesPageProps,
   legalPageProps,
@@ -117,6 +119,10 @@ function AppShellScreens({
 
   if (publicView === 'feedback') {
     return renderPublic(renderLazy(<FeedbackPage {...feedbackPageProps} />), feedbackPageProps.t);
+  }
+
+  if (publicView === 'help') {
+    return renderPublic(renderLazy(<HelpCentrePage {...helpCentrePageProps} />), helpCentrePageProps.t);
   }
 
   if (publicView === 'memoirQuestions') {

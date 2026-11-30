@@ -1,0 +1,131 @@
+import AxeBuilder from '../support/axe';
+import { setupMockApp } from '../support/mockApp';
+import { expect, test, type Page } from '../support/test';
+
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+async function expectAccessible(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+  expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target.join(' ')) }))).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+}
+
+/** Whether the article's screenshots have loaded from the app's own origin. */
+async function expectScreenshotsLoaded(page: Page) {
+  const figures = page.getByRole('figure');
+  await expect(figures.first()).toBeVisible();
+  for (const image of await page.locator('figure img').all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+  }
+}
+
+test.describe('Help center', () => {
+  test('a visitor finds an article by searching, follows its links and reads it in French', async ({ page }) => {
+    await setupMockApp(page);
+    await page.goto('/');
+    await expect(page.getByRole('navigation', { name: 'Page sections' }).getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/help');
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Help center' }).click();
+
+    await expect(page).toHaveURL(/\/help$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'How can we help?' })).toBeVisible();
+    await expect(page).toHaveTitle('Help center · Thoughty');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/help$/);
+
+    await page.getByRole('searchbox', { name: 'Search the help center' }).fill('restore');
+    const results = page.getByRole('region', { name: 'Search results' });
+    await expect(page.getByRole('status').filter({ hasText: 'found' })).toBeVisible();
+    await results.getByRole('link', { name: 'Delete, undo and restore entries' }).click();
+
+    await expect(page).toHaveURL(/\/help\/writing\/recycle-bin$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Delete, undo and restore entries' })).toBeVisible();
+    await expect(page).toHaveTitle('Delete, undo and restore entries · Help center · Thoughty');
+    await expectScreenshotsLoaded(page);
+
+    await page.getByRole('region', { name: 'Related articles' }).getByRole('link', { name: 'Keep separate diaries' }).click();
+    await expect(page).toHaveURL(/\/help\/diaries-and-tags\/diaries$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Keep separate diaries' })).toBeVisible();
+    await expect(page.getByRole('img', { name: /The Manage Diaries page/ })).toHaveAttribute('src', '/help-screenshots/en/diaries-page.webp');
+
+    // The address keeps the page in the other language
+    await page.getByRole('link', { name: 'Français' }).click();
+    await expect(page).toHaveURL(/\/fr\/help\/diaries-and-tags\/diaries$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Tenir des journaux séparés' })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.getByRole('img', { name: /La page Gérer les journaux/ })).toHaveAttribute('src', '/help-screenshots/fr/diaries-page.webp');
+
+    // A visitor signs in before the app opens
+    await page.getByRole('link', { name: 'Se connecter pour l’ouvrir dans Thoughty' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+  });
+
+  test('a signed-in writer opens it from the menu and goes from an article to the feature', async ({ page }) => {
+    await setupMockApp(page, { startAuthenticated: true, config: { theme: 'light' } });
+    await page.goto('/journal');
+    await page.getByRole('navigation').getByRole('link', { name: 'Help' }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'How can we help?' })).toBeVisible();
+    await page.getByRole('link', { name: 'Diaries and tags' }).click();
+    await expect(page).toHaveURL(/\/help\/diaries-and-tags$/);
+    await page.getByRole('region', { name: 'Articles' }).getByRole('link', { name: 'Organize with tags' }).click();
+    await expectScreenshotsLoaded(page);
+
+    await page.getByRole('link', { name: 'Open this in Thoughty' }).click();
+    await expect(page).toHaveURL(/\/tags$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Tags' })).toBeVisible();
+  });
+
+  test('a writer whose settings say French is sent to the French help center, and can go back to the journal', async ({ page }) => {
+    await setupMockApp(page, { startAuthenticated: true, config: { language: 'fr' } });
+    await page.goto('/help/writing/dictation');
+
+    await expect(page).toHaveURL(/\/fr\/help\/writing\/dictation$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Dicter au lieu de taper' })).toBeVisible();
+    await page.getByRole('button', { name: 'Retour à votre journal' }).click();
+    await expect(page).toHaveURL(/\/journal/);
+  });
+
+  for (const language of ['en', 'fr'] as const) {
+    test(`reads well at phone width in ${language === 'en' ? 'English' : 'French'}, in the dark and light themes`, async ({ page }) => {
+      const prefix = language === 'fr' ? '/fr' : '';
+      await page.setViewportSize({ width: 360, height: 780 });
+      await setupMockApp(page);
+      await page.goto(`${prefix}/help?q=${language === 'fr' ? 'tache' : 'task'}`);
+      await expect(page.getByRole('region', { name: language === 'fr' ? 'Résultats de la recherche' : 'Search results' })).toBeVisible();
+      await expectAccessible(page);
+
+      await page.goto(`${prefix}/help/writing/composer`);
+      await expectScreenshotsLoaded(page);
+      await expectAccessible(page);
+
+      await page.getByRole('button', { name: language === 'fr' ? 'Utiliser le thème clair' : 'Use the light theme' }).click();
+      await expect(page.locator('body')).toHaveClass(/light-mode/);
+      await expectAccessible(page);
+      await page.goto(`${prefix}/help/diaries-and-tags`);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expectAccessible(page);
+    });
+  }
+
+  test('reads well with high contrast, light and dark, and from the keyboard', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { state } = await setupMockApp(page, { startAuthenticated: true, config: { theme: 'light', highContrast: true } });
+    await page.goto('/help/getting-started/first-entry');
+    await expect(page.locator('body')).toHaveClass(/high-contrast-mode/);
+    await expectScreenshotsLoaded(page);
+    await expectAccessible(page);
+
+    state.config.theme = 'dark';
+    await page.goto('/help');
+    await expect(page.locator('body')).not.toHaveClass(/light-mode/);
+    await expectAccessible(page);
+
+    // From the search to an article with the keyboard alone
+    await page.getByRole('searchbox').focus();
+    await page.keyboard.type('focus mode');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('region', { name: 'Search results' }).getByRole('link').first()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { level: 1, name: 'Write in focus mode' })).toBeVisible();
+  });
+});

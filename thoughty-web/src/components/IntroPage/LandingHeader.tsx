@@ -27,6 +27,7 @@ export default function LandingHeader(props: Readonly<LandingActionProps>) {
         <a href="#memoir">{t('landingNavMemoir')}</a>
         <a href="#privacy">{t('landingNavPrivacy')}</a>
         <a href={getPublicPathForView('blog', language)}>{t('landingNavBlog')}</a>
+        <a href={getPublicPathForView('help', language)}>{t('helpNav')}</a>
       </nav>
       <div className="landing-header-actions">
         {isAuthenticated ? (

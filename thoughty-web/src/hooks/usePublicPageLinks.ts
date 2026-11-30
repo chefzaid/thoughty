@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { getPublicPageAlternates, getPublicPathForView, type LocalizedPublicPage } from '../types';
+import { getLocalizedPagePath, getPublicPageAlternates, type LocalizedPublicPage } from '../types';
 
 function headLink(rel: string, href: string, hreflang?: string): HTMLLinkElement {
   const link = document.createElement('link');
@@ -18,15 +18,16 @@ function headLink(rel: string, href: string, hreflang?: string): HTMLLinkElement
 export function usePublicPageLinks(page: LocalizedPublicPage | null): void {
   const view = page?.view;
   const language = page?.language;
+  const subpath = page?.subpath ?? '';
 
   useEffect(() => {
     if (!view || !language) return undefined;
     const origin = globalThis.location.origin;
     const links = [
-      headLink('canonical', origin + getPublicPathForView(view, language)),
-      ...getPublicPageAlternates(view).map(({ hreflang, path }) => headLink('alternate', origin + path, hreflang)),
+      headLink('canonical', origin + getLocalizedPagePath({ view, subpath }, language)),
+      ...getPublicPageAlternates(view, subpath).map(({ hreflang, path }) => headLink('alternate', origin + path, hreflang)),
     ];
     document.head.append(...links);
     return () => links.forEach((link) => link.remove());
-  }, [view, language]);
+  }, [view, language, subpath]);
 }
