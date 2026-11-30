@@ -43,6 +43,7 @@ test.describe("Journal theme organization", () => {
     ).toBeLessThanOrEqual(720);
     await expect(dialog.getByText("#growth")).toBeVisible();
     await expect(dialog.getByText("Analyzed 2 of 2 entries.")).toBeVisible();
+    await expect(dialog.locator('time[datetime="2026-07-01"]')).toHaveText("July 1, 2026");
 
     await dialog.getByRole("button", { name: "Add tags" }).click();
     await dialog.getByRole("checkbox").nth(1).uncheck();

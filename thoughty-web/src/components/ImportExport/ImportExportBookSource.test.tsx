@@ -101,13 +101,13 @@ describe('BookSourceControls', () => {
         });
 
         expect(screen.getByText('3 entries picked')).toBeInTheDocument();
-        expect(screen.getByText('2024-05-01 · Travel · Archived')).toBeInTheDocument();
+        expect(screen.getByText('May 1, 2024 · Travel · Archived')).toBeInTheDocument();
         expect(screen.getByText('We walked down')).toBeInTheDocument();
         expect(screen.getByText('Entry #9')).toBeInTheDocument();
         expect(screen.getByText('No longer available (deleted or in the recycle bin)')).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'Remove Entry #9 from the book' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Remove 2024-06-02 A quiet evening from the book' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Remove June 2, 2024 A quiet evening from the book' }));
         fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
 
         expect(onOptionChange.mock.calls).toEqual([
@@ -115,6 +115,28 @@ describe('BookSourceControls', () => {
             ['entryIds', [3, 9]],
             ['entryIds', []],
         ]);
+    });
+
+    it('writes the picked entries\' days in French, naming an entry with no words by its day alone', () => {
+        renderSource('fr', {
+            options: { ...DEFAULT_BOOK_OPTIONS, source: 'entries', entryIds: [3, 5] },
+            pickedEntries: {
+                status: 'ready',
+                data: {
+                    entries: [
+                        { id: 3, date: '2024-05-01', title: 'Lisbonne', excerpt: 'Nous sommes descendus', diaryId: 1, diaryName: 'Voyages', isArchived: true },
+                        { id: 5, date: '2024-06-02', title: null, excerpt: '', diaryId: null, diaryName: null, isArchived: false },
+                    ],
+                    missingIds: [],
+                },
+            },
+        });
+
+        expect(screen.getByText(`1 mai 2024 · Voyages · ${getTranslation('fr', 'archived')}`)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Retirer 1 mai 2024 Lisbonne du livre' })).toBeInTheDocument();
+        expect(screen.getAllByText('2 juin 2024')).toHaveLength(2);
+        expect(screen.getByRole('button', { name: 'Retirer 2 juin 2024 du livre' })).toBeInTheDocument();
+        expect(screen.queryByText(/2024-0/)).not.toBeInTheDocument();
     });
 
     it('shows the picks loading and a lookup failure in French', () => {

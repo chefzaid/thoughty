@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import type { ImportExportSection, TranslationFunction } from '../../types';
 import type { CloudProviderType } from '../../services/api/cloudSyncService';
+import { longDaySpan } from '../../utils/calendarNames';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { Language } from '../../utils/translations';
 import { CLOUD_PROVIDER_NAMES } from '../CloudProviderIcons';
@@ -414,7 +415,7 @@ export function BookSection({
                                     {chapter.title}
                                     {' '}
                                     <span className="book-chapter-meta">
-                                        ({chapter.entryCount} · {chapter.firstDate} → {chapter.lastDate})
+                                        ({chapter.entryCount} · {longDaySpan(chapter.firstDate, chapter.lastDate, language)})
                                     </span>
                                 </li>
                             ))}

@@ -115,4 +115,26 @@ describe('BookSection versions', () => {
         expect(screen.getByText(/Dans le journal, sélectionnez des entrées puis choisissez Faire un livre/)).toBeInTheDocument();
         expect(screen.getByLabelText('Titre')).toHaveAttribute('placeholder', 'Donnez un titre à votre livre');
     });
+
+    it.each([
+        ['en', '(3 · May 2 – July 1, 2024)', '(1 · March 14, 2025)'],
+        ['fr', '(3 · 2 mai – 1 juillet 2024)', '(1 · 14 mars 2025)'],
+    ] as const)('writes each previewed chapter’s days as %s writes dates', (language, family, garden) => {
+        renderSection(language, [], {
+            preview: {
+                title: 'My Book',
+                chapterCount: 2,
+                entryCount: 4,
+                chapters: [
+                    { title: 'Family', entryCount: 3, firstDate: '2024-05-02', lastDate: '2024-07-01' },
+                    { title: 'Garden', entryCount: 1, firstDate: '2025-03-14', lastDate: '2025-03-14' },
+                ],
+            },
+        });
+
+        // Intl writes the span with thin spaces around its dash, which Testing Library reads as plain spaces
+        expect(screen.getByText(family)).toBeInTheDocument();
+        expect(screen.getByText(garden)).toBeInTheDocument();
+        expect(screen.queryByText(/2024-05-02/)).not.toBeInTheDocument();
+    });
 });

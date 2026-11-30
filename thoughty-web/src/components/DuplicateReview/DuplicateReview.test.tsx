@@ -188,4 +188,27 @@ describe('DuplicateReview', () => {
     expect(await screen.findByText('duplicateScanCount_other:2/45')).toBeVisible();
     expect(screen.queryByText('diaryAiOffLeftOut')).not.toBeInTheDocument();
   });
+
+  it.each([
+    ['en', 'January 1, 2026', 'January 2, 2026'],
+    ['fr', '1 janvier 2026', '2 janvier 2026'],
+  ] as const)('writes each matched entry\'s day as %s writes a date', async (language, first, second) => {
+    const user = userEvent.setup();
+    const translate = (key: string, params?: Record<string, string | number>) => getTranslation(language, key, params);
+    render(
+      <DuplicateReview
+        diaryId={4}
+        language={language}
+        t={translate}
+        onFindDuplicates={vi.fn().mockResolvedValue(scanResult)}
+        onDelete={vi.fn()}
+        onNavigateToEntry={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: translate('findDuplicates') }));
+    expect(await screen.findByText(first)).toHaveAttribute('dateTime', '2026-01-01');
+    expect(screen.getByText(second)).toHaveAttribute('dateTime', '2026-01-02');
+    expect(screen.queryByText('2026-01-01')).not.toBeInTheDocument();
+  });
 });

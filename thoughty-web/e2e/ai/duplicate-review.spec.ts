@@ -31,6 +31,8 @@ test.describe('AI duplicate review', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('94% confidence')).toBeVisible();
     await expect(dialog.getByText('Both entries reach the same decision about protecting focus time.')).toBeVisible();
+    await expect(dialog.locator('time[datetime="2026-04-20"]')).toHaveText('April 20, 2026');
+    await expect(dialog.locator('time[datetime="2026-04-19"]')).toHaveText('April 19, 2026');
     await expect.poll(() => state.lastAiDuplicatePayload).toEqual({ diaryId: 1 });
 
     await dialog.getByRole('button', { name: 'Delete duplicate entry' }).first().click();

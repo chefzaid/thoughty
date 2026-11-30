@@ -4,6 +4,7 @@ import type { TranslationFunction } from '../../types';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { Language } from '../../utils/translations';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { formatEntryDay } from '../ShareLinks/shareLinkText';
 import './DuplicateReview.css';
 
 interface DuplicateReviewProps {
@@ -141,7 +142,7 @@ function DuplicateReview({
                       {group.entries.map((entry) => (
                         <article className="duplicate-entry-row" key={entry.id}>
                           <div className="duplicate-entry-copy">
-                            <time dateTime={entry.date}>{entry.date}</time>
+                            <time dateTime={entry.date}>{formatEntryDay(entry.date, language)}</time>
                             <p className="privacy-text">{entry.content}</p>
                             {entry.tags.length > 0 && <small>{entry.tags.join(', ')}</small>}
                           </div>

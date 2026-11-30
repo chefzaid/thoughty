@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 
 import ComfortReadsCard from './ComfortReadsCard';
 import { markOfferedOn, wasOfferedOn, type SavedEntry } from './comfortReadsState';
@@ -162,6 +163,33 @@ describe('ComfortReadsCard', () => {
     vi.setSystemTime(new Date(2026, 9, 28, 8, 0));
     rerenderWith({ id: 31, mood: 1 });
     fireEvent.keyDown(await screen.findByRole('button', { name: 'Not now' }), { key: 'Escape' });
+    expect(region()).toBeNull();
+  });
+
+  it('hears Escape from the commit that shows it, before the browser paints it', async () => {
+    let answer: (value: unknown) => void = () => {};
+    const answered = new Promise((resolve) => { answer = resolve; });
+    comfortService.pick.mockReturnValueOnce(answered);
+    // Appears in the same commit as the card and presses Escape as it does, before any passive effect runs:
+    // the first frame a writer can see the card in
+    function EscapeOnFirstFrame() {
+      const [answeredYet, setAnsweredYet] = useState(false);
+      useEffect(() => { void answered.then(() => setAnsweredYet(true)); }, []);
+      useLayoutEffect(() => {
+        if (answeredYet) document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      }, [answeredYet]);
+      return null;
+    }
+    render(
+      <>
+        <ComfortReadsCard saved={{ id: 30, mood: 1 }} enabled onOpenEntry={vi.fn()} language="en" theme="light" t={(key, params) => getTranslation('en', key, params)} />
+        <EscapeOnFirstFrame />
+      </>,
+    );
+
+    await act(async () => answer({ data: { entries: READS }, error: null }));
+    expect(comfortService.pick).toHaveBeenCalledWith(30);
+    expect(wasOfferedOn(7, TODAY)).toBe(true);
     expect(region()).toBeNull();
   });
 

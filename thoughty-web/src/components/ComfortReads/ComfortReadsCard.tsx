@@ -1,4 +1,4 @@
-import { useEffect, useId } from 'react';
+import { useId, useLayoutEffect } from 'react';
 
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
@@ -39,7 +39,9 @@ function ComfortReadsCard({ saved, enabled, onOpenEntry, language, theme, t }: C
   const { entries, dismiss } = useComfortReads(saved, enabled);
   const shown = entries !== null;
 
-  useEffect(() => {
+  // Listening from the commit that shows the card, not a passive effect after the browser paints it, so an
+  // Escape pressed as soon as the card can be seen puts it away
+  useLayoutEffect(() => {
     if (!shown) return undefined;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !leavesEscapeToOthers(event)) dismiss();

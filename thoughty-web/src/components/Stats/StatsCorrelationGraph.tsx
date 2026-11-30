@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { components } from "../../generated/openapi";
+import { longDayName } from "../../utils/calendarNames";
 import { formatPercent } from "../../utils/numberFormat";
 import { pluralPhrase } from "../../utils/pluralPhrase";
 import type { Language } from "../../utils/translations";
@@ -30,18 +31,21 @@ export default function StatsCorrelationGraph({
       ? correlations.entryConnections
       : correlations.tagConnections;
 
-  const renderEntryNode = (date: string, index: number) => (
-    <button
-      type="button"
-      className="correlation-node correlation-entry-node"
-      onClick={() => void onOpenJournalDay?.(date)}
-      disabled={!onOpenJournalDay}
-      aria-label={t("openConnectedEntry", { date, index })}
-    >
-      <time dateTime={date}>{date}</time>
-      <span>#{index}</span>
-    </button>
-  );
+  const renderEntryNode = (date: string, index: number) => {
+    const day = longDayName(date, language);
+    return (
+      <button
+        type="button"
+        className="correlation-node correlation-entry-node"
+        onClick={() => void onOpenJournalDay?.(date)}
+        disabled={!onOpenJournalDay}
+        aria-label={t("openConnectedEntry", { date: day, index })}
+      >
+        <time dateTime={date}>{day}</time>
+        <span>#{index}</span>
+      </button>
+    );
+  };
 
   return (
     <section

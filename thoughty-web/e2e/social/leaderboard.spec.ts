@@ -27,6 +27,8 @@ test.describe('leaderboard', () => {
     const liked = page.getByRole('region', { name: 'Most liked entries' });
     await expect(liked.getByRole('listitem').first()).toContainText('Maya on mornings');
     await expect(liked.getByRole('listitem').first()).toContainText('Likes: 5');
+    await expect(liked.getByRole('listitem').first().locator('time')).toHaveText('July 11, 2026');
+    await expect(liked.getByRole('listitem').first().locator('time')).toHaveAttribute('datetime', '2026-07-11');
     const commented = page.getByRole('region', { name: 'Most commented entries' });
     await expect(commented.getByRole('listitem')).toHaveCount(1);
     await expect(commented).toContainText('Sam on running');

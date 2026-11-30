@@ -1,6 +1,7 @@
 import type { TranslationFunction } from '../../types';
 import type { SavedSearch } from '../../services/api/savedSearchesService';
 import { pluralPhrase } from '../../utils/pluralPhrase';
+import { formatEntryDay } from '../ShareLinks/shareLinkText';
 import type { Language } from '../../utils/translations';
 import { BOOK_SOURCE_OPTIONS, type BookOptions, type BookPickedEntries, type BookSource } from './ImportExport.types';
 import type { BookSourceLoad } from './useBookSourceData';
@@ -164,17 +165,18 @@ function PickedEntriesList({
                         );
                     })}
                     {pickedEntries.data.entries.map((entry) => {
-                        const heading = entry.title || entry.excerpt || entry.date;
+                        const day = formatEntryDay(entry.date, language);
+                        const heading = entry.title || entry.excerpt || day;
                         return (
                             <li key={entry.id} className="book-picked__item">
                                 <div className="book-picked__main">
                                     <span className="book-picked__title">{heading}</span>
                                     <span className="book-picked__meta">
-                                        {[entry.date, entry.diaryName, entry.isArchived ? t('archived') : null].filter(Boolean).join(' · ')}
+                                        {[day, entry.diaryName, entry.isArchived ? t('archived') : null].filter(Boolean).join(' · ')}
                                     </span>
                                     {entry.title && entry.excerpt && <span className="book-picked__excerpt privacy-text">{entry.excerpt}</span>}
                                 </div>
-                                <RemoveButton label={t('bookPickedRemove', { entry: `${entry.date} ${heading}` })} onClick={() => remove(entry.id)} />
+                                <RemoveButton label={t('bookPickedRemove', { entry: heading === day ? day : `${day} ${heading}` })} onClick={() => remove(entry.id)} />
                             </li>
                         );
                     })}

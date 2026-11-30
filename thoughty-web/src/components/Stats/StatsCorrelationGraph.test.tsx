@@ -71,7 +71,7 @@ describe("StatsCorrelationGraph", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Open entry 2 from 2025-01-01",
+        name: "Open entry 2 from January 1, 2025",
       }),
     );
     expect(onOpenJournalDay).toHaveBeenCalledWith("2025-01-01");
@@ -140,5 +140,28 @@ describe("StatsCorrelationGraph", () => {
     expect(screen.getByText(strength)).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: getTranslation(language, "tagConnections") }));
     expect(screen.getByText(strength)).toBeInTheDocument();
+  });
+
+  it.each([
+    ["en", "January 1, 2025", "Open entry 2 from January 1, 2025", "March 1, 2025"],
+    ["fr", "1 janvier 2025", "Ouvrir l'entrée 2 du 1 janvier 2025", "1 mars 2025"],
+  ] as const)("writes each entry's day as %s writes a date, keeping the day itself for the journal", async (language, target, name, source) => {
+    const user = userEvent.setup();
+    const onOpenJournalDay = vi.fn();
+    render(
+      <StatsCorrelationGraph
+        correlations={correlations}
+        themeClass="dark"
+        language={language}
+        t={(key, params) => getTranslation(language, key, params)}
+        onOpenJournalDay={onOpenJournalDay}
+      />,
+    );
+
+    expect(screen.getByText(target)).toHaveAttribute("dateTime", "2025-01-01");
+    expect(screen.getByText(source)).toHaveAttribute("dateTime", "2025-03-01");
+    expect(screen.queryByText("2025-01-01")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name }));
+    expect(onOpenJournalDay).toHaveBeenCalledWith("2025-01-01");
   });
 });

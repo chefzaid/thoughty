@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 
 import { useFeedService } from '../../hooks/useFeedService';
 import type { Leaderboard, LeaderboardPeriod } from '../../services/api';
+import { translationLanguage } from '../../utils/language';
 import PageHeader from '../PageHeader/PageHeader';
+import { formatEntryDay } from '../ShareLinks/shareLinkText';
 import { FeedAvatar } from './FeedAuthor';
 import './FeedPage.css';
 import './LeaderboardPage.css';
@@ -27,6 +29,7 @@ interface EntryRankingProps {
 }
 
 function EntryRanking({ id, title, icon, countKey, entries, t }: EntryRankingProps) {
+  const language = translationLanguage(t);
   return (
     <section className="leaderboard-section" aria-labelledby={id}>
       <h2 id={id}>{title}</h2>
@@ -40,7 +43,7 @@ function EntryRanking({ id, title, icon, countKey, entries, t }: EntryRankingPro
               <div className="leaderboard-meta">
                 <FeedAvatar author={entry.author} />
                 <strong>{entry.author.username}</strong>
-                <time dateTime={entry.date}>{entry.date}</time>
+                <time dateTime={entry.date}>{formatEntryDay(entry.date, language)}</time>
                 <span className="leaderboard-count">
                   <span className={`codicon codicon-${icon}`} aria-hidden="true" />
                   {t(countKey, { count: entry.count })}

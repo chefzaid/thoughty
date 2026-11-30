@@ -39,7 +39,7 @@ test.describe('Book sources', () => {
     await expect(bookSection.getByText('3 entries picked')).toBeVisible();
     await expect(bookSection.getByText('Letter to mum about the garden')).toBeVisible();
 
-    await bookSection.getByRole('button', { name: 'Remove 2024-06-20 Work planning note from the book' }).click();
+    await bookSection.getByRole('button', { name: 'Remove June 20, 2024 Work planning note from the book' }).click();
     await expect(bookSection.getByText('2 entries picked')).toBeVisible();
     await expect(bookSection.getByText('Work planning note')).toHaveCount(0);
 
@@ -94,7 +94,7 @@ test.describe('Book sources', () => {
     const outline = bookSection.locator('.preview-box');
     await expect(outline.locator('.book-chapter-list li')).toHaveCount(1);
     await expect(outline.locator('.book-chapter-list li')).toContainText('Family');
-    await expect(outline.locator('.book-chapter-list li')).toContainText('2024-05-02 → 2024-07-01');
+    await expect(outline.locator('.book-chapter-list li')).toContainText('May 2 – July 1, 2024');
     await expect.poll(() => state.lastBookPreviewRequestUrl?.searchParams.get('savedSearchId')).toBe('1');
     await expect.poll(() => state.lastBookPreviewRequestUrl?.searchParams.has('diaryId')).toBe(false);
 

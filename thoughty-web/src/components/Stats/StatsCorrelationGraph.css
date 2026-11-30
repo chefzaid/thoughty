@@ -112,17 +112,13 @@ button.correlation-node:disabled {
   cursor: default;
 }
 
+/* Text that flows, so a day written out in full wraps with its number beside its last word */
 .correlation-entry-node {
-  display: flex;
-  align-items: baseline;
-  gap: 0.35rem;
-}
-
-.correlation-entry-node:last-child {
-  justify-content: flex-end;
+  display: block;
 }
 
 .correlation-entry-node span {
+  margin-inline-start: 0.35rem;
   font-size: 0.75rem;
   opacity: 0.62;
 }
@@ -199,9 +195,7 @@ button.correlation-node:disabled {
     grid-row: 2;
   }
 
-  .correlation-node:last-child,
-  .correlation-entry-node:last-child {
-    justify-content: flex-end;
+  .correlation-node:last-child {
     text-align: right;
   }
 }

@@ -206,4 +206,20 @@ describe("JournalRetagReview", () => {
     expect(await screen.findByText("journalRetagLimited")).toBeInTheDocument();
     expect(screen.queryByText("diaryAiOffLeftOut")).not.toBeInTheDocument();
   });
+
+  it.each([
+    ["en", "January 1, 2026", "January 2, 2026 #2"],
+    ["fr", "1 janvier 2026", "2 janvier 2026 #2"],
+  ] as const)("writes each entry's day as %s writes a date", async (language, first, second) => {
+    const user = userEvent.setup();
+    previewJournalRetag.mockResolvedValue({ data: plan, error: null });
+    const translate = (key: string, params?: Record<string, string | number>) => getTranslation(language, key, params);
+
+    render(<JournalRetagReview isDark language={language} onApplied={vi.fn()} t={translate} />);
+    await user.click(screen.getByRole("button", { name: translate("organizeJournalTags") }));
+
+    expect(await screen.findByText(first)).toHaveAttribute("dateTime", "2026-01-01");
+    expect(screen.getByText(second)).toHaveAttribute("dateTime", "2026-01-02");
+    expect(screen.queryByText(/2026-01/)).not.toBeInTheDocument();
+  });
 });

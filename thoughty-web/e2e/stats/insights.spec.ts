@@ -109,7 +109,7 @@ test.describe("Stats insight surfaces", () => {
     ).toBe(true);
 
     await correlationGraph
-      .getByRole("button", { name: "Open entry 1 from 2024-04-18" })
+      .getByRole("button", { name: "Open entry 1 from April 18, 2024" })
       .click();
     await expect(page).toHaveURL(/\/journal(?:\?diary=1)?$/);
     await expect(
@@ -141,5 +141,27 @@ test.describe("Stats insight surfaces", () => {
     await expect(heatmap.getByText("Plus", { exact: true })).toBeVisible();
     await expect(heatmap.getByText("févr.", { exact: true })).toBeVisible();
     await expect(heatmap.getByText("mer.", { exact: true })).toBeVisible();
+  });
+
+  test("writes the related entries' days in French and opens the day", async ({ page }) => {
+    const day = { tags: ["calme"], visibility: "private" as const, diaryId: 1 };
+    await setupMockApp(page, {
+      startAuthenticated: true,
+      config: { language: "fr" },
+      initialEntries: [
+        { ...day, id: 30, date: "2024-04-18", index: 1, content: "Matin calme" },
+        { ...day, id: 31, date: "2024-04-19", index: 1, content: "Soir calme" },
+      ],
+    });
+
+    await page.goto("/stats");
+
+    const related = page.getByRole("region", { name: "Connexions" });
+    await expect(related.locator('time[datetime="2024-04-18"]')).toHaveText("18 avril 2024");
+    await expect(related.locator('time[datetime="2024-04-19"]')).toHaveText("19 avril 2024");
+    await expect(related.getByText("2024-04-18")).toHaveCount(0);
+    await related.getByRole("button", { name: "Ouvrir l'entrée 1 du 19 avril 2024" }).click();
+    await expect(page).toHaveURL(/\/journal(?:\?diary=1)?$/);
+    await expect(page.getByText("Soir calme")).toBeVisible();
   });
 });

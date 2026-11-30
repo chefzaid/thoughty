@@ -10,6 +10,7 @@ import type { TranslationFunction } from "../ProfilePage/types";
 import { pluralPhrase } from "../../utils/pluralPhrase";
 import type { Language } from "../../utils/translations";
 import { useDiaryAiScope } from "../DiaryAi/diaryAiScope";
+import { formatEntryDay } from "../ShareLinks/shareLinkText";
 import "./JournalRetagReview.css";
 
 interface JournalRetagReviewProps {
@@ -268,7 +269,7 @@ function JournalRetagReview({ isDark, language, onApplied, t }: JournalRetagRevi
                                 onChange={() => toggleEntry(entry.id)}
                               />
                               <time dateTime={entry.date}>
-                                {entry.date}
+                                {formatEntryDay(entry.date, language)}
                                 {entry.index > 1 ? ` #${entry.index}` : ""}
                               </time>
                               <div>

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getTranslation } from '../../utils/translations';
 import LeaderboardPage from './LeaderboardPage';
 
 const fetchLeaderboard = vi.fn();
@@ -64,5 +65,17 @@ describe('LeaderboardPage', () => {
 
     expect(await screen.findByRole('region', { name: 'leaderboardMostLiked' })).toBeInTheDocument();
     expect(fetchLeaderboard).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['en', 'September 20, 2026'],
+    ['fr', '20 septembre 2026'],
+  ] as const)('writes each ranked entry\'s day as %s writes a date', async (language, day) => {
+    const translate = (key: string, params?: Record<string, string | number>) => getTranslation(language, key, params);
+    render(<LeaderboardPage onBack={vi.fn()} t={translate} />);
+
+    const liked = await screen.findByRole('region', { name: translate('leaderboardMostLiked') });
+    expect(within(liked).getByText(day)).toHaveAttribute('dateTime', '2026-09-20');
+    expect(within(liked).queryByText('2026-09-20')).not.toBeInTheDocument();
   });
 });
