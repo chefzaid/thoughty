@@ -26,7 +26,7 @@ const ICONS: Record<AppNotification['type'], string> = {
 
 /**
  * What a moderation notice says: the decision about the writer's entry (its title, or else "your entry"), its
- * deadline or the end of a suspension, and the reason given; never who reported.
+ * deadline or the end of a suspension, and the reason given, or that their sharing is restored; never who reported.
  */
 function moderationMessage(notification: AppNotification, language: string, t: TranslationFunction): string {
     const moderation = notification.moderation;

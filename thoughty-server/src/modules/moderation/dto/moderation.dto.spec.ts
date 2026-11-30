@@ -1,5 +1,6 @@
 import { invalidPropertiesLikeApi, parseLikeApi } from '@/common/validation/dto-validation.test-helpers';
 import { ModerationDecisionDto } from './admin-moderation.dto';
+import { LiftRestrictionDto } from './restriction-lift.dto';
 import { ReportEntryDto } from './report.dto';
 
 describe('moderation DTOs', () => {
@@ -43,5 +44,15 @@ describe('moderation DTOs', () => {
     await expect(invalidPropertiesLikeApi(ModerationDecisionDto, { outcome: 'dismiss', adminId: 1 })).resolves.toEqual([
       'adminId',
     ]);
+  });
+
+  it('lifts only with a note of at most 500 characters, trimmed, and nothing else', async () => {
+    await expect(parseLikeApi(LiftRestrictionDto, { note: '  Appeal upheld  ' })).resolves.toEqual({ note: 'Appeal upheld' });
+    await expect(invalidPropertiesLikeApi(LiftRestrictionDto, { note: 'n'.repeat(500) })).resolves.toEqual([]);
+    for (const body of [{}, { note: '   ' }, { note: 'n'.repeat(501) }, { note: 3 }]) {
+      await expect(invalidPropertiesLikeApi(LiftRestrictionDto, body)).resolves.toEqual(['note']);
+    }
+    // The admin is the one signed in, and the writer is the path's
+    await expect(invalidPropertiesLikeApi(LiftRestrictionDto, { note: 'n', adminId: 1 })).resolves.toEqual(['adminId']);
   });
 });

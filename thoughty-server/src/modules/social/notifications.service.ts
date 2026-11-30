@@ -90,7 +90,8 @@ const ACTIVITY_CTE = `
  * The notifications found by {@link ACTIVITY_CTE}, as `a`, with who did it (`u`), the entry (`e`), the comment
  * (`c`), the newest unread message (`nm`) and the conversation it is in (`gc`). A message's writer deleted or blocked either way takes it away as
  * the conversation leaves the Messages page. A moderation notice (`ma`: a request to make an entry private, the entry
- * hidden or removed, a suspension or a ban) has no actor and stays whatever became of the entry, which it is about.
+ * hidden or removed, a suspension or a ban, or sharing restored) has no actor and stays whatever became of the entry
+ * it is about (a lift is about none).
  */
 const ACTIVITY_FROM = `
   FROM activity a

@@ -1,8 +1,8 @@
 import type { Language } from './translations';
 
 /**
- * Reporting a shared entry from the feed, the admins' moderation page, the notices a writer gets about a decision,
- * and appealing one through the Contact page.
+ * Reporting a shared entry from the feed, the admins' moderation page (its restricted writers and lifting a
+ * restriction included), the notices a writer gets about a decision, and appealing one through the Contact page.
  */
 export type ModerationTranslationKey =
   | 'reportEntry'
@@ -31,6 +31,7 @@ export type ModerationTranslationKey =
   | 'notificationModeration_auto_hide'
   | 'notificationModeration_suspend'
   | 'notificationModeration_ban'
+  | 'notificationModeration_lift'
   | 'notificationModerationReason'
   | 'notificationModerationEntry'
   | 'notificationModerationAppeal'
@@ -83,6 +84,22 @@ export type ModerationTranslationKey =
   | 'moderationPickDate'
   | 'moderationSuspendOrBan'
   | 'moderationDecisionError'
+  | 'moderationRestrictedHeading'
+  | 'moderationRestrictedIntro'
+  | 'moderationRestrictedEmpty'
+  | 'moderationRestrictedLoadError'
+  | 'moderationRestrictedBanned'
+  | 'moderationRestrictedCase_suspend'
+  | 'moderationRestrictedCase_ban'
+  | 'moderationRestrictedCaseEntry'
+  | 'moderationRestrictedCaseDeleted'
+  | 'moderationRestrictedNoCase'
+  | 'moderationLift'
+  | 'moderationLiftNoteLabel'
+  | 'moderationLiftHint'
+  | 'moderationLiftNoteRequired'
+  | 'moderationLifted'
+  | 'moderationLiftError'
   | 'contactAppealNote';
 
 export const moderationTranslations: Record<Language, Record<ModerationTranslationKey, string>> = {
@@ -113,6 +130,7 @@ export const moderationTranslations: Record<Language, Record<ModerationTranslati
     notificationModeration_auto_hide: 'The deadline passed with {entry} still shared, so it is now hidden from the feed.',
     notificationModeration_suspend: 'An admin suspended your sharing until {until}. Your private journal is not affected.',
     notificationModeration_ban: 'An admin stopped your sharing for good. Your private journal is not affected.',
+    notificationModeration_lift: 'Your public sharing is restored. Entries hidden by moderation stay hidden.',
     notificationModerationReason: 'Reason: {reason}.',
     notificationModerationEntry: 'your entry',
     notificationModerationAppeal: 'Appeal this decision',
@@ -165,6 +183,22 @@ export const moderationTranslations: Record<Language, Record<ModerationTranslati
     moderationPickDate: 'Choose a date for each action that needs one.',
     moderationSuspendOrBan: 'Choose a suspension or a ban, not both.',
     moderationDecisionError: 'The decision could not be saved.',
+    moderationRestrictedHeading: 'Restricted writers',
+    moderationRestrictedIntro: 'Writers suspended or banned from sharing now. Lifting a restriction lets them share again at once and tells them in their notifications. Entries moderation hid or removed stay hidden: lifting does not bring them back.',
+    moderationRestrictedEmpty: 'No writer is suspended or banned from sharing.',
+    moderationRestrictedLoadError: 'The restricted writers could not be loaded.',
+    moderationRestrictedBanned: 'Banned from sharing since {date}',
+    moderationRestrictedCase_suspend: 'Suspended on {date} for {entry}.',
+    moderationRestrictedCase_ban: 'Banned on {date} for {entry}.',
+    moderationRestrictedCaseEntry: 'the entry of {date}',
+    moderationRestrictedCaseDeleted: 'an entry since deleted',
+    moderationRestrictedNoCase: 'No decision is logged for this restriction.',
+    moderationLift: 'Lift restriction',
+    moderationLiftNoteLabel: 'Why lift it (required)',
+    moderationLiftHint: 'Kept in the moderation log, for admins alone. {username} is told their public sharing is restored; entries hidden by moderation stay hidden.',
+    moderationLiftNoteRequired: 'Write a note saying why.',
+    moderationLifted: '{username} may share again.',
+    moderationLiftError: 'The restriction could not be lifted.',
     contactAppealNote: 'You are appealing a moderation decision. Say which entry or decision it is about and why you disagree: a person reads every appeal and answers by email.',
   },
   fr: {
@@ -194,6 +228,7 @@ export const moderationTranslations: Record<Language, Record<ModerationTranslati
     notificationModeration_auto_hide: 'La date limite est passée alors que {entry} était encore partagée : elle est désormais masquée du fil.',
     notificationModeration_suspend: 'Un administrateur a suspendu vos partages jusqu’au {until}. Votre journal privé n’est pas concerné.',
     notificationModeration_ban: 'Un administrateur a mis fin à vos partages définitivement. Votre journal privé n’est pas concerné.',
+    notificationModeration_lift: 'Vos partages publics sont rétablis. Les entrées masquées par la modération le restent.',
     notificationModerationReason: 'Raison : {reason}.',
     notificationModerationEntry: 'votre entrée',
     notificationModerationAppeal: 'Contester cette décision',
@@ -246,6 +281,22 @@ export const moderationTranslations: Record<Language, Record<ModerationTranslati
     moderationPickDate: 'Choisissez une date pour chaque mesure qui en demande une.',
     moderationSuspendOrBan: 'Choisissez une suspension ou une exclusion, pas les deux.',
     moderationDecisionError: 'La décision n’a pas pu être enregistrée.',
+    moderationRestrictedHeading: 'Auteurs restreints',
+    moderationRestrictedIntro: 'Les auteurs dont les partages sont suspendus ou exclus en ce moment. Lever une restriction leur permet de partager de nouveau aussitôt et le leur dit dans leurs notifications. Les entrées masquées ou retirées par la modération le restent : lever la restriction ne les rétablit pas.',
+    moderationRestrictedEmpty: 'Aucun auteur n’a de partages suspendus ou exclus.',
+    moderationRestrictedLoadError: 'Les auteurs restreints n’ont pas pu être chargés.',
+    moderationRestrictedBanned: 'Exclu des partages depuis le {date}',
+    moderationRestrictedCase_suspend: 'Suspendu le {date} pour {entry}.',
+    moderationRestrictedCase_ban: 'Exclu le {date} pour {entry}.',
+    moderationRestrictedCaseEntry: 'l’entrée du {date}',
+    moderationRestrictedCaseDeleted: 'une entrée supprimée depuis',
+    moderationRestrictedNoCase: 'Aucune décision n’est consignée pour cette restriction.',
+    moderationLift: 'Lever la restriction',
+    moderationLiftNoteLabel: 'Pourquoi la lever (obligatoire)',
+    moderationLiftHint: 'Conservée dans le journal de modération, pour les administrateurs seuls. {username} apprend que ses partages publics sont rétablis ; les entrées masquées par la modération le restent.',
+    moderationLiftNoteRequired: 'Écrivez une note qui dit pourquoi.',
+    moderationLifted: '{username} peut de nouveau partager.',
+    moderationLiftError: 'La restriction n’a pas pu être levée.',
     contactAppealNote: 'Vous contestez une décision de modération. Dites de quelle entrée ou de quelle décision il s’agit et pourquoi vous n’êtes pas d’accord : une personne lit chaque contestation et répond par e-mail.',
   },
 };

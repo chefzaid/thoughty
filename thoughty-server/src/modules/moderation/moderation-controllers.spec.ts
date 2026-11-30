@@ -26,7 +26,7 @@ describe('moderation controllers', () => {
       listOpen: jest.fn().mockResolvedValue({ cases: [] }),
       decide: jest.fn().mockResolvedValue({ entryId: 9, outcome: 'dismiss', resolvedReports: 1, actions: ['dismiss'] }),
     };
-    const controller = new AdminModerationController(service as never);
+    const controller = new AdminModerationController(service as never, {} as never);
 
     expect(Reflect.getMetadata(GUARDS_METADATA, AdminModerationController)).toEqual([AdminGuard]);
     await expect(controller.list()).resolves.toEqual({ cases: [] });
@@ -34,5 +34,21 @@ describe('moderation controllers', () => {
       expect.objectContaining({ actions: ['dismiss'] }),
     );
     expect(service.decide).toHaveBeenCalledWith(4, 9, { outcome: 'dismiss' });
+  });
+
+  it('lists the restricted writers and lifts as the admin signed in, under the social write limit', async () => {
+    const restricted = {
+      list: jest.fn().mockResolvedValue({ writers: [] }),
+      lift: jest.fn().mockResolvedValue({ writerId: 5, lifted: ['ban'], liftedAt: 'now' }),
+    };
+    const controller = new AdminModerationController({} as never, restricted as never);
+
+    await expect(controller.listRestricted()).resolves.toEqual({ writers: [] });
+    await expect(controller.lift(user as never, 5, { note: 'Appeal upheld' })).resolves.toEqual(
+      expect.objectContaining({ lifted: ['ban'] }),
+    );
+    expect(restricted.lift).toHaveBeenCalledWith(4, 5, { note: 'Appeal upheld' });
+    expect(Reflect.getMetadata('THROTTLER:LIMITdefault', controller.lift)).toBe(RATE_LIMITS.socialWrite.limit);
+    expect(Reflect.getMetadata('THROTTLER:LIMITdefault', controller.decide)).toBe(RATE_LIMITS.socialWrite.limit);
   });
 });

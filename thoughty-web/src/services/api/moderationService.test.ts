@@ -36,5 +36,24 @@ describe('moderationService', () => {
     await expect(offline.report(4, { reason: 'spam' })).resolves.toEqual({ data: null, error: 'reportError' });
     await expect(offline.listCases()).resolves.toEqual({ data: null, error: 'moderationLoadError' });
     await expect(offline.decide(4, { outcome: 'dismiss' })).resolves.toEqual({ data: null, error: 'moderationDecisionError' });
+    await expect(offline.listRestrictedWriters()).resolves.toEqual({ data: null, error: 'moderationRestrictedLoadError' });
+    await expect(offline.lift(5, 'Appeal upheld')).resolves.toEqual({ data: null, error: 'moderationLiftError' });
+  });
+
+  it('lists the restricted writers and lifts one with the admin’s note', async () => {
+    const authFetch = vi.fn().mockImplementation((url: string) => Promise.resolve(json(
+      url.endsWith('/lift') ? { writerId: 5, lifted: ['ban'], liftedAt: 'now' } : { writers: [] },
+    )));
+    const service = createModerationService(authFetch);
+
+    await expect(service.listRestrictedWriters()).resolves.toEqual({ data: { writers: [] }, error: null });
+    await expect(service.lift(5, 'Appeal upheld')).resolves.toEqual({
+      data: { writerId: 5, lifted: ['ban'], liftedAt: 'now' },
+      error: null,
+    });
+    expect(authFetch.mock.calls.map(([url, options]) => [url, options?.method, options?.body])).toEqual([
+      ['/api/admin/moderation/restricted-writers', undefined, undefined],
+      ['/api/admin/moderation/writers/5/lift', 'POST', JSON.stringify({ note: 'Appeal upheld' })],
+    ]);
   });
 });

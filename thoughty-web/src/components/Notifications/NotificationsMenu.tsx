@@ -22,7 +22,7 @@ interface NotificationsMenuProps {
 /**
  * The bell beside quick capture: how many notifications are new (only that there are some, in quiet mode), and a
  * panel listing the comments and likes on your public entries, the likes on your comments, your new followers, the
- * conversations with unread messages and the moderation decisions about you (each with a way to appeal it). Opening it marks them read; one about an entry opens that entry in the
+ * conversations with unread messages and the moderation decisions about you (each with a way to appeal it, but for sharing restored). Opening it marks them read; one about an entry opens that entry in the
  * feed, one about messages opens the conversation. Not shown while public sharing is off.
  */
 function NotificationsMenu(props: NotificationsMenuProps) {
@@ -146,7 +146,8 @@ function NotificationItem({ notification, message, time, onOpen, t }: Notificati
                 <span className="nav-notification-message">{message}</span>
                 {comment && <span className="nav-notification-excerpt">{comment.excerpt}</span>}
                 {conversation && <span className="nav-notification-excerpt privacy-text">{conversation.excerpt}</span>}
-                {notification.type === 'moderation' && (
+                {/* A lift gives the writer back their sharing: nothing to appeal */}
+                {notification.type === 'moderation' && notification.moderation?.action !== 'lift' && (
                     <a className="nav-notification-appeal" href={`${getPublicPathForView('contact', language)}?topic=appeal`}>
                         {t('notificationModerationAppeal')}
                     </a>

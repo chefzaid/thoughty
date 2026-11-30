@@ -2,8 +2,9 @@ import type { SharingQueryRunner } from '@/common/entry-audience';
 
 /**
  * What moderation holds about the writer, for their data download: whether they may share now, the reports about
- * their own entries and every decision about them, and the reports they sent themselves. Never who reported their
- * entries (nor those readers' notes, which may say who they are), nor which admin decided.
+ * their own entries and every decision about them (a lift of a suspension or a ban included), and the reports they
+ * sent themselves. Never who reported their entries (nor those readers' notes, which may say who they are), nor which
+ * admin decided, nor an admin's note on a lift (kept for admins, and it may name them).
  */
 export async function collectModerationForDownload(runner: SharingQueryRunner, userId: number) {
   const [[restriction], reportsAboutMyEntries, decisions, reportsSent] = (await Promise.all([

@@ -15821,6 +15821,189 @@
         ]
       }
     },
+    "/api/admin/moderation/restricted-writers": {
+      "get": {
+        "description": "Each writer with until when, or since when banned, and the decision behind it: the latest ban, else the latest suspension, with its entry.",
+        "operationId": "AdminModerationController_listRestricted",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The restricted writers, the most recently restricted first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestrictedWritersResponseDto"
+                },
+                "example": {
+                  "writers": [
+                    {
+                      "id": 2,
+                      "username": "maya",
+                      "sharingSuspendedUntil": "2026-12-29T23:59:59.000Z",
+                      "sharingBannedAt": null,
+                      "restrictionCase": {
+                        "action": "suspend",
+                        "entryId": 42,
+                        "entryDate": "2026-11-28",
+                        "entryTitle": "Out loud",
+                        "reason": "violence",
+                        "decidedAt": "2026-11-29T09:00:00.000Z"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an admin can do this (`ADMIN_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the writers suspended or banned from sharing now (admins only)",
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
+    "/api/admin/moderation/writers/{writerId}/lift": {
+      "post": {
+        "description": "Clears both, logs a `lift` action with the admin and the note in the same transaction, and tells the writer in their notifications. Their shared entries are back in every social read at once; entries hidden or removed by moderation stay so.",
+        "operationId": "AdminModerationController_lift",
+        "parameters": [
+          {
+            "name": "writerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiftRestrictionDto"
+              },
+              "example": {
+                "note": "Appeal by message upheld: the entry quoted a song."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The writer may share again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiftRestrictionResponseDto"
+                },
+                "example": {
+                  "writerId": 2,
+                  "lifted": [
+                    "suspension"
+                  ],
+                  "liftedAt": "2026-11-29T09:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No note, or one over 500 characters (`VALIDATION_FAILED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "No note, or one over 500 characters (`VALIDATION_FAILED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an admin can do this (`ADMIN_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such writer (`MODERATION_WRITER_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No such writer (`MODERATION_WRITER_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The writer is neither suspended nor banned (`MODERATION_NOTHING_TO_LIFT`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "The writer is neither suspended nor banned (`MODERATION_NOTHING_TO_LIFT`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lift a writer’s suspension or ban from sharing, with a note (admins only)",
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
     "/api/conversations/requests": {
       "get": {
         "operationId": "MessageRequestsController_list",
@@ -34212,10 +34395,11 @@
               "remove_entry",
               "suspend",
               "ban",
-              "auto_hide"
+              "auto_hide",
+              "lift"
             ],
             "example": "request_private",
-            "description": "Make the entry private by `deadline`; the entry was hidden or removed (`auto_hide`: the deadline passed with it still shared); sharing suspended until `until`; banned from sharing"
+            "description": "Make the entry private by `deadline`; the entry was hidden or removed (`auto_hide`: the deadline passed with it still shared); sharing suspended until `until`; banned from sharing; sharing restored (`lift`, about no entry: entries hidden by moderation stay hidden)"
           },
           "reason": {
             "type": "string",
@@ -34992,6 +35176,214 @@
             "request_private",
             "suspend"
           ]
+        }
+      },
+      "RestrictionCaseDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "suspend",
+              "ban"
+            ],
+            "example": "suspend"
+          },
+          "entryId": {
+            "type": "number",
+            "nullable": true,
+            "example": 42,
+            "description": "The reported entry; null once deleted"
+          },
+          "entryDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11-28"
+          },
+          "entryTitle": {
+            "type": "string",
+            "nullable": true,
+            "example": "Out loud"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "violence",
+              "hate",
+              "harassment",
+              "self_harm",
+              "sexual",
+              "spam",
+              "other"
+            ],
+            "nullable": true,
+            "example": "violence"
+          },
+          "decidedAt": {
+            "type": "string",
+            "example": "2026-11-29T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "action",
+          "entryId",
+          "entryDate",
+          "entryTitle",
+          "reason",
+          "decidedAt"
+        ],
+        "example": {
+          "action": "suspend",
+          "entryId": 42,
+          "entryDate": "2026-11-28",
+          "entryTitle": "Out loud",
+          "reason": "violence",
+          "decidedAt": "2026-11-29T09:00:00.000Z"
+        }
+      },
+      "RestrictedWriterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 2
+          },
+          "username": {
+            "type": "string",
+            "example": "maya"
+          },
+          "sharingSuspendedUntil": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-29T23:59:59.000Z",
+            "description": "Until when sharing is suspended; null when not suspended"
+          },
+          "sharingBannedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When the writer was banned from sharing"
+          },
+          "restrictionCase": {
+            "nullable": true,
+            "description": "The decision behind it (the latest ban, else the latest suspension); null when none is logged",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RestrictionCaseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "sharingSuspendedUntil",
+          "sharingBannedAt",
+          "restrictionCase"
+        ],
+        "example": {
+          "id": 2,
+          "username": "maya",
+          "sharingSuspendedUntil": "2026-12-29T23:59:59.000Z",
+          "sharingBannedAt": null,
+          "restrictionCase": {
+            "action": "suspend",
+            "entryId": 42,
+            "entryDate": "2026-11-28",
+            "entryTitle": "Out loud",
+            "reason": "violence",
+            "decidedAt": "2026-11-29T09:00:00.000Z"
+          }
+        }
+      },
+      "RestrictedWritersResponseDto": {
+        "type": "object",
+        "properties": {
+          "writers": {
+            "description": "Writers suspended or banned from sharing now, the most recently restricted first; at most 100",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestrictedWriterDto"
+            }
+          }
+        },
+        "required": [
+          "writers"
+        ],
+        "example": {
+          "writers": [
+            {
+              "id": 2,
+              "username": "maya",
+              "sharingSuspendedUntil": "2026-12-29T23:59:59.000Z",
+              "sharingBannedAt": null,
+              "restrictionCase": {
+                "action": "suspend",
+                "entryId": 42,
+                "entryDate": "2026-11-28",
+                "entryTitle": "Out loud",
+                "reason": "violence",
+                "decidedAt": "2026-11-29T09:00:00.000Z"
+              }
+            }
+          ]
+        }
+      },
+      "LiftRestrictionDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Appeal by message upheld: the entry quoted a song.",
+            "description": "Why the restriction is lifted; required, kept in the audit log for admins alone"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "example": {
+          "note": "Appeal by message upheld: the entry quoted a song."
+        }
+      },
+      "LiftRestrictionResponseDto": {
+        "type": "object",
+        "properties": {
+          "writerId": {
+            "type": "number",
+            "example": 2
+          },
+          "lifted": {
+            "type": "array",
+            "example": [
+              "suspension"
+            ],
+            "description": "What the lift cleared",
+            "items": {
+              "type": "string",
+              "enum": [
+                "suspension",
+                "ban"
+              ]
+            }
+          },
+          "liftedAt": {
+            "type": "string",
+            "example": "2026-11-29T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "writerId",
+          "lifted",
+          "liftedAt"
+        ],
+        "example": {
+          "writerId": 2,
+          "lifted": [
+            "suspension"
+          ],
+          "liftedAt": "2026-11-29T09:00:00.000Z"
         }
       },
       "ConversationWriterDto": {
@@ -40328,6 +40720,8 @@
           "MODERATION_CASE_NOT_FOUND",
           "MODERATION_ACTION_REQUIRED",
           "MODERATION_DATE_IN_PAST",
+          "MODERATION_WRITER_NOT_FOUND",
+          "MODERATION_NOTHING_TO_LIFT",
           "CONTACT_INVALID_REQUEST",
           "CONTACT_NOT_CONFIGURED",
           "CONTACT_NOT_SENT"

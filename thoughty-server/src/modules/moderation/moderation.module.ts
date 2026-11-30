@@ -8,12 +8,23 @@ import { ModerationQueueService } from './moderation-queue.service';
 import { ModerationWorkerService } from './moderation-worker.service';
 import { ReportsController } from './reports.controller';
 import { ReportsService } from './reports.service';
+import { RestrictedWritersService } from './restricted-writers.service';
 
-/** Reporting shared entries, the AI pre-check, the admins' queue and decisions, and the deadline worker. */
+/**
+ * Reporting shared entries, the AI pre-check, the admins' queue and decisions, lifting a suspension or a ban, and the
+ * deadline worker.
+ */
 @Module({
   imports: [TypeOrmModule.forFeature([Entry, EntryReport, User])],
   controllers: [ReportsController, AdminModerationController],
-  providers: [ReportsService, AdminModerationService, AdminGuard, ModerationQueueService, ModerationWorkerService],
+  providers: [
+    ReportsService,
+    AdminModerationService,
+    RestrictedWritersService,
+    AdminGuard,
+    ModerationQueueService,
+    ModerationWorkerService,
+  ],
   exports: [ModerationWorkerService],
 })
 export class ModerationModule {}

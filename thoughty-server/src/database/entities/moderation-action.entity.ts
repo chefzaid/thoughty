@@ -5,8 +5,8 @@ import { User } from './user.entity';
 
 /**
  * What a moderation decision did: dismissing the reports, asking the writer to make the entry private by a
- * deadline, hiding or removing it, suspending or banning the writer from sharing, and the entry hidden by itself
- * when the deadline passed with it still shared (`auto_hide`).
+ * deadline, hiding or removing it, suspending or banning the writer from sharing, the entry hidden by itself
+ * when the deadline passed with it still shared (`auto_hide`), and an admin lifting a suspension or a ban (`lift`).
  */
 export const MODERATION_ACTIONS = [
   'dismiss',
@@ -16,6 +16,7 @@ export const MODERATION_ACTIONS = [
   'suspend',
   'ban',
   'auto_hide',
+  'lift',
 ] as const;
 export type ModerationActionKind = (typeof MODERATION_ACTIONS)[number];
 
@@ -50,6 +51,10 @@ export class ModerationAction {
   /** For `suspend`: until when the writer may not share. */
   @Column({ type: 'timestamptz', nullable: true })
   until: Date | null;
+
+  /** For `lift` (and only it): why the admin lifted the restriction, for admins alone. */
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  note: string | null;
 
   /** For `request_private`: when the deadline was dealt with (the entry was private by then, or was hidden). */
   @Column({ name: 'settled_at', type: 'timestamptz', nullable: true })

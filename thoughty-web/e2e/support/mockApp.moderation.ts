@@ -5,12 +5,16 @@ import { authorId, feedEligibleEntries } from "./mockApp.social-shared";
 type ModerationCase = components["schemas"]["ModerationCaseDto"];
 type ReportEntry = components["schemas"]["ReportEntryDto"];
 type ModerationDecision = components["schemas"]["ModerationDecisionDto"];
+type RestrictedWriter = components["schemas"]["RestrictedWriterDto"];
+type LiftRestriction = components["schemas"]["LiftRestrictionDto"];
 
 export interface MockModerationOptions {
   /** The signed-in writer may open the moderation page (`GET /api/auth/me` says `isAdmin`); not by default. */
   isAdmin?: boolean;
   /** The open cases the admin's queue lists, most severe first. */
   cases?: ModerationCase[];
+  /** The writers suspended or banned from sharing now. */
+  restrictedWriters?: RestrictedWriter[];
 }
 
 /** Reports sent from the feed, the admin's queue, and the decisions taken on it. */
@@ -19,10 +23,19 @@ export interface MockModerationState {
   cases: ModerationCase[];
   reports: (ReportEntry & { entryId: number })[];
   decisions: (ModerationDecision & { entryId: number })[];
+  restrictedWriters: RestrictedWriter[];
+  lifts: (LiftRestriction & { writerId: number })[];
 }
 
 export function createMockModerationState(options: MockModerationOptions = {}): MockModerationState {
-  return { isAdmin: options.isAdmin ?? false, cases: options.cases ?? [], reports: [], decisions: [] };
+  return {
+    isAdmin: options.isAdmin ?? false,
+    cases: options.cases ?? [],
+    reports: [],
+    decisions: [],
+    restrictedWriters: options.restrictedWriters ?? [],
+    lifts: [],
+  };
 }
 
 /** The checks `ModerationDecisionDto` and `planActions` make, with the code the API answers. */
@@ -38,10 +51,38 @@ function refusal(decision: ModerationDecision): { code: string; message: string 
 }
 
 /**
- * `POST /api/entries/:id/report` for an entry the feed shows the reader (not their own, once), and the admin's
- * `GET /api/admin/moderation/reports` and decisions, which answer `403 ADMIN_ONLY` to anyone else.
+ * `GET /api/admin/moderation/restricted-writers` and `POST /api/admin/moderation/writers/:id/lift`: a note is required
+ * (trimmed, at most 500 characters), a writer not listed may share already (`409`), and a lifted one leaves the list.
  */
-export async function handleModerationRoutes({ route, request, pathname, state }: RouteContext): Promise<boolean> {
+async function handleRestrictedWriterRoutes({ route, request, pathname, state }: RouteContext): Promise<boolean> {
+  if (pathname === "/api/admin/moderation/restricted-writers" && request.method() === "GET") {
+    await fulfillJson(route, { writers: state.moderation.restrictedWriters });
+    return true;
+  }
+  const lift = /^\/api\/admin\/moderation\/writers\/(\d+)\/lift$/.exec(pathname);
+  if (!lift || request.method() !== "POST") return false;
+  const writerId = Number(lift[1]);
+  const note = ((request.postDataJSON() as Partial<LiftRestriction>).note ?? "").trim();
+  const writer = state.moderation.restrictedWriters.find((candidate) => candidate.id === writerId);
+  if (!note || note.length > 500) {
+    await fulfillApiError(route, 400, "VALIDATION_FAILED", "note should not be empty");
+  } else if (!writer) {
+    await fulfillApiError(route, 409, "MODERATION_NOTHING_TO_LIFT", "This writer is neither suspended nor banned from sharing");
+  } else {
+    state.moderation.restrictedWriters = state.moderation.restrictedWriters.filter((candidate) => candidate !== writer);
+    state.moderation.lifts.push({ writerId, note });
+    const lifted = [...(writer.sharingSuspendedUntil ? ["suspension"] : []), ...(writer.sharingBannedAt ? ["ban"] : [])];
+    await fulfillJson(route, { writerId, lifted, liftedAt: new Date().toISOString() });
+  }
+  return true;
+}
+
+/**
+ * `POST /api/entries/:id/report` for an entry the feed shows the reader (not their own, once), and the admin's
+ * `GET /api/admin/moderation/reports`, decisions and restricted writers, which answer `403 ADMIN_ONLY` to anyone else.
+ */
+export async function handleModerationRoutes(context: RouteContext): Promise<boolean> {
+  const { route, request, pathname, state } = context;
   const report = /^\/api\/entries\/(\d+)\/report$/.exec(pathname);
   if (report && request.method() === "POST") {
     const entryId = Number(report[1]);
@@ -69,6 +110,7 @@ export async function handleModerationRoutes({ route, request, pathname, state }
     await fulfillJson(route, { cases: state.moderation.cases });
     return true;
   }
+  if (await handleRestrictedWriterRoutes(context)) return true;
   const decision = /^\/api\/admin\/moderation\/entries\/(\d+)\/decision$/.exec(pathname);
   if (!decision || request.method() !== "POST") return false;
   const entryId = Number(decision[1]);

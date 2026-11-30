@@ -6,7 +6,7 @@ import { getTranslation } from '../../utils/translations';
 import { buildDecision, endOfDay } from './moderationDecision';
 import ModerationPage from './ModerationPage';
 
-const services = { listCases: vi.fn(), decide: vi.fn() };
+const services = { listCases: vi.fn(), decide: vi.fn(), listRestrictedWriters: vi.fn(), lift: vi.fn() };
 
 vi.mock('../../hooks/useAuthenticatedService', () => ({
   useAuthenticatedService: () => services,
@@ -45,6 +45,7 @@ describe('ModerationPage', () => {
     vi.clearAllMocks();
     services.listCases.mockResolvedValue({ data: { cases: [reportedCase(42)] }, error: null });
     services.decide.mockResolvedValue({ data: { entryId: 42, outcome: 'uphold', resolvedReports: 3, actions: [] }, error: null });
+    services.listRestrictedWriters.mockResolvedValue({ data: { writers: [] }, error: null });
   });
 
   it('shows each case with its entry, its reasons, its reporters, the AI result and the notes, never who reported', async () => {
@@ -143,6 +144,9 @@ describe('ModerationPage', () => {
     expect(alert).toHaveTextContent('Only an admin can do this.');
     fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('No open report. Nothing waits for a decision.')).toBeInTheDocument();
+    expect(await screen.findByText('No writer is suspended or banned from sharing.')).toBeInTheDocument();
+    // The restricted writers wait for the queue, so a refused admin sees the refusal once
+    expect(services.listRestrictedWriters).toHaveBeenCalledTimes(1);
   });
 
   it('builds every decision the form allows', () => {

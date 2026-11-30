@@ -6,6 +6,7 @@ import type { TranslationFunction } from '../../types';
 import { resolveLanguage } from '../../utils/language';
 import PageHeader from '../PageHeader/PageHeader';
 import ModerationCaseCard from './ModerationCaseCard';
+import RestrictedWriters from './RestrictedWriters';
 import './ModerationPage.css';
 
 interface ModerationPageProps {
@@ -16,7 +17,8 @@ interface ModerationPageProps {
 
 /**
  * `/moderation`, for admins (the API refuses anyone else with `ADMIN_ONLY`): the entries readers reported, most
- * severe first, each with its decision. A decided case leaves the list.
+ * severe first, each with its decision (a decided case leaves the list), then the writers suspended or banned from
+ * sharing, each of whom the admin can let share again.
  */
 function ModerationPage({ theme = 'dark', language, t }: ModerationPageProps) {
     const service = useAuthenticatedService(createModerationService);
@@ -69,6 +71,8 @@ function ModerationPage({ theme = 'dark', language, t }: ModerationPageProps) {
                     ))}
                 </div>
             )}
+            {/* Once the queue answered, so that someone the API refuses sees that once */}
+            {cases !== null && <RestrictedWriters service={service} language={uiLanguage} onLifted={setNotice} t={t} />}
         </section>
     );
 }

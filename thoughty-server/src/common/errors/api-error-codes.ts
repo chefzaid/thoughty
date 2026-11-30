@@ -273,6 +273,8 @@ export const API_ERROR_MESSAGES = {
   MODERATION_CASE_NOT_FOUND: 'This entry has no open report',
   MODERATION_ACTION_REQUIRED: 'Choose at least one action to uphold the reports, and none to dismiss them',
   MODERATION_DATE_IN_PAST: 'Choose a date in the future',
+  MODERATION_WRITER_NOT_FOUND: 'No such writer',
+  MODERATION_NOTHING_TO_LIFT: 'This writer is neither suspended nor banned from sharing',
 
   // The public Contact page form (`POST /api/contact`).
   CONTACT_INVALID_REQUEST: 'This message could not be accepted',

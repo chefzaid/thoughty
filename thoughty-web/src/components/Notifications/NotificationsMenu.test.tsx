@@ -175,6 +175,18 @@ describe('NotificationsMenu', () => {
     expect(within(panel).getByRole('link', { name: 'Appeal this decision' })).toHaveAttribute('href', '/contact?topic=appeal');
   });
 
+  it('tells the writer their sharing is restored, with nothing to appeal', async () => {
+    const lifted = { ...moderationNotification, id: 'moderation:6', entry: null, moderation: { action: 'lift' as const, reason: null, deadline: null, until: null } };
+    service.list.mockResolvedValue({ data: { notifications: [lifted], unreadCount: 1 }, error: null });
+    renderMenu();
+    fireEvent.click(await screen.findByRole('button', { name: 'Notifications, 3 new' }));
+
+    const panel = await screen.findByRole('region', { name: 'Notifications' });
+    expect(await within(panel).findByText('Your public sharing is restored. Entries hidden by moderation stay hidden.')).toBeInTheDocument();
+    expect(within(panel).queryByRole('link', { name: 'Appeal this decision' })).not.toBeInTheDocument();
+    expect(notificationMessage(lifted, 'fr', fr)).toBe('Vos partages publics sont rétablis. Les entrées masquées par la modération le restent.');
+  });
+
   it('leaves out how many messages came in quiet mode', async () => {
     service.list.mockResolvedValue({ data: { notifications: [messageNotification], unreadCount: 1 }, error: null });
     renderMenu({ quiet: true });

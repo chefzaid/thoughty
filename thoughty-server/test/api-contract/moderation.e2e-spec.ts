@@ -168,4 +168,57 @@ describeContract('moderation', (context) => {
     // The private journal goes on
     await createEntry(context, alice, { text: 'Still writing for me' });
   });
+
+  it('lifts the suspension for an admin alone, with a note, and the writer may share again at once', async () => {
+    const { alice, bob } = context;
+    for (const as of [alice, bob]) {
+      await call('GET /api/admin/moderation/restricted-writers', { as, status: 403, code: 'ADMIN_ONLY' });
+      await call('POST /api/admin/moderation/writers/{writerId}/lift', {
+        as,
+        params: { writerId: alice.id },
+        json: { note: 'Lifting myself' },
+        status: 403,
+        code: 'ADMIN_ONLY',
+      });
+    }
+    const listed = (await call('GET /api/admin/moderation/restricted-writers', { as: owner, status: 200 })).body as {
+      writers: { id: number; sharingSuspendedUntil: string | null; restrictionCase: { action: string; entryId: number } }[];
+    };
+    expect(listed.writers).toEqual([
+      expect.objectContaining({
+        id: alice.id,
+        sharingSuspendedUntil: expect.any(String),
+        restrictionCase: expect.objectContaining({ action: 'suspend', entryId: aliceEntry }),
+      }),
+    ]);
+
+    const lift = (writerId: number, json: Record<string, unknown>, status: number, code?: 'VALIDATION_FAILED' | 'MODERATION_WRITER_NOT_FOUND' | 'MODERATION_NOTHING_TO_LIFT') =>
+      call('POST /api/admin/moderation/writers/{writerId}/lift', {
+        as: owner,
+        params: { writerId },
+        json,
+        status,
+        ...(code ? { code } : {}),
+      });
+    await lift(alice.id, {}, 400, 'VALIDATION_FAILED');
+    await lift(alice.id, { note: '   ' }, 400, 'VALIDATION_FAILED');
+    await lift(999_999, { note: 'Nobody' }, 404, 'MODERATION_WRITER_NOT_FOUND');
+    await lift(bob.id, { note: 'Never restricted' }, 409, 'MODERATION_NOTHING_TO_LIFT');
+    const lifted = await lift(alice.id, { note: 'Appeal by message upheld' }, 200);
+    expect(lifted.body).toEqual({ writerId: alice.id, lifted: ['suspension'], liftedAt: expect.any(String) });
+    await lift(alice.id, { note: 'Again' }, 409, 'MODERATION_NOTHING_TO_LIFT');
+    expect(((await call('GET /api/admin/moderation/restricted-writers', { as: owner, status: 200 })).body as { writers: unknown[] }).writers).toEqual([]);
+
+    const bell = (await call('GET /api/notifications', { as: alice, status: 200 })).body as {
+      notifications: { type: string; entry: unknown; moderation: { action: string } | null }[];
+    };
+    expect(bell.notifications[0]).toEqual(expect.objectContaining({ type: 'moderation', entry: null, moderation: expect.objectContaining({ action: 'lift' }) }));
+    expect(JSON.stringify(bell)).not.toContain('Appeal by message upheld');
+    // Sharing is back; the entry the decision asked to make private stays in the feed until its deadline
+    await createEntry(context, alice, { text: 'Out loud again', visibility: 'public' });
+    const feed = (await call('GET /api/entries/feed', { as: bob, query: { scope: 'community' }, status: 200 })).body as {
+      entries: { id: number }[];
+    };
+    expect(feed.entries.map((entry) => entry.id)).toContain(aliceEntry);
+  });
 });

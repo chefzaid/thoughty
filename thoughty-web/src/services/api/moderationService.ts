@@ -7,12 +7,15 @@ export type ModerationCase = components['schemas']['ModerationCaseDto'];
 export type ModerationCases = components['schemas']['ModerationCasesResponseDto'];
 export type ModerationDecision = components['schemas']['ModerationDecisionDto'];
 export type ModerationDecisionResult = components['schemas']['ModerationDecisionResponseDto'];
+export type RestrictedWriter = components['schemas']['RestrictedWriterDto'];
+export type RestrictedWriters = components['schemas']['RestrictedWritersResponseDto'];
+export type LiftRestrictionResult = components['schemas']['LiftRestrictionResponseDto'];
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 /**
- * Reporting an entry from the feed, and the admins' queue and decisions (the API answers `403 ADMIN_ONLY` to anyone
- * else). Errors are translation keys.
+ * Reporting an entry from the feed, and the admins' queue, decisions and restricted writers (the API answers `403
+ * ADMIN_ONLY` to anyone else). Errors are translation keys.
  */
 export const createModerationService = (authFetch: AuthFetchFunction) => ({
   report(entryId: number, report: ReportEntryRequest): Promise<ServiceResult<EntryReport>> {
@@ -34,6 +37,21 @@ export const createModerationService = (authFetch: AuthFetchFunction) => ({
         body: JSON.stringify(decision),
       }),
       'moderationDecisionError',
+    );
+  },
+
+  listRestrictedWriters(): Promise<ServiceResult<RestrictedWriters>> {
+    return requestJson(authFetch('/api/admin/moderation/restricted-writers'), 'moderationRestrictedLoadError');
+  },
+
+  lift(writerId: number, note: string): Promise<ServiceResult<LiftRestrictionResult>> {
+    return requestJson(
+      authFetch(`/api/admin/moderation/writers/${writerId}/lift`, {
+        method: 'POST',
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ note }),
+      }),
+      'moderationLiftError',
     );
   },
 });

@@ -17,7 +17,10 @@ export const notificationTypes = [
 ] as const;
 export type NotificationType = (typeof notificationTypes)[number];
 
-/** The moderation decisions a writer is told of (a dismissed report is not: they never knew of it). */
+/**
+ * The moderation decisions a writer is told of (a dismissed report is not: they never knew of it), and an admin
+ * lifting their suspension or ban (`lift`).
+ */
 export const moderationNoticeActions = [
   'request_private',
   'hide_entry',
@@ -25,6 +28,7 @@ export const moderationNoticeActions = [
   'suspend',
   'ban',
   'auto_hide',
+  'lift',
 ] as const;
 export type ModerationNoticeAction = (typeof moderationNoticeActions)[number];
 
@@ -34,7 +38,7 @@ export class NotificationModerationDto {
     enum: moderationNoticeActions,
     example: 'request_private',
     description:
-      'Make the entry private by `deadline`; the entry was hidden or removed (`auto_hide`: the deadline passed with it still shared); sharing suspended until `until`; banned from sharing',
+      'Make the entry private by `deadline`; the entry was hidden or removed (`auto_hide`: the deadline passed with it still shared); sharing suspended until `until`; banned from sharing; sharing restored (`lift`, about no entry: entries hidden by moderation stay hidden)',
   })
   action!: ModerationNoticeAction;
 
