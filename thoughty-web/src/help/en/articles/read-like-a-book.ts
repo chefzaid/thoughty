@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Read like a book, or pick an entry at random',
   summary: 'Reread your entries one page at a time, from the oldest, or let Thoughty pick one for you.',
   route: '/journal',
-  related: ['filters', 'calendar-view', 'highlights', 'on-this-day'],
+  related: ['filters', 'calendar-view', 'highlights', 'on-this-day', 'print-entries'],
   sections: [
     {
       heading: 'Read like a book',

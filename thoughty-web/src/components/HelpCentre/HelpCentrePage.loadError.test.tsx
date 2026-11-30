@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -27,7 +27,7 @@ describe('HelpCentrePage when the articles cannot be loaded', () => {
     );
 
     expect(await screen.findByRole('alert')).toHaveTextContent('The help center could not be loaded.');
-    expect(document.title).toBe('Help center · Thoughty');
+    await waitFor(() => expect(document.title).toBe('Help center · Thoughty'));
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'How can we help?' })).toBeInTheDocument();
     expect(load).toHaveBeenCalledTimes(2);

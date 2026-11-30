@@ -57,8 +57,8 @@ const categories: Record<HelpCategoryId, HelpCategory> = {
     title: 'Fonctions d’IA',
     summary: 'L’aide facultative de l’IA, votre propre clé ou modèle, et comment tenir un journal à l’écart.',
     intro: [
-      'Chaque fonction d’IA est facultative et ne s’exécute que si vous la demandez : suggestions de tags, reformulation, résumés, discussion sur une entrée, recherche par sens, doublons, analyses et aide pour les livres.',
-      'Dans **Profil** › **Configuration IA**, vous pouvez ajouter votre propre clé et choisir les modèles. Chaque journal a son propre choix **IA** dans **Gérer les journaux** : **Activée**, **Désactivée**, **Demander à chaque fois** ou **Mon propre modèle uniquement**, qui utilise un modèle sur votre propre appareil.',
+      'Chaque fonction d’IA est facultative, et la plupart ne s’exécutent que si vous les demandez : suggestions de tags, reformulation, résumés, discussion sur une entrée, recherche par sens, doublons, analyses et aide pour les livres.',
+      'Dans **Profil** › **Configuration IA**, vous pouvez ajouter votre propre clé et choisir les modèles. Chaque journal a son propre choix **IA** dans **Gérer les journaux** : **Activée**, **Désactivée**, **Demander à chaque fois** ou **Mon propre modèle uniquement**, qui envoie l’IA du journal à un serveur de modèle que vous faites tourner, et transcrit ses enregistrements sur votre appareil.',
       'Le serveur peut désactiver l’IA pour tout le monde. La dictée et les cartes de questions n’ont pas besoin d’IA.',
     ],
   },
@@ -75,7 +75,7 @@ const categories: Record<HelpCategoryId, HelpCategory> = {
     summary: 'Importez des entrées depuis des fichiers et d’autres applications, exportez-les, et synchronisez avec le cloud.',
     intro: [
       '**Données** › **Import/Export** exporte vos entrées en TXT, JSON, Markdown, CSV, PDF, EPUB, HTML ou en dossier Markdown, et importe des fichiers TXT, JSON et Markdown.',
-      'Il importe aussi depuis Day One, Journey, les notes quotidiennes d’Obsidian et de Logseq et Google Keep, et peut synchroniser avec Google Drive, OneDrive ou Dropbox selon un calendrier.',
+      'Il importe aussi depuis Day One, Journey, les notes quotidiennes d’Obsidian et de Logseq et Google Keep, importe un agenda, garde vos notes sur un livre que vous lisez, et peut synchroniser avec Google Drive, OneDrive ou Dropbox selon un calendrier.',
       '**Profil** propose de télécharger toutes vos données.',
     ],
   },

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Find the entries about someone',
   summary: 'Mention people with @ and their name, then see every entry about them in one place.',
   route: '/people',
-  related: ['filters', 'highlights', 'search-entries'],
+  related: ['filters', 'highlights', 'search-entries', 'book-sources'],
   sections: [
     {
       heading: 'Mention someone',

@@ -102,6 +102,29 @@ test.describe('Help center', () => {
     await expect(page.getByRole('img', { name: /La barre de filtres/ })).toHaveAttribute('src', '/help-screenshots/fr/journal-filters.webp');
   });
 
+  test('finds the AI, books and import articles, with their screenshots, in both languages', async ({ page }) => {
+    await setupMockApp(page);
+    await page.goto('/help?q=ollama');
+    await page.getByRole('region', { name: 'Search results' }).getByRole('link', { name: 'Use your own model, and transcribe on your device' }).click();
+    await expect(page).toHaveURL(/\/help\/ai\/own-model$/);
+    await expectScreenshotsLoaded(page);
+    await expect(page.getByRole('img', { name: /The Your own model panel/ })).toHaveAttribute('src', '/help-screenshots/en/local-model-panel.webp');
+    await page.getByRole('region', { name: 'Related articles' }).getByRole('link', { name: 'Keep a diary away from AI' }).click();
+    await expect(page).toHaveURL(/\/help\/ai\/diary-ai-choice$/);
+    await expect(page.getByRole('img', { name: /The Send this to the AI\? dialog/ })).toHaveAttribute('src', '/help-screenshots/en/ai-consent-dialog.webp');
+
+    await page.goto('/fr/help/books-and-memoir');
+    await expect(page.getByRole('heading', { level: 1, name: 'Livres et mémoires' })).toBeVisible();
+    await page.getByRole('region', { name: 'Articles' }).getByRole('link', { name: 'Garder des versions d’un livre et en partager une' }).click();
+    await expectScreenshotsLoaded(page);
+    await expect(page.getByRole('img', { name: /L’historique des versions/ })).toHaveAttribute('src', '/help-screenshots/fr/book-versions.webp');
+
+    await page.goto('/fr/help/import-and-export/import-day-one');
+    await expectScreenshotsLoaded(page);
+    await page.getByRole('region', { name: 'Articles liés' }).getByRole('link', { name: 'Importer des notes Google Keep' }).click();
+    await expect(page).toHaveURL(/\/fr\/help\/import-and-export\/import-google-keep$/);
+  });
+
   for (const language of ['en', 'fr'] as const) {
     test(`reads well at phone width in ${language === 'en' ? 'English' : 'French'}, in the dark and light themes`, async ({ page }) => {
       const prefix = language === 'fr' ? '/fr' : '';

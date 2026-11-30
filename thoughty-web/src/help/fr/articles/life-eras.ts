@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Nommer les périodes de votre vie',
   summary: 'Nommez les périodes de votre vie, comme Les études ou Les années parisiennes, puis relisez et filtrez par période.',
   route: '/profile#life-eras',
-  related: ['filters', 'read-like-a-book', 'saved-searches'],
+  related: ['filters', 'read-like-a-book', 'saved-searches', 'memoir'],
   sections: [
     {
       heading: 'Ajouter une période',

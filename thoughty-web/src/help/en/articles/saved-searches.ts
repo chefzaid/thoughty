@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Save a search',
   summary: 'Keep a search, its filters and its diary under a name, and show them again in one click.',
   route: '/journal',
-  related: ['filters', 'search-entries', 'calendar-view'],
+  related: ['filters', 'search-entries', 'calendar-view', 'book-sources'],
   sections: [
     {
       heading: 'Save the current search',

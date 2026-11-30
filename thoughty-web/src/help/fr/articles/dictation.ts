@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Dicter au lieu de taper',
   summary: 'Parlez, et vos mots s’écrivent là où se trouve le curseur.',
   route: '/journal',
-  related: ['composer', 'focus-mode', 'attachments'],
+  related: ['composer', 'focus-mode', 'attachments', 'own-model'],
   sections: [
     {
       heading: 'Commencer la dictée',

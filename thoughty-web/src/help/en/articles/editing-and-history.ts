@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Edit an entry and see its history',
   summary: 'Change an entry at any time. Each earlier version is kept, and you can read or delete it.',
   route: '/journal',
-  related: ['recycle-bin', 'move-to-diary', 'composer'],
+  related: ['recycle-bin', 'move-to-diary', 'composer', 'rephrase'],
   sections: [
     {
       heading: 'Edit an entry',

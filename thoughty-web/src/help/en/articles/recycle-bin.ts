@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Delete, undo and restore entries',
   summary: 'Deleted entries wait 30 days in the recycle bin, where you can bring them back.',
   route: '/recycle-bin',
-  related: ['editing-and-history', 'diaries', 'the-menu'],
+  related: ['editing-and-history', 'diaries', 'the-menu', 'download-your-data'],
   sections: [
     {
       heading: 'Delete an entry',

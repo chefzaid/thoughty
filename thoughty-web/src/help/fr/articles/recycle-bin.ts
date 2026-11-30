@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Supprimer, annuler et restaurer des entrées',
   summary: 'Les entrées supprimées attendent 30 jours dans la corbeille, d’où vous pouvez les récupérer.',
   route: '/recycle-bin',
-  related: ['editing-and-history', 'diaries', 'the-menu'],
+  related: ['editing-and-history', 'diaries', 'the-menu', 'download-your-data'],
   sections: [
     {
       heading: 'Supprimer une entrée',

@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -49,7 +49,7 @@ describe('HelpCentrePage', () => {
     renderHelp('/help');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'How can we help?' })).toBeInTheDocument();
-    expect(document.title).toBe('Help center · Thoughty');
+    await waitFor(() => expect(document.title).toBe('Help center · Thoughty'));
     const topics = within(screen.getByRole('region', { name: 'Topics' })).getAllByRole('listitem');
     expect(topics).toHaveLength(15);
     expect(topics[0]).toHaveTextContent('Getting started');
@@ -89,7 +89,7 @@ describe('HelpCentrePage', () => {
     const results = await screen.findByRole('region', { name: 'Résultats de la recherche' });
     expect(within(results).getAllByRole('link')[0]).toHaveTextContent('Dicter au lieu de taper');
     expect(within(results).getAllByRole('link')[0]).toHaveAttribute('href', '/fr/help/writing/dictation');
-    expect(screen.getByRole('status')).toHaveTextContent('article trouvé');
+    expect(screen.getByRole('status')).toHaveTextContent('2 articles trouvés');
     expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/help');
 
     await user.click(within(results).getAllByRole('link')[0] as HTMLElement);
@@ -103,7 +103,7 @@ describe('HelpCentrePage', () => {
     expect(within(trail).getByRole('link', { name: 'Help center' })).toHaveAttribute('href', '/help');
     expect(within(trail).getByText('Writing and the journal')).toHaveAttribute('aria-current', 'page');
     expect(within(screen.getByRole('region', { name: 'Articles' })).getAllByRole('link')).toHaveLength(7);
-    expect(document.title).toBe('Writing and the journal · Help center · Thoughty');
+    await waitFor(() => expect(document.title).toBe('Writing and the journal · Help center · Thoughty'));
   });
 
   it('says a topic without articles yet is being written', async () => {
@@ -130,7 +130,7 @@ describe('HelpCentrePage', () => {
     expect(screen.getByRole('link', { name: 'Sign in to open this in Thoughty' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: 'Write to us' })).toHaveAttribute('href', '/contact');
     expect(screen.getByRole('link', { name: 'Français' })).toHaveAttribute('href', '/fr/help/writing/recycle-bin');
-    expect(document.title).toBe('Delete, undo and restore entries · Help center · Thoughty');
+    await waitFor(() => expect(document.title).toBe('Delete, undo and restore entries · Help center · Thoughty'));
     expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute('content', 'Deleted entries wait 30 days in the recycle bin, where you can bring them back.');
   });
 

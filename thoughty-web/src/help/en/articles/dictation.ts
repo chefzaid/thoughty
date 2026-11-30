@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Dictate instead of typing',
   summary: 'Speak, and your words are written where the cursor is.',
   route: '/journal',
-  related: ['composer', 'focus-mode', 'attachments'],
+  related: ['composer', 'focus-mode', 'attachments', 'own-model'],
   sections: [
     {
       heading: 'Start dictating',

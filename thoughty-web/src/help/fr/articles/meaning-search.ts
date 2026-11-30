@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Chercher par sens',
   summary: 'Retrouvez des entrées sur une idée, même quand elles n’emploient pas vos mots, avec l’IA.',
   route: '/journal',
-  related: ['search-entries', 'filters', 'saved-searches'],
+  related: ['search-entries', 'filters', 'saved-searches', 'ai-overview'],
   sections: [
     {
       heading: 'Chercher une idée',

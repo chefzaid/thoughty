@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Search by meaning',
   summary: 'Find entries about an idea, even when they do not use your words, with AI.',
   route: '/journal',
-  related: ['search-entries', 'filters', 'saved-searches'],
+  related: ['search-entries', 'filters', 'saved-searches', 'ai-overview'],
   sections: [
     {
       heading: 'Search for an idea',

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Modifier une entrée et voir son historique',
   summary: 'Changez une entrée quand vous voulez. Chaque version précédente est gardée : vous pouvez la lire ou la supprimer.',
   route: '/journal',
-  related: ['recycle-bin', 'move-to-diary', 'composer'],
+  related: ['recycle-bin', 'move-to-diary', 'composer', 'rephrase'],
   sections: [
     {
       heading: 'Modifier une entrée',

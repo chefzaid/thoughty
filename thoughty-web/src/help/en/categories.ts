@@ -57,8 +57,8 @@ const categories: Record<HelpCategoryId, HelpCategory> = {
     title: 'AI features',
     summary: 'Optional help from AI, your own key or model, and how to keep a diary away from it.',
     intro: [
-      'Every AI feature is optional and only runs when you ask: tag suggestions, rephrasing, summaries, a chat about an entry, meaning search, duplicates, insights and help with books.',
-      'In **Profile** › **AI Configuration** you can add your own key and pick models. Each diary has its own **AI** choice in **Manage Diaries**: **On**, **Off**, **Ask each time** or **My own model only**, which uses a model on your own device.',
+      'Every AI feature is optional, and most run only when you ask: tag suggestions, rephrasing, summaries, a chat about an entry, meaning search, duplicates, insights and help with books.',
+      'In **Profile** › **AI Configuration** you can add your own key and pick models. Each diary has its own **AI** choice in **Manage Diaries**: **On**, **Off**, **Ask each time** or **My own model only**, which sends the diary’s AI to a model server you run, and transcribes its recordings on your device.',
       'The server can turn AI off for everyone. Live dictation and prompt cards need no AI.',
     ],
   },
@@ -75,7 +75,7 @@ const categories: Record<HelpCategoryId, HelpCategory> = {
     summary: 'Bring entries in from files and other apps, export them, and sync with cloud storage.',
     intro: [
       '**Data** › **Import/Export** exports your entries as TXT, JSON, Markdown, CSV, PDF, EPUB, HTML or a Markdown folder, and imports TXT, JSON and Markdown files.',
-      'It also imports from Day One, Journey, Obsidian and Logseq daily notes and Google Keep, and can sync with Google Drive, OneDrive or Dropbox on a schedule.',
+      'It also imports from Day One, Journey, Obsidian and Logseq daily notes and Google Keep, imports a calendar, keeps notes on a book you read, and can sync with Google Drive, OneDrive or Dropbox on a schedule.',
       '**Profile** has a download of all your data.',
     ],
   },

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Add photos and files',
   summary: 'Attach pictures, recordings, videos, PDFs and text files to an entry.',
   route: '/journal',
-  related: ['composer', 'markdown', 'editing-and-history'],
+  related: ['composer', 'markdown', 'editing-and-history', 'own-model'],
   sections: [
     {
       heading: 'Attach a file',

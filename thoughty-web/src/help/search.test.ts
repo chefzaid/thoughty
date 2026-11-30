@@ -18,7 +18,7 @@ describe('help search', () => {
     const results = ids(searchHelp(english, 'recycle bin'));
     expect(results[0]).toBe('recycle-bin');
     expect(results).toContain('the-menu');
-    expect(ids(searchHelp(english, 'MICROPHONE'))).toEqual(['dictation']);
+    expect(ids(searchHelp(english, 'MICROPHONE'))).toEqual(['dictation', 'simple-memoir']);
   });
 
   it('needs every word of the query', () => {

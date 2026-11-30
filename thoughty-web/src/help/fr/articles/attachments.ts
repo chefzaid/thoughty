@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Ajouter des photos et des fichiers',
   summary: 'Joignez des images, des enregistrements, des vidéos, des PDF et des fichiers texte à une entrée.',
   route: '/journal',
-  related: ['composer', 'markdown', 'editing-and-history'],
+  related: ['composer', 'markdown', 'editing-and-history', 'own-model'],
   sections: [
     {
       heading: 'Joindre un fichier',

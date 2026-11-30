@@ -26,10 +26,14 @@ const LINE_HEIGHT = 16;
 const WRAP_COLUMNS = 80;
 const LINES_PER_PAGE = Math.floor((PAGE_HEIGHT - MARGIN * 2 - 60) / LINE_HEIGHT);
 
-/** PDF string literal text: Latin-1 only, with its delimiters escaped. */
+/** The typographic marks that WinAnsiEncoding, the font's encoding, places outside Latin-1. */
+const WIN_ANSI_EXTRAS: Record<string, string> = { "\u2018": "\x91", "\u2019": "\x92", "\u201c": "\x93", "\u201d": "\x94", "\u2026": "\x85", "\u2013": "\x96", "\u2014": "\x97", "\u0153": "\x9c", "\u0152": "\x8c" };
+
+/** PDF string literal text in WinAnsiEncoding: Latin-1 and its typographic marks, with its delimiters escaped. */
 function pdfText(text: string): string {
   return text
-    .replaceAll(/[^\x20-\x7e\xa0-\xff]/g, "?")
+    .replaceAll(/[\u2018\u2019\u201c\u201d\u2026\u2013\u2014\u0153\u0152]/g, (mark) => WIN_ANSI_EXTRAS[mark]!)
+    .replaceAll(/[^\x20-\x7e\x85-\x97\x9c\xa0-\xff]/g, "?")
     .replaceAll("\\", "\\\\")
     .replaceAll("(", "\\(")
     .replaceAll(")", "\\)");

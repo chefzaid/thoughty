@@ -1,30 +1,56 @@
 import type { HelpContent } from '../types.ts';
+import aiChat from './articles/ai-chat.ts';
+import aiKeyAndModels from './articles/ai-key-and-models.ts';
+import aiOverview from './articles/ai-overview.ts';
 import attachments from './articles/attachments.ts';
+import autoTag from './articles/auto-tag.ts';
+import bookPreview from './articles/book-preview.ts';
+import bookSources from './articles/book-sources.ts';
+import bookVersions from './articles/book-versions.ts';
 import calendarView from './articles/calendar-view.ts';
+import cloudSync from './articles/cloud-sync.ts';
 import comfortReads from './articles/comfort-reads.ts';
 import composer from './articles/composer.ts';
 import createAccount from './articles/create-account.ts';
 import diaries from './articles/diaries.ts';
+import diaryAiChoice from './articles/diary-ai-choice.ts';
 import dictation from './articles/dictation.ts';
+import downloadYourData from './articles/download-your-data.ts';
 import editingAndHistory from './articles/editing-and-history.ts';
 import entriesAboutSomeone from './articles/entries-about-someone.ts';
+import entrySummary from './articles/entry-summary.ts';
+import exportEntries from './articles/export-entries.ts';
 import filters from './articles/filters.ts';
 import firstEntry from './articles/first-entry.ts';
 import focusMode from './articles/focus-mode.ts';
+import getInspired from './articles/get-inspired.ts';
 import highlights from './articles/highlights.ts';
+import importCalendar from './articles/import-calendar.ts';
+import importDailyNotes from './articles/import-daily-notes.ts';
+import importDayOne from './articles/import-day-one.ts';
+import importFiles from './articles/import-files.ts';
+import importGoogleKeep from './articles/import-google-keep.ts';
 import lifeEras from './articles/life-eras.ts';
+import makeABook from './articles/make-a-book.ts';
 import markdown from './articles/markdown.ts';
 import meaningSearch from './articles/meaning-search.ts';
+import memoirAnswers from './articles/memoir-answers.ts';
+import memoir from './articles/memoir.ts';
 import moods from './articles/moods.ts';
 import moveToDiary from './articles/move-to-diary.ts';
 import onThisDay from './articles/on-this-day.ts';
+import ownModel from './articles/own-model.ts';
+import printEntries from './articles/print-entries.ts';
 import quietMode from './articles/quiet-mode.ts';
 import readLikeABook from './articles/read-like-a-book.ts';
+import readingNotes from './articles/reading-notes.ts';
 import recordsAndHabits from './articles/records-and-habits.ts';
 import recycleBin from './articles/recycle-bin.ts';
+import rephrase from './articles/rephrase.ts';
 import rereadReminders from './articles/reread-reminders.ts';
 import savedSearches from './articles/saved-searches.ts';
 import searchEntries from './articles/search-entries.ts';
+import simpleMemoir from './articles/simple-memoir.ts';
 import statsOverview from './articles/stats-overview.ts';
 import tags from './articles/tags.ts';
 import theMenu from './articles/the-menu.ts';
@@ -69,6 +95,32 @@ const content: HelpContent = {
     recordsAndHabits,
     yearInReview,
     quietMode,
+    aiOverview,
+    autoTag,
+    rephrase,
+    getInspired,
+    entrySummary,
+    aiChat,
+    diaryAiChoice,
+    ownModel,
+    aiKeyAndModels,
+    makeABook,
+    bookSources,
+    bookPreview,
+    bookVersions,
+    printEntries,
+    memoir,
+    memoirAnswers,
+    simpleMemoir,
+    exportEntries,
+    importFiles,
+    importDayOne,
+    importDailyNotes,
+    importGoogleKeep,
+    importCalendar,
+    readingNotes,
+    cloudSync,
+    downloadYourData,
   ],
 };
 

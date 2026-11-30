@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Name the eras of your life',
   summary: 'Name the periods of your life, such as University or The Paris years, then read and filter by them.',
   route: '/profile#life-eras',
-  related: ['filters', 'read-like-a-book', 'saved-searches'],
+  related: ['filters', 'read-like-a-book', 'saved-searches', 'memoir'],
   sections: [
     {
       heading: 'Add an era',

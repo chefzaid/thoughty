@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Keep separate diaries',
   summary: 'Make a diary for each part of your life, each with its own name, emoji, color and settings.',
   route: '/diaries',
-  related: ['move-to-diary', 'tags', 'first-entry', 'writing-goals'],
+  related: ['move-to-diary', 'tags', 'first-entry', 'writing-goals', 'diary-ai-choice'],
   sections: [
     {
       heading: 'Create a diary',

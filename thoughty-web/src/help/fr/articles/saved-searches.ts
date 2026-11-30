@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Enregistrer une recherche',
   summary: 'Gardez une recherche, ses filtres et son journal sous un nom, et retrouvez-les en un clic.',
   route: '/journal',
-  related: ['filters', 'search-entries', 'calendar-view'],
+  related: ['filters', 'search-entries', 'calendar-view', 'book-sources'],
   sections: [
     {
       heading: 'Enregistrer la recherche actuelle',

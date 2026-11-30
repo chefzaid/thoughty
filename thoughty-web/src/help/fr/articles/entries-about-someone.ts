@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Retrouver les entrées sur quelqu’un',
   summary: 'Mentionnez des personnes avec @ et leur nom, puis voyez toutes les entrées sur elles au même endroit.',
   route: '/people',
-  related: ['filters', 'highlights', 'search-entries'],
+  related: ['filters', 'highlights', 'search-entries', 'book-sources'],
   sections: [
     {
       heading: 'Mentionner quelqu’un',

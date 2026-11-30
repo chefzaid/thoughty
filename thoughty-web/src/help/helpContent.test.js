@@ -14,7 +14,7 @@ const CONTENT = { en, fr };
 const SCREENSHOTS = join(import.meta.dirname, '..', '..', 'public', 'help-screenshots');
 /** Topics that have their landing text only, until their articles are written (TODO.md › Help centre). */
 const TOPICS_WITHOUT_ARTICLES = new Set([
-  'ai', 'books-and-memoir', 'import-and-export', 'sharing-and-social', 'messages', 'privacy-and-account',
+  'sharing-and-social', 'messages', 'privacy-and-account',
   'notifications-and-emails', 'moderation', 'troubleshooting',
 ]);
 /** Labels the app shows as they are, in every language, rather than through its translations. */

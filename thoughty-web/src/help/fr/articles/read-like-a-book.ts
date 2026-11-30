@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Lire comme un livre, ou tirer une entrée au hasard',
   summary: 'Relisez vos entrées page par page, depuis la plus ancienne, ou laissez Thoughty en choisir une pour vous.',
   route: '/journal',
-  related: ['filters', 'calendar-view', 'highlights', 'on-this-day'],
+  related: ['filters', 'calendar-view', 'highlights', 'on-this-day', 'print-entries'],
   sections: [
     {
       heading: 'Lire comme un livre',
