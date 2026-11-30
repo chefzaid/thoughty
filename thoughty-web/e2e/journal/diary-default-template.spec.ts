@@ -52,6 +52,7 @@ test.describe('Diary default template', () => {
     await expect(composer(page)).toHaveValue('Where I walked: along the canal');
 
     // Once saved, the next entry starts from the diary's template again
+    // Save at once: the entry goes to the diary just picked, never the one left, whose address is still current
     await page.getByTitle('Walks', { exact: true }).click();
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect.poll(() => state.entries.some((entry) => entry.content === 'Where I walked: along the canal' && entry.diaryId === 3)).toBe(true);

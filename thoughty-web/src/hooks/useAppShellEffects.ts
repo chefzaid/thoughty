@@ -40,6 +40,8 @@ export function useAppShellEffects({
   updateConfig,
 }: Readonly<UseAppShellEffectsParams>) {
   const lastTagColorSyncInput = useRef<string | null>(null);
+  /** The address's diary the selection last followed (undefined: none yet, or an address without one). */
+  const appliedRouteDiaryId = useRef<number | null | undefined>(undefined);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -72,10 +74,20 @@ export function useAppShellEffects({
   }, [allTags, config, configRead, isAuthenticated, serializedTagMetadata, tagMetadata, updateConfig]);
 
   useEffect(() => {
-    if (!isAuthenticated || routeDiaryId === undefined || routeDiaryId === currentDiaryId) {
+    if (!isAuthenticated) {
+      appliedRouteDiaryId.current = undefined;
       return;
     }
+    // Only a new address picks the diary. Picking a tab sets the diary at once but its address in a transition,
+    // so for a few renders the address still names the diary before: following it then would put that one back,
+    // and a Save pressed in those renders would save into the diary the writer had just left.
+    if (routeDiaryId === appliedRouteDiaryId.current) {
+      return;
+    }
+    appliedRouteDiaryId.current = routeDiaryId;
 
-    setCurrentDiaryId(routeDiaryId);
+    if (routeDiaryId !== undefined && routeDiaryId !== currentDiaryId) {
+      setCurrentDiaryId(routeDiaryId);
+    }
   }, [currentDiaryId, isAuthenticated, routeDiaryId, setCurrentDiaryId]);
 }
