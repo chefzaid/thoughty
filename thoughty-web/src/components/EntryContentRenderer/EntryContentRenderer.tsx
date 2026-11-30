@@ -1,4 +1,4 @@
-import React, { Fragment, Suspense, lazy, useMemo } from 'react';
+import React, { Fragment, Suspense, lazy, useMemo, useState, type ComponentProps, type ComponentType } from 'react';
 import type { Components } from 'react-markdown';
 import MentionLink from '../People/MentionLink';
 import { useMentionPeople } from '../People/PeopleContext';
@@ -73,7 +73,29 @@ interface EntryContentRendererProps {
     readonly theme?: 'light' | 'dark';
 }
 
-const LazyMarkdownRenderer = lazy(() => import('./MarkdownRenderer'));
+type MarkdownRendererComponent = typeof import('./MarkdownRenderer').default;
+
+/** The Markdown renderer once its chunk has loaded, so an entry shown after that renders it at once. */
+let loadedMarkdownRenderer: MarkdownRendererComponent | undefined;
+
+function loadMarkdownRenderer() {
+    return import('./MarkdownRenderer').then((module) => {
+        loadedMarkdownRenderer = module.default;
+        return module;
+    });
+}
+
+// react-markdown and remark-gfm are a chunk of their own. It is fetched as soon as this module loads, alongside
+// the entries, rather than when the first Markdown entry renders: an entry shown as its plain text until then
+// grows when its Markdown replaces it (a task list, a heading), and the journal under it jumps while the writer
+// may be reaching for a button there. A failed fetch is left to the lazy component, which fetches it again.
+loadMarkdownRenderer().catch(() => undefined);
+const LazyMarkdownRenderer = lazy(loadMarkdownRenderer);
+
+/** What a Markdown part shows while the renderer loads: its text, marked as about to change. */
+function MarkdownFallback({ text }: Readonly<{ text: string }>) {
+    return <span className="markdown-content" aria-busy="true">{text}</span>;
+}
 
 function findNextReference(content: string, startIndex: number): ReferenceMatch | null {
     const remainingContent = content.slice(startIndex);
@@ -265,6 +287,9 @@ function EntryContentRenderer({
         () => (attachments && t ? { attachments, theme, t, fileUrlOf: attachmentUrl, eager: eagerImages } : null),
         [attachments, attachmentUrl, eagerImages, theme, t]
     );
+    // The renderer itself when its chunk is already there, so nothing shows as plain text first; chosen once,
+    // as a change of component type would mount the entry's Markdown anew (and lose a ticked box's focus)
+    const [MarkdownRenderer] = useState<ComponentType<ComponentProps<MarkdownRendererComponent>>>(() => loadedMarkdownRenderer ?? LazyMarkdownRenderer);
     const taskListFrom = (start: number): MarkdownTaskList | undefined => (taskLines && onToggleTask
         ? { lineOffset: countLinesBefore(displayContent, start), taskLines, onToggle: onToggleTask }
         : undefined);
@@ -297,8 +322,8 @@ function EntryContentRenderer({
     const renderMarkdown = () => {
         if (!parts || parts.length === 0) {
             return (
-                <Suspense fallback={<span className="markdown-content">{displayContent}</span>}>
-                    <LazyMarkdownRenderer content={displayContent} components={markdownComponents} taskList={taskListFrom(0)} mentionPeople={mentionPeople} mentionTitle={mentionTitle} />
+                <Suspense fallback={<MarkdownFallback text={displayContent} />}>
+                    <MarkdownRenderer content={displayContent} components={markdownComponents} taskList={taskListFrom(0)} mentionPeople={mentionPeople} mentionTitle={mentionTitle} />
                 </Suspense>
             );
         }
@@ -308,8 +333,8 @@ function EntryContentRenderer({
                 {parts.map((part) => {
                     if (part.type === 'text') {
                         return (
-                            <Suspense key={part.key} fallback={<span className="markdown-content">{part.content || ''}</span>}>
-                                <LazyMarkdownRenderer content={part.content || ''} components={markdownComponents} taskList={taskListFrom(part.start)} mentionPeople={mentionPeople} mentionTitle={mentionTitle} />
+                            <Suspense key={part.key} fallback={<MarkdownFallback text={part.content || ''} />}>
+                                <MarkdownRenderer content={part.content || ''} components={markdownComponents} taskList={taskListFrom(part.start)} mentionPeople={mentionPeople} mentionTitle={mentionTitle} />
                             </Suspense>
                         );
                     }

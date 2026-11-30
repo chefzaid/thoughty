@@ -52,14 +52,18 @@ const SHOTS: Record<string, Shot> = {
     await openDemo(page, language, '/journal');
     await page.route('**/api/ai/history/*', (route) => route.fulfill({ json: { messages: WORDS[language].chat } }));
     const card = entryCard(page, 2);
+    // The journal behind the dialog shows through its corners, blurred, wherever the click scrolled it: wait for its
+    // Markdown entries to render first (each shows its plain text until then, then grows), or the click lands on
+    // a journal that moves afterwards (or is retried from another scroll position) and the corners change
+    await expect(card).toBeVisible();
+    await expect(page.locator('.markdown-content[aria-busy="true"]')).toHaveCount(0);
     await card.getByRole('button', { name: label(language, 'discussThisEntry') }).click();
     await card.getByRole('menuitem', { name: label(language, 'discussEntry') }).click();
     const dialog = page.getByRole('dialog', { name: label(language, 'aiChat') });
     await expect(dialog.getByText(WORDS[language].chat[1].content)).toBeVisible();
     await dialog.getByRole('textbox').blur();
     await page.mouse.move(0, 0);
-    // Inside its rounded corners: they show the blurred journal behind, which is not drawn the same from run to run
-    await saveHelpScreenshot(page, language, 'ai-entry-chat', dialog, { padding: -5 });
+    await saveHelpScreenshot(page, language, 'ai-entry-chat', dialog, { padding: 0 });
   },
   'ai-consent-dialog': async (page, language) => {
     const diaries = demoOptions(language).diaries!.map((diary) => (diary.id === 1 ? { ...diary, aiMode: 'ask' as const } : diary));
