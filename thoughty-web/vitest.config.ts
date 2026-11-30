@@ -20,6 +20,9 @@ export default defineConfig({
     include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
     testTimeout: 30000,
     pool: 'threads',
+    // A thread per core: the main process mostly waits on them. 247s with Vitest's default of one fewer, 213s
+    // with every core, on four (docs/testing.md › Run time). CI passes --maxWorkers itself.
+    maxWorkers: '100%',
     // Node 26 defines localStorage and sessionStorage on globalThis (undefined without
     // --localstorage-file), so the jsdom environment would not install its own.
     execArgv: ['--no-experimental-webstorage'],

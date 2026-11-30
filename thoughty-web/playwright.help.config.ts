@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-import base from './playwright.config';
+import base, { devServer } from './playwright.config';
 
 /**
  * The help centre's screenshots (`npm run help:screenshots`), apart from the e2e suite: its files end in
@@ -14,6 +14,9 @@ export default defineConfig({
   testMatch: '**/*.screenshots.ts',
   fullyParallel: false,
   workers: 1,
+  // On the dev server, as the published images were taken: the e2e build's stylesheets load in another order,
+  // which moves a few form controls by a pixel (the composer's attachments, Manage Diaries)
+  webServer: devServer,
   retries: 0,
   reporter: 'list',
   // Its own folder, so a run never clears the traces of an e2e run in test-results/

@@ -163,8 +163,10 @@ variables:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH'
 
+# Two jobs, each running half the specs (Playwright's --shard): "01-e2e 1/2" and "01-e2e 2/2".
 01-e2e:
   stage: verify
+  parallel: 2
   needs:
     - job: 01-build
       artifacts: true
@@ -185,9 +187,9 @@ variables:
     - cd thoughty-web
     - npm ci
   script:
-    - npm run test:e2e -- --workers="$(../infra/scripts/ci-workers.sh browser)"
+    - npm run test:e2e -- --workers="$(../infra/scripts/ci-workers.sh browser)" --shard="$CI_NODE_INDEX/$CI_NODE_TOTAL"
   artifacts:
-    name: "thoughty-e2e-$CI_COMMIT_SHORT_SHA"
+    name: "thoughty-e2e-$CI_COMMIT_SHORT_SHA-$CI_NODE_INDEX"
     expose_as: "Playwright E2E report"
     when: always
     expire_in: 7 days

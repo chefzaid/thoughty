@@ -73,7 +73,7 @@ test.describe('Share photos and files to Thoughty', () => {
     const { state } = await setupMockApp(page, { startAuthenticated: true, config: { defaultVisibility: 'public' } });
     await page.goto('/journal');
     await expect(composerText(page)).toBeVisible();
-    await installServiceWorker(page, context);
+    const shellFiles = await installServiceWorker(page, context);
 
     const opened = await shareToApp(page, { title: 'Low tide', text: 'Shells everywhere' }, [beachPhoto, ticket]);
     // The worker sends the page on with the text, and only an id for the files it keeps
@@ -89,7 +89,7 @@ test.describe('Share photos and files to Thoughty', () => {
 
     // Handed over once: the worker gave the files up, and its cache holds the app shell alone
     expect(await filesTheWorkerStillKeeps(page, filesId)).toBe(0);
-    expect(await cachedRequests(page)).toEqual(['/index.html']);
+    expect((await cachedRequests(page)).sort()).toEqual(['/index.html', ...shellFiles].sort());
 
     const tagField = composerForm(page).locator('input[placeholder="tags..."]');
     await tagField.fill('beach');

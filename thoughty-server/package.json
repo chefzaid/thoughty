@@ -99,37 +99,6 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.73.0"
   },
-  "jest": {
-    "moduleFileExtensions": [
-      "js",
-      "json",
-      "ts"
-    ],
-    "rootDir": "src",
-    "testRegex": ".*\\.spec\\.ts$",
-    "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
-    },
-    "collectCoverageFrom": [
-      "**/*.(t|j)s",
-      "!**/*.spec.ts",
-      "!**/*.test-helpers.ts",
-      "!**/*.module.ts",
-      "!main.ts",
-      "!**/index.ts",
-      "!**/dto/**",
-      "!**/entities/**",
-      "!database/data-source.ts"
-    ],
-    "coverageDirectory": "../coverage",
-    "testEnvironment": "node",
-    "moduleNameMapper": {
-      "^@/(.*)$": "<rootDir>/$1",
-      "^@modules/(.*)$": "<rootDir>/modules/$1",
-      "^@common/(.*)$": "<rootDir>/common/$1",
-      "^@database/(.*)$": "<rootDir>/database/$1"
-    }
-  },
   "allowScripts": {
     "@scarf/scarf": false,
     "fsevents@2.3.3": true

@@ -1,0 +1,8 @@
+// What ts-jest compiles the unit specs with when it collects no coverage (jest.config.js): each file on its own,
+// without type checking. Types are checked by `npx tsc --noEmit -p tsconfig.json` (npm run lint, CI's build job).
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "isolatedModules": true
+  }
+}

@@ -99,10 +99,11 @@ test.describe('People', () => {
 
   test('suggests people while the Markdown editor loads, and goes on in the editor once it has, at the same caret', async ({ page }) => {
     await setupMockApp(page, { startAuthenticated: true, initialEntries: ENTRIES });
-    // The editor's code is held back, as on a slow connection, until a handle has been typed
+    // The editor's code is held back, as on a slow connection, until a handle has been typed: its chunk of the
+    // e2e build, or its module on the dev server (E2E_DEV=1)
     let loadEditor = () => {};
     const editorLoads = new Promise<void>((resolve) => { loadEditor = resolve; });
-    await page.route(/\/src\/components\/MarkdownEditor\/MarkdownEditor\.tsx/, async (route) => {
+    await page.route(/\/assets\/MarkdownEditor-[\w-]+\.js(?:$|\?)|\/src\/components\/MarkdownEditor\/MarkdownEditor\.tsx/, async (route) => {
       await editorLoads;
       await route.continue();
     });

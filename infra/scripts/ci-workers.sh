@@ -8,8 +8,10 @@
 #   cpus     the job's CPUs (rounded up)
 #   test     CPUs minus one, at least one: Jest, Vitest and ESLint threads,
 #            leaving one CPU to the main process (the runners' own rule)
-#   browser  half the CPUs, at least one: each Playwright worker drives a
-#            Chromium, and the Vite dev server runs in the same job
+#   browser  every CPU: each Playwright worker drives a Chromium, and the
+#            e2e build's static server beside them needs next to nothing
+#            (on four cores, a quarter of the suite took 5.3 minutes on
+#            four workers and 6.8 on two; docs/testing.md › Run time)
 set -eu
 
 job_cpus() {
@@ -34,7 +36,7 @@ cpus="$(job_cpus)"
 case "${1:-cpus}" in
   cpus) workers="$cpus" ;;
   test) workers=$((cpus - 1)) ;;
-  browser) workers=$((cpus / 2)) ;;
+  browser) workers="$cpus" ;;
   *)
     printf 'Usage: %s [cpus|test|browser]\n' "$0" >&2
     exit 2

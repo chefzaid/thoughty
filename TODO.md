@@ -350,6 +350,7 @@ Parts of tasks that cannot advance without the owner's decision or information. 
 - [x] Code coverage kept above 80% with tests added for uncovered critical paths
 - [x] Load testing and performance benchmarking for API endpoints and database queries
 - [x] Crash testing and chaos engineering to identify weaknesses and improve resilience
+- [x] Faster test suites (owner's request, 2026-11-30): the full Playwright run took about 40 minutes. It now runs on a development build of the app served by `vite preview` (`thoughty-web/scripts/e2e-server.mjs`: React's development build and `<StrictMode>` kept, rebuilt only when the app changed; `E2E_DEV=1` for the dev server), one worker per core, traces only with `E2E_TRACE=1` (CI: on a failed test's first retry); CI runs Playwright on every CPU in two sharded jobs. On four cores: Playwright 798 tests 40.0 → 14.7 min, Vitest 247 → 213 s (a thread per core), server Jest 92 → 62 s cold and 100 → 52 s warm (each file compiled without type checking unless collecting coverage). Measurements in docs/testing.md › Run time
 
 ## Technical Improvements
 
