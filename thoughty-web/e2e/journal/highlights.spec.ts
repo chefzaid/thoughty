@@ -85,6 +85,64 @@ test.describe('Journal highlights', () => {
     });
   }
 
+  for (const width of [768, 1024, 1440]) {
+    test(`stacks a busy day's sections at ${width}px, each as wide as the dialog, On This Day included`, async ({ page }) => {
+      const today = '2026-06-15';
+      await page.setViewportSize({ width, height: 900 });
+      await page.clock.setFixedTime(new Date(`${today}T12:00:00`));
+      // The mock reads the capsule's opening against its own clock, so it opened yesterday by that one
+      const openedAt = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      await setupMockApp(page, {
+        startAuthenticated: true,
+        config: { language: 'fr' },
+        initialEntries: [
+          { id: 401, date: today, index: 1, content: 'Écrit aujourd’hui', tags: [], visibility: 'private', diaryId: 1 },
+          { id: 402, date: '2025-06-14', index: 1, content: 'Lettre à moi-même', tags: [], visibility: 'private', diaryId: 1, capsule: { openAt: openedAt, sealedAt: '2025-06-14T10:00:00.000Z', openedAt } },
+          { id: 403, date: '2026-02-14', index: 1, content: 'Des crêpes et un vieux film', tags: [], visibility: 'private', diaryId: 1, rereadOn: today },
+          { id: 404, date: '2025-06-15', index: 1, content: 'Écrit il y a un an', tags: [], visibility: 'private', diaryId: 1 },
+          { id: 405, date: '2023-06-15', index: 1, content: 'Écrit il y a trois ans', tags: [], visibility: 'private', diaryId: 1 },
+        ],
+      });
+      await page.goto('/journal?diary=all');
+      await page.getByRole('button', { name: 'Moments forts' }).click();
+
+      const dialog = page.getByRole('dialog', { name: 'Moments forts' });
+      const onThisDay = dialog.locator('.highlight-section').filter({ has: page.getByRole('heading', { name: 'Ce jour-là' }) });
+      await expect(onThisDay.locator('.year-badge')).toHaveText(['Il y a 1 an', 'Il y a 3 ans']);
+      // The capsule opened, the entry to reread, Your week, the random entry and On This Day
+      await expect(dialog.getByRole('heading', { name: 'Votre semaine' })).toBeVisible();
+      await expect(dialog.locator('.highlight-section')).toHaveCount(5);
+
+      // One column: each section spans the dialog's body and starts below the one before it (measured once the
+      // dialog has finished sliding up, since it grows from 98%)
+      await expect.poll(() => page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === 'running').length)).toBe(0);
+      const body = await dialog.locator('.thought-of-day-body').evaluate((element) => {
+        const { left, right } = element.getBoundingClientRect();
+        const { paddingLeft, paddingRight } = getComputedStyle(element);
+        return { left: left + Number.parseFloat(paddingLeft), right: right - Number.parseFloat(paddingRight), overflows: element.scrollWidth > element.clientWidth };
+      });
+      expect(body.overflows).toBe(false);
+      const sections = await dialog.locator('.highlight-section').evaluateAll((elements) => elements.map((element) => {
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        return { left, right, top, bottom };
+      }));
+      sections.forEach((section, index) => {
+        expect(Math.abs(section.left - body.left)).toBeLessThanOrEqual(1);
+        expect(Math.abs(section.right - body.right)).toBeLessThanOrEqual(1);
+        if (index > 0) expect(section.top).toBeGreaterThanOrEqual(sections[index - 1]!.bottom);
+      });
+
+      await onThisDay.scrollIntoViewIfNeeded();
+      await expect(onThisDay.getByRole('button', { name: /Écrit il y a trois ans/ })).toBeInViewport();
+
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .include('.thought-of-day-modal')
+        .analyze();
+      expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+    });
+  }
+
   test('opens without sliding, spinning or lifting its cards when the system asks for less motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.clock.setFixedTime(new Date('2025-04-17T12:00:00'));

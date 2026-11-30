@@ -445,15 +445,3 @@
     background: #2563eb;
     transform: translateY(-1px);
 }
-
-/* Responsive */
-@media (min-width: 768px) {
-    .thought-of-day-content {
-        flex-direction: row;
-        gap: 2rem;
-    }
-
-    .thought-of-day-modal .highlight-section {
-        flex: 1;
-    }
-}

@@ -93,6 +93,7 @@ export type BookTranslationKey =
   | "bookVersionNewEntries_other"
   | "bookVersionNewChapters_one"
   | "bookVersionNewChapters_other"
+  | "bookVersionNewChapterTitles"
   | "bookVersionSaved"
   | "bookVersionSaveError"
   | "downloadBookVersion"
@@ -195,6 +196,7 @@ export const bookTranslations: Record<Language, Record<BookTranslationKey, strin
     bookVersionNewEntries_other: "{count} new entries",
     bookVersionNewChapters_one: "{count} new chapter",
     bookVersionNewChapters_other: "{count} new chapters",
+    bookVersionNewChapterTitles: "{chapters}: {titles}",
     bookVersionSaved: "Book version {version} saved",
     bookVersionSaveError: "Failed to save book version",
     downloadBookVersion: "Download version {version}",
@@ -297,6 +299,7 @@ export const bookTranslations: Record<Language, Record<BookTranslationKey, strin
     bookVersionNewEntries_other: "{count} nouvelles entrées",
     bookVersionNewChapters_one: "{count} nouveau chapitre",
     bookVersionNewChapters_other: "{count} nouveaux chapitres",
+    bookVersionNewChapterTitles: "{chapters} : {titles}",
     bookVersionSaved: "Version {version} du livre enregistrée",
     bookVersionSaveError: "Échec de l'enregistrement de la version du livre",
     downloadBookVersion: "Télécharger la version {version}",

@@ -235,6 +235,7 @@ function ThoughtOfTheDay({ isOpen, onClose, theme, t, diaryId, onNavigateToEntry
                 {hasOnThisDay && highlights?.onThisDay && (
                     <OnThisDaySection
                         onThisDay={highlights.onThisDay}
+                        language={language}
                         t={t}
                         formatDate={formatDate}
                         onSelectEntry={handleEntryClick}

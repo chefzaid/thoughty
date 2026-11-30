@@ -1,17 +1,21 @@
 import HighlightCard from './HighlightCard';
 import './OnThisDaySection.css';
 import type { components } from '../../generated/openapi';
+import { pluralPhrase } from '../../utils/pluralPhrase';
+import type { Language } from '../../utils/translations';
 
 type Entry = components['schemas']['EntryResponseDto'];
 
 /** The Highlights entries written on this day in earlier years, grouped by how many years ago. */
 export default function OnThisDaySection({
     onThisDay,
+    language,
     t,
     formatDate,
     onSelectEntry,
 }: Readonly<{
     onThisDay: Record<string, Entry[]>;
+    language: Language;
     t: (key: string, params?: Record<string, string | number>) => string;
     formatDate: (dateStr: string) => string;
     onSelectEntry: (entry: Entry) => void;
@@ -33,7 +37,7 @@ export default function OnThisDaySection({
                 {sortedYears.map((yearsAgo) => (
                     <div key={yearsAgo} className="year-group">
                         <div className="year-badge">
-                            {t('yearsAgo', { years: yearsAgo })}
+                            {pluralPhrase(t, 'yearsAgo', Number(yearsAgo), language)}
                         </div>
                         {(onThisDay[yearsAgo] ?? []).map((entry) => (
                             <HighlightCard

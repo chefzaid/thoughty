@@ -12,8 +12,9 @@
     min-width: 0;
 }
 
+/* Takes the room the auto-tag limit leaves */
 .ai-setting-model {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     position: relative;
 }
 
@@ -143,13 +144,11 @@
     opacity: 0.5;
 }
 
+/* As wide as its label ("Limite de tags automatiques" in French), down to 8.5rem, where the label wraps; the
+   row's bottom alignment keeps the input level with the model's */
 .ai-setting-maxtags {
-    flex: 0 0 8.5rem;
+    flex: 0 1 auto;
     min-width: 8.5rem;
-}
-
-.ai-setting-maxtags .setting-label {
-    white-space: nowrap;
 }
 
 .ai-setting-maxtags .setting-input {

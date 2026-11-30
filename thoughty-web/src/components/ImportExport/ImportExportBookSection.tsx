@@ -25,7 +25,7 @@ import { BookCoverControls } from './ImportExportBookCover';
 import { BookInteriorControls } from './ImportExportBookInterior';
 import { BookPagesControls } from './ImportExportBookPages';
 import { BookSourceControls } from './ImportExportBookSource';
-import { describeBookVersionSource } from './bookSource';
+import { describeBookVersionChanges, describeBookVersionSource } from './bookSource';
 import { bookUsesAi } from './bookFile';
 import type { SavedSearch } from '../../services/api/savedSearchesService';
 import type { BookSourceLoad } from './useBookSourceData';
@@ -349,46 +349,43 @@ export function BookSection({
                                             entries: pluralPhrase(t, 'bookVersionEntries', version.entryCount, language),
                                         })}
                                     </span>
-                                    <span className="book-version-item__changes">
-                                        {t('bookVersionChanges', {
-                                            entries: pluralPhrase(t, 'bookVersionNewEntries', version.addedEntryCount, language),
-                                            chapters: pluralPhrase(t, 'bookVersionNewChapters', version.addedChapterTitles.length, language),
-                                        })}
-                                        {version.addedChapterTitles.length > 0 && `: ${version.addedChapterTitles.join(', ')}`}
-                                    </span>
+                                    <span className="book-version-item__changes">{describeBookVersionChanges(version, t, language)}</span>
                                     <span className="book-version-item__meta">{describeBookVersionSource(version.source, t, language)}</span>
                                 </div>
-                                {version.source.kind === 'entries' && (
+                                {/* Together at the row's end, so the buttons line up from one version to the next */}
+                                <div className="book-version-item__actions">
+                                    {version.source.kind === 'entries' && (
+                                        <button
+                                            type="button"
+                                            className="io-btn secondary book-version-item__use"
+                                            aria-label={t('bookVersionUseEntriesLabel', { version: version.versionNumber })}
+                                            disabled={generating}
+                                            onClick={() => onUseVersionEntries(version)}
+                                        >
+                                            {t('bookVersionUseEntries')}
+                                        </button>
+                                    )}
                                     <button
                                         type="button"
-                                        className="io-btn secondary book-version-item__use"
-                                        aria-label={t('bookVersionUseEntriesLabel', { version: version.versionNumber })}
-                                        disabled={generating}
-                                        onClick={() => onUseVersionEntries(version)}
+                                        className="io-icon-btn"
+                                        aria-label={t('shareBookVersionPrivately', { version: version.versionNumber })}
+                                        title={t('shareBookVersionPrivately', { version: version.versionNumber })}
+                                        aria-haspopup="dialog"
+                                        onClick={() => onVersionShare(version)}
                                     >
-                                        {t('bookVersionUseEntries')}
+                                        <span className="codicon codicon-lock" aria-hidden="true" />
                                     </button>
-                                )}
-                                <button
-                                    type="button"
-                                    className="io-icon-btn"
-                                    aria-label={t('shareBookVersionPrivately', { version: version.versionNumber })}
-                                    title={t('shareBookVersionPrivately', { version: version.versionNumber })}
-                                    aria-haspopup="dialog"
-                                    onClick={() => onVersionShare(version)}
-                                >
-                                    <span className="codicon codicon-lock" aria-hidden="true" />
-                                </button>
-                                <button
-                                    type="button"
-                                    className="io-icon-btn"
-                                    aria-label={t('downloadBookVersion', { version: version.versionNumber })}
-                                    title={t('downloadBookVersion', { version: version.versionNumber })}
-                                    disabled={downloadingVersionId !== null}
-                                    onClick={() => onVersionDownload(version)}
-                                >
-                                    <span className={`codicon codicon-${downloadingVersionId === version.id ? 'loading codicon-modifier-spin' : 'cloud-download'}`} aria-hidden="true" />
-                                </button>
+                                    <button
+                                        type="button"
+                                        className="io-icon-btn"
+                                        aria-label={t('downloadBookVersion', { version: version.versionNumber })}
+                                        title={t('downloadBookVersion', { version: version.versionNumber })}
+                                        disabled={downloadingVersionId !== null}
+                                        onClick={() => onVersionDownload(version)}
+                                    >
+                                        <span className={`codicon codicon-${downloadingVersionId === version.id ? 'loading codicon-modifier-spin' : 'cloud-download'}`} aria-hidden="true" />
+                                    </button>
+                                </div>
                             </li>
                         ))}
                     </ol>

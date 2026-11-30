@@ -100,8 +100,6 @@
 }
 
 .book-version-item__use {
-    flex: 0 0 auto;
-    margin-left: auto;
     padding: 0.35rem 0.75rem;
     font-size: 0.875rem;
 }

@@ -58,6 +58,17 @@ export function describeBookVersionSource(
     return t('bookVersionSourceJournal');
 }
 
+/** What a saved version added: its new entries and new chapters, the chapters by title when there are any. */
+export function describeBookVersionChanges(version: BookVersionData, t: TranslationFunction, language: Language): string {
+    const titles = version.addedChapterTitles;
+    const chapters = pluralPhrase(t, 'bookVersionNewChapters', titles.length, language);
+    return t('bookVersionChanges', {
+        entries: pluralPhrase(t, 'bookVersionNewEntries', version.addedEntryCount, language),
+        // The separator is the language's: French puts a space before the colon
+        chapters: titles.length > 0 ? t('bookVersionNewChapterTitles', { chapters, titles: titles.join(', ') }) : chapters,
+    });
+}
+
 /**
  * The settings the converter opens with: the defaults, the entries picked in the journal, or a book about a
  * person: their saved search, their name as the title, chapters by year and a dedication to them, all editable.

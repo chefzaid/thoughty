@@ -30,8 +30,8 @@ async function openJournal(page: Page, language: DemoLanguage) {
 }
 
 async function openHighlights(page: Page, language: DemoLanguage) {
-  // Narrower than 768px, Highlights stacks its sections (wider, they share one row: see TODO.md › Bugs to fix)
-  await page.setViewportSize({ width: 720, height: 2000 });
+  // The usual width, tall enough for the dialog (85% of the window) to show its first sections whole
+  await page.setViewportSize({ width: 1024, height: 2000 });
   await openJournal(page, language);
   await filterBar(page).getByRole('button', { name: label(language, 'highlights'), exact: true }).click();
   const dialog = page.locator('.thought-of-day-modal');
@@ -65,7 +65,8 @@ const SHOTS: Record<string, Shot> = {
   'on-this-day': async (page, language) => {
     const dialog = await openHighlights(page, language);
     const section = dialog.locator('.highlight-section').filter({ has: page.getByRole('heading', { name: label(language, 'onThisDay') }) });
-    await section.scrollIntoViewIfNeeded();
+    // The last section: scrolled to the end, so the dialog's padding (not the page behind it) frames its bottom
+    await dialog.locator('.thought-of-day-body').evaluate((body) => body.scrollTo({ top: body.scrollHeight }));
     await page.mouse.move(0, 0);
     await saveHelpScreenshot(page, language, 'on-this-day', section, { padding: 8 });
   },

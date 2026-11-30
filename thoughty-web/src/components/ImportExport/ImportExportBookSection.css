@@ -378,7 +378,6 @@
     display: flex;
     min-width: 0;
     align-items: center;
-    justify-content: space-between;
     gap: 0.75rem;
     padding: 0.75rem;
     border: 1px solid var(--border-color, rgba(148, 163, 184, 0.28));
@@ -389,6 +388,15 @@
     display: grid;
     min-width: 0;
     gap: 0.2rem;
+}
+
+/* The share and download buttons (and Use these entries) keep one place at the row's end, whatever the text's length */
+.book-version-item__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
 }
 
 .book-version-item__main > span:not(.book-version-item__meta, .book-version-item__changes) {

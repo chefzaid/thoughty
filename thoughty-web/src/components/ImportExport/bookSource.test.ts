@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { getTranslation } from '../../utils/translations';
-import { DEFAULT_BOOK_OPTIONS } from './ImportExport.types';
+import { DEFAULT_BOOK_OPTIONS, type BookVersionData } from './ImportExport.types';
 import {
     appendBookSourceParams,
     bookVersionsQuery,
     describeBookStart,
+    describeBookVersionChanges,
     describeBookVersionSource,
     initialBookOptions,
     isBookSourceReady,
@@ -51,6 +52,18 @@ describe('book source', () => {
         expect(describeBookVersionSource({ kind: 'savedSearch' }, en, 'en')).toBe('From the saved search ');
         expect(describeBookVersionSource({ kind: 'entries' }, fr, 'fr')).toBe('0 entrée choisie');
         expect(describeBookVersionSource({ kind: 'entries', entryIds: [1, 2, 3] }, en, 'en')).toBe('3 hand-picked entries');
+    });
+
+    it.each([
+        ['en', 3, ['harvest', 'friends'], '3 new entries · 2 new chapters: harvest, friends'],
+        ['en', 1, [], '1 new entry · 0 new chapters'],
+        ['fr', 1, ['récolte'], '1 nouvelle entrée · 1 nouveau chapitre : récolte'],
+        ['fr', 0, [], '0 nouvelle entrée · 0 nouveau chapitre'],
+    ] as const)('says what a version added in %s, with the language’s colon before the chapter titles', (language, addedEntryCount, titles, expected) => {
+        const t = (key: string, params?: Record<string, string | number>) => getTranslation(language, key, params);
+        const version = { addedEntryCount, addedChapterTitles: [...titles] } as unknown as BookVersionData;
+
+        expect(describeBookVersionChanges(version, t, language)).toBe(expected);
     });
 
     it('opens on the defaults, the picked entries, or a book about a person', () => {

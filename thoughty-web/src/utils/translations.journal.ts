@@ -24,7 +24,8 @@ export type JournalTranslationKey =
   | "highlightsTitle"
   | "randomThought"
   | "onThisDay"
-  | "yearsAgo"
+  | "yearsAgo_one"
+  | "yearsAgo_other"
   | "randomize"
   | "highlightsError"
   | "seeHighlights"
@@ -126,7 +127,8 @@ export const journalTranslations: Record<Language, Record<JournalTranslationKey,
     highlightsTitle: "Highlights",
     randomThought: "Random Thought",
     onThisDay: "On This Day",
-    yearsAgo: "{years} year(s) ago",
+    yearsAgo_one: "{count} year ago",
+    yearsAgo_other: "{count} years ago",
     randomize: "Randomize",
     highlightsError: "Failed to load highlights",
     seeHighlights: "See Highlights of the Day",
@@ -232,7 +234,8 @@ export const journalTranslations: Record<Language, Record<JournalTranslationKey,
     highlightsTitle: "Moments forts",
     randomThought: "Pensée aléatoire",
     onThisDay: "Ce jour-là",
-    yearsAgo: "Il y a {years} an(s)",
+    yearsAgo_one: "Il y a {count} an",
+    yearsAgo_other: "Il y a {count} ans",
     randomize: "Aléatoire",
     highlightsError: "Échec du chargement des moments forts",
     seeHighlights: "Voir les moments forts du jour",
