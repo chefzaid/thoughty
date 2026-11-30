@@ -34,7 +34,10 @@ const usage = (requests: number, promptTokens: number, completionTokens: number,
   requests, promptTokens, completionTokens, reasoningTokens: 0, totalTokens: promptTokens + completionTokens, cost,
 });
 
-/** Thirty days of AI usage: mostly the server's key on GPT-4o mini, some chats on Claude. */
+/**
+ * Thirty days of AI usage: mostly the server's key on GPT-4o mini, some chats on Claude; per task, tags and chat
+ * first, and a few calls from before the task was recorded.
+ */
 const MONTH: AdminAiUsage = {
   days: 30,
   since: '2026-04-14T08:30:00.000Z',
@@ -42,6 +45,15 @@ const MONTH: AdminAiUsage = {
   byModel: [
     { model: 'openai/gpt-4o-mini', ...usage(371, 341_900, 48_100, 0.0805) },
     { model: 'anthropic/claude-3.5-haiku', ...usage(41, 44_300, 13_300, 0.1019) },
+  ],
+  byTask: [
+    { task: 'tag', ...usage(158, 105_000, 15_300, 0.0291) },
+    { task: 'chat', ...usage(74, 97_000, 21_900, 0.1063) },
+    { task: 'writing', ...usage(96, 88_500, 12_700, 0.0238) },
+    { task: 'summary', ...usage(38, 47_300, 7_300, 0.0127) },
+    { task: 'tone', ...usage(12, 29_000, 2_800, 0.0074) },
+    { task: 'moderation', ...usage(9, 5_600, 800, 0.0015) },
+    { task: null, ...usage(25, 13_800, 600, 0.0016) },
   ],
   byKey: [
     { key: 'server', ...usage(389, 362_000, 57_000, 0.1679) },
@@ -64,10 +76,11 @@ const SHOTS: Record<string, Shot> = {
   'admin-ai-usage': async (page, language) => {
     await openSocial(page, language, '/admin/ai-usage', { moderation: { isAdmin: true, ai: { usage: { 30: MONTH } } } });
     const totals = page.locator('.admin-totals');
-    const byModel = page.locator('.admin-table').filter({ hasText: label(language, 'adminUsageByModel') });
-    await expect(byModel).toContainText('anthropic/claude-3.5-haiku');
+    const tables = page.locator('.admin-usage-pair');
+    await expect(tables).toContainText('anthropic/claude-3.5-haiku');
+    await expect(tables).toContainText(label(language, 'aiTaskNotRecorded'));
     await page.mouse.move(0, 0);
-    await saveHelpScreenshot(page, language, 'admin-ai-usage', [page.locator('.admin-periods'), totals, byModel], { padding: 12 });
+    await saveHelpScreenshot(page, language, 'admin-ai-usage', [page.locator('.admin-periods'), totals, tables], { padding: 12 });
   },
   'admin-ai-access': async (page, language) => {
     await openSocial(page, language, '/admin/ai-access', {

@@ -75,6 +75,7 @@ describe('AiJournalRetagService', () => {
         model: 'provider/model',
       }),
     );
+    expect(usageService.reporter).toHaveBeenCalledWith({ userId: 7, source: 'personal', task: 'tag' });
   });
 
   it('returns an empty plan without resolving credentials for an empty journal', async () => {

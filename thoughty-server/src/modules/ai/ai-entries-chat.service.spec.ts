@@ -36,7 +36,7 @@ describe('AiEntriesChatService', () => {
     expect(request.messages[0]).toMatchObject({ role: 'system' });
     expect(request.messages[0].content).toContain('[1] 2026-11-16 — Garden\nPlanted tulips with Sam.');
     expect(request.messages.slice(1)).toEqual(messages);
-    expect(usageService.recordResponse).toHaveBeenCalledWith(4, 'server', 'anthropic/claude-haiku', expect.any(Object));
+    expect(usageService.recordResponse).toHaveBeenCalledWith({ userId: 4, source: 'server', task: 'chat' }, 'anthropic/claude-haiku', expect.any(Object));
     configService.getDecryptedConfig.mockResolvedValue('');
   });
 

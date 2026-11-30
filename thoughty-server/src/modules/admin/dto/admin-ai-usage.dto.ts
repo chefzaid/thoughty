@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional } from 'class-validator';
 import { StrictInt } from '@/common/validation';
+import { AI_TASKS, type AiTask } from '@/modules/ai/ai-tasks';
 
 /** The periods the usage report covers, in days. */
 export const AI_USAGE_PERIODS = [7, 30, 90] as const;
@@ -38,6 +39,16 @@ export class AiUsageTotalsDto {
 export class AiUsageByModelDto extends AiUsageTotalsDto {
   @ApiProperty({ example: 'openai/gpt-4o-mini', description: 'The model the provider answered with' })
   model!: string;
+}
+
+export class AiUsageByTaskDto extends AiUsageTotalsDto {
+  @ApiProperty({
+    enum: AI_TASKS,
+    nullable: true,
+    example: 'chat',
+    description: 'The AI task that made the calls; null for calls recorded before the task was',
+  })
+  task!: AiTask | null;
 }
 
 export class AiUsageByKeyDto extends AiUsageTotalsDto {
@@ -78,6 +89,12 @@ export class AdminAiUsageResponseDto {
 
   @ApiProperty({ type: [AiUsageByModelDto], description: 'Per model, the most tokens first' })
   byModel!: AiUsageByModelDto[];
+
+  @ApiProperty({
+    type: [AiUsageByTaskDto],
+    description: 'Per task, the most tokens first; the calls recorded before the task was last, as task null',
+  })
+  byTask!: AiUsageByTaskDto[];
 
   @ApiProperty({ type: [AiUsageByKeyDto], description: 'Per key: the deployment’s, and writers’ own' })
   byKey!: AiUsageByKeyDto[];

@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { AI_TASKS, type AiTask } from '../ai-tasks';
 
 export class SaveOpenRouterCredentialDto {
   @ApiProperty({
@@ -41,6 +42,21 @@ export class OpenRouterProviderUsageDto {
   @ApiProperty({ type: String, nullable: true }) expiresAt!: string | null;
 }
 
+/** One task's share of the writer's usage with their own key. */
+export class ThoughtyAiTaskUsageDto {
+  @ApiProperty({
+    enum: AI_TASKS,
+    nullable: true,
+    example: 'chat',
+    description: 'The AI task that made the calls; null for calls recorded before the task was',
+  })
+  task!: AiTask | null;
+
+  @ApiProperty() requests!: number;
+  @ApiProperty() totalTokens!: number;
+  @ApiProperty() cost!: number;
+}
+
 export class ThoughtyAiUsageDto {
   @ApiProperty() promptTokens!: number;
   @ApiProperty() completionTokens!: number;
@@ -49,6 +65,9 @@ export class ThoughtyAiUsageDto {
   @ApiProperty() cost!: number;
   @ApiProperty() requests!: number;
   @ApiProperty() periodDays!: number;
+
+  @ApiProperty({ type: [ThoughtyAiTaskUsageDto], description: 'Per task, the most tokens first; the calls recorded before the task was, last' })
+  byTask!: ThoughtyAiTaskUsageDto[];
 }
 
 export class OpenRouterUsageDashboardDto {

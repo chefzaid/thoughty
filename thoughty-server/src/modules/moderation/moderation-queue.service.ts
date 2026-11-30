@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { aiReadableEntrySql } from '@/common/diary-ai';
 import { FeatureFlagsService } from '@/common/feature-flags';
 import { AiModelDefaultsService } from '@/modules/ai/ai-model-defaults.service';
+import { AiUsageService } from '@/modules/ai/ai-usage.service';
 import type { ReportReason } from '@/database/entities';
 import { precheckEntry } from './moderation-precheck';
 import { HIDE_OVERDUE_SQL } from './moderation-cases.sql';
@@ -29,12 +30,14 @@ export class ModerationQueueService {
     private readonly dataSource: DataSource,
     private readonly featureFlags: FeatureFlagsService,
     private readonly modelDefaults: AiModelDefaultsService,
+    @Optional() private readonly usageService?: AiUsageService,
   ) {}
 
   /**
    * Classifies the reports waiting for it, the oldest first; returns how many it settled. A report is `not_checked`
    * when the `ai` flag is off, when the entry's diary keeps its entries from AI (off, ask each time, or the writer's
    * own model), or when the provider fails or answers something else than asked; it stays in the queue either way.
+   * What each answer used is recorded for the `moderation` task on the deployment's key, for no writer.
    */
   async precheckPending(limit = PRECHECK_BATCH_SIZE): Promise<number> {
     const rows = (await this.dataSource.query(
@@ -48,8 +51,9 @@ export class ModerationQueueService {
     if (rows.length === 0) return 0;
     const aiOn = await this.featureFlags.isEnabled('ai');
     const model = await this.modelDefaults.modelFor('moderation');
+    const onUsage = this.usageService?.reporter({ userId: null, source: 'server', task: 'moderation' });
     for (const row of rows) {
-      const result = aiOn && row.ai_readable ? await precheckEntry(row.reason, row, model) : null;
+      const result = aiOn && row.ai_readable ? await precheckEntry(row.reason, row, model, onUsage) : null;
       await this.dataSource.query(
         `UPDATE entry_reports SET ai_status = $2, ai_severity = $3, ai_rationale = $4, ai_model = $5
           WHERE id = $1 AND ai_status = 'pending'`,

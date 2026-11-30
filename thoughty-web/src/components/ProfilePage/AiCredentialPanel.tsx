@@ -4,6 +4,7 @@ import type {
   OpenRouterUsageDashboard,
 } from "../../services/api";
 import { useApiServices } from "../../hooks/useAppState";
+import AiUsageByTask from "./AiUsageByTask";
 import type { TranslationFunction } from "./types";
 import "./AiCredentialPanel.css";
 
@@ -230,6 +231,12 @@ function AiCredentialPanel({
                   <dd>{formatNumber(usage.thoughty.requests)}</dd>
                 </div>
               </dl>
+              <AiUsageByTask
+                rows={usage.thoughty.byTask}
+                formatNumber={formatNumber}
+                formatCost={formatCost}
+                t={t}
+              />
               <div className="ai-provider-usage">
                 <h4>{usage.provider.label || t("openRouterKeyUsage")}</h4>
                 <dl>

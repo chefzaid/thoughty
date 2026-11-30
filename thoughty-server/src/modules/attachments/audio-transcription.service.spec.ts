@@ -73,8 +73,7 @@ describe('AudioTranscriptionService', () => {
       input_audio: { data: Buffer.from('audio').toString('base64'), format: 'mp3' },
     });
     expect(usageService.recordResponse).toHaveBeenCalledWith(
-      7,
-      'personal',
+      { userId: 7, source: 'personal', task: 'transcription' },
       'openai/whisper-large-v3',
       payload,
     );

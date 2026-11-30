@@ -58,13 +58,13 @@ const article: HelpArticle = {
     {
       heading: 'Suivre l’utilisation de l’IA',
       paragraphs: [
-        '**Administration** › **Utilisation de l’IA** montre les appels à l’IA, les jetons et le coût des 7, 30 ou 90 derniers jours, par modèle, par clé (celle du serveur, ou celles des auteurs) et pour les auteurs qui ont utilisé le plus de jetons, désignés par leur nom d’utilisateur et leur identifiant seulement, jamais par ce qu’ils ont écrit.',
-        'Le coût est celui qu’a indiqué le fournisseur d’IA. L’utilisation n’enregistre pas la tâche de chaque appel.',
+        '**Administration** › **Utilisation de l’IA** montre les appels à l’IA, les jetons et le coût des 7, 30 ou 90 derniers jours, par modèle, par tâche (comme **Tags**, **Discussion** ou **Pré-examen des signalements**), par clé (celle du serveur, ou celles des auteurs) et pour les auteurs qui ont utilisé le plus de jetons, désignés par leur nom d’utilisateur et leur identifiant seulement, jamais par ce qu’ils ont écrit.',
+        'Le coût est celui qu’a indiqué le fournisseur d’IA. Les appels faits avant que Thoughty n’enregistre la tâche de chaque appel apparaissent comme **Non enregistrée**. Le pré-examen des signalements utilise la clé du serveur pour aucun auteur : il compte par modèle, par tâche et par clé, jamais parmi les auteurs.',
       ],
       screenshot: {
         id: 'admin-ai-usage',
-        alt: 'La page d’utilisation de l’IA pour les 30 derniers jours : les totaux des appels à l’IA, des jetons de requête, des jetons de réponse et du coût, puis le tableau Par modèle avec deux modèles, leurs appels, leurs jetons et leur coût.',
-        caption: 'Trente jours d’utilisation de l’IA, par modèle.',
+        alt: 'La page d’utilisation de l’IA pour les 30 derniers jours : les totaux des appels à l’IA, des jetons de requête, des jetons de réponse et du coût, puis le tableau Par modèle avec deux modèles et le tableau Par tâche avec Tags, Discussion, Reformulation, Résumés, Ton et humeur, Pré-examen des signalements et Non enregistrée, chacun avec ses appels, ses jetons et son coût.',
+        caption: 'Trente jours d’utilisation de l’IA, par modèle et par tâche.',
       },
     },
     {

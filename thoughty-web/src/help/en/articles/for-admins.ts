@@ -58,13 +58,13 @@ const article: HelpArticle = {
     {
       heading: 'Watch AI usage',
       paragraphs: [
-        '**Admin** › **AI usage** shows the AI calls, tokens and cost of the last 7, 30 or 90 days, by model, by key (the server’s, or the writers’ own) and for the writers who used the most tokens, named by username and id only, never by anything they wrote.',
-        'The cost is the one the AI provider reported. The usage does not record which task a call was for.',
+        '**Admin** › **AI usage** shows the AI calls, tokens and cost of the last 7, 30 or 90 days, by model, by task (such as **Tags**, **Chat** or **Report pre-check**), by key (the server’s, or the writers’ own) and for the writers who used the most tokens, named by username and id only, never by anything they wrote.',
+        'The cost is the one the AI provider reported. Calls made before Thoughty recorded each call’s task show as **Not recorded**. The report pre-check runs on the server’s key for no writer, so it counts by model, by task and by key, never among the writers.',
       ],
       screenshot: {
         id: 'admin-ai-usage',
-        alt: 'The AI usage page for the last 30 days: totals of AI calls, prompt tokens, answer tokens and cost, then the table By model with two models, their calls, tokens and cost.',
-        caption: 'Thirty days of AI usage, by model.',
+        alt: 'The AI usage page for the last 30 days: totals of AI calls, prompt tokens, answer tokens and cost, then the table By model with two models and the table By task with Tags, Chat, Rephrasing, Summaries, Tone and mood, Report pre-check and Not recorded, each with its calls, tokens and cost.',
+        caption: 'Thirty days of AI usage, by model and by task.',
       },
     },
     {

@@ -30,7 +30,7 @@ describe('AiMemoirFollowUpsService', () => {
     expect(body.model).toBe('mistral/small');
     expect(body.messages[0]).toMatchObject({ role: 'system', content: expect.stringContaining('memoir') });
     expect(body.messages[1].content).toContain('<memoir_answer>\nA fig tree by my window.\n</memoir_answer>');
-    expect(usageService.recordResponse).toHaveBeenCalledWith(4, 'server', 'mistral/small', expect.any(Object));
+    expect(usageService.recordResponse).toHaveBeenCalledWith({ userId: 4, source: 'server', task: 'prompt' }, 'mistral/small', expect.any(Object));
     configService.getDecryptedConfig.mockResolvedValue('');
   });
 

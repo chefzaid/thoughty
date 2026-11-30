@@ -5,6 +5,7 @@ import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import { createAdminService, type AdminAiUsage, type AiUsagePeriod } from '../../services/api';
 import { getPathForView } from '../../types';
 import { resolveLanguage } from '../../utils/language';
+import { pluralPhrase } from '../../utils/pluralPhrase';
 import PageHeader from '../PageHeader/PageHeader';
 import AdminUsageTable from './AdminUsageTable';
 import type { AdminPageProps } from './adminShared';
@@ -14,8 +15,9 @@ const PERIODS: readonly AiUsagePeriod[] = [7, 30, 90];
 
 /**
  * `/admin/ai-usage`, for admins (the API refuses anyone else with `ADMIN_ONLY`): the AI calls, tokens and cost of
- * the last 7, 30 or 90 days, per model and per key, and the writers who used the most tokens, by username and id
- * alone, each with a link to their AI access.
+ * the last 7, 30 or 90 days, per model, per task and per key, and the writers who used the most tokens, by username
+ * and id alone, each with a link to their AI access. Calls recorded before the task was show as "Not recorded", with
+ * a note giving how many there are.
  */
 function AdminAiUsagePage({ theme = 'dark', language, t }: AdminPageProps) {
     const service = useAuthenticatedService(createAdminService);
@@ -38,6 +40,7 @@ function AdminAiUsagePage({ theme = 'dark', language, t }: AdminPageProps) {
     }, [load]);
 
     const shown = usage?.days === days ? usage : null;
+    const notRecorded = shown?.byTask.find((row) => row.task === null)?.requests ?? 0;
 
     return (
         <section className={`admin-page ${theme}`} aria-labelledby="admin-usage-heading">
@@ -70,14 +73,28 @@ function AdminAiUsagePage({ theme = 'dark', language, t }: AdminPageProps) {
                         <div><dt>{t('adminUsageCost')}</dt><dd>{money.format(shown.totals.cost)}</dd></div>
                     </dl>
                     {shown.totals.requests === 0 && <p className="admin-state">{t('adminUsageEmpty')}</p>}
-                    <AdminUsageTable
-                        caption={t('adminUsageByModel')}
-                        head={t('adminUsageModel')}
-                        rows={shown.byModel.map((row) => ({ ...row, key: row.model, name: <code>{row.model}</code> }))}
-                        numbers={numbers}
-                        money={money}
-                        t={t}
-                    />
+                    <div className="admin-usage-pair">
+                        <AdminUsageTable
+                            caption={t('adminUsageByModel')}
+                            head={t('adminUsageModel')}
+                            rows={shown.byModel.map((row) => ({ ...row, key: row.model, name: <code>{row.model}</code> }))}
+                            numbers={numbers}
+                            money={money}
+                            t={t}
+                        />
+                        <AdminUsageTable
+                            caption={t('adminUsageByTask')}
+                            head={t('adminUsageTask')}
+                            rows={shown.byTask.map((row) => ({
+                                ...row,
+                                key: row.task ?? 'not-recorded',
+                                name: row.task ? t(`aiTask_${row.task}`) : t('aiTaskNotRecorded'),
+                            }))}
+                            numbers={numbers}
+                            money={money}
+                            t={t}
+                        />
+                    </div>
                     <AdminUsageTable
                         caption={t('adminUsageByKey')}
                         head={t('adminUsageKey')}
@@ -109,6 +126,9 @@ function AdminAiUsagePage({ theme = 'dark', language, t }: AdminPageProps) {
                         money={money}
                         t={t}
                     />
+                    {notRecorded > 0 && (
+                        <p className="admin-meta">{pluralPhrase(t, 'adminUsageNotRecordedShare', notRecorded, locale)}</p>
+                    )}
                     <p className="admin-meta">{t('adminUsageRecorded')}</p>
                 </>
             )}

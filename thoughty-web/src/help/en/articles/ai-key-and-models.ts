@@ -27,7 +27,8 @@ const article: HelpArticle = {
     {
       heading: 'Follow your usage',
       paragraphs: [
-        'With your own key, the **Usage dashboard** shows the tokens, requests and cost of your Thoughty activity over the last 30 days, and what your key has spent at OpenRouter.',
+        'With your own key, the **Usage dashboard** shows the tokens, requests and cost of your Thoughty activity over the last 30 days, in all and **By task** (such as **Tags**, **Chat** or **Summaries**), and what your key has spent at OpenRouter.',
+        'Calls made before Thoughty recorded each call’s task show as **Not recorded**.',
       ],
     },
     {

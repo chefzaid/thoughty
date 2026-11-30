@@ -1,5 +1,6 @@
 import { REPORT_SEVERITIES, type ReportReason, type ReportSeverity } from '@/database/entities';
 import { requestOpenRouterCompletion } from '@/modules/ai/openrouter-chat';
+import type { OpenRouterUsageReporter } from '@/modules/ai/ai-usage.service';
 import { UNTRUSTED_CONTENT_INSTRUCTION, untrustedBlock } from '@/modules/ai/untrusted-content';
 
 /** How much of an entry the pre-check reads. */
@@ -76,12 +77,13 @@ export function parsePrecheckAnswer(text: string): Omit<PrecheckResult, 'model'>
  * Classifies an entry against the reason it was reported for, with `model` (the `moderation` task's: an admin's
  * override, else `OPENROUTER_MODERATION_MODEL`, else `OPENROUTER_TAG_MODEL`, else `openai/gpt-4o-mini`; the operator's
  * choice, never a writer's, as no writer's model setting applies to someone else's entry); null when no AI is set up
- * or it fails.
+ * or it fails. `onUsage` records what an answer reports using (for the `moderation` task, for no writer).
  */
 export async function precheckEntry(
   reason: ReportReason,
   entry: { title: string | null; content: string },
   model: string,
+  onUsage?: OpenRouterUsageReporter,
 ): Promise<PrecheckResult | null> {
   const apiKey = moderationApiKey();
   if (!apiKey) return null;
@@ -95,6 +97,7 @@ export async function precheckEntry(
       { role: 'user', content: prompt.user },
     ],
   });
+  if (answer) await onUsage?.(answer.response, model);
   const result = answer ? parsePrecheckAnswer(answer.text) : null;
   return result ? { ...result, model } : null;
 }

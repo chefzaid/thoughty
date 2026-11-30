@@ -5732,7 +5732,15 @@
                     "totalTokens": 1,
                     "cost": 1,
                     "requests": 1,
-                    "periodDays": 1
+                    "periodDays": 1,
+                    "byTask": [
+                      {
+                        "task": "chat",
+                        "requests": 1,
+                        "totalTokens": 1,
+                        "cost": 1
+                      }
+                    ]
                   }
                 }
               }
@@ -16335,6 +16343,17 @@
                       "totalTokens": 96000,
                       "cost": 0.0412,
                       "model": "openai/gpt-4o-mini"
+                    }
+                  ],
+                  "byTask": [
+                    {
+                      "requests": 120,
+                      "promptTokens": 84000,
+                      "completionTokens": 12000,
+                      "reasoningTokens": 0,
+                      "totalTokens": 96000,
+                      "cost": 0.0412,
+                      "task": "chat"
                     }
                   ],
                   "byKey": [
@@ -28372,6 +28391,50 @@
           "expiresAt": "2026-06-24T10:00:00.000Z"
         }
       },
+      "ThoughtyAiTaskUsageDto": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "enum": [
+              "tag",
+              "writing",
+              "chat",
+              "tone",
+              "summary",
+              "prompt",
+              "book",
+              "embedding",
+              "transcription",
+              "moderation"
+            ],
+            "nullable": true,
+            "example": "chat",
+            "description": "The AI task that made the calls; null for calls recorded before the task was"
+          },
+          "requests": {
+            "type": "number"
+          },
+          "totalTokens": {
+            "type": "number"
+          },
+          "cost": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "task",
+          "requests",
+          "totalTokens",
+          "cost"
+        ],
+        "example": {
+          "task": "chat",
+          "requests": 1,
+          "totalTokens": 1,
+          "cost": 1
+        }
+      },
       "ThoughtyAiUsageDto": {
         "type": "object",
         "properties": {
@@ -28395,6 +28458,13 @@
           },
           "periodDays": {
             "type": "number"
+          },
+          "byTask": {
+            "description": "Per task, the most tokens first; the calls recorded before the task was, last",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ThoughtyAiTaskUsageDto"
+            }
           }
         },
         "required": [
@@ -28404,7 +28474,8 @@
           "totalTokens",
           "cost",
           "requests",
-          "periodDays"
+          "periodDays",
+          "byTask"
         ],
         "example": {
           "promptTokens": 1,
@@ -28413,7 +28484,15 @@
           "totalTokens": 1,
           "cost": 1,
           "requests": 1,
-          "periodDays": 1
+          "periodDays": 1,
+          "byTask": [
+            {
+              "task": "chat",
+              "requests": 1,
+              "totalTokens": 1,
+              "cost": 1
+            }
+          ]
         }
       },
       "OpenRouterUsageDashboardDto": {
@@ -28449,7 +28528,15 @@
             "totalTokens": 1,
             "cost": 1,
             "requests": 1,
-            "periodDays": 1
+            "periodDays": 1,
+            "byTask": [
+              {
+                "task": "chat",
+                "requests": 1,
+                "totalTokens": 1,
+                "cost": 1
+              }
+            ]
           }
         }
       },
@@ -36363,6 +36450,73 @@
           "model": "openai/gpt-4o-mini"
         }
       },
+      "AiUsageByTaskDto": {
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "number",
+            "example": 120,
+            "description": "AI calls the provider answered with usage"
+          },
+          "promptTokens": {
+            "type": "number",
+            "example": 84000
+          },
+          "completionTokens": {
+            "type": "number",
+            "example": 12000
+          },
+          "reasoningTokens": {
+            "type": "number",
+            "example": 0
+          },
+          "totalTokens": {
+            "type": "number",
+            "example": 96000
+          },
+          "cost": {
+            "type": "number",
+            "example": 0.0412,
+            "description": "In US dollars, as the provider reported it (0 when it reported none)"
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "tag",
+              "writing",
+              "chat",
+              "tone",
+              "summary",
+              "prompt",
+              "book",
+              "embedding",
+              "transcription",
+              "moderation"
+            ],
+            "nullable": true,
+            "example": "chat",
+            "description": "The AI task that made the calls; null for calls recorded before the task was"
+          }
+        },
+        "required": [
+          "requests",
+          "promptTokens",
+          "completionTokens",
+          "reasoningTokens",
+          "totalTokens",
+          "cost",
+          "task"
+        ],
+        "example": {
+          "requests": 120,
+          "promptTokens": 84000,
+          "completionTokens": 12000,
+          "reasoningTokens": 0,
+          "totalTokens": 96000,
+          "cost": 0.0412,
+          "task": "chat"
+        }
+      },
       "AiUsageByKeyDto": {
         "type": "object",
         "properties": {
@@ -36494,6 +36648,13 @@
               "$ref": "#/components/schemas/AiUsageByModelDto"
             }
           },
+          "byTask": {
+            "description": "Per task, the most tokens first; the calls recorded before the task was last, as task null",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiUsageByTaskDto"
+            }
+          },
           "byKey": {
             "description": "Per key: the deployment’s, and writers’ own",
             "type": "array",
@@ -36514,6 +36675,7 @@
           "since",
           "totals",
           "byModel",
+          "byTask",
           "byKey",
           "topWriters"
         ],
@@ -36537,6 +36699,17 @@
               "totalTokens": 96000,
               "cost": 0.0412,
               "model": "openai/gpt-4o-mini"
+            }
+          ],
+          "byTask": [
+            {
+              "requests": 120,
+              "promptTokens": 84000,
+              "completionTokens": 12000,
+              "reasoningTokens": 0,
+              "totalTokens": 96000,
+              "cost": 0.0412,
+              "task": "chat"
             }
           ],
           "byKey": [

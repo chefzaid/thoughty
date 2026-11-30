@@ -5,6 +5,7 @@ import type {
   AdminAiUsageResponseDto,
   AiUsageByKeyDto,
   AiUsageByModelDto,
+  AiUsageByTaskDto,
   AiUsagePeriod,
   AiUsageTotalsDto,
   AiUsageWriterDto,
@@ -58,9 +59,10 @@ const NO_USAGE: AiUsageTotalsDto = {
 };
 
 /**
- * Admin › AI usage: what `ai_usage_events` recorded over the period (each answered AI call with its model, key,
- * tokens and the cost the provider reported), per model, per key, and the writers who used the most tokens, by
- * name and id. The rows hold no text and no task, so neither can be shown.
+ * Admin › AI usage: what `ai_usage_events` recorded over the period (each answered AI call with its task, model,
+ * key, tokens and the cost the provider reported), per model, per task, per key, and the writers who used the most
+ * tokens, by name and id. The rows hold no text. Rows from before the task was recorded have none (task null); the
+ * moderation pre-check's have no writer, so they count everywhere but among the writers.
  */
 @Injectable()
 export class AdminAiUsageService {
@@ -68,10 +70,15 @@ export class AdminAiUsageService {
 
   async report(days: AiUsagePeriod, now = new Date()): Promise<AdminAiUsageResponseDto> {
     const since = new Date(now.getTime() - days * DAY_MS);
-    const [byModelRows, byKeyRows, writerRows] = (await Promise.all([
+    const [byModelRows, byTaskRows, byKeyRows, writerRows] = (await Promise.all([
       this.dataSource.query(
         `SELECT model, ${SUMS} FROM ai_usage_events WHERE created_at >= $1
           GROUP BY model ORDER BY total_tokens DESC, requests DESC, model`,
+        [since],
+      ),
+      this.dataSource.query(
+        `SELECT task, ${SUMS} FROM ai_usage_events WHERE created_at >= $1
+          GROUP BY task ORDER BY task IS NULL, total_tokens DESC, requests DESC, task`,
         [since],
       ),
       this.dataSource.query(
@@ -94,11 +101,13 @@ export class AdminAiUsageService {
       ),
     ])) as [
       (SumsRow & { model: string })[],
+      (SumsRow & { task: AiUsageByTaskDto['task'] })[],
       (SumsRow & { key: 'server' | 'personal' })[],
       { id: number; username: string; ai_disabled: boolean; requests: number; total_tokens: string; cost: string }[],
     ];
     const byKey: AiUsageByKeyDto[] = byKeyRows.map((row) => ({ key: row.key, ...toTotals(row) }));
     const byModel: AiUsageByModelDto[] = byModelRows.map((row) => ({ model: row.model, ...toTotals(row) }));
+    const byTask: AiUsageByTaskDto[] = byTaskRows.map((row) => ({ task: row.task, ...toTotals(row) }));
     const topWriters: AiUsageWriterDto[] = writerRows.map((row) => ({
       id: Number(row.id),
       username: row.username,
@@ -112,6 +121,7 @@ export class AdminAiUsageService {
       since: since.toISOString(),
       totals: byKey.reduce<AiUsageTotalsDto>(addTotals, NO_USAGE),
       byModel,
+      byTask,
       byKey,
       topWriters,
     };

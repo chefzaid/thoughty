@@ -370,3 +370,16 @@
     outline: 3px solid #38bdf8;
     outline-offset: 2px;
 }
+
+/* AI usage: the per-model and per-task tables side by side when there is room */
+.admin-usage-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.25rem 1.5rem;
+    align-items: start;
+    margin-bottom: 1.25rem;
+}
+
+.admin-usage-pair .admin-table-wrap {
+    margin-bottom: 0;
+}

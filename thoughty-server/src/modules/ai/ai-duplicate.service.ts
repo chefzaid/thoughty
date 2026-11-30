@@ -63,7 +63,7 @@ export class AiDuplicateService {
       apiKey: credential.apiKey,
       model,
       entries,
-      onUsage: this.usageService?.reporter(userId, credential.source),
+      onUsage: this.usageService?.reporter({ userId, source: credential.source, task: 'tone' }),
     });
     const entriesById = new Map(entries.map((entry) => [entry.id, entry]));
 

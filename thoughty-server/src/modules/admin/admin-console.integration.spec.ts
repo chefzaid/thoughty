@@ -265,33 +265,42 @@ describePostgres('Admin console on PostgreSQL', () => {
     expect((await new NotificationsService(dataSource.getRepository(NotificationRead)).list(ids.lena)).notifications).toEqual([]);
   });
 
-  it('reports usage per model, per key and per writer over the period, leaving out accounts being deleted', async () => {
+  it('reports usage per model, per task, per key and per writer over the period, leaving out accounts being deleted', async () => {
     const now = new Date();
-    const usage = (userId: number, source: string, model: string, tokens: number, cost: number, daysAgo = 1) =>
+    const usage = (userId: number | null, source: string, model: string, tokens: number, cost: number, daysAgo = 1, task: string | null = 'chat') =>
       query(
-        `INSERT INTO ai_usage_events (user_id, credential_source, model, prompt_tokens, completion_tokens, total_tokens, cost, created_at)
-         VALUES ($1, $2, $3, $4, 10, $5, $6, $7)`,
-        [userId, source, model, tokens - 10, tokens, cost, new Date(now.getTime() - daysAgo * 86_400_000)],
+        `INSERT INTO ai_usage_events (user_id, credential_source, model, task, prompt_tokens, completion_tokens, total_tokens, cost, created_at)
+         VALUES ($1, $2, $3, $4, $5, 10, $6, $7, $8)`,
+        [userId, source, model, task, tokens - 10, tokens, cost, new Date(now.getTime() - daysAgo * 86_400_000)],
       );
     await query('DELETE FROM ai_usage_events');
-    await usage(ids.maya, 'server', 'openai/gpt-4o-mini', 100, 0.001);
+    await usage(ids.maya, 'server', 'openai/gpt-4o-mini', 100, 0.001, 1, 'tag');
     await usage(ids.maya, 'server', 'openai/gpt-4o-mini', 300, 0.003);
-    await usage(ids.lena, 'personal', 'anthropic/claude-3.5-haiku', 200, 0);
+    await usage(ids.lena, 'personal', 'anthropic/claude-3.5-haiku', 200, 0, 1, null);
     await usage(ids.gone, 'server', 'openai/gpt-4o-mini', 1000, 0.01);
     await usage(ids.lena, 'server', 'openai/gpt-4o-mini', 5000, 0.05, 40);
+    // The report pre-check, for no writer
+    await usage(null, 'server', 'openai/gpt-4o-mini', 60, 0.0006, 2, 'moderation');
     await query('UPDATE users SET deleted_at = CURRENT_TIMESTAMP WHERE id = $1', [ids.gone]);
     await access.set(ids.owner, ids.lena, { enabled: false, note: 'Test' });
     const report = new AdminAiUsageService(dataSource);
 
     const month = await report.report(30, now);
 
-    expect(month.totals).toEqual({ requests: 4, promptTokens: 1560, completionTokens: 40, reasoningTokens: 0, totalTokens: 1600, cost: 0.014 });
+    expect(month.totals).toEqual({ requests: 5, promptTokens: 1610, completionTokens: 50, reasoningTokens: 0, totalTokens: 1660, cost: 0.0146 });
     expect(month.byModel).toEqual([
-      expect.objectContaining({ model: 'openai/gpt-4o-mini', requests: 3, totalTokens: 1400, cost: 0.014 }),
+      expect.objectContaining({ model: 'openai/gpt-4o-mini', requests: 4, totalTokens: 1460, cost: 0.0146 }),
       expect.objectContaining({ model: 'anthropic/claude-3.5-haiku', requests: 1, totalTokens: 200, cost: 0 }),
     ]);
+    expect(month.byTask).toEqual([
+      expect.objectContaining({ task: 'chat', requests: 2, totalTokens: 1300, cost: 0.013 }),
+      expect.objectContaining({ task: 'tag', requests: 1, totalTokens: 100, cost: 0.001 }),
+      expect.objectContaining({ task: 'moderation', requests: 1, totalTokens: 60, cost: 0.0006 }),
+      // Recorded before the task was, so last whatever its tokens
+      expect.objectContaining({ task: null, requests: 1, totalTokens: 200, cost: 0 }),
+    ]);
     expect(month.byKey).toEqual([
-      expect.objectContaining({ key: 'server', requests: 3 }),
+      expect.objectContaining({ key: 'server', requests: 4 }),
       expect.objectContaining({ key: 'personal', requests: 1 }),
     ]);
     expect(month.topWriters).toEqual([
@@ -299,7 +308,8 @@ describePostgres('Admin console on PostgreSQL', () => {
       { id: ids.lena, username: 'lena', aiDisabled: true, requests: 1, totalTokens: 200, cost: 0 },
     ]);
     const quarter = await report.report(90, now);
-    expect(quarter.totals.totalTokens).toBe(6600);
+    expect(quarter.totals.totalTokens).toBe(6660);
+    expect(quarter.byTask[0]).toEqual(expect.objectContaining({ task: 'chat', totalTokens: 6300 }));
     expect(quarter.topWriters[0]).toEqual(expect.objectContaining({ username: 'lena', totalTokens: 5200 }));
     expect((await report.report(7, now)).byModel).toHaveLength(2);
     await access.set(ids.owner, ids.lena, { enabled: true, note: 'Test over' });

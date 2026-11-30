@@ -40,6 +40,18 @@ describe('ModerationQueueService', () => {
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
   });
 
+  it('records each answer’s usage for the moderation task on the deployment’s key, for no writer', async () => {
+    dataSource.query.mockResolvedValueOnce(pending).mockResolvedValue([]);
+    const reported = jest.fn().mockResolvedValue(undefined);
+    const usage = { reporter: jest.fn().mockReturnValue(reported) };
+
+    await new ModerationQueueService(dataSource as never, featureFlagsWith(), modelDefaultsWith(), usage as never).precheckPending();
+
+    expect(usage.reporter).toHaveBeenCalledWith({ userId: null, source: 'server', task: 'moderation' });
+    expect(reported).toHaveBeenCalledTimes(1);
+    expect(reported).toHaveBeenCalledWith(expect.anything(), 'openai/gpt-4o-mini');
+  });
+
   it('checks with the model an admin chose for the moderation task', async () => {
     dataSource.query.mockResolvedValueOnce(pending.slice(0, 1)).mockResolvedValue([]);
 

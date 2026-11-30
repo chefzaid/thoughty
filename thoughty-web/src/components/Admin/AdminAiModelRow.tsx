@@ -26,7 +26,7 @@ function AdminAiModelRow({ task, dates, onSave, onClear, t }: AdminAiModelRowPro
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
     const id = useId();
-    const name = t(`adminAiTask_${task.task}`);
+    const name = t(`aiTask_${task.task}`);
     const override = task.override;
 
     const run = async (action: () => Promise<string | null>) => {

@@ -11,11 +11,15 @@ describe('AdminAiUsageService', () => {
     cost,
   });
 
-  it('reports the period per model, per key and its top writers, by name and id only', async () => {
+  it('reports the period per model, per task, per key and its top writers, by name and id only', async () => {
     const dataSource = {
       query: jest
         .fn()
         .mockResolvedValueOnce([{ model: 'openai/gpt-4o-mini', ...sums(3, 300, '0.003') }])
+        .mockResolvedValueOnce([
+          { task: 'chat', ...sums(2, 250, '0.0025') },
+          { task: null, ...sums(1, 50, '0.0005') },
+        ])
         .mockResolvedValueOnce([
           { key: 'server', ...sums(2, 200, '0.002') },
           { key: 'personal', ...sums(1, 100, '0.00100000') },
@@ -29,8 +33,9 @@ describe('AdminAiUsageService', () => {
 
     const since = new Date('2026-11-23T09:00:00Z');
     expect(dataSource.query.mock.calls.every(([, parameters]) => parameters[0].getTime() === since.getTime())).toBe(true);
-    expect(dataSource.query.mock.calls[2][1]).toEqual([since, 'aiAccessDisabledAt', AI_USAGE_TOP_WRITERS]);
-    expect(dataSource.query.mock.calls[2][0]).toContain('u.deleted_at IS NULL');
+    expect(dataSource.query.mock.calls[1][0]).toContain('GROUP BY task ORDER BY task IS NULL, total_tokens DESC');
+    expect(dataSource.query.mock.calls[3][1]).toEqual([since, 'aiAccessDisabledAt', AI_USAGE_TOP_WRITERS]);
+    expect(dataSource.query.mock.calls[3][0]).toContain('u.deleted_at IS NULL');
     expect(dataSource.query.mock.calls.map(([sql]) => sql).join()).not.toMatch(/content|title|body/);
     expect(report).toEqual({
       days: 7,
@@ -38,6 +43,10 @@ describe('AdminAiUsageService', () => {
       totals: { requests: 3, promptTokens: 280, completionTokens: 20, reasoningTokens: 0, totalTokens: 300, cost: 0.003 },
       byModel: [
         { model: 'openai/gpt-4o-mini', requests: 3, promptTokens: 290, completionTokens: 10, reasoningTokens: 0, totalTokens: 300, cost: 0.003 },
+      ],
+      byTask: [
+        expect.objectContaining({ task: 'chat', requests: 2, totalTokens: 250, cost: 0.0025 }),
+        expect.objectContaining({ task: null, requests: 1, totalTokens: 50, cost: 0.0005 }),
       ],
       byKey: [
         expect.objectContaining({ key: 'server', requests: 2, totalTokens: 200 }),
@@ -53,6 +62,6 @@ describe('AdminAiUsageService', () => {
     const report = await new AdminAiUsageService(dataSource as never).report(90);
 
     expect(report.totals).toEqual({ requests: 0, promptTokens: 0, completionTokens: 0, reasoningTokens: 0, totalTokens: 0, cost: 0 });
-    expect(report).toEqual(expect.objectContaining({ days: 90, byModel: [], byKey: [], topWriters: [] }));
+    expect(report).toEqual(expect.objectContaining({ days: 90, byModel: [], byTask: [], byKey: [], topWriters: [] }));
   });
 });

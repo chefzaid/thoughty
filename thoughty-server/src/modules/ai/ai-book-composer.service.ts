@@ -221,7 +221,7 @@ export class AiBookComposerService {
     }
 
     const data = (await response.json()) as OpenRouterResponse;
-    await this.usageService?.recordResponse(userId, credential.source, model, data);
+    await this.usageService?.recordResponse({ userId, source: credential.source, task: 'book' }, model, data);
     const content = data.choices?.[0]?.message?.content?.trim();
     if (!content) {
       throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED', 'No response received from OpenRouter');

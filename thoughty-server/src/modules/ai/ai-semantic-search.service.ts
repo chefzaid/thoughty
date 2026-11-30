@@ -60,7 +60,7 @@ export class AiSemanticSearchService {
       apiKey: credential.apiKey,
       model: await this.modelDefaults.modelFor('embedding'),
       input,
-      onUsage: this.usageService?.reporter(userId, credential.source),
+      onUsage: this.usageService?.reporter({ userId, source: credential.source, task: 'embedding' }),
     });
 
     return {

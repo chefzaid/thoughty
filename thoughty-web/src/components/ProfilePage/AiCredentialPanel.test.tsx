@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getTranslation } from "../../utils/translations";
 import AiCredentialPanel from "./AiCredentialPanel";
@@ -53,6 +53,7 @@ const dashboard = {
     cost: 0.05,
     requests: 4,
     periodDays: 30,
+    byTask: [] as { task: "chat" | "tag" | null; requests: number; totalTokens: number; cost: number }[],
   },
 };
 
@@ -89,6 +90,39 @@ describe("AiCredentialPanel", () => {
     expect(await screen.findByText("1,500")).toBeInTheDocument();
     expect(screen.getByText("$2.50")).toBeInTheDocument();
     expect(screen.getByText("thoughtyUsagePeriod:30")).toBeInTheDocument();
+  });
+
+  it("breaks the writer's own-key usage down per task, in English and French", async () => {
+    const byTask = [
+      { task: "chat" as const, requests: 3, totalTokens: 1100, cost: 0.04 },
+      { task: null, requests: 1, totalTokens: 400, cost: 0.01 },
+    ];
+    getUsageDashboard.mockResolvedValue({ data: { ...dashboard, thoughty: { ...dashboard.thoughty, byTask } }, error: null });
+    const { unmount } = render(
+      <AiCredentialPanel t={(key, params) => getTranslation("en", key, params)} onCredentialChanged={vi.fn()} />,
+    );
+
+    const table = await screen.findByRole("table", { name: "By task" });
+    expect(within(table).getByRole("row", { name: /Chat/ })).toHaveTextContent("Chat31,100$0.04");
+    expect(within(table).getByRole("row", { name: /Not recorded/ })).toHaveTextContent("Not recorded1400$0.01");
+    expect(screen.getByText(/calls made before Thoughty recorded the task/)).toBeInTheDocument();
+    unmount();
+
+    getUsageDashboard.mockResolvedValue({
+      data: { ...dashboard, thoughty: { ...dashboard.thoughty, byTask: byTask.slice(0, 1) } },
+      error: null,
+    });
+    render(<AiCredentialPanel t={(key, params) => getTranslation("fr", key, params)} onCredentialChanged={vi.fn()} />);
+    const french = await screen.findByRole("table", { name: "Par tâche" });
+    expect(within(french).getByText("Discussion")).toBeInTheDocument();
+    expect(screen.queryByText(/Non enregistrée/)).not.toBeInTheDocument();
+  });
+
+  it("shows no task table before any own-key call", async () => {
+    render(<AiCredentialPanel t={t} onCredentialChanged={vi.fn()} />);
+    await screen.findByText("...value");
+
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
   it("names the key field by its label alone, apart from the show button", async () => {

@@ -6662,13 +6662,40 @@ export interface components {
         };
         /**
          * @example {
+         *       "task": "chat",
+         *       "requests": 1,
+         *       "totalTokens": 1,
+         *       "cost": 1
+         *     }
+         */
+        ThoughtyAiTaskUsageDto: {
+            /**
+             * @description The AI task that made the calls; null for calls recorded before the task was
+             * @example chat
+             * @enum {string|null}
+             */
+            task: "tag" | "writing" | "chat" | "tone" | "summary" | "prompt" | "book" | "embedding" | "transcription" | "moderation" | null;
+            requests: number;
+            totalTokens: number;
+            cost: number;
+        };
+        /**
+         * @example {
          *       "promptTokens": 1,
          *       "completionTokens": 1,
          *       "reasoningTokens": 1,
          *       "totalTokens": 1,
          *       "cost": 1,
          *       "requests": 1,
-         *       "periodDays": 1
+         *       "periodDays": 1,
+         *       "byTask": [
+         *         {
+         *           "task": "chat",
+         *           "requests": 1,
+         *           "totalTokens": 1,
+         *           "cost": 1
+         *         }
+         *       ]
          *     }
          */
         ThoughtyAiUsageDto: {
@@ -6679,6 +6706,8 @@ export interface components {
             cost: number;
             requests: number;
             periodDays: number;
+            /** @description Per task, the most tokens first; the calls recorded before the task was, last */
+            byTask: components["schemas"]["ThoughtyAiTaskUsageDto"][];
         };
         /**
          * @example {
@@ -6700,7 +6729,15 @@ export interface components {
          *         "totalTokens": 1,
          *         "cost": 1,
          *         "requests": 1,
-         *         "periodDays": 1
+         *         "periodDays": 1,
+         *         "byTask": [
+         *           {
+         *             "task": "chat",
+         *             "requests": 1,
+         *             "totalTokens": 1,
+         *             "cost": 1
+         *           }
+         *         ]
          *       }
          *     }
          */
@@ -11683,6 +11720,43 @@ export interface components {
          *       "reasoningTokens": 0,
          *       "totalTokens": 96000,
          *       "cost": 0.0412,
+         *       "task": "chat"
+         *     }
+         */
+        AiUsageByTaskDto: {
+            /**
+             * @description AI calls the provider answered with usage
+             * @example 120
+             */
+            requests: number;
+            /** @example 84000 */
+            promptTokens: number;
+            /** @example 12000 */
+            completionTokens: number;
+            /** @example 0 */
+            reasoningTokens: number;
+            /** @example 96000 */
+            totalTokens: number;
+            /**
+             * @description In US dollars, as the provider reported it (0 when it reported none)
+             * @example 0.0412
+             */
+            cost: number;
+            /**
+             * @description The AI task that made the calls; null for calls recorded before the task was
+             * @example chat
+             * @enum {string|null}
+             */
+            task: "tag" | "writing" | "chat" | "tone" | "summary" | "prompt" | "book" | "embedding" | "transcription" | "moderation" | null;
+        };
+        /**
+         * @example {
+         *       "requests": 120,
+         *       "promptTokens": 84000,
+         *       "completionTokens": 12000,
+         *       "reasoningTokens": 0,
+         *       "totalTokens": 96000,
+         *       "cost": 0.0412,
          *       "key": "server"
          *     }
          */
@@ -11762,6 +11836,17 @@ export interface components {
          *           "model": "openai/gpt-4o-mini"
          *         }
          *       ],
+         *       "byTask": [
+         *         {
+         *           "requests": 120,
+         *           "promptTokens": 84000,
+         *           "completionTokens": 12000,
+         *           "reasoningTokens": 0,
+         *           "totalTokens": 96000,
+         *           "cost": 0.0412,
+         *           "task": "chat"
+         *         }
+         *       ],
          *       "byKey": [
          *         {
          *           "requests": 120,
@@ -11799,6 +11884,8 @@ export interface components {
             totals: components["schemas"]["AiUsageTotalsDto"];
             /** @description Per model, the most tokens first */
             byModel: components["schemas"]["AiUsageByModelDto"][];
+            /** @description Per task, the most tokens first; the calls recorded before the task was last, as task null */
+            byTask: components["schemas"]["AiUsageByTaskDto"][];
             /** @description Per key: the deployment’s, and writers’ own */
             byKey: components["schemas"]["AiUsageByKeyDto"][];
             /** @description The 20 writers who used the most tokens (accounts being deleted left out) */
@@ -19788,7 +19875,15 @@ export interface operations {
                      *         "totalTokens": 1,
                      *         "cost": 1,
                      *         "requests": 1,
-                     *         "periodDays": 1
+                     *         "periodDays": 1,
+                     *         "byTask": [
+                     *           {
+                     *             "task": "chat",
+                     *             "requests": 1,
+                     *             "totalTokens": 1,
+                     *             "cost": 1
+                     *           }
+                     *         ]
                      *       }
                      *     }
                      */
@@ -27888,6 +27983,17 @@ export interface operations {
                      *           "totalTokens": 96000,
                      *           "cost": 0.0412,
                      *           "model": "openai/gpt-4o-mini"
+                     *         }
+                     *       ],
+                     *       "byTask": [
+                     *         {
+                     *           "requests": 120,
+                     *           "promptTokens": 84000,
+                     *           "completionTokens": 12000,
+                     *           "reasoningTokens": 0,
+                     *           "totalTokens": 96000,
+                     *           "cost": 0.0412,
+                     *           "task": "chat"
                      *         }
                      *       ],
                      *       "byKey": [

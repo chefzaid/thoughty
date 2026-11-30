@@ -60,7 +60,7 @@ export class AiJournalRetagService {
       apiKey: credential.apiKey,
       model,
       entries,
-      onUsage: this.usageService.reporter(userId, credential.source),
+      onUsage: this.usageService.reporter({ userId, source: credential.source, task: 'tag' }),
     });
     if (plan.themes.length === 0 || plan.assignments.length === 0) {
       throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED', 'OpenRouter returned an invalid journal retag plan');

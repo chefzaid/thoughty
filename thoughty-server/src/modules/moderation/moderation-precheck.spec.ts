@@ -65,8 +65,16 @@ describe('moderation pre-check', () => {
     expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
     expect(JSON.parse(String(init.body))).toEqual(expect.objectContaining({ model: 'moderation/model', temperature: 0 }));
 
+    const onUsage = jest.fn().mockResolvedValue(undefined);
+    globalThis.fetch = jest.fn(async () => Response.json({ choices: [{ message: { content: 'Not JSON' } }], usage: { total_tokens: 9 } })) as never;
+    // An answer that is not the JSON asked for still used tokens
+    await expect(precheckEntry('spam', { title: null, content: 'Buy now' }, 'moderation/model', onUsage)).resolves.toBeNull();
+    expect(onUsage).toHaveBeenCalledWith(expect.objectContaining({ usage: { total_tokens: 9 } }), 'moderation/model');
+
+    onUsage.mockClear();
     globalThis.fetch = jest.fn(async () => new Response('down', { status: 502 })) as never;
-    await expect(precheckEntry('spam', { title: null, content: 'Buy now' }, 'moderation/model')).resolves.toBeNull();
+    await expect(precheckEntry('spam', { title: null, content: 'Buy now' }, 'moderation/model', onUsage)).resolves.toBeNull();
+    expect(onUsage).not.toHaveBeenCalled();
     globalThis.fetch = jest.fn(async () => Promise.reject(new TypeError('offline'))) as never;
     await expect(precheckEntry('spam', { title: null, content: 'Buy now' }, 'moderation/model')).resolves.toBeNull();
     globalThis.fetch = jest.fn(async () => Response.json({ choices: [] })) as never;

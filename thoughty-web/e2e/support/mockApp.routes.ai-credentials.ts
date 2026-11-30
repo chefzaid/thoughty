@@ -81,6 +81,12 @@ export async function handleAiCredentialRoutes({
         cost: 0.05,
         requests: 4,
         periodDays: 30,
+        // The writer's own-key calls per task; the last from before each call's task was recorded
+        byTask: [
+          { task: "chat", requests: 2, totalTokens: 1000, cost: 0.035 },
+          { task: "tag", requests: 1, totalTokens: 300, cost: 0.01 },
+          { task: null, requests: 1, totalTokens: 200, cost: 0.005 },
+        ],
       },
     });
     return true;

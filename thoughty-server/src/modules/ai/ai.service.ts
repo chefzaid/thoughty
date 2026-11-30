@@ -131,7 +131,7 @@ export class AiService {
         content: dto.content,
         existingTags,
         maxTags,
-        onUsage: this.usageService?.reporter(userId, credential.source),
+        onUsage: this.usageService?.reporter({ userId, source: credential.source, task: 'tag' }),
       }),
     };
   }
@@ -160,7 +160,7 @@ export class AiService {
         content,
         existingTags,
         maxTags: Math.min(Math.max(maxTags, 1), 10),
-        onUsage: this.usageService?.reporter(userId, credential.source),
+        onUsage: this.usageService?.reporter({ userId, source: credential.source, task: 'tag' }),
       });
     } catch {
       return [];
@@ -205,7 +205,7 @@ export class AiService {
     }
 
     const data = (await response.json()) as OpenRouterResponse;
-    await this.usageService?.recordResponse(userId, credential.source, model, data);
+    await this.usageService?.recordResponse({ userId, source: credential.source, task: 'writing' }, model, data);
     const corrected = unwrapBlock('text', data.choices?.[0]?.message?.content?.trim() ?? '').trim();
 
     return { content: corrected || dto.content };
@@ -228,7 +228,7 @@ export class AiService {
       content: entry.content,
       apiKey: credential.apiKey,
       model,
-      onUsage: this.usageService?.reporter(userId, credential.source),
+      onUsage: this.usageService?.reporter({ userId, source: credential.source, task: 'summary' }),
     });
     return { summary };
   }
@@ -259,7 +259,7 @@ export class AiService {
         model,
         themes,
         recentThemes,
-        onUsage: this.usageService?.reporter(userId, credential.source),
+        onUsage: this.usageService?.reporter({ userId, source: credential.source, task: 'prompt' }),
       }),
     };
   }
@@ -307,7 +307,7 @@ export class AiService {
     }
 
     const data = (await response.json()) as OpenRouterResponse;
-    await this.usageService?.recordResponse(userId, credential.source, model, data);
+    await this.usageService?.recordResponse({ userId, source: credential.source, task: 'chat' }, model, data);
     const reply = data.choices?.[0]?.message?.content?.trim();
 
     if (!reply) {
@@ -417,7 +417,7 @@ export class AiService {
       }
 
       const data = (await response.json()) as OpenRouterResponse;
-      await this.usageService?.recordResponse(userId, credential.source, model, data);
+      await this.usageService?.recordResponse({ userId, source: credential.source, task: 'tone' }, model, data);
       const rawContent = data.choices?.[0]?.message?.content?.trim();
 
       if (!rawContent) {

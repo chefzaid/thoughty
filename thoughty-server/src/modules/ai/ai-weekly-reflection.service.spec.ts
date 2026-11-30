@@ -30,7 +30,7 @@ describe('AiWeeklyReflectionService', () => {
     expect(request.model).toBe('anthropic/claude-haiku');
     expect(request.messages[0].content).toContain('one open question for the week ahead');
     expect(request.messages[1].content).toContain('- 2026-11-16: Planted tulips with Sam.');
-    expect(usageService.recordResponse).toHaveBeenCalledWith(4, 'server', 'anthropic/claude-haiku', expect.any(Object));
+    expect(usageService.recordResponse).toHaveBeenCalledWith({ userId: 4, source: 'server', task: 'summary' }, 'anthropic/claude-haiku', expect.any(Object));
     configService.getDecryptedConfig.mockResolvedValue('');
   });
 

@@ -34,7 +34,7 @@ function AdminAiModelsPage({ theme = 'dark', language, t }: AdminPageProps) {
         if (!result.data) return result.error ?? 'adminModelSaveError';
         const changed = result.data;
         setModels((current) => current && { ...current, tasks: current.tasks.map((task) => (task.task === changed.task ? changed : task)) });
-        setNotice(t(message, { task: t(`adminAiTask_${changed.task}`), model: changed.model }));
+        setNotice(t(message, { task: t(`aiTask_${changed.task}`), model: changed.model }));
         return null;
     };
 

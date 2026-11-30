@@ -86,7 +86,7 @@ export async function completeOpenRouterChat(
       ],
     });
     if (!answer) return null;
-    await services.usageService?.recordResponse(userId, credential.source, model, answer.response);
+    await services.usageService?.recordResponse({ userId, source: credential.source, task: request.task }, model, answer.response);
     return answer.text || null;
   } catch {
     return null;

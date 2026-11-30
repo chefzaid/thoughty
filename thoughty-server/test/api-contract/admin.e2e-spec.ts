@@ -58,9 +58,28 @@ describeContract('admin', (context) => {
     ]);
   });
 
-  it('reports AI usage over 7, 30 or 90 days', async () => {
-    const report = (await call('GET /api/admin/ai/usage', { as: owner, query: { days: '7' }, status: 200 })).body as { days: number; topWriters: unknown[] };
-    expect(report).toEqual(expect.objectContaining({ days: 7, topWriters: [] }));
+  it('reports AI usage over 7, 30 or 90 days, per task too', async () => {
+    const empty = (await call('GET /api/admin/ai/usage', { as: owner, query: { days: '7' }, status: 200 })).body as { days: number; topWriters: unknown[] };
+    expect(empty).toEqual(expect.objectContaining({ days: 7, byTask: [], topWriters: [] }));
+
+    // A writer's tags, a row from before the task was recorded, and the report pre-check for no writer
+    await context.api.dataSource.query(
+      `INSERT INTO ai_usage_events (user_id, credential_source, model, task, total_tokens, cost) VALUES
+         ($1, 'server', 'openai/gpt-4o-mini', 'tag', 120, 0.0012), ($1, 'personal', 'openai/gpt-4o-mini', NULL, 400, 0),
+         (NULL, 'server', 'openai/gpt-4o-mini', 'moderation', 60, 0.0006)`,
+      [context.alice.id],
+    );
+    const report = (await call('GET /api/admin/ai/usage', { as: owner, query: { days: '7' }, status: 200 })).body as {
+      byTask: { task: string | null; requests: number; totalTokens: number }[];
+      topWriters: { id: number; requests: number }[];
+    };
+    expect(report.byTask).toEqual([
+      expect.objectContaining({ task: 'tag', requests: 1, totalTokens: 120 }),
+      expect.objectContaining({ task: 'moderation', requests: 1, totalTokens: 60 }),
+      expect.objectContaining({ task: null, requests: 1, totalTokens: 400 }),
+    ]);
+    expect(report.topWriters).toEqual([expect.objectContaining({ id: context.alice.id, requests: 2 })]);
+    await context.api.dataSource.query('DELETE FROM ai_usage_events');
     await call('GET /api/admin/ai/usage', { as: owner, status: 200 });
     await call('GET /api/admin/ai/usage', { as: owner, query: { days: '14' }, status: 400, code: 'VALIDATION_FAILED' });
   });

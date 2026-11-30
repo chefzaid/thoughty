@@ -110,7 +110,7 @@ export class AudioTranscriptionService {
       throw apiError(BadGatewayException, 'TRANSCRIPTION_FAILED', 'Audio transcription returned no text');
     }
 
-    await this.usageService.recordResponse(userId, credential.source, model, payload);
+    await this.usageService.recordResponse({ userId, source: credential.source, task: 'transcription' }, model, payload);
 
     attachment.transcript = transcript;
     attachment.transcribedAt = new Date();

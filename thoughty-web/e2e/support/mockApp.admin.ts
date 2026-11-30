@@ -72,6 +72,7 @@ const emptyUsage = (days: 7 | 30 | 90): AdminAiUsage => ({
   since: new Date(Date.now() - days * 86_400_000).toISOString(),
   totals: { requests: 0, promptTokens: 0, completionTokens: 0, reasoningTokens: 0, totalTokens: 0, cost: 0 },
   byModel: [],
+  byTask: [],
   byKey: [],
   topWriters: [],
 });

@@ -76,7 +76,7 @@ export class AiPersonalityService {
       }
 
       const data = (await response.json()) as OpenRouterResponse;
-      await this.usageService?.recordResponse(userId, credential.source, model, data);
+      await this.usageService?.recordResponse({ userId, source: credential.source, task: 'tone' }, model, data);
       const rawContent = data.choices?.[0]?.message?.content?.trim();
       return rawContent ? parsePersonalityAssessment(rawContent) : null;
     } catch {

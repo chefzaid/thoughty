@@ -1,6 +1,6 @@
 import type { Language } from './translations';
 
-/** AI settings: the OpenRouter key, usage dashboard and model choices. */
+/** AI settings: the OpenRouter key, usage dashboard and model choices, and the AI tasks' names (shared with Admin). */
 export type AiSettingsTranslationKey =
   | "aiConfiguration"
   | "openRouterApiKey"
@@ -48,7 +48,21 @@ export type AiSettingsTranslationKey =
   | "searchModels"
   | "noModelsFound"
   | "loadingModels"
-  | "autoTagMaxTags";
+  | "autoTagMaxTags"
+  | "aiTask_tag"
+  | "aiTask_writing"
+  | "aiTask_chat"
+  | "aiTask_tone"
+  | "aiTask_summary"
+  | "aiTask_prompt"
+  | "aiTask_book"
+  | "aiTask_embedding"
+  | "aiTask_transcription"
+  | "aiTask_moderation"
+  | "aiTaskNotRecorded"
+  | "usageByTask"
+  | "usageTask"
+  | "usageByTaskNotRecorded";
 
 export const aiSettingsTranslations: Record<Language, Record<AiSettingsTranslationKey, string>> = {
   en: {
@@ -100,6 +114,20 @@ export const aiSettingsTranslations: Record<Language, Record<AiSettingsTranslati
     noModelsFound: "No models found",
     loadingModels: "Loading models...",
     autoTagMaxTags: "Automatic Tag Limit",
+    aiTask_tag: "Tags",
+    aiTask_writing: "Rephrasing",
+    aiTask_chat: "Chat",
+    aiTask_tone: "Tone and mood",
+    aiTask_summary: "Summaries",
+    aiTask_prompt: "Prompts",
+    aiTask_book: "Books",
+    aiTask_embedding: "Search by meaning",
+    aiTask_transcription: "Transcription",
+    aiTask_moderation: "Report pre-check",
+    aiTaskNotRecorded: "Not recorded",
+    usageByTask: "By task",
+    usageTask: "Task",
+    usageByTaskNotRecorded: "“Not recorded”: calls made before Thoughty recorded the task of each call.",
   },
   fr: {
     aiConfiguration: "Configuration IA",
@@ -150,5 +178,19 @@ export const aiSettingsTranslations: Record<Language, Record<AiSettingsTranslati
     noModelsFound: "Aucun modèle trouvé",
     loadingModels: "Chargement des modèles...",
     autoTagMaxTags: "Limite de tags automatiques",
+    aiTask_tag: "Tags",
+    aiTask_writing: "Reformulation",
+    aiTask_chat: "Discussion",
+    aiTask_tone: "Ton et humeur",
+    aiTask_summary: "Résumés",
+    aiTask_prompt: "Suggestions",
+    aiTask_book: "Livres",
+    aiTask_embedding: "Recherche par le sens",
+    aiTask_transcription: "Transcription",
+    aiTask_moderation: "Pré-examen des signalements",
+    aiTaskNotRecorded: "Non enregistrée",
+    usageByTask: "Par tâche",
+    usageTask: "Tâche",
+    usageByTaskNotRecorded: "« Non enregistrée » : appels faits avant que Thoughty n’enregistre la tâche de chaque appel.",
   },
 };

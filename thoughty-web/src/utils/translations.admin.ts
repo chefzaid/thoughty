@@ -11,16 +11,6 @@ export type AdminTranslationKey =
   | 'adminAiModelsIntro'
   | 'adminModelsLoadError'
   | 'adminModelSaveError'
-  | 'adminAiTask_tag'
-  | 'adminAiTask_writing'
-  | 'adminAiTask_chat'
-  | 'adminAiTask_tone'
-  | 'adminAiTask_summary'
-  | 'adminAiTask_prompt'
-  | 'adminAiTask_book'
-  | 'adminAiTask_embedding'
-  | 'adminAiTask_transcription'
-  | 'adminAiTask_moderation'
   | 'adminAiTaskUses_tag'
   | 'adminAiTaskUses_writing'
   | 'adminAiTaskUses_chat'
@@ -70,6 +60,10 @@ export type AdminTranslationKey =
   | 'adminUsageManageAccess'
   | 'adminUsageEmpty'
   | 'adminUsageRecorded'
+  | 'adminUsageByTask'
+  | 'adminUsageTask'
+  | 'adminUsageNotRecordedShare_one'
+  | 'adminUsageNotRecordedShare_other'
   | 'adminAccessIntro'
   | 'adminAccessLoadError'
   | 'adminAccessLookupError'
@@ -106,16 +100,6 @@ export const adminTranslations: Record<Language, Record<AdminTranslationKey, str
     adminAiModelsIntro: 'The model each AI task runs with for writers who chose none of their own. A change reaches every server within {seconds} seconds and is logged with your name.',
     adminModelsLoadError: 'The AI tasks could not be loaded.',
     adminModelSaveError: 'The model could not be saved.',
-    adminAiTask_tag: 'Tags',
-    adminAiTask_writing: 'Rephrasing',
-    adminAiTask_chat: 'Chat',
-    adminAiTask_tone: 'Tone and mood',
-    adminAiTask_summary: 'Summaries',
-    adminAiTask_prompt: 'Prompts',
-    adminAiTask_book: 'Books',
-    adminAiTask_embedding: 'Search by meaning',
-    adminAiTask_transcription: 'Transcription',
-    adminAiTask_moderation: 'Report pre-check',
     adminAiTaskUses_tag: 'Tag suggestions, auto-tagging on save and re-tagging the journal.',
     adminAiTaskUses_writing: 'Fixing and rephrasing an entry.',
     adminAiTaskUses_chat: 'The chat about an entry and about several entries.',
@@ -164,7 +148,11 @@ export const adminTranslations: Record<Language, Record<AdminTranslationKey, str
     adminUsageAiOff: 'AI off',
     adminUsageManageAccess: 'AI access for {username}',
     adminUsageEmpty: 'No AI usage in this period.',
-    adminUsageRecorded: 'Each AI call is recorded with its model, the key used, its tokens and the cost the provider reported (0 when it reported none). The task is not recorded, so usage per task cannot be shown.',
+    adminUsageRecorded: 'Each AI call is recorded with its task, its model, the key used, its tokens and the cost the provider reported (0 when it reported none). The report pre-check runs on the server key for no writer, so it counts in every table but the writers’.',
+    adminUsageByTask: 'By task',
+    adminUsageTask: 'Task',
+    adminUsageNotRecordedShare_one: '{count} of these calls was made before Thoughty recorded the task of each call: it shows as “Not recorded”.',
+    adminUsageNotRecordedShare_other: '{count} of these calls were made before Thoughty recorded the task of each call: they show as “Not recorded”.',
     adminAccessIntro: 'Turn AI features off for one writer, for example after abuse, and back on. Their AI requests are refused at once on every server, their entries save without AI tags, and they are told in their notifications, never by whom or why.',
     adminAccessLoadError: 'The writers with AI off could not be loaded.',
     adminAccessLookupError: 'The writer could not be looked up.',
@@ -200,16 +188,6 @@ export const adminTranslations: Record<Language, Record<AdminTranslationKey, str
     adminAiModelsIntro: 'Le modèle de chaque tâche d’IA pour les auteurs qui n’en ont choisi aucun. Un changement atteint chaque serveur en {seconds} secondes et est consigné avec votre nom.',
     adminModelsLoadError: 'Les tâches d’IA n’ont pas pu être chargées.',
     adminModelSaveError: 'Le modèle n’a pas pu être enregistré.',
-    adminAiTask_tag: 'Tags',
-    adminAiTask_writing: 'Reformulation',
-    adminAiTask_chat: 'Discussion',
-    adminAiTask_tone: 'Ton et humeur',
-    adminAiTask_summary: 'Résumés',
-    adminAiTask_prompt: 'Suggestions',
-    adminAiTask_book: 'Livres',
-    adminAiTask_embedding: 'Recherche par le sens',
-    adminAiTask_transcription: 'Transcription',
-    adminAiTask_moderation: 'Pré-examen des signalements',
     adminAiTaskUses_tag: 'Suggestions de tags, tags automatiques à l’enregistrement et nouveaux tags pour tout le journal.',
     adminAiTaskUses_writing: 'Corriger et reformuler une entrée.',
     adminAiTaskUses_chat: 'La discussion sur une entrée et sur plusieurs entrées.',
@@ -258,7 +236,11 @@ export const adminTranslations: Record<Language, Record<AdminTranslationKey, str
     adminUsageAiOff: 'IA désactivée',
     adminUsageManageAccess: 'Accès à l’IA pour {username}',
     adminUsageEmpty: 'Aucune utilisation de l’IA sur cette période.',
-    adminUsageRecorded: 'Chaque appel à l’IA est enregistré avec son modèle, la clé utilisée, ses jetons et le coût indiqué par le fournisseur (0 s’il n’en a indiqué aucun). La tâche n’est pas enregistrée : l’utilisation par tâche ne peut pas être affichée.',
+    adminUsageRecorded: 'Chaque appel à l’IA est enregistré avec sa tâche, son modèle, la clé utilisée, ses jetons et le coût indiqué par le fournisseur (0 s’il n’en a indiqué aucun). Le pré-examen des signalements utilise la clé du serveur pour aucun auteur : il compte dans chaque tableau sauf celui des auteurs.',
+    adminUsageByTask: 'Par tâche',
+    adminUsageTask: 'Tâche',
+    adminUsageNotRecordedShare_one: '{count} de ces appels date d’avant l’enregistrement de la tâche de chaque appel : il apparaît comme « Non enregistrée ».',
+    adminUsageNotRecordedShare_other: '{count} de ces appels datent d’avant l’enregistrement de la tâche de chaque appel : ils apparaissent comme « Non enregistrée ».',
     adminAccessIntro: 'Désactivez les fonctions d’IA pour un auteur, par exemple après un abus, puis réactivez-les. Ses demandes à l’IA sont refusées aussitôt sur chaque serveur, ses entrées s’enregistrent sans tags de l’IA, et il en est prévenu dans ses notifications, jamais par qui ni pourquoi.',
     adminAccessLoadError: 'Les auteurs dont l’IA est désactivée n’ont pas pu être chargés.',
     adminAccessLookupError: 'L’auteur n’a pas pu être recherché.',

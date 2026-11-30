@@ -27,7 +27,8 @@ const article: HelpArticle = {
     {
       heading: 'Suivre votre utilisation',
       paragraphs: [
-        'Avec votre propre clé, le **Tableau d\'utilisation** montre les jetons, les requêtes et le coût de votre activité dans Thoughty sur les 30 derniers jours, et ce que votre clé a dépensé chez OpenRouter.',
+        'Avec votre propre clé, le **Tableau d\'utilisation** montre les jetons, les requêtes et le coût de votre activité dans Thoughty sur les 30 derniers jours, au total et **Par tâche** (comme **Tags**, **Discussion** ou **Résumés**), et ce que votre clé a dépensé chez OpenRouter.',
+        'Les appels faits avant que Thoughty n’enregistre la tâche de chaque appel apparaissent comme **Non enregistrée**.',
       ],
     },
     {
