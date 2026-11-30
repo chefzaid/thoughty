@@ -1,6 +1,10 @@
 import type { HelpContent } from '../types.ts';
+import accessTokens from './articles/access-tokens.ts';
+import accountActivity from './articles/account-activity.ts';
+import activeSessions from './articles/active-sessions.ts';
 import aiChat from './articles/ai-chat.ts';
 import aiKeyAndModels from './articles/ai-key-and-models.ts';
+import aiNotAvailable from './articles/ai-not-available.ts';
 import aiOverview from './articles/ai-overview.ts';
 import appealADecision from './articles/appeal-a-decision.ts';
 import attachments from './articles/attachments.ts';
@@ -9,21 +13,29 @@ import bookPreview from './articles/book-preview.ts';
 import bookSources from './articles/book-sources.ts';
 import bookVersions from './articles/book-versions.ts';
 import calendarView from './articles/calendar-view.ts';
+import cantSignIn from './articles/cant-sign-in.ts';
+import changePassword from './articles/change-password.ts';
 import cloudSync from './articles/cloud-sync.ts';
 import comfortReads from './articles/comfort-reads.ts';
 import commentControls from './articles/comment-controls.ts';
 import composer from './articles/composer.ts';
+import contactSupport from './articles/contact-support.ts';
 import createAccount from './articles/create-account.ts';
+import deleteAccount from './articles/delete-account.ts';
 import deleteMessages from './articles/delete-messages.ts';
 import diaries from './articles/diaries.ts';
 import diaryAiChoice from './articles/diary-ai-choice.ts';
 import dictation from './articles/dictation.ts';
 import downloadYourData from './articles/download-your-data.ts';
 import editingAndHistory from './articles/editing-and-history.ts';
+import emailChoices from './articles/email-choices.ts';
+import emailNotArriving from './articles/email-not-arriving.ts';
 import entriesAboutSomeone from './articles/entries-about-someone.ts';
 import entrySummary from './articles/entry-summary.ts';
 import entryVisibility from './articles/entry-visibility.ts';
+import errorMessages from './articles/error-messages.ts';
 import exportEntries from './articles/export-entries.ts';
+import featureTurnedOff from './articles/feature-turned-off.ts';
 import filters from './articles/filters.ts';
 import firstEntry from './articles/first-entry.ts';
 import focusMode from './articles/focus-mode.ts';
@@ -38,9 +50,14 @@ import importDailyNotes from './articles/import-daily-notes.ts';
 import importDayOne from './articles/import-day-one.ts';
 import importFiles from './articles/import-files.ts';
 import importGoogleKeep from './articles/import-google-keep.ts';
+import importProblems from './articles/import-problems.ts';
+import installThoughty from './articles/install-thoughty.ts';
+import languageAndTheme from './articles/language-and-theme.ts';
 import leaderboard from './articles/leaderboard.ts';
 import lifeEras from './articles/life-eras.ts';
 import likesAndComments from './articles/likes-and-comments.ts';
+import liveUpdates from './articles/live-updates.ts';
+import localModelProblems from './articles/local-model-problems.ts';
 import makeABook from './articles/make-a-book.ts';
 import markdown from './articles/markdown.ts';
 import meaningSearch from './articles/meaning-search.ts';
@@ -50,12 +67,16 @@ import messageRequests from './articles/message-requests.ts';
 import messagesNotifications from './articles/messages-notifications.ts';
 import messages from './articles/messages.ts';
 import moderationDecisions from './articles/moderation-decisions.ts';
+import monthlyRecapEmail from './articles/monthly-recap-email.ts';
 import moods from './articles/moods.ts';
 import moveToDiary from './articles/move-to-diary.ts';
 import muteAndBlock from './articles/mute-and-block.ts';
+import offline from './articles/offline.ts';
 import onThisDay from './articles/on-this-day.ts';
 import ownModel from './articles/own-model.ts';
+import pinLock from './articles/pin-lock.ts';
 import printEntries from './articles/print-entries.ts';
+import privacyBlur from './articles/privacy-blur.ts';
 import privateShareLinks from './articles/private-share-links.ts';
 import quietMode from './articles/quiet-mode.ts';
 import readLikeABook from './articles/read-like-a-book.ts';
@@ -71,13 +92,21 @@ import searchEntries from './articles/search-entries.ts';
 import shareAsImage from './articles/share-as-image.ts';
 import shareInAMessage from './articles/share-in-a-message.ts';
 import shareWithSelectedPeople from './articles/share-with-selected-people.ts';
+import sharingPaused from './articles/sharing-paused.ts';
+import signIn from './articles/sign-in.ts';
 import simpleMemoir from './articles/simple-memoir.ts';
 import statsOverview from './articles/stats-overview.ts';
 import tags from './articles/tags.ts';
+import theBell from './articles/the-bell.ts';
 import theFeed from './articles/the-feed.ts';
 import theMenu from './articles/the-menu.ts';
 import timeCapsules from './articles/time-capsules.ts';
+import twoFactor from './articles/two-factor.ts';
+import unsubscribe from './articles/unsubscribe.ts';
+import verifyEmail from './articles/verify-email.ts';
+import whatIsEncrypted from './articles/what-is-encrypted.ts';
 import writingGoals from './articles/writing-goals.ts';
+import writingReminderEmail from './articles/writing-reminder-email.ts';
 import yearInReview from './articles/year-in-review.ts';
 import categories from './categories.ts';
 
@@ -161,10 +190,39 @@ const content: HelpContent = {
     shareInAMessage,
     deleteMessages,
     messagesNotifications,
+    signIn,
+    verifyEmail,
+    changePassword,
+    twoFactor,
+    activeSessions,
+    accountActivity,
+    pinLock,
+    privacyBlur,
+    languageAndTheme,
+    accessTokens,
+    deleteAccount,
+    whatIsEncrypted,
+    theBell,
+    emailChoices,
+    writingReminderEmail,
+    monthlyRecapEmail,
+    unsubscribe,
+    installThoughty,
     reportAnEntry,
     moderationDecisions,
     appealADecision,
     forAdmins,
+    cantSignIn,
+    emailNotArriving,
+    offline,
+    aiNotAvailable,
+    importProblems,
+    sharingPaused,
+    localModelProblems,
+    liveUpdates,
+    featureTurnedOff,
+    errorMessages,
+    contactSupport,
   ],
 };
 

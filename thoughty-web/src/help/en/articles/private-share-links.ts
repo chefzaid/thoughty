@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Share an entry with a private link',
   summary: 'Make a link that lets one person read an entry without an account, for as long as you choose, without making it public.',
   route: '/journal',
-  related: ['entry-visibility', 'share-as-image', 'book-versions', 'attachments'],
+  related: ['entry-visibility', 'share-as-image', 'book-versions', 'attachments', 'sharing-paused'],
   sections: [
     {
       heading: 'Make a link',

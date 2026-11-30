@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Keep a diary away from AI',
   summary: 'Choose, diary by diary, whether AI may read it, must ask you first, or uses only your own model.',
   route: '/diaries',
-  related: ['diaries', 'own-model', 'ai-overview', 'ai-chat'],
+  related: ['diaries', 'own-model', 'ai-overview', 'ai-chat', 'ai-not-available'],
   sections: [
     {
       heading: 'Choose the AI setting of a diary',

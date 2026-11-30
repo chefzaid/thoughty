@@ -55,7 +55,7 @@ describe('HelpCentrePage', () => {
     expect(topics[0]).toHaveTextContent('Getting started');
     expect(topics[0]).toHaveTextContent('3 articles');
     expect(topics[14]).toHaveTextContent('Troubleshooting and questions');
-    expect(topics[14]).toHaveTextContent('Overview');
+    expect(topics[14]).toHaveTextContent('11 articles');
     expect(screen.getByRole('link', { name: 'Writing and the journal' })).toHaveAttribute('href', '/help/writing');
     expect(screen.getByRole('link', { name: 'Sign In' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: 'Français' })).toHaveAttribute('href', '/fr/help');
@@ -89,14 +89,14 @@ describe('HelpCentrePage', () => {
     const results = await screen.findByRole('region', { name: 'Résultats de la recherche' });
     expect(within(results).getAllByRole('link')[0]).toHaveTextContent('Dicter au lieu de taper');
     expect(within(results).getAllByRole('link')[0]).toHaveAttribute('href', '/fr/help/writing/dictation');
-    expect(screen.getByRole('status')).toHaveTextContent('2 articles trouvés');
+    expect(screen.getByRole('status')).toHaveTextContent('3 articles trouvés');
     expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/help');
 
     await user.click(within(results).getAllByRole('link')[0] as HTMLElement);
     expect(await screen.findByRole('heading', { level: 1, name: 'Dicter au lieu de taper' })).toBeInTheDocument();
   });
 
-  it('shows a topic with its text and articles, or says its articles are on their way', async () => {
+  it('shows a topic with its text and articles', async () => {
     renderHelp('/help/writing');
     expect(await screen.findByRole('heading', { level: 1, name: 'Writing and the journal' })).toBeInTheDocument();
     const trail = screen.getByRole('navigation', { name: 'You are here' });
@@ -106,11 +106,6 @@ describe('HelpCentrePage', () => {
     await waitFor(() => expect(document.title).toBe('Writing and the journal · Help center · Thoughty'));
   });
 
-  it('says a topic without articles yet is being written', async () => {
-    renderHelp('/help/troubleshooting');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Troubleshooting and questions' })).toBeInTheDocument();
-    expect(screen.getByText(/Step-by-step articles on this topic are being written/)).toBeInTheDocument();
-  });
 
   it('shows an article: steps, screenshots, tips, limits, related articles, and a way into the app for a visitor', async () => {
     renderHelp('/help/writing/recycle-bin');

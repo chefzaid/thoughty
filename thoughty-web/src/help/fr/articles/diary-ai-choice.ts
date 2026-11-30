@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Tenir un journal à l’écart de l’IA',
   summary: 'Choisissez, journal par journal, si l’IA peut le lire, doit vous demander d’abord, ou n’utilise que votre propre modèle.',
   route: '/diaries',
-  related: ['diaries', 'own-model', 'ai-overview', 'ai-chat'],
+  related: ['diaries', 'own-model', 'ai-overview', 'ai-chat', 'ai-not-available'],
   sections: [
     {
       heading: 'Choisir le réglage d’IA d’un journal',

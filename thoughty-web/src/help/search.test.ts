@@ -36,6 +36,13 @@ describe('help search', () => {
     expect(ids(searchHelp(french, 'corbeille'))[0]).toBe('recycle-bin');
     expect(ids(searchHelp(french, 'dictee'))[0]).toBe('dictation');
     expect(ids(searchHelp(french, 'DICTÉE'))[0]).toBe('dictation');
-    expect(ids(searchHelp(french, 'élément introuvable'))).toEqual([]);
+    expect(ids(searchHelp(french, 'element introuvable'))).toEqual(['error-messages']);
+    expect(ids(searchHelp(french, 'dictée girafe'))).toEqual([]);
+  });
+
+  it('finds the article that explains an error message pasted whole', () => {
+    expect(ids(searchHelp(english, '“Invalid email or password.”'))).toContain('cant-sign-in');
+    expect(ids(searchHelp(english, 'OpenRouter rejected this API key.'))).toContain('ai-not-available');
+    expect(ids(searchHelp(french, 'Le fichier à importer est vide.'))).toContain('import-problems');
   });
 });

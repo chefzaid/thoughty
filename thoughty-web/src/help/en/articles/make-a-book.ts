@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Turn your entries into a book',
   summary: 'Make a PDF, EPUB, HTML or Markdown book from a diary, with chapters, a cover, pages of your own and optional AI prose.',
   route: '/import-export?section=book',
-  related: ['book-preview', 'book-versions', 'book-sources', 'life-eras'],
+  related: ['book-preview', 'book-versions', 'book-sources', 'life-eras', 'feature-turned-off'],
   sections: [
     {
       heading: 'Start a book',

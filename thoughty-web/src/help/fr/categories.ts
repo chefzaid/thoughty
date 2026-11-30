@@ -108,7 +108,7 @@ const categories: Record<HelpCategoryId, HelpCategory> = {
     title: 'Notifications et e-mails',
     summary: 'La cloche du menu, et les e-mails que vous pouvez choisir de recevoir.',
     intro: [
-      'La cloche du menu vous signale les commentaires, les mentions j’aime, les nouveaux abonnés et les demandes d’abonnement.',
+      'La cloche du menu vous signale les commentaires, les mentions J’aime, les nouveaux abonnés et les demandes d’abonnement, les messages non lus et les décisions de modération sur vos entrées.',
       'Chaque e-mail en dehors de ceux de votre compte est désactivé tant que vous ne l’activez pas dans **Profil** : ce jour-là, un récapitulatif mensuel, le bilan de l’année, un rappel d’écriture et la question hebdomadaire des mémoires. Chacun a un lien pour l’arrêter.',
     ],
   },

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Your year in review',
   summary: 'A year of writing compared with the year before, with your themes, moments to reread and the mood of your year.',
   route: '/review',
-  related: ['stats-overview', 'moods', 'on-this-day'],
+  related: ['stats-overview', 'moods', 'on-this-day', 'email-choices'],
   sections: [
     {
       heading: 'Open your review',

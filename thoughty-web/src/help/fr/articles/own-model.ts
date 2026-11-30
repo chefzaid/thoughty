@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Utiliser votre propre modèle, et transcrire sur votre appareil',
   summary: 'Envoyez l’IA d’un journal à un modèle que vous faites tourner, comme Ollama, et transcrivez ses enregistrements sans qu’ils quittent votre appareil.',
   route: '/profile',
-  related: ['diary-ai-choice', 'ai-key-and-models', 'attachments', 'dictation'],
+  related: ['diary-ai-choice', 'ai-key-and-models', 'attachments', 'dictation', 'local-model-problems'],
   sections: [
     {
       heading: 'Connecter votre serveur de modèle',

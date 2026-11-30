@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Choisir qui lit une entrée',
   summary: 'Chaque entrée est privée, publique ou partagée avec des personnes choisies. Changez-le en écrivant, sur l’entrée, ou pour plusieurs entrées à la fois.',
   route: '/journal',
-  related: ['share-with-selected-people', 'the-feed', 'private-share-links', 'share-as-image', 'diaries'],
+  related: ['share-with-selected-people', 'the-feed', 'private-share-links', 'share-as-image', 'diaries', 'sharing-paused', 'pin-lock'],
   sections: [
     {
       heading: 'Privée, publique ou personnes choisies',

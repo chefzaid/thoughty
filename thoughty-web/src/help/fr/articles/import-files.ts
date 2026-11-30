@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Importer des entrées depuis un fichier',
   summary: 'Importez les entrées d’un fichier texte, JSON ou Markdown, et voyez les doublons avant que rien ne soit enregistré.',
   route: '/import-export?section=import',
-  related: ['export-entries', 'import-day-one', 'import-daily-notes', 'cloud-sync'],
+  related: ['export-entries', 'import-day-one', 'import-daily-notes', 'cloud-sync', 'import-problems'],
   sections: [
     {
       heading: 'Importer un fichier',

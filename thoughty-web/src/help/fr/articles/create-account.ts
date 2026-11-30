@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Créer votre compte',
   summary: 'Inscrivez-vous avec votre e-mail, confirmez-le grâce au lien envoyé, puis choisissez comment commencer.',
   route: '/register',
-  related: ['the-menu', 'first-entry', 'diaries'],
+  related: ['the-menu', 'first-entry', 'diaries', 'sign-in', 'verify-email'],
   sections: [
     {
       heading: 'S’inscrire',

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Contester une décision',
   summary: 'Demandez qu’une décision de modération soit réexaminée, par le formulaire de contact.',
   route: '/contact?topic=appeal',
-  related: ['moderation-decisions', 'report-an-entry'],
+  related: ['moderation-decisions', 'report-an-entry', 'contact-support'],
   sections: [
     {
       heading: 'Envoyer une contestation',

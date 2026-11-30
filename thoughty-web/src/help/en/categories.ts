@@ -108,7 +108,7 @@ const categories: Record<HelpCategoryId, HelpCategory> = {
     title: 'Notifications and emails',
     summary: 'The bell in the menu, and the emails you can choose to receive.',
     intro: [
-      'The bell in the menu tells you about comments, likes, new followers and follow requests.',
+      'The bell in the menu tells you about comments, likes, new followers and follow requests, unread messages and moderation decisions about your entries.',
       'Every email beyond your account’s own is off until you turn it on in **Profile**: on this day, a monthly recap, the year in review, a writing reminder and the weekly memoir question. Each one has a link to stop it.',
     ],
   },

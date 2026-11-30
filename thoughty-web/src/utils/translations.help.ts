@@ -19,9 +19,7 @@ export type HelpTranslationKey =
   | 'helpTopicsHeading'
   | 'helpArticleCount_one'
   | 'helpArticleCount_other'
-  | 'helpTopicOverviewOnly'
   | 'helpArticlesHeading'
-  | 'helpTopicArticlesComing'
   | 'helpBreadcrumbLabel'
   | 'helpTipsHeading'
   | 'helpLimitsHeading'
@@ -55,9 +53,7 @@ export const helpTranslations: Record<Language, Record<HelpTranslationKey, strin
     helpTopicsHeading: 'Topics',
     helpArticleCount_one: '{count} article',
     helpArticleCount_other: '{count} articles',
-    helpTopicOverviewOnly: 'Overview',
     helpArticlesHeading: 'Articles',
-    helpTopicArticlesComing: 'Step-by-step articles on this topic are being written. The overview above says where everything is in the meantime.',
     helpBreadcrumbLabel: 'You are here',
     helpTipsHeading: 'Tips',
     helpLimitsHeading: 'Good to know',
@@ -90,9 +86,7 @@ export const helpTranslations: Record<Language, Record<HelpTranslationKey, strin
     helpTopicsHeading: 'Rubriques',
     helpArticleCount_one: '{count} article',
     helpArticleCount_other: '{count} articles',
-    helpTopicOverviewOnly: 'Vue d’ensemble',
     helpArticlesHeading: 'Articles',
-    helpTopicArticlesComing: 'Les articles pas à pas de cette rubrique sont en cours d’écriture. En attendant, la vue d’ensemble ci-dessus indique où tout se trouve.',
     helpBreadcrumbLabel: 'Vous êtes ici',
     helpTipsHeading: 'Astuces',
     helpLimitsHeading: 'Bon à savoir',

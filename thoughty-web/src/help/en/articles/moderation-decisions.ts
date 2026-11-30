@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'When a decision concerns you',
   summary: 'What you see when an admin acts on one of your entries, and what stays untouched.',
   route: '/journal',
-  related: ['appeal-a-decision', 'report-an-entry', 'entry-visibility', 'private-share-links'],
+  related: ['appeal-a-decision', 'report-an-entry', 'entry-visibility', 'private-share-links', 'sharing-paused'],
   sections: [
     {
       heading: 'The notice',

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Télécharger toutes vos données',
   summary: 'Récupérez tout ce que Thoughty garde sur vous dans un fichier JSON, et sachez ce qu’il laisse de côté.',
   route: '/profile',
-  related: ['export-entries', 'recycle-bin', 'ai-key-and-models'],
+  related: ['export-entries', 'recycle-bin', 'ai-key-and-models', 'delete-account', 'what-is-encrypted'],
   sections: [
     {
       heading: 'Le télécharger',

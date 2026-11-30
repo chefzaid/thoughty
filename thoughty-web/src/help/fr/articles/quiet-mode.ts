@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Votre série d’écriture, et le mode calme',
   summary: 'La carte qui compte vos jours d’affilée, et comment masquer tous les nombres qui mesurent combien vous écrivez.',
   route: '/profile',
-  related: ['stats-overview', 'writing-goals', 'records-and-habits'],
+  related: ['stats-overview', 'writing-goals', 'records-and-habits', 'the-bell'],
   sections: [
     {
       heading: 'La carte de série d’écriture',

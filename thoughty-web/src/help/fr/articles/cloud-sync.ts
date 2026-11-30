@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Synchroniser avec Google Drive, OneDrive ou Dropbox',
   summary: 'Envoyez des exports vers votre stockage cloud, à la demande ou selon un calendrier, et importez-en des fichiers.',
   route: '/import-export',
-  related: ['export-entries', 'import-files', 'book-versions'],
+  related: ['export-entries', 'import-files', 'book-versions', 'feature-turned-off'],
   sections: [
     {
       heading: 'Connecter un service cloud',

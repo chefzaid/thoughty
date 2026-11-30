@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Choose who reads an entry',
   summary: 'Every entry is private, public or shared with selected people. Change it as you write, on the entry, or for many entries at once.',
   route: '/journal',
-  related: ['share-with-selected-people', 'the-feed', 'private-share-links', 'share-as-image', 'diaries'],
+  related: ['share-with-selected-people', 'the-feed', 'private-share-links', 'share-as-image', 'diaries', 'sharing-paused', 'pin-lock'],
   sections: [
     {
       heading: 'Private, public or selected people',

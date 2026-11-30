@@ -6,14 +6,31 @@ import { PUBLIC_VIEW_PATHS, VIEW_PATHS } from '../types/navigation';
 import { translations } from '../utils/translations';
 import en from './en/index';
 import fr from './fr/index';
+import { articleText } from './search';
 import { HELP_CATEGORY_IDS } from './types';
 
 // A JavaScript spec, like fileLength.test.js: it reads the screenshot files, and the app's type check leaves out Node's types
 
 const CONTENT = { en, fr };
 const SCREENSHOTS = join(import.meta.dirname, '..', '..', 'public', 'help-screenshots');
-/** Topics that have their landing text only, until their articles are written (TODO.md › Help centre). */
-const TOPICS_WITHOUT_ARTICLES = new Set(['privacy-and-account', 'notifications-and-emails', 'troubleshooting']);
+/**
+ * The API's error messages a writer meets most (`apiError_<CODE>` in src/utils/translations.apiErrors.ts), each of
+ * which an article quotes exactly, so pasting the message into the search finds what to do about it.
+ */
+const SEARCHABLE_ERRORS = [
+  'VALIDATION_FAILED', 'UNAUTHORIZED', 'FORBIDDEN', 'NOT_FOUND', 'CONFLICT', 'PAYLOAD_TOO_LARGE', 'RATE_LIMITED',
+  'SERVICE_UNAVAILABLE', 'BAD_GATEWAY', 'INTERNAL_ERROR', 'FEATURE_DISABLED',
+  'AUTH_INVALID_CREDENTIALS', 'AUTH_ACCOUNT_DELETED', 'AUTH_GOOGLE_NOT_CONFIGURED', 'AUTH_GOOGLE_EMAIL_UNVERIFIED',
+  'AUTH_KEYCLOAK_IDENTITY_INCOMPLETE', 'AUTH_REFRESH_TOKEN_INVALID', 'AUTH_REFRESH_TOKEN_EXPIRED', 'AUTH_PASSWORD_NOT_SET',
+  'AUTH_INVALID_RESET_TOKEN', 'AUTH_INVALID_VERIFICATION_TOKEN', 'AUTH_INVALID_SIGN_UP_TOKEN', 'AUTH_EMAIL_UNDELIVERABLE',
+  'EMAIL_DELIVERY_NOT_CONFIGURED', 'AUTH_INVALID_2FA_CODE', 'AUTH_2FA_CHALLENGE_USED', 'AUTH_2FA_INVALID_CHALLENGE',
+  'CONTENT_LOCKED', 'CONTENT_LOCKED_PRIVATE', 'CONTENT_PIN_NOT_SET', 'COMPOSER_DRAFT_CONFLICT',
+  'ATTACHMENT_TOO_LARGE', 'ATTACHMENT_TYPE_NOT_ALLOWED',
+  'DIARY_AI_OFF', 'DIARY_AI_CONSENT_REQUIRED', 'DIARY_AI_LOCAL', 'AI_KEY_NOT_CONFIGURED', 'AI_KEY_REJECTED',
+  'AI_PROVIDER_FAILED', 'AI_CONTENT_REQUIRED', 'AI_TAGGED_ENTRIES_REQUIRED',
+  'IMPORT_CONTENT_REQUIRED', 'IMPORT_FILE_TOO_LARGE', 'IMPORT_TOO_MANY_ENTRIES', 'APP_IMPORT_IN_PROGRESS',
+  'SHARING_RESTRICTED', 'EMAIL_UNSUBSCRIBE_INVALID', 'CONTACT_NOT_CONFIGURED', 'CONTACT_NOT_SENT',
+];
 /** Labels the app shows as they are, in every language, rather than through its translations. */
 const LITERAL_LABELS = new Set(['MD', 'EN', 'FR', 'Thoughty']);
 /** Screenshots a little over the ideal 120 KB are allowed; past this, the crop or the data needs a look. */
@@ -82,11 +99,16 @@ describe('help centre content', () => {
     }
   });
 
-  it('has an article in every topic but those still waiting for theirs', () => {
-    for (const category of HELP_CATEGORY_IDS) {
-      const count = en.articles.filter((article) => article.category === category).length;
-      // A topic that gets its first article leaves the waiting list (and its TODO item is done)
-      expect(count > 0, category).toBe(!TOPICS_WITHOUT_ARTICLES.has(category));
+  it('has an article in every topic', () => {
+    const empty = HELP_CATEGORY_IDS.filter((category) => !en.articles.some((article) => article.category === category));
+    expect(empty).toEqual([]);
+  });
+
+  it('quotes the common error messages word for word, so searching for one finds its article', () => {
+    for (const [language, content] of Object.entries(CONTENT)) {
+      const texts = content.articles.map(articleText);
+      const missing = SEARCHABLE_ERRORS.filter((code) => !texts.some((text) => text.includes(translations[language][`apiError_${code}`])));
+      expect(missing, language).toEqual([]);
     }
   });
 

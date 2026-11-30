@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Move from Day One or Journey',
   summary: 'Import a Day One or Journey export with its titles, tags, places, photos, recordings and videos.',
   route: '/import-export?section=import',
-  related: ['import-daily-notes', 'import-google-keep', 'import-files', 'diaries'],
+  related: ['import-daily-notes', 'import-google-keep', 'import-files', 'diaries', 'import-problems'],
   sections: [
     {
       heading: 'Import the export',

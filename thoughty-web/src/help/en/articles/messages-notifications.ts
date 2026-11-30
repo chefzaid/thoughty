@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Unread messages and the bell',
   summary: 'Where Thoughty tells you about new messages, comments, likes and followers.',
   route: '/messages',
-  related: ['messages', 'group-conversations', 'likes-and-comments', 'quiet-mode'],
+  related: ['messages', 'group-conversations', 'likes-and-comments', 'quiet-mode', 'the-bell'],
   sections: [
     {
       heading: 'Unread messages',

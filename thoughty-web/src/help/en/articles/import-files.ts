@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Import entries from a file',
   summary: 'Bring in entries from a text, JSON or Markdown file, and see the duplicates before anything is saved.',
   route: '/import-export?section=import',
-  related: ['export-entries', 'import-day-one', 'import-daily-notes', 'cloud-sync'],
+  related: ['export-entries', 'import-day-one', 'import-daily-notes', 'cloud-sync', 'import-problems'],
   sections: [
     {
       heading: 'Import a file',

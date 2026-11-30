@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Partager une entrée par un lien privé',
   summary: 'Créez un lien qui permet à une personne de lire une entrée sans compte, aussi longtemps que vous le choisissez, sans la rendre publique.',
   route: '/journal',
-  related: ['entry-visibility', 'share-as-image', 'book-versions', 'attachments'],
+  related: ['entry-visibility', 'share-as-image', 'book-versions', 'attachments', 'sharing-paused'],
   sections: [
     {
       heading: 'Créer un lien',

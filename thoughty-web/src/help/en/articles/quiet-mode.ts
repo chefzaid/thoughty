@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Your writing streak, and quiet mode',
   summary: 'The card that counts your days in a row, and how to hide every number that measures how much you write.',
   route: '/profile',
-  related: ['stats-overview', 'writing-goals', 'records-and-habits'],
+  related: ['stats-overview', 'writing-goals', 'records-and-habits', 'the-bell'],
   sections: [
     {
       heading: 'The writing streak card',

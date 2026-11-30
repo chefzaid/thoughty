@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'L’éditeur, champ par champ',
   summary: 'Tout ce que peut contenir la zone d’écriture en haut du journal, et ce que fait chaque bouton.',
   route: '/journal',
-  related: ['first-entry', 'markdown', 'attachments', 'focus-mode', 'moods', 'time-capsules', 'get-inspired'],
+  related: ['first-entry', 'markdown', 'attachments', 'focus-mode', 'moods', 'time-capsules', 'get-inspired', 'offline'],
   sections: [
     {
       heading: 'Les champs',

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Tenir des journaux séparés',
   summary: 'Créez un journal pour chaque partie de votre vie, chacun avec son nom, son emoji, sa couleur et ses réglages.',
   route: '/diaries',
-  related: ['move-to-diary', 'tags', 'first-entry', 'writing-goals', 'diary-ai-choice'],
+  related: ['move-to-diary', 'tags', 'first-entry', 'writing-goals', 'diary-ai-choice', 'pin-lock', 'writing-reminder-email'],
   sections: [
     {
       heading: 'Créer un journal',

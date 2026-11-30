@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Quand une décision vous concerne',
   summary: 'Ce que vous voyez quand un administrateur agit sur l’une de vos entrées, et ce qui n’est pas touché.',
   route: '/journal',
-  related: ['appeal-a-decision', 'report-an-entry', 'entry-visibility', 'private-share-links'],
+  related: ['appeal-a-decision', 'report-an-entry', 'entry-visibility', 'private-share-links', 'sharing-paused'],
   sections: [
     {
       heading: 'La notification',

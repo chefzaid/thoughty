@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Les messages non lus et la cloche',
   summary: 'Où Thoughty vous prévient des nouveaux messages, commentaires, j’aime et abonnés.',
   route: '/messages',
-  related: ['messages', 'group-conversations', 'likes-and-comments', 'quiet-mode'],
+  related: ['messages', 'group-conversations', 'likes-and-comments', 'quiet-mode', 'the-bell'],
   sections: [
     {
       heading: 'Les messages non lus',

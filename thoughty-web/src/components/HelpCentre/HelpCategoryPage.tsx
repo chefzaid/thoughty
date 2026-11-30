@@ -20,9 +20,7 @@ function HelpCategoryPage({ content, language, t, category }: Readonly<HelpViewP
       {topic.intro.map((paragraph) => <p key={paragraph}><HelpInlineText text={paragraph} /></p>)}
       <section className="help-section" aria-labelledby="help-category-articles">
         <h2 id="help-category-articles">{t('helpArticlesHeading')}</h2>
-        {articles.length > 0
-          ? <HelpArticleList articles={articles} language={language} />
-          : <p>{t('helpTopicArticlesComing')}</p>}
+        <HelpArticleList articles={articles} language={language} />
       </section>
     </article>
   );

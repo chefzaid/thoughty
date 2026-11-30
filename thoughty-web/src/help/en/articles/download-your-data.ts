@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Download all your data',
   summary: 'Get everything Thoughty keeps about you in one JSON file, and know what it leaves out.',
   route: '/profile',
-  related: ['export-entries', 'recycle-bin', 'ai-key-and-models'],
+  related: ['export-entries', 'recycle-bin', 'ai-key-and-models', 'delete-account', 'what-is-encrypted'],
   sections: [
     {
       heading: 'Download it',

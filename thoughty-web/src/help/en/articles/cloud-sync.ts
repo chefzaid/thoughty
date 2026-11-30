@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Sync with Google Drive, OneDrive or Dropbox',
   summary: 'Send exports to your cloud storage, on demand or on a schedule, and import files from it.',
   route: '/import-export',
-  related: ['export-entries', 'import-files', 'book-versions'],
+  related: ['export-entries', 'import-files', 'book-versions', 'feature-turned-off'],
   sections: [
     {
       heading: 'Connect a cloud service',

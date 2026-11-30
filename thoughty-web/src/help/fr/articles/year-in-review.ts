@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Votre bilan de l’année',
   summary: 'Une année d’écriture comparée à la précédente, avec vos thèmes, des moments à relire et l’humeur de votre année.',
   route: '/review',
-  related: ['stats-overview', 'moods', 'on-this-day'],
+  related: ['stats-overview', 'moods', 'on-this-day', 'email-choices'],
   sections: [
     {
       heading: 'Ouvrir votre bilan',

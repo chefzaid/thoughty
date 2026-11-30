@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Ce jour-là, dans les moments forts et par e-mail',
   summary: 'Voyez ce que vous avez écrit ce jour-là les années passées, et recevez-le par e-mail si vous le souhaitez.',
   route: '/journal',
-  related: ['highlights', 'read-like-a-book', 'year-in-review'],
+  related: ['highlights', 'read-like-a-book', 'year-in-review', 'email-choices', 'unsubscribe'],
   sections: [
     {
       heading: 'Dans les moments forts',

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Use your own model, and transcribe on your device',
   summary: 'Send a diary’s AI to a model you run, such as Ollama, and turn its recordings into text without them leaving your device.',
   route: '/profile',
-  related: ['diary-ai-choice', 'ai-key-and-models', 'attachments', 'dictation'],
+  related: ['diary-ai-choice', 'ai-key-and-models', 'attachments', 'dictation', 'local-model-problems'],
   sections: [
     {
       heading: 'Connect your model server',

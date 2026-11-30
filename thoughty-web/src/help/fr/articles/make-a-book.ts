@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Faire un livre de vos entrées',
   summary: 'Faites un livre PDF, EPUB, HTML ou Markdown à partir d’un journal, avec chapitres, couverture, pages à vous et prose d’IA facultative.',
   route: '/import-export?section=book',
-  related: ['book-preview', 'book-versions', 'book-sources', 'life-eras'],
+  related: ['book-preview', 'book-versions', 'book-sources', 'life-eras', 'feature-turned-off'],
   sections: [
     {
       heading: 'Commencer un livre',

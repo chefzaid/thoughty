@@ -71,9 +71,7 @@ function HelpHome({ content, language, t }: Readonly<HelpViewProps>) {
               <li key={category}>
                 <h3><Link to={helpCategoryPath(language, category)}>{content.categories[category].title}</Link></h3>
                 <p>{content.categories[category].summary}</p>
-                <p className="help-topic-count">
-                  {count > 0 ? pluralPhrase(t, 'helpArticleCount', count, language) : t('helpTopicOverviewOnly')}
-                </p>
+                <p className="help-topic-count">{pluralPhrase(t, 'helpArticleCount', count, language)}</p>
               </li>
             );
           })}

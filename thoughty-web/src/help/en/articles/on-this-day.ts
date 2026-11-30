@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'On this day, in Highlights and by email',
   summary: 'See what you wrote on this day in earlier years, and get it by email if you like.',
   route: '/journal',
-  related: ['highlights', 'read-like-a-book', 'year-in-review'],
+  related: ['highlights', 'read-like-a-book', 'year-in-review', 'email-choices', 'unsubscribe'],
   sections: [
     {
       heading: 'In Highlights',

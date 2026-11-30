@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Appeal a decision',
   summary: 'Ask for a moderation decision to be looked at again, through the contact form.',
   route: '/contact?topic=appeal',
-  related: ['moderation-decisions', 'report-an-entry'],
+  related: ['moderation-decisions', 'report-an-entry', 'contact-support'],
   sections: [
     {
       heading: 'Send an appeal',

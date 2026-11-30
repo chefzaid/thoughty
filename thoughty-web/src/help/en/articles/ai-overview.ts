@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'What AI can do, and what it sends',
   summary: 'Every AI feature in one place, what each one sends, and where it goes.',
   route: '/profile',
-  related: ['ai-key-and-models', 'diary-ai-choice', 'own-model', 'meaning-search'],
+  related: ['ai-key-and-models', 'diary-ai-choice', 'own-model', 'meaning-search', 'ai-not-available', 'what-is-encrypted'],
   sections: [
     {
       heading: 'Where AI helps',

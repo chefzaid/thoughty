@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Create your account',
   summary: 'Sign up with your email, confirm it from the link we send, and choose how to start.',
   route: '/register',
-  related: ['the-menu', 'first-entry', 'diaries'],
+  related: ['the-menu', 'first-entry', 'diaries', 'sign-in', 'verify-email'],
   sections: [
     {
       heading: 'Sign up',

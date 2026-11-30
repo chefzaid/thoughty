@@ -146,6 +146,34 @@ test.describe('Help center', () => {
     await expect(page.getByRole('img', { name: /Une notification : Un administrateur/ })).toHaveAttribute('src', '/help-screenshots/fr/moderation-notice.webp');
   });
 
+  test('finds the privacy, emails and troubleshooting articles, and an error message pasted whole, in both languages', async ({ page }) => {
+    await setupMockApp(page);
+    await page.goto('/help');
+    await page.getByRole('searchbox', { name: 'Search the help center' }).fill('OpenRouter rejected this API key.');
+    await page.getByRole('region', { name: 'Search results' }).getByRole('link', { name: 'AI features are missing or do not answer' }).click();
+    await expect(page).toHaveURL(/\/help\/troubleshooting\/ai-not-available$/);
+    await page.getByRole('region', { name: 'Related articles' }).getByRole('link', { name: 'Your own model does not connect' }).click();
+    await expect(page).toHaveURL(/\/help\/troubleshooting\/local-model-problems$/);
+
+    await page.goto('/help?q=two-factor');
+    await page.getByRole('region', { name: 'Search results' }).getByRole('link', { name: 'Turn on two-factor sign-in codes' }).click();
+    await expectScreenshotsLoaded(page);
+    await expect(page.getByRole('img', { name: /The Two-factor authentication setting/ })).toHaveAttribute('src', '/help-screenshots/en/two-factor-setup.webp');
+    await page.getByRole('region', { name: 'Related articles' }).getByRole('link', { name: 'See where you are signed in, and sign out other devices' }).click();
+    await expect(page.getByRole('img', { name: /The Active sessions table/ })).toHaveAttribute('src', '/help-screenshots/en/active-sessions.webp');
+
+    await page.goto('/fr/help/notifications-and-emails');
+    await expect(page.getByRole('heading', { level: 1, name: 'Notifications et e-mails' })).toBeVisible();
+    await page.getByRole('region', { name: 'Articles' }).getByRole('link', { name: 'Choisir les e-mails que vous recevez' }).click();
+    await expectScreenshotsLoaded(page);
+    await expect(page.getByRole('img', { name: /La section Rappel d’écriture par e-mail/ })).toHaveAttribute('src', '/help-screenshots/fr/email-settings.webp');
+
+    await page.goto('/fr/help/troubleshooting');
+    await page.getByRole('region', { name: 'Articles' }).getByRole('link', { name: 'Thoughty dit que vous êtes hors ligne, ou injoignable' }).click();
+    await expectScreenshotsLoaded(page);
+    await expect(page.getByRole('img', { name: /L’avis Vous êtes hors ligne/ })).toHaveAttribute('src', '/help-screenshots/fr/offline-notice.webp');
+  });
+
   for (const language of ['en', 'fr'] as const) {
     test(`reads well at phone width in ${language === 'en' ? 'English' : 'French'}, in the dark and light themes`, async ({ page }) => {
       const prefix = language === 'fr' ? '/fr' : '';
