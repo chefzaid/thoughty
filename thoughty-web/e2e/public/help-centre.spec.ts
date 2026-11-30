@@ -125,6 +125,27 @@ test.describe('Help center', () => {
     await expect(page).toHaveURL(/\/fr\/help\/import-and-export\/import-google-keep$/);
   });
 
+  test('finds the sharing, messages and moderation articles, with their screenshots, in both languages', async ({ page }) => {
+    await setupMockApp(page);
+    await page.goto('/help?q=selected people');
+    await page.getByRole('region', { name: 'Search results' }).getByRole('link', { name: 'Share an entry with selected people' }).click();
+    await expect(page).toHaveURL(/\/help\/sharing-and-social\/share-with-selected-people$/);
+    await expectScreenshotsLoaded(page);
+    await expect(page.getByRole('img', { name: /The Share with selected people dialog/ })).toHaveAttribute('src', '/help-screenshots/en/audience-dialog.webp');
+    await page.getByRole('region', { name: 'Related articles' }).getByRole('link', { name: 'Share an entry in a message' }).click();
+    await expect(page).toHaveURL(/\/help\/messages\/share-in-a-message$/);
+    await expect(page.getByRole('img', { name: /The Discuss with someone dialog/ })).toHaveAttribute('src', '/help-screenshots/en/discuss-with-someone.webp');
+
+    await page.goto('/fr/help/moderation');
+    await expect(page.getByRole('heading', { level: 1, name: 'Modération et signalement' })).toBeVisible();
+    await page.getByRole('region', { name: 'Articles' }).getByRole('link', { name: 'Signaler une entrée' }).click();
+    await expectScreenshotsLoaded(page);
+    await expect(page.getByRole('img', { name: /La fenêtre Signaler cette entrée de sam/ })).toHaveAttribute('src', '/help-screenshots/fr/report-dialog.webp');
+    await page.getByRole('region', { name: 'Articles liés' }).getByRole('link', { name: 'Quand une décision vous concerne' }).click();
+    await expect(page).toHaveURL(/\/fr\/help\/moderation\/moderation-decisions$/);
+    await expect(page.getByRole('img', { name: /Une notification : Un administrateur/ })).toHaveAttribute('src', '/help-screenshots/fr/moderation-notice.webp');
+  });
+
   for (const language of ['en', 'fr'] as const) {
     test(`reads well at phone width in ${language === 'en' ? 'English' : 'French'}, in the dark and light themes`, async ({ page }) => {
       const prefix = language === 'fr' ? '/fr' : '';

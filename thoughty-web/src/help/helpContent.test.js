@@ -13,10 +13,7 @@ import { HELP_CATEGORY_IDS } from './types';
 const CONTENT = { en, fr };
 const SCREENSHOTS = join(import.meta.dirname, '..', '..', 'public', 'help-screenshots');
 /** Topics that have their landing text only, until their articles are written (TODO.md › Help centre). */
-const TOPICS_WITHOUT_ARTICLES = new Set([
-  'sharing-and-social', 'messages', 'privacy-and-account',
-  'notifications-and-emails', 'moderation', 'troubleshooting',
-]);
+const TOPICS_WITHOUT_ARTICLES = new Set(['privacy-and-account', 'notifications-and-emails', 'troubleshooting']);
 /** Labels the app shows as they are, in every language, rather than through its translations. */
 const LITERAL_LABELS = new Set(['MD', 'EN', 'FR', 'Thoughty']);
 /** Screenshots a little over the ideal 120 KB are allowed; past this, the crop or the data needs a look. */

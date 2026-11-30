@@ -107,8 +107,8 @@ describe('HelpCentrePage', () => {
   });
 
   it('says a topic without articles yet is being written', async () => {
-    renderHelp('/help/messages');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Messages' })).toBeInTheDocument();
+    renderHelp('/help/troubleshooting');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Troubleshooting and questions' })).toBeInTheDocument();
     expect(screen.getByText(/Step-by-step articles on this topic are being written/)).toBeInTheDocument();
   });
 

@@ -202,7 +202,8 @@ async function handleLeaderboardRoute({ route, request, pathname, searchParams, 
 
   const period = searchParams.get('period') || 'month';
   // The mock ignores the period window: every eligible entry counts, so tests control rankings through fixtures.
-  const entries = feedEligibleEntries(state);
+  // Public entries alone count, as in the API: one shared with selected people never ranks
+  const entries = feedEligibleEntries(state).filter((entry) => entry.visibility === 'public');
   const author = (entry: MockEntry) => ({
     id: authorId(entry, state),
     username: entry.authorUsername || state.user.username,
