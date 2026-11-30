@@ -2,6 +2,9 @@ import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Entry } from '@/database/entities';
+import { ConfigService } from '@/modules/config';
+import { AiModelDefaultsService } from './ai-model-defaults.service';
+import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 import { AiSemanticSearchService } from './ai-semantic-search.service';
 import { LOCKED_OUT_WHERE } from '@/common/content-lock/content-lock.test-helpers';
 
@@ -16,6 +19,8 @@ describe('AiSemanticSearchService', () => {
       providers: [
         AiSemanticSearchService,
         { provide: getRepositoryToken(Entry), useValue: entryRepository },
+        { provide: ConfigService, useValue: { getDecryptedConfig: jest.fn().mockResolvedValue('') } },
+        { provide: AiModelDefaultsService, useValue: modelDefaultsWith() },
       ],
     }).compile();
     return module.get(AiSemanticSearchService);

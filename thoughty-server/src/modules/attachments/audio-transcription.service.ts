@@ -4,13 +4,12 @@ import { assertEntryAiAllowed } from '@/common/diary-ai';
 import { ConfigService } from '@/modules/config';
 import { AiUsageService } from '@/modules/ai/ai-usage.service';
 import { AiDiaryGateService } from '@/modules/ai/ai-diary-gate.service';
+import { AiModelDefaultsService } from '@/modules/ai/ai-model-defaults.service';
 import { resolveOpenRouterCredential } from '@/modules/ai/openrouter-credential.util';
 import { AttachmentsService } from './attachments.service';
 import type { AudioTranscriptionResponseDto } from './dto';
 
 const MAX_AUDIO_SIZE = 5 * 1024 * 1024;
-const TRANSCRIPTION_MODEL =
-  process.env.OPENROUTER_TRANSCRIPTION_MODEL?.trim() || 'openai/whisper-large-v3';
 
 const AUDIO_FORMATS: Readonly<Record<string, string>> = {
   'audio/mpeg': 'mp3',
@@ -42,6 +41,7 @@ export class AudioTranscriptionService {
     private readonly configService: ConfigService,
     private readonly usageService: AiUsageService,
     private readonly diaryGate: AiDiaryGateService,
+    private readonly modelDefaults: AiModelDefaultsService,
   ) {}
 
   /**
@@ -78,6 +78,7 @@ export class AudioTranscriptionService {
       throw apiError(BadRequestException, 'AI_KEY_NOT_CONFIGURED');
     }
 
+    const model = await this.modelDefaults.modelFor('transcription');
     const audio = await this.attachmentsService.getFileBuffer(
       attachment.storedFilename,
       MAX_AUDIO_SIZE,
@@ -89,7 +90,7 @@ export class AudioTranscriptionService {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: TRANSCRIPTION_MODEL,
+        model,
         input_audio: { data: audio.toString('base64'), format },
       }),
       signal: AbortSignal.timeout(60_000),
@@ -109,7 +110,7 @@ export class AudioTranscriptionService {
       throw apiError(BadGatewayException, 'TRANSCRIPTION_FAILED', 'Audio transcription returned no text');
     }
 
-    await this.usageService.recordResponse(userId, credential.source, TRANSCRIPTION_MODEL, payload);
+    await this.usageService.recordResponse(userId, credential.source, model, payload);
 
     attachment.transcript = transcript;
     attachment.transcribedAt = new Date();

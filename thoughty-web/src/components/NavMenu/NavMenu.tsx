@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import './NavMenu.css';
-import { getPublicPathForView, type ViewType } from '../../types';
+import { ADMIN_VIEWS, getPublicPathForView, type ViewType } from '../../types';
 import NavGroup from './NavGroup';
 import { buildNavGroups, type NavGroupId } from './navGroups';
 import PrivacyBlurButton from '../PrivacyBlur/PrivacyBlurButton';
@@ -18,7 +18,7 @@ interface NavMenuProps {
     readonly name?: string;
     readonly avatarUrl?: string;
     readonly isEmailVerified?: boolean;
-    /** Offers the moderation page, under Social, to an admin alone (the API refuses anyone else). */
+    /** Offers the Admin area (moderation and the AI pages) to an admin alone (the API refuses anyone else). */
     readonly isAdmin?: boolean;
     readonly t: (key: string, params?: Record<string, string | number>) => string;
     readonly onLogout?: () => void;
@@ -48,7 +48,7 @@ function NavMenu({ currentView, onViewChange, theme, name, avatarUrl, isEmailVer
                     : { text: unreadMessages.toLocaleString(language), label: pluralPhrase(t, 'messagesNavUnread', unreadMessages, language) },
             }
             : {};
-        const hidden: ViewType[] = [...(publicSharing ? [] : ['feed', 'messages'] as const), ...(isAdmin ? [] : ['moderation'] as const)];
+        const hidden: ViewType[] = [...(publicSharing ? [] : ['feed', 'messages'] as const), ...(isAdmin ? [] : ADMIN_VIEWS)];
         return buildNavGroups(t, hidden, badges);
     }, [isAdmin, language, publicSharing, quiet, t, unreadMessages]);
     const [openGroup, setOpenGroup] = useState<NavGroupId | null>(null);
@@ -59,7 +59,7 @@ function NavMenu({ currentView, onViewChange, theme, name, avatarUrl, isEmailVer
     }, [onViewChange]);
 
     return (
-        <nav className={`nav-menu ${isLight ? 'light' : 'dark'}`}>
+        <nav className={`nav-menu ${isLight ? 'light' : 'dark'}${groups.some((group) => group.id === 'admin') ? ' with-admin' : ''}`}>
             {/* Logo and app name: back to the journal */}
             <button type="button" className="nav-brand" onClick={() => selectView('journal')} aria-label={t('navBrandHome')}>
                 <img src="/thoughty-logo.svg" alt="" className="brand-logo" />

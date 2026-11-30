@@ -19,3 +19,5 @@ export * from './personality-analysis';
 export * from './dto/suggest-tags.dto';
 export * from './dto/fix-writing.dto';
 export * from './dto/chat.dto';
+export * from './ai-model-defaults.service';
+export * from './ai-tasks';

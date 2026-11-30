@@ -82,14 +82,26 @@ describe('NavMenu', () => {
     expect([...(panel?.querySelectorAll('button') ?? [])].map((option) => option.textContent)).toEqual(items);
   });
 
-  it('offers the moderation page under Social to an admin alone', () => {
+  it('offers the Admin group, moderation and the AI pages, to an admin alone', () => {
     const { rerender } = render(<NavMenu {...defaultProps} />);
+    expect(screen.queryByRole('button', { name: 'navGroupAdmin' })).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation')).not.toHaveClass('with-admin');
     openGroup('navGroupSocial');
     expect(screen.queryByRole('button', { name: 'moderation' })).not.toBeInTheDocument();
 
     rerender(<NavMenu {...defaultProps} isAdmin />);
-    fireEvent.click(screen.getByRole('button', { name: 'moderation' }));
-    expect(mockOnViewChange).toHaveBeenCalledWith('moderation');
+    // Five groups need more room for one row
+    expect(screen.getByRole('navigation')).toHaveClass('with-admin');
+    openGroup('navGroupAdmin');
+    const panel = document.getElementById(screen.getByRole('button', { name: 'navGroupAdmin' }).getAttribute('aria-controls') ?? '');
+    expect([...(panel?.querySelectorAll('button') ?? [])].map((option) => option.textContent)).toEqual([
+      'moderation', 'adminAiModels', 'adminAiUsage', 'adminAiAccess',
+    ]);
+    for (const [item, view] of [['moderation', 'moderation'], ['adminAiModels', 'adminAiModels'], ['adminAiUsage', 'adminAiUsage'], ['adminAiAccess', 'adminAiAccess']]) {
+      if (screen.getByRole('button', { name: 'navGroupAdmin' }).getAttribute('aria-expanded') !== 'true') openGroup('navGroupAdmin');
+      fireEvent.click(screen.getByRole('button', { name: item }));
+      expect(mockOnViewChange).toHaveBeenLastCalledWith(view);
+    }
   });
 
   it.each([

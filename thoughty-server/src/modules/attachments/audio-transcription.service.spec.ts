@@ -1,5 +1,6 @@
 import { BadGatewayException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
+import { modelDefaultsWith } from '@/modules/ai/ai-model-defaults.test-helpers';
 import { AudioTranscriptionService } from './audio-transcription.service';
 
 describe('AudioTranscriptionService', () => {
@@ -27,13 +28,16 @@ describe('AudioTranscriptionService', () => {
     attachmentsService.getOwnedAttachment.mockResolvedValue({ ...attachment });
     attachmentsService.getFileBuffer.mockResolvedValue(Buffer.from('audio'));
     attachmentsService.save.mockImplementation(async (value) => value);
-    configService.getDecryptedConfig.mockResolvedValue('sk-or-v1-personal');
+    configService.getDecryptedConfig.mockImplementation(async (_userId: number, key: string) =>
+      key === 'openRouterApiKey' ? 'sk-or-v1-personal' : '',
+    );
     diaryGate.assertTextAiAllowed.mockResolvedValue(undefined);
     service = new AudioTranscriptionService(
       attachmentsService as never,
       configService as never,
       usageService as never,
       diaryGate as never,
+      modelDefaultsWith(),
     );
   });
 

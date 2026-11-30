@@ -1,5 +1,6 @@
 import { AiService } from './ai.service';
 import { UNTRUSTED_CONTENT_INSTRUCTION } from './untrusted-content';
+import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 
 describe('AiService journal analysis', () => {
   const fetchMock = jest.fn();
@@ -9,7 +10,7 @@ describe('AiService journal analysis', () => {
 
   function createService(apiKey = 'sk-or-test-key') {
     process.env.OPENROUTER_API_KEY = apiKey;
-    return new AiService(configService as never, {} as never, {} as never);
+    return new AiService(configService as never, {} as never, {} as never, modelDefaultsWith());
   }
 
   beforeEach(() => {
@@ -27,6 +28,16 @@ describe('AiService journal analysis', () => {
     await expect(
       service.analyzeJournal(1, [{ id: 1, content: 'Entry', date: '2024-01-01', tags: [] }]),
     ).resolves.toBeNull();
+  });
+
+  it('returns null, unasked as it is, when an admin turned AI off for the writer', async () => {
+    const service = createService();
+    configService.getDecryptedConfig.mockImplementationOnce(async () => '2026-11-30T09:00:00.000Z');
+
+    await expect(
+      service.analyzeJournal(1, [{ id: 1, content: 'Entry', date: '2024-01-01', tags: [] }]),
+    ).resolves.toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('returns parsed tone, mood, and subject analysis from one AI request', async () => {

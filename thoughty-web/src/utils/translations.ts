@@ -72,6 +72,7 @@ import { entryActionsTranslations, type EntryActionsTranslationKey } from "./tra
 import { socialTranslations, type SocialTranslationKey } from "./translations.social";
 import { audiencesTranslations, type AudiencesTranslationKey } from "./translations.audiences";
 import { moderationTranslations, type ModerationTranslationKey } from "./translations.moderation";
+import { adminTranslations, type AdminTranslationKey } from "./translations.admin";
 import { publicPagesTranslations, type PublicPagesTranslationKey } from "./translations.publicPages";
 import { searchFiltersTranslations, type SearchFiltersTranslationKey } from "./translations.searchFilters";
 import { savedSearchesTranslations, type SavedSearchesTranslationKey } from "./translations.savedSearches";
@@ -187,6 +188,7 @@ export type TranslationKey =
   | SocialTranslationKey
   | AudiencesTranslationKey
   | ModerationTranslationKey
+  | AdminTranslationKey
   | PublicPagesTranslationKey
   | SearchFiltersTranslationKey
   | SavedSearchesTranslationKey
@@ -306,6 +308,7 @@ export const translations: Translations = {
     ...socialTranslations.en,
     ...audiencesTranslations.en,
     ...moderationTranslations.en,
+    ...adminTranslations.en,
     ...publicPagesTranslations.en,
     ...searchFiltersTranslations.en,
     ...savedSearchesTranslations.en,
@@ -418,6 +421,7 @@ export const translations: Translations = {
     ...socialTranslations.fr,
     ...audiencesTranslations.fr,
     ...moderationTranslations.fr,
+    ...adminTranslations.fr,
     ...publicPagesTranslations.fr,
     ...searchFiltersTranslations.fr,
     ...savedSearchesTranslations.fr,

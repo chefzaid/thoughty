@@ -1,5 +1,6 @@
 import { AiService } from './ai.service';
 import { UNTRUSTED_CONTENT_INSTRUCTION } from './untrusted-content';
+import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 
 describe('AiService tag suggestions', () => {
   const fetchMock = jest.fn();
@@ -7,7 +8,7 @@ describe('AiService tag suggestions', () => {
     getDecryptedConfig: jest.fn(),
   };
 
-  const createService = () => new AiService(configService as never, {} as never, {} as never);
+  const createService = () => new AiService(configService as never, {} as never, {} as never, modelDefaultsWith());
 
   beforeEach(() => {
     process.env.OPENROUTER_API_KEY = 'sk-or-test-key';

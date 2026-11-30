@@ -1,6 +1,7 @@
 import type { components } from "../../src/generated/openapi";
 import { fulfillApiError, fulfillJson, type RouteContext } from "./mockApp.route-utils";
 import { authorId, feedEligibleEntries } from "./mockApp.social-shared";
+import { createMockAdminAiState, handleAdminAiRoutes, type MockAdminAiOptions, type MockAdminAiState } from "./mockApp.admin";
 
 type ModerationCase = components["schemas"]["ModerationCaseDto"];
 type ReportEntry = components["schemas"]["ReportEntryDto"];
@@ -15,6 +16,8 @@ export interface MockModerationOptions {
   cases?: ModerationCase[];
   /** The writers suspended or banned from sharing now. */
   restrictedWriters?: RestrictedWriter[];
+  /** The Admin area's AI pages, and whether an admin turned AI off for the signed-in writer. */
+  ai?: MockAdminAiOptions;
 }
 
 /** Reports sent from the feed, the admin's queue, and the decisions taken on it. */
@@ -25,6 +28,7 @@ export interface MockModerationState {
   decisions: (ModerationDecision & { entryId: number })[];
   restrictedWriters: RestrictedWriter[];
   lifts: (LiftRestriction & { writerId: number })[];
+  ai: MockAdminAiState;
 }
 
 export function createMockModerationState(options: MockModerationOptions = {}): MockModerationState {
@@ -35,6 +39,7 @@ export function createMockModerationState(options: MockModerationOptions = {}): 
     decisions: [],
     restrictedWriters: options.restrictedWriters ?? [],
     lifts: [],
+    ai: createMockAdminAiState(options.ai),
   };
 }
 
@@ -78,8 +83,9 @@ async function handleRestrictedWriterRoutes({ route, request, pathname, state }:
 }
 
 /**
- * `POST /api/entries/:id/report` for an entry the feed shows the reader (not their own, once), and the admin's
- * `GET /api/admin/moderation/reports`, decisions and restricted writers, which answer `403 ADMIN_ONLY` to anyone else.
+ * `POST /api/entries/:id/report` for an entry the feed shows the reader (not their own, once), and the Admin area:
+ * the moderation queue, decisions and restricted writers, and the AI pages (`mockApp.admin.ts`), which answer `403
+ * ADMIN_ONLY` to anyone else.
  */
 export async function handleModerationRoutes(context: RouteContext): Promise<boolean> {
   const { route, request, pathname, state } = context;
@@ -101,11 +107,14 @@ export async function handleModerationRoutes(context: RouteContext): Promise<boo
     return true;
   }
 
-  if (!pathname.startsWith("/api/admin/moderation/")) return false;
+  // The writer's own AI requests, refused while an admin turned AI off for them
+  if (pathname.startsWith("/api/ai/")) return handleAdminAiRoutes(context);
+  if (!pathname.startsWith("/api/admin/")) return false;
   if (!state.moderation.isAdmin) {
     await fulfillApiError(route, 403, "ADMIN_ONLY", "Only an admin can do this");
     return true;
   }
+  if (await handleAdminAiRoutes(context)) return true;
   if (pathname === "/api/admin/moderation/reports" && request.method() === "GET") {
     await fulfillJson(route, { cases: state.moderation.cases });
     return true;

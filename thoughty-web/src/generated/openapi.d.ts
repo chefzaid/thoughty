@@ -2589,6 +2589,121 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/ai/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the AI tasks with the model each runs with and where it comes from (admins only)
+         * @description For a writer who chose no model of their own: the admin override, else the environment variable, else the built-in model.
+         */
+        get: operations["AdminAiController_listModels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ai/models/{task}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the model an AI task runs with (admins only)
+         * @description Only the shape of the id is checked (OpenRouter is not asked). Logged with the admin and the model before; every server uses it within the cache time.
+         */
+        put: operations["AdminAiController_setModel"];
+        post?: never;
+        /** Clear the override of an AI task, back to the environment’s model (admins only) */
+        delete: operations["AdminAiController_clearModel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ai/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * AI calls, tokens and cost over the last 7, 30 or 90 days (admins only)
+         * @description Per model, per key, and the 20 writers who used the most tokens, by name and id only.
+         */
+        get: operations["AdminAiController_getUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ai/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the writers an admin turned AI off for (admins only) */
+        get: operations["AdminAiController_listDisabled"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ai/access/writer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find a writer by username or id, with their AI access (admins only) */
+        get: operations["AdminAiController_lookupWriter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/ai/access/{writerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Turn AI off for a writer, or back on, with a note (admins only)
+         * @description Applies at once to every AI request of the writer (refused with `403 AI_ACCESS_DISABLED`) and to auto-tagging on save. Logged with the admin and the note; the writer is told in their notifications, never by whom or why.
+         */
+        put: operations["AdminAiController_setAccess"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/conversations/requests": {
         parameters: {
             query?: never;
@@ -6493,7 +6608,8 @@ export interface components {
          *       "hasPersonalKey": true,
          *       "keyHint": "...0b855d",
          *       "source": "personal",
-         *       "aiAvailable": true
+         *       "aiAvailable": true,
+         *       "accessDisabled": true
          *     }
          */
         OpenRouterCredentialStatusDto: {
@@ -6502,7 +6618,10 @@ export interface components {
             keyHint: string | null;
             /** @enum {string} */
             source: "personal" | "server" | "none";
+            /** @description Whether AI requests can be made for the writer: a key, and AI not turned off for them */
             aiAvailable: boolean;
+            /** @description An admin turned AI off for the writer: every AI request is refused (`AI_ACCESS_DISABLED`) */
+            accessDisabled: boolean;
         };
         /**
          * @example {
@@ -10780,6 +10899,18 @@ export interface components {
         };
         /**
          * @example {
+         *       "enabled": false
+         *     }
+         */
+        NotificationAiAccessDto: {
+            /**
+             * @description false: AI was turned off for you; true: it is back on
+             * @example false
+             */
+            enabled: boolean;
+        };
+        /**
+         * @example {
          *       "id": "comment:7",
          *       "type": "comment",
          *       "createdAt": "2026-11-21T08:30:00.000Z",
@@ -10816,6 +10947,9 @@ export interface components {
          *         "reason": "violence",
          *         "deadline": "2026-12-02T23:59:59.000Z",
          *         "until": null
+         *       },
+         *       "aiAccess": {
+         *         "enabled": false
          *       }
          *     }
          */
@@ -10829,7 +10963,7 @@ export interface components {
              * @example comment
              * @enum {string}
              */
-            type: "comment" | "entryLike" | "commentLike" | "follow" | "followRequest" | "message" | "moderation";
+            type: "comment" | "entryLike" | "commentLike" | "follow" | "followRequest" | "message" | "moderation" | "aiAccess";
             /** @example 2026-11-21T08:30:00.000Z */
             createdAt: string;
             /**
@@ -10837,9 +10971,9 @@ export interface components {
              * @example true
              */
             unread: boolean;
-            /** @description Null for a moderation notice */
+            /** @description Null for a moderation or AI access notice */
             actor: components["schemas"]["NotificationActorDto"] | null;
-            /** @description Null for a new follower, a follow request or messages */
+            /** @description Null for a new follower, a follow request, messages or an AI access notice */
             entry: components["schemas"]["NotificationEntryDto"] | null;
             /** @description The comment written (`comment`) or liked (`commentLike`); null otherwise */
             comment: components["schemas"]["NotificationCommentDto"] | null;
@@ -10847,6 +10981,8 @@ export interface components {
             conversation: components["schemas"]["NotificationConversationDto"] | null;
             /** @description The decision (`moderation`), about `entry` (the one reported; null once deleted); null otherwise */
             moderation: components["schemas"]["NotificationModerationDto"] | null;
+            /** @description Whether AI is now off or back on for you (`aiAccess`); null otherwise */
+            aiAccess: components["schemas"]["NotificationAiAccessDto"] | null;
         };
         /**
          * @example {
@@ -10888,6 +11024,9 @@ export interface components {
          *             "reason": "violence",
          *             "deadline": "2026-12-02T23:59:59.000Z",
          *             "until": null
+         *           },
+         *           "aiAccess": {
+         *             "enabled": false
          *           }
          *         }
          *       ],
@@ -11365,6 +11504,403 @@ export interface components {
             lifted: ("suspension" | "ban")[];
             /** @example 2026-11-29T09:00:00.000Z */
             liftedAt: string;
+        };
+        /**
+         * @example {
+         *       "model": "anthropic/claude-3.5-haiku",
+         *       "updatedAt": "2026-11-30T09:00:00.000Z",
+         *       "updatedBy": "owner"
+         *     }
+         */
+        AiModelOverrideDto: {
+            /** @example anthropic/claude-3.5-haiku */
+            model: string;
+            /** @example 2026-11-30T09:00:00.000Z */
+            updatedAt: string;
+            /**
+             * @description The admin who set it; null once their account is gone
+             * @example owner
+             */
+            updatedBy: string | null;
+        };
+        /**
+         * @example {
+         *       "task": "chat",
+         *       "model": "anthropic/claude-3.5-haiku",
+         *       "source": "override",
+         *       "environmentModel": "openai/gpt-4o-mini",
+         *       "environmentVariable": "OPENROUTER_TAG_MODEL",
+         *       "writerChoice": true,
+         *       "override": {
+         *         "model": "anthropic/claude-3.5-haiku",
+         *         "updatedAt": "2026-11-30T09:00:00.000Z",
+         *         "updatedBy": "owner"
+         *       }
+         *     }
+         */
+        AiTaskModelDto: {
+            /**
+             * @example chat
+             * @enum {string}
+             */
+            task: "tag" | "writing" | "chat" | "tone" | "summary" | "prompt" | "book" | "embedding" | "transcription" | "moderation";
+            /**
+             * @description The model in effect for writers who chose none
+             * @example anthropic/claude-3.5-haiku
+             */
+            model: string;
+            /**
+             * @description An admin override, the environment variable, or the built-in model when the variable is not set
+             * @example override
+             * @enum {string}
+             */
+            source: "override" | "environment" | "default";
+            /**
+             * @description The model without an override
+             * @example openai/gpt-4o-mini
+             */
+            environmentModel: string;
+            /**
+             * @description The variable it is read from; null for the built-in model
+             * @example OPENROUTER_TAG_MODEL
+             */
+            environmentVariable: string | null;
+            /**
+             * @description Whether writers may choose their own model for the task, which comes first
+             * @example true
+             */
+            writerChoice: boolean;
+            override: components["schemas"]["AiModelOverrideDto"] | null;
+        };
+        /**
+         * @example {
+         *       "tasks": [
+         *         {
+         *           "task": "chat",
+         *           "model": "anthropic/claude-3.5-haiku",
+         *           "source": "override",
+         *           "environmentModel": "openai/gpt-4o-mini",
+         *           "environmentVariable": "OPENROUTER_TAG_MODEL",
+         *           "writerChoice": true,
+         *           "override": {
+         *             "model": "anthropic/claude-3.5-haiku",
+         *             "updatedAt": "2026-11-30T09:00:00.000Z",
+         *             "updatedBy": "owner"
+         *           }
+         *         }
+         *       ],
+         *       "cacheSeconds": 30
+         *     }
+         */
+        AiTaskModelsResponseDto: {
+            tasks: components["schemas"]["AiTaskModelDto"][];
+            /**
+             * @description How long a server keeps the overrides it read: a change applies everywhere within it
+             * @example 30
+             */
+            cacheSeconds: number;
+        };
+        /**
+         * @example {
+         *       "model": "anthropic/claude-3.5-haiku"
+         *     }
+         */
+        SetAiModelDto: {
+            /** @example anthropic/claude-3.5-haiku */
+            model: string;
+        };
+        /**
+         * @example {
+         *       "requests": 120,
+         *       "promptTokens": 84000,
+         *       "completionTokens": 12000,
+         *       "reasoningTokens": 0,
+         *       "totalTokens": 96000,
+         *       "cost": 0.0412
+         *     }
+         */
+        AiUsageTotalsDto: {
+            /**
+             * @description AI calls the provider answered with usage
+             * @example 120
+             */
+            requests: number;
+            /** @example 84000 */
+            promptTokens: number;
+            /** @example 12000 */
+            completionTokens: number;
+            /** @example 0 */
+            reasoningTokens: number;
+            /** @example 96000 */
+            totalTokens: number;
+            /**
+             * @description In US dollars, as the provider reported it (0 when it reported none)
+             * @example 0.0412
+             */
+            cost: number;
+        };
+        /**
+         * @example {
+         *       "requests": 120,
+         *       "promptTokens": 84000,
+         *       "completionTokens": 12000,
+         *       "reasoningTokens": 0,
+         *       "totalTokens": 96000,
+         *       "cost": 0.0412,
+         *       "model": "openai/gpt-4o-mini"
+         *     }
+         */
+        AiUsageByModelDto: {
+            /**
+             * @description AI calls the provider answered with usage
+             * @example 120
+             */
+            requests: number;
+            /** @example 84000 */
+            promptTokens: number;
+            /** @example 12000 */
+            completionTokens: number;
+            /** @example 0 */
+            reasoningTokens: number;
+            /** @example 96000 */
+            totalTokens: number;
+            /**
+             * @description In US dollars, as the provider reported it (0 when it reported none)
+             * @example 0.0412
+             */
+            cost: number;
+            /**
+             * @description The model the provider answered with
+             * @example openai/gpt-4o-mini
+             */
+            model: string;
+        };
+        /**
+         * @example {
+         *       "requests": 120,
+         *       "promptTokens": 84000,
+         *       "completionTokens": 12000,
+         *       "reasoningTokens": 0,
+         *       "totalTokens": 96000,
+         *       "cost": 0.0412,
+         *       "key": "server"
+         *     }
+         */
+        AiUsageByKeyDto: {
+            /**
+             * @description AI calls the provider answered with usage
+             * @example 120
+             */
+            requests: number;
+            /** @example 84000 */
+            promptTokens: number;
+            /** @example 12000 */
+            completionTokens: number;
+            /** @example 0 */
+            reasoningTokens: number;
+            /** @example 96000 */
+            totalTokens: number;
+            /**
+             * @description In US dollars, as the provider reported it (0 when it reported none)
+             * @example 0.0412
+             */
+            cost: number;
+            /**
+             * @description The deployment’s key, or the writers’ own
+             * @example server
+             * @enum {string}
+             */
+            key: "server" | "personal";
+        };
+        /**
+         * @example {
+         *       "id": 7,
+         *       "username": "maya",
+         *       "aiDisabled": false,
+         *       "requests": 40,
+         *       "totalTokens": 32000,
+         *       "cost": 0.0128
+         *     }
+         */
+        AiUsageWriterDto: {
+            /** @example 7 */
+            id: number;
+            /** @example maya */
+            username: string;
+            /**
+             * @description Whether an admin turned AI off for them
+             * @example false
+             */
+            aiDisabled: boolean;
+            /** @example 40 */
+            requests: number;
+            /** @example 32000 */
+            totalTokens: number;
+            /** @example 0.0128 */
+            cost: number;
+        };
+        /**
+         * @example {
+         *       "days": 30,
+         *       "since": "2026-10-31T09:00:00.000Z",
+         *       "totals": {
+         *         "requests": 120,
+         *         "promptTokens": 84000,
+         *         "completionTokens": 12000,
+         *         "reasoningTokens": 0,
+         *         "totalTokens": 96000,
+         *         "cost": 0.0412
+         *       },
+         *       "byModel": [
+         *         {
+         *           "requests": 120,
+         *           "promptTokens": 84000,
+         *           "completionTokens": 12000,
+         *           "reasoningTokens": 0,
+         *           "totalTokens": 96000,
+         *           "cost": 0.0412,
+         *           "model": "openai/gpt-4o-mini"
+         *         }
+         *       ],
+         *       "byKey": [
+         *         {
+         *           "requests": 120,
+         *           "promptTokens": 84000,
+         *           "completionTokens": 12000,
+         *           "reasoningTokens": 0,
+         *           "totalTokens": 96000,
+         *           "cost": 0.0412,
+         *           "key": "server"
+         *         }
+         *       ],
+         *       "topWriters": [
+         *         {
+         *           "id": 7,
+         *           "username": "maya",
+         *           "aiDisabled": false,
+         *           "requests": 40,
+         *           "totalTokens": 32000,
+         *           "cost": 0.0128
+         *         }
+         *       ]
+         *     }
+         */
+        AdminAiUsageResponseDto: {
+            /**
+             * @example 30
+             * @enum {number}
+             */
+            days: 7 | 30 | 90;
+            /**
+             * @description The start of the period
+             * @example 2026-10-31T09:00:00.000Z
+             */
+            since: string;
+            totals: components["schemas"]["AiUsageTotalsDto"];
+            /** @description Per model, the most tokens first */
+            byModel: components["schemas"]["AiUsageByModelDto"][];
+            /** @description Per key: the deployment’s, and writers’ own */
+            byKey: components["schemas"]["AiUsageByKeyDto"][];
+            /** @description The 20 writers who used the most tokens (accounts being deleted left out) */
+            topWriters: components["schemas"]["AiUsageWriterDto"][];
+        };
+        /**
+         * @example {
+         *       "id": 7,
+         *       "username": "maya",
+         *       "aiDisabledAt": null,
+         *       "note": "Hundreds of rephrasings an hour from a script",
+         *       "disabledBy": "owner"
+         *     }
+         */
+        AiDisabledWriterDto: {
+            /** @example 7 */
+            id: number;
+            /** @example maya */
+            username: string;
+            /**
+             * @description When AI was turned off for them; null while on
+             * @example null
+             */
+            aiDisabledAt: string | null;
+            /** @example Hundreds of rephrasings an hour from a script */
+            note: string | null;
+            /**
+             * @description The admin who turned it off; null once their account is gone
+             * @example owner
+             */
+            disabledBy: string | null;
+        };
+        /**
+         * @example {
+         *       "writers": [
+         *         {
+         *           "id": 7,
+         *           "username": "maya",
+         *           "aiDisabledAt": null,
+         *           "note": "Hundreds of rephrasings an hour from a script",
+         *           "disabledBy": "owner"
+         *         }
+         *       ]
+         *     }
+         */
+        AiDisabledWritersResponseDto: {
+            /** @description The most recently turned off first, at most 100 */
+            writers: components["schemas"]["AiDisabledWriterDto"][];
+        };
+        /**
+         * @example {
+         *       "id": 7,
+         *       "username": "maya",
+         *       "aiDisabledAt": null
+         *     }
+         */
+        AiWriterDto: {
+            /** @example 7 */
+            id: number;
+            /** @example maya */
+            username: string;
+            /**
+             * @description When AI was turned off for them; null while on
+             * @example null
+             */
+            aiDisabledAt: string | null;
+        };
+        /**
+         * @example {
+         *       "enabled": false,
+         *       "note": "Hundreds of rephrasings an hour from a script"
+         *     }
+         */
+        SetAiAccessDto: {
+            /**
+             * @description false turns AI off for the writer, true turns it back on
+             * @example false
+             */
+            enabled: boolean;
+            /**
+             * @description Why, for admins alone: kept in the admin log, never shown to the writer
+             * @example Hundreds of rephrasings an hour from a script
+             */
+            note: string;
+        };
+        /**
+         * @example {
+         *       "writerId": 7,
+         *       "username": "maya",
+         *       "enabled": false,
+         *       "changedAt": "2026-11-30T09:00:00.000Z"
+         *     }
+         */
+        AiAccessChangeDto: {
+            /** @example 7 */
+            writerId: number;
+            /** @example maya */
+            username: string;
+            /** @example false */
+            enabled: boolean;
+            /** @example 2026-11-30T09:00:00.000Z */
+            changedAt: string;
         };
         /**
          * @example {
@@ -14742,7 +15278,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "SHARING_RESTRICTED" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "SHARING_RESTRICTED" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT";
         /**
          * @example {
          *       "statusCode": 401,
@@ -19124,7 +19660,8 @@ export interface operations {
                      *       "hasPersonalKey": true,
                      *       "keyHint": "...0b855d",
                      *       "source": "personal",
-                     *       "aiAvailable": true
+                     *       "aiAvailable": true,
+                     *       "accessDisabled": true
                      *     }
                      */
                     "application/json": components["schemas"]["OpenRouterCredentialStatusDto"];
@@ -19161,7 +19698,8 @@ export interface operations {
                      *       "hasPersonalKey": true,
                      *       "keyHint": "...0b855d",
                      *       "source": "personal",
-                     *       "aiAvailable": true
+                     *       "aiAvailable": true,
+                     *       "accessDisabled": true
                      *     }
                      */
                     "application/json": components["schemas"]["OpenRouterCredentialStatusDto"];
@@ -19206,7 +19744,8 @@ export interface operations {
                      *       "hasPersonalKey": true,
                      *       "keyHint": "...0b855d",
                      *       "source": "personal",
-                     *       "aiAvailable": true
+                     *       "aiAvailable": true,
+                     *       "accessDisabled": true
                      *     }
                      */
                     "application/json": components["schemas"]["OpenRouterCredentialStatusDto"];
@@ -26486,6 +27025,9 @@ export interface operations {
                      *             "reason": "violence",
                      *             "deadline": "2026-12-02T23:59:59.000Z",
                      *             "until": null
+                     *           },
+                     *           "aiAccess": {
+                     *             "enabled": false
                      *           }
                      *         }
                      *       ],
@@ -27073,6 +27615,573 @@ export interface operations {
                      * @example {
                      *       "statusCode": 409,
                      *       "message": "The writer is neither suspended nor banned (`MODERATION_NOTHING_TO_LIFT`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminAiController_listModels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every AI task */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "tasks": [
+                     *         {
+                     *           "task": "chat",
+                     *           "model": "anthropic/claude-3.5-haiku",
+                     *           "source": "override",
+                     *           "environmentModel": "openai/gpt-4o-mini",
+                     *           "environmentVariable": "OPENROUTER_TAG_MODEL",
+                     *           "writerChoice": true,
+                     *           "override": {
+                     *             "model": "anthropic/claude-3.5-haiku",
+                     *             "updatedAt": "2026-11-30T09:00:00.000Z",
+                     *             "updatedBy": "owner"
+                     *           }
+                     *         }
+                     *       ],
+                     *       "cacheSeconds": 30
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AiTaskModelsResponseDto"];
+                };
+            };
+            /** @description Only an admin can do this (`ADMIN_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminAiController_setModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task: "tag" | "writing" | "chat" | "tone" | "summary" | "prompt" | "book" | "embedding" | "transcription" | "moderation";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "model": "anthropic/claude-3.5-haiku"
+                 *     }
+                 */
+                "application/json": components["schemas"]["SetAiModelDto"];
+            };
+        };
+        responses: {
+            /** @description The task with its new model */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "task": "chat",
+                     *       "model": "anthropic/claude-3.5-haiku",
+                     *       "source": "override",
+                     *       "environmentModel": "openai/gpt-4o-mini",
+                     *       "environmentVariable": "OPENROUTER_TAG_MODEL",
+                     *       "writerChoice": true,
+                     *       "override": {
+                     *         "model": "anthropic/claude-3.5-haiku",
+                     *         "updatedAt": "2026-11-30T09:00:00.000Z",
+                     *         "updatedBy": "owner"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AiTaskModelDto"];
+                };
+            };
+            /** @description No such task, or not an OpenRouter model id (`VALIDATION_FAILED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "No such task, or not an OpenRouter model id (`VALIDATION_FAILED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Only an admin can do this (`ADMIN_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminAiController_clearModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task: "tag" | "writing" | "chat" | "tone" | "summary" | "prompt" | "book" | "embedding" | "transcription" | "moderation";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The task with its environment model */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "task": "chat",
+                     *       "model": "anthropic/claude-3.5-haiku",
+                     *       "source": "override",
+                     *       "environmentModel": "openai/gpt-4o-mini",
+                     *       "environmentVariable": "OPENROUTER_TAG_MODEL",
+                     *       "writerChoice": true,
+                     *       "override": {
+                     *         "model": "anthropic/claude-3.5-haiku",
+                     *         "updatedAt": "2026-11-30T09:00:00.000Z",
+                     *         "updatedBy": "owner"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AiTaskModelDto"];
+                };
+            };
+            /** @description No such task (`VALIDATION_FAILED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "No such task (`VALIDATION_FAILED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Only an admin can do this (`ADMIN_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The task has no override (`ADMIN_AI_MODEL_NOT_OVERRIDDEN`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The task has no override (`ADMIN_AI_MODEL_NOT_OVERRIDDEN`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminAiController_getUsage: {
+        parameters: {
+            query?: {
+                /** @description The last 7, 30 or 90 days */
+                days?: 7 | 30 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The usage report */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "days": 30,
+                     *       "since": "2026-10-31T09:00:00.000Z",
+                     *       "totals": {
+                     *         "requests": 120,
+                     *         "promptTokens": 84000,
+                     *         "completionTokens": 12000,
+                     *         "reasoningTokens": 0,
+                     *         "totalTokens": 96000,
+                     *         "cost": 0.0412
+                     *       },
+                     *       "byModel": [
+                     *         {
+                     *           "requests": 120,
+                     *           "promptTokens": 84000,
+                     *           "completionTokens": 12000,
+                     *           "reasoningTokens": 0,
+                     *           "totalTokens": 96000,
+                     *           "cost": 0.0412,
+                     *           "model": "openai/gpt-4o-mini"
+                     *         }
+                     *       ],
+                     *       "byKey": [
+                     *         {
+                     *           "requests": 120,
+                     *           "promptTokens": 84000,
+                     *           "completionTokens": 12000,
+                     *           "reasoningTokens": 0,
+                     *           "totalTokens": 96000,
+                     *           "cost": 0.0412,
+                     *           "key": "server"
+                     *         }
+                     *       ],
+                     *       "topWriters": [
+                     *         {
+                     *           "id": 7,
+                     *           "username": "maya",
+                     *           "aiDisabled": false,
+                     *           "requests": 40,
+                     *           "totalTokens": 32000,
+                     *           "cost": 0.0128
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminAiUsageResponseDto"];
+                };
+            };
+            /** @description A period other than 7, 30 or 90 days (`VALIDATION_FAILED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A period other than 7, 30 or 90 days (`VALIDATION_FAILED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Only an admin can do this (`ADMIN_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminAiController_listDisabled: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The writers with AI off */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "writers": [
+                     *         {
+                     *           "id": 7,
+                     *           "username": "maya",
+                     *           "aiDisabledAt": null,
+                     *           "note": "Hundreds of rephrasings an hour from a script",
+                     *           "disabledBy": "owner"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AiDisabledWritersResponseDto"];
+                };
+            };
+            /** @description Only an admin can do this (`ADMIN_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminAiController_lookupWriter: {
+        parameters: {
+            query: {
+                /** @description A username (any case) or an account id */
+                writer: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The writer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 7,
+                     *       "username": "maya",
+                     *       "aiDisabledAt": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AiWriterDto"];
+                };
+            };
+            /** @description Nothing to look for (`VALIDATION_FAILED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "Nothing to look for (`VALIDATION_FAILED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Only an admin can do this (`ADMIN_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description No such writer (`ADMIN_WRITER_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "No such writer (`ADMIN_WRITER_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminAiController_setAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                writerId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "enabled": false,
+                 *       "note": "Hundreds of rephrasings an hour from a script"
+                 *     }
+                 */
+                "application/json": components["schemas"]["SetAiAccessDto"];
+            };
+        };
+        responses: {
+            /** @description AI is now off, or on, for the writer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "writerId": 7,
+                     *       "username": "maya",
+                     *       "enabled": false,
+                     *       "changedAt": "2026-11-30T09:00:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AiAccessChangeDto"];
+                };
+            };
+            /** @description No note, or one over 500 characters (`VALIDATION_FAILED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "No note, or one over 500 characters (`VALIDATION_FAILED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Only an admin can do this (`ADMIN_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description No such writer (`ADMIN_WRITER_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "No such writer (`ADMIN_WRITER_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description AI is already so for the writer (`ADMIN_AI_ACCESS_UNCHANGED`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "AI is already so for the writer (`ADMIN_AI_ACCESS_UNCHANGED`)",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
                      *     }

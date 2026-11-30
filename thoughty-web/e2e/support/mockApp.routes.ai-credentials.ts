@@ -33,13 +33,15 @@ export async function handleAiCredentialRoutes({
             hasPersonalKey: true,
             keyHint: `...${state.personalOpenRouterKey.slice(-5)}`,
             source: "personal",
-            aiAvailable: true,
+            aiAvailable: !state.moderation.ai.selfDisabled,
+            accessDisabled: state.moderation.ai.selfDisabled,
           }
         : {
             hasPersonalKey: false,
             keyHint: null,
             source: "server",
-            aiAvailable: true,
+            aiAvailable: !state.moderation.ai.selfDisabled,
+            accessDisabled: state.moderation.ai.selfDisabled,
           },
     );
     return true;

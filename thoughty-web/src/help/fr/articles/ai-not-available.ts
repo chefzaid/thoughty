@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'ai-not-available',
   category: 'troubleshooting',
   title: 'Les fonctions d’IA manquent ou ne répondent pas',
-  summary: 'Pourquoi un bouton d’IA n’est pas là ou une requête d’IA est refusée : l’interrupteur du serveur, le choix du journal, la clé ou le fournisseur.',
+  summary: 'Pourquoi un bouton d’IA n’est pas là ou une requête d’IA est refusée : l’interrupteur du serveur, le choix d’un administrateur pour votre compte, le choix du journal, la clé ou le fournisseur.',
   route: '/profile',
   related: ['ai-overview', 'diary-ai-choice', 'ai-key-and-models', 'local-model-problems', 'feature-turned-off'],
   sections: [
@@ -12,6 +12,13 @@ const article: HelpArticle = {
       heading: 'Les boutons d’IA ont disparu partout',
       paragraphs: [
         'Votre serveur a désactivé l’IA pour tout le monde. **Profil** › **Configuration IA** dit alors « Les fonctions d’IA sont désactivées pour le moment. Tout le reste fonctionne normalement, et vos réglages d’IA sont conservés. » Rien n’est perdu : les boutons reviennent quand l’IA est réactivée.',
+      ],
+    },
+    {
+      heading: 'L’IA est désactivée pour votre compte seul',
+      paragraphs: [
+        '« Un administrateur a désactivé les fonctions d’IA pour votre compte. Tout le reste fonctionne comme d’habitude. » Un administrateur de votre serveur a désactivé l’IA pour vous, par exemple après un usage inhabituel : chaque requête d’IA est refusée, avec votre propre clé aussi, et les entrées s’enregistrent avec les tags que vous leur avez donnés. **Configuration IA** indique alors **IA désactivée pour votre compte**, et vos notifications vous ont prévenu au moment du changement.',
+        'Votre journal, vos partages et vos réglages d’IA sont conservés. Pour savoir pourquoi, écrivez par la page Contact. Quand l’IA est réactivée, vos notifications le disent et les boutons d’IA marchent de nouveau.',
       ],
     },
     {

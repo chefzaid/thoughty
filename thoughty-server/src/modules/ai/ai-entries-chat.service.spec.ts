@@ -1,6 +1,7 @@
 import { BadGatewayException, BadRequestException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { AiEntriesChatService } from './ai-entries-chat.service';
+import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 
 describe('AiEntriesChatService', () => {
   const fetchMock = jest.fn();
@@ -27,7 +28,7 @@ describe('AiEntriesChatService', () => {
   it('sends the numbered entries and the whole conversation with the chat model', async () => {
     configService.getDecryptedConfig.mockImplementation(async (_userId: number, key: string) => (key === 'openRouterChatModel' ? 'anthropic/claude-haiku' : ''));
     fetchMock.mockResolvedValue(answer(' Sam is there each spring [1]. '));
-    const service = new AiEntriesChatService(configService as never, usageService as never);
+    const service = new AiEntriesChatService(configService as never, modelDefaultsWith(), usageService as never);
 
     await expect(service.reply(4, entries, messages)).resolves.toBe('Sam is there each spring [1].');
     const request = JSON.parse(fetchMock.mock.calls[0][1].body as string);
@@ -40,7 +41,7 @@ describe('AiEntriesChatService', () => {
   });
 
   it('is refused without AI, and fails when the provider fails or answers nothing', async () => {
-    const service = new AiEntriesChatService(configService as never);
+    const service = new AiEntriesChatService(configService as never, modelDefaultsWith());
 
     fetchMock.mockResolvedValueOnce({ ok: false });
     await expectApiError(service.reply(4, entries, messages), BadGatewayException, 'AI_PROVIDER_FAILED');

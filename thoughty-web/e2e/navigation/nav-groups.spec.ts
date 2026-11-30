@@ -12,23 +12,26 @@ const PATH_OF_PAGE: Record<NavPage, string> = {
   Feed: '/feed',
   Messages: '/messages',
   People: '/people',
-  Moderation: '/moderation',
   Stats: '/stats',
   'Year in review': '/review',
   'Manage Diaries': '/diaries',
   Tags: '/tags',
   'Import/Export': '/import-export',
   'Recycle bin': '/recycle-bin',
+  Moderation: '/admin/moderation',
+  'AI models': '/admin/ai-models',
+  'AI usage': '/admin/ai-usage',
+  'AI access': '/admin/ai-access',
 };
 
-const GROUPS = ['Journaling', 'Social', 'Insights', 'Data'] as const;
+const GROUPS = ['Journaling', 'Social', 'Insights', 'Data', 'Admin'] as const;
 
-async function signIn(page: Page, config: { theme?: 'dark' | 'light'; language?: 'en' | 'fr' } = {}) {
+async function signIn(page: Page, config: { theme?: 'dark' | 'light'; language?: 'en' | 'fr' } = {}, isAdmin = true) {
   const { state } = await setupMockApp(page, {
     startAuthenticated: true,
     config: { name: LONG_NAME, ...config },
-    // An admin, whom the navigation offers every page, the moderation page included
-    moderation: { isAdmin: true },
+    // An admin, whom the navigation offers every page, the Admin area included, unless the test says otherwise
+    moderation: { isAdmin },
   });
   state.user.emailVerified = true;
   return state;
@@ -275,12 +278,14 @@ test.describe('Navigation groups', () => {
   }
 
   test('the profile name ends in an ellipsis when it is too long for the row', async ({ page }) => {
+    // A writer's four groups share the row from 1100px; an admin's five, from 1300px
     await page.setViewportSize({ width: 1100, height: 900 });
-    await signIn(page);
+    await signIn(page, {}, false);
     await page.goto('/journal');
     await expect(page.locator('.profile-name')).toHaveText(LONG_NAME);
     const layout = await measureNav(page);
     expect(layout.nameIsCut).toBe(true);
     await expect(page.locator('.profile-name')).toHaveCSS('text-overflow', 'ellipsis');
+    await expect(page.locator('.nav-group-btn')).toHaveCount(GROUPS.length - 1);
   });
 });

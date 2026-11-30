@@ -22,7 +22,10 @@ export class OpenRouterCredentialStatusDto {
   @ApiProperty() hasPersonalKey!: boolean;
   @ApiProperty({ type: String, nullable: true, example: '...0b855d' }) keyHint!: string | null;
   @ApiProperty({ enum: ['personal', 'server', 'none'] }) source!: 'personal' | 'server' | 'none';
-  @ApiProperty() aiAvailable!: boolean;
+  @ApiProperty({ description: 'Whether AI requests can be made for the writer: a key, and AI not turned off for them' })
+  aiAvailable!: boolean;
+  @ApiProperty({ description: 'An admin turned AI off for the writer: every AI request is refused (`AI_ACCESS_DISABLED`)' })
+  accessDisabled!: boolean;
 }
 
 export class OpenRouterProviderUsageDto {

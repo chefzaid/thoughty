@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 /**
  * Each page of the main navigation and the group it sits under, as the app labels them in English
- * and in French (the profile sits apart, beside the log out button).
+ * and in French (the profile sits apart, beside the log out button). The Admin group is an admin's alone.
  */
 export const NAV_GROUP_OF_PAGE = {
   Journal: 'Journaling',
@@ -11,13 +11,16 @@ export const NAV_GROUP_OF_PAGE = {
   Feed: 'Social',
   Messages: 'Social',
   People: 'Social',
-  Moderation: 'Social',
   Stats: 'Insights',
   'Year in review': 'Insights',
   'Manage Diaries': 'Data',
   Tags: 'Data',
   'Import/Export': 'Data',
   'Recycle bin': 'Data',
+  Moderation: 'Admin',
+  'AI models': 'Admin',
+  'AI usage': 'Admin',
+  'AI access': 'Admin',
 } as const;
 
 export const NAV_GROUP_OF_PAGE_FR = {
@@ -27,13 +30,16 @@ export const NAV_GROUP_OF_PAGE_FR = {
   'Fil public': 'Social',
   Messages: 'Social',
   Personnes: 'Social',
-  Modération: 'Social',
   Statistiques: 'Analyses',
   'Bilan de l’année': 'Analyses',
   'Gérer les journaux': 'Données',
   Tags: 'Données',
   'Import/Export': 'Données',
   Corbeille: 'Données',
+  Modération: 'Administration',
+  'Modèles d’IA': 'Administration',
+  'Utilisation de l’IA': 'Administration',
+  'Accès à l’IA': 'Administration',
 } as const;
 
 export type NavPage = keyof typeof NAV_GROUP_OF_PAGE;

@@ -1,18 +1,28 @@
 import type { ConfigService } from '@/modules/config';
+import type { AiModelDefaultsService } from './ai-model-defaults.service';
+import { AI_TASK_WRITER_SETTINGS, AI_WRITER_MODEL_SETTING, type AiTask } from './ai-tasks';
 
+/** What choosing a task's model reads: the writer's settings and the deployment's models. */
+export interface AiModelServices {
+  readonly configService: Pick<ConfigService, 'getDecryptedConfig'>;
+  readonly modelDefaults: Pick<AiModelDefaultsService, 'modelFor'>;
+}
+
+/**
+ * The model a task runs with for the writer: their model for the task, else their overall model (for the tasks a
+ * writer may choose for), else the deployment's (an admin's override, else the environment's).
+ */
 export async function resolveAiModel(
-  configService: ConfigService,
+  { configService, modelDefaults }: AiModelServices,
   userId: number,
-  defaultModel: string,
-  taskConfigKey?: string,
+  task: AiTask,
 ): Promise<string> {
-  if (taskConfigKey) {
-    const taskModel = await configService.getDecryptedConfig(userId, taskConfigKey);
-    if (taskModel) {
-      return taskModel;
-    }
+  const taskSetting = AI_TASK_WRITER_SETTINGS[task];
+  if (taskSetting) {
+    const writerModel =
+      (await configService.getDecryptedConfig(userId, taskSetting)) ||
+      (await configService.getDecryptedConfig(userId, AI_WRITER_MODEL_SETTING));
+    if (writerModel) return writerModel;
   }
-
-  const model = await configService.getDecryptedConfig(userId, 'openRouterModel');
-  return model || defaultModel;
+  return modelDefaults.modelFor(task);
 }

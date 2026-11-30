@@ -91,14 +91,15 @@ function AiCredentialPanel({
   };
 
   const statusLabels = { personal: "personalKeyActive", server: "serverKeyActive", none: "aiUnavailable" };
-  const statusLabel = t(statusLabels[status?.source ?? 'none']);
+  // An admin turning AI off for the writer comes before any key
+  const statusLabel = status?.accessDisabled ? t("aiAccessDisabledStatus") : t(statusLabels[status?.source ?? 'none']);
 
   return (
     <div className="ai-credential-panel">
       <div className="ai-credential-heading">
         <div>
           <h3 className="ai-credential-title">{t("openRouterApiKey")}</h3>
-          <div className={`ai-credential-status ${status?.source || "none"}`}>
+          <div className={`ai-credential-status ${status?.accessDisabled ? "none" : status?.source || "none"}`}>
             <span className="ai-status-dot" aria-hidden="true" />
             <span>{statusLabel}</span>
             {status?.keyHint && <code>{status.keyHint}</code>}
@@ -113,6 +114,10 @@ function AiCredentialPanel({
           <span className="codicon codicon-link-external" aria-hidden="true" />
         </a>
       </div>
+
+      {status?.accessDisabled && (
+        <p className="ai-credential-message error">{t("aiAccessDisabledNotice")}</p>
+      )}
 
       <div className="ai-key-controls">
         <div className="ai-key-input-wrap">

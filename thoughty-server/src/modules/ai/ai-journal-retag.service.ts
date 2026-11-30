@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Entry } from '@/database/entities';
 import { ConfigService } from '@/modules/config';
+import { AiModelDefaultsService } from './ai-model-defaults.service';
 import { resolveAiModel } from './ai-model.util';
 import { AiUsageService } from './ai-usage.service';
 import { resolveOpenRouterCredential } from './openrouter-credential.util';
@@ -20,12 +21,12 @@ const MAX_ANALYZED_ENTRIES = 300;
 
 @Injectable()
 export class AiJournalRetagService {
-  private readonly defaultModel = process.env.OPENROUTER_TAG_MODEL || 'openai/gpt-4o-mini';
 
   constructor(
     private readonly configService: ConfigService,
     @InjectRepository(Entry)
     private readonly entryRepository: Repository<Entry>,
+    private readonly modelDefaults: AiModelDefaultsService,
     private readonly usageService: AiUsageService,
   ) {}
 
@@ -51,10 +52,9 @@ export class AiJournalRetagService {
       throw apiError(BadRequestException, 'AI_KEY_NOT_CONFIGURED');
     }
     const model = await resolveAiModel(
-      this.configService,
+      { configService: this.configService, modelDefaults: this.modelDefaults },
       userId,
-      this.defaultModel,
-      'openRouterTagModel',
+      'tag',
     );
     const plan = await requestJournalRetagPlan({
       apiKey: credential.apiKey,

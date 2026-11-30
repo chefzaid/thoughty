@@ -26,13 +26,26 @@ describe('AiCredentialsService', () => {
   });
 
   it('reports personal, server, and unavailable credential states without exposing a key', async () => {
-    configService.getDecryptedConfig.mockResolvedValueOnce('sk-or-v1-personal-secret');
+    const settings: Record<string, string> = { openRouterApiKey: 'sk-or-v1-personal-secret' };
+    configService.getDecryptedConfig.mockImplementation(async (_userId: number, key: string) => settings[key] ?? '');
     await expect(service.getStatus(2)).resolves.toEqual({
       hasPersonalKey: true,
       keyHint: '...ecret',
       source: 'personal',
       aiAvailable: true,
+      accessDisabled: false,
     });
+    // An admin turned AI off for the writer: their own key does not bring it back
+    settings.aiAccessDisabledAt = '2026-11-30T09:00:00.000Z';
+    await expect(service.getStatus(2)).resolves.toEqual(
+      expect.objectContaining({ hasPersonalKey: true, aiAvailable: false, accessDisabled: true }),
+    );
+    process.env.OPENROUTER_API_KEY = 'sk-or-v1-server';
+    delete settings.openRouterApiKey;
+    await expect(service.getStatus(2)).resolves.toEqual(
+      expect.objectContaining({ source: 'server', aiAvailable: false, accessDisabled: true }),
+    );
+    configService.getDecryptedConfig.mockResolvedValue('');
 
     process.env.OPENROUTER_API_KEY = 'sk-or-v1-server';
     await expect(service.getStatus(2)).resolves.toEqual({
@@ -40,6 +53,7 @@ describe('AiCredentialsService', () => {
       keyHint: null,
       source: 'server',
       aiAvailable: true,
+      accessDisabled: false,
     });
 
     delete process.env.OPENROUTER_API_KEY;
@@ -48,6 +62,7 @@ describe('AiCredentialsService', () => {
       keyHint: null,
       source: 'none',
       aiAvailable: false,
+      accessDisabled: false,
     });
   });
 

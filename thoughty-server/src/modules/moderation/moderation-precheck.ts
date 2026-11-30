@@ -8,17 +8,6 @@ export const PRECHECK_CONTENT_LIMIT = 10_000;
 export const PRECHECK_RATIONALE_LIMIT = 300;
 
 /**
- * The model of the moderation pre-check: `OPENROUTER_MODERATION_MODEL`, else the deployment's default model for
- * short classification tasks (`OPENROUTER_TAG_MODEL`), else `openai/gpt-4o-mini`. It is the operator's choice, not a
- * writer's: no writer's per-task model setting applies to someone else's entry.
- */
-export function moderationModel(): string {
-  return (
-    process.env.OPENROUTER_MODERATION_MODEL?.trim() || process.env.OPENROUTER_TAG_MODEL?.trim() || 'openai/gpt-4o-mini'
-  );
-}
-
-/**
  * The key of the pre-check: the deployment's shared `OPENROUTER_API_KEY` only. The reporter's personal key would tie
  * the request to them at the provider, and the writer never chose to send this entry; the writer's own local model
  * runs in their browser, out of the server's reach. Null when none is set: reports then queue unchecked.
@@ -83,14 +72,19 @@ export function parsePrecheckAnswer(text: string): Omit<PrecheckResult, 'model'>
   }
 }
 
-/** Classifies an entry against the reason it was reported for; null when no AI is set up or it fails. */
+/**
+ * Classifies an entry against the reason it was reported for, with `model` (the `moderation` task's: an admin's
+ * override, else `OPENROUTER_MODERATION_MODEL`, else `OPENROUTER_TAG_MODEL`, else `openai/gpt-4o-mini`; the operator's
+ * choice, never a writer's, as no writer's model setting applies to someone else's entry); null when no AI is set up
+ * or it fails.
+ */
 export async function precheckEntry(
   reason: ReportReason,
   entry: { title: string | null; content: string },
+  model: string,
 ): Promise<PrecheckResult | null> {
   const apiKey = moderationApiKey();
   if (!apiKey) return null;
-  const model = moderationModel();
   const prompt = buildPrecheckPrompt(reason, entry);
   const answer = await requestOpenRouterCompletion({
     apiKey,

@@ -3,8 +3,8 @@ import { REPORT_REASONS, type ReportReason } from '@/database/entities';
 
 /**
  * What happened: a comment on your entry, a like on your entry or comment, a new follower, a request to follow
- * you waiting for your approval (Followers by approval), messages you have not read in a conversation, or a
- * moderation decision about your entry or your sharing.
+ * you waiting for your approval (Followers by approval), messages you have not read in a conversation, a
+ * moderation decision about your entry or your sharing, or an admin turning AI off for you or back on.
  */
 export const notificationTypes = [
   'comment',
@@ -14,6 +14,7 @@ export const notificationTypes = [
   'followRequest',
   'message',
   'moderation',
+  'aiAccess',
 ] as const;
 export type NotificationType = (typeof notificationTypes)[number];
 
@@ -50,6 +51,12 @@ export class NotificationModerationDto {
 
   @ApiProperty({ type: String, nullable: true, example: null })
   until!: string | null;
+}
+
+/** An admin turned AI features off for you, or back on: never who, nor why. */
+export class NotificationAiAccessDto {
+  @ApiProperty({ example: false, description: 'false: AI was turned off for you; true: it is back on' })
+  enabled!: boolean;
 }
 
 /** Who commented, liked, followed, asked to follow or wrote to you. */
@@ -143,13 +150,13 @@ export class NotificationDto {
   @ApiProperty({ example: true, description: 'Whether it came after the notifications were last opened' })
   unread!: boolean;
 
-  @ApiProperty({ type: NotificationActorDto, nullable: true, description: 'Null for a moderation notice' })
+  @ApiProperty({ type: NotificationActorDto, nullable: true, description: 'Null for a moderation or AI access notice' })
   actor!: NotificationActorDto | null;
 
   @ApiProperty({
     type: NotificationEntryDto,
     nullable: true,
-    description: 'Null for a new follower, a follow request or messages',
+    description: 'Null for a new follower, a follow request, messages or an AI access notice',
   })
   entry!: NotificationEntryDto | null;
 
@@ -174,6 +181,13 @@ export class NotificationDto {
     description: 'The decision (`moderation`), about `entry` (the one reported; null once deleted); null otherwise',
   })
   moderation!: NotificationModerationDto | null;
+
+  @ApiProperty({
+    type: NotificationAiAccessDto,
+    nullable: true,
+    description: 'Whether AI is now off or back on for you (`aiAccess`); null otherwise',
+  })
+  aiAccess!: NotificationAiAccessDto | null;
 }
 
 export class NotificationsResponseDto {

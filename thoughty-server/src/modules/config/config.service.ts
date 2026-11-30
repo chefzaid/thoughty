@@ -11,6 +11,12 @@ import { assertValidEntryTemplates, readableEntryTemplates } from './entry-templ
 
 export const OPENROUTER_API_KEY_SETTING = 'openRouterApiKey';
 export const SENSITIVE_CONFIG_KEYS = new Set([OPENROUTER_API_KEY_SETTING]);
+/**
+ * When an admin turned AI off for the writer (an ISO date), absent while AI is on for them. Set and cleared only from
+ * Admin › AI access: like every key `USER_CONFIG_KEYS` does not list, `POST /api/config` refuses it and
+ * `GET /api/config` leaves it out.
+ */
+export const AI_ACCESS_DISABLED_SETTING = 'aiAccessDisabledAt';
 
 /**
  * Cloud sync settings a personal data export may list: whether and when a provider was connected

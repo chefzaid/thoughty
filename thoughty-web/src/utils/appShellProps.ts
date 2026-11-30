@@ -58,7 +58,7 @@ interface BuildAuthenticatedLayoutPropsParams {
   handleAiChat: AuthenticatedLayoutProps['onSendChat'];
   handleLoadAiChatHistory: AuthenticatedLayoutProps['onLoadChatHistory'];
   isEmailVerified: boolean;
-  /** May open the moderation page, which the navigation then offers. */
+  /** May open the Admin area (moderation and the AI pages), which the navigation then offers. */
   isAdmin?: boolean;
   offline: boolean;
   quickCapture?: AuthenticatedLayoutProps['quickCapture'];
@@ -251,7 +251,7 @@ export function buildAuthenticatedRoutesProps({
     // The pages that need only the theme, the language and the words
     peopleRouteProps: pageProps,
     messagesRouteProps: pageProps,
-    moderationRouteProps: pageProps,
+    adminRouteProps: pageProps,
     recycleBinRouteProps: {
       theme: config.theme,
       language: config.language,

@@ -1,7 +1,6 @@
 import {
   buildPrecheckPrompt,
   moderationApiKey,
-  moderationModel,
   parsePrecheckAnswer,
   PRECHECK_CONTENT_LIMIT,
   precheckEntry,
@@ -14,16 +13,6 @@ describe('moderation pre-check', () => {
   afterEach(() => {
     process.env = { ...env };
     globalThis.fetch = originalFetch;
-  });
-
-  it('uses the operator’s moderation model, else the default classification model, else gpt-4o-mini', () => {
-    delete process.env.OPENROUTER_MODERATION_MODEL;
-    delete process.env.OPENROUTER_TAG_MODEL;
-    expect(moderationModel()).toBe('openai/gpt-4o-mini');
-    process.env.OPENROUTER_TAG_MODEL = 'tags/model';
-    expect(moderationModel()).toBe('tags/model');
-    process.env.OPENROUTER_MODERATION_MODEL = ' moderation/model ';
-    expect(moderationModel()).toBe('moderation/model');
   });
 
   it('uses the shared key alone', () => {
@@ -60,15 +49,14 @@ describe('moderation pre-check', () => {
   it('classifies with the shared key and the moderation model, or answers null without a key or an answer', async () => {
     delete process.env.OPENROUTER_API_KEY;
     globalThis.fetch = jest.fn() as never;
-    await expect(precheckEntry('spam', { title: null, content: 'Buy now' })).resolves.toBeNull();
+    await expect(precheckEntry('spam', { title: null, content: 'Buy now' }, 'moderation/model')).resolves.toBeNull();
     expect(globalThis.fetch).not.toHaveBeenCalled();
 
     process.env.OPENROUTER_API_KEY = 'sk-or-v1-shared';
-    process.env.OPENROUTER_MODERATION_MODEL = 'moderation/model';
     globalThis.fetch = jest.fn(async () =>
       Response.json({ choices: [{ message: { content: '{"severity":"low","rationale":"Mild."}' } }] }),
     ) as never;
-    await expect(precheckEntry('spam', { title: null, content: 'Buy now' })).resolves.toEqual({
+    await expect(precheckEntry('spam', { title: null, content: 'Buy now' }, 'moderation/model')).resolves.toEqual({
       severity: 'low',
       rationale: 'Mild.',
       model: 'moderation/model',
@@ -78,10 +66,10 @@ describe('moderation pre-check', () => {
     expect(JSON.parse(String(init.body))).toEqual(expect.objectContaining({ model: 'moderation/model', temperature: 0 }));
 
     globalThis.fetch = jest.fn(async () => new Response('down', { status: 502 })) as never;
-    await expect(precheckEntry('spam', { title: null, content: 'Buy now' })).resolves.toBeNull();
+    await expect(precheckEntry('spam', { title: null, content: 'Buy now' }, 'moderation/model')).resolves.toBeNull();
     globalThis.fetch = jest.fn(async () => Promise.reject(new TypeError('offline'))) as never;
-    await expect(precheckEntry('spam', { title: null, content: 'Buy now' })).resolves.toBeNull();
+    await expect(precheckEntry('spam', { title: null, content: 'Buy now' }, 'moderation/model')).resolves.toBeNull();
     globalThis.fetch = jest.fn(async () => Response.json({ choices: [] })) as never;
-    await expect(precheckEntry('spam', { title: null, content: 'Buy now' })).resolves.toBeNull();
+    await expect(precheckEntry('spam', { title: null, content: 'Buy now' }, 'moderation/model')).resolves.toBeNull();
   });
 });

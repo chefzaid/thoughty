@@ -39,6 +39,7 @@ import { ComposerDraftsModule } from './modules/composer-drafts';
 import { ContentLockModule } from './modules/content-lock';
 import { AccessTokensModule } from './modules/access-tokens';
 import { ModerationModule } from './modules/moderation';
+import { AdminModule } from './modules/admin';
 import { HealthController } from './health.controller';
 import {
   AccountThrottlerGuard,
@@ -85,6 +86,7 @@ import {
     ContactModule,
     SocialModule,
     ModerationModule,
+    AdminModule,
     MessagesModule,
     RealtimeModule,
     MemoirModule,

@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'ai-not-available',
   category: 'troubleshooting',
   title: 'AI features are missing or do not answer',
-  summary: 'Why an AI button is not there or an AI request is refused: the server’s switch, the diary’s choice, the key or the provider.',
+  summary: 'Why an AI button is not there or an AI request is refused: the server’s switch, an admin’s choice for your account, the diary’s choice, the key or the provider.',
   route: '/profile',
   related: ['ai-overview', 'diary-ai-choice', 'ai-key-and-models', 'local-model-problems', 'feature-turned-off'],
   sections: [
@@ -12,6 +12,13 @@ const article: HelpArticle = {
       heading: 'The AI buttons are gone everywhere',
       paragraphs: [
         'Your server has turned AI off for everyone. **Profile** › **AI Configuration** then says “AI features are turned off for now. Everything else works as usual, and your AI settings are kept.” Nothing is lost: the buttons come back when AI is on again.',
+      ],
+    },
+    {
+      heading: 'AI is off for your account alone',
+      paragraphs: [
+        '“An admin turned AI features off for your account. Everything else works as usual.” An admin of your server turned AI off for you, for example after unusual use: every AI request is refused, with your own key too, and entries save with the tags you gave them. **AI Configuration** then says **AI turned off for your account**, and your notifications told you when it happened.',
+        'Your journal, your sharing and your AI settings are kept. To ask why, write through the Contact page. When AI is back on, your notifications say so and the AI buttons work again.',
       ],
     },
     {

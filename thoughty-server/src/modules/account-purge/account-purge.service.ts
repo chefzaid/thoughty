@@ -28,8 +28,9 @@ export interface AccountPurgeResult {
  * the user row, whose foreign keys cascade to everything else they own or wrote (entries and
  * their history, attachments, settings with encrypted tokens, chats, diaries, books, memoir,
  * year reviews, saved searches, the composer draft, life eras, people, the "On this day" and monthly recap email settings, time capsules, private share links, AI usage, sync jobs, follows both ways, their comments
- * and likes on anyone's entries, their feature requests with every vote on them, and the moderation decisions about
- * them). The reports they sent and the decisions they took as an admin stay, without them (`SET NULL`).
+ * and likes on anyone's entries, their feature requests with every vote on them, the moderation decisions about
+ * them, and the admin log's changes of their AI access). The reports they sent, the decisions they took as an admin
+ * and their changes in the Admin area stay, without them (`SET NULL`): an AI model they set stays set.
  */
 @Injectable()
 export class AccountPurgeService {

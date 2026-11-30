@@ -53,7 +53,7 @@ const NOTICES: NonNullable<SetupMockAppOptions['notifications']> = [
     entry: { id: 10, date: '2026-11-20', index: 1, title: 'Out loud' },
     comment: null,
     conversation: null,
-    moderation: { action: 'request_private', reason: 'violence', deadline: '2026-12-02T22:59:59.000Z', until: null },
+    moderation: { action: 'request_private', reason: 'violence', deadline: '2026-12-02T22:59:59.000Z', until: null }, aiAccess: null,
   },
   {
     id: 'moderation:5',
@@ -64,7 +64,7 @@ const NOTICES: NonNullable<SetupMockAppOptions['notifications']> = [
     entry: { id: 10, date: '2026-11-20', index: 1, title: 'Out loud' },
     comment: null,
     conversation: null,
-    moderation: { action: 'suspend', reason: 'violence', deadline: null, until: '2026-12-29T22:59:59.000Z' },
+    moderation: { action: 'suspend', reason: 'violence', deadline: null, until: '2026-12-29T22:59:59.000Z' }, aiAccess: null,
   },
 ];
 
@@ -183,12 +183,14 @@ test.describe('reporting and moderating shared entries', () => {
     await expect(page.getByText('Aucun signalement ouvert. Rien n’attend de décision.')).toBeVisible();
     expect(state.moderation.decisions).toEqual([{ entryId: 12, outcome: 'dismiss' }]);
 
-    // Someone who is not an admin finds no such page in the navigation, and the API refuses the queue
+    // Someone who is not an admin finds no Admin group in the navigation, and the API refuses the queue, which the
+    // page's old address still opens
     state.moderation.isAdmin = false;
     await page.goto('/moderation');
+    await expect(page).toHaveURL(/\/admin\/moderation$/);
     await expect(page.getByRole('alert')).toContainText('Seul un administrateur peut faire cela.');
-    await page.getByRole('navigation').getByRole('button', { name: 'Social', exact: true }).click();
-    await expect(page.getByRole('navigation').getByRole('button', { name: 'Modération', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('navigation').getByRole('button', { name: 'Social', exact: true })).toBeVisible();
+    await expect(page.getByRole('navigation').getByRole('button', { name: 'Administration', exact: true })).toHaveCount(0);
   });
 
   test('tells the writer of each decision in the bell, with a way to appeal by message', async ({ page }) => {

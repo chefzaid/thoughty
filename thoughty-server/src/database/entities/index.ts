@@ -53,3 +53,5 @@ export * from './entry-reader.entity';
 export * from './entry-reader-list.entity';
 export * from './entry-report.entity';
 export * from './moderation-action.entity';
+export * from './app-setting.entity';
+export * from './admin-action.entity';

@@ -1,5 +1,6 @@
 import { featureFlagsWith } from '@/common/feature-flags/feature-flags.test-helpers';
 import { DEADLINE_BATCH_SIZE, ModerationQueueService, PRECHECK_BATCH_SIZE } from './moderation-queue.service';
+import { modelDefaultsWith } from '@/modules/ai/ai-model-defaults.test-helpers';
 
 describe('ModerationQueueService', () => {
   const env = { ...process.env };
@@ -28,7 +29,7 @@ describe('ModerationQueueService', () => {
   it('checks the reports waiting, oldest first, and leaves unchecked those of a diary kept from AI', async () => {
     dataSource.query.mockResolvedValueOnce(pending).mockResolvedValue([]);
 
-    await expect(new ModerationQueueService(dataSource as never, featureFlagsWith()).precheckPending()).resolves.toBe(2);
+    await expect(new ModerationQueueService(dataSource as never, featureFlagsWith(), modelDefaultsWith()).precheckPending()).resolves.toBe(2);
 
     expect(dataSource.query.mock.calls[0]).toEqual([expect.stringContaining("WHERE r.ai_status = 'pending'"), [PRECHECK_BATCH_SIZE]]);
     expect(dataSource.query.mock.calls[0][0]).toContain('(NOT e.diary_ai_off AND NOT e.diary_ai_ask) AS ai_readable');
@@ -39,21 +40,29 @@ describe('ModerationQueueService', () => {
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
   });
 
+  it('checks with the model an admin chose for the moderation task', async () => {
+    dataSource.query.mockResolvedValueOnce(pending.slice(0, 1)).mockResolvedValue([]);
+
+    await new ModerationQueueService(dataSource as never, featureFlagsWith(), modelDefaultsWith({ moderation: 'admin/mod' })).precheckPending();
+
+    expect(updates()).toEqual([[1, 'checked', 'high', 'A threat.', 'admin/mod']]);
+  });
+
   it('leaves every report unchecked with the ai flag off, and does nothing with none waiting', async () => {
     dataSource.query.mockResolvedValueOnce(pending).mockResolvedValue([]);
-    await new ModerationQueueService(dataSource as never, featureFlagsWith({ ai: false })).precheckPending();
+    await new ModerationQueueService(dataSource as never, featureFlagsWith({ ai: false }), modelDefaultsWith()).precheckPending();
     expect(updates().map((parameters) => (parameters as unknown[])[1])).toEqual(['not_checked', 'not_checked']);
     expect(globalThis.fetch).not.toHaveBeenCalled();
 
     dataSource.query.mockReset().mockResolvedValue([]);
-    await expect(new ModerationQueueService(dataSource as never, featureFlagsWith()).precheckPending()).resolves.toBe(0);
+    await expect(new ModerationQueueService(dataSource as never, featureFlagsWith(), modelDefaultsWith()).precheckPending()).resolves.toBe(0);
     expect(dataSource.query).toHaveBeenCalledTimes(1);
   });
 
   it('settles the deadlines that passed, counting the entries it hid', async () => {
     const now = new Date('2026-12-03T00:00:00Z');
     dataSource.query.mockResolvedValueOnce([{ settled: '3', hidden: '2' }]).mockResolvedValueOnce([]);
-    const queue = new ModerationQueueService(dataSource as never, featureFlagsWith());
+    const queue = new ModerationQueueService(dataSource as never, featureFlagsWith(), modelDefaultsWith());
 
     await expect(queue.hideOverdue(now)).resolves.toEqual({ settled: 3, hidden: 2 });
     expect(dataSource.query).toHaveBeenCalledWith(expect.stringContaining("SET moderation_status = 'hidden'"), [

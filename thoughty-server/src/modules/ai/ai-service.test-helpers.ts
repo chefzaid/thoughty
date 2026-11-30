@@ -3,6 +3,8 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { AiChatHistory, Entry } from '@/database/entities';
 import { ConfigService } from '@/modules/config';
 import { AiService } from './ai.service';
+import { AiModelDefaultsService } from './ai-model-defaults.service';
+import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 
 /** The `AiService` under test and the collaborator mocks behind it. */
 export interface AiServiceTestBed {
@@ -36,6 +38,7 @@ export async function createAiServiceTestBed(apiKey = 'sk-or-test-key'): Promise
     providers: [
       AiService,
       { provide: ConfigService, useValue: configService },
+        { provide: AiModelDefaultsService, useValue: modelDefaultsWith() },
       { provide: getRepositoryToken(Entry), useValue: entryRepository },
       { provide: getRepositoryToken(AiChatHistory), useValue: chatHistoryRepository },
     ],

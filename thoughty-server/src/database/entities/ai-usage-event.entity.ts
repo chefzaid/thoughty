@@ -13,6 +13,7 @@ export type AiCredentialSource = 'personal' | 'server';
 
 @Entity('ai_usage_events')
 @Index(['userId', 'createdAt'])
+@Index('idx_ai_usage_events_created_at', ['createdAt'])
 export class AiUsageEvent {
   @PrimaryGeneratedColumn()
   id!: number;

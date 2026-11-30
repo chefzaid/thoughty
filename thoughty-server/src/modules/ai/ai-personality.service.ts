@@ -6,6 +6,7 @@ import {
   type PersonalityAssessment,
   type WritingProfile,
 } from './personality-analysis';
+import { AiModelDefaultsService } from './ai-model-defaults.service';
 import { AiUsageService } from './ai-usage.service';
 import { resolveOpenRouterCredential } from './openrouter-credential.util';
 import { UNTRUSTED_CONTENT_INSTRUCTION } from './untrusted-content';
@@ -16,11 +17,11 @@ interface OpenRouterResponse {
 
 @Injectable()
 export class AiPersonalityService {
-  private readonly defaultModel = process.env.OPENROUTER_TAG_MODEL || 'openai/gpt-4o-mini';
   private readonly openRouterUrl = 'https://openrouter.ai/api/v1/chat/completions';
 
   constructor(
     private readonly configService: ConfigService,
+    private readonly modelDefaults: AiModelDefaultsService,
     @Optional() private readonly usageService?: AiUsageService,
   ) {}
 
@@ -29,14 +30,14 @@ export class AiPersonalityService {
       return null;
     }
 
+    // Asked for by the writer: an admin's turning AI off for them is said, not swallowed
+    const credential = await resolveOpenRouterCredential(this.configService, userId);
+    if (!credential) return null;
     try {
-      const credential = await resolveOpenRouterCredential(this.configService, userId);
-      if (!credential) return null;
       const model = await resolveAiModel(
-        this.configService,
+        { configService: this.configService, modelDefaults: this.modelDefaults },
         userId,
-        this.defaultModel,
-        'openRouterToneModel',
+        'tone',
       );
       const response = await fetch(this.openRouterUrl, {
         method: 'POST',

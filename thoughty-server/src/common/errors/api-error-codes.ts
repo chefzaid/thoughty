@@ -197,6 +197,8 @@ export const API_ERROR_MESSAGES = {
   AI_CONTENT_REQUIRED: 'Entry content is required',
   AI_TAGGED_ENTRIES_REQUIRED: 'Tagged entries are required for inspiration',
   AI_PROVIDER_FAILED: 'OpenRouter request failed',
+  // An admin turned AI off for this writer (Admin › AI access); 403, on every AI request until they turn it back on.
+  AI_ACCESS_DISABLED: 'An admin turned AI features off for your account',
 
   // Cloud sync.
   CLOUD_NOT_CONNECTED: 'Not connected to this cloud provider',
@@ -275,6 +277,10 @@ export const API_ERROR_MESSAGES = {
   MODERATION_DATE_IN_PAST: 'Choose a date in the future',
   MODERATION_WRITER_NOT_FOUND: 'No such writer',
   MODERATION_NOTHING_TO_LIFT: 'This writer is neither suspended nor banned from sharing',
+  // The Admin area's AI pages (`/api/admin/ai/...`).
+  ADMIN_WRITER_NOT_FOUND: 'No such writer',
+  ADMIN_AI_ACCESS_UNCHANGED: 'AI is already in that state for this writer',
+  ADMIN_AI_MODEL_NOT_OVERRIDDEN: 'This task has no admin override to clear',
 
   // The public Contact page form (`POST /api/contact`).
   CONTACT_INVALID_REQUEST: 'This message could not be accepted',

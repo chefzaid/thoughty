@@ -5,6 +5,8 @@ import { Entry } from '@/database/entities';
 import { ConfigService } from '@/modules/config';
 import { AiDuplicateService } from './ai-duplicate.service';
 import { LOCKED_OUT_WHERE } from '@/common/content-lock/content-lock.test-helpers';
+import { AiModelDefaultsService } from './ai-model-defaults.service';
+import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 
 describe('AiDuplicateService', () => {
   const entryRepository = { findAndCount: jest.fn() };
@@ -17,6 +19,7 @@ describe('AiDuplicateService', () => {
       providers: [
         AiDuplicateService,
         { provide: ConfigService, useValue: configService },
+        { provide: AiModelDefaultsService, useValue: modelDefaultsWith() },
         { provide: getRepositoryToken(Entry), useValue: entryRepository },
       ],
     }).compile();
@@ -26,7 +29,9 @@ describe('AiDuplicateService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     globalThis.fetch = fetchMock as never;
-    configService.getDecryptedConfig.mockResolvedValue('analysis/model');
+    configService.getDecryptedConfig.mockImplementation(async (_userId: number, key: string) =>
+      key === 'openRouterToneModel' ? 'analysis/model' : '',
+    );
   });
 
   afterEach(() => {

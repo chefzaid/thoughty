@@ -1,4 +1,5 @@
 import { AiWeeklyReflectionService } from './ai-weekly-reflection.service';
+import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 
 describe('AiWeeklyReflectionService', () => {
   const fetchMock = jest.fn();
@@ -21,7 +22,7 @@ describe('AiWeeklyReflectionService', () => {
   it('sends the week’s entries with the summary model and returns the parsed reflection', async () => {
     configService.getDecryptedConfig.mockImplementation(async (_userId: number, key: string) => (key === 'openRouterSummaryModel' ? 'anthropic/claude-haiku' : ''));
     fetchMock.mockResolvedValue(answer(JSON.stringify({ themes: ['garden'], summary: 'A green week.', question: 'What will grow next?' })));
-    const service = new AiWeeklyReflectionService(configService as never, usageService as never);
+    const service = new AiWeeklyReflectionService(configService as never, modelDefaultsWith(), usageService as never);
 
     await expect(service.reflect(4, week, entries)).resolves.toEqual({ themes: ['garden'], summary: 'A green week.', question: 'What will grow next?' });
     const request = JSON.parse(fetchMock.mock.calls[0][1].body as string);
@@ -33,8 +34,16 @@ describe('AiWeeklyReflectionService', () => {
     configService.getDecryptedConfig.mockResolvedValue('');
   });
 
+  it('says so when an admin turned AI off for the writer, rather than answering nothing', async () => {
+    const service = new AiWeeklyReflectionService(configService as never, modelDefaultsWith());
+    configService.getDecryptedConfig.mockImplementationOnce(async () => '2026-11-30T09:00:00.000Z');
+
+    await expect(service.reflect(4, week, entries)).rejects.toThrow('An admin turned AI features off for your account');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('returns null without entries, without AI, or when the provider fails or answers unusably', async () => {
-    const service = new AiWeeklyReflectionService(configService as never);
+    const service = new AiWeeklyReflectionService(configService as never, modelDefaultsWith());
 
     await expect(service.reflect(4, week, [])).resolves.toBeNull();
     fetchMock.mockResolvedValueOnce({ ok: false });

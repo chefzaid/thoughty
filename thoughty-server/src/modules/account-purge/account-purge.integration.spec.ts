@@ -151,12 +151,15 @@ describePostgres('PostgreSQL account purge', () => {
     return remaining;
   };
 
-  it('has every foreign key to users delete on cascade, but the two that keep moderation records anonymous', async () => {
+  it('has every foreign key to users delete on cascade, but those that keep moderation and admin records anonymous', async () => {
     const references = await userReferences();
 
     expect(references.length).toBeGreaterThanOrEqual(20);
     // A purged reporter's report and a purged admin's decisions stay, without them (`SET NULL`)
     expect(references.filter((reference) => reference.deleteRule !== 'c')).toEqual([
+      // A purged admin's changes in the Admin area stay logged, and the settings they changed stay set
+      expect.objectContaining({ table: 'admin_actions', column: 'admin_id', deleteRule: 'n' }),
+      expect.objectContaining({ table: 'app_settings', column: 'updated_by', deleteRule: 'n' }),
       expect.objectContaining({ table: 'entry_reports', column: 'reporter_id', deleteRule: 'n' }),
       expect.objectContaining({ table: 'moderation_actions', column: 'admin_id', deleteRule: 'n' }),
     ]);

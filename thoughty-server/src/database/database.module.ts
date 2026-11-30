@@ -60,6 +60,8 @@ import {
   EntryReaderList,
   EntryReport,
   ModerationAction,
+  AppSetting,
+  AdminAction,
 } from './entities';
 import { buildPostgresConnectionOptions } from './postgres-connection-options';
 import { buildPostgresPoolOptions } from './postgres-pool-options';
@@ -144,6 +146,8 @@ import { buildPostgresPoolOptions } from './postgres-pool-options';
           EntryReaderList,
           EntryReport,
           ModerationAction,
+          AppSetting,
+          AdminAction,
         ],
         extra: buildPostgresPoolOptions({
           POSTGRES_POOL_MAX: configService.get<string>('POSTGRES_POOL_MAX'),

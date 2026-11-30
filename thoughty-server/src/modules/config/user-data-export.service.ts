@@ -43,14 +43,9 @@ import { apiError } from '@/common/errors';
 import { isPlaceholderEmail } from '@/common/utils/placeholder-email.util';
 import { entryLocationOf } from '@/common/utils/entry-location.util';
 import { AccountActivityService } from '@/modules/auth/account-activity/account-activity.service';
-import {
-  collectAudiences,
-  CONVERSATIONS_DOWNLOAD_SQL,
-  type ConversationDownloadRow,
-  exportConversations,
-  exportOptInEmail,
-} from './user-data-export.helpers';
+import { collectAudiences, CONVERSATIONS_DOWNLOAD_SQL, type ConversationDownloadRow, exportConversations, exportOptInEmail } from './user-data-export.helpers';
 import { collectModerationForDownload } from '@/modules/moderation/moderation-download';
+import { collectAiAccessForDownload } from '@/modules/admin/ai-access-download';
 
 @Injectable()
 export class UserDataExportService {
@@ -131,7 +126,7 @@ export class UserDataExportService {
     if (!isContentUnlocked(userId) && (await holdsLockedContent(this.entryRepository, userId))) {
       throw apiError(ContentLockedException, 'CONTENT_LOCKED');
     }
-    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail, audiences] = await Promise.all([
+    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail, audiences, aiAccess] = await Promise.all([
       this.userRepository.findOne({ where: { id: userId } }),
       // With each diary's own writing reminder hour, when it has one
       this.diaryRepository.find({ where: { userId }, order: { position: 'ASC' }, relations: { writingReminder: true } }),
@@ -164,6 +159,8 @@ export class UserDataExportService {
       this.calendarEventRepository.find({ where: { userId }, order: { createdAt: 'ASC', id: 'ASC' } }),
       this.yearReviewEmailRepository.findOne({ where: { userId } }),
       collectAudiences(this.entryRepository, userId),
+      // Whether an admin turned AI off for the writer, and when it changed; never who nor why
+      collectAiAccessForDownload(this.entryRepository, userId),
     ]);
 
     const safeUser = user
@@ -181,10 +178,6 @@ export class UserDataExportService {
           updatedAt: user.updatedAt,
         }
       : null;
-
-    const safeSettings = settings
-      .filter((setting) => isExportableSettingKey(setting.key))
-      .map((setting) => ({ key: setting.key, value: setting.value, updatedAt: setting.updatedAt }));
 
     return {
       exportedAt: new Date().toISOString(),
@@ -266,7 +259,10 @@ export class UserDataExportService {
         transcribedAt: attachment.transcribedAt,
         createdAt: attachment.createdAt,
       })),
-      settings: safeSettings,
+      settings: settings
+        .filter((setting) => isExportableSettingKey(setting.key))
+        .map((setting) => ({ key: setting.key, value: setting.value, updatedAt: setting.updatedAt })),
+      aiAccess,
       ...social,
       memoir,
       yearReviewMoods: yearReviewMoods.map((mood) => ({

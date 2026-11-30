@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { aiReadableEntrySql } from '@/common/diary-ai';
 import { FeatureFlagsService } from '@/common/feature-flags';
+import { AiModelDefaultsService } from '@/modules/ai/ai-model-defaults.service';
 import type { ReportReason } from '@/database/entities';
 import { precheckEntry } from './moderation-precheck';
 import { HIDE_OVERDUE_SQL } from './moderation-cases.sql';
@@ -27,6 +28,7 @@ export class ModerationQueueService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly featureFlags: FeatureFlagsService,
+    private readonly modelDefaults: AiModelDefaultsService,
   ) {}
 
   /**
@@ -45,8 +47,9 @@ export class ModerationQueueService {
     )) as PendingReportRow[];
     if (rows.length === 0) return 0;
     const aiOn = await this.featureFlags.isEnabled('ai');
+    const model = await this.modelDefaults.modelFor('moderation');
     for (const row of rows) {
-      const result = aiOn && row.ai_readable ? await precheckEntry(row.reason, row) : null;
+      const result = aiOn && row.ai_readable ? await precheckEntry(row.reason, row, model) : null;
       await this.dataSource.query(
         `UPDATE entry_reports SET ai_status = $2, ai_severity = $3, ai_rationale = $4, ai_model = $5
           WHERE id = $1 AND ai_status = 'pending'`,

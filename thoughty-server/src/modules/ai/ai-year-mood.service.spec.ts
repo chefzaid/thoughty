@@ -1,5 +1,6 @@
 import { AiYearMoodService } from './ai-year-mood.service';
 import type { YearMoodSample } from './year-mood-analysis';
+import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 
 describe('AiYearMoodService', () => {
   const fetchMock = jest.fn();
@@ -26,7 +27,7 @@ describe('AiYearMoodService', () => {
       months: [{ month: '2025-01', mood: 'playful', valence: 2 }, { month: '2025-02', mood: 'drained', valence: -1 }],
       summary: 'Bright January, heavier February.',
     })));
-    const service = new AiYearMoodService(configService as never, usageService as never);
+    const service = new AiYearMoodService(configService as never, modelDefaultsWith(), usageService as never);
 
     await expect(service.read(4, samples)).resolves.toEqual({
       months: [{ month: '2025-01', mood: 'playful', valence: 2 }, { month: '2025-02', mood: 'drained', valence: -1 }],
@@ -40,7 +41,7 @@ describe('AiYearMoodService', () => {
   });
 
   it('returns null without AI, without samples, or when the provider fails', async () => {
-    const service = new AiYearMoodService(configService as never);
+    const service = new AiYearMoodService(configService as never, modelDefaultsWith());
 
     await expect(service.read(4, [])).resolves.toBeNull();
     fetchMock.mockResolvedValueOnce({ ok: false });

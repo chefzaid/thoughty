@@ -3,15 +3,15 @@ import type { HelpArticle } from '../../types.ts';
 const article: HelpArticle = {
   id: 'for-admins',
   category: 'moderation',
-  title: 'Pour les administrateurs : la page de modération',
-  summary: 'Lisez les entrées signalées, décidez pour chacune, et levez une restriction.',
-  route: '/moderation',
-  related: ['report-an-entry', 'moderation-decisions', 'appeal-a-decision'],
+  title: 'Pour les administrateurs : modération et IA',
+  summary: 'Décidez pour les entrées signalées, levez une restriction, choisissez le modèle d’IA de chaque tâche, suivez l’utilisation de l’IA et désactivez l’IA pour un auteur.',
+  route: '/admin/moderation',
+  related: ['report-an-entry', 'moderation-decisions', 'appeal-a-decision', 'ai-not-available'],
   sections: [
     {
       heading: 'Les signalements',
       paragraphs: [
-        'Les administrateurs trouvent **Social** › **Modération**. La page liste les entrées qui ont des signalements ouverts, les plus graves d’abord, chacune avec son texte et son auteur, les **Raisons données**, le nombre de lecteurs qui l’ont signalée, le **Pré-examen par l’IA** de chaque signalement et les notes des lecteurs, jamais qui a signalé.',
+        'Les administrateurs trouvent le menu **Administration** dans la navigation. **Administration** › **Modération** liste les entrées qui ont des signalements ouverts, les plus graves d’abord, chacune avec son texte et son auteur, les **Raisons données**, le nombre de lecteurs qui l’ont signalée, le **Pré-examen par l’IA** de chaque signalement et les notes des lecteurs, jamais qui a signalé.',
       ],
       screenshot: {
         id: 'moderation-page',
@@ -40,10 +40,55 @@ const article: HelpArticle = {
         'L’auteur peut de nouveau partager aussitôt et en est prévenu. Les entrées masquées ou retirées par la modération le restent.',
       ],
     },
+    {
+      heading: 'Choisir le modèle d’IA de chaque tâche',
+      paragraphs: [
+        '**Administration** › **Modèles d’IA** liste chaque tâche d’IA, ce à quoi elle sert, le modèle qu’elle utilise pour les auteurs qui n’en ont choisi aucun, et d’où vient ce modèle : un **Choix d’un administrateur**, le réglage du serveur, ou le **Modèle par défaut**.',
+      ],
+      steps: [
+        'Saisissez l’identifiant OpenRouter du modèle dans le champ de la tâche, comme `openai/gpt-4o-mini`, et appuyez sur **Enregistrer**.',
+        'Pour revenir au réglage du serveur, appuyez sur **Effacer le choix**.',
+      ],
+      screenshot: {
+        id: 'admin-ai-models',
+        alt: 'La tâche Discussion sur la page des modèles d’IA : Choix d’un administrateur ; sert à la discussion sur une entrée et sur plusieurs entrées ; En vigueur anthropic/claude-3.5-haiku, choisi par owner, avec openai/gpt-4o-mini du serveur sans ce choix ; une note qui dit que le modèle d’un auteur passe avant ; le champ du modèle avec Enregistrer et Effacer le choix.',
+        caption: 'Une tâche dont un administrateur a choisi le modèle.',
+      },
+    },
+    {
+      heading: 'Suivre l’utilisation de l’IA',
+      paragraphs: [
+        '**Administration** › **Utilisation de l’IA** montre les appels à l’IA, les jetons et le coût des 7, 30 ou 90 derniers jours, par modèle, par clé (celle du serveur, ou celles des auteurs) et pour les auteurs qui ont utilisé le plus de jetons, désignés par leur nom d’utilisateur et leur identifiant seulement, jamais par ce qu’ils ont écrit.',
+        'Le coût est celui qu’a indiqué le fournisseur d’IA. L’utilisation n’enregistre pas la tâche de chaque appel.',
+      ],
+      screenshot: {
+        id: 'admin-ai-usage',
+        alt: 'La page d’utilisation de l’IA pour les 30 derniers jours : les totaux des appels à l’IA, des jetons de requête, des jetons de réponse et du coût, puis le tableau Par modèle avec deux modèles, leurs appels, leurs jetons et leur coût.',
+        caption: 'Trente jours d’utilisation de l’IA, par modèle.',
+      },
+    },
+    {
+      heading: 'Désactiver l’IA pour un auteur',
+      steps: [
+        'Ouvrez **Administration** › **Accès à l’IA**. Sous **Trouver un auteur**, saisissez son nom d’utilisateur ou son identifiant et appuyez sur **Rechercher**, ou suivez son nom depuis **Auteurs qui utilisent le plus de jetons** sur la page d’utilisation.',
+        'Appuyez sur **Désactiver l’IA** et écrivez pourquoi. La note reste dans le journal d’administration, pour les administrateurs seuls.',
+        'Pour la lui rendre, appuyez sur **Réactiver l’IA** à côté de son nom sous **Auteurs dont l’IA est désactivée**, de nouveau avec une note.',
+      ],
+      paragraphs: [
+        'Ses requêtes d’IA sont refusées aussitôt, avec sa propre clé aussi, et ses entrées s’enregistrent sans tags de l’IA. Il en est prévenu dans sa cloche, jamais par qui ni pourquoi. Chaque changement est consigné avec l’administrateur qui l’a fait.',
+      ],
+      screenshot: {
+        id: 'admin-ai-access',
+        alt: 'Les auteurs dont l’IA est désactivée sur la page Accès à l’IA : maya, IA désactivée depuis une date, avec la note de l’administrateur, et le bouton Réactiver l’IA.',
+        caption: 'Un auteur dont un administrateur a désactivé l’IA.',
+      },
+    },
   ],
   limits: [
     'Une suspension et une exclusion ne peuvent pas être choisies ensemble.',
     'La page de modération reste disponible pendant que le partage est en pause.',
+    'Le modèle qu’un auteur a choisi pour une tâche dans sa **Configuration IA** passe avant le choix de l’administrateur.',
+    'Désactiver l’IA pour un auteur laisse son compte, son journal et ses partages tels quels.',
   ],
 };
 

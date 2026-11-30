@@ -1,5 +1,6 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@/modules/config';
+import { AiModelDefaultsService } from './ai-model-defaults.service';
 import { AiUsageService } from './ai-usage.service';
 import { completeOpenRouterChat } from './openrouter-chat';
 import {
@@ -13,10 +14,9 @@ import {
 /** Reads the mood of each month of a year from a sample of its entries. */
 @Injectable()
 export class AiYearMoodService {
-  private readonly defaultModel = process.env.OPENROUTER_TAG_MODEL || 'openai/gpt-4o-mini';
-
   constructor(
     private readonly configService: ConfigService,
+    private readonly modelDefaults: AiModelDefaultsService,
     @Optional() private readonly usageService?: AiUsageService,
   ) {}
 
@@ -26,13 +26,25 @@ export class AiYearMoodService {
       return null;
     }
 
-    const rawContent = await completeOpenRouterChat({ configService: this.configService, usageService: this.usageService }, userId, {
-      defaultModel: this.defaultModel,
-      modelSetting: 'openRouterToneModel',
-      temperature: 0.2,
-      system: YEAR_MOOD_INSTRUCTIONS,
-      user: buildYearMoodPrompt(samples),
-    });
-    return rawContent ? parseYearMood(rawContent, samples.map((sample) => sample.month)) : null;
+    const rawContent = await completeOpenRouterChat(
+      {
+        configService: this.configService,
+        modelDefaults: this.modelDefaults,
+        usageService: this.usageService,
+      },
+      userId,
+      {
+        task: 'tone',
+        temperature: 0.2,
+        system: YEAR_MOOD_INSTRUCTIONS,
+        user: buildYearMoodPrompt(samples),
+      },
+    );
+    return rawContent
+      ? parseYearMood(
+          rawContent,
+          samples.map((sample) => sample.month),
+        )
+      : null;
   }
 }

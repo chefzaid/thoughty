@@ -39,7 +39,7 @@ const NOTIFICATIONS: NonNullable<SetupMockAppOptions['notifications']> = [
     entry: { id: 10, date: '2026-11-20', index: 1, title: 'Morning walk' },
     comment: { id: 5, excerpt: 'What a lovely walk' },
     conversation: null,
-    moderation: null,
+    moderation: null, aiAccess: null,
   },
   {
     id: 'entryLike:10:3',
@@ -50,7 +50,7 @@ const NOTIFICATIONS: NonNullable<SetupMockAppOptions['notifications']> = [
     entry: { id: 10, date: '2026-11-20', index: 1, title: 'Morning walk' },
     comment: null,
     conversation: null,
-    moderation: null,
+    moderation: null, aiAccess: null,
   },
   {
     id: 'follow:4',
@@ -61,7 +61,7 @@ const NOTIFICATIONS: NonNullable<SetupMockAppOptions['notifications']> = [
     entry: null,
     comment: null,
     conversation: null,
-    moderation: null,
+    moderation: null, aiAccess: null,
   },
 ];
 

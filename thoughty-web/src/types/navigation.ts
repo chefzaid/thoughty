@@ -1,6 +1,6 @@
 // Navigation and view types
 
-export type ViewType = 'welcome' | 'journal' | 'feed' | 'messages' | 'memoir' | 'memoirSimple' | 'tags' | 'people' | 'tasks' | 'profile' | 'diaries' | 'stats' | 'review' | 'importExport' | 'recycleBin' | 'moderation';
+export type ViewType = 'welcome' | 'journal' | 'feed' | 'messages' | 'memoir' | 'memoirSimple' | 'tags' | 'people' | 'tasks' | 'profile' | 'diaries' | 'stats' | 'review' | 'importExport' | 'recycleBin' | 'moderation' | 'adminAiModels' | 'adminAiUsage' | 'adminAiAccess';
 export type PublicViewType = 'intro' | 'login' | 'register' | 'completeSignUp' | 'resetPassword' | 'verifyEmail' | 'unsubscribe' | 'about' | 'privacy' | 'terms' | 'contact' | 'feedback' | 'blog' | 'memoirQuestions' | 'journalTemplates' | 'help';
 export type DiaryScopedViewType = 'journal' | 'diaries' | 'tasks' | 'stats' | 'importExport';
 export type DiaryReturnViewType = Exclude<DiaryScopedViewType, 'diaries'>;
@@ -43,8 +43,17 @@ export const VIEW_PATHS: Record<ViewType, string> = {
   review: '/review',
   importExport: '/import-export',
   recycleBin: '/recycle-bin',
-  moderation: '/moderation',
+  moderation: '/admin/moderation',
+  adminAiModels: '/admin/ai-models',
+  adminAiUsage: '/admin/ai-usage',
+  adminAiAccess: '/admin/ai-access',
 };
+
+/** The Admin area's pages, which the navigation offers an admin alone (the API refuses anyone else). */
+export const ADMIN_VIEWS = ['moderation', 'adminAiModels', 'adminAiUsage', 'adminAiAccess'] as const satisfies readonly ViewType[];
+
+/** Addresses a page had before it moved, each still opening it (the moderation page was under Social). */
+export const MOVED_VIEW_PATHS: Readonly<Record<string, ViewType>> = { '/moderation': 'moderation' };
 
 export const PUBLIC_VIEW_PATHS: Record<PublicViewType, string> = {
   intro: '/',
@@ -69,8 +78,9 @@ export function getPathForView(view: ViewType): string {
   return VIEW_PATHS[view];
 }
 
+/** The page a path opens: its own, or the one that moved from it (whose route then redirects to its new address). */
 export function getViewForPath(pathname: string): ViewType | null {
-  return getViewFromPath(VIEW_PATHS, pathname);
+  return getViewFromPath(VIEW_PATHS, pathname) ?? MOVED_VIEW_PATHS[normalizePath(pathname)] ?? null;
 }
 
 /**

@@ -29,7 +29,7 @@ const commentNotification: AppNotification = {
   entry: { id: 42, date: '2026-11-20', index: 1, title: 'Morning walk' },
   comment: { id: 7, excerpt: 'What a lovely morning' },
   conversation: null,
-  moderation: null,
+  moderation: null, aiAccess: null,
 };
 const messageNotification: AppNotification = {
   id: 'message:9',
@@ -40,7 +40,7 @@ const messageNotification: AppNotification = {
   entry: null,
   comment: null,
   conversation: { id: 9, messageCount: 3, excerpt: 'See you on Sunday', group: null },
-  moderation: null,
+  moderation: null, aiAccess: null,
 };
 const moderationNotification: AppNotification = {
   id: 'moderation:5',
@@ -51,7 +51,7 @@ const moderationNotification: AppNotification = {
   entry: { id: 42, date: '2026-11-20', index: 1, title: null },
   comment: null,
   conversation: null,
-  moderation: { action: 'request_private', reason: 'violence', deadline: '2026-12-02T12:00:00.000Z', until: null },
+  moderation: { action: 'request_private', reason: 'violence', deadline: '2026-12-02T12:00:00.000Z', until: null }, aiAccess: null,
 };
 const notifications: AppNotification[] = [
   commentNotification,
@@ -64,7 +64,7 @@ const notifications: AppNotification[] = [
     entry: null,
     comment: null,
     conversation: null,
-    moderation: null,
+    moderation: null, aiAccess: null,
   },
 ];
 
@@ -185,6 +185,26 @@ describe('NotificationsMenu', () => {
     expect(await within(panel).findByText('Your public sharing is restored. Entries hidden by moderation stay hidden.')).toBeInTheDocument();
     expect(within(panel).queryByRole('link', { name: 'Appeal this decision' })).not.toBeInTheDocument();
     expect(notificationMessage(lifted, 'fr', fr)).toBe('Vos partages publics sont rétablis. Les entrées masquées par la modération le restent.');
+  });
+
+  it('tells the writer an admin turned AI off for them, with what it means, and back on, never by whom', async () => {
+    const aiNotice = (enabled: boolean) => ({
+      ...moderationNotification, id: `aiAccess:${enabled ? 2 : 1}`, type: 'aiAccess' as const, entry: null, moderation: null,
+      aiAccess: { enabled },
+    });
+    service.list.mockResolvedValue({ data: { notifications: [aiNotice(true), aiNotice(false)], unreadCount: 2 }, error: null });
+    renderMenu();
+    fireEvent.click(await screen.findByRole('button', { name: 'Notifications, 3 new' }));
+
+    const panel = await screen.findByRole('region', { name: 'Notifications' });
+    expect(await within(panel).findByText('AI features are back on for your account.')).toBeInTheDocument();
+    expect(within(panel).getByText('An admin turned AI features off for your account. Everything else works as usual.')).toBeInTheDocument();
+    expect(within(panel).queryByRole('button', { name: /AI features/ })).not.toBeInTheDocument();
+    expect(within(panel).getAllByRole('link', { name: 'What this means' })).toHaveLength(1);
+    expect(within(panel).getByRole('link', { name: 'What this means' })).toHaveAttribute('href', '/help/troubleshooting/ai-not-available');
+    expect(notificationMessage(aiNotice(false), 'fr', fr)).toBe('Un administrateur a désactivé les fonctions d’IA pour votre compte. Tout le reste fonctionne comme d’habitude.');
+    expect(notificationMessage({ ...aiNotice(true), aiAccess: null }, 'en', en)).toBe('An admin turned AI features off for your account. Everything else works as usual.');
+    expect(notificationIcon(aiNotice(true))).toBe('sparkle');
   });
 
   it('leaves out how many messages came in quiet mode', async () => {

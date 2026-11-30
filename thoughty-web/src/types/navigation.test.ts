@@ -6,6 +6,8 @@ import {
   getPublicPageAlternates,
   getPublicPathForView,
   getPublicViewForPath,
+  getPathForView,
+  getViewForPath,
 } from './navigation';
 
 describe('localized public paths', () => {
@@ -59,5 +61,17 @@ describe('localized public paths', () => {
       { hreflang: 'fr', path: '/fr/help/writing/markdown' },
       { hreflang: 'x-default', path: '/help/writing/markdown' },
     ]);
+  });
+});
+
+describe('signed-in paths', () => {
+  it('puts the Admin area under /admin and still opens the moderation page at its old address', () => {
+    expect(getPathForView('moderation')).toBe('/admin/moderation');
+    expect(getViewForPath('/admin/ai-models')).toBe('adminAiModels');
+    expect(getViewForPath('/admin/ai-access/')).toBe('adminAiAccess');
+    expect(getViewForPath('/moderation')).toBe('moderation');
+    expect(getViewForPath('/moderation/')).toBe('moderation');
+    expect(getViewForPath('/admin')).toBeNull();
+    expect(getViewForPath('/constructor')).toBeNull();
   });
 });

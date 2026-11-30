@@ -32,6 +32,8 @@ describe('NotificationsService', () => {
     moderation_reason: null,
     moderation_deadline: null,
     moderation_until: null,
+    admin_action_id: null,
+    admin_action: null,
     ...overrides,
   });
 
@@ -67,6 +69,7 @@ describe('NotificationsService', () => {
         comment: { id: 7, excerpt: 'Lovely' },
         conversation: null,
         moderation: null,
+        aiAccess: null,
       },
       expect.objectContaining({
         id: 'entryLike:42:3',
@@ -176,8 +179,29 @@ describe('NotificationsService', () => {
     ]);
     // Every decision about the writer but a dismissal (they never knew of the reports), whatever became of the entry
     expect(sql(0)).toContain("WHERE ma.writer_id = $1 AND ma.action <> 'dismiss'");
-    expect(sql(0)).toContain("WHERE (a.type = 'moderation' OR (");
+    expect(sql(0)).toContain("WHERE (a.type IN ('moderation', 'aiAccess') OR (");
     expect(sql(0)).toContain('LEFT JOIN moderation_actions ma ON ma.id = a.moderation_id');
+  });
+
+  it('tells the writer an admin turned AI off for them or back on, from no one, without why', async () => {
+    repository.query
+      .mockResolvedValueOnce([
+        row({ type: 'aiAccess', actor_id: null, username: null, admin_action_id: 9, admin_action: 'ai_enable' }),
+        row({ type: 'aiAccess', actor_id: null, username: null, admin_action_id: '8', admin_action: 'ai_disable' }),
+      ])
+      .mockResolvedValueOnce([{ count: 1 }]);
+
+    const { notifications } = await service.list(5);
+
+    expect(notifications).toEqual([
+      expect.objectContaining({ id: 'aiAccess:9', type: 'aiAccess', actor: null, entry: null, moderation: null, aiAccess: { enabled: true } }),
+      expect.objectContaining({ id: 'aiAccess:8', aiAccess: { enabled: false } }),
+    ]);
+    expect(sql(0)).toContain("WHERE aa.writer_id = $1 AND aa.action IN ('ai_disable', 'ai_enable')");
+    expect(sql(0)).toContain('LEFT JOIN admin_actions aa ON aa.id = a.admin_action_id');
+    // The note and the admin are never read
+    expect(sql(0)).not.toContain('aa.note');
+    expect(sql(0)).not.toContain('aa.admin_id');
   });
 
   it('counts nothing when the database answers no row', async () => {

@@ -5590,7 +5590,8 @@
                   "hasPersonalKey": true,
                   "keyHint": "...0b855d",
                   "source": "personal",
-                  "aiAvailable": true
+                  "aiAvailable": true,
+                  "accessDisabled": true
                 }
               }
             }
@@ -5634,7 +5635,8 @@
                   "hasPersonalKey": true,
                   "keyHint": "...0b855d",
                   "source": "personal",
-                  "aiAvailable": true
+                  "aiAvailable": true,
+                  "accessDisabled": true
                 }
               }
             }
@@ -5681,7 +5683,8 @@
                   "hasPersonalKey": true,
                   "keyHint": "...0b855d",
                   "source": "personal",
-                  "aiAvailable": true
+                  "aiAvailable": true,
+                  "accessDisabled": true
                 }
               }
             }
@@ -15344,6 +15347,9 @@
                         "reason": "violence",
                         "deadline": "2026-12-02T23:59:59.000Z",
                         "until": null
+                      },
+                      "aiAccess": {
+                        "enabled": false
                       }
                     }
                   ],
@@ -16001,6 +16007,668 @@
         "summary": "Lift a writer’s suspension or ban from sharing, with a note (admins only)",
         "tags": [
           "Moderation"
+        ]
+      }
+    },
+    "/api/admin/ai/models": {
+      "get": {
+        "description": "For a writer who chose no model of their own: the admin override, else the environment variable, else the built-in model.",
+        "operationId": "AdminAiController_listModels",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Every AI task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiTaskModelsResponseDto"
+                },
+                "example": {
+                  "tasks": [
+                    {
+                      "task": "chat",
+                      "model": "anthropic/claude-3.5-haiku",
+                      "source": "override",
+                      "environmentModel": "openai/gpt-4o-mini",
+                      "environmentVariable": "OPENROUTER_TAG_MODEL",
+                      "writerChoice": true,
+                      "override": {
+                        "model": "anthropic/claude-3.5-haiku",
+                        "updatedAt": "2026-11-30T09:00:00.000Z",
+                        "updatedBy": "owner"
+                      }
+                    }
+                  ],
+                  "cacheSeconds": 30
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an admin can do this (`ADMIN_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the AI tasks with the model each runs with and where it comes from (admins only)",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/ai/models/{task}": {
+      "put": {
+        "description": "Only the shape of the id is checked (OpenRouter is not asked). Logged with the admin and the model before; every server uses it within the cache time.",
+        "operationId": "AdminAiController_setModel",
+        "parameters": [
+          {
+            "name": "task",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "tag",
+                "writing",
+                "chat",
+                "tone",
+                "summary",
+                "prompt",
+                "book",
+                "embedding",
+                "transcription",
+                "moderation"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAiModelDto"
+              },
+              "example": {
+                "model": "anthropic/claude-3.5-haiku"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The task with its new model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiTaskModelDto"
+                },
+                "example": {
+                  "task": "chat",
+                  "model": "anthropic/claude-3.5-haiku",
+                  "source": "override",
+                  "environmentModel": "openai/gpt-4o-mini",
+                  "environmentVariable": "OPENROUTER_TAG_MODEL",
+                  "writerChoice": true,
+                  "override": {
+                    "model": "anthropic/claude-3.5-haiku",
+                    "updatedAt": "2026-11-30T09:00:00.000Z",
+                    "updatedBy": "owner"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No such task, or not an OpenRouter model id (`VALIDATION_FAILED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "No such task, or not an OpenRouter model id (`VALIDATION_FAILED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an admin can do this (`ADMIN_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the model an AI task runs with (admins only)",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminAiController_clearModel",
+        "parameters": [
+          {
+            "name": "task",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "tag",
+                "writing",
+                "chat",
+                "tone",
+                "summary",
+                "prompt",
+                "book",
+                "embedding",
+                "transcription",
+                "moderation"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The task with its environment model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiTaskModelDto"
+                },
+                "example": {
+                  "task": "chat",
+                  "model": "anthropic/claude-3.5-haiku",
+                  "source": "override",
+                  "environmentModel": "openai/gpt-4o-mini",
+                  "environmentVariable": "OPENROUTER_TAG_MODEL",
+                  "writerChoice": true,
+                  "override": {
+                    "model": "anthropic/claude-3.5-haiku",
+                    "updatedAt": "2026-11-30T09:00:00.000Z",
+                    "updatedBy": "owner"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No such task (`VALIDATION_FAILED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "No such task (`VALIDATION_FAILED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an admin can do this (`ADMIN_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The task has no override (`ADMIN_AI_MODEL_NOT_OVERRIDDEN`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "The task has no override (`ADMIN_AI_MODEL_NOT_OVERRIDDEN`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Clear the override of an AI task, back to the environment’s model (admins only)",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/ai/usage": {
+      "get": {
+        "description": "Per model, per key, and the 20 writers who used the most tokens, by name and id only.",
+        "operationId": "AdminAiController_getUsage",
+        "parameters": [
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "description": "The last 7, 30 or 90 days",
+            "schema": {
+              "default": 30,
+              "type": "number",
+              "enum": [
+                7,
+                30,
+                90
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The usage report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAiUsageResponseDto"
+                },
+                "example": {
+                  "days": 30,
+                  "since": "2026-10-31T09:00:00.000Z",
+                  "totals": {
+                    "requests": 120,
+                    "promptTokens": 84000,
+                    "completionTokens": 12000,
+                    "reasoningTokens": 0,
+                    "totalTokens": 96000,
+                    "cost": 0.0412
+                  },
+                  "byModel": [
+                    {
+                      "requests": 120,
+                      "promptTokens": 84000,
+                      "completionTokens": 12000,
+                      "reasoningTokens": 0,
+                      "totalTokens": 96000,
+                      "cost": 0.0412,
+                      "model": "openai/gpt-4o-mini"
+                    }
+                  ],
+                  "byKey": [
+                    {
+                      "requests": 120,
+                      "promptTokens": 84000,
+                      "completionTokens": 12000,
+                      "reasoningTokens": 0,
+                      "totalTokens": 96000,
+                      "cost": 0.0412,
+                      "key": "server"
+                    }
+                  ],
+                  "topWriters": [
+                    {
+                      "id": 7,
+                      "username": "maya",
+                      "aiDisabled": false,
+                      "requests": 40,
+                      "totalTokens": 32000,
+                      "cost": 0.0128
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A period other than 7, 30 or 90 days (`VALIDATION_FAILED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A period other than 7, 30 or 90 days (`VALIDATION_FAILED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an admin can do this (`ADMIN_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "AI calls, tokens and cost over the last 7, 30 or 90 days (admins only)",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/ai/access": {
+      "get": {
+        "operationId": "AdminAiController_listDisabled",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The writers with AI off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiDisabledWritersResponseDto"
+                },
+                "example": {
+                  "writers": [
+                    {
+                      "id": 7,
+                      "username": "maya",
+                      "aiDisabledAt": null,
+                      "note": "Hundreds of rephrasings an hour from a script",
+                      "disabledBy": "owner"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an admin can do this (`ADMIN_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the writers an admin turned AI off for (admins only)",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/ai/access/writer": {
+      "get": {
+        "operationId": "AdminAiController_lookupWriter",
+        "parameters": [
+          {
+            "name": "writer",
+            "required": true,
+            "in": "query",
+            "description": "A username (any case) or an account id",
+            "schema": {
+              "example": "maya",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The writer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiWriterDto"
+                },
+                "example": {
+                  "id": 7,
+                  "username": "maya",
+                  "aiDisabledAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nothing to look for (`VALIDATION_FAILED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Nothing to look for (`VALIDATION_FAILED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an admin can do this (`ADMIN_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such writer (`ADMIN_WRITER_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No such writer (`ADMIN_WRITER_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Find a writer by username or id, with their AI access (admins only)",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/ai/access/{writerId}": {
+      "put": {
+        "description": "Applies at once to every AI request of the writer (refused with `403 AI_ACCESS_DISABLED`) and to auto-tagging on save. Logged with the admin and the note; the writer is told in their notifications, never by whom or why.",
+        "operationId": "AdminAiController_setAccess",
+        "parameters": [
+          {
+            "name": "writerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAiAccessDto"
+              },
+              "example": {
+                "enabled": false,
+                "note": "Hundreds of rephrasings an hour from a script"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "AI is now off, or on, for the writer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiAccessChangeDto"
+                },
+                "example": {
+                  "writerId": 7,
+                  "username": "maya",
+                  "enabled": false,
+                  "changedAt": "2026-11-30T09:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No note, or one over 500 characters (`VALIDATION_FAILED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "No note, or one over 500 characters (`VALIDATION_FAILED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an admin can do this (`ADMIN_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such writer (`ADMIN_WRITER_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No such writer (`ADMIN_WRITER_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AI is already so for the writer (`ADMIN_AI_ACCESS_UNCHANGED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "AI is already so for the writer (`ADMIN_AI_ACCESS_UNCHANGED`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn AI off for a writer, or back on, with a note (admins only)",
+        "tags": [
+          "Admin"
         ]
       }
     },
@@ -27598,20 +28266,27 @@
             ]
           },
           "aiAvailable": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether AI requests can be made for the writer: a key, and AI not turned off for them"
+          },
+          "accessDisabled": {
+            "type": "boolean",
+            "description": "An admin turned AI off for the writer: every AI request is refused (`AI_ACCESS_DISABLED`)"
           }
         },
         "required": [
           "hasPersonalKey",
           "keyHint",
           "source",
-          "aiAvailable"
+          "aiAvailable",
+          "accessDisabled"
         ],
         "example": {
           "hasPersonalKey": true,
           "keyHint": "...0b855d",
           "source": "personal",
-          "aiAvailable": true
+          "aiAvailable": true,
+          "accessDisabled": true
         }
       },
       "SaveOpenRouterCredentialDto": {
@@ -34439,6 +35114,22 @@
           "until": null
         }
       },
+      "NotificationAiAccessDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": false,
+            "description": "false: AI was turned off for you; true: it is back on"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "example": {
+          "enabled": false
+        }
+      },
       "NotificationDto": {
         "type": "object",
         "properties": {
@@ -34456,7 +35147,8 @@
               "follow",
               "followRequest",
               "message",
-              "moderation"
+              "moderation",
+              "aiAccess"
             ],
             "example": "comment"
           },
@@ -34471,7 +35163,7 @@
           },
           "actor": {
             "nullable": true,
-            "description": "Null for a moderation notice",
+            "description": "Null for a moderation or AI access notice",
             "type": "object",
             "allOf": [
               {
@@ -34481,7 +35173,7 @@
           },
           "entry": {
             "nullable": true,
-            "description": "Null for a new follower, a follow request or messages",
+            "description": "Null for a new follower, a follow request, messages or an AI access notice",
             "type": "object",
             "allOf": [
               {
@@ -34518,6 +35210,16 @@
                 "$ref": "#/components/schemas/NotificationModerationDto"
               }
             ]
+          },
+          "aiAccess": {
+            "nullable": true,
+            "description": "Whether AI is now off or back on for you (`aiAccess`); null otherwise",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationAiAccessDto"
+              }
+            ]
           }
         },
         "required": [
@@ -34529,7 +35231,8 @@
           "entry",
           "comment",
           "conversation",
-          "moderation"
+          "moderation",
+          "aiAccess"
         ],
         "example": {
           "id": "comment:7",
@@ -34568,6 +35271,9 @@
             "reason": "violence",
             "deadline": "2026-12-02T23:59:59.000Z",
             "until": null
+          },
+          "aiAccess": {
+            "enabled": false
           }
         }
       },
@@ -34630,6 +35336,9 @@
                 "reason": "violence",
                 "deadline": "2026-12-02T23:59:59.000Z",
                 "until": null
+              },
+              "aiAccess": {
+                "enabled": false
               }
             }
           ],
@@ -35384,6 +36093,629 @@
             "suspension"
           ],
           "liftedAt": "2026-11-29T09:00:00.000Z"
+        }
+      },
+      "AiModelOverrideDto": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "example": "anthropic/claude-3.5-haiku"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2026-11-30T09:00:00.000Z"
+          },
+          "updatedBy": {
+            "type": "string",
+            "nullable": true,
+            "example": "owner",
+            "description": "The admin who set it; null once their account is gone"
+          }
+        },
+        "required": [
+          "model",
+          "updatedAt",
+          "updatedBy"
+        ],
+        "example": {
+          "model": "anthropic/claude-3.5-haiku",
+          "updatedAt": "2026-11-30T09:00:00.000Z",
+          "updatedBy": "owner"
+        }
+      },
+      "AiTaskModelDto": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "enum": [
+              "tag",
+              "writing",
+              "chat",
+              "tone",
+              "summary",
+              "prompt",
+              "book",
+              "embedding",
+              "transcription",
+              "moderation"
+            ],
+            "example": "chat"
+          },
+          "model": {
+            "type": "string",
+            "example": "anthropic/claude-3.5-haiku",
+            "description": "The model in effect for writers who chose none"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "override",
+              "environment",
+              "default"
+            ],
+            "example": "override",
+            "description": "An admin override, the environment variable, or the built-in model when the variable is not set"
+          },
+          "environmentModel": {
+            "type": "string",
+            "example": "openai/gpt-4o-mini",
+            "description": "The model without an override"
+          },
+          "environmentVariable": {
+            "type": "string",
+            "nullable": true,
+            "example": "OPENROUTER_TAG_MODEL",
+            "description": "The variable it is read from; null for the built-in model"
+          },
+          "writerChoice": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether writers may choose their own model for the task, which comes first"
+          },
+          "override": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiModelOverrideDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "task",
+          "model",
+          "source",
+          "environmentModel",
+          "environmentVariable",
+          "writerChoice",
+          "override"
+        ],
+        "example": {
+          "task": "chat",
+          "model": "anthropic/claude-3.5-haiku",
+          "source": "override",
+          "environmentModel": "openai/gpt-4o-mini",
+          "environmentVariable": "OPENROUTER_TAG_MODEL",
+          "writerChoice": true,
+          "override": {
+            "model": "anthropic/claude-3.5-haiku",
+            "updatedAt": "2026-11-30T09:00:00.000Z",
+            "updatedBy": "owner"
+          }
+        }
+      },
+      "AiTaskModelsResponseDto": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiTaskModelDto"
+            }
+          },
+          "cacheSeconds": {
+            "type": "number",
+            "example": 30,
+            "description": "How long a server keeps the overrides it read: a change applies everywhere within it"
+          }
+        },
+        "required": [
+          "tasks",
+          "cacheSeconds"
+        ],
+        "example": {
+          "tasks": [
+            {
+              "task": "chat",
+              "model": "anthropic/claude-3.5-haiku",
+              "source": "override",
+              "environmentModel": "openai/gpt-4o-mini",
+              "environmentVariable": "OPENROUTER_TAG_MODEL",
+              "writerChoice": true,
+              "override": {
+                "model": "anthropic/claude-3.5-haiku",
+                "updatedAt": "2026-11-30T09:00:00.000Z",
+                "updatedBy": "owner"
+              }
+            }
+          ],
+          "cacheSeconds": 30
+        }
+      },
+      "SetAiModelDto": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "example": "anthropic/claude-3.5-haiku",
+            "maxLength": 200,
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}\\/[A-Za-z0-9][A-Za-z0-9._~+-]{0,119}(?::[A-Za-z0-9._-]{1,15})?$"
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "example": {
+          "model": "anthropic/claude-3.5-haiku"
+        }
+      },
+      "AiUsageTotalsDto": {
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "number",
+            "example": 120,
+            "description": "AI calls the provider answered with usage"
+          },
+          "promptTokens": {
+            "type": "number",
+            "example": 84000
+          },
+          "completionTokens": {
+            "type": "number",
+            "example": 12000
+          },
+          "reasoningTokens": {
+            "type": "number",
+            "example": 0
+          },
+          "totalTokens": {
+            "type": "number",
+            "example": 96000
+          },
+          "cost": {
+            "type": "number",
+            "example": 0.0412,
+            "description": "In US dollars, as the provider reported it (0 when it reported none)"
+          }
+        },
+        "required": [
+          "requests",
+          "promptTokens",
+          "completionTokens",
+          "reasoningTokens",
+          "totalTokens",
+          "cost"
+        ],
+        "example": {
+          "requests": 120,
+          "promptTokens": 84000,
+          "completionTokens": 12000,
+          "reasoningTokens": 0,
+          "totalTokens": 96000,
+          "cost": 0.0412
+        }
+      },
+      "AiUsageByModelDto": {
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "number",
+            "example": 120,
+            "description": "AI calls the provider answered with usage"
+          },
+          "promptTokens": {
+            "type": "number",
+            "example": 84000
+          },
+          "completionTokens": {
+            "type": "number",
+            "example": 12000
+          },
+          "reasoningTokens": {
+            "type": "number",
+            "example": 0
+          },
+          "totalTokens": {
+            "type": "number",
+            "example": 96000
+          },
+          "cost": {
+            "type": "number",
+            "example": 0.0412,
+            "description": "In US dollars, as the provider reported it (0 when it reported none)"
+          },
+          "model": {
+            "type": "string",
+            "example": "openai/gpt-4o-mini",
+            "description": "The model the provider answered with"
+          }
+        },
+        "required": [
+          "requests",
+          "promptTokens",
+          "completionTokens",
+          "reasoningTokens",
+          "totalTokens",
+          "cost",
+          "model"
+        ],
+        "example": {
+          "requests": 120,
+          "promptTokens": 84000,
+          "completionTokens": 12000,
+          "reasoningTokens": 0,
+          "totalTokens": 96000,
+          "cost": 0.0412,
+          "model": "openai/gpt-4o-mini"
+        }
+      },
+      "AiUsageByKeyDto": {
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "number",
+            "example": 120,
+            "description": "AI calls the provider answered with usage"
+          },
+          "promptTokens": {
+            "type": "number",
+            "example": 84000
+          },
+          "completionTokens": {
+            "type": "number",
+            "example": 12000
+          },
+          "reasoningTokens": {
+            "type": "number",
+            "example": 0
+          },
+          "totalTokens": {
+            "type": "number",
+            "example": 96000
+          },
+          "cost": {
+            "type": "number",
+            "example": 0.0412,
+            "description": "In US dollars, as the provider reported it (0 when it reported none)"
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "server",
+              "personal"
+            ],
+            "example": "server",
+            "description": "The deployment’s key, or the writers’ own"
+          }
+        },
+        "required": [
+          "requests",
+          "promptTokens",
+          "completionTokens",
+          "reasoningTokens",
+          "totalTokens",
+          "cost",
+          "key"
+        ],
+        "example": {
+          "requests": 120,
+          "promptTokens": 84000,
+          "completionTokens": 12000,
+          "reasoningTokens": 0,
+          "totalTokens": 96000,
+          "cost": 0.0412,
+          "key": "server"
+        }
+      },
+      "AiUsageWriterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 7
+          },
+          "username": {
+            "type": "string",
+            "example": "maya"
+          },
+          "aiDisabled": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether an admin turned AI off for them"
+          },
+          "requests": {
+            "type": "number",
+            "example": 40
+          },
+          "totalTokens": {
+            "type": "number",
+            "example": 32000
+          },
+          "cost": {
+            "type": "number",
+            "example": 0.0128
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "aiDisabled",
+          "requests",
+          "totalTokens",
+          "cost"
+        ],
+        "example": {
+          "id": 7,
+          "username": "maya",
+          "aiDisabled": false,
+          "requests": 40,
+          "totalTokens": 32000,
+          "cost": 0.0128
+        }
+      },
+      "AdminAiUsageResponseDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "enum": [
+              7,
+              30,
+              90
+            ],
+            "example": 30
+          },
+          "since": {
+            "type": "string",
+            "example": "2026-10-31T09:00:00.000Z",
+            "description": "The start of the period"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/AiUsageTotalsDto"
+          },
+          "byModel": {
+            "description": "Per model, the most tokens first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiUsageByModelDto"
+            }
+          },
+          "byKey": {
+            "description": "Per key: the deployment’s, and writers’ own",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiUsageByKeyDto"
+            }
+          },
+          "topWriters": {
+            "description": "The 20 writers who used the most tokens (accounts being deleted left out)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiUsageWriterDto"
+            }
+          }
+        },
+        "required": [
+          "days",
+          "since",
+          "totals",
+          "byModel",
+          "byKey",
+          "topWriters"
+        ],
+        "example": {
+          "days": 30,
+          "since": "2026-10-31T09:00:00.000Z",
+          "totals": {
+            "requests": 120,
+            "promptTokens": 84000,
+            "completionTokens": 12000,
+            "reasoningTokens": 0,
+            "totalTokens": 96000,
+            "cost": 0.0412
+          },
+          "byModel": [
+            {
+              "requests": 120,
+              "promptTokens": 84000,
+              "completionTokens": 12000,
+              "reasoningTokens": 0,
+              "totalTokens": 96000,
+              "cost": 0.0412,
+              "model": "openai/gpt-4o-mini"
+            }
+          ],
+          "byKey": [
+            {
+              "requests": 120,
+              "promptTokens": 84000,
+              "completionTokens": 12000,
+              "reasoningTokens": 0,
+              "totalTokens": 96000,
+              "cost": 0.0412,
+              "key": "server"
+            }
+          ],
+          "topWriters": [
+            {
+              "id": 7,
+              "username": "maya",
+              "aiDisabled": false,
+              "requests": 40,
+              "totalTokens": 32000,
+              "cost": 0.0128
+            }
+          ]
+        }
+      },
+      "AiDisabledWriterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 7
+          },
+          "username": {
+            "type": "string",
+            "example": "maya"
+          },
+          "aiDisabledAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When AI was turned off for them; null while on"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": "Hundreds of rephrasings an hour from a script"
+          },
+          "disabledBy": {
+            "type": "string",
+            "nullable": true,
+            "example": "owner",
+            "description": "The admin who turned it off; null once their account is gone"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "aiDisabledAt",
+          "note",
+          "disabledBy"
+        ],
+        "example": {
+          "id": 7,
+          "username": "maya",
+          "aiDisabledAt": null,
+          "note": "Hundreds of rephrasings an hour from a script",
+          "disabledBy": "owner"
+        }
+      },
+      "AiDisabledWritersResponseDto": {
+        "type": "object",
+        "properties": {
+          "writers": {
+            "description": "The most recently turned off first, at most 100",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiDisabledWriterDto"
+            }
+          }
+        },
+        "required": [
+          "writers"
+        ],
+        "example": {
+          "writers": [
+            {
+              "id": 7,
+              "username": "maya",
+              "aiDisabledAt": null,
+              "note": "Hundreds of rephrasings an hour from a script",
+              "disabledBy": "owner"
+            }
+          ]
+        }
+      },
+      "AiWriterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 7
+          },
+          "username": {
+            "type": "string",
+            "example": "maya"
+          },
+          "aiDisabledAt": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When AI was turned off for them; null while on"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "aiDisabledAt"
+        ],
+        "example": {
+          "id": 7,
+          "username": "maya",
+          "aiDisabledAt": null
+        }
+      },
+      "SetAiAccessDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": false,
+            "description": "false turns AI off for the writer, true turns it back on"
+          },
+          "note": {
+            "type": "string",
+            "example": "Hundreds of rephrasings an hour from a script",
+            "maxLength": 500,
+            "description": "Why, for admins alone: kept in the admin log, never shown to the writer"
+          }
+        },
+        "required": [
+          "enabled",
+          "note"
+        ],
+        "example": {
+          "enabled": false,
+          "note": "Hundreds of rephrasings an hour from a script"
+        }
+      },
+      "AiAccessChangeDto": {
+        "type": "object",
+        "properties": {
+          "writerId": {
+            "type": "number",
+            "example": 7
+          },
+          "username": {
+            "type": "string",
+            "example": "maya"
+          },
+          "enabled": {
+            "type": "boolean",
+            "example": false
+          },
+          "changedAt": {
+            "type": "string",
+            "example": "2026-11-30T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "writerId",
+          "username",
+          "enabled",
+          "changedAt"
+        ],
+        "example": {
+          "writerId": 7,
+          "username": "maya",
+          "enabled": false,
+          "changedAt": "2026-11-30T09:00:00.000Z"
         }
       },
       "ConversationWriterDto": {
@@ -40661,6 +41993,7 @@
           "AI_CONTENT_REQUIRED",
           "AI_TAGGED_ENTRIES_REQUIRED",
           "AI_PROVIDER_FAILED",
+          "AI_ACCESS_DISABLED",
           "CLOUD_NOT_CONNECTED",
           "CLOUD_CONNECTION_EXPIRED",
           "CLOUD_UNKNOWN_PROVIDER",
@@ -40722,6 +42055,9 @@
           "MODERATION_DATE_IN_PAST",
           "MODERATION_WRITER_NOT_FOUND",
           "MODERATION_NOTHING_TO_LIFT",
+          "ADMIN_WRITER_NOT_FOUND",
+          "ADMIN_AI_ACCESS_UNCHANGED",
+          "ADMIN_AI_MODEL_NOT_OVERRIDDEN",
           "CONTACT_INVALID_REQUEST",
           "CONTACT_NOT_CONFIGURED",
           "CONTACT_NOT_SENT"

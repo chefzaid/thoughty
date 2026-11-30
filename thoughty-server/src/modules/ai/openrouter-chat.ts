@@ -1,5 +1,5 @@
-import type { ConfigService } from '@/modules/config';
-import { resolveAiModel } from './ai-model.util';
+import { resolveAiModel, type AiModelServices } from './ai-model.util';
+import type { AiTask } from './ai-tasks';
 import type { AiUsageService } from './ai-usage.service';
 import { resolveOpenRouterCredential } from './openrouter-credential.util';
 
@@ -10,10 +10,8 @@ interface OpenRouterResponse {
 }
 
 export interface OpenRouterChatRequest {
-  /** The model when the writer chose none, for this task or overall. */
-  readonly defaultModel: string;
-  /** The setting holding the writer's model for this task. */
-  readonly modelSetting: string;
+  /** The task, whose model the call runs with (the writer's, else the deployment's). */
+  readonly task: AiTask;
   readonly temperature: number;
   readonly system: string;
   /** The writer's request, or a whole conversation to answer the last message of. */
@@ -25,8 +23,7 @@ export interface OpenRouterChatMessage {
   readonly content: string;
 }
 
-export interface OpenRouterChatServices {
-  readonly configService: ConfigService;
+export interface OpenRouterChatServices extends AiModelServices {
   readonly usageService?: AiUsageService;
 }
 
@@ -67,17 +64,18 @@ export async function requestOpenRouterCompletion(
 
 /**
  * Asks OpenRouter once for the writer, with their own key or the shared one, and records the usage.
- * The answer's text, or null when AI is not available to the writer, the call fails or the answer is empty.
+ * The answer's text, or null when AI is not available to the writer, the call fails or the answer is empty;
+ * `403 AI_ACCESS_DISABLED` when an admin turned AI off for them.
  */
 export async function completeOpenRouterChat(
-  { configService, usageService }: OpenRouterChatServices,
+  services: OpenRouterChatServices,
   userId: number,
   request: OpenRouterChatRequest,
 ): Promise<string | null> {
+  const credential = await resolveOpenRouterCredential(services.configService, userId);
+  if (!credential) return null;
   try {
-    const credential = await resolveOpenRouterCredential(configService, userId);
-    if (!credential) return null;
-    const model = await resolveAiModel(configService, userId, request.defaultModel, request.modelSetting);
+    const model = await resolveAiModel(services, userId, request.task);
     const answer = await requestOpenRouterCompletion({
       apiKey: credential.apiKey,
       model,
@@ -88,7 +86,7 @@ export async function completeOpenRouterChat(
       ],
     });
     if (!answer) return null;
-    await usageService?.recordResponse(userId, credential.source, model, answer.response);
+    await services.usageService?.recordResponse(userId, credential.source, model, answer.response);
     return answer.text || null;
   } catch {
     return null;

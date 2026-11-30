@@ -6,6 +6,7 @@ import { Entry } from '@/database/entities';
 import { ConfigService } from '@/modules/config';
 import { SemanticSearchDto, SemanticSearchResponseDto } from './dto/semantic-search.dto';
 import { rankSemanticMatches, requestEmbeddings } from './semantic-search';
+import { AiModelDefaultsService } from './ai-model-defaults.service';
 import { AiUsageService } from './ai-usage.service';
 import { resolveOpenRouterCredential } from './openrouter-credential.util';
 import { readableEntryWhere } from '@/common/content-lock';
@@ -17,13 +18,11 @@ const MAX_MATCHES = 20;
 
 @Injectable()
 export class AiSemanticSearchService {
-  private readonly model =
-    process.env.OPENROUTER_EMBEDDING_MODEL || 'openai/text-embedding-3-small';
-
   constructor(
     @InjectRepository(Entry)
     private readonly entryRepository: Repository<Entry>,
-    @Optional() private readonly configService?: ConfigService,
+    private readonly configService: ConfigService,
+    private readonly modelDefaults: AiModelDefaultsService,
     @Optional() private readonly usageService?: AiUsageService,
   ) {}
 
@@ -59,7 +58,7 @@ export class AiSemanticSearchService {
     ];
     const [queryVector, ...entryVectors] = await requestEmbeddings({
       apiKey: credential.apiKey,
-      model: this.model,
+      model: await this.modelDefaults.modelFor('embedding'),
       input,
       onUsage: this.usageService?.reporter(userId, credential.source),
     });

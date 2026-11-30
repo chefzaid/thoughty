@@ -1,6 +1,7 @@
 import { BadGatewayException, BadRequestException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { AiMemoirFollowUpsService } from './ai-memoir-follow-ups.service';
+import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 
 describe('AiMemoirFollowUpsService', () => {
   const fetchMock = jest.fn();
@@ -22,7 +23,7 @@ describe('AiMemoirFollowUpsService', () => {
   it('asks the prompt model about the answer and returns the questions not yet asked', async () => {
     configService.getDecryptedConfig.mockImplementation(async (_userId: number, key: string) => (key === 'openRouterPromptModel' ? 'mistral/small' : ''));
     fetchMock.mockResolvedValue(answer('{"questions":["Who planted it?","What fruit did the fig tree give?"]}'));
-    const service = new AiMemoirFollowUpsService(configService as never, usageService as never);
+    const service = new AiMemoirFollowUpsService(configService as never, modelDefaultsWith(), usageService as never);
 
     await expect(service.suggest(4, request)).resolves.toEqual(['What fruit did the fig tree give?']);
     const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
@@ -34,7 +35,7 @@ describe('AiMemoirFollowUpsService', () => {
   });
 
   it('is refused without AI, and fails when the provider fails or its answer cannot be read', async () => {
-    const service = new AiMemoirFollowUpsService(configService as never);
+    const service = new AiMemoirFollowUpsService(configService as never, modelDefaultsWith());
 
     fetchMock.mockResolvedValueOnce({ ok: false });
     await expectApiError(service.suggest(4, request), BadGatewayException, 'AI_PROVIDER_FAILED');

@@ -73,6 +73,15 @@ describe("AiCredentialPanel", () => {
     });
   });
 
+  it("says when an admin turned AI off for the writer, whichever key is set", async () => {
+    getCredentialStatus.mockResolvedValue({ ...personalStatus, aiAvailable: false, accessDisabled: true });
+    render(<AiCredentialPanel t={t} onCredentialChanged={vi.fn()} />);
+
+    expect(await screen.findByText("aiAccessDisabledStatus")).toBeInTheDocument();
+    expect(screen.getByText("aiAccessDisabledNotice")).toHaveClass("ai-credential-message", "error");
+    expect(screen.queryByText("personalKeyActive")).not.toBeInTheDocument();
+  });
+
   it("shows the masked personal key and token and cost usage", async () => {
     render(<AiCredentialPanel t={t} onCredentialChanged={vi.fn()} />);
 

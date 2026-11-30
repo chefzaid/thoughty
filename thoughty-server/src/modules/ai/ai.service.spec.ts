@@ -103,6 +103,16 @@ describe('AiService', () => {
     expect(result).toEqual([]);
   });
 
+  it('saves without AI tags, calling no model, when an admin turned AI off for the writer', async () => {
+    configService.getDecryptedConfig.mockImplementation(async (_userId: number, key: string) =>
+      key === 'aiAccessDisabledAt' ? '2026-11-30T09:00:00.000Z' : '',
+    );
+
+    await expect(service.autoTagEntry(1, 'Write about focus', [], 3)).resolves.toEqual([]);
+    await expect(service.suggestTags(1, { content: 'Focus' })).rejects.toThrow('An admin turned AI features off for your account');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('returns tags for auto-tagging when the AI request succeeds', async () => {
     fetchMock.mockResolvedValue({
       ok: true,

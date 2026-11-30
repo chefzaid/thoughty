@@ -20,6 +20,8 @@ import { requestTagSuggestions } from './tag-suggestions';
 import { parseJournalAnalysis, type JournalAnalysis } from './journal-analysis';
 import { INSPIRATION_ENTRY_WINDOW, requestInspiration, summarizeThemes } from './inspiration';
 import { resolveAiModel } from './ai-model.util';
+import { AiModelDefaultsService } from './ai-model-defaults.service';
+import type { AiTask } from './ai-tasks';
 import { AiUsageService } from './ai-usage.service';
 import { resolveOpenRouterCredential } from './openrouter-credential.util';
 import { UNTRUSTED_CONTENT_INSTRUCTION, untrustedBlock, unwrapBlock } from './untrusted-content';
@@ -38,27 +40,16 @@ type OpenRouterResponse = {
   }>;
 };
 
-type AiModelTask = 'tag' | 'writing' | 'chat' | 'tone' | 'summary' | 'prompt';
-
-const TASK_MODEL_CONFIG_KEYS: Record<AiModelTask, string> = {
-  tag: 'openRouterTagModel',
-  writing: 'openRouterWritingModel',
-  chat: 'openRouterChatModel',
-  tone: 'openRouterToneModel',
-  summary: 'openRouterSummaryModel',
-  prompt: 'openRouterPromptModel',
-};
-
 @Injectable()
 export class AiService {
   private readonly openRouterUrl = 'https://openrouter.ai/api/v1/chat/completions';
-  private readonly defaultModel = process.env.OPENROUTER_TAG_MODEL || 'openai/gpt-4o-mini';
   constructor(
     private readonly configService: ConfigService,
     @InjectRepository(Entry)
     private readonly entryRepository: Repository<Entry>,
     @InjectRepository(AiChatHistory)
     private readonly chatHistoryRepository: Repository<AiChatHistory>,
+    private readonly modelDefaults: AiModelDefaultsService,
     @Optional() private readonly usageService?: AiUsageService,
   ) {}
 
@@ -104,13 +95,8 @@ export class AiService {
     });
   }
 
-  private async getModel(userId: number, task?: AiModelTask): Promise<string> {
-    return resolveAiModel(
-      this.configService,
-      userId,
-      this.defaultModel,
-      task ? TASK_MODEL_CONFIG_KEYS[task] : undefined,
-    );
+  private getModel(userId: number, task: AiTask): Promise<string> {
+    return resolveAiModel({ configService: this.configService, modelDefaults: this.modelDefaults }, userId, task);
   }
 
   isConfigured(): boolean;
@@ -160,12 +146,13 @@ export class AiService {
       return [];
     }
 
-    const credential = await resolveOpenRouterCredential(this.configService, userId);
-    if (!credential) {
-      return [];
-    }
-
     try {
+      // An entry saves with the tags it was given when AI is not available to the writer, an admin's turning it off
+      // for them included
+      const credential = await resolveOpenRouterCredential(this.configService, userId);
+      if (!credential) {
+        return [];
+      }
       const model = await this.getModel(userId, 'tag');
       return await requestTagSuggestions({
         apiKey: credential.apiKey,
@@ -376,10 +363,10 @@ export class AiService {
       return null;
     }
 
-    const credential = await resolveOpenRouterCredential(this.configService, userId);
-    if (!credential) return null;
-
     try {
+      // Read with the statistics, unasked: none when AI is not available to the writer (or turned off for them)
+      const credential = await resolveOpenRouterCredential(this.configService, userId);
+      if (!credential) return null;
       const model = await this.getModel(userId, 'tone');
       const response = await fetch(this.openRouterUrl, {
         method: 'POST',

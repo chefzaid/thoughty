@@ -11,6 +11,7 @@ import { useQuietMode } from '../QuietMode/quietMode';
 import { notificationIcon, notificationMessage } from './notificationMessage';
 import { useNotifications } from './useNotifications';
 import { useDisplayLanguage } from '../../contexts/displayLanguage';
+import { helpSubpath } from '../../help/paths';
 import { getPublicPathForView } from '../../types';
 import './NotificationsMenu.css';
 
@@ -125,10 +126,11 @@ interface NotificationItemProps {
 
 /**
  * Where a notification leads: its entry in the feed, or the conversation; nowhere for a new follower, nor for a
- * moderation notice (its entry may be out of the feed), which offers an appeal instead.
+ * moderation notice (its entry may be out of the feed), which offers an appeal instead, nor for an AI access notice,
+ * which links to the help centre.
  */
 function notificationTarget({ type, entry, conversation }: AppNotification): string | null {
-    if (type === 'moderation') return null;
+    if (type === 'moderation' || type === 'aiAccess') return null;
     if (entry) return `/feed?entry=${entry.id}`;
     if (conversation) return `/messages?conversation=${conversation.id}`;
     return null;
@@ -150,6 +152,11 @@ function NotificationItem({ notification, message, time, onOpen, t }: Notificati
                 {notification.type === 'moderation' && notification.moderation?.action !== 'lift' && (
                     <a className="nav-notification-appeal" href={`${getPublicPathForView('contact', language)}?topic=appeal`}>
                         {t('notificationModerationAppeal')}
+                    </a>
+                )}
+                {notification.type === 'aiAccess' && !notification.aiAccess?.enabled && (
+                    <a className="nav-notification-appeal" href={`${getPublicPathForView('help', language)}${helpSubpath('troubleshooting', 'ai-not-available')}`}>
+                        {t('notificationAiAccessHelp')}
                     </a>
                 )}
                 <span className="nav-notification-time">

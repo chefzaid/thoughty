@@ -3,6 +3,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@/modules/config';
 import { AiBookComposerService } from './ai-book-composer.service';
 import { UNTRUSTED_CONTENT_INSTRUCTION } from './untrusted-content';
+import { AiModelDefaultsService } from './ai-model-defaults.service';
+import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 
 describe('AiBookComposerService', () => {
   let service: AiBookComposerService;
@@ -20,6 +22,7 @@ describe('AiBookComposerService', () => {
       providers: [
         AiBookComposerService,
         { provide: ConfigService, useValue: configService },
+        { provide: AiModelDefaultsService, useValue: modelDefaultsWith() },
       ],
     }).compile();
 

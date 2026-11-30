@@ -1,5 +1,6 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@/modules/config';
+import { AiModelDefaultsService } from './ai-model-defaults.service';
 import { AiUsageService } from './ai-usage.service';
 import { completeOpenRouterChat } from './openrouter-chat';
 import {
@@ -13,10 +14,9 @@ import {
 /** Reads seven days of entries for their recurring themes, a short summary and one question for the week ahead. */
 @Injectable()
 export class AiWeeklyReflectionService {
-  private readonly defaultModel = process.env.OPENROUTER_TAG_MODEL || 'openai/gpt-4o-mini';
-
   constructor(
     private readonly configService: ConfigService,
+    private readonly modelDefaults: AiModelDefaultsService,
     @Optional() private readonly usageService?: AiUsageService,
   ) {}
 
@@ -30,13 +30,20 @@ export class AiWeeklyReflectionService {
       return null;
     }
 
-    const rawContent = await completeOpenRouterChat({ configService: this.configService, usageService: this.usageService }, userId, {
-      defaultModel: this.defaultModel,
-      modelSetting: 'openRouterSummaryModel',
-      temperature: 0.4,
-      system: WEEKLY_REFLECTION_INSTRUCTIONS,
-      user: buildWeeklyReflectionPrompt(week, entries),
-    });
+    const rawContent = await completeOpenRouterChat(
+      {
+        configService: this.configService,
+        modelDefaults: this.modelDefaults,
+        usageService: this.usageService,
+      },
+      userId,
+      {
+        task: 'summary',
+        temperature: 0.4,
+        system: WEEKLY_REFLECTION_INSTRUCTIONS,
+        user: buildWeeklyReflectionPrompt(week, entries),
+      },
+    );
     return rawContent ? parseWeeklyReflection(rawContent) : null;
   }
 }

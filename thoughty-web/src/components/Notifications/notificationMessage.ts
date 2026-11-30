@@ -6,7 +6,7 @@ import { formatCardDate } from '../ShareImageCard/shareCardLayout';
 import { memberNames } from '../Messages/conversationTitle';
 import { REPORT_REASON_LABELS } from '../Moderation/reportReasons';
 
-const MESSAGE_KEYS: Record<Exclude<AppNotification['type'], 'message' | 'moderation'>, string> = {
+const MESSAGE_KEYS: Record<Exclude<AppNotification['type'], 'message' | 'moderation' | 'aiAccess'>, string> = {
     comment: 'notificationComment',
     entryLike: 'notificationEntryLike',
     commentLike: 'notificationCommentLike',
@@ -22,6 +22,7 @@ const ICONS: Record<AppNotification['type'], string> = {
     followRequest: 'person-add',
     message: 'mail',
     moderation: 'shield',
+    aiAccess: 'sparkle',
 };
 
 /**
@@ -51,6 +52,8 @@ function moderationMessage(notification: AppNotification, language: string, t: T
 export function notificationMessage(notification: AppNotification, language: string, t: TranslationFunction, quiet = false): string {
     const { entry, conversation } = notification;
     if (notification.type === 'moderation') return moderationMessage(notification, language, t);
+    // An admin turned AI off for the writer or back on: never who, nor why
+    if (notification.type === 'aiAccess') return t(notification.aiAccess?.enabled ? 'notificationAiAccessOn' : 'notificationAiAccessOff');
     const username = notification.actor?.username ?? '';
     if (notification.type === 'message') {
         const count = conversation?.messageCount ?? 1;

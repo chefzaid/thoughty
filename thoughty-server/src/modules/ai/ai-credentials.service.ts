@@ -3,6 +3,7 @@ import { apiError } from '@/common/errors';
 import { ConfigService } from '@/modules/config';
 import { OPENROUTER_API_KEY_SETTING } from '@/modules/config/config.service';
 import { AiUsageService } from './ai-usage.service';
+import { isAiAccessDisabled } from './openrouter-credential.util';
 import type {
   OpenRouterCredentialStatusDto,
   OpenRouterProviderUsageDto,
@@ -31,13 +32,17 @@ export class AiCredentialsService {
   ) {}
 
   async getStatus(userId: number): Promise<OpenRouterCredentialStatusDto> {
-    const personalKey = await this.getPersonalKey(userId);
+    const [personalKey, accessDisabled] = await Promise.all([
+      this.getPersonalKey(userId),
+      isAiAccessDisabled(this.configService, userId),
+    ]);
     if (personalKey) {
       return {
         hasPersonalKey: true,
         keyHint: `...${personalKey.slice(-5)}`,
         source: 'personal',
-        aiAvailable: true,
+        aiAvailable: !accessDisabled,
+        accessDisabled,
       };
     }
 
@@ -46,7 +51,8 @@ export class AiCredentialsService {
       hasPersonalKey: false,
       keyHint: null,
       source: serverAvailable ? 'server' : 'none',
-      aiAvailable: serverAvailable,
+      aiAvailable: serverAvailable && !accessDisabled,
+      accessDisabled,
     };
   }
 

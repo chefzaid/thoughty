@@ -2,6 +2,7 @@ import { BadGatewayException, BadRequestException } from '@nestjs/common';
 import { AiJournalRetagService } from './ai-journal-retag.service';
 import { requestJournalRetagPlan } from './journal-retagging';
 import { LOCKED_OUT_WHERE } from '@/common/content-lock/content-lock.test-helpers';
+import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 
 jest.mock('./journal-retagging', () => ({
   ...jest.requireActual('./journal-retagging'),
@@ -18,13 +19,14 @@ describe('AiJournalRetagService', () => {
     jest.clearAllMocks();
     delete process.env.OPENROUTER_API_KEY;
     configService.getDecryptedConfig.mockImplementation(async (_userId: number, key: string) =>
-      key === 'openRouterApiKey' ? 'sk-or-v1-personal' : 'provider/model',
+      ({ openRouterApiKey: 'sk-or-v1-personal', openRouterTagModel: 'provider/model' })[key] ?? '',
     );
     usageService.reporter.mockReturnValue(jest.fn());
     repository.save.mockImplementation(async (entries) => entries);
     service = new AiJournalRetagService(
       configService as never,
       repository as never,
+      modelDefaultsWith(),
       usageService as never,
     );
   });
@@ -96,7 +98,9 @@ describe('AiJournalRetagService', () => {
     configService.getDecryptedConfig.mockResolvedValue('');
     await expect(service.createPlan(7)).rejects.toThrow(BadRequestException);
 
-    configService.getDecryptedConfig.mockResolvedValue('provider/model');
+    configService.getDecryptedConfig.mockImplementation(async (_userId: number, key: string) =>
+      key === 'openRouterTagModel' ? 'provider/model' : '',
+    );
     process.env.OPENROUTER_API_KEY = 'server-key';
     jest.mocked(requestJournalRetagPlan).mockResolvedValue({ themes: [], assignments: [] });
     await expect(service.createPlan(7)).rejects.toThrow(BadGatewayException);

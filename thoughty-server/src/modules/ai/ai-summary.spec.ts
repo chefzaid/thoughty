@@ -5,6 +5,8 @@ import { AiChatHistory, Entry } from '@/database/entities';
 import { ConfigService } from '@/modules/config';
 import { AiService } from './ai.service';
 import { UNTRUSTED_CONTENT_INSTRUCTION } from './untrusted-content';
+import { AiModelDefaultsService } from './ai-model-defaults.service';
+import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 
 describe('AiService entry summaries', () => {
   let service: AiService;
@@ -33,6 +35,7 @@ describe('AiService entry summaries', () => {
       providers: [
         AiService,
         { provide: ConfigService, useValue: configService },
+        { provide: AiModelDefaultsService, useValue: modelDefaultsWith() },
         { provide: getRepositoryToken(Entry), useValue: entryRepository },
         {
           provide: getRepositoryToken(AiChatHistory),

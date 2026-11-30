@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Entry, EntryReport, User } from '@/database/entities';
+import { AiModule } from '@/modules/ai/ai.module';
 import { AdminGuard } from './admin.guard';
 import { AdminModerationController } from './admin-moderation.controller';
 import { AdminModerationService } from './admin-moderation.service';
@@ -15,7 +16,7 @@ import { RestrictedWritersService } from './restricted-writers.service';
  * deadline worker.
  */
 @Module({
-  imports: [TypeOrmModule.forFeature([Entry, EntryReport, User])],
+  imports: [TypeOrmModule.forFeature([Entry, EntryReport, User]), AiModule],
   controllers: [ReportsController, AdminModerationController],
   providers: [
     ReportsService,

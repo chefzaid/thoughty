@@ -1,6 +1,8 @@
 import { BadGatewayException, BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { ConfigService } from '@/modules/config';
+import { AiModelDefaultsService } from './ai-model-defaults.service';
+import { resolveAiModel } from './ai-model.util';
 import { AiUsageService } from './ai-usage.service';
 import {
   resolveOpenRouterCredential,
@@ -41,9 +43,9 @@ export class AiBookComposerService {
   private static readonly FRAMING_INPUT_BUDGET = 20000;
 
   private readonly openRouterUrl = 'https://openrouter.ai/api/v1/chat/completions';
-  private readonly defaultModel = process.env.OPENROUTER_TAG_MODEL || 'openai/gpt-4o-mini';
   constructor(
     private readonly configService: ConfigService,
+    private readonly modelDefaults: AiModelDefaultsService,
     @Optional() private readonly usageService?: AiUsageService,
   ) {}
 
@@ -131,14 +133,8 @@ export class AiBookComposerService {
     return this.parseChapterFraming(content);
   }
 
-  private async getModel(userId: number): Promise<string> {
-    const bookModel = await this.configService.getDecryptedConfig(userId, 'openRouterBookModel');
-    if (bookModel) {
-      return bookModel;
-    }
-
-    const model = await this.configService.getDecryptedConfig(userId, 'openRouterModel');
-    return model || this.defaultModel;
+  private getModel(userId: number): Promise<string> {
+    return resolveAiModel({ configService: this.configService, modelDefaults: this.modelDefaults }, userId, 'book');
   }
 
   private batchEntriesByBudget(

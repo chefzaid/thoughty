@@ -38,6 +38,8 @@ export const RATE_LIMITS = {
   contactMessage: { limit: 5, ttl: ONE_HOUR_MS },
   // Reports of entries: each one is read by an admin, so few, and one per reader and entry anyway.
   entryReport: { limit: 10, ttl: ONE_HOUR_MS },
+  // What admins change in the Admin area (an AI model, a writer's AI access): each is logged, and rarely many at once.
+  adminWrite: { limit: 30, ttl: FIFTEEN_MINUTES_MS },
   // PIN tries and changes; the per-account lockout in the database is what protects the PIN itself.
   contentPin: { limit: 20, ttl: FIFTEEN_MINUTES_MS },
 } as const;

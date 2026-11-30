@@ -320,6 +320,21 @@
     }
 }
 
+/* An admin's navigation has a fifth group, the Admin area: its groups take their own row below 1300px. */
+@media (min-width: 1100px) and (max-width: 1299.98px) {
+    .nav-menu.with-admin {
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
+    }
+
+    .nav-menu.with-admin .nav-items {
+        order: 3;
+        flex: 1 1 100%;
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+}
+
 /* Phones: a smaller row on top (the name stays for screen readers), and the groups two by two. */
 @media (max-width: 640px) {
     .nav-menu {

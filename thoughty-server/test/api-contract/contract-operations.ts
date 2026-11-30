@@ -248,6 +248,16 @@ export const CONTRACT_SUITES = {
     'GET /api/admin/moderation/restricted-writers',
     'POST /api/admin/moderation/writers/{writerId}/lift',
   ],
+  // The Admin area's AI pages: each task's model, AI usage, and AI access per writer
+  admin: [
+    'GET /api/admin/ai/models',
+    'PUT /api/admin/ai/models/{task}',
+    'DELETE /api/admin/ai/models/{task}',
+    'GET /api/admin/ai/usage',
+    'GET /api/admin/ai/access',
+    'GET /api/admin/ai/access/writer',
+    'PUT /api/admin/ai/access/{writerId}',
+  ],
   conversations: [
     'GET /api/conversations',
     'GET /api/conversations/unread',

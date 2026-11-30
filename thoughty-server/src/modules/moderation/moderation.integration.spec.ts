@@ -30,6 +30,7 @@ import { AdminModerationService } from './admin-moderation.service';
 import { collectModerationForDownload } from './moderation-download';
 import { ModerationQueueService } from './moderation-queue.service';
 import { ReportsService } from './reports.service';
+import { modelDefaultsWith } from '@/modules/ai/ai-model-defaults.test-helpers';
 
 /**
  * Reporting and moderating on PostgreSQL. Alice shares a public entry and one with Bob alone; Bob, Carol and Dave
@@ -101,7 +102,7 @@ describePostgres('Reporting and moderating shared entries on PostgreSQL', () => 
     process.env.OPENROUTER_API_KEY = 'sk-or-v1-shared';
     reports = new ReportsService(entries, reportRepository, featureFlagsWith());
     reportsWithoutAi = new ReportsService(entries, reportRepository, featureFlagsWith({ ai: false }));
-    queue = new ModerationQueueService(dataSource, featureFlagsWith());
+    queue = new ModerationQueueService(dataSource, featureFlagsWith(), modelDefaultsWith());
     admin = new AdminModerationService(dataSource);
     const commentRepository = dataSource.getRepository(EntryComment);
     const followRepository = dataSource.getRepository(UserFollow);

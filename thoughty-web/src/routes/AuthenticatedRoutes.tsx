@@ -1,13 +1,16 @@
 import type { ComponentProps } from 'react';
 import { Route, Routes } from 'react-router-dom';
 
-import { getPathForView } from '../types';
+import { getPathForView, MOVED_VIEW_PATHS } from '../types';
 import DiariesRoute from './DiariesRoute';
 import FeedRoute from './FeedRoute';
 import ImportExportRoute from './ImportExportRoute';
 import JournalRoute from './JournalRoute';
 import MemoirRoute from './MemoirRoute';
 import ModerationPage from '../components/Moderation/ModerationPage';
+import AdminAiAccessPage from '../components/Admin/AdminAiAccessPage';
+import AdminAiModelsPage from '../components/Admin/AdminAiModelsPage';
+import AdminAiUsagePage from '../components/Admin/AdminAiUsagePage';
 import MessagesRoute from './MessagesRoute';
 import PeopleRoute from './PeopleRoute';
 import ProfileRoute from './ProfileRoute';
@@ -27,7 +30,8 @@ interface AuthenticatedRoutesProps {
   journalRouteProps: ComponentProps<typeof JournalRoute>;
   memoirRouteProps: ComponentProps<typeof MemoirRoute>;
   messagesRouteProps: ComponentProps<typeof MessagesRoute>;
-  moderationRouteProps: ComponentProps<typeof ModerationPage>;
+  /** The Admin area's pages, which take the theme, the language and the words alone. */
+  adminRouteProps: ComponentProps<typeof ModerationPage>;
   peopleRouteProps: ComponentProps<typeof PeopleRoute>;
   profileRouteProps: ComponentProps<typeof ProfileRoute>;
   recycleBinRouteProps: ComponentProps<typeof RecycleBinRoute>;
@@ -45,7 +49,7 @@ function AuthenticatedRoutes({
   journalRouteProps,
   memoirRouteProps,
   messagesRouteProps,
-  moderationRouteProps,
+  adminRouteProps,
   peopleRouteProps,
   profileRouteProps,
   recycleBinRouteProps,
@@ -65,7 +69,13 @@ function AuthenticatedRoutes({
       <Route path={getPathForView('diaries')} element={<DiariesRoute {...diariesRouteProps} />} />
       <Route path={getPathForView('feed')} element={<FeedRoute {...feedRouteProps} />} />
       <Route path={getPathForView('messages')} element={<MessagesRoute {...messagesRouteProps} />} />
-      <Route path={getPathForView('moderation')} element={<ModerationPage {...moderationRouteProps} />} />
+      <Route path={getPathForView('moderation')} element={<ModerationPage {...adminRouteProps} />} />
+      <Route path={getPathForView('adminAiModels')} element={<AdminAiModelsPage {...adminRouteProps} />} />
+      <Route path={getPathForView('adminAiUsage')} element={<AdminAiUsagePage {...adminRouteProps} />} />
+      <Route path={getPathForView('adminAiAccess')} element={<AdminAiAccessPage {...adminRouteProps} />} />
+      {Object.entries(MOVED_VIEW_PATHS).map(([path, view]) => (
+        <Route key={path} path={path} element={<Redirect to={getPathForView(view)} replace />} />
+      ))}
       <Route path={getPathForView('memoir')} element={<MemoirRoute {...memoirRouteProps} />} />
       <Route path={getPathForView('memoirSimple')} element={<SimpleMemoirRoute {...memoirRouteProps} />} />
       <Route path={getPathForView('stats')} element={<StatsRoute {...statsRouteProps} />} />

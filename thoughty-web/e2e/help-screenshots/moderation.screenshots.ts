@@ -31,7 +31,7 @@ const notice = (title: string): NonNullable<SetupMockAppOptions['notifications']
   id: 'moderation:3', type: 'moderation', createdAt: '2026-05-14T08:00:00.000Z', unread: true, actor: null,
   entry: { id: ROBINS_PUBLIC_ENTRY, date: '2026-05-13', index: 1, title },
   comment: null, conversation: null,
-  moderation: { action: 'request_private', reason: 'other', deadline: '2026-05-21T21:59:59.000Z', until: null },
+  moderation: { action: 'request_private', reason: 'other', deadline: '2026-05-21T21:59:59.000Z', until: null }, aiAccess: null,
 });
 
 /** One open report, a spam entry by Ines, rated low by the AI pre-check. */
@@ -89,7 +89,7 @@ const SHOTS: Record<string, Shot> = {
     await saveHelpScreenshot(page, language, 'contact-appeal', form, { padding: 12 });
   },
   'moderation-page': async (page, language) => {
-    await openSocial(page, language, '/moderation', { moderation: { isAdmin: true, cases: openCase(language) } });
+    await openSocial(page, language, '/admin/moderation', { moderation: { isAdmin: true, cases: openCase(language) } });
     const card = page.locator('.moderation-case').first();
     await expect(card).toContainText(WORDS[language].rationale);
     await page.mouse.move(0, 0);

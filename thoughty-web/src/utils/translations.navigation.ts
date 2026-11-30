@@ -6,6 +6,7 @@ export type NavigationTranslationKey =
   | 'navGroupSocial'
   | 'navGroupInsights'
   | 'navGroupData'
+  | 'navGroupAdmin'
   | 'navYearInReview'
   | 'navBrandHome';
 
@@ -15,6 +16,7 @@ export const navigationTranslations: Record<Language, Record<NavigationTranslati
     navGroupSocial: 'Social',
     navGroupInsights: 'Insights',
     navGroupData: 'Data',
+    navGroupAdmin: 'Admin',
     navYearInReview: 'Year in review',
     navBrandHome: 'Thoughty, go to journal',
   },
@@ -23,6 +25,7 @@ export const navigationTranslations: Record<Language, Record<NavigationTranslati
     navGroupSocial: 'Social',
     navGroupInsights: 'Analyses',
     navGroupData: 'Données',
+    navGroupAdmin: 'Administration',
     navYearInReview: 'Bilan de l’année',
     navBrandHome: 'Thoughty, aller au journal',
   },

@@ -1,6 +1,7 @@
 import { BadGatewayException, BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { ConfigService } from '@/modules/config';
+import { AiModelDefaultsService } from './ai-model-defaults.service';
 import { AiUsageService } from './ai-usage.service';
 import {
   buildMemoirFollowUpsPrompt,
@@ -14,10 +15,9 @@ import { resolveOpenRouterCredential } from './openrouter-credential.util';
 /** Memoir interview mode: follow-up questions that deepen an answer, asked with the writer's prompt model. */
 @Injectable()
 export class AiMemoirFollowUpsService {
-  private readonly defaultModel = process.env.OPENROUTER_TAG_MODEL || 'openai/gpt-4o-mini';
-
   constructor(
     private readonly configService: ConfigService,
+    private readonly modelDefaults: AiModelDefaultsService,
     @Optional() private readonly usageService?: AiUsageService,
   ) {}
 
@@ -31,13 +31,20 @@ export class AiMemoirFollowUpsService {
       throw apiError(BadRequestException, 'AI_KEY_NOT_CONFIGURED');
     }
 
-    const rawContent = await completeOpenRouterChat({ configService: this.configService, usageService: this.usageService }, userId, {
-      defaultModel: this.defaultModel,
-      modelSetting: 'openRouterPromptModel',
-      temperature: 0.6,
-      system: MEMOIR_FOLLOW_UPS_INSTRUCTIONS,
-      user: buildMemoirFollowUpsPrompt(request),
-    });
+    const rawContent = await completeOpenRouterChat(
+      {
+        configService: this.configService,
+        modelDefaults: this.modelDefaults,
+        usageService: this.usageService,
+      },
+      userId,
+      {
+        task: 'prompt',
+        temperature: 0.6,
+        system: MEMOIR_FOLLOW_UPS_INSTRUCTIONS,
+        user: buildMemoirFollowUpsPrompt(request),
+      },
+    );
     const questions = rawContent ? parseMemoirFollowUps(rawContent, request.asked) : null;
     if (!questions) {
       throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED');

@@ -1,6 +1,7 @@
 import { AiPersonalityService } from './ai-personality.service';
 import type { WritingProfile } from './personality-analysis';
 import { UNTRUSTED_CONTENT_INSTRUCTION } from './untrusted-content';
+import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 
 describe('AiPersonalityService', () => {
   const fetchMock = jest.fn();
@@ -18,7 +19,7 @@ describe('AiPersonalityService', () => {
 
   function createService(apiKey = 'sk-test') {
     process.env.OPENROUTER_API_KEY = apiKey;
-    return new AiPersonalityService(configService as never);
+    return new AiPersonalityService(configService as never, modelDefaultsWith());
   }
 
   beforeEach(() => {
@@ -71,6 +72,14 @@ describe('AiPersonalityService', () => {
     });
     await expect(service.analyze(4, profile)).resolves.toBeNull();
     expect(configService.getDecryptedConfig).toHaveBeenCalledWith(4, 'openRouterToneModel');
+  });
+
+  it('says so when an admin turned AI off for the writer, asked as it was', async () => {
+    const service = createService();
+    configService.getDecryptedConfig.mockImplementationOnce(async () => '2026-11-30T09:00:00.000Z');
+
+    await expect(service.analyze(4, profile)).rejects.toThrow('An admin turned AI features off for your account');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('does not call OpenRouter without a key or entries', async () => {

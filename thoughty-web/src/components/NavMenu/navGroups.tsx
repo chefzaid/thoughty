@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ViewType } from '../../types';
 
-export type NavGroupId = 'journaling' | 'social' | 'insights' | 'data';
+export type NavGroupId = 'journaling' | 'social' | 'insights' | 'data' | 'admin';
 
 export interface NavGroupItem {
     readonly view: ViewType;
@@ -58,10 +58,10 @@ const importExportIcon = (
 );
 
 /**
- * The main navigation's groups, in order: writing, other people, looking back, and what organizes,
- * moves or holds the data itself (the diaries, the tags, import and export, the recycle bin). The views in
- * `hiddenViews` (a feature switched off, or the moderation page for anyone but an admin) are left out, and a view
- * in `badges` shows what waits on it.
+ * The main navigation's groups, in order: writing, other people, looking back, what organizes, moves or holds
+ * the data itself (the diaries, the tags, import and export, the recycle bin), and the Admin area (moderation and
+ * the AI pages). The views in `hiddenViews` (a feature switched off, or the Admin area for anyone but an admin) are
+ * left out, a group left with none is not shown, and a view in `badges` shows what waits on it.
  */
 export function buildNavGroups(
     t: Translate,
@@ -87,7 +87,6 @@ export function buildNavGroups(
                 { view: 'feed', label: t('feed'), icon: codicon('rss') },
                 { view: 'messages', label: t('messages'), icon: codicon('mail') },
                 { view: 'people', label: t('people'), icon: codicon('organization') },
-                { view: 'moderation', label: t('moderation'), icon: codicon('shield') },
             ],
         },
         {
@@ -110,12 +109,25 @@ export function buildNavGroups(
                 { view: 'recycleBin', label: t('recycleBin'), icon: codicon('trash') },
             ],
         },
+        {
+            id: 'admin',
+            label: t('navGroupAdmin'),
+            icon: codicon('shield'),
+            items: [
+                { view: 'moderation', label: t('moderation'), icon: codicon('law') },
+                { view: 'adminAiModels', label: t('adminAiModels'), icon: codicon('settings') },
+                { view: 'adminAiUsage', label: t('adminAiUsage'), icon: codicon('pulse') },
+                { view: 'adminAiAccess', label: t('adminAiAccess'), icon: codicon('person') },
+            ],
+        },
     ];
-    return groups.map((group) => ({
-        ...group,
-        items: group.items
-            .filter((item) => !hiddenViews.includes(item.view))
-            .map((item) => (badges[item.view] ? { ...item, badge: badges[item.view] } : item)),
-    }));
+    return groups
+        .map((group) => ({
+            ...group,
+            items: group.items
+                .filter((item) => !hiddenViews.includes(item.view))
+                .map((item) => (badges[item.view] ? { ...item, badge: badges[item.view] } : item)),
+        }))
+        .filter((group) => group.items.length > 0);
 }
 
