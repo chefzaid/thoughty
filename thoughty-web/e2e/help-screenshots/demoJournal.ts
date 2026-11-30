@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { setupMockApp } from '../support/mockApp';
 import type { MockEntry, MockTrashedEntry, SetupMockAppOptions } from '../support/mockApp.shared';
 import { mockDiary } from '../support/mockApp.diaries';
+import { demoHistory } from './demoHistory';
 
 export type DemoLanguage = 'en' | 'fr';
 
@@ -104,10 +105,19 @@ const DIARY_LOOKS = [
   { icon: '🌱', color: '#22C55E' },
 ] as const;
 
+/** What a screenshot asks of the demo journal beyond its few recent entries. */
+export interface DemoScope {
+  /** The writer's earlier pages too (`demoHistory.ts`), with a writing goal on the first diary. */
+  readonly history?: boolean;
+}
+
 /** The demo journal's mock app options in a language, light theme, with any options a screenshot adds. */
-export function demoOptions(language: DemoLanguage, extra: SetupMockAppOptions = {}): SetupMockAppOptions {
+export function demoOptions(language: DemoLanguage, extra: SetupMockAppOptions = {}, { history = false }: DemoScope = {}): SetupMockAppOptions {
   const text = TEXT[language];
-  const entries: MockEntry[] = text.entries.map((entry, index) => ({ ...entry, id: index + 1, index: 1, visibility: 'private' }));
+  const recent: MockEntry[] = text.entries.map((entry, index) => ({ ...entry, id: index + 1, index: 1, visibility: 'private' }));
+  const past = history ? demoHistory(language, 100, new Set(recent.map((entry) => entry.date))) : null;
+  const entries = past ? [...recent, ...past.entries] : recent;
+  const goal = (index: number) => (past && index === 0 ? { goalType: 'entries_per_week' as const, goalTarget: 3 } : {});
   const trashed: MockTrashedEntry = {
     ...text.trashed, id: 50, index: 1, visibility: 'private', deletedAt: '2026-05-11T09:12:00.000Z',
   };
@@ -115,7 +125,7 @@ export function demoOptions(language: DemoLanguage, extra: SetupMockAppOptions =
     startAuthenticated: true,
     user: { username: 'robin', email: 'robin@example.com', emailVerified: true },
     config: { theme: 'light', language, name: text.writer, onboardingDone: true },
-    diaries: text.diaries.map((name, index) => mockDiary({ id: index + 1, name, ...DIARY_LOOKS[index]!, isDefault: index === 0 })),
+    diaries: text.diaries.map((name, index) => mockDiary({ id: index + 1, name, ...DIARY_LOOKS[index]!, isDefault: index === 0, ...goal(index) })),
     initialEntries: entries,
     initialTrash: [trashed],
     initialRevisions: {
@@ -124,15 +134,16 @@ export function demoOptions(language: DemoLanguage, extra: SetupMockAppOptions =
         format: 'plain', visibility: 'private', createdAt: '2026-05-13T16:20:00.000Z',
       }],
     },
+    ...(past ? { lifeEras: past.lifeEras, savedSearches: past.savedSearches, people: past.people } : {}),
     ...extra,
     ...(extra.config ? { config: { theme: 'light', language, name: text.writer, onboardingDone: true, ...extra.config } } : {}),
   };
 }
 
 /** Opens `path` as the demo writer, on the fixed day, once the app has drawn it. */
-export async function openDemo(page: Page, language: DemoLanguage, path: string, extra: SetupMockAppOptions = {}) {
+export async function openDemo(page: Page, language: DemoLanguage, path: string, extra: SetupMockAppOptions = {}, scope: DemoScope = {}) {
   await page.clock.setFixedTime(DEMO_NOW);
-  const mock = await setupMockApp(page, demoOptions(language, extra));
+  const mock = await setupMockApp(page, demoOptions(language, extra, scope));
   await page.goto(path);
   return mock;
 }

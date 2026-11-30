@@ -85,6 +85,23 @@ test.describe('Help center', () => {
     await expect(page).toHaveURL(/\/journal/);
   });
 
+  test('finds the search, memories and stats articles, with their screenshots, in both languages', async ({ page }) => {
+    await setupMockApp(page);
+    await page.goto('/help?q=time capsule');
+    await page.getByRole('region', { name: 'Search results' }).getByRole('link', { name: 'Write to your future self with a time capsule' }).click();
+    await expect(page).toHaveURL(/\/help\/highlights-and-memories\/time-capsules$/);
+    await expectScreenshotsLoaded(page);
+    await expect(page.getByRole('img', { name: /A sealed time capsule in the journal/ })).toHaveAttribute('src', '/help-screenshots/en/time-capsule-sealed-card.webp');
+
+    await page.goto('/fr/help/stats-and-moods');
+    await expect(page.getByRole('heading', { level: 1, name: 'Statistiques et humeurs' })).toBeVisible();
+    await page.getByRole('region', { name: 'Articles' }).getByRole('link', { name: 'Noter vos humeurs et les suivre dans le temps' }).click();
+    await expectScreenshotsLoaded(page);
+    await page.getByRole('region', { name: 'Articles liés' }).getByRole('link', { name: 'Affiner le journal avec les filtres' }).click();
+    await expect(page).toHaveURL(/\/fr\/help\/search-and-filters\/filters$/);
+    await expect(page.getByRole('img', { name: /La barre de filtres/ })).toHaveAttribute('src', '/help-screenshots/fr/journal-filters.webp');
+  });
+
   for (const language of ['en', 'fr'] as const) {
     test(`reads well at phone width in ${language === 'en' ? 'English' : 'French'}, in the dark and light themes`, async ({ page }) => {
       const prefix = language === 'fr' ? '/fr' : '';

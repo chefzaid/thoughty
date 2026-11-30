@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Se repérer dans le menu',
   summary: 'La barre en haut de chaque page : quatre groupes de pages, et vos outils à droite.',
   route: '/journal',
-  related: ['first-entry', 'diaries', 'recycle-bin'],
+  related: ['first-entry', 'diaries', 'recycle-bin', 'stats-overview'],
   sections: [
     {
       heading: 'Les quatre groupes',

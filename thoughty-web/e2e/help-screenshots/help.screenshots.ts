@@ -1,23 +1,18 @@
 import type { Page } from '@playwright/test';
 
-import { translations } from '../../src/utils/translations';
 import { navGroupButton } from '../support/navigation';
-import { expect, test } from '../support/test';
+import { expect } from '../support/test';
 import { saveHelpScreenshot } from './capture';
 import { openDemo, type DemoLanguage } from './demoJournal';
 import { demoFiles } from './demoFiles';
+import { composer, describeShots, entryCard, label, type Shot } from './shots';
 
 /**
- * The help centre's screenshots (`npm run help:screenshots`): each article's view, in English and French, light
- * theme, 2x, cropped to what the article talks about, written to `public/help-screenshots/<language>/<id>.webp`.
- * The demo writer's journal (`demoJournal.ts`) and a fixed day keep two runs the same.
+ * The help centre's screenshots (`npm run help:screenshots`) for getting started, writing, and diaries and tags:
+ * each article's view, in English and French, light theme, 2x, cropped to what the article talks about, written
+ * to `public/help-screenshots/<language>/<id>.webp`. The demo writer's journal (`demoJournal.ts`) and a fixed day
+ * keep two runs the same. Search, memories and stats have files of their own beside this one.
  */
-
-type Shot = (page: Page, language: DemoLanguage) => Promise<void>;
-
-const label = (language: DemoLanguage, key: keyof typeof translations.en) => translations[language][key];
-const composer = (page: Page) => page.locator('form').first();
-const entryCard = (page: Page, id: number) => page.locator(`#entry-${id}`);
 
 /** The composer with a title, a text and a tag, as the writer would type them. */
 async function fillComposer(page: Page, language: DemoLanguage, { title, text, tag }: { title: string; text: string; tag: string }) {
@@ -147,13 +142,4 @@ const SHOTS: Record<string, Shot> = {
   },
 };
 
-for (const language of ['en', 'fr'] as const) {
-  test.describe(`help screenshots in ${language === 'en' ? 'English' : 'French'}`, () => {
-    test.use({ locale: language === 'en' ? 'en-US' : 'fr-FR', viewport: { width: 1024, height: 800 } });
-    for (const [id, shot] of Object.entries(SHOTS)) {
-      test(id, async ({ page }) => {
-        await shot(page, language);
-      });
-    }
-  });
-}
+describeShots(SHOTS);

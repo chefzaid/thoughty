@@ -2,9 +2,10 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { getTranslation, type Language } from '../../utils/translations';
+import { loadHelpContent } from '../../help/content';
 import HelpCentrePage from './HelpCentrePage';
 
 function Address() {
@@ -39,6 +40,11 @@ function renderHelp(path: string, { language = 'en' as Language, isAuthenticated
 }
 
 describe('HelpCentrePage', () => {
+  // Both languages' articles loaded once ahead, so no test waits on their first import on a busy machine
+  beforeAll(async () => {
+    await Promise.all([loadHelpContent('en'), loadHelpContent('fr')]);
+  });
+
   it('opens on a search and every topic, with how many articles each has', async () => {
     renderHelp('/help');
 

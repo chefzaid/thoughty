@@ -16,6 +16,8 @@ vi.mock('../../help/content', async (importOriginal) => ({
 describe('HelpCentrePage when the articles cannot be loaded', () => {
   it('says so and loads them again on Try again', async () => {
     const actual = await vi.importActual<typeof import('../../help/content')>('../../help/content');
+    // Loaded once ahead, so the retry finds the articles' module ready even on a busy machine
+    await actual.loadHelpContent('en');
     load.mockRejectedValueOnce(new Error('offline')).mockImplementation(actual.loadHelpContent);
     const user = userEvent.setup();
     render(

@@ -80,7 +80,7 @@ test.describe('Year in review', () => {
 
     await share.getByRole('button', { name: 'Share a summary' }).click();
     const text = share.getByLabel('Post text');
-    await expect(text).toHaveValue('My 2025 in Thoughty: 4 entries and 38 words over 4 days, with a longest streak of 1 day.');
+    await expect(text).toHaveValue('My 2025 in Thoughty: 4 entries and 38 words over 4 days, with a longest streak of 2 days.');
     await share.getByLabel('Include my top themes').check();
     await expect(text).toHaveValue(/Most on my mind: walks, travel\./);
     await share.getByRole('button', { name: 'Post to the public feed' }).click();

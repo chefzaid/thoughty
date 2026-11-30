@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'The composer, field by field',
   summary: 'Everything the writing box at the top of the journal can hold, and what each button does.',
   route: '/journal',
-  related: ['first-entry', 'markdown', 'attachments', 'focus-mode'],
+  related: ['first-entry', 'markdown', 'attachments', 'focus-mode', 'moods', 'time-capsules'],
   sections: [
     {
       heading: 'The fields',

@@ -48,6 +48,17 @@ export function mockReflectionWeek(entries: MockEntry[], today: string, diaryId:
 
 const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
 
+/** The most days in a row with an entry among `days` (YYYY-MM-DD, in order). */
+function longestRun(days: string[]): number {
+  let longest = 0;
+  let run = 0;
+  days.forEach((day, index) => {
+    run = index > 0 && shiftDay(days[index - 1]!, 1) === day ? run + 1 : 1;
+    longest = Math.max(longest, run);
+  });
+  return longest;
+}
+
 /** The arc from the moods recorded that year, without AI; null when none was recorded. */
 function recordedMoodOf(entries: MockEntry[]) {
   const moods = buildMockMoods(entries);
@@ -92,7 +103,7 @@ export function buildMockReview(entries: MockEntry[], year: number, diaryId: num
       entries: inYear.length,
       words,
       writingDays: new Set(inYear.map((entry) => entry.date)).size,
-      longestStreak: inYear.length > 0 ? 1 : 0,
+      longestStreak: longestRun([...new Set(inYear.map((entry) => entry.date))]),
       favorites: inYear.filter((entry) => entry.is_favorite).length,
       attachments: inYear.reduce((sum, entry) => sum + (entry.attachments?.length ?? 0), 0),
       averageWords: inYear.length > 0 ? Math.round(words / inYear.length) : 0,
