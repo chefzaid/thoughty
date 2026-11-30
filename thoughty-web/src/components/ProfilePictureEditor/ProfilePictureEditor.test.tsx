@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import ProfilePictureEditor from './ProfilePictureEditor';
+import { getTranslation } from '../../utils/translations';
 
 const mockT = (key: string): string => key;
 
@@ -112,6 +113,27 @@ describe('ProfilePictureEditor', () => {
         fireEvent.click(screen.getByText('save'));
         expect(onSave).toHaveBeenCalledWith('data:image/jpeg;base64,xyz');
         expect(onClose).toHaveBeenCalled();
+    });
+
+    it.each([
+        ['en', '100%'],
+        // French puts a no-break space before the sign, which Testing Library reads as a plain space
+        ['fr', '100 %'],
+    ] as const)('shows the zoom as %s writes a percentage', async (language, zoom) => {
+        render(
+            <ProfilePictureEditor
+                isOpen={true}
+                onClose={vi.fn()}
+                onSave={vi.fn()}
+                t={(key) => getTranslation(language, key)}
+                isDark={false}
+            />
+        );
+
+        const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+        fireEvent.change(input, { target: { files: [new File(['img'], 'test.png', { type: 'image/png' })] } });
+
+        expect(await screen.findByText(zoom)).toHaveClass('ppe-zoom-value');
     });
 
     it('closes on overlay click', () => {

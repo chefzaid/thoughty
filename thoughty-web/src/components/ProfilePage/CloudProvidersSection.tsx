@@ -3,6 +3,8 @@ import type { TranslationFunction } from './types';
 import { useApiServices } from '../../hooks/useAppState';
 import type { CloudProviderType } from '../../services/api/cloudSyncService';
 import { CLOUD_PROVIDER_ICONS, CLOUD_PROVIDER_NAMES } from '../CloudProviderIcons';
+import { translationLanguage } from '../../utils/language';
+import type { Language } from '../../utils/translations';
 
 interface CloudProvidersSectionProps {
   t: TranslationFunction;
@@ -43,11 +45,10 @@ const getMessageStyle = (type: 'success' | 'error', isDark: boolean) => {
   };
 };
 
-const formatDate = (dateStr: string): string => {
+/** When a provider was connected, in the interface language; an unreadable value as given. */
+const formatDate = (dateStr: string, language: Language): string => {
   try {
-    return new Date(dateStr).toLocaleDateString(undefined, {
-      year: 'numeric', month: 'short', day: 'numeric',
-    });
+    return new Intl.DateTimeFormat(language, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(dateStr));
   } catch {
     return dateStr;
   }
@@ -62,7 +63,7 @@ const getProviderStatusText = (
     return t('cloudStatusDisconnected');
   }
 
-  return t('cloudStatusConnected', { date: connectedAt ? formatDate(connectedAt) : '' });
+  return t('cloudStatusConnected', { date: connectedAt ? formatDate(connectedAt, translationLanguage(t)) : '' });
 };
 
 const getProviderButtonStyle = (

@@ -454,8 +454,7 @@ describe('EntryViewMode', () => {
         renderEntryViewMode({ config: { theme }, onFetchHistory });
         await user.click(screen.getByLabelText('More actions'));
         await user.click(screen.getByTitle('View history'));
-        const createdAt = new Date(mockRevisions[0]!.createdAt).toLocaleString();
-        expect(await screen.findByText(createdAt)).toHaveClass(colorClass);
+        expect(await screen.findByText(/^Jan 14, 2024, /)).toHaveClass(colorClass);
     });
 
     it('closes history without refetching when view history is selected again', async () => {

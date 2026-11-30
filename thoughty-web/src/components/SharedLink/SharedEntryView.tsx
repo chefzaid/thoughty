@@ -4,7 +4,7 @@ import type { TranslationFunction } from '../../types';
 import { isAudioAttachment, isImageAttachment, isVideoAttachment, EMPTY_CAPTIONS_TRACK_URL } from '../../utils/attachments';
 import { describeMood } from '../../utils/entryMood';
 import { formatTimeOfDay } from '../../utils/entryTime';
-import { formatFileSize } from '../../utils/fileSize';
+import { formatFileSize } from '../../utils/numberFormat';
 import { placedAttachmentIds } from '../../utils/inlineImages';
 import type { Language } from '../../utils/translations';
 import { formatEntryDay } from '../ShareLinks/shareLinkText';
@@ -18,7 +18,7 @@ interface SharedEntryViewProps {
 }
 
 /** One of the entry's files that its text does not place, shown or played below it, or offered as a download. */
-function SharedFile({ token, file, t }: Readonly<{ token: string; file: SharedAttachment; t: TranslationFunction }>) {
+function SharedFile({ token, file, language, t }: Readonly<{ token: string; file: SharedAttachment; language: Language; t: TranslationFunction }>) {
     const url = sharedAttachmentUrl(token, file.id);
     if (isImageAttachment(file.mimetype) && file.mimetype !== 'image/svg+xml') {
         return <img src={url} alt={file.name} loading="lazy" className="max-h-[28rem] max-w-full rounded-lg object-contain" />;
@@ -41,7 +41,7 @@ function SharedFile({ token, file, t }: Readonly<{ token: string; file: SharedAt
     }
     return (
         <a href={url} download={file.name} rel="noreferrer" className="underline underline-offset-2">
-            {t('sharedDownloadFile', { name: file.name })} ({formatFileSize(file.size)})
+            {t('sharedDownloadFile', { name: file.name })} ({formatFileSize(file.size, language)})
         </a>
     );
 }
@@ -86,7 +86,7 @@ export default function SharedEntryView({ token, entry, theme, language, t }: Sh
             )}
             {files.length > 0 && (
                 <section aria-label={t('sharedFiles')} className="space-y-3">
-                    {files.map((file) => <SharedFile key={file.id} token={token} file={file} t={t} />)}
+                    {files.map((file) => <SharedFile key={file.id} token={token} file={file} language={language} t={t} />)}
                 </section>
             )}
         </article>

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { fetchSharedBookFile, type SharedBookVersion } from '../../services/api/shareLinksService';
 import type { TranslationFunction } from '../../types';
 import { downloadBlob } from '../../utils/downloadFile';
-import { formatFileSize } from '../../utils/fileSize';
+import { translationLanguage } from '../../utils/language';
+import { formatFileSize } from '../../utils/numberFormat';
 import { tintedTextClass } from '../../utils/tintedText';
 
 interface SharedBookViewProps {
@@ -39,7 +40,7 @@ export default function SharedBookView({ token, book, theme, fetchImpl, onUnavai
             <h1 className="text-2xl font-semibold">{book.title}</h1>
             {book.author && <p className={theme === 'light' ? 'text-gray-700' : 'text-gray-200'}>{t('sharedBookBy', { author: book.author })}</p>}
             <p className={`text-sm ${theme === 'light' ? 'text-gray-600' : 'text-gray-300'}`}>
-                {book.format.toUpperCase()} · {formatFileSize(book.size)}
+                {book.format.toUpperCase()} · {formatFileSize(book.size, translationLanguage(t))}
             </p>
             <button
                 type="button"

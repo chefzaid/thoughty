@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import type { components } from '../../generated/openapi';
+import { longDaySpan } from '../../utils/calendarNames';
 import { ALL_DIARIES_AI_ON, type DiaryAiScope } from '../../utils/diaryAi';
+import { formatNumber } from '../../utils/numberFormat';
+import type { Language } from '../../utils/translations';
 import FeatureOffNote from '../FeatureFlags/FeatureOffNote';
 import './StatsPersonalityPanel.css';
 
@@ -14,6 +17,8 @@ interface StatsPersonalityPanelProps {
     readonly diaryId?: number | null;
     /** Whether the diary shown has AI off (nothing to analyze), or all diaries are and those with AI off are left out. */
     readonly diaryAi?: DiaryAiScope;
+    /** The interface language its counts and dates are written in. */
+    readonly language: Language;
     readonly t: (
         key: string,
         params?: Record<string, string | number>
@@ -24,6 +29,7 @@ export default function StatsPersonalityPanel({
     themeClass,
     diaryId,
     diaryAi = ALL_DIARIES_AI_ON,
+    language,
     t,
 }: Readonly<StatsPersonalityPanelProps>) {
     const { authFetch } = useAuth();
@@ -156,17 +162,15 @@ export default function StatsPersonalityPanel({
                             <dl className="personality-metrics">
                                 <div>
                                     <dt>{t('analyzedEntries')}</dt>
-                                    <dd>{analysis.analyzedEntries}</dd>
+                                    <dd>{formatNumber(analysis.analyzedEntries, language)}</dd>
                                 </div>
                                 <div>
                                     <dt>{t('personalityWordsAnalyzed')}</dt>
-                                    <dd>{analysis.analyzedWords.toLocaleString()}</dd>
+                                    <dd>{formatNumber(analysis.analyzedWords, language)}</dd>
                                 </div>
                                 <div>
                                     <dt>{t('personalityDateRange')}</dt>
-                                    <dd>
-                                        {analysis.fromDate} - {analysis.toDate}
-                                    </dd>
+                                    <dd>{longDaySpan(analysis.fromDate, analysis.toDate, language)}</dd>
                                 </div>
                             </dl>
                             <ul className="personality-traits">

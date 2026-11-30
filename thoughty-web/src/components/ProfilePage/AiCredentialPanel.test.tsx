@@ -76,7 +76,7 @@ describe("AiCredentialPanel", () => {
 
   it("says when an admin turned AI off for the writer, whichever key is set", async () => {
     getCredentialStatus.mockResolvedValue({ ...personalStatus, aiAvailable: false, accessDisabled: true });
-    render(<AiCredentialPanel t={t} onCredentialChanged={vi.fn()} />);
+    render(<AiCredentialPanel language="en" t={t} onCredentialChanged={vi.fn()} />);
 
     expect(await screen.findByText("aiAccessDisabledStatus")).toBeInTheDocument();
     expect(screen.getByText("aiAccessDisabledNotice")).toHaveClass("ai-credential-message", "error");
@@ -84,7 +84,7 @@ describe("AiCredentialPanel", () => {
   });
 
   it("shows the masked personal key and token and cost usage", async () => {
-    render(<AiCredentialPanel t={t} onCredentialChanged={vi.fn()} />);
+    render(<AiCredentialPanel language="en" t={t} onCredentialChanged={vi.fn()} />);
 
     expect(await screen.findByText("...value")).toBeInTheDocument();
     expect(await screen.findByText("1,500")).toBeInTheDocument();
@@ -99,7 +99,7 @@ describe("AiCredentialPanel", () => {
     ];
     getUsageDashboard.mockResolvedValue({ data: { ...dashboard, thoughty: { ...dashboard.thoughty, byTask } }, error: null });
     const { unmount } = render(
-      <AiCredentialPanel t={(key, params) => getTranslation("en", key, params)} onCredentialChanged={vi.fn()} />,
+      <AiCredentialPanel language="en" t={(key, params) => getTranslation("en", key, params)} onCredentialChanged={vi.fn()} />,
     );
 
     const table = await screen.findByRole("table", { name: "By task" });
@@ -112,21 +112,36 @@ describe("AiCredentialPanel", () => {
       data: { ...dashboard, thoughty: { ...dashboard.thoughty, byTask: byTask.slice(0, 1) } },
       error: null,
     });
-    render(<AiCredentialPanel t={(key, params) => getTranslation("fr", key, params)} onCredentialChanged={vi.fn()} />);
+    render(<AiCredentialPanel language="fr" t={(key, params) => getTranslation("fr", key, params)} onCredentialChanged={vi.fn()} />);
     const french = await screen.findByRole("table", { name: "Par tâche" });
-    expect(within(french).getByText("Discussion")).toBeInTheDocument();
+    expect(within(french).getByRole("row", { name: /Discussion/ })).toHaveTextContent("Discussion31 1000,04 $US");
     expect(screen.queryByText(/Non enregistrée/)).not.toBeInTheDocument();
   });
 
+  it("writes its numbers and costs in the app's language, not the browser's, as Admin › AI usage does", async () => {
+    render(
+      <AiCredentialPanel language="fr" t={(key, params) => getTranslation("fr", key, params)} onCredentialChanged={vi.fn()} />,
+    );
+
+    // French writes "1 500" and "0,05 $US" with no-break spaces, which Testing Library reads as plain ones
+    expect(await screen.findByText("1 500")).toBeInTheDocument();
+    expect(screen.getByText("1 200")).toBeInTheDocument();
+    expect(screen.getByText("0,05 $US")).toBeInTheDocument();
+    expect(screen.getByText("2,50 $US")).toBeInTheDocument();
+    expect(screen.getByText("7,50 $US")).toBeInTheDocument();
+    expect(screen.queryByText("1,500")).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$0\.05/)).not.toBeInTheDocument();
+  });
+
   it("shows no task table before any own-key call", async () => {
-    render(<AiCredentialPanel t={t} onCredentialChanged={vi.fn()} />);
+    render(<AiCredentialPanel language="en" t={t} onCredentialChanged={vi.fn()} />);
     await screen.findByText("...value");
 
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
   it("names the key field by its label alone, apart from the show button", async () => {
-    render(<AiCredentialPanel t={t} onCredentialChanged={vi.fn()} />);
+    render(<AiCredentialPanel language="en" t={t} onCredentialChanged={vi.fn()} />);
     await screen.findByText("...value");
 
     expect(screen.getByLabelText("openRouterApiKey")).toHaveAccessibleName("openRouterApiKey");
@@ -136,7 +151,7 @@ describe("AiCredentialPanel", () => {
   it("validates and replaces a personal key without echoing it back", async () => {
     const onCredentialChanged = vi.fn().mockResolvedValue(undefined);
     render(
-      <AiCredentialPanel t={t} onCredentialChanged={onCredentialChanged} />,
+      <AiCredentialPanel language="en" t={t} onCredentialChanged={onCredentialChanged} />,
     );
     await screen.findByText("...value");
 
@@ -158,6 +173,7 @@ describe("AiCredentialPanel", () => {
   it("removes a personal key and falls back to the server status", async () => {
     render(
       <AiCredentialPanel
+        language="en"
         t={t}
         onCredentialChanged={vi.fn().mockResolvedValue(undefined)}
       />,
@@ -179,7 +195,7 @@ describe("AiCredentialPanel", () => {
       aiAvailable: false,
     });
 
-    render(<AiCredentialPanel t={t} onCredentialChanged={vi.fn()} />);
+    render(<AiCredentialPanel language="en" t={t} onCredentialChanged={vi.fn()} />);
 
     expect(await screen.findByText("aiUnavailable")).toBeInTheDocument();
     expect(getUsageDashboard).not.toHaveBeenCalled();
@@ -192,7 +208,7 @@ describe("AiCredentialPanel", () => {
   ] as const)("shows a failed save in %s (%s)", async (language, error, expected) => {
     updateCredential.mockResolvedValue({ data: null, error });
     const translate = (key: string, params?: Record<string, string | number>) => getTranslation(language, key, params);
-    render(<AiCredentialPanel t={translate} onCredentialChanged={vi.fn()} />);
+    render(<AiCredentialPanel language={language} t={translate} onCredentialChanged={vi.fn()} />);
     await screen.findByText("...value");
 
     fireEvent.change(screen.getByLabelText(translate("openRouterApiKey")), { target: { value: "sk-or-v1-bad" } });

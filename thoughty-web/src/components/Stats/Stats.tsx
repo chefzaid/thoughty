@@ -414,7 +414,7 @@ function Stats({ theme, t, diaryId, onOpenJournalDay, onOpenJournalTag, onSearch
                             diaryAi={diaryAi}
                             t={t}
                         />
-                        {aiOn && <StatsPersonalityPanel themeClass={themeClass} diaryId={diaryId} diaryAi={diaryAi} t={t} />}
+                        {aiOn && <StatsPersonalityPanel themeClass={themeClass} diaryId={diaryId} diaryAi={diaryAi} language={uiLanguage} t={t} />}
                     </>
                 )}
             </div>

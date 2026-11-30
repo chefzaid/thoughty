@@ -5,6 +5,7 @@ import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import { createAdminService, type AdminAiUsage, type AiUsagePeriod } from '../../services/api';
 import { getPathForView } from '../../types';
 import { resolveLanguage } from '../../utils/language';
+import { formatNumber, formatUsd } from '../../utils/numberFormat';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import PageHeader from '../PageHeader/PageHeader';
 import AdminUsageTable from './AdminUsageTable';
@@ -22,8 +23,6 @@ const PERIODS: readonly AiUsagePeriod[] = [7, 30, 90];
 function AdminAiUsagePage({ theme = 'dark', language, t }: AdminPageProps) {
     const service = useAuthenticatedService(createAdminService);
     const locale = resolveLanguage(language);
-    const numbers = new Intl.NumberFormat(locale);
-    const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
     const [days, setDays] = useState<AiUsagePeriod>(30);
     const [usage, setUsage] = useState<AdminAiUsage | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -67,10 +66,10 @@ function AdminAiUsagePage({ theme = 'dark', language, t }: AdminPageProps) {
                         {t('adminUsageSince', { date: new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date(shown.since)) })}
                     </p>
                     <dl className="admin-totals">
-                        <div><dt>{t('adminUsageRequests')}</dt><dd>{numbers.format(shown.totals.requests)}</dd></div>
-                        <div><dt>{t('adminUsagePromptTokens')}</dt><dd>{numbers.format(shown.totals.promptTokens)}</dd></div>
-                        <div><dt>{t('adminUsageCompletionTokens')}</dt><dd>{numbers.format(shown.totals.completionTokens)}</dd></div>
-                        <div><dt>{t('adminUsageCost')}</dt><dd>{money.format(shown.totals.cost)}</dd></div>
+                        <div><dt>{t('adminUsageRequests')}</dt><dd>{formatNumber(shown.totals.requests, locale)}</dd></div>
+                        <div><dt>{t('adminUsagePromptTokens')}</dt><dd>{formatNumber(shown.totals.promptTokens, locale)}</dd></div>
+                        <div><dt>{t('adminUsageCompletionTokens')}</dt><dd>{formatNumber(shown.totals.completionTokens, locale)}</dd></div>
+                        <div><dt>{t('adminUsageCost')}</dt><dd>{formatUsd(shown.totals.cost, locale)}</dd></div>
                     </dl>
                     {shown.totals.requests === 0 && <p className="admin-state">{t('adminUsageEmpty')}</p>}
                     <div className="admin-usage-pair">
@@ -78,8 +77,7 @@ function AdminAiUsagePage({ theme = 'dark', language, t }: AdminPageProps) {
                             caption={t('adminUsageByModel')}
                             head={t('adminUsageModel')}
                             rows={shown.byModel.map((row) => ({ ...row, key: row.model, name: <code>{row.model}</code> }))}
-                            numbers={numbers}
-                            money={money}
+                            language={locale}
                             t={t}
                         />
                         <AdminUsageTable
@@ -90,8 +88,7 @@ function AdminAiUsagePage({ theme = 'dark', language, t }: AdminPageProps) {
                                 key: row.task ?? 'not-recorded',
                                 name: row.task ? t(`aiTask_${row.task}`) : t('aiTaskNotRecorded'),
                             }))}
-                            numbers={numbers}
-                            money={money}
+                            language={locale}
                             t={t}
                         />
                     </div>
@@ -99,8 +96,7 @@ function AdminAiUsagePage({ theme = 'dark', language, t }: AdminPageProps) {
                         caption={t('adminUsageByKey')}
                         head={t('adminUsageKey')}
                         rows={shown.byKey.map((row) => ({ ...row, name: t(`adminUsageKey_${row.key}`) }))}
-                        numbers={numbers}
-                        money={money}
+                        language={locale}
                         t={t}
                     />
                     <AdminUsageTable
@@ -122,8 +118,7 @@ function AdminAiUsagePage({ theme = 'dark', language, t }: AdminPageProps) {
                                 </>
                             ),
                         }))}
-                        numbers={numbers}
-                        money={money}
+                        language={locale}
                         t={t}
                     />
                     {notRecorded > 0 && (

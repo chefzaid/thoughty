@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { components } from "../../generated/openapi";
+import { formatPercent } from "../../utils/numberFormat";
 import { pluralPhrase } from "../../utils/pluralPhrase";
 import type { Language } from "../../utils/translations";
 import "./StatsCorrelationGraph.css";
@@ -118,7 +119,7 @@ export default function StatsCorrelationGraph({
                           score: connection.score,
                         })}
                       />
-                      <strong>{connection.score}%</strong>
+                      <strong>{formatPercent(connection.score, language)}</strong>
                       <span>{connection.sharedTags.join(" · ")}</span>
                     </div>
                     {renderEntryNode(
@@ -141,7 +142,7 @@ export default function StatsCorrelationGraph({
                           score: connection.strength,
                         })}
                       />
-                      <strong>{connection.strength}%</strong>
+                      <strong>{formatPercent(connection.strength, language)}</strong>
                       <span>
                         {pluralPhrase(t, "sharedEntryCount", connection.sharedEntries, language)}
                       </span>

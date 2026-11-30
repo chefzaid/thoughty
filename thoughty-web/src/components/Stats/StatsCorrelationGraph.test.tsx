@@ -66,6 +66,7 @@ describe("StatsCorrelationGraph", () => {
     expect(
       screen.getByRole("meter", { name: "Connection strength: 82%" }),
     ).toHaveValue(82);
+    expect(screen.getByText("82%")).toBeInTheDocument();
     expect(screen.getByText("focus · work")).toBeInTheDocument();
 
     await user.click(
@@ -119,5 +120,25 @@ describe("StatsCorrelationGraph", () => {
     expect(screen.getByText(analyzed)).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: tagTab }));
     expect(screen.getByText(shared)).toBeInTheDocument();
+  });
+
+  it.each([
+    ["en", "82%"],
+    // French puts a no-break space before the sign, which Testing Library reads as a plain space
+    ["fr", "82 %"],
+  ] as const)("writes each connection's strength as %s writes a percentage", async (language, strength) => {
+    const user = userEvent.setup();
+    render(
+      <StatsCorrelationGraph
+        correlations={correlations}
+        themeClass="dark"
+        language={language}
+        t={(key, params) => getTranslation(language, key, params)}
+      />,
+    );
+
+    expect(screen.getByText(strength)).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: getTranslation(language, "tagConnections") }));
+    expect(screen.getByText(strength)).toBeInTheDocument();
   });
 });

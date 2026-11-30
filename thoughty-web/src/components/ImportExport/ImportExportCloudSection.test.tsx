@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { getTranslation } from '../../utils/translations';
 import { CloudImportSection, CloudSyncSection } from './ImportExportCloudSection';
 
 const mockT = (key: string, params?: Record<string, string | number>): string => {
@@ -55,6 +56,52 @@ describe('ImportExportCloudSection', () => {
         expect(onBrowseCloudFiles).toHaveBeenCalledWith('google_drive');
         expect(onImportCloudFile).toHaveBeenCalledWith('google_drive', file);
         expect(screen.getByText('journal.txt')).toBeInTheDocument();
+    });
+
+    it('writes a cloud file’s size and date and the sync times in the app language, not the browser’s', () => {
+        const t = (key: string, params?: Record<string, string | number>) => getTranslation('fr', key, params);
+        render(
+            <CloudImportSection
+                cloudLoading={false}
+                connectedProviders={['google_drive']}
+                cloudImportProvider="google_drive"
+                cloudFiles={[{ id: 'f1', name: 'journal.txt', size: 1536, modifiedAt: '2024-01-01T12:00:00.000Z' }]}
+                loadingCloudFiles={false}
+                importingCloudFile={null}
+                onBrowseCloudFiles={vi.fn()}
+                onImportCloudFile={vi.fn()}
+                t={t}
+            />,
+        );
+        expect(screen.getByText(/^1,5 Ko · 1 janv\. 2024, \d{2}:\d{2}$/)).toBeInTheDocument();
+
+        render(
+            <CloudSyncSection
+                connectedProviders={['google_drive']}
+                schedules={{
+                    google_drive: { enabled: true, frequency: 'daily', includeVisibility: false, lastSyncAt: '2024-01-01T12:00:00.000Z', nextSyncAt: '2024-01-02T12:00:00.000Z' },
+                }}
+                uploading={null}
+                syncing={null}
+                scheduleFrequency={{ google_drive: 'daily', onedrive: 'daily', dropbox: 'daily' }}
+                setScheduleFrequency={vi.fn()}
+                scheduleFormat={{ google_drive: 'txt', onedrive: 'txt', dropbox: 'txt' }}
+                setScheduleFormat={vi.fn()}
+                scheduleIncludeVisibility={{ google_drive: false, onedrive: false, dropbox: false }}
+                setScheduleIncludeVisibility={vi.fn()}
+                cloudExportFormat="txt"
+                setCloudExportFormat={vi.fn()}
+                cloudIncludeVisibility={false}
+                setCloudIncludeVisibility={vi.fn()}
+                onUpload={vi.fn()}
+                onSaveSchedule={vi.fn()}
+                onRemoveSchedule={vi.fn()}
+                onSyncNow={vi.fn()}
+                t={t}
+            />,
+        );
+        expect(screen.getByText(/^Dernière synchronisation : 1 janv\. 2024, \d{2}:\d{2}$/)).toBeInTheDocument();
+        expect(screen.getByText(/^Prochaine synchronisation : 2 janv\. 2024, \d{2}:\d{2}$/)).toBeInTheDocument();
     });
 
     it('CloudSyncSection hides when there are no connected providers', () => {

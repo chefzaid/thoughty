@@ -77,16 +77,6 @@ export function hasInlineAttachmentPreview(mimetype: string): boolean {
   );
 }
 
-export function formatAttachmentSize(bytes: number): string {
-  if (bytes < 1024) {
-    return `${bytes} B`;
-  }
-  if (bytes < 1024 * 1024) {
-    return `${(bytes / 1024).toFixed(1)} KB`;
-  }
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 /** What kind of file an attachment is, in the reader's language. */
 export function getAttachmentKindLabel(mimetype: string, t: (key: string) => string): string {
   if (isImageAttachment(mimetype)) {

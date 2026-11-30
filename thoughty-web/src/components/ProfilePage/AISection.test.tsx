@@ -42,6 +42,7 @@ describe("AISection", () => {
   it("renders all AI settings fields", async () => {
     render(
       <AISection
+        language="en"
         localConfig={{ theme: "dark" }}
         handleChange={mockHandleChange}
         t={mockT}
@@ -72,6 +73,7 @@ describe("AISection", () => {
   it("shows text input for model when models have not loaded", async () => {
     render(
       <AISection
+        language="en"
         localConfig={{ theme: "dark" }}
         handleChange={mockHandleChange}
         t={mockT}
@@ -93,6 +95,7 @@ describe("AISection", () => {
   it("names the model field and the tag limit by their labels", async () => {
     render(
       <AISection
+        language="en"
         localConfig={{ theme: "dark", autoTagMaxTags: "3" }}
         handleChange={mockHandleChange}
         t={mockT}
@@ -112,6 +115,7 @@ describe("AISection", () => {
 
     render(
       <AISection
+        language="en"
         localConfig={{ theme: "dark" }}
         handleChange={mockHandleChange}
         t={mockT}
@@ -130,6 +134,7 @@ describe("AISection", () => {
 
     render(
       <AISection
+        language="en"
         localConfig={{ theme: "dark" }}
         handleChange={mockHandleChange}
         t={mockT}
@@ -146,6 +151,7 @@ describe("AISection", () => {
 
     render(
       <AISection
+        language="en"
         localConfig={{ theme: "dark" }}
         handleChange={mockHandleChange}
         t={mockT}
@@ -163,6 +169,7 @@ describe("AISection", () => {
 
     render(
       <AISection
+        language="en"
         localConfig={{ theme: "dark" }}
         handleChange={mockHandleChange}
         t={mockT}
@@ -190,6 +197,7 @@ describe("AISection", () => {
 
     render(
       <AISection
+        language="en"
         localConfig={{ theme: "dark" }}
         handleChange={mockHandleChange}
         t={mockT}
@@ -222,6 +230,7 @@ describe("AISection", () => {
 
     render(
       <AISection
+        language="en"
         localConfig={{ theme: "dark", openRouterTagModel: "" }}
         handleChange={handleChange}
         t={mockT}
@@ -247,6 +256,7 @@ describe("AISection", () => {
 
     render(
       <AISection
+        language="en"
         localConfig={{ theme: "dark" }}
         handleChange={mockHandleChange}
         t={mockT}
@@ -277,6 +287,7 @@ describe("AISection", () => {
 
     render(
       <AISection
+        language="en"
         localConfig={{ theme: "dark" }}
         handleChange={mockHandleChange}
         t={mockT}
@@ -300,6 +311,7 @@ describe("AISection", () => {
 
     render(
       <AISection
+        language="en"
         localConfig={{
           theme: "dark",
           openRouterModel: "anthropic/claude-3.5-sonnet",
@@ -319,6 +331,7 @@ describe("AISection", () => {
   it("renders with light theme", async () => {
     render(
       <AISection
+        language="en"
         localConfig={{ theme: "light" }}
         handleChange={mockHandleChange}
         t={mockT}

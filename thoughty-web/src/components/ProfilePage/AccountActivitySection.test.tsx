@@ -45,6 +45,13 @@ describe('AccountActivitySection', () => {
     expect(screen.queryByRole('button', { name: 'Show older activity' })).not.toBeInTheDocument();
   });
 
+  it('dates each event in the app language, not the browser’s', async () => {
+    list.mockResolvedValue({ data: { events: [event(9, 'sign_in')], nextBefore: null, newBrowserEmail: true }, error: null });
+    render(<AccountActivitySection isDark t={(key, params) => getTranslation('fr', key, params)} />);
+
+    expect(await screen.findByText(/^21 nov\. 2026, \d{2}:\d{2}$/)).toBeInTheDocument();
+  });
+
   it('says when nothing happened, and turns the new-browser email off', async () => {
     list.mockResolvedValue({ data: { events: [], nextBefore: null, newBrowserEmail: true }, error: null });
     setNewBrowserEmail.mockResolvedValue({ data: { newBrowserEmail: false }, error: null });

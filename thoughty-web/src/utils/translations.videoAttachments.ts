@@ -1,6 +1,6 @@
 import type { Language } from './translations';
 
-/** Video attachments, and the kind of file each attachment card names. */
+/** Video attachments, the kind of file each attachment card names, and file sizes in each language's units. */
 export type VideoAttachmentsTranslationKey =
   | 'attachmentKindImage'
   | 'attachmentKindAudio'
@@ -8,6 +8,9 @@ export type VideoAttachmentsTranslationKey =
   | 'attachmentKindPdf'
   | 'attachmentKindText'
   | 'attachmentKindFile'
+  | 'fileSizeBytes'
+  | 'fileSizeKilobytes'
+  | 'fileSizeMegabytes'
   | 'attachmentVideoTooLarge'
   | 'videoPlay'
   | 'videoLoading'
@@ -23,6 +26,9 @@ export const videoAttachmentsTranslations: Record<Language, Record<VideoAttachme
     attachmentKindPdf: 'PDF',
     attachmentKindText: 'Text',
     attachmentKindFile: 'File',
+    fileSizeBytes: '{size} B',
+    fileSizeKilobytes: '{size} KB',
+    fileSizeMegabytes: '{size} MB',
     attachmentVideoTooLarge: 'Video is too large. Maximum size is 50 MB.',
     videoPlay: 'Play the video {name}',
     videoLoading: 'Loading the video {name}…',
@@ -37,6 +43,9 @@ export const videoAttachmentsTranslations: Record<Language, Record<VideoAttachme
     attachmentKindPdf: 'PDF',
     attachmentKindText: 'Texte',
     attachmentKindFile: 'Fichier',
+    fileSizeBytes: '{size} o',
+    fileSizeKilobytes: '{size} Ko',
+    fileSizeMegabytes: '{size} Mo',
     attachmentVideoTooLarge: 'La vidéo est trop volumineuse. Taille maximale : 50 Mo.',
     videoPlay: 'Lire la vidéo {name}',
     videoLoading: 'Chargement de la vidéo {name}…',

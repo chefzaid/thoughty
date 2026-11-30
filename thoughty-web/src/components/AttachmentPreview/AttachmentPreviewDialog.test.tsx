@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { getTranslation } from '../../utils/translations';
 import AttachmentPreviewDialog from './AttachmentPreviewDialog';
 
 const mockT = (key: string) => key;
@@ -38,6 +39,19 @@ describe('AttachmentPreviewDialog', () => {
     expect(screen.getByRole('dialog', { name: 'previewAttachment draft.txt' })).toBeInTheDocument();
     expect(screen.getByText('attachmentKindText · 512 B')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'downloadAttachment' })).not.toBeInTheDocument();
+  });
+
+  it('writes the size in the app language’s units and decimal sign, not the browser’s', () => {
+    render(
+      <AttachmentPreviewDialog
+        preview={{ name: 'notes.pdf', mimetype: 'application/pdf', sourceUrl: 'blob:preview', size: 1536 }}
+        isDark
+        onClose={vi.fn()}
+        t={(key) => getTranslation('fr', key)}
+      />,
+    );
+
+    expect(screen.getByText('PDF · 1,5 Ko')).toBeInTheDocument();
   });
 
   it('renders a download link when downloadUrl is provided', () => {

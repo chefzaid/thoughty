@@ -123,4 +123,17 @@ test.describe('Attachment upload errors', () => {
 
     await expect(page.getByRole('alert')).toHaveText('scan.pdf : Le fichier est trop volumineux. Taille maximale : 5 Mo.');
   });
+
+  test('writes a pending file’s size in French units and decimals, whatever the browser speaks', async ({ page }) => {
+    await setupMockApp(page, { startAuthenticated: true, config: { language: 'fr' } });
+    await page.goto('/journal');
+
+    await page.locator('input[type="file"]').first().setInputFiles([
+      note,
+      { name: 'carnet.txt', mimeType: 'text/plain', buffer: Buffer.alloc(1536, 'a') },
+    ]);
+
+    await expect(page.getByText('Texte · 12 o', { exact: true })).toBeVisible();
+    await expect(page.getByText('Texte · 1,5 Ko', { exact: true })).toBeVisible();
+  });
 });

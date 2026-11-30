@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import type { ChangeEvent } from "react";
 import type { TranslationFunction, ProfileConfig } from "./types";
 import { useApiServices } from "../../hooks/useAppState";
+import type { Language } from "../../utils/translations";
 import AiCredentialPanel from "./AiCredentialPanel";
 import LocalModelPanel from "./LocalModelPanel";
 import "./AISection.css";
@@ -13,6 +14,8 @@ interface AISectionProps {
       | ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
       | { target: { name: string; value: string } },
   ) => void;
+  /** The saved interface language, which the usage dashboard writes its numbers and costs in. */
+  language: Language;
   t: TranslationFunction;
 }
 
@@ -34,7 +37,7 @@ const TASK_MODEL_FIELDS: ReadonlyArray<{
   { name: "openRouterBookModel", labelKey: "openRouterBookModel" },
 ];
 
-function AISection({ localConfig, handleChange, t }: Readonly<AISectionProps>) {
+function AISection({ localConfig, handleChange, language, t }: Readonly<AISectionProps>) {
   const [models, setModels] = useState<OpenRouterModel[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
   const [modelSearch, setModelSearch] = useState("");
@@ -118,7 +121,7 @@ function AISection({ localConfig, handleChange, t }: Readonly<AISectionProps>) {
         <h2 className="section-title">{t("aiConfiguration")}</h2>
       </div>
       <div className="section-content">
-        <AiCredentialPanel t={t} onCredentialChanged={() => loadModels(true)} />
+        <AiCredentialPanel language={language} t={t} onCredentialChanged={() => loadModels(true)} />
         <div className="ai-settings-row">
           <div className="ai-setting-field ai-setting-model" ref={dropdownRef}>
             <label className="setting-label" id="profile-ai-model-label" htmlFor="profile-ai-model">

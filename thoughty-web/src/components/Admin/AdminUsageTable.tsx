@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 
 import type { TranslationFunction } from '../../types';
+import { formatNumber, formatUsd } from '../../utils/numberFormat';
+import type { Language } from '../../utils/translations';
 
 interface UsageRow {
     readonly key: string;
@@ -15,13 +17,12 @@ interface AdminUsageTableProps {
     /** The heading of the first column: what each row is. */
     readonly head: string;
     readonly rows: readonly UsageRow[];
-    readonly numbers: Intl.NumberFormat;
-    readonly money: Intl.NumberFormat;
+    readonly language: Language;
     readonly t: TranslationFunction;
 }
 
 /** One breakdown of the AI usage report: a row per model, key or writer, with calls, tokens and cost. */
-function AdminUsageTable({ caption, head, rows, numbers, money, t }: AdminUsageTableProps) {
+function AdminUsageTable({ caption, head, rows, language, t }: AdminUsageTableProps) {
     if (rows.length === 0) return null;
     return (
         <div className="admin-table-wrap">
@@ -39,9 +40,9 @@ function AdminUsageTable({ caption, head, rows, numbers, money, t }: AdminUsageT
                     {rows.map((row) => (
                         <tr key={row.key}>
                             <th scope="row">{row.name}</th>
-                            <td>{numbers.format(row.requests)}</td>
-                            <td>{numbers.format(row.totalTokens)}</td>
-                            <td>{money.format(row.cost)}</td>
+                            <td>{formatNumber(row.requests, language)}</td>
+                            <td>{formatNumber(row.totalTokens, language)}</td>
+                            <td>{formatUsd(row.cost, language)}</td>
                         </tr>
                     ))}
                 </tbody>

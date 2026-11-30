@@ -193,7 +193,7 @@ A program that turns the journal into a life story, at `/memoir`.
 
 ## AI Assistance
 
-All AI features are optional and run through OpenRouter. A deployment can provide a shared key, or you can add your own key in Profile, which then takes precedence. Profile shows a 30-day usage dashboard with tokens and costs, in all and **By task** (the writer's own-key calls only, with **Not recorded** for those from before each call's task was recorded). You can pick a default model and a different model per task. What each feature sends to the provider is listed in [Security](./security.md#ai-privacy).
+All AI features are optional and run through OpenRouter. A deployment can provide a shared key, or you can add your own key in Profile, which then takes precedence. Profile shows a 30-day usage dashboard with tokens and costs, in all and **By task** (the writer's own-key calls only, with **Not recorded** for those from before each call's task was recorded), written in the app's language as Admin › AI usage writes them (`1 500` and `0,05 $US` in French), whatever language the browser speaks. You can pick a default model and a different model per task. What each feature sends to the provider is listed in [Security](./security.md#ai-privacy).
 
 - **Auto Tag.** Suggests subject and theme tags for a draft. With an automatic tag limit above 0, entries are also tagged on save.
 - **Get Inspired.** Asks one reflective question based on your tags. Only tag names and counts are sent, never entry text.

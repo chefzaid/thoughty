@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import { createAccountActivityService, type AccountEvent } from '../../services/api';
+import { translationLanguage } from '../../utils/language';
 import SettingSwitch from './SettingSwitch';
 import { formatSessionDate } from './formatSessionDate';
 import type { TranslationFunction } from './types';
@@ -16,6 +17,7 @@ interface AccountActivitySectionProps {
  * a page at a time, with the switch for the email about a sign-in from a new browser (Profile › Privacy).
  */
 function AccountActivitySection({ isDark, t }: AccountActivitySectionProps) {
+  const language = translationLanguage(t);
   const service = useAuthenticatedService(createAccountActivityService);
   const [events, setEvents] = useState<AccountEvent[] | null>(null);
   const [nextBefore, setNextBefore] = useState<number | null>(null);
@@ -91,7 +93,7 @@ function AccountActivitySection({ isDark, t }: AccountActivitySectionProps) {
               <tbody>
                 {events.map((event) => (
                   <tr key={event.id}>
-                    <td>{formatSessionDate(event.createdAt)}</td>
+                    <td>{formatSessionDate(event.createdAt, language)}</td>
                     <td>{t(`accountEvent_${event.kind}`)}</td>
                     <td>{from(event)}</td>
                   </tr>

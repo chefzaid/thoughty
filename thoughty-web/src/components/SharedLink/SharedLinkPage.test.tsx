@@ -68,6 +68,20 @@ describe('SharedLinkPage', () => {
     expect(document.documentElement.lang).toBe('fr');
   });
 
+  it('writes the sizes of a shared entry’s files and book in the reader’s language', async () => {
+    const book: SharedContent = {
+      kind: 'bookVersion', expiresAt: '2026-11-04T09:00:00.000Z', entry: null,
+      bookVersion: { title: 'Été', author: 'Zaid', format: 'pdf', filename: 'ete.pdf', size: 2.5 * 1024 * 1024 },
+    };
+    const entry = render(<SharedLinkPage token={TOKEN} language="fr" theme="light" fetchImpl={vi.fn().mockResolvedValue(json(entryContent()))} />);
+    const files = await screen.findByRole('region', { name: 'Fichiers' });
+    expect(within(files).getByRole('link', { name: 'Télécharger notes.pdf (2,0 Ko)' })).toBeInTheDocument();
+    entry.unmount();
+
+    render(<SharedLinkPage token={TOKEN} language="fr" theme="light" fetchImpl={vi.fn().mockResolvedValue(json(book))} />);
+    expect(await screen.findByText('PDF · 2,5 Mo')).toBeInTheDocument();
+  });
+
   it('offers a shared book as a download of its file', async () => {
     const content: SharedContent = {
       kind: 'bookVersion', expiresAt: '2026-11-04T09:00:00.000Z', entry: null,

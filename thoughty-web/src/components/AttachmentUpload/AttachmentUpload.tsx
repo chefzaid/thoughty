@@ -3,12 +3,13 @@ import type { Attachment } from '../../types';
 import {
     ALLOWED_ATTACHMENT_TYPES,
     attachmentRejectionReason,
-    formatAttachmentSize,
     getAttachmentKindLabel,
     hasInlineAttachmentPreview,
     isImageAttachment,
     isVideoAttachment,
 } from '../../utils/attachments';
+import { translationLanguage } from '../../utils/language';
+import { formatFileSize } from '../../utils/numberFormat';
 import type { InlineImageTarget } from '../InlineImages/useInlineImageInsert';
 import { mutedTextClass } from '../../utils/tintedText';
 import AttachmentPreviewContent from '../AttachmentPreview/AttachmentPreviewContent';
@@ -84,7 +85,7 @@ function AttachmentCard({
                 <p className={`text-sm font-medium truncate ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>
                     {name}
                 </p>
-                <p className={`text-xs ${mutedTextClass(isDark)}`}>{kind} · {formatAttachmentSize(size)}</p>
+                <p className={`text-xs ${mutedTextClass(isDark)}`}>{kind} · {formatFileSize(size, translationLanguage(t))}</p>
             </div>
             {action && <div>{action}</div>}
             <button

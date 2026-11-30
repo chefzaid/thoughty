@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { safeJsonParse } from '../../services/api/base';
 import { useAuth } from '../../contexts/AuthContext';
+import { translationLanguage } from '../../utils/language';
 import type { TranslationFunction } from './types';
 import { formatSessionDate } from './formatSessionDate';
 
@@ -17,6 +18,7 @@ interface ActiveSessionsSectionProps {
 }
 
 function ActiveSessionsSection({ isDark, t }: Readonly<ActiveSessionsSectionProps>) {
+  const language = translationLanguage(t);
   const { authFetch } = useAuth();
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [loading, setLoading] = useState(true);
@@ -93,8 +95,8 @@ function ActiveSessionsSection({ isDark, t }: Readonly<ActiveSessionsSectionProp
                 {sessions.map((session) => (
                   <tr key={session.id}>
                     <td>{session.current ? t('currentSession') : t('sessionNumber', { id: session.id })}</td>
-                    <td>{formatSessionDate(session.createdAt)}</td>
-                    <td>{formatSessionDate(session.expiresAt)}</td>
+                    <td>{formatSessionDate(session.createdAt, language)}</td>
+                    <td>{formatSessionDate(session.expiresAt, language)}</td>
                     <td>
                       <button
                         type="button"

@@ -88,6 +88,21 @@ describe('CloudProvidersSection', () => {
         });
     });
 
+    it.each([
+        ['en', 'Connected since Jan 15, 2024'],
+        ['fr', 'Connecté depuis le 15 janv. 2024'],
+    ] as const)('dates a connection in the app language (%s), not the browser’s', async (language, expected) => {
+        mockCloudSyncService.getStatus.mockResolvedValue(cloudOk({
+            google_drive: { connected: true, connectedAt: '2024-01-15T12:00:00.000Z' },
+            onedrive: { connected: false },
+            dropbox: { connected: false },
+        }));
+
+        render(<CloudProvidersSection t={(key, params) => getTranslation(language, key, params)} isDark={false} />);
+
+        expect(await screen.findByText(expected)).toBeInTheDocument();
+    });
+
     it('opens OAuth popup when connect is clicked', async () => {
         const mockOpen = vi.fn();
         globalThis.open = mockOpen;

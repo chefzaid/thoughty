@@ -91,7 +91,8 @@ describe('formatDraftTime', () => {
     const now = new Date(2026, 10, 15, 20, 0);
     expect(formatDraftTime(new Date(2026, 10, 15, 9, 30).toISOString(), 'en', now)).toBe('9:30 AM');
     expect(formatDraftTime(new Date(2026, 10, 14, 9, 30).toISOString(), 'en', now)).toMatch(/Nov 14, 2026/);
-    expect(formatDraftTime(new Date(2026, 10, 14, 9, 30).toISOString(), 'not a language', now)).toBeTruthy();
+    expect(formatDraftTime(new Date(2026, 10, 14, 9, 30).toISOString(), 'fr', now)).toMatch(/^14 nov\. 2026, 09:30$/);
+    expect(formatDraftTime(new Date(2026, 10, 15, 9, 30).toISOString(), 'not a language', now)).toBe('9:30 AM');
   });
 });
 

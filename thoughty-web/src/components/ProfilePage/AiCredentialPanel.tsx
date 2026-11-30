@@ -4,21 +4,21 @@ import type {
   OpenRouterUsageDashboard,
 } from "../../services/api";
 import { useApiServices } from "../../hooks/useAppState";
+import { formatNumber, formatUsd } from "../../utils/numberFormat";
+import type { Language } from "../../utils/translations";
 import AiUsageByTask from "./AiUsageByTask";
 import type { TranslationFunction } from "./types";
 import "./AiCredentialPanel.css";
 
 interface AiCredentialPanelProps {
+  /** The interface language its numbers and costs are written in, as on Admin › AI usage. */
+  language: Language;
   t: TranslationFunction;
   onCredentialChanged: () => Promise<void>;
 }
 
-const formatNumber = (value: number): string =>
-  new Intl.NumberFormat().format(value);
-const formatCost = (value: number): string =>
-  `$${value.toFixed(value < 0.01 ? 4 : 2)}`;
-
 function AiCredentialPanel({
+  language,
   t,
   onCredentialChanged,
 }: Readonly<AiCredentialPanelProps>) {
@@ -91,6 +91,8 @@ function AiCredentialPanel({
     await onCredentialChanged();
   };
 
+  const count = (value: number) => formatNumber(value, language);
+  const cost = (value: number) => formatUsd(value, language);
   const statusLabels = { personal: "personalKeyActive", server: "serverKeyActive", none: "aiUnavailable" };
   // An admin turning AI off for the writer comes before any key
   const statusLabel = status?.accessDisabled ? t("aiAccessDisabledStatus") : t(statusLabels[status?.source ?? 'none']);
@@ -208,33 +210,32 @@ function AiCredentialPanel({
               <dl className="ai-usage-grid">
                 <div>
                   <dt>{t("totalTokens")}</dt>
-                  <dd>{formatNumber(usage.thoughty.totalTokens)}</dd>
+                  <dd>{count(usage.thoughty.totalTokens)}</dd>
                 </div>
                 <div>
                   <dt>{t("promptTokens")}</dt>
-                  <dd>{formatNumber(usage.thoughty.promptTokens)}</dd>
+                  <dd>{count(usage.thoughty.promptTokens)}</dd>
                 </div>
                 <div>
                   <dt>{t("completionTokens")}</dt>
-                  <dd>{formatNumber(usage.thoughty.completionTokens)}</dd>
+                  <dd>{count(usage.thoughty.completionTokens)}</dd>
                 </div>
                 <div>
                   <dt>{t("thoughtyCost")}</dt>
-                  <dd>{formatCost(usage.thoughty.cost)}</dd>
+                  <dd>{cost(usage.thoughty.cost)}</dd>
                 </div>
                 <div>
                   <dt>{t("reasoningTokens")}</dt>
-                  <dd>{formatNumber(usage.thoughty.reasoningTokens)}</dd>
+                  <dd>{count(usage.thoughty.reasoningTokens)}</dd>
                 </div>
                 <div>
                   <dt>{t("requests")}</dt>
-                  <dd>{formatNumber(usage.thoughty.requests)}</dd>
+                  <dd>{count(usage.thoughty.requests)}</dd>
                 </div>
               </dl>
               <AiUsageByTask
                 rows={usage.thoughty.byTask}
-                formatNumber={formatNumber}
-                formatCost={formatCost}
+                language={language}
                 t={t}
               />
               <div className="ai-provider-usage">
@@ -242,22 +243,22 @@ function AiCredentialPanel({
                 <dl>
                   <div>
                     <dt>{t("allTimeCost")}</dt>
-                    <dd>{formatCost(usage.provider.usage)}</dd>
+                    <dd>{cost(usage.provider.usage)}</dd>
                   </div>
                   <div>
                     <dt>{t("monthlyCost")}</dt>
-                    <dd>{formatCost(usage.provider.usageMonthly)}</dd>
+                    <dd>{cost(usage.provider.usageMonthly)}</dd>
                   </div>
                   <div>
                     <dt>{t("dailyCost")}</dt>
-                    <dd>{formatCost(usage.provider.usageDaily)}</dd>
+                    <dd>{cost(usage.provider.usageDaily)}</dd>
                   </div>
                   <div>
                     <dt>{t("remainingLimit")}</dt>
                     <dd>
                       {usage.provider.limitRemaining == null
                         ? t("unlimited")
-                        : formatCost(usage.provider.limitRemaining)}
+                        : cost(usage.provider.limitRemaining)}
                     </dd>
                   </div>
                 </dl>

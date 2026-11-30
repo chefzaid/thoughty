@@ -39,6 +39,7 @@ export function EntryHistorySection({
     tagMetadata,
     onDeleteRevision,
     onHandleDeleteRevision,
+    language,
     t,
 }: Readonly<{
     isVisible: boolean;
@@ -48,11 +49,13 @@ export function EntryHistorySection({
     tagMetadata: TagMetadataMap;
     onDeleteRevision?: (entryId: number, revisionId: number) => Promise<boolean>;
     onHandleDeleteRevision: (revisionId: number) => Promise<void>;
+    language: Language;
     t: TranslationFn;
 }>) {
     if (!isVisible) {
         return null;
     }
+    const savedAt = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
 
     let content: ReactNode;
 
@@ -74,7 +77,7 @@ export function EntryHistorySection({
                             </span>
                             <div className="flex items-center gap-2">
                                 <span className={`text-xs ${mutedTextClass(isDark)}`}>
-                                    {new Date(rev.createdAt).toLocaleString()}
+                                    {savedAt.format(new Date(rev.createdAt))}
                                 </span>
                                 {onDeleteRevision && (
                                     <IconActionButton
@@ -352,6 +355,7 @@ export function EntryBodySection({
                 tagMetadata={tagMetadata}
                 onDeleteRevision={onDeleteRevision}
                 onHandleDeleteRevision={onHandleDeleteRevision}
+                language={language}
                 t={t}
             />
         </>

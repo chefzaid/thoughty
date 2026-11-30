@@ -7,7 +7,6 @@ import {
   MAX_VIDEO_BYTES,
   maxAttachmentBytes,
   isVideoAttachment,
-  formatAttachmentSize,
   getAttachmentKindLabel,
   hasInlineAttachmentPreview,
   isAudioAttachment,
@@ -24,12 +23,6 @@ describe('attachment utils', () => {
     expect(isTextAttachment('text/plain')).toBe(true);
     expect(hasInlineAttachmentPreview('text/plain')).toBe(true);
     expect(hasInlineAttachmentPreview('application/octet-stream')).toBe(false);
-  });
-
-  it('formats sizes consistently', () => {
-    expect(formatAttachmentSize(512)).toBe('512 B');
-    expect(formatAttachmentSize(2048)).toBe('2.0 KB');
-    expect(formatAttachmentSize(2 * 1024 * 1024)).toBe('2.0 MB');
   });
 
   it('names each kind of attachment in the reader’s language', () => {

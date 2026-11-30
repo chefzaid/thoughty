@@ -1,5 +1,7 @@
 import { useState, useRef, useCallback, useEffect, useId, type TouchEvent, type MouseEvent, type ChangeEvent } from 'react';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { translationLanguage } from '../../utils/language';
+import { formatPercent } from '../../utils/numberFormat';
 import './ProfilePictureEditor.css';
 
 interface Position {
@@ -290,7 +292,7 @@ function ProfilePictureEditor({ isOpen, onClose, onSave, t, isDark }: ProfilePic
                                     className="ppe-zoom-slider"
                                     aria-label={t('profilePictureZoom')}
                                 />
-                                <span className="ppe-zoom-value" aria-live="polite">{Math.round(zoom * 100)}%</span>
+                                <span className="ppe-zoom-value" aria-live="polite">{formatPercent(Math.round(zoom * 100), translationLanguage(t))}</span>
                             </div>
 
                             <button type="button"

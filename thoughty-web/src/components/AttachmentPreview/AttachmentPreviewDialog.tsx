@@ -2,7 +2,9 @@ import { useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import AttachmentPreviewContent from './AttachmentPreviewContent';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
-import { formatAttachmentSize, getAttachmentKindLabel } from '../../utils/attachments';
+import { getAttachmentKindLabel } from '../../utils/attachments';
+import { translationLanguage } from '../../utils/language';
+import { formatFileSize } from '../../utils/numberFormat';
 import { mutedTextClass } from '../../utils/tintedText';
 
 interface AttachmentPreviewDialogProps {
@@ -47,7 +49,7 @@ function AttachmentPreviewDialog({ preview, isDark, onClose, t }: AttachmentPrev
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="truncate text-base font-semibold">{preview.name}</p>
-            <p id={detailsId} className={`text-sm ${mutedTextClass(isDark)}`}>{getAttachmentKindLabel(preview.mimetype, t)} · {formatAttachmentSize(preview.size)}</p>
+            <p id={detailsId} className={`text-sm ${mutedTextClass(isDark)}`}>{getAttachmentKindLabel(preview.mimetype, t)} · {formatFileSize(preview.size, translationLanguage(t))}</p>
           </div>
           <div className="flex items-center gap-3">
             {preview.downloadUrl && (

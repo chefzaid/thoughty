@@ -311,6 +311,7 @@ function ProfilePage({ config, onUpdateConfig, onDownloadData, onBack, t, stats,
         <AISection
           localConfig={localConfig}
           handleChange={handleChange}
+          language={resolveLanguage(config.language)}
           t={t}
         />
       ) : (

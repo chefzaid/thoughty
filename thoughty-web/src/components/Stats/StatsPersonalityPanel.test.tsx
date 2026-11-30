@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getTranslation } from '../../utils/translations';
 import StatsPersonalityPanel from './StatsPersonalityPanel';
 
 const { authFetch } = vi.hoisted(() => ({ authFetch: vi.fn() }));
@@ -63,7 +64,7 @@ describe('StatsPersonalityPanel', () => {
         });
 
         const { rerender } = render(
-            <StatsPersonalityPanel themeClass="dark" diaryId={3} t={t} />
+            <StatsPersonalityPanel language="en" themeClass="dark" diaryId={3} t={t} />
         );
         fireEvent.change(screen.getByLabelText('From'), {
             target: { value: '2025-01-01' },
@@ -98,9 +99,10 @@ describe('StatsPersonalityPanel', () => {
             within(trait as HTMLElement).getByText('82')
         ).toBeInTheDocument();
         expect(screen.getByText('28,412')).toBeInTheDocument();
+        expect(screen.getByText('January 3 – December 19, 2025')).toBeInTheDocument();
         expect(screen.getByText('Aggregate data only')).toBeInTheDocument();
 
-        rerender(<StatsPersonalityPanel themeClass="dark" diaryId={4} t={t} />);
+        rerender(<StatsPersonalityPanel language="en" themeClass="dark" diaryId={4} t={t} />);
         expect(
             screen.queryByText(
                 'The writing suggests a reflective approach to decisions.'
@@ -108,8 +110,33 @@ describe('StatsPersonalityPanel', () => {
         ).not.toBeInTheDocument();
     });
 
+    it('writes its counts and dates in the app language, not the browser’s', async () => {
+        authFetch.mockResolvedValue({
+            ok: true,
+            json: async () => ({
+                analysis: {
+                    traits: [],
+                    summary: 'Une écriture tournée vers la réflexion.',
+                    analyzedEntries: 1184,
+                    analyzedWords: 28412,
+                    fromDate: '2025-01-03',
+                    toDate: '2025-12-19',
+                },
+            }),
+        });
+        render(<StatsPersonalityPanel language="fr" themeClass="dark" t={(key) => getTranslation('fr', key)} />);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Analyser' }));
+
+        // Testing Library reads the narrow no-break space French groups digits with as a plain space
+        expect(await screen.findByText('28 412')).toBeInTheDocument();
+        expect(screen.getByText('1 184')).toBeInTheDocument();
+        expect(screen.getByText('3 janvier – 19 décembre 2025')).toBeInTheDocument();
+        expect(screen.queryByText('28,412')).not.toBeInTheDocument();
+    });
+
     it('rejects an inverted date range without making a request', async () => {
-        render(<StatsPersonalityPanel themeClass="light" t={t} />);
+        render(<StatsPersonalityPanel language="en" themeClass="light" t={t} />);
         fireEvent.change(screen.getByLabelText('From'), {
             target: { value: '2025-12-31' },
         });
@@ -129,7 +156,7 @@ describe('StatsPersonalityPanel', () => {
             ok: true,
             json: async () => ({ analysis: null }),
         });
-        render(<StatsPersonalityPanel themeClass="dark" t={t} />);
+        render(<StatsPersonalityPanel language="en" themeClass="dark" t={t} />);
 
         await userEvent.click(screen.getByRole('button', { name: 'Analyze' }));
         expect(
@@ -144,7 +171,7 @@ describe('StatsPersonalityPanel', () => {
     });
 
     it('offers no analysis for a diary with AI off and says why', () => {
-        render(<StatsPersonalityPanel themeClass="light" diaryId={4} diaryAi={{ aiOff: true, notice: 'diaryAiOffNotice', aiOffLeftOut: false }} t={t} />);
+        render(<StatsPersonalityPanel language="en" themeClass="light" diaryId={4} diaryAi={{ aiOff: true, notice: 'diaryAiOffNotice', aiOffLeftOut: false }} t={t} />);
 
         expect(screen.getByRole('note')).toHaveTextContent('diaryAiOffNotice');
         expect(screen.queryByRole('button', { name: 'Analyze' })).not.toBeInTheDocument();
@@ -153,7 +180,7 @@ describe('StatsPersonalityPanel', () => {
     });
 
     it('says an analysis of all diaries leaves those with AI off out', () => {
-        render(<StatsPersonalityPanel themeClass="dark" diaryId={null} diaryAi={{ aiOff: false, notice: 'diaryAiOffNotice', aiOffLeftOut: true }} t={t} />);
+        render(<StatsPersonalityPanel language="en" themeClass="dark" diaryId={null} diaryAi={{ aiOff: false, notice: 'diaryAiOffNotice', aiOffLeftOut: true }} t={t} />);
 
         expect(screen.getByRole('button', { name: 'Analyze' })).toBeInTheDocument();
         expect(screen.getByText('diaryAiOffLeftOut')).toBeInTheDocument();

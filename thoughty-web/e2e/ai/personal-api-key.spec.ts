@@ -33,7 +33,8 @@ test.describe("Personal OpenRouter key", () => {
     // Per task, the writer's own rows only, with the calls from before tasks were recorded last
     const tasks = page.getByRole("table", { name: "By task" });
     await expect(tasks.getByRole("row", { name: /Chat/ })).toContainText("1,000");
-    await expect(tasks.getByRole("row", { name: /Not recorded/ })).toContainText("$0.0050");
+    await expect(tasks.getByRole("row", { name: /Chat/ })).toContainText("$0.035");
+    await expect(tasks.getByRole("row", { name: /Not recorded/ })).toContainText("$0.005");
     await expect(page.getByText(/calls made before Thoughty recorded the task/)).toBeVisible();
     expect(await axeViolations(page)).toEqual([]);
     expect(state.lastOpenRouterKeyPayload).toEqual({
@@ -55,10 +56,15 @@ test.describe("Personal OpenRouter key", () => {
     await page.getByLabel("Clé API OpenRouter").fill("sk-or-v1-playwright-personal-key");
     await page.getByRole("button", { name: "Enregistrer la clé" }).click();
 
+    // Numbers and costs follow the app's language, not the browser's (en-US here), as Admin › AI usage does;
+    // the expected text's spaces also match the no-break spaces French writes them with
+    await expect(page.getByText("1 500", { exact: true })).toBeVisible();
+    await expect(page.getByText("3,75 $US", { exact: true })).toBeVisible();
     const tasks = page.getByRole("table", { name: "Par tâche" });
-    // Its numbers follow the browser's locale, as the rest of the dashboard does
-    await expect(tasks.getByRole("row", { name: /Discussion/ })).toContainText(/1[,\s\u202f]000/);
-    await expect(tasks.getByRole("row", { name: /Non enregistrée/ })).toBeVisible();
+    await expect(tasks.getByRole("row", { name: /Discussion/ })).toHaveText("Discussion 2 1 000 0,035 $US", { useInnerText: true });
+    await expect(tasks.getByRole("row", { name: /Non enregistrée/ })).toHaveText("Non enregistrée 1 200 0,005 $US", { useInnerText: true });
+    await expect(page.locator(".ai-usage-dashboard")).not.toContainText("$0.");
+    await expect(page.locator(".ai-usage-dashboard")).not.toContainText("1,500");
     await expect(page.getByText(/avant que Thoughty n’enregistre la tâche/)).toBeVisible();
     expect(await axeViolations(page)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

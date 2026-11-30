@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { Attachment } from "../../types";
 import {
-  formatAttachmentSize,
   getAttachmentKindLabel,
   hasInlineAttachmentPreview,
   isAudioAttachment,
@@ -9,6 +8,8 @@ import {
   isVideoAttachment,
 } from "../../utils/attachments";
 import { useApiServices } from "../../hooks/useApiServices";
+import { translationLanguage } from "../../utils/language";
+import { formatFileSize } from "../../utils/numberFormat";
 import { mutedTextClass } from "../../utils/tintedText";
 import type { DiaryAiMode } from "../../utils/diaryAi";
 import AudioTranscript from "./AudioTranscript";
@@ -50,6 +51,7 @@ function AttachmentDisplay({ attachments, theme, t, aiMode = "on" }: AttachmentD
   const [activePreview, setActivePreview] =
     useState<ActivePreviewAttachment | null>(null);
   const { attachmentsService } = useApiServices();
+  const language = translationLanguage(t);
   const isDark = theme !== "light";
 
   if (!attachments || attachments.length === 0) return null;
@@ -127,7 +129,7 @@ function AttachmentDisplay({ attachments, theme, t, aiMode = "on" }: AttachmentD
               <StoredVideoPlayer attachment={video} isDark={isDark} t={t} />
               <p className={`mt-2 text-xs ${mutedTextClass(isDark)}`}>
                 {getAttachmentKindLabel(video.mimetype, t)} ·{" "}
-                {formatAttachmentSize(video.size)}
+                {formatFileSize(video.size, language)}
               </p>
             </div>
           ))}
@@ -163,7 +165,7 @@ function AttachmentDisplay({ attachments, theme, t, aiMode = "on" }: AttachmentD
                   <div className={`mt-2 flex items-center justify-between gap-2 text-xs ${mutedTextClass(isDark)}`}>
                     <span>
                       {getAttachmentKindLabel(file.mimetype, t)} ·{" "}
-                      {formatAttachmentSize(file.size)}
+                      {formatFileSize(file.size, language)}
                     </span>
                     <div className="flex items-center gap-3">
                       <button
@@ -234,7 +236,7 @@ function AttachmentDisplay({ attachments, theme, t, aiMode = "on" }: AttachmentD
                     {file.original_filename}
                   </span>
                   <span className={`text-xs ${mutedTextClass(isDark)}`}>
-                    ({formatAttachmentSize(file.size)})
+                    ({formatFileSize(file.size, language)})
                   </span>
                 </a>
               )}

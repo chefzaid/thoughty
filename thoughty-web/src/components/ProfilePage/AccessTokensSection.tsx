@@ -8,6 +8,7 @@ import {
   type PersonalAccessToken,
   type PersonalAccessTokenDraft,
 } from '../../services/api';
+import { translationLanguage } from '../../utils/language';
 import AccessTokenForm from './AccessTokenForm';
 import { SCOPE_LABELS } from './accessTokenLabels';
 import { formatSessionDate } from './formatSessionDate';
@@ -29,6 +30,7 @@ const publicApiUrl = () => `${globalThis.location.origin}/api/v1`;
  * was made, last used and expires, revoking one, and a form to make one, whose token is shown this once.
  */
 function AccessTokensSection({ isDark, t }: AccessTokensSectionProps) {
+  const language = translationLanguage(t);
   const service = useAuthenticatedService(createAccessTokensService);
   const [tokens, setTokens] = useState<PersonalAccessToken[] | null>(null);
   const [limit, setLimit] = useState(0);
@@ -154,11 +156,11 @@ function AccessTokensSection({ isDark, t }: AccessTokensSectionProps) {
                   </p>
                   <p className="access-token-scopes-list">{token.scopes.map((scope) => t(SCOPE_LABELS[scope])).join(' · ')}</p>
                   <p className="access-tokens-muted">
-                    {t('accessTokenCreatedOn', { date: formatSessionDate(token.createdAt) })}
+                    {t('accessTokenCreatedOn', { date: formatSessionDate(token.createdAt, language) })}
                     {' · '}
-                    {token.lastUsedAt ? t('accessTokenLastUsed', { date: formatSessionDate(token.lastUsedAt) }) : t('accessTokenNeverUsed')}
+                    {token.lastUsedAt ? t('accessTokenLastUsed', { date: formatSessionDate(token.lastUsedAt, language) }) : t('accessTokenNeverUsed')}
                     {' · '}
-                    {token.expiresAt ? t('accessTokenExpiresOn', { date: formatSessionDate(token.expiresAt) }) : t('accessTokenNoExpiry')}
+                    {token.expiresAt ? t('accessTokenExpiresOn', { date: formatSessionDate(token.expiresAt, language) }) : t('accessTokenNoExpiry')}
                   </p>
                 </div>
                 <button
