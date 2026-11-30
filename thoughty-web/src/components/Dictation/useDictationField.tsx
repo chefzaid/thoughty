@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { useRememberedCaret, type TextSelection } from '../../hooks/useRememberedCaret';
 import type { TranslationFunction } from '../../types';
 import { insertAtSelection } from '../../utils/inlineImages';
@@ -36,7 +37,7 @@ export function useDictationField({ fieldRef, text, setText, language, theme, bu
     const caret = useRememberedCaret(fieldRef);
     const textRef = useRef(text);
     textRef.current = text;
-    // Where the last phrase ended, until the field shows it (phrases can follow each other faster)
+    // Where the last phrase ended, until the field shows it
     const pendingCaret = useRef<number | null>(null);
 
     const insert = useCallback((transcript: string) => {
@@ -49,21 +50,21 @@ export function useDictationField({ fieldRef, text, setText, language, theme, bu
         textRef.current = next;
         pendingCaret.current = placed;
         caret.remember(placed);
-        setText(next);
+        // A speech result is not a React event, so React would show the words in a later task, and a key typed
+        // before that would go into the old text, the phrase lost: the field shows them now
+        flushSync(() => setText(next));
     }, [caret, setText]);
 
     const dictation = useDictation({ language: resolveLanguage(language), onFinal: insert });
 
-    // The caret goes after the words once the field shows them, while the writer is in the field
-    useEffect(() => {
+    // The caret goes after the words, while the writer is in the field, in the commit that shows them: setting the
+    // field's value put the caret at its end, and a key typed before a later move would land there
+    useLayoutEffect(() => {
         const placed = pendingCaret.current;
-        if (placed === null) return undefined;
-        const timeoutId = globalThis.setTimeout(() => {
-            pendingCaret.current = null;
-            const field = caret.field();
-            if (field && document.activeElement === field) field.setSelectionRange(placed, placed);
-        }, 0);
-        return () => globalThis.clearTimeout(timeoutId);
+        if (placed === null) return;
+        pendingCaret.current = null;
+        const field = caret.field();
+        if (field && document.activeElement === field) field.setSelectionRange(placed, placed);
     }, [caret, text]);
 
     // Writing starts where the caret was: focus goes back to the field, the caret where it was left

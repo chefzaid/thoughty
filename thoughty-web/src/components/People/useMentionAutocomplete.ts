@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
 
 import type { Person } from '../../services/api/peopleService';
 import { mentionText, suggestPeople, typedMention } from '../../utils/mentions';
@@ -75,10 +75,15 @@ export function useMentionAutocomplete(value: string, onChange: (value: string) 
         const item = items[index];
         if (!item || !typed) return;
         const after = value.slice(typed.caret);
-        const mention = `@${mentionText(item.person, item.handle)}${/^\s/.test(after) ? '' : ' '}`;
+        const written = mentionText(item.person, item.handle);
+        const mention = `@${written}${/^\s/.test(after) ? '' : ' '}`;
         const before = value.slice(0, typed.start);
-        pendingCaretRef.current = before.length + mention.length;
+        const caret = before.length + mention.length;
+        pendingCaretRef.current = caret;
         close();
+        // The mention written counts as the handle seen last, so the list stays closed when the caret, now right
+        // after it (a mention followed by text), is read again as the key that chose it comes up
+        typedRef.current = { start: typed.start, query: written, caret };
         onChange(`${before}${mention}${after}`);
     }, [close, items, onChange, typed, value]);
 
@@ -88,17 +93,15 @@ export function useMentionAutocomplete(value: string, onChange: (value: string) 
         if (current && value.slice(current.start, current.caret) !== `@${current.query}`) close();
     }, [close, value]);
 
-    // The caret goes after the mention once the field shows the new text
-    useEffect(() => {
+    // The caret goes after the mention in the commit that shows it: setting the field's value put the caret at its
+    // end, and a key typed before a later move would land there
+    useLayoutEffect(() => {
         const caret = pendingCaretRef.current;
-        if (caret === null) return undefined;
-        const timeoutId = globalThis.setTimeout(() => {
-            pendingCaretRef.current = null;
-            const field = fieldRef.current;
-            field?.focus();
-            field?.setSelectionRange(caret, caret);
-        }, 0);
-        return () => globalThis.clearTimeout(timeoutId);
+        if (caret === null) return;
+        pendingCaretRef.current = null;
+        const field = fieldRef.current;
+        field?.focus();
+        field?.setSelectionRange(caret, caret);
     }, [value]);
 
     const onKeyDownCapture = useCallback((event: KeyboardEvent) => {

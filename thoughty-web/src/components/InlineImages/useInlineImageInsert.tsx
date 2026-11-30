@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { useRememberedCaret, type TextSelection } from '../../hooks/useRememberedCaret';
 import type { Attachment, TranslationFunction } from '../../types';
 import { isImageAttachment } from '../../utils/attachments';
@@ -63,19 +63,15 @@ export function useInlineImageInsert({ text, setText, pendingFiles, attachments,
         setInitialKey(undefined);
     }, [caret, setText, text]);
 
-    // The caret goes after the picture once the field shows the new text (the editor shows it a
-    // moment later, which puts the caret at its end). Closing the dialog has already put focus back
-    // in the field; if the writer has moved on by then (to the tags, or Save), focus and the page
-    // stay where they are: taking focus back would scroll the page up to the field.
-    useEffect(() => {
+    // The caret goes after the picture in the commit that shows the new text: setting the field's value put the
+    // caret at its end, and a key typed before a later move would land there. Focus is not back in the field yet
+    // (the closing dialog returns it right after this commit), so the caret is placed without taking focus.
+    useLayoutEffect(() => {
         const placed = pendingCaret.current;
-        if (placed === null) return undefined;
-        const timeoutId = globalThis.setTimeout(() => {
-            pendingCaret.current = null;
-            const field = textareaRef.current;
-            if (field && document.activeElement === field) field.setSelectionRange(placed, placed);
-        }, 0);
-        return () => globalThis.clearTimeout(timeoutId);
+        if (placed === null) return;
+        pendingCaret.current = null;
+        const field = textareaRef.current;
+        if (field?.isConnected) field.setSelectionRange(placed, placed);
     }, [text]);
 
     const dialog = initialKey === undefined ? null : (

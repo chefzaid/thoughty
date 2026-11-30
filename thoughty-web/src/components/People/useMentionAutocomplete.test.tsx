@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import MentionSuggestions from './MentionSuggestions';
 import { MentionPeopleContext } from './PeopleContext';
@@ -72,7 +72,6 @@ describe('useMentionAutocomplete', () => {
   });
 
   it('writes the chosen person with Enter, keeping the keys from the field’s own handlers, and puts the caret after it', () => {
-    vi.useFakeTimers();
     const onOuterKeyDown = vi.fn();
     const field = renderField({ onOuterKeyDown });
 
@@ -80,13 +79,22 @@ describe('useMentionAutocomplete', () => {
     field.setSelectionRange(13, 13);
     fireEvent.select(field);
     fireEvent.keyDown(field, { key: 'Enter' });
-    act(() => { vi.runAllTimers(); });
 
+    // The caret is after the mention as the field shows it, with no task in between for a key to land at the end
     expect(field).toHaveValue('Tea with @Marie and cake');
     expect(field.selectionStart).toBe(15);
+    expect(field.selectionEnd).toBe(15);
     expect(onOuterKeyDown).not.toHaveBeenCalled();
+    // The Enter key coming up reads the caret right after the mention: the list does not open on it again
+    fireEvent.keyUp(field, { key: 'Enter' });
+    fireEvent.select(field);
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-    vi.useRealTimers();
+
+    // Changed again, it is a handle being typed, offered again
+    type(field, 'Tea with @Mari and cake');
+    field.setSelectionRange(14, 14);
+    fireEvent.select(field);
+    expect(screen.getByRole('listbox', { name: 'People to mention' })).toBeInTheDocument();
   });
 
   it('writes a person by their handle when the name is not one, with Tab or a click, adding a space', () => {

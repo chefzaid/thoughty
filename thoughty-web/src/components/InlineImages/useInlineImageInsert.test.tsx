@@ -66,25 +66,30 @@ describe('useInlineImageInsert', () => {
         expect(screen.queryByRole('dialog')).toBeNull();
     });
 
-    it('leaves focus, and the page, where the writer went if they move on before the caret is placed', async () => {
+    it('puts the caret after the picture as the field shows it, and leaves focus where the writer goes next', async () => {
         const user = userEvent.setup();
         render(<Harness initial="Hello world" target={{ attachment: 5 }} />);
         const field = screen.getByRole('textbox', { name: 'Entry' }) as HTMLTextAreaElement;
         const tags = screen.getByRole('textbox', { name: 'Tags' });
-        const focusCalls = vi.spyOn(HTMLElement.prototype, 'focus');
+        await user.click(field);
+        field.setSelectionRange(5, 5);
+        fireEvent.keyUp(field);
 
         await user.click(screen.getByRole('button', { name: 'Open' }));
+        const focusCalls = vi.spyOn(HTMLElement.prototype, 'focus');
         fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
-        // Closing the dialog put focus back in the field; the writer goes on to the tags at once
+        // Closing the dialog put focus back in the field, the caret already after the picture: no later move
+        // for a key typed at once to miss
+        expect(field.value).toBe('Hello![](attachment:5) world');
         expect(field).toHaveFocus();
-        focusCalls.mockClear();
+        expect(field.selectionStart).toBe('Hello![](attachment:5)'.length);
+        expect(focusCalls).toHaveBeenCalledTimes(1);
+
+        // The writer goes on to the tags at once: nothing takes focus back to the field (and the page to it)
         tags.focus();
         await new Promise((resolve) => globalThis.setTimeout(resolve, 20));
-
-        expect(field.value).toBe('Hello world![](attachment:5)');
         expect(tags).toHaveFocus();
-        // Only the writer's own move: nothing took focus back to the field, which would scroll the page to it
-        expect(focusCalls).toHaveBeenCalledTimes(1);
+        expect(focusCalls).toHaveBeenCalledTimes(2);
         focusCalls.mockRestore();
     });
 

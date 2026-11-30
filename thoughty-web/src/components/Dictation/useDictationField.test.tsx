@@ -138,14 +138,39 @@ describe('useDictationField', () => {
         recognition.emitFinal('along the river');
         expect(area.value).toBe('We walked along the river. It rained.');
         expect(screen.queryByText('along the')).not.toBeInTheDocument();
-        await act(async () => {
-            await new Promise((resolve) => setTimeout(resolve, 0));
-        });
+        // Already there as the field shows the words, with no task in between for a key to land at the end
         expect(area.selectionStart).toBe('We walked along the river'.length);
+        expect(area.selectionEnd).toBe('We walked along the river'.length);
 
         recognition.emitFinal('at dawn');
         recognition.emitFinal('slowly');
         expect(area.value).toBe('We walked along the river at dawn slowly. It rained.');
+    });
+
+    it('shows a phrase and puts the caret after it in the speech event itself, so the next key goes there', async () => {
+        const user = userEvent.setup();
+        render(<Field initialText="Morning. Evening." />);
+        const area = field();
+        await user.click(area);
+        area.setSelectionRange(8, 8);
+        fireEvent.keyUp(area);
+        await startDictation(user);
+        const recognition = FakeSpeechRecognition.latest;
+
+        // As in the browser: the result is no React event and no test act() waits for React to render
+        const actEnvironment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+        const wasActEnvironment = actEnvironment.IS_REACT_ACT_ENVIRONMENT;
+        actEnvironment.IS_REACT_ACT_ENVIRONMENT = false;
+        try {
+            recognition.onresult?.({ resultIndex: 0, results: [{ isFinal: true, length: 1, 0: { transcript: 'By the sea.' } }] });
+            expect(area.value).toBe('Morning. By the sea. Evening.');
+            expect(area.selectionStart).toBe('Morning. By the sea.'.length);
+        } finally {
+            actEnvironment.IS_REACT_ACT_ENVIRONMENT = wasActEnvironment;
+        }
+
+        await user.keyboard(' Happy.');
+        expect(area.value).toBe('Morning. By the sea. Happy. Evening.');
     });
 
     it('replaces selected text with the spoken words', async () => {
