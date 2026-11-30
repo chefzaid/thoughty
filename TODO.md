@@ -167,9 +167,6 @@ Bugs, failing checks, security findings and code smells found while working on a
 
 Parts of tasks that cannot advance without the owner's decision or information. Only the part needing input is set aside here; the rest of the task keeps moving. Answer under the item, and the next agent run applies the answer and removes the entry.
 
-- [ ] Should an admin's model for an AI task (Admin › AI models) also replace the model a writer chose for that task in Profile › AI Configuration? Today the writer's choice comes first, with their own key and with the server's alike, so an admin cannot cap cost on the server key for writers who picked an expensive model. Options: (a) keep the writer's choice first (current); (b) the admin's model wins whenever the writer uses the server's key, the writer's choice applies only with their own key; (c) the admin's model always wins and the per-task choice leaves the profile. *(task: Website › Admin console; asked by: Coding Agent)*
-  - Answer:
-
 ## Core Journaling
 
 - [x] Create, edit, and delete entries, with a date picker that also accepts manual input and defaults to today
