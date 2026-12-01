@@ -103,6 +103,10 @@
   overflow-wrap: anywhere;
 }
 
+.open-tasks-entry-author {
+  margin: 0.25rem 0 0;
+}
+
 .open-tasks-entry-title {
   font-weight: 500;
 }

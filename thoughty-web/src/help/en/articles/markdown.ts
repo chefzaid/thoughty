@@ -41,7 +41,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'The open tasks of all your Markdown entries are listed in **Journaling** › **Tasks**.',
+    'The open tasks of all your Markdown entries, and of those of the diaries shared with you, are listed in **Journaling** › **Tasks**.',
     'With pictures attached, the toolbar’s **Insert one of the attached pictures** places one inside your text.',
   ],
   limits: [

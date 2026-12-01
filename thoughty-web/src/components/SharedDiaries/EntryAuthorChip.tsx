@@ -12,7 +12,7 @@ export default function EntryAuthorChip({ entry, t }: { readonly entry: Pick<Ent
   else if (author.formerMember) label = t('sharedDiaryWrittenByFormer', { username });
   return (
     <span className="entry-author-chip" title={label}>
-      <FeedAvatar author={{ username: author.username ?? '?', avatarUrl: author.avatarUrl }} />
+      <FeedAvatar element="span" author={{ username: author.username ?? '?', avatarUrl: author.avatarUrl }} />
       <span className="entry-author-name">{label}</span>
     </span>
   );

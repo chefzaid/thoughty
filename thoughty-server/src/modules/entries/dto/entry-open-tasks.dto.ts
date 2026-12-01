@@ -3,6 +3,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, Matches, Max, Min } from 'class-validator';
 import { StrictInt } from '@/common/validation';
 import { OPEN_TASK_CURSOR_PATTERN } from '../entry-open-tasks.cursor';
+import { EntryAuthorDto } from './entry-response.dto';
 
 /** Open tasks on one page, at most. */
 export const OPEN_TASKS_MAX_LIMIT = 100;
@@ -56,6 +57,12 @@ export class OpenTaskDto {
 
   @ApiProperty({ description: 'What follows the box on that line, as written (Markdown)', example: 'Call the bank' })
   text: string;
+
+  @ApiPropertyOptional({
+    type: EntryAuthorDto,
+    description: 'Who wrote the entry, for one of a diary shared with you (or one a co-writer left behind); absent otherwise',
+  })
+  author?: EntryAuthorDto;
 }
 
 export class OpenTasksResponseDto {

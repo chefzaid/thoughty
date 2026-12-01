@@ -6,6 +6,7 @@ import { formatJournalDate } from '../../utils/entryDate';
 import { mutedTextClass } from '../../utils/tintedText';
 import type { SavedEntry } from './comfortReadsState';
 import { useComfortReads } from './useComfortReads';
+import EntryAuthorChip from '../SharedDiaries/EntryAuthorChip';
 
 interface ComfortReadsCardProps {
   /** The entry the composer saved last, or null before any. */
@@ -31,7 +32,8 @@ function leavesEscapeToOthers(event: KeyboardEvent): boolean {
 
 /**
  * Below the composer, right after the writer saves an entry with a very low mood: a quiet offer to reread up
- * to three entries they kept as favorites or tagged with gratitude, with "Not now". It never takes focus; it
+ * to three entries kept as favorites or tagged with gratitude, theirs or a co-writer's of a diary shared with them
+ * (saying who wrote it), with "Not now". It never takes focus; it
  * is announced politely, and Escape (or "Not now") puts it away until another day.
  */
 function ComfortReadsCard({ saved, enabled, onOpenEntry, language, theme, t }: ComfortReadsCardProps) {
@@ -101,6 +103,11 @@ function ComfortReadsCard({ saved, enabled, onOpenEntry, language, theme, t }: C
                   </span>
                   {entry.excerpt && (
                     <span className={`privacy-text mt-0.5 line-clamp-2 block text-sm ${muted}`}>{entry.excerpt}</span>
+                  )}
+                  {entry.author && (
+                    <span className="mt-1 block">
+                      <EntryAuthorChip entry={entry} t={t} />
+                    </span>
                   )}
                 </button>
               </li>

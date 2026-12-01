@@ -12,6 +12,7 @@ const article: HelpArticle = {
       heading: 'Dans les moments forts',
       paragraphs: [
         'Appuyez sur **Moments forts** dans le journal. Sous **Ce jour-là**, les entrées datées du même jour et du même mois les années passées sont regroupées selon leur ancienneté.',
+        'Les entrées des journaux partagés avec vous comptent aussi, chacune avec son auteur. L’e-mail ne contient que les vôtres.',
       ],
       screenshot: {
         id: 'on-this-day',

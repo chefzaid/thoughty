@@ -12,6 +12,7 @@ import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { Language } from '../../utils/translations';
 import { groupByEntry, openTaskKey, taskPlainText, type OpenTaskGroup } from './openTasksFormat';
 import { useOpenTasks } from './useOpenTasks';
+import EntryAuthorChip from '../SharedDiaries/EntryAuthorChip';
 import './OpenTasksPage.css';
 
 export interface OpenTasksPageProps {
@@ -66,6 +67,11 @@ function TaskGroup({ group, language, ticked, busy, onToggle, t }: TaskGroupProp
             <span className="codicon codicon-arrow-right" aria-hidden="true" />
           </Link>
         </header>
+        {group.author && (
+          <p className="open-tasks-entry-author">
+            <EntryAuthorChip entry={group} t={t} />
+          </p>
+        )}
         <ul className="open-tasks-items">
           {group.tasks.map((task) => {
             const key = openTaskKey(task);
@@ -167,7 +173,10 @@ function TaskList({ data, language, onChangePage, onToggle, onNotice, t }: TaskL
   );
 }
 
-/** Every unticked task of the writer's Markdown entries, newest first, each ticked off in place. */
+/**
+ * Every unticked task of the writer's Markdown entries and of those of the diaries shared with them (saying who wrote
+ * each), newest first, each ticked off in place: any member of a shared diary ticks any of its tasks.
+ */
 function OpenTasksPage({ theme, language: rawLanguage, diaryId, page, after, onChangePage, t }: OpenTasksPageProps) {
   const language = resolveLanguage(rawLanguage);
   const { tasks, setTask } = useOpenTasks(page, diaryId, after);

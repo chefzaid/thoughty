@@ -217,6 +217,7 @@ function JournalView({
         onClose={closeHighlights}
         diaryId={thoughtOfDay.diaryId}
         onNavigateToEntry={thoughtOfDay.onNavigateToEntry}
+        onOpenEntry={layoutRoute.openEntry}
         theme={config.theme}
         language={language}
         t={t}

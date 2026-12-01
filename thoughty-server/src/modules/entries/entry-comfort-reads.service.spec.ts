@@ -1,14 +1,17 @@
+import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { EntryComfortReadsService, GRATITUDE_TAGS } from './entry-comfort-reads.service';
 import { createQueryBuilder } from './entries-query.test-helpers';
 
 describe('EntryComfortReadsService', () => {
   let qb: ReturnType<typeof createQueryBuilder>;
   let service: EntryComfortReadsService;
+  let sharedDiaries: ReturnType<typeof sharedDiaryAccessStub>;
 
   beforeEach(() => {
     qb = createQueryBuilder();
     qb.getRawMany!.mockResolvedValue([]);
-    service = new EntryComfortReadsService({ createQueryBuilder: jest.fn(() => qb) } as never);
+    sharedDiaries = sharedDiaryAccessStub();
+    service = new EntryComfortReadsService({ createQueryBuilder: jest.fn(() => qb) } as never, sharedDiaries as never);
   });
 
   it("picks up to three of the writer's unsealed favorite or gratitude entries at random", async () => {
@@ -24,7 +27,7 @@ describe('EntryComfortReadsService', () => {
       ],
     });
 
-    expect(qb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 4 });
+    expect(qb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 4, sharedDiaryIds: [] });
     expect(qb.andWhere).toHaveBeenCalledWith('e.sealed_until IS NULL');
     expect(qb.andWhere).toHaveBeenCalledWith(
       '(e.is_favorite = true OR EXISTS (SELECT 1 FROM unnest(e.tags) AS tag WHERE lower(tag) IN (:...gratitudeTags)))',
@@ -48,5 +51,26 @@ describe('EntryComfortReadsService', () => {
     expect(entry!.excerpt.length).toBeLessThanOrEqual(141);
     expect(entry!.excerpt.endsWith('…')).toBe(true);
     expect(words.startsWith(entry!.excerpt.slice(0, -1))).toBe(true);
+  });
+
+  it('offers the other members’ entries of the diaries shared with the writer, each saying who wrote it', async () => {
+    sharedDiaries.shared.push(5);
+    const row = { date: '2025-06-14', index: 1, title: null, content_start: 'Thanks', former_id: null, former_username: null, former_avatar: null };
+    qb.getRawMany!.mockResolvedValue([
+      { ...row, id: 1, diary_id: 5, user_id: 3, by_former_member: false, author_username: 'ben', author_avatar: '/a.png' },
+      { ...row, id: 2, diary_id: 5, user_id: 4, by_former_member: false, author_username: 'me', author_avatar: null },
+      { ...row, id: 3, diary_id: 1, user_id: 4, by_former_member: false, author_username: 'me', author_avatar: null },
+      { ...row, id: 4, diary_id: 1, user_id: 4, by_former_member: true, author_username: 'me', author_avatar: null, former_id: 8, former_username: 'cleo' },
+    ]);
+
+    const { entries } = await service.pick(4, {});
+
+    expect(qb.where).toHaveBeenCalledWith(expect.stringContaining('ANY(CAST(:sharedDiaryIds'), { userId: 4, sharedDiaryIds: [5] });
+    expect(entries.map((entry) => entry.author)).toEqual([
+      { id: 3, username: 'ben', avatarUrl: '/a.png', you: false, formerMember: false },
+      { id: 4, username: 'me', avatarUrl: null, you: true, formerMember: false },
+      undefined,
+      { id: 8, username: 'cleo', avatarUrl: null, you: false, formerMember: true },
+    ]);
   });
 });

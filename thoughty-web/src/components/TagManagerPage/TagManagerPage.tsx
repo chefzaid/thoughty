@@ -51,6 +51,8 @@ function TagManagerPage({
   const [renameDrafts, setRenameDrafts] = useState<Record<string, string>>({});
   const saveToast = useTransientMessage();
   const [tagUsage, setTagUsage] = useState<Record<string, number>>({});
+  // The co-writers' entries of the diaries shared with the writer, which a rename or a delete leaves alone
+  const [sharedTagUsage, setSharedTagUsage] = useState<Record<string, number>>({});
   const [newTagName, setNewTagName] = useState('');
   const [tagError, setTagError] = useState('');
   const [tagPendingDelete, setTagPendingDelete] = useState<string | null>(null);
@@ -63,6 +65,7 @@ function TagManagerPage({
     const usage = await onLoadTagUsage();
     if (usage) {
       setTagUsage(Object.fromEntries(usage.map(({ tag, count }) => [tag, count])));
+      setSharedTagUsage(Object.fromEntries(usage.filter(({ sharedCount }) => sharedCount > 0).map(({ tag, sharedCount }) => [tag, sharedCount])));
     }
   }, [onLoadTagUsage]);
 
@@ -71,10 +74,17 @@ function TagManagerPage({
   }, [refreshTagUsage, allTags]);
 
   const isDark = localConfig.theme !== 'light';
-  const knownTags = useMemo(
-    () => listKnownTags(allTags, parseTagMetadata(localConfig.tagMetadata)),
-    [allTags, localConfig.tagMetadata],
+  // The journal's tags and every tag the usage counts, whichever diary the journal last showed
+  const usedTags = useMemo(
+    () => [...new Set([...allTags, ...Object.keys(tagUsage), ...Object.keys(sharedTagUsage)])],
+    [allTags, sharedTagUsage, tagUsage],
   );
+  const knownTags = useMemo(
+    () => listKnownTags(usedTags, parseTagMetadata(localConfig.tagMetadata)),
+    [usedTags, localConfig.tagMetadata],
+  );
+  /** Whether the writer's own entries carry the tag, so the API renames or deletes it on them. */
+  const onOwnEntries = (tag: string): boolean => (tagUsage[tag] ?? 0) > 0 || (allTags.includes(tag) && !(tag in sharedTagUsage));
 
   /** Saves the tag metadata; resolves false, with the page back on the saved settings, when the save fails. */
   const persistTagMetadata = async (tagMetadata: string): Promise<boolean> => {
@@ -115,7 +125,7 @@ function TagManagerPage({
     }
 
     void (async () => {
-      if (allTags.includes(tag) && !(await onDeleteTag(tag))) {
+      if (onOwnEntries(tag) && !(await onDeleteTag(tag))) {
         setTagError(t('deleteTagFailed'));
         return;
       }
@@ -140,7 +150,7 @@ function TagManagerPage({
 
       for (const { currentTag, nextTag } of pendingRenames) {
         // Tags created on this page have no entries yet, so only their metadata moves.
-        if (allTags.includes(currentTag)) {
+        if (onOwnEntries(currentTag)) {
           const success = await onRenameTag(currentTag, nextTag);
           if (!success) {
             return;
@@ -202,13 +212,18 @@ function TagManagerPage({
         {tagError && <p className="tag-manager-error" role="alert">{tagError}</p>}
       </form>
 
+      {Object.keys(sharedTagUsage).length > 0 && (
+        <p className={`tag-manager-shared-kept ${isDark ? 'dark' : 'light'}`}>{t('tagSharedKept')}</p>
+      )}
+
       <TagOrganizationSection
-        allTags={allTags}
+        allTags={usedTags}
         localConfig={localConfig}
         setLocalConfig={setLocalConfig}
         renameDrafts={renameDrafts}
         setRenameDrafts={setRenameDrafts}
         tagUsage={tagUsage}
+        sharedTagUsage={sharedTagUsage}
         onDeleteTag={setTagPendingDelete}
         isDark={isDark}
         t={t}

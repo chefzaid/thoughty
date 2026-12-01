@@ -6,11 +6,13 @@ import { getTranslation } from '../../utils/translations';
 import TagManagerPage from './TagManagerPage';
 
 vi.mock('../ProfilePage/TagOrganizationSection', () => ({
-  default: ({ setLocalConfig, setRenameDrafts, onDeleteTag, tagUsage }: {
+  default: ({ allTags, setLocalConfig, setRenameDrafts, onDeleteTag, tagUsage, sharedTagUsage }: {
+    allTags: string[];
     setLocalConfig: (updater: (prev: Record<string, unknown>) => Record<string, unknown>) => void;
     setRenameDrafts: (value: Record<string, string>) => void;
     onDeleteTag: (tag: string) => void;
     tagUsage: Record<string, number>;
+    sharedTagUsage: Record<string, number>;
   }) => (
     <>
       <button
@@ -31,6 +33,9 @@ vi.mock('../ProfilePage/TagOrganizationSection', () => ({
       <button type="button" onClick={() => onDeleteTag('focus')}>mock-delete-focus</button>
       <button type="button" onClick={() => onDeleteTag('draft')}>mock-delete-draft</button>
       <span data-testid="focus-usage">{tagUsage.focus ?? 0}</span>
+      <span data-testid="listed-tags">{allTags.join(',')}</span>
+      <span data-testid="shared-usage">{JSON.stringify(sharedTagUsage)}</span>
+      <button type="button" onClick={() => onDeleteTag('theirs')}>mock-delete-theirs</button>
     </>
   ),
 }));
@@ -308,5 +313,38 @@ describe('TagManagerPage', () => {
       const savedConfig = vi.mocked(props.onUpdateConfig).mock.calls[0]?.[0] as { tagMetadata?: string };
       expect(parseTagMetadata(savedConfig.tagMetadata)['draft-renamed']).toEqual({ color: '#2563EB' });
     });
+  });
+
+  it('lists the shared diaries’ tags, says renames keep the co-writers’ tags, and deletes one only they use from its look only', async () => {
+    const user = userEvent.setup();
+    const onDeleteTag = vi.fn().mockResolvedValue(true);
+    const onUpdateConfig = vi.fn().mockResolvedValue(true);
+
+    render(
+      <TagManagerPage
+        config={{ ...baseConfig, tagMetadata: serializeTagMetadata({ theirs: { color: '#22C55E' } }) }}
+        allTags={['focus', 'theirs']}
+        onUpdateConfig={onUpdateConfig}
+        onRenameTag={vi.fn()}
+        onDeleteTag={onDeleteTag}
+        onLoadTagUsage={vi.fn().mockResolvedValue([
+          { tag: 'focus', count: 2, sharedCount: 0 },
+          { tag: 'theirs', count: 0, sharedCount: 3 },
+          { tag: 'kite', count: 0, sharedCount: 1 },
+        ])}
+        onRetagApplied={vi.fn().mockResolvedValue(undefined)}
+        t={(key: string) => getTranslation('en', key)}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('listed-tags')).toHaveTextContent('focus,theirs,kite'));
+    expect(screen.getByTestId('shared-usage')).toHaveTextContent('{"theirs":3,"kite":1}');
+    expect(screen.getByText(/Renaming or deleting a tag changes your own entries only/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'mock-delete-theirs' }));
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(onUpdateConfig).toHaveBeenCalled());
+    expect(onDeleteTag).not.toHaveBeenCalled();
+    expect(parseTagMetadata((onUpdateConfig.mock.calls[0]![0] as { tagMetadata: string }).tagMetadata)).toEqual({});
   });
 });

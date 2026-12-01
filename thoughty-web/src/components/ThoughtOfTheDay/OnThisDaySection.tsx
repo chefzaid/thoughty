@@ -47,6 +47,7 @@ export default function OnThisDaySection({
                                 maxLength={200}
                                 compact
                                 onOpen={() => onSelectEntry(entry)}
+                                t={t}
                             />
                         ))}
                     </div>

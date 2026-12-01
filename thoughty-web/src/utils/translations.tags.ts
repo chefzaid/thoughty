@@ -50,7 +50,11 @@ export type TagsTranslationKey =
   | "deleteTagFailed"
   | "tagUsageCount_one"
   | "tagUsageCount_other"
-  | "tagUnused";
+  | "tagUnused"
+  | "tagSharedUsageCount_one"
+  | "tagSharedUsageCount_other"
+  | "tagSharedOnly"
+  | "tagSharedKept";
 
 export const tagsTranslations: Record<Language, Record<TagsTranslationKey, string>> = {
   en: {
@@ -105,6 +109,10 @@ export const tagsTranslations: Record<Language, Record<TagsTranslationKey, strin
     tagUsageCount_one: "{count} entry",
     tagUsageCount_other: "{count} entries",
     tagUnused: "Unused",
+    tagSharedUsageCount_one: "{count} entry by co-writers",
+    tagSharedUsageCount_other: "{count} entries by co-writers",
+    tagSharedOnly: "Only co-writers of your shared diaries use this tag, so renaming or deleting it is theirs to do. Its color and category are yours.",
+    tagSharedKept: "Renaming or deleting a tag changes your own entries only: your co-writers’ entries in shared diaries keep their tags.",
   },
   fr: {
     tagOrganization: "Organisation des tags",
@@ -159,5 +167,9 @@ export const tagsTranslations: Record<Language, Record<TagsTranslationKey, strin
     tagUsageCount_one: "{count} entrée",
     tagUsageCount_other: "{count} entrées",
     tagUnused: "Inutilisé",
+    tagSharedUsageCount_one: "{count} entrée de coauteurs",
+    tagSharedUsageCount_other: "{count} entrées de coauteurs",
+    tagSharedOnly: "Seuls les coauteurs de vos journaux partagés utilisent ce tag : c’est à eux de le renommer ou de le supprimer. Sa couleur et sa catégorie sont les vôtres.",
+    tagSharedKept: "Renommer ou supprimer un tag ne change que vos propres entrées : celles de vos coauteurs dans les journaux partagés gardent leurs tags.",
   },
 };

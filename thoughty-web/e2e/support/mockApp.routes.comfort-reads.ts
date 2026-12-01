@@ -1,13 +1,14 @@
 import { isMockSealed } from './mockApp.routes.time-capsules';
 import { fulfillJson, type RouteContext } from './mockApp.route-utils';
-import { ownEntries } from './mockApp.social-shared';
+import { readableEntries, sharedAuthorOf } from './mockApp.routes.shared-diaries';
 
 /** The tags that mark an entry written with gratitude, compared without case, as the API reads them. */
 const GRATITUDE_TAGS = ['gratitude', 'grateful', 'reconnaissance'];
 
 /**
- * `GET /api/entries/comfort-reads` as the API answers it: up to three of the writer's favorites or gratitude
- * entries in a random order, never a sealed capsule or `excludeId`; the recycle bin is kept apart already.
+ * `GET /api/entries/comfort-reads` as the API answers it: up to three favorites or gratitude entries in a random
+ * order, the writer's or another member's of a diary shared with them (saying who wrote it), never a sealed capsule
+ * or `excludeId`; the recycle bin is kept apart already.
  */
 export async function handleComfortReadsRoutes({ route, request, pathname, searchParams, state }: RouteContext): Promise<boolean> {
   if (pathname !== '/api/entries/comfort-reads' || request.method() !== 'GET') {
@@ -15,7 +16,7 @@ export async function handleComfortReadsRoutes({ route, request, pathname, searc
   }
 
   const excludeId = Number(searchParams.get('excludeId') || '0');
-  const candidates = ownEntries(state).filter((entry) => entry.id !== excludeId
+  const candidates = readableEntries(state).filter((entry) => entry.id !== excludeId
     && !isMockSealed(entry)
     && (entry.is_favorite || entry.tags.some((tag) => GRATITUDE_TAGS.includes(tag.toLowerCase()))));
   const picked = candidates
@@ -31,6 +32,7 @@ export async function handleComfortReadsRoutes({ route, request, pathname, searc
       index: entry.index,
       title: entry.title ?? null,
       excerpt: entry.content.replaceAll(/\s+/g, ' ').trim().slice(0, 140),
+      ...sharedAuthorOf(state, entry),
     })),
   });
   return true;

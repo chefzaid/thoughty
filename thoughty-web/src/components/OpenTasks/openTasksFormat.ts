@@ -5,6 +5,8 @@ export interface OpenTaskGroup {
   readonly entryId: number;
   readonly date: string;
   readonly title: string | null;
+  /** Who wrote the entry, for one of a diary shared with the writer. */
+  readonly author?: OpenTask['author'];
   /** The line of its first task here, which names the group on the page. */
   readonly firstLine: number;
   readonly tasks: readonly OpenTask[];
@@ -18,7 +20,7 @@ export function groupByEntry(tasks: readonly OpenTask[]): OpenTaskGroup[] {
     if (last?.entryId === task.entryId) {
       last.tasks.push(task);
     } else {
-      groups.push({ entryId: task.entryId, date: task.date, title: task.title, firstLine: task.line, tasks: [task] });
+      groups.push({ entryId: task.entryId, date: task.date, title: task.title, author: task.author, firstLine: task.line, tasks: [task] });
     }
   }
   return groups;

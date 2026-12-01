@@ -25,4 +25,33 @@ describe('TagOrganizationSection', () => {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
   });
+
+  it.each([
+    ['en', '1 entry · 2 entries by co-writers', '1 entry by co-writers', 'Only co-writers of your shared diaries use this tag'],
+    ['fr', '1 entrée · 2 entrées de coauteurs', '1 entrée de coauteurs', 'Seuls les coauteurs de vos journaux partagés utilisent ce tag'],
+  ] as const)('counts the co-writers’ entries apart in %s, and leaves a tag only they use to them', (language, both, theirs, note) => {
+    const onDeleteTag = vi.fn();
+    render(
+      <TagOrganizationSection
+        allTags={['kite', 'repair']}
+        localConfig={{ language }}
+        setLocalConfig={vi.fn()}
+        renameDrafts={{}}
+        setRenameDrafts={vi.fn()}
+        tagUsage={{ kite: 1 }}
+        sharedTagUsage={{ kite: 2, repair: 1 }}
+        onDeleteTag={onDeleteTag}
+        isDark
+        t={(key, params) => getTranslation(language, key, params)}
+      />,
+    );
+
+    expect(screen.getByText(both)).toBeInTheDocument();
+    expect(screen.getByText(theirs)).toBeInTheDocument();
+    const names = screen.getAllByRole('textbox').filter((field) => field.getAttribute('name')?.startsWith('tag-name-'));
+    expect(names.map((field) => field.hasAttribute('readonly'))).toEqual([false, true]);
+    expect(names[1]).toHaveAccessibleDescription(expect.stringContaining(note));
+    const deletes = screen.getAllByRole('button').filter((button) => button.classList.contains('tag-manager-delete'));
+    expect(deletes).toHaveLength(1);
+  });
 });

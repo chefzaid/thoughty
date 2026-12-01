@@ -12,6 +12,7 @@ const article: HelpArticle = {
       heading: 'In Highlights',
       paragraphs: [
         'Press **Highlights** in the journal. Under **On This Day**, the entries dated on today’s month and day in earlier years are grouped by how long ago you wrote them.',
+        'The entries of the diaries shared with you count too, each showing who wrote it. The email holds only your own.',
       ],
       screenshot: {
         id: 'on-this-day',

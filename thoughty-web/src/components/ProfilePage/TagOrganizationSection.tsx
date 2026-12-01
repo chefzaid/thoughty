@@ -21,6 +21,11 @@ interface TagOrganizationSectionProps {
   readonly renameDrafts: Record<string, string>;
   readonly setRenameDrafts: Dispatch<SetStateAction<Record<string, string>>>;
   readonly tagUsage?: Record<string, number>;
+  /**
+   * How many of the co-writers' entries of the diaries shared with the writer use each tag. A tag only they use is
+   * theirs to rename or delete (ADR 0026), so its name is read-only here and it has no delete.
+   */
+  readonly sharedTagUsage?: Record<string, number>;
   readonly onDeleteTag?: (tag: string) => void;
   readonly isDark: boolean;
   readonly t: TranslationFunction;
@@ -33,6 +38,7 @@ function TagOrganizationSection({
   renameDrafts,
   setRenameDrafts,
   tagUsage = {},
+  sharedTagUsage = {},
   onDeleteTag,
   isDark,
   t,
@@ -87,6 +93,10 @@ function TagOrganizationSection({
               const color = currentMetadata.color ?? getDefaultTagColor(tag);
               const previewTag = (renameDrafts[tag] ?? tag).trim() || tag;
               const usageCount = tagUsage[tag] ?? 0;
+              const sharedCount = sharedTagUsage[tag] ?? 0;
+              const sharedOnly = usageCount === 0 && sharedCount > 0;
+              const sharedNoteId = `tag-shared-only-${normalizeTagKey(tag)}`;
+              const language = resolveLanguage(localConfig.language);
 
               return (
                 <div key={tag} className={`tag-manager-row ${isDark ? 'dark' : 'light'}`}>
@@ -103,10 +113,12 @@ function TagOrganizationSection({
                       />
                     </div>
                     <span className="tag-manager-usage">
-                      {usageCount === 0
-                        ? t('tagUnused')
-                        : pluralPhrase(t, 'tagUsageCount', usageCount, resolveLanguage(localConfig.language))}
+                      {usageCount === 0 && !sharedOnly && t('tagUnused')}
+                      {usageCount > 0 && pluralPhrase(t, 'tagUsageCount', usageCount, language)}
+                      {usageCount > 0 && sharedCount > 0 && ' · '}
+                      {sharedCount > 0 && pluralPhrase(t, 'tagSharedUsageCount', sharedCount, language)}
                     </span>
+                    {sharedOnly && <p id={sharedNoteId} className="tag-manager-shared-note">{t('tagSharedOnly')}</p>}
                   </div>
                   <div className="tag-manager-fields">
                     <label className="tag-manager-field">
@@ -116,6 +128,8 @@ function TagOrganizationSection({
                         name={`tag-name-${normalizeTagKey(tag)}`}
                         aria-label={`${t('tagNameLabel')} ${tag}`}
                         value={renameDrafts[tag] ?? tag}
+                        readOnly={sharedOnly}
+                        aria-describedby={sharedOnly ? sharedNoteId : undefined}
                         placeholder={t('renameTagPlaceholder')}
                         onChange={(event) => {
                           const nextValue = event.target.value;
@@ -166,7 +180,7 @@ function TagOrganizationSection({
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M5.75 9.25A7 7 0 1112 19a6.96 6.96 0 01-4.95-2.05" />
                       </svg>
                     </button>
-                    {onDeleteTag && (
+                    {onDeleteTag && !sharedOnly && (
                       <button
                         type="button"
                         onClick={() => onDeleteTag(tag)}

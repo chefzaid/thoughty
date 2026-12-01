@@ -11,7 +11,7 @@ const article: HelpArticle = {
     {
       heading: 'What you see',
       paragraphs: [
-        'When you save an entry from the composer with the mood **Very low**, a calm card may appear below the composer: **A few pages you once held close**. It offers up to three of your own entries that you starred as favorites or tagged `gratitude`, picked at random.',
+        'When you save an entry from the composer with the mood **Very low**, a calm card may appear below the composer: **A few pages you once held close**. It offers up to three entries starred as favorites or tagged `gratitude`, picked at random: your own, and those of the diaries shared with you, which show who wrote them.',
       ],
       steps: [
         'Click one to read it in the reader. **Next** turns to the others offered.',

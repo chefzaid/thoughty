@@ -41,7 +41,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'Les tâches à faire de toutes vos entrées Markdown sont listées dans **Écriture** › **Tâches**.',
+    'Les tâches à faire de toutes vos entrées Markdown, et de celles des journaux partagés avec vous, sont listées dans **Écriture** › **Tâches**.',
     'Avec des images jointes, le bouton **Insérer une des images jointes** de la barre en place une dans votre texte.',
   ],
   limits: [

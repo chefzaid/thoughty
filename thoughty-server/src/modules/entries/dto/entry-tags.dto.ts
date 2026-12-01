@@ -3,7 +3,7 @@ import { IsString, MaxLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class RenameTagDto {
-  @ApiProperty({ description: 'Current tag name to rename' })
+  @ApiProperty({ description: 'Current tag name to rename, on your own entries only (other members’ entries in shared diaries keep theirs)' })
   @IsString()
   @MaxLength(50)
   oldTag: string;
@@ -15,7 +15,7 @@ export class RenameTagDto {
 }
 
 export class DeleteTagQueryDto {
-  @ApiProperty({ description: 'Tag to remove from all of the current user entries' })
+  @ApiProperty({ description: 'Tag to remove from all of your own entries; other members’ entries in shared diaries keep it' })
   @IsString()
   @MaxLength(50)
   tag: string;
@@ -25,8 +25,16 @@ export class TagUsageDto {
   @ApiProperty()
   tag: string;
 
-  @ApiProperty({ description: 'Number of entries using the tag' })
+  @ApiProperty({ description: 'How many of your own entries use the tag: a rename or a delete changes these' })
   count: number;
+
+  @ApiProperty({
+    description:
+      'How many entries of the other members of the diaries shared with you use it; a rename or a delete leaves them ' +
+      'alone (they are each member’s own tags), and an entry you may not reach is never counted',
+    example: 0,
+  })
+  sharedCount: number;
 }
 
 export class TagUsageListResponseDto {

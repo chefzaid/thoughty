@@ -33,6 +33,7 @@ const article: HelpArticle = {
     'In the calendar, **Read this month** reads the month shown.',
     'The address keeps the entry you are reading, so a bookmark brings you back to the same page.',
     'Printing while you read prints the entry you are reading.',
+    'In a shared diary, or in **All Diaries**, the reader and **Random entry** include the other members’ entries, and the reader shows who wrote each.',
   ],
   limits: [
     'The reader has no edit buttons, tags or counts: it is only for reading.',

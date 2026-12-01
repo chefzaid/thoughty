@@ -2,6 +2,7 @@ import {
   buildStats,
   sortEntries,
   unique,
+  type MockEntry,
 } from './mockApp.shared';
 import { fulfillJson, refusedForDiary, sortStrings, toEntryResponse, type RouteContext } from './mockApp.route-utils';
 import { isMockSealed, mockOpenedCapsules } from './mockApp.routes.time-capsules';
@@ -283,17 +284,19 @@ async function handleEntryReferenceRoutes({ route, pathname, searchParams, state
   }
 
   if (pathname === '/api/entries/highlights' || pathname === '/api/highlights') {
-    const scopedEntries = searchParams.get('diaryId')
-      ? ownEntries(state).filter((entry) => String(entry.diaryId ?? 1) === searchParams.get('diaryId'))
-      : ownEntries(state);
-    const sorted = sortEntries(scopedEntries.filter((entry) => !isMockSealed(entry)));
+    const diaryId = searchParams.get('diaryId');
+    const inDiary = (entry: MockEntry) => !diaryId || String(entry.diaryId ?? 1) === diaryId;
+    const scopedEntries = ownEntries(state).filter(inDiary);
+    // The random entry and On This Day read the diaries shared with the writer too, each saying who wrote it
+    const readable = readableEntries(state, Number(diaryId) || null).filter(inDiary);
+    const sorted = sortEntries(readable.filter((entry) => !isMockSealed(entry)));
     const randomEntry = sorted[0] ?? null;
     // The writer's day the app sends, else the UTC day, as the API reads it
     const today = searchParams.get('today') ?? new Date().toISOString().slice(0, 10);
 
     await fulfillJson(route, {
-      randomEntry: randomEntry ? toEntryResponse(randomEntry, state) : null,
-      onThisDay: mockOnThisDay(scopedEntries, today, state),
+      randomEntry: randomEntry ? { ...toEntryResponse(randomEntry, state), ...sharedAuthorOf(state, randomEntry) } : null,
+      onThisDay: mockOnThisDay(readable, today, state),
       currentDate: mockCurrentDate(today),
       openedCapsules: mockOpenedCapsules(scopedEntries, state),
       rereadReminders: mockDueRereads(scopedEntries, today, state),

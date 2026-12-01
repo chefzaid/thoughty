@@ -2389,7 +2389,7 @@
     },
     "/api/entries/open-tasks": {
       "get": {
-        "description": "Every unticked task list item (`- [ ]`, `* [ ]`, `+ [ ]` or `1. [ ]`, nested or quoted) of the writer's Markdown entries, newest entries first and top to bottom in each, with the entry's date and title. Lines in code blocks are not tasks. Sealed time capsules and entries in the recycle bin are left out; archived entries count. Tick one with `PATCH /entries/{id}/tasks`, sending its `line` and `text`.",
+        "description": "Every unticked task list item (`- [ ]`, `* [ ]`, `+ [ ]` or `1. [ ]`, nested or quoted) of the writer's Markdown entries and those of the diaries shared with them (each saying who wrote it), newest entries first and top to bottom in each, with the entry's date and title. Lines in code blocks are not tasks. Sealed time capsules and entries in the recycle bin are left out; archived entries count. Tick one with `PATCH /entries/{id}/tasks`, sending its `line` and `text`.",
         "operationId": "EntriesController_getOpenTasks",
         "parameters": [
           {
@@ -2448,7 +2448,14 @@
                       "date": "2026-10-21",
                       "title": "Errands",
                       "line": 2,
-                      "text": "Call the bank"
+                      "text": "Call the bank",
+                      "author": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null,
+                        "you": false,
+                        "formerMember": false
+                      }
                     }
                   ],
                   "total": 3,
@@ -2692,7 +2699,7 @@
     },
     "/api/entries/comfort-reads": {
       "get": {
-        "description": "Up to three of the writer's own entries, picked at random among those marked as favorites or tagged `gratitude`, `grateful` or `reconnaissance` (any case), with the start of their text. The web offers them after the writer records a very low mood. Sealed time capsules, entries in the recycle bin and `excludeId` (the entry just written) are never picked; with none to offer, the list is empty.",
+        "description": "Up to three of the writer's entries or those of the diaries shared with them (each saying who wrote it), picked at random among those marked as favorites or tagged `gratitude`, `grateful` or `reconnaissance` (any case), with the start of their text. The web offers them after the writer records a very low mood. Sealed time capsules, entries in the recycle bin and `excludeId` (the entry just written) are never picked; with none to offer, the list is empty.",
         "operationId": "EntriesController_getComfortReads",
         "parameters": [
           {
@@ -2721,7 +2728,14 @@
                       "date": "2025-06-14",
                       "index": 1,
                       "title": "The lake at dawn",
-                      "excerpt": "We swam before anyone else was up…"
+                      "excerpt": "We swam before anyone else was up…",
+                      "author": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null,
+                        "you": false,
+                        "formerMember": false
+                      }
                     }
                   ]
                 }
@@ -2758,7 +2772,7 @@
     },
     "/api/entries/reader": {
       "get": {
-        "description": "An entry among those the journal list shows with the same filters (optionally only one day or one month of them), whole, with the entries before and after it oldest first, its place and how many are read. Without `entryId`, the oldest. Sealed time capsules and entries in the recycle bin are left out.",
+        "description": "An entry among those the journal list shows with the same filters (optionally only one day or one month of them), whole, with the entries before and after it oldest first, its place and how many are read. Without `entryId`, the oldest. An entry of a diary shared with the writer says who wrote it. Sealed time capsules and entries in the recycle bin are left out.",
         "operationId": "EntriesController_readEntry",
         "parameters": [
           {
@@ -3312,6 +3326,7 @@
     },
     "/api/entries/highlights": {
       "get": {
+        "description": "The random entry and On this day read the diaries shared with the writer too, each such entry saying who wrote it; the opened capsules, reread reminders and people are the writer's own.",
         "operationId": "EntriesController_getHighlights",
         "parameters": [
           {
@@ -3644,6 +3659,7 @@
     },
     "/api/entries/tags": {
       "get": {
+        "description": "Each tag of your entries and of the other members' entries of the diaries shared with you, with how many of yours use it (`count`) and how many of theirs (`sharedCount`).",
         "operationId": "EntriesController_getTagUsage",
         "parameters": [],
         "responses": {
@@ -3658,7 +3674,8 @@
                   "tags": [
                     {
                       "tag": "reflection",
-                      "count": 3
+                      "count": 3,
+                      "sharedCount": 0
                     }
                   ]
                 }
@@ -3677,13 +3694,14 @@
         ]
       },
       "delete": {
+        "description": "Your own entries only, those in shared diaries included; the other members' entries keep their tags.",
         "operationId": "EntriesController_deleteTag",
         "parameters": [
           {
             "name": "tag",
             "required": true,
             "in": "query",
-            "description": "Tag to remove from all of the current user entries",
+            "description": "Tag to remove from all of your own entries; other members’ entries in shared diaries keep it",
             "schema": {
               "type": "string"
             }
@@ -3862,6 +3880,7 @@
     },
     "/api/entries/tags/rename": {
       "patch": {
+        "description": "Your own entries only, those in shared diaries included; the other members' entries keep their tags.",
         "operationId": "EntriesController_renameTag",
         "parameters": [],
         "requestBody": {
@@ -27407,6 +27426,14 @@
             "type": "string",
             "description": "What follows the box on that line, as written (Markdown)",
             "example": "Call the bank"
+          },
+          "author": {
+            "description": "Who wrote the entry, for one of a diary shared with you (or one a co-writer left behind); absent otherwise",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryAuthorDto"
+              }
+            ]
           }
         },
         "required": [
@@ -27421,7 +27448,14 @@
           "date": "2026-10-21",
           "title": "Errands",
           "line": 2,
-          "text": "Call the bank"
+          "text": "Call the bank",
+          "author": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null,
+            "you": false,
+            "formerMember": false
+          }
         }
       },
       "OpenTasksResponseDto": {
@@ -27469,7 +27503,14 @@
               "date": "2026-10-21",
               "title": "Errands",
               "line": 2,
-              "text": "Call the bank"
+              "text": "Call the bank",
+              "author": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null,
+                "you": false,
+                "formerMember": false
+              }
             }
           ],
           "total": 3,
@@ -27534,6 +27575,14 @@
             "type": "string",
             "description": "The start of its text as plain words, cut at a word",
             "example": "We swam before anyone else was up…"
+          },
+          "author": {
+            "description": "Who wrote it, for an entry of a diary shared with you (or one a co-writer left behind); absent otherwise",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryAuthorDto"
+              }
+            ]
           }
         },
         "required": [
@@ -27548,7 +27597,14 @@
           "date": "2025-06-14",
           "index": 1,
           "title": "The lake at dawn",
-          "excerpt": "We swam before anyone else was up…"
+          "excerpt": "We swam before anyone else was up…",
+          "author": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null,
+            "you": false,
+            "formerMember": false
+          }
         }
       },
       "ComfortReadsResponseDto": {
@@ -27572,7 +27628,14 @@
               "date": "2025-06-14",
               "index": 1,
               "title": "The lake at dawn",
-              "excerpt": "We swam before anyone else was up…"
+              "excerpt": "We swam before anyone else was up…",
+              "author": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null,
+                "you": false,
+                "formerMember": false
+              }
             }
           ]
         }
@@ -28531,16 +28594,23 @@
           },
           "count": {
             "type": "number",
-            "description": "Number of entries using the tag"
+            "description": "How many of your own entries use the tag: a rename or a delete changes these"
+          },
+          "sharedCount": {
+            "type": "number",
+            "description": "How many entries of the other members of the diaries shared with you use it; a rename or a delete leaves them alone (they are each member’s own tags), and an entry you may not reach is never counted",
+            "example": 0
           }
         },
         "required": [
           "tag",
-          "count"
+          "count",
+          "sharedCount"
         ],
         "example": {
           "tag": "reflection",
-          "count": 3
+          "count": 3,
+          "sharedCount": 0
         }
       },
       "TagUsageListResponseDto": {
@@ -28560,7 +28630,8 @@
           "tags": [
             {
               "tag": "reflection",
-              "count": 3
+              "count": 3,
+              "sharedCount": 0
             }
           ]
         }
@@ -29094,7 +29165,7 @@
         "properties": {
           "oldTag": {
             "type": "string",
-            "description": "Current tag name to rename"
+            "description": "Current tag name to rename, on your own entries only (other members’ entries in shared diaries keep theirs)"
           },
           "newTag": {
             "type": "string",

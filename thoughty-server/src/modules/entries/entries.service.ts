@@ -25,6 +25,7 @@ import {
   EntryHighlightsResponseDto,
   EntryLookupResponseDto,
   EntryMutationResponseDto,
+  TagUsageListResponseDto,
 } from './dto';
 import { toEntryResponse } from './entry-response.mapper';
 import { EntriesQueryService } from './entries-query.service';
@@ -216,7 +217,7 @@ export class EntriesService {
     return this.entriesCommandService.renameTag(userId, oldTag, newTag);
   }
 
-  async getTagUsage(userId: number): Promise<{ tags: Array<{ tag: string; count: number }> }> {
+  async getTagUsage(userId: number): Promise<TagUsageListResponseDto> {
     return this.entriesQueryService.getTagUsage(userId);
   }
 

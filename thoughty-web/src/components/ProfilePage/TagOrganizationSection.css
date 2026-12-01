@@ -142,6 +142,21 @@
     color: #9ca3af;
 }
 
+.tag-manager-shared-note {
+    max-width: 18rem;
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+.tag-manager-row.dark .tag-manager-shared-note {
+    color: #d1d5db;
+}
+
+.tag-manager-row.light .tag-manager-shared-note {
+    color: #4b5563;
+}
+
 .tag-manager-row-actions {
     display: flex;
     align-items: center;

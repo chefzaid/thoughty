@@ -36,6 +36,7 @@ const article: HelpArticle = {
   ],
   tips: [
     'Highlights follows the diary you are in. Pick **All Diaries** to see everything.',
+    'The **Random Thought** and **On This Day** include the entries of the diaries shared with you, each showing who wrote it; clicking one opens it in its shared diary.',
     'Birthdays and reminders to reach out come from **Social** › **People**, where you set them for each person.',
   ],
   limits: [

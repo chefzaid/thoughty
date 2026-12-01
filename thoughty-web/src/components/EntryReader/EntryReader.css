@@ -123,8 +123,15 @@ body.high-contrast-mode .entry-reader {
   line-height: 1.3;
 }
 
-.entry-reader-date + .entry-reader-text {
+.entry-reader-date + .entry-reader-text,
+.entry-reader-author + .entry-reader-text {
   margin-top: 1rem;
+}
+
+/* Who wrote an entry of a shared diary, under its day */
+.entry-reader-author {
+  margin: 0 0 0.25rem;
+  color: var(--entry-reader-muted);
 }
 
 @media (prefers-reduced-motion: no-preference) {

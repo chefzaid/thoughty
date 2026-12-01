@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Écrire un journal à plusieurs',
   summary: 'Partagez un journal avec des auteurs qui vous suivent et que vous suivez : chacun y écrit, et chaque entrée garde qui l’a écrite.',
   route: '/diaries',
-  related: ['diaries', 'editing-and-history', 'search-entries', 'meaning-search', 'calendar-view', 'recycle-bin', 'mute-and-block', 'download-your-data', 'delete-account'],
+  related: ['diaries', 'editing-and-history', 'search-entries', 'meaning-search', 'calendar-view', 'highlights', 'read-like-a-book', 'tags', 'recycle-bin', 'mute-and-block', 'download-your-data', 'delete-account'],
   sections: [
     {
       heading: 'Partager un de vos journaux',
@@ -49,6 +49,14 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'Relire et cocher ensemble',
+      paragraphs: [
+        'Les **Moments forts** (leur **Pensée aléatoire** et **Ce jour-là**), les relectures douces après une journée difficile, la lecture, l’**Entrée au hasard** et **Écriture** › **Tâches** contiennent aussi les entrées des journaux partagés avec vous, chacune avec son auteur. Les capsules, les rappels et les personnes restent ceux de chaque auteur.',
+        'Chaque membre peut cocher n’importe quelle tâche d’un journal partagé, depuis **Tâches** ou depuis l’entrée elle-même. Les onglets de **Tâches** comptent les journaux partagés avec vous.',
+        'Dans **Données** › **Tags**, chaque tag compte aussi les entrées de vos coauteurs qui le portent. Renommer ou supprimer un tag ne change que vos propres entrées : celles de vos coauteurs gardent leurs tags, propres à chaque auteur. Un tag que seuls vos coauteurs utilisent ne peut pas y être renommé ni supprimé, mais vous pouvez lui donner une couleur et une catégorie, ou le changer sur une entrée.',
+      ],
+    },
+    {
       heading: 'Retirer un auteur ou quitter un journal',
       paragraphs: [
         'Le propriétaire peut **Annuler l’invitation** ou **Retirer** un coauteur. Les entrées que cet auteur a écrites restent dans le journal, au propriétaire, et deviennent privées.',
@@ -57,7 +65,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'Vos autres journaux ne montrent que ce que vous avez écrit, comme vos Moments forts, l’entrée au hasard, les tâches ouvertes, vos statistiques, votre série et vos exports.',
+    'Vos autres journaux ne montrent que ce que vous avez écrit, comme vos statistiques, votre série, vos objectifs, vos livres et vos exports.',
     'Les entrées verrouillées et les capsules temporelles scellées d’un autre membre ne vous apparaissent jamais, pas plus que les entrées d’un auteur que l’un de vous a bloqué.',
     'Une entrée supprimée d’un journal partagé attend dans la corbeille de chaque membre, qui peut la restaurer.',
   ],

@@ -57,6 +57,43 @@ describe('the entry actions of a diary on the writer’s own model', () => {
     expect(bulkOperation).toHaveBeenCalledTimes(1);
   });
 
+  it('leave another member’s entry of a shared diary to its writer: saving it runs no tagging on this device', async () => {
+    const updateEntry = vi.fn().mockResolvedValue(true);
+    const bulkOperation = vi.fn().mockResolvedValue({ success: true, affectedCount: 1 });
+    await createEntriesServiceMock({ updateEntry, bulkOperation });
+    const fetchMock = vi.fn().mockImplementation(async () => answer('["calm", "sea"]'));
+    vi.stubGlobal('fetch', fetchMock);
+    const onSave = vi.fn();
+    const { result } = renderHook(() => useEntryEdit({ autoTagMaxTags: '2' }, onSave, notifier, undefined, diaries));
+
+    act(() => result.current.handleEdit({
+      ...entry(8, 2, []),
+      author: { id: 2, username: 'maya', avatarUrl: null, you: false, formerMember: false },
+    }));
+    await act(async () => {
+      await result.current.handleSaveEdit();
+    });
+
+    expect(updateEntry).toHaveBeenCalledWith(8, expect.objectContaining({ tags: [] }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(bulkOperation).not.toHaveBeenCalled();
+    expect(mockNotify).not.toHaveBeenCalled();
+
+    // The writer's own entry of that shared diary, and one a former member left to them, are still tagged by their model
+    for (const author of [
+      { id: 7, username: 'me', avatarUrl: null, you: true, formerMember: false },
+      { id: 3, username: 'sam', avatarUrl: null, you: false, formerMember: true },
+    ]) {
+      act(() => result.current.handleEdit({ ...entry(9, 2, []), author }));
+      await act(async () => {
+        await result.current.handleSaveEdit();
+      });
+    }
+    await waitFor(() => expect(bulkOperation).toHaveBeenCalledTimes(2));
+    expect(bulkOperation).toHaveBeenCalledWith([9], 'tags', { tags: ['calm', 'sea'] });
+  });
+
   it('bulk rephrase sends that diary’s entries to that model, and says why it rephrased none', async () => {
     const updateEntry = vi.fn().mockResolvedValue(true);
     const fixWriting = vi.fn().mockResolvedValue({ data: 'Improved', refusal: null });

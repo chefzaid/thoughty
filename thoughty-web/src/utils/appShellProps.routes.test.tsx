@@ -214,7 +214,7 @@ describe('appShellProps', () => {
       diariesState: {
         currentDiaryId: 3,
         diaries: [makeDiary({ id: 3, name: 'Work', icon: 'W' })],
-        journalDiaries: [makeDiary({ id: 3, name: 'Work', icon: 'W' })],
+        journalDiaries: [makeDiary({ id: 3, name: 'Work', icon: 'W' }), makeDiary({ id: 12, name: 'Family', coWriterCount: 1 })],
         fetchDiaries: vi.fn().mockResolvedValue(undefined),
         handleCreateDiary: vi.fn().mockResolvedValue(undefined),
         handleDeleteDiary,
@@ -264,7 +264,8 @@ describe('appShellProps', () => {
     expect(handleManageDiaries).toHaveBeenCalledWith('stats');
     expect(handleManageDiaries).toHaveBeenCalledWith('tasks');
     expect(handleDiaryChange).toHaveBeenCalledWith(10);
-    expect(props.tasksRouteProps).toMatchObject({ currentDiaryId: 3, diaries: [expect.objectContaining({ id: 3 })] });
+    // The open tasks' tabs hold the diaries shared with the writer too
+    expect(props.tasksRouteProps).toMatchObject({ currentDiaryId: 3, diaries: [expect.objectContaining({ id: 3 }), expect.objectContaining({ id: 12 })] });
     expect(handleManageDiaries).toHaveBeenCalledWith('importExport');
     expect(handleManageDiaries).toHaveBeenCalledWith('journal');
     expect(handleDiaryChange).toHaveBeenCalledWith(8);

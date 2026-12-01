@@ -7,15 +7,17 @@ type Translate = (key: string, params?: Record<string, string | number>) => stri
 
 interface FeedAvatarProps {
   readonly author: Pick<PublicFeedAuthor, 'username' | 'avatarUrl'>;
+  /** `span` inside a line of text or a button, where a `div` may not go. */
+  readonly element?: 'div' | 'span';
 }
 
-export function FeedAvatar({ author }: FeedAvatarProps) {
+export function FeedAvatar({ author, element: Element = 'div' }: FeedAvatarProps) {
   return (
-    <div className={`feed-avatar ${author.avatarUrl ? 'has-image' : ''}`} aria-hidden="true">
+    <Element className={`feed-avatar ${author.avatarUrl ? 'has-image' : ''}`} aria-hidden="true">
       {author.avatarUrl
         ? <img src={author.avatarUrl} alt="" />
         : author.username.charAt(0).toUpperCase()}
-    </div>
+    </Element>
   );
 }
 

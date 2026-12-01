@@ -23,7 +23,9 @@ const NO_DIARIES: readonly Pick<Diary, 'id' | 'aiMode'>[] = [];
  * The entry editor's state and save. `moveToDiary` moves the entry when the editor chose another diary for it,
  * after its changes are saved, through the same move as the entry's **Move to diary** (it says where it went).
  * An entry of a diary on the writer's own model (among `diaries`) is tagged by that model from this browser once
- * saved, as the server tags the others on save, and the recordings added to it are transcribed on this device.
+ * saved, as the server tags the others on save, and the recordings added to it are transcribed on this device. Both
+ * happen only on the writer's own entries: another member's entry of a shared diary is left to its writer, whose AI
+ * and settings alone tag it (ADR 0026), as the server does on such a save.
  */
 export const useEntryEdit = (
   config: Config,
@@ -131,7 +133,8 @@ export const useEntryEdit = (
       notify(t('entryUpdateFailed'));
       return;
     }
-    if (autoTagLimit > 0 && diaryAiMode(diaries, editingEntry.diary_id) === 'local') {
+    const ownEntry = !isOtherMembersEntry(editingEntry);
+    if (ownEntry && autoTagLimit > 0 && diaryAiMode(diaries, editingEntry.diary_id) === 'local') {
       void autoTagWithLocalModel({ localAi: localAiService, entriesService, entryId, text: placed.text, tags: editTags, limit: autoTagLimit })
         .then((outcome) => {
           if (outcome === 'tagged') onSave();
@@ -163,9 +166,8 @@ export const useEntryEdit = (
         notify(t('entrySavedNotMoved'));
       }
     }
-    // The recordings added to an entry of a diary on the writer's own model are transcribed on this device; another
-    // member's entry is left to its writer, as every AI action on it is
-    if (aiFeature && diaryAiMode(diaries, diaryId) === 'local' && !isOtherMembersEntry(editingEntry)) {
+    // The recordings added to an entry of a diary on the writer's own model are transcribed on this device
+    if (ownEntry && aiFeature && diaryAiMode(diaries, diaryId) === 'local') {
       recordingTranscriptions.transcribe({ attachments: added, attachmentsService, language: speechLanguage(config.language) });
     }
 

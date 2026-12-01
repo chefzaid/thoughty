@@ -36,6 +36,7 @@ const article: HelpArticle = {
   ],
   tips: [
     'Les moments forts suivent le journal où vous êtes. Choisissez **Tous les journaux** pour tout voir.',
+    'La **Pensée aléatoire** et **Ce jour-là** comptent les entrées des journaux partagés avec vous, chacune avec son auteur ; en cliquer une l’ouvre dans son journal partagé.',
     'Les anniversaires et les rappels pour prendre des nouvelles viennent de **Social** › **Personnes**, où vous les réglez pour chaque personne.',
   ],
   limits: [

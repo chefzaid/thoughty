@@ -1,3 +1,4 @@
+import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { EntryOpenTasksService, OPEN_TASKS_BATCH_SIZE } from './entry-open-tasks.service';
 import { createQueryBuilder } from './entries-query.test-helpers';
 
@@ -5,6 +6,7 @@ describe('EntryOpenTasksService', () => {
   let qb: ReturnType<typeof createQueryBuilder>;
   let entryRepository: Record<string, jest.Mock>;
   let service: EntryOpenTasksService;
+  let sharedDiaries: ReturnType<typeof sharedDiaryAccessStub>;
 
   const entry = (id: number, content: string, overrides: Record<string, unknown> = {}) =>
     ({ id, date: '2026-10-21', timeOfDay: null, index: 1, title: null, content, ...overrides });
@@ -12,7 +14,8 @@ describe('EntryOpenTasksService', () => {
   beforeEach(() => {
     qb = createQueryBuilder({ offset: jest.fn(() => qb) });
     entryRepository = { createQueryBuilder: jest.fn(() => qb) };
-    service = new EntryOpenTasksService(entryRepository as never);
+    sharedDiaries = sharedDiaryAccessStub();
+    service = new EntryOpenTasksService(entryRepository as never, sharedDiaries as never);
   });
 
   it("reads the writer's Markdown entries with an empty box, newest first, outside time capsules", async () => {
@@ -20,8 +23,10 @@ describe('EntryOpenTasksService', () => {
 
     await expect(service.list(4, {})).resolves.toEqual({ tasks: [], total: 0, page: 1, totalPages: 0, nextCursor: null });
 
-    expect(qb.select).toHaveBeenCalledWith(['e.id', 'e.date', 'e.timeOfDay', 'e.index', 'e.title', 'e.content']);
-    expect(qb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 4 });
+    expect(qb.select).toHaveBeenCalledWith([
+      'e.id', 'e.date', 'e.timeOfDay', 'e.index', 'e.title', 'e.content', 'e.userId', 'e.diaryId', 'e.byFormerMember',
+    ]);
+    expect(qb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 4, sharedDiaryIds: [] });
     expect(qb.andWhere).toHaveBeenCalledWith("e.format = 'markdown'");
     expect(qb.andWhere).toHaveBeenCalledWith('e.sealed_until IS NULL');
     expect(qb.andWhere).toHaveBeenCalledWith("strpos(e.content, '[ ]') > 0");
@@ -107,5 +112,21 @@ describe('EntryOpenTasksService', () => {
       totalPages: 2,
       nextCursor: null,
     });
+  });
+
+  it('lists the open tasks of the diaries shared with the writer, each saying who wrote its entry', async () => {
+    sharedDiaries.shared.push(5);
+    qb.getMany.mockResolvedValue([
+      entry(9, '- [ ] Buy the kite string', { userId: 3, diaryId: 5, byFormerMember: false, user: { id: 3, username: 'ben', avatarUrl: null } }),
+      entry(8, '- [ ] Mine', { userId: 4, diaryId: 1, byFormerMember: false }),
+    ]);
+
+    const { tasks } = await service.list(4, {});
+
+    expect(sharedDiaries.readScope).toHaveBeenCalledWith(4, undefined);
+    expect(qb.where).toHaveBeenCalledWith(expect.stringContaining('ANY(CAST(:sharedDiaryIds'), { userId: 4, sharedDiaryIds: [5] });
+    expect(qb.leftJoin).toHaveBeenCalledWith('e.user', 'au');
+    expect(tasks[0]).toMatchObject({ entryId: 9, author: { id: 3, username: 'ben', you: false } });
+    expect(tasks[1]).not.toHaveProperty('author');
   });
 });

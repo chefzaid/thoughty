@@ -116,7 +116,8 @@ export class EntriesController {
     summary: 'The unticked task list items across the journal',
     description:
       'Every unticked task list item (`- [ ]`, `* [ ]`, `+ [ ]` or `1. [ ]`, nested or quoted) of the writer\'s ' +
-      'Markdown entries, newest entries first and top to bottom in each, with the entry\'s date and title. ' +
+      'Markdown entries and those of the diaries shared with them (each saying who wrote it), newest entries first ' +
+      'and top to bottom in each, with the entry\'s date and title. ' +
       'Lines in code blocks are not tasks. Sealed time capsules and entries in the recycle bin are left out; ' +
       'archived entries count. Tick one with `PATCH /entries/{id}/tasks`, sending its `line` and `text`.',
   })
@@ -152,7 +153,8 @@ export class EntriesController {
   @ApiOperation({
     summary: 'A few favorite or gratitude entries to reread',
     description:
-      'Up to three of the writer\'s own entries, picked at random among those marked as favorites or tagged ' +
+      'Up to three of the writer\'s entries or those of the diaries shared with them (each saying who wrote it), ' +
+      'picked at random among those marked as favorites or tagged ' +
       '`gratitude`, `grateful` or `reconnaissance` (any case), with the start of their text. The web offers them ' +
       'after the writer records a very low mood. Sealed time capsules, entries in the recycle bin and `excludeId` ' +
       '(the entry just written) are never picked; with none to offer, the list is empty.',
@@ -172,7 +174,8 @@ export class EntriesController {
     description:
       'An entry among those the journal list shows with the same filters (optionally only one day or one ' +
       'month of them), whole, with the entries before and after it oldest first, its place and how many are ' +
-      'read. Without `entryId`, the oldest. Sealed time capsules and entries in the recycle bin are left out.',
+      'read. Without `entryId`, the oldest. An entry of a diary shared with the writer says who wrote it. Sealed ' +
+      'time capsules and entries in the recycle bin are left out.',
   })
   @ApiResponse({ status: 200, description: 'The entry and its neighbours', type: EntryReaderResponseDto })
   @ApiResponse({ status: 400, description: 'A filter, the day, the month or the entry ID is invalid' })
@@ -207,7 +210,12 @@ export class EntriesController {
   }
 
   @Get('highlights')
-  @ApiOperation({ summary: 'Get random thought and entries from this day in previous years' })
+  @ApiOperation({
+    summary: 'Get random thought and entries from this day in previous years',
+    description:
+      'The random entry and On this day read the diaries shared with the writer too, each such entry saying who ' +
+      'wrote it; the opened capsules, reread reminders and people are the writer\'s own.',
+  })
   @ApiResponse({ status: 200, description: 'Highlights data', type: EntryHighlightsResponseDto })
   async getHighlights(
     @CurrentUser() user: AuthenticatedUser,
@@ -217,7 +225,12 @@ export class EntriesController {
   }
 
   @Get('tags')
-  @ApiOperation({ summary: "List the current user's tags with entry counts" })
+  @ApiOperation({
+    summary: "List the current user's tags with entry counts",
+    description:
+      'Each tag of your entries and of the other members\' entries of the diaries shared with you, with how many of ' +
+      'yours use it (`count`) and how many of theirs (`sharedCount`).',
+  })
   @ApiResponse({ status: 200, description: 'Tag usage', type: TagUsageListResponseDto })
   async getTagUsage(@CurrentUser() user: AuthenticatedUser): Promise<TagUsageListResponseDto> {
     return this.entriesService.getTagUsage(user.userId);
@@ -266,7 +279,10 @@ export class EntriesController {
   }
 
   @Patch('tags/rename')
-  @ApiOperation({ summary: "Rename a tag across all of the current user's entries" })
+  @ApiOperation({
+    summary: "Rename a tag across all of the current user's entries",
+    description: 'Your own entries only, those in shared diaries included; the other members\' entries keep their tags.',
+  })
   @ApiResponse({
     status: 200,
     description: 'Tag renamed across entries',
@@ -451,7 +467,10 @@ export class EntriesController {
   }
 
   @Delete('tags')
-  @ApiOperation({ summary: "Remove a tag from all of the current user's entries" })
+  @ApiOperation({
+    summary: "Remove a tag from all of the current user's entries",
+    description: 'Your own entries only, those in shared diaries included; the other members\' entries keep their tags.',
+  })
   @ApiResponse({ status: 200, description: 'Tag removed from entries', type: CountedMutationResponseDto })
   async deleteTag(
     @CurrentUser() user: AuthenticatedUser,

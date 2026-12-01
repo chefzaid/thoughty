@@ -1,7 +1,7 @@
 import { isMockSealed } from './mockApp.routes.time-capsules';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import { sortEntries, type MockEntry } from './mockApp.shared';
-import { ownEntries } from './mockApp.social-shared';
+import { readableEntries, sharedAuthorOf } from './mockApp.routes.shared-diaries';
 
 /** An unticked task list item: the marker (in a quote or nested), an empty box, then its text. */
 const OPEN_TASK_LINE = /^(?:[\t ]*>)*[\t ]{0,3}(?:[*+-]|\d{1,9}[.)])[\t ]+\[ \][\t ]+(\S.*?)\s*$/;
@@ -52,7 +52,10 @@ const positiveInt = (value: string | null): number | null => {
   return /^\d+$/.test(value) && Number(value) > 0 ? Number(value) : Number.NaN;
 };
 
-/** `GET /api/entries/open-tasks`: the unticked tasks of the writer's Markdown entries, newest first, paged. */
+/**
+ * `GET /api/entries/open-tasks`: the unticked tasks of the writer's Markdown entries and those of the diaries shared
+ * with them (each saying who wrote its entry), newest first, paged.
+ */
 export async function handleOpenTaskRoutes({ route, request, pathname, searchParams, state }: RouteContext): Promise<boolean> {
   if (pathname !== '/api/entries/open-tasks' || request.method() !== 'GET') {
     return false;
@@ -70,10 +73,10 @@ export async function handleOpenTaskRoutes({ route, request, pathname, searchPar
 
   const inScope = (entry: MockEntry) => entry.format === 'markdown' && !isMockSealed(entry)
     && (diaryId === null || (entry.diaryId ?? 1) === diaryId);
-  const entries = sortEntries(ownEntries(state).filter(inScope));
+  const entries = sortEntries(readableEntries(state, diaryId).filter(inScope));
   const tasks = entries.flatMap((entry) => mockOpenTasks(entry.content).map((task) => ({
     position: [entry.date, entry.time_of_day || '', entry.index, entry.id, task.line] as TaskPosition,
-    task: { entryId: entry.id, date: entry.date, title: entry.title ?? null, ...task },
+    task: { entryId: entry.id, date: entry.date, title: entry.title ?? null, ...task, ...sharedAuthorOf(state, entry) },
   })));
 
   // With a cursor the page starts right after it, so tasks ticked on the page before skip none

@@ -41,6 +41,19 @@
     border-color: rgba(209, 213, 219, 0.8);
 }
 
+.tag-manager-shared-kept {
+    margin: -0.75rem 0 1.5rem;
+    font-size: 0.875rem;
+}
+
+.tag-manager-shared-kept.dark {
+    color: #d1d5db;
+}
+
+.tag-manager-shared-kept.light {
+    color: #4b5563;
+}
+
 .tag-manager-create-field {
     flex: 1 1 16rem;
 }

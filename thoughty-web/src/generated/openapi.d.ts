@@ -547,7 +547,7 @@ export interface paths {
         };
         /**
          * The unticked task list items across the journal
-         * @description Every unticked task list item (`- [ ]`, `* [ ]`, `+ [ ]` or `1. [ ]`, nested or quoted) of the writer's Markdown entries, newest entries first and top to bottom in each, with the entry's date and title. Lines in code blocks are not tasks. Sealed time capsules and entries in the recycle bin are left out; archived entries count. Tick one with `PATCH /entries/{id}/tasks`, sending its `line` and `text`.
+         * @description Every unticked task list item (`- [ ]`, `* [ ]`, `+ [ ]` or `1. [ ]`, nested or quoted) of the writer's Markdown entries and those of the diaries shared with them (each saying who wrote it), newest entries first and top to bottom in each, with the entry's date and title. Lines in code blocks are not tasks. Sealed time capsules and entries in the recycle bin are left out; archived entries count. Tick one with `PATCH /entries/{id}/tasks`, sending its `line` and `text`.
          */
         get: operations["EntriesController_getOpenTasks"];
         put?: never;
@@ -587,7 +587,7 @@ export interface paths {
         };
         /**
          * A few favorite or gratitude entries to reread
-         * @description Up to three of the writer's own entries, picked at random among those marked as favorites or tagged `gratitude`, `grateful` or `reconnaissance` (any case), with the start of their text. The web offers them after the writer records a very low mood. Sealed time capsules, entries in the recycle bin and `excludeId` (the entry just written) are never picked; with none to offer, the list is empty.
+         * @description Up to three of the writer's entries or those of the diaries shared with them (each saying who wrote it), picked at random among those marked as favorites or tagged `gratitude`, `grateful` or `reconnaissance` (any case), with the start of their text. The web offers them after the writer records a very low mood. Sealed time capsules, entries in the recycle bin and `excludeId` (the entry just written) are never picked; with none to offer, the list is empty.
          */
         get: operations["EntriesController_getComfortReads"];
         put?: never;
@@ -607,7 +607,7 @@ export interface paths {
         };
         /**
          * One entry of the journal filters, read like a book
-         * @description An entry among those the journal list shows with the same filters (optionally only one day or one month of them), whole, with the entries before and after it oldest first, its place and how many are read. Without `entryId`, the oldest. Sealed time capsules and entries in the recycle bin are left out.
+         * @description An entry among those the journal list shows with the same filters (optionally only one day or one month of them), whole, with the entries before and after it oldest first, its place and how many are read. Without `entryId`, the oldest. An entry of a diary shared with the writer says who wrote it. Sealed time capsules and entries in the recycle bin are left out.
          */
         get: operations["EntriesController_readEntry"];
         put?: never;
@@ -659,7 +659,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get random thought and entries from this day in previous years */
+        /**
+         * Get random thought and entries from this day in previous years
+         * @description The random entry and On this day read the diaries shared with the writer too, each such entry saying who wrote it; the opened capsules, reread reminders and people are the writer's own.
+         */
         get: operations["EntriesController_getHighlights"];
         put?: never;
         post?: never;
@@ -676,11 +679,17 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the current user's tags with entry counts */
+        /**
+         * List the current user's tags with entry counts
+         * @description Each tag of your entries and of the other members' entries of the diaries shared with you, with how many of yours use it (`count`) and how many of theirs (`sharedCount`).
+         */
         get: operations["EntriesController_getTagUsage"];
         put?: never;
         post?: never;
-        /** Remove a tag from all of the current user's entries */
+        /**
+         * Remove a tag from all of the current user's entries
+         * @description Your own entries only, those in shared diaries included; the other members' entries keep their tags.
+         */
         delete: operations["EntriesController_deleteTag"];
         options?: never;
         head?: never;
@@ -734,7 +743,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Rename a tag across all of the current user's entries */
+        /**
+         * Rename a tag across all of the current user's entries
+         * @description Your own entries only, those in shared diaries included; the other members' entries keep their tags.
+         */
         patch: operations["EntriesController_renameTag"];
         trace?: never;
     };
@@ -5028,7 +5040,14 @@ export interface components {
          *       "date": "2026-10-21",
          *       "title": "Errands",
          *       "line": 2,
-         *       "text": "Call the bank"
+         *       "text": "Call the bank",
+         *       "author": {
+         *         "id": 2,
+         *         "username": "maya",
+         *         "avatarUrl": null,
+         *         "you": false,
+         *         "formerMember": false
+         *       }
          *     }
          */
         OpenTaskDto: {
@@ -5054,6 +5073,8 @@ export interface components {
              * @example Call the bank
              */
             text: string;
+            /** @description Who wrote the entry, for one of a diary shared with you (or one a co-writer left behind); absent otherwise */
+            author?: components["schemas"]["EntryAuthorDto"];
         };
         /**
          * @example {
@@ -5063,7 +5084,14 @@ export interface components {
          *           "date": "2026-10-21",
          *           "title": "Errands",
          *           "line": 2,
-         *           "text": "Call the bank"
+         *           "text": "Call the bank",
+         *           "author": {
+         *             "id": 2,
+         *             "username": "maya",
+         *             "avatarUrl": null,
+         *             "you": false,
+         *             "formerMember": false
+         *           }
          *         }
          *       ],
          *       "total": 3,
@@ -5120,7 +5148,14 @@ export interface components {
          *       "date": "2025-06-14",
          *       "index": 1,
          *       "title": "The lake at dawn",
-         *       "excerpt": "We swam before anyone else was up…"
+         *       "excerpt": "We swam before anyone else was up…",
+         *       "author": {
+         *         "id": 2,
+         *         "username": "maya",
+         *         "avatarUrl": null,
+         *         "you": false,
+         *         "formerMember": false
+         *       }
          *     }
          */
         ComfortReadDto: {
@@ -5146,6 +5181,8 @@ export interface components {
              * @example We swam before anyone else was up…
              */
             excerpt: string;
+            /** @description Who wrote it, for an entry of a diary shared with you (or one a co-writer left behind); absent otherwise */
+            author?: components["schemas"]["EntryAuthorDto"];
         };
         /**
          * @example {
@@ -5155,7 +5192,14 @@ export interface components {
          *           "date": "2025-06-14",
          *           "index": 1,
          *           "title": "The lake at dawn",
-         *           "excerpt": "We swam before anyone else was up…"
+         *           "excerpt": "We swam before anyone else was up…",
+         *           "author": {
+         *             "id": 2,
+         *             "username": "maya",
+         *             "avatarUrl": null,
+         *             "you": false,
+         *             "formerMember": false
+         *           }
          *         }
          *       ]
          *     }
@@ -5927,20 +5971,27 @@ export interface components {
         /**
          * @example {
          *       "tag": "reflection",
-         *       "count": 3
+         *       "count": 3,
+         *       "sharedCount": 0
          *     }
          */
         TagUsageDto: {
             tag: string;
-            /** @description Number of entries using the tag */
+            /** @description How many of your own entries use the tag: a rename or a delete changes these */
             count: number;
+            /**
+             * @description How many entries of the other members of the diaries shared with you use it; a rename or a delete leaves them alone (they are each member’s own tags), and an entry you may not reach is never counted
+             * @example 0
+             */
+            sharedCount: number;
         };
         /**
          * @example {
          *       "tags": [
          *         {
          *           "tag": "reflection",
-         *           "count": 3
+         *           "count": 3,
+         *           "sharedCount": 0
          *         }
          *       ]
          *     }
@@ -6273,7 +6324,7 @@ export interface components {
          *     }
          */
         RenameTagDto: {
-            /** @description Current tag name to rename */
+            /** @description Current tag name to rename, on your own entries only (other members’ entries in shared diaries keep theirs) */
             oldTag: string;
             /** @description New tag name that should replace the current tag */
             newTag: string;
@@ -18351,7 +18402,14 @@ export interface operations {
                      *           "date": "2026-10-21",
                      *           "title": "Errands",
                      *           "line": 2,
-                     *           "text": "Call the bank"
+                     *           "text": "Call the bank",
+                     *           "author": {
+                     *             "id": 2,
+                     *             "username": "maya",
+                     *             "avatarUrl": null,
+                     *             "you": false,
+                     *             "formerMember": false
+                     *           }
                      *         }
                      *       ],
                      *       "total": 3,
@@ -18495,7 +18553,14 @@ export interface operations {
                      *           "date": "2025-06-14",
                      *           "index": 1,
                      *           "title": "The lake at dawn",
-                     *           "excerpt": "We swam before anyone else was up…"
+                     *           "excerpt": "We swam before anyone else was up…",
+                     *           "author": {
+                     *             "id": 2,
+                     *             "username": "maya",
+                     *             "avatarUrl": null,
+                     *             "you": false,
+                     *             "formerMember": false
+                     *           }
                      *         }
                      *       ]
                      *     }
@@ -19153,7 +19218,8 @@ export interface operations {
                      *       "tags": [
                      *         {
                      *           "tag": "reflection",
-                     *           "count": 3
+                     *           "count": 3,
+                     *           "sharedCount": 0
                      *         }
                      *       ]
                      *     }
@@ -19166,7 +19232,7 @@ export interface operations {
     EntriesController_deleteTag: {
         parameters: {
             query: {
-                /** @description Tag to remove from all of the current user entries */
+                /** @description Tag to remove from all of your own entries; other members’ entries in shared diaries keep it */
                 tag: string;
             };
             header?: never;

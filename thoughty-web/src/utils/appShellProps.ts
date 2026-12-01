@@ -322,7 +322,8 @@ export function buildAuthenticatedRoutesProps({
       tagMetadata,
     },
     tasksRouteProps: {
-      diaries: diariesState.diaries,
+      // The diaries shared with the writer too, whose tasks any member ticks (ADR 0026)
+      diaries: diariesState.journalDiaries,
       currentDiaryId: diariesState.currentDiaryId,
       onDiaryChange: routingState.handleDiaryChange,
       onManageDiaries: () => routingState.handleManageDiaries('tasks'),

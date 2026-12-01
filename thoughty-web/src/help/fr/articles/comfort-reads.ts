@@ -11,7 +11,7 @@ const article: HelpArticle = {
     {
       heading: 'Ce que vous voyez',
       paragraphs: [
-        'Quand vous enregistrez une entrée depuis l’éditeur avec l’humeur **Très basse**, une carte calme peut apparaître sous l’éditeur : **Quelques pages qui vous sont chères**. Elle propose jusqu’à trois de vos propres entrées, marquées en favori ou avec le tag `gratitude`, tirées au hasard.',
+        'Quand vous enregistrez une entrée depuis l’éditeur avec l’humeur **Très basse**, une carte calme peut apparaître sous l’éditeur : **Quelques pages qui vous sont chères**. Elle propose jusqu’à trois entrées marquées en favori ou avec le tag `gratitude`, tirées au hasard : les vôtres, et celles des journaux partagés avec vous, qui montrent leur auteur.',
       ],
       steps: [
         'Cliquez sur l’une d’elles pour la lire dans la liseuse. **Suivante** passe aux autres entrées proposées.',

@@ -1,3 +1,4 @@
+import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { NotFoundException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { EntryRandomService } from './entry-random.service';
@@ -7,19 +8,21 @@ describe('EntryRandomService', () => {
   let picked: ReturnType<typeof createQueryBuilder>;
   let entrySearch: { prepare: jest.Mock };
   let service: EntryRandomService;
+  let sharedDiaries: ReturnType<typeof sharedDiaryAccessStub>;
 
   beforeEach(() => {
     picked = createQueryBuilder({ setParameter: jest.fn(() => picked) });
     picked.getRawOne!.mockResolvedValue({ id: '12', date: '2024-03-10', index: 2 });
     entrySearch = { prepare: jest.fn() };
     const entryRepository = { createQueryBuilder: jest.fn(() => picked) };
-    service = new EntryRandomService(entryRepository as never, entrySearch as never);
+    sharedDiaries = sharedDiaryAccessStub();
+    service = new EntryRandomService(entryRepository as never, entrySearch as never, sharedDiaries as never);
   });
 
   it("picks one of the writer's unsealed matches at random", async () => {
     await expect(service.pick(4, { tags: 'walks' })).resolves.toEqual({ id: 12, date: '2024-03-10', index: 2 });
 
-    expect(picked.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 4 });
+    expect(picked.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 4, sharedDiaryIds: [] });
     expect(picked.andWhere).toHaveBeenCalledWith('e.sealed_until IS NULL');
     expect(picked.andWhere).toHaveBeenCalledWith('e.tags @> :tagList', { tagList: ['walks'] });
     expect(picked.orderBy).toHaveBeenCalledWith('RANDOM()');
@@ -52,5 +55,15 @@ describe('EntryRandomService', () => {
     picked.getRawOne!.mockResolvedValue(undefined);
 
     await expectApiError(service.pick(4, { mood: '1' }), NotFoundException, 'ENTRY_RANDOM_NO_MATCH');
+  });
+
+  it('picks among the diaries shared with the writer too, as the list it opens', async () => {
+    sharedDiaries.shared.push(5, 6);
+
+    await service.pick(4, { diaryId: 5 });
+
+    expect(sharedDiaries.readScope).toHaveBeenCalledWith(4, 5);
+    expect(picked.where).toHaveBeenCalledWith(expect.stringContaining('ANY(CAST(:sharedDiaryIds'), { userId: 4, sharedDiaryIds: [5] });
+    expect(picked.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 5 });
   });
 });

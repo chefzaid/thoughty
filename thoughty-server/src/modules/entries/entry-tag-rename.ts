@@ -14,7 +14,11 @@ function countOutsideBin(entries: Entry[]): number {
   return entries.filter((entry) => !entry.deletedAt).length;
 }
 
-/** The writer's entries carrying the tag, those in the recycle bin included. */
+/**
+ * The writer's own entries carrying the tag, those in the recycle bin and in shared diaries included. Tags are each
+ * writer's (ADR 0026): another member's entry of a shared diary keeps its tags, which that member renames in their own
+ * tag manager, and anyone may still change them entry by entry.
+ */
 function entriesTagged(entryRepository: Repository<Entry>, userId: number, tag: string): Promise<Entry[]> {
   return entryRepository
     .createQueryBuilder('e')

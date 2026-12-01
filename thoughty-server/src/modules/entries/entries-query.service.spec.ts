@@ -236,19 +236,75 @@ describe('EntriesQueryService', () => {
 
   it('lists user-scoped tag usage counts outside the recycle bin', async () => {
     entryRepository.query.mockResolvedValue([
-      { tag: 'focus', count: '3' },
-      { tag: 'work', count: 1 },
+      { tag: 'focus', count: '3', shared_count: '0' },
+      { tag: 'work', count: 1, shared_count: 0 },
     ]);
 
     await expect(service.getTagUsage(4)).resolves.toEqual({
       tags: [
-        { tag: 'focus', count: 3 },
-        { tag: 'work', count: 1 },
+        { tag: 'focus', count: 3, sharedCount: 0 },
+        { tag: 'work', count: 1, sharedCount: 0 },
       ],
     });
     expect(entryRepository.query).toHaveBeenCalledWith(
       expect.stringContaining('WHERE e.user_id = $1 AND e.deleted_at IS NULL'),
       [4],
     );
+  });
+
+  it('counts the tags of the diaries shared with the writer apart from their own', async () => {
+    sharedDiaries.shared.push(7, 9);
+    entryRepository.query.mockResolvedValue([
+      { tag: 'kite', count: 1, shared_count: 2 },
+      { tag: 'theirs', count: 0, shared_count: '1' },
+    ]);
+
+    await expect(service.getTagUsage(4)).resolves.toEqual({
+      tags: [
+        { tag: 'kite', count: 1, sharedCount: 2 },
+        { tag: 'theirs', count: 0, sharedCount: 1 },
+      ],
+    });
+    const [sql, parameters] = entryRepository.query.mock.calls[0]!;
+    expect(sql).toContain('COUNT(*) FILTER (WHERE e.user_id <> $1)::int AS shared_count');
+    expect(sql).toContain('e.diary_id = ANY(CAST($2 AS integer[]))');
+    expect(parameters).toEqual([4, [7, 9]]);
+  });
+
+  it('reads the random entry and On this day across the diaries shared with the writer, each saying who wrote it', async () => {
+    sharedDiaries.shared.push(5);
+    const ben = { id: 3, username: 'ben', avatarUrl: null };
+    const randomQb = createQueryBuilder({
+      getOne: jest.fn().mockResolvedValue({ id: 31, userId: 3, diaryId: 5, user: ben, locationName: 'Lyon', rereadOn: '2027-01-01' }),
+    });
+    const onThisDayQb = createQueryBuilder({
+      getRawAndEntities: jest.fn().mockResolvedValue({
+        raw: [{ entry_year: '2023' }, { entry_year: '2022' }],
+        entities: [{ id: 32, userId: 7, diaryId: 5, user: { id: 7, username: 'me' } }, { id: 33, userId: 7, diaryId: 1 }],
+      }),
+    });
+    entryRepository.createQueryBuilder.mockReturnValueOnce(randomQb).mockReturnValueOnce(onThisDayQb);
+
+    const result = await service.getHighlights(7, { today: '2024-01-15' });
+
+    for (const qb of [randomQb, onThisDayQb]) {
+      expect(qb.where).toHaveBeenCalledWith(expect.stringContaining('ANY(CAST(:sharedDiaryIds'), { userId: 7, sharedDiaryIds: [5] });
+      expect(qb.leftJoin).toHaveBeenCalledWith('e.user', 'au');
+      expect(qb.leftJoin).toHaveBeenCalledWith('e.formerAuthor', 'fa');
+    }
+    // Another member's entry says who wrote it, without the place and reread day that are theirs
+    expect(result.randomEntry).toMatchObject({ id: 31, author: { username: 'ben', you: false }, location: null, reread_on: null });
+    expect(result.onThisDay[1]![0]).toMatchObject({ id: 32, author: { username: 'me', you: true } });
+    expect(result.onThisDay[2]![0]).not.toHaveProperty('author');
+  });
+
+  it('reads On this day for the email from the writer’s own entries only', async () => {
+    const qb = createQueryBuilder({ getRawAndEntities: jest.fn().mockResolvedValue({ raw: [], entities: [] }) });
+    entryRepository.createQueryBuilder.mockReturnValueOnce(qb);
+
+    await service.findOnThisDay(7, { year: 2026, month: 3, day: 14 });
+
+    expect(qb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7 });
+    expect(qb.leftJoin).not.toHaveBeenCalled();
   });
 });

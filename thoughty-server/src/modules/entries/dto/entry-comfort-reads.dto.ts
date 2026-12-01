@@ -2,6 +2,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, Min } from 'class-validator';
 import { StrictInt } from '@/common/validation';
+import { EntryAuthorDto } from './entry-response.dto';
 
 /** The entry just written, which is never offered back. */
 export class GetComfortReadsQueryDto {
@@ -27,6 +28,12 @@ export class ComfortReadDto {
 
   @ApiProperty({ description: 'The start of its text as plain words, cut at a word', example: 'We swam before anyone else was up…' })
   excerpt: string;
+
+  @ApiPropertyOptional({
+    type: EntryAuthorDto,
+    description: 'Who wrote it, for an entry of a diary shared with you (or one a co-writer left behind); absent otherwise',
+  })
+  author?: EntryAuthorDto;
 }
 
 export class ComfortReadsResponseDto {

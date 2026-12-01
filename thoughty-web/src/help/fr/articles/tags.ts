@@ -26,6 +26,7 @@ const article: HelpArticle = {
       paragraphs: [
         '**Réinitialiser** rend sa couleur et sa catégorie d’origine à un tag. **Supprimer le tag** retire le tag de toutes ses entrées, après confirmation. Les entrées elles-mêmes sont conservées.',
         'Pour préparer un tag avant de l’utiliser, tapez-le sous **Nouveau tag** et appuyez sur **Ajouter le tag**.',
+        'Avec un journal partagé, chaque tag compte aussi les entrées de vos coauteurs. Renommer ou supprimer un tag ne change que vos propres entrées ; c’est à vos coauteurs de renommer ou de supprimer un tag qu’eux seuls utilisent.',
       ],
       screenshot: {
         id: 'tags-page',

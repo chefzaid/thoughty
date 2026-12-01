@@ -108,6 +108,17 @@ describe('EntryReader', () => {
     expect(document.activeElement).toHaveClass('entry-reader-page');
   });
 
+  it('says who wrote an entry of a diary shared with the writer, under its day', async () => {
+    readerService.read.mockResolvedValue({
+      data: { ...PAGES[3]!, entry: entry(3, '2024-03-12', { author: { id: 3, username: 'maya', avatarUrl: null, you: false, formerMember: false } }) },
+      error: null,
+    });
+    renderReader({ initialEntryId: 3, language: 'fr' });
+
+    const article = await screen.findByRole('article');
+    expect(article.querySelector('.entry-reader-author')).toHaveTextContent('Écrit par maya');
+  });
+
   it('turns the pages with the buttons and the arrow keys, and says when there is no page further', async () => {
     renderReader({ initialEntryId: 1 });
     await screen.findByText('Entry 1 text');

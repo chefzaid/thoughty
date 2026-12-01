@@ -1,3 +1,4 @@
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import type { DataSource, Repository } from 'typeorm';
 import {
   createPostgresTestDatabase,
@@ -25,7 +26,7 @@ describePostgres('PostgreSQL open tasks across the journal', () => {
     dataSource = database.dataSource;
     entries = dataSource.getRepository(Entry);
     bed = buildTimeCapsuleBed(dataSource);
-    openTasks = new EntryOpenTasksService(entries);
+    openTasks = new EntryOpenTasksService(entries, sharedDiaryAccessOn(dataSource));
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });
 

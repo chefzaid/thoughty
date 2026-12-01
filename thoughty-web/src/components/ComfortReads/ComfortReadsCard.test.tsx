@@ -69,6 +69,23 @@ describe('ComfortReadsCard', () => {
     expect(wasOfferedOn(7, TODAY)).toBe(true);
   });
 
+  it('says who wrote an entry of a diary shared with the writer, in their language', async () => {
+    comfortService.pick.mockResolvedValue({
+      data: {
+        entries: [
+          { ...READS[0]!, author: { id: 3, username: 'maya', avatarUrl: null, you: false, formerMember: false } },
+          READS[1]!,
+        ],
+      },
+      error: null,
+    });
+    renderCard({ id: 30, mood: 1 }, { language: 'fr' });
+
+    const offered = await screen.findByRole('button', { name: /The lake/ });
+    expect(offered).toHaveTextContent('Écrit par maya');
+    expect(screen.getAllByText(/Écrit par/)).toHaveLength(1);
+  });
+
   it('opens an entry in the reader among the entries offered', async () => {
     const { onOpenEntry } = renderCard({ id: 30, mood: 1 });
 

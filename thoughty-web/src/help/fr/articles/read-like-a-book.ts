@@ -33,6 +33,7 @@ const article: HelpArticle = {
     'Dans le calendrier, **Lire ce mois** lit le mois affiché.',
     'L’adresse garde l’entrée que vous lisez : un favori vous ramène à la même page.',
     'Imprimer pendant la lecture imprime l’entrée en cours.',
+    'Dans un journal partagé, ou dans **Tous les journaux**, la lecture et l’**Entrée au hasard** comptent les entrées des autres membres, et la lecture montre l’auteur de chacune.',
   ],
   limits: [
     'La liseuse n’a ni boutons de modification, ni tags, ni compteurs : elle sert seulement à lire.',

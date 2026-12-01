@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Write a diary together',
   summary: 'Share a diary with writers you follow and who follow you: everyone writes in it, and each entry keeps who wrote it.',
   route: '/diaries',
-  related: ['diaries', 'editing-and-history', 'search-entries', 'meaning-search', 'calendar-view', 'recycle-bin', 'mute-and-block', 'download-your-data', 'delete-account'],
+  related: ['diaries', 'editing-and-history', 'search-entries', 'meaning-search', 'calendar-view', 'highlights', 'read-like-a-book', 'tags', 'recycle-bin', 'mute-and-block', 'download-your-data', 'delete-account'],
   sections: [
     {
       heading: 'Share one of your diaries',
@@ -49,6 +49,14 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'Reread and tick off together',
+      paragraphs: [
+        '**Highlights** (its **Random Thought** and **On This Day**), the gentle rereads after a hard day, the reader, **Random entry** and **Journaling** › **Tasks** hold the entries of the diaries shared with you too, each showing who wrote it. Their capsules, reminders and people stay each writer’s own.',
+        'Any member can tick off any task of a shared diary, from **Tasks** or from the entry itself. **Tasks** lists the diaries shared with you among its tabs.',
+        'In **Data** › **Tags**, each tag also counts the entries of your co-writers that carry it. Renaming or deleting a tag changes only your own entries: your co-writers’ entries keep their tags, each writer’s own. A tag only your co-writers use cannot be renamed or deleted there, though you can still give it a color and a category, or change it on an entry.',
+      ],
+    },
+    {
       heading: 'Remove a writer or leave a diary',
       paragraphs: [
         'The owner can **Cancel invite** or **Remove** a co-writer. The entries that writer wrote stay in the diary, as the owner’s, and become private.',
@@ -57,7 +65,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'Your other diaries show only what you wrote, and so do your Highlights, random entry, open tasks, stats, streak and exports.',
+    'Your other diaries show only what you wrote, and so do your stats, streak, goals, books and exports.',
     'Another member’s locked entries and sealed time capsules never show to you, nor do the entries of a writer either of you blocked.',
     'A deleted entry of a shared diary waits in the recycle bin of every member, who can restore it.',
   ],

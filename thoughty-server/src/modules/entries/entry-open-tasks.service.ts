@@ -11,6 +11,8 @@ import {
   type OpenTaskPosition,
 } from './entry-open-tasks.cursor';
 import { readableEntrySql } from '@/common/content-lock';
+import { SharedDiaryAccessService, type EntryReadScope } from '@/modules/shared-diaries/shared-diary-access.service';
+import { entryAuthorOf, joinEntryAuthors } from './entry-author';
 
 /** Entries read at a time while the tasks are counted. */
 export const OPEN_TASKS_BATCH_SIZE = 200;
@@ -25,12 +27,16 @@ const DEFAULT_LIMIT = 50;
  * keep one in step. Only entries whose text holds an empty box (`[ ]`) are read, a few at a time, which
  * keeps the cost to the entries with tasks still open. Sealed time capsules, the recycle bin and locked
  * entries (unless the request is unlocked) are left out; archived entries count, since their tasks are still to do.
+ * The other members' entries of the diaries shared with the writer count too, each task saying who wrote its entry,
+ * since any member ticks any of them (ADR 0026, slice 3), under the read scope of every journal-wide read: never
+ * another member's sealed or locked entry, a blocked writer's, or one of a diary the writer left.
  */
 @Injectable()
 export class EntryOpenTasksService {
   constructor(
     @InjectRepository(Entry)
     private readonly entryRepository: Repository<Entry>,
+    private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
 
   /**
@@ -46,9 +52,11 @@ export class EntryOpenTasksService {
     let last: OpenTaskPosition | null = null;
     let total = 0;
     let before = 0;
+    const scope = await this.sharedDiaries.readScope(userId, query.diaryId);
+    const shared = new Set(scope.sharedDiaryIds);
 
     for (let offset = 0; ; offset += OPEN_TASKS_BATCH_SIZE) {
-      const entries = await this.findCandidates(userId, query.diaryId, offset);
+      const entries = await this.findCandidates(scope, query.diaryId, offset);
       for (const entry of entries) {
         for (const item of findTaskListItems(entry.content)) {
           if (item.checked) {
@@ -59,7 +67,16 @@ export class EntryOpenTasksService {
           if (after && compareOpenTaskPositions(position, after) <= 0) {
             before += 1;
           } else if (total - before > first && tasks.length < limit) {
-            tasks.push({ entryId: entry.id, date: entry.date, title: entry.title, line: item.line, text: item.text });
+            tasks.push({
+              entryId: entry.id,
+              date: entry.date,
+              title: entry.title,
+              line: item.line,
+              text: item.text,
+              ...(entry.byFormerMember || (entry.diaryId !== null && shared.has(entry.diaryId))
+                ? { author: entryAuthorOf(entry, userId) }
+                : {}),
+            });
             last = position;
           }
         }
@@ -80,15 +97,17 @@ export class EntryOpenTasksService {
     return { tasks, total, page: pagesBefore + 1, totalPages: pagesBefore + Math.ceil((total - before) / limit), nextCursor };
   }
 
-  /** A batch of the writer's Markdown entries, outside time capsules, whose text holds an empty box. */
-  private findCandidates(userId: number, diaryId: number | undefined, offset: number): Promise<Entry[]> {
-    const qb = this.entryRepository
-      .createQueryBuilder('e')
-      .select(['e.id', 'e.date', 'e.timeOfDay', 'e.index', 'e.title', 'e.content'])
-      .where('e.user_id = :userId', { userId })
+  /** A batch of the Markdown entries the writer may read, outside time capsules, whose text holds an empty box. */
+  private findCandidates(scope: EntryReadScope, diaryId: number | undefined, offset: number): Promise<Entry[]> {
+    const qb = joinEntryAuthors(
+      this.entryRepository
+        .createQueryBuilder('e')
+        .select(['e.id', 'e.date', 'e.timeOfDay', 'e.index', 'e.title', 'e.content', 'e.userId', 'e.diaryId', 'e.byFormerMember']),
+    )
+      .where(scope.where, scope.parameters)
       .andWhere("e.format = 'markdown'")
       .andWhere('e.sealed_until IS NULL')
-      .andWhere(readableEntrySql(userId))
+      .andWhere(readableEntrySql(scope.parameters.userId))
       .andWhere("strpos(e.content, '[ ]') > 0");
     if (diaryId) {
       qb.andWhere('e.diary_id = :diaryId', { diaryId });

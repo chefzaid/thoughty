@@ -76,6 +76,21 @@ describe('OpenTasksPage', () => {
     expect(screen.getByText('· Errands')).not.toHaveClass('privacy-text');
   });
 
+  it('says who wrote the entry of a shared diary’s tasks, and ticks them like the writer’s own', async () => {
+    const maya = { id: 3, username: 'maya', avatarUrl: null, you: false, formerMember: false };
+    services.fetchPage.mockResolvedValue({
+      data: tasksPage({ tasks: [task({ entryId: 12, author: maya }), task({ entryId: 4, line: 0, text: 'Mine' })], total: 2 }),
+      error: null,
+    });
+    renderPage();
+
+    const shared = await screen.findAllByRole('article');
+    expect(within(shared[0]!).getByText('sharedDiaryWrittenBy maya')).toBeInTheDocument();
+    expect(within(shared[1]!).queryByText(/sharedDiaryWrittenBy/)).not.toBeInTheDocument();
+    fireEvent.click(within(shared[0]!).getByRole('checkbox', { name: 'Call the bank' }));
+    await waitFor(() => expect(services.setEntryTask).toHaveBeenCalledWith(12, 1, true, 'Call the **bank**'));
+  });
+
   it('ticks a task off in its entry, naming it by line and text, and keeps it shown as done', async () => {
     renderPage();
 

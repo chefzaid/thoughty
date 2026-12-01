@@ -67,6 +67,40 @@ describe('ThoughtOfTheDay', () => {
         expect(screen.getByText('New Year walk')).toHaveClass('entry-title');
     });
 
+    it('says who wrote a shared diary’s random entry and memories, and opens them by their permalink', async () => {
+        const ben = { id: 3, username: 'ben', avatarUrl: null, you: false, formerMember: false };
+        (globalThis.fetch as Mock).mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+                randomEntry: { id: 31, date: '2024-01-01', index: 1, content: 'Ben flew the kite', author: ben },
+                onThisDay: {
+                    '1': [
+                        { id: 32, date: '2023-01-01', index: 1, content: 'Mine', author: { ...ben, id: 7, username: 'me', you: true } },
+                        { id: 33, date: '2023-01-01', index: 2, content: 'Not shared' },
+                    ],
+                },
+            }),
+        });
+        const onNavigateToEntry = vi.fn();
+        const onOpenEntry = vi.fn();
+        const onClose = vi.fn();
+        const t = (key: string, params?: Record<string, string | number>) => (params ? `${key}:${Object.values(params).join(',')}` : key);
+
+        render(<ThoughtOfTheDay isOpen={true} onClose={onClose} theme="dark" t={t} onNavigateToEntry={onNavigateToEntry} onOpenEntry={onOpenEntry} />);
+
+        expect(await screen.findByText('sharedDiaryWrittenBy:ben')).toBeInTheDocument();
+        expect(screen.getByText('sharedDiaryWrittenByYou')).toBeInTheDocument();
+        expect(screen.getAllByText(/sharedDiaryWrittenBy/)).toHaveLength(2);
+
+        // Another member's entry is numbered among theirs: it opens by its permalink, in its shared diary
+        fireEvent.click(screen.getByRole('button', { name: /Ben flew the kite/ }));
+        expect(onOpenEntry).toHaveBeenCalledWith(31);
+        expect(onClose).toHaveBeenCalledTimes(1);
+        fireEvent.click(screen.getByRole('button', { name: /Not shared/ }));
+        expect(onNavigateToEntry).toHaveBeenCalledWith('2023-01-01', 2, null);
+        expect(onOpenEntry).toHaveBeenCalledTimes(1);
+    });
+
     it('shows newly opened time capsules first, with the day they were sealed, and opens them', async () => {
         (globalThis.fetch as Mock).mockResolvedValueOnce({
             ok: true,

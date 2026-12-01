@@ -7,7 +7,7 @@ import {
   type MockEntry,
 } from './mockApp.shared';
 import { withAudience } from './mockApp.routes.audiences';
-import { isOwnEntry, ownEntries, ownEntriesOn } from './mockApp.social-shared';
+import { isOwnEntry, ownEntriesOn } from './mockApp.social-shared';
 import { fulfillApiError, fulfillJson, mockLocation, readQueryFlag, toEntryMutationResponse, toRevisionResponse, type RouteContext } from './mockApp.route-utils';
 import type { components } from '../../src/generated/openapi';
 import { matchMockSearch, type MockSearchResult } from './mockApp.search';
@@ -262,14 +262,19 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
   }
 
   if (pathname === '/api/entries/tags' && request.method() === 'GET') {
-    const counts = new Map<string, number>();
-    ownEntries(state).forEach((entry) => {
-      unique(entry.tags).forEach((tag) => counts.set(tag, (counts.get(tag) ?? 0) + 1));
+    // The writer's own entries, and apart the other members' of the diaries shared with them
+    const counts = new Map<string, { count: number; sharedCount: number }>();
+    readableEntries(state).forEach((entry) => {
+      const own = isOwnEntry(entry, state);
+      unique(entry.tags).forEach((tag) => {
+        const counted = counts.get(tag) ?? { count: 0, sharedCount: 0 };
+        counts.set(tag, own ? { ...counted, count: counted.count + 1 } : { ...counted, sharedCount: counted.sharedCount + 1 });
+      });
     });
     await fulfillJson(route, {
       tags: [...counts.entries()]
         .sort(([left], [right]) => left.localeCompare(right))
-        .map(([tag, count]) => ({ tag, count })),
+        .map(([tag, counted]) => ({ tag, ...counted })),
     });
     return true;
   }
@@ -301,6 +306,11 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
         tags: unique(entry.tags.map((tag) => (tag === payload.oldTag ? payload.newTag : tag))),
       };
     });
+    // Only the writer's own entries are renamed: a tag only other members use is not found
+    if (affectedCount === 0) {
+      await fulfillApiError(route, 404, 'TAG_NOT_FOUND', 'Tag not found');
+      return true;
+    }
     await fulfillJson(route, { success: true, affectedCount });
     return true;
   }

@@ -30,10 +30,15 @@ interface ThoughtOfTheDayProps {
     readonly t: (key: string, params?: Record<string, string | number>) => string;
     readonly diaryId?: number | null;
     readonly onNavigateToEntry?: (date: string, index: number, sourceEntry?: SourceEntryInfo | null) => void;
+    /**
+     * Opens an entry by its permalink: one that says who wrote it (another member's, in a diary shared with the
+     * writer) is numbered among its own writer's entries, so its day and number alone would not find it.
+     */
+    readonly onOpenEntry?: (entryId: number) => void;
     readonly language?: Language;
 }
 
-function ThoughtOfTheDay({ isOpen, onClose, theme, t, diaryId, onNavigateToEntry, language = 'en' }: ThoughtOfTheDayProps) {
+function ThoughtOfTheDay({ isOpen, onClose, theme, t, diaryId, onNavigateToEntry, onOpenEntry, language = 'en' }: ThoughtOfTheDayProps) {
     const { authFetch } = useAuth();
     const modalRef = useRef<HTMLDivElement | null>(null);
     const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -108,7 +113,10 @@ function ThoughtOfTheDay({ isOpen, onClose, theme, t, diaryId, onNavigateToEntry
     };
 
     const handleEntryClick = (entry: Entry): void => {
-        if (onNavigateToEntry) {
+        if (entry.author && onOpenEntry) {
+            onOpenEntry(entry.id);
+            onClose();
+        } else if (onNavigateToEntry) {
             let dateStr = entry.date;
             if (dateStr.includes('T')) dateStr = dateStr.split('T')[0] ?? dateStr;
             onNavigateToEntry(dateStr, entry.index || 1, null);
@@ -217,6 +225,7 @@ function ThoughtOfTheDay({ isOpen, onClose, theme, t, diaryId, onNavigateToEntry
                             formattedDate={formatDate(randomEntry.date)}
                             maxLength={300}
                             onOpen={() => handleEntryClick(randomEntry)}
+                            t={t}
                         >
                             {randomEntry.tags && randomEntry.tags.length > 0 && (
                                 <div className="entry-tags">

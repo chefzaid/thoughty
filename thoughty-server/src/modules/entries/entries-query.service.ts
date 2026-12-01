@@ -7,15 +7,18 @@ import {
   GetHighlightsQueryDto,
   EntryHighlightsResponseDto,
   EntryResponseDto,
+  TagUsageListResponseDto,
 } from './dto';
 import { toEntryResponse } from './entry-response.mapper';
 import { assertEntryUnlocked, hideLockedEntries, hideLockedEntriesSql } from '@/common/content-lock';
+import { sharedListScopeSql } from '@/common/shared-diaries';
 import { dayParts, writersDayOr } from '@/common/utils';
 import { ENTRY_WORDS_SQL } from '@/modules/stats/stats-sql';
 import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.service';
 import { RereadReminderService } from '@/modules/reread-reminders/reread-reminders.service';
 import { PersonDatesService } from '@/modules/people/person-dates.service';
-import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { SharedDiaryAccessService, type EntryReadScope } from '@/modules/shared-diaries/shared-diary-access.service';
+import { entryResponderFor, joinEntryAuthors } from './entry-author';
 
 /** Entries "On this day" shows at most. */
 export const ON_THIS_DAY_LIMIT = 10;
@@ -59,18 +62,29 @@ export class EntriesQueryService {
     private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
 
-  async getTagUsage(userId: number): Promise<{ tags: Array<{ tag: string; count: number }> }> {
-    const rows: Array<{ tag: string; count: number | string }> = await this.entryRepository.query(
-      `SELECT t.tag AS tag, COUNT(*)::int AS count
+  /**
+   * The tags the tag manager lists: each with how many of the writer's own entries use it (`count`, which a rename or a
+   * delete changes) and how many of the other members' entries of the diaries shared with them do (`sharedCount`, left
+   * alone by both, ADR 0026), never counting an entry the writer may not reach.
+   */
+  async getTagUsage(userId: number): Promise<TagUsageListResponseDto> {
+    const { sharedDiaryIds } = await this.sharedDiaries.readScope(userId);
+    const scope = sharedDiaryIds.length > 0 ? sharedListScopeSql('e', '$1', '$2') : 'e.user_id = $1';
+    const rows: Array<{ tag: string; count: number | string; shared_count: number | string }> = await this.entryRepository.query(
+      `SELECT t.tag AS tag,
+              COUNT(*) FILTER (WHERE e.user_id = $1)::int AS count,
+              COUNT(*) FILTER (WHERE e.user_id <> $1)::int AS shared_count
          FROM entries e
          CROSS JOIN LATERAL UNNEST(e.tags) AS t(tag)
-        WHERE e.user_id = $1 AND e.deleted_at IS NULL${hideLockedEntriesSql(userId)}
+        WHERE ${scope} AND e.deleted_at IS NULL${hideLockedEntriesSql(userId)}
         GROUP BY t.tag
         ORDER BY t.tag`,
-      [userId],
+      sharedDiaryIds.length > 0 ? [userId, sharedDiaryIds] : [userId],
     );
 
-    return { tags: rows.map(({ tag, count }) => ({ tag, count: Number(count) })) };
+    return {
+      tags: rows.map(({ tag, count, shared_count }) => ({ tag, count: Number(count), sharedCount: Number(shared_count) })),
+    };
   }
 
   /** The days that hold an entry the journal lists: the writer's, and those of the diaries shared with them. */
@@ -89,29 +103,31 @@ export class EntriesQueryService {
   /**
    * Highlights on the writer's own day (`query.today`, else the UTC day): a random entry, On This Day,
    * the time capsules opened in the last week, the reread reminders due, the birthdays and anniversaries and
-   * the people due a reach-out.
+   * the people due a reach-out. The random entry and On This Day read the diaries shared with the writer too, each
+   * entry of one saying who wrote it (ADR 0026, slice 3); the capsules, reminders and people stay the writer's own.
    */
   async getHighlights(userId: number, query: GetHighlightsQueryDto, now = new Date()): Promise<EntryHighlightsResponseDto> {
     const { diaryId } = query;
     const today = writersDayOr(query.today, now);
     const { year, month, day } = dayParts(today);
+    const scope = await this.sharedDiaries.readScope(userId, diaryId);
+    const respond = entryResponderFor(userId, scope.sharedDiaryIds);
 
-    let randomQb = this.entryRepository
-      .createQueryBuilder('e')
-      .leftJoinAndSelect('e.diary', 'd')
-      .where('e.user_id = :userId', { userId })
+    const randomQb = joinEntryAuthors(
+      this.entryRepository.createQueryBuilder('e').leftJoinAndSelect('e.diary', 'd').where(scope.where, scope.parameters),
+    )
       .andWhere('e.sealed_until IS NULL')
       .orderBy('RANDOM()')
       .limit(1);
 
     if (diaryId) {
-      randomQb = randomQb.andWhere('e.diary_id = :diaryId', { diaryId });
+      randomQb.andWhere('e.diary_id = :diaryId', { diaryId });
     }
     hideLockedEntries(randomQb, userId);
 
     const [randomEntry, onThisDayEntries, openedCapsules, dueReminders, peopleOfTheDay, reachOuts] = await Promise.all([
       randomQb.getOne(),
-      this.findOnThisDay(userId, { year, month, day, diaryId }),
+      this.findOnThisDay(userId, { year, month, day, diaryId }, scope),
       this.timeCapsules.findRecentlyOpened(userId, diaryId, now),
       this.rereadReminders.findDue(userId, diaryId, today),
       this.personDates.findOn(userId, today),
@@ -121,11 +137,11 @@ export class EntriesQueryService {
     const onThisDay: Record<number, EntryResponseDto[]> = {};
     for (const { entry, yearsAgo } of onThisDayEntries) {
       onThisDay[yearsAgo] ??= [];
-      onThisDay[yearsAgo].push(toEntryResponse(entry));
+      onThisDay[yearsAgo].push(respond(entry));
     }
 
     return {
-      randomEntry: randomEntry ? toEntryResponse(randomEntry) : null,
+      randomEntry: randomEntry ? respond(randomEntry) : null,
       onThisDay,
       currentDate: { month: today.slice(5, 7), day: today.slice(8, 10), year },
       openedCapsules: openedCapsules.map((capsule) => ({
@@ -147,15 +163,14 @@ export class EntriesQueryService {
    * "On this day": the writer's entries from earlier years dated on this month and day, newest first,
    * in one diary or all of them. Entries in the recycle bin and sealed time capsules never count, nor
    * do locked ones unless the request is unlocked (never in the email, which runs without one).
-   * Highlights and the "On this day" email both read it.
+   * Highlights and the "On this day" email both read it: Highlights with `scope`, the read scope of the diaries shared
+   * with the writer (the entries then come with their writers), the email without, so it holds the writer's own only.
    */
-  async findOnThisDay(userId: number, on: OnThisDayQuery): Promise<OnThisDayEntry[]> {
+  async findOnThisDay(userId: number, on: OnThisDayQuery, scope?: EntryReadScope): Promise<OnThisDayEntry[]> {
     const mmdd = `${String(on.month).padStart(2, '0')}-${String(on.day).padStart(2, '0')}`;
-    const qb = this.entryRepository
-      .createQueryBuilder('e')
-      .leftJoinAndSelect('e.diary', 'd')
+    const read = this.entryRepository.createQueryBuilder('e').leftJoinAndSelect('e.diary', 'd');
+    const qb = (scope ? joinEntryAuthors(read).where(scope.where, scope.parameters) : read.where('e.user_id = :userId', { userId }))
       .addSelect('EXTRACT(YEAR FROM e.date)', 'entry_year')
-      .where('e.user_id = :userId', { userId })
       .andWhere("TO_CHAR(e.date, 'MM-DD') = :mmdd", { mmdd })
       .andWhere('EXTRACT(YEAR FROM e.date) < :currentYear', { currentYear: on.year })
       .andWhere('e.sealed_until IS NULL')

@@ -167,6 +167,42 @@ describeContract('shared-diaries', (context) => {
     carolSocket.socket.close();
   });
 
+  it('reads the shared entries in Highlights, comfort reads, the reader, random and open tasks, and keeps tags per writer', async () => {
+    const { alice, bob } = context;
+    const lastYear = `${Number(todayIso().slice(0, 4)) - 1}${todayIso().slice(4)}`;
+    const memory = await createEntry(context, bob, {
+      text: 'Kite day\n- [ ] Buy string', tags: ['kite', 'gratitude'], format: 'markdown', diaryId: family, date: lastYear,
+    });
+    const asAuthor = { username: bob.username, you: false };
+
+    const highlights = (await call('GET /api/entries/highlights', { as: alice, query: { today: todayIso(), diaryId: String(family) }, status: 200 }))
+      .body as { onThisDay: Record<string, ListedEntry[]> };
+    expect(highlights.onThisDay['1']).toEqual([expect.objectContaining({ id: memory, author: expect.objectContaining(asAuthor) })]);
+    const comfort = (await call('GET /api/entries/comfort-reads', { as: alice, status: 200 })).body as { entries: ListedEntry[] };
+    expect(comfort.entries).toEqual([expect.objectContaining({ id: memory, author: expect.objectContaining(asAuthor) })]);
+    const read = (await call('GET /api/entries/reader', { as: alice, query: { entryId: String(memory) }, status: 200 })).body as { entry: ListedEntry };
+    expect(read.entry.author).toMatchObject(asAuthor);
+    const random = await call('GET /api/entries/random', { as: alice, query: { diaryId: String(family), tags: 'gratitude' }, status: 200 });
+    expect(random.body).toMatchObject({ id: memory });
+    const tasks = (await call('GET /api/entries/open-tasks', { as: alice, status: 200 })).body as {
+      tasks: { entryId: number; line: number; text: string; author?: object }[];
+    };
+    expect(tasks.tasks).toEqual([expect.objectContaining({ entryId: memory, author: expect.objectContaining(asAuthor) })]);
+    await call('PATCH /api/entries/{id}/tasks', { as: alice, params: { id: memory }, json: { line: 1, checked: true, text: 'Buy string' }, status: 200 });
+
+    // carol, in no shared diary, reaches none of it
+    expect(((await call('GET /api/entries/comfort-reads', { as: carol, status: 200 })).body as { entries: unknown[] }).entries).toEqual([]);
+    await call('GET /api/entries/reader', { as: carol, query: { entryId: String(memory) }, status: 404, code: 'ENTRY_READER_NOT_FOUND' });
+    await call('PATCH /api/entries/{id}/tasks', { as: carol, params: { id: memory }, json: { line: 1, checked: false }, status: 404, code: 'ENTRY_NOT_FOUND' });
+
+    const usage = (await call('GET /api/entries/tags', { as: alice, status: 200 })).body as { tags: { tag: string; count: number; sharedCount: number }[] };
+    expect(usage.tags).toEqual(expect.arrayContaining([{ tag: 'kite', count: 0, sharedCount: 1 }]));
+    await call('PATCH /api/entries/tags/rename', { as: alice, json: { oldTag: 'kite', newTag: 'flight' }, status: 404, code: 'TAG_NOT_FOUND' });
+    await call('DELETE /api/entries/tags', { as: alice, query: { tag: 'gratitude' }, status: 200 });
+    const kept = (await call('GET /api/entries/by-date', { as: bob, query: { id: String(memory) }, status: 200 })).body as { entry: { tags: string[] } };
+    expect(kept.entry.tags).toEqual(['kite', 'gratitude']);
+  });
+
   it('removes a member at once, keeping what they wrote with the owner, and lets an invitee decline', async () => {
     const { alice, bob } = context;
     const bobEntry = (await familyEntries(bob)).find((entry) => entry.user_id === bob.id)!.id;

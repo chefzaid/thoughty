@@ -10,6 +10,7 @@ import { placedAttachmentIds } from '../../utils/inlineImages';
 import type { Language } from '../../utils/translations';
 import { diaryAiMode } from '../../utils/diaryAi';
 import { DiaryAiContext } from '../DiaryAi/diaryAiScope';
+import EntryAuthorChip from '../SharedDiaries/EntryAuthorChip';
 
 interface ReaderEntryProps {
   readonly entry: Entry;
@@ -23,7 +24,7 @@ interface ReaderEntryProps {
 /**
  * One entry as the reader shows it: the day (and time), the title, and the text as the journal renders it
  * (Markdown, mentions, read-only task boxes, its own pictures where it places them, the other files below),
- * with nothing to edit, tag or count.
+ * with nothing to edit, tag or count. An entry of a diary shared with the reader says who wrote it.
  */
 export default function ReaderEntry({ entry, headingId, language, theme, t }: ReaderEntryProps) {
   const placed = entry.format === 'markdown' ? placedAttachmentIds(entry.content) : new Set<number>();
@@ -42,6 +43,11 @@ export default function ReaderEntry({ entry, headingId, language, theme, t }: Re
           </>
         )}
       </h2>
+      {entry.author && (
+        <p className="entry-reader-author">
+          <EntryAuthorChip entry={entry} t={t} />
+        </p>
+      )}
       {entry.title && <h3 className="entry-reader-title">{entry.title}</h3>}
       <div className={`entry-reader-text privacy-text${entry.format === 'markdown' ? '' : ' whitespace-pre-wrap'}`}>
         <EntryContentRenderer content={entry.content} format={entry.format} attachments={entry.attachments} theme={theme} t={t} />
