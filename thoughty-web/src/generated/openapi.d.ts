@@ -8829,6 +8829,45 @@ export interface components {
         };
         /**
          * @example {
+         *       "id": 2,
+         *       "username": "maya",
+         *       "avatarUrl": null,
+         *       "you": false,
+         *       "formerMember": false,
+         *       "entries": 12,
+         *       "words": 3400
+         *     }
+         */
+        StatsWriterDto: {
+            /**
+             * @description Null for a member who left and whose account is gone
+             * @example 2
+             */
+            id: number | null;
+            /** @example maya */
+            username: string | null;
+            /** @example null */
+            avatarUrl: string | null;
+            /**
+             * @description Whether it is you
+             * @example false
+             */
+            you: boolean;
+            /**
+             * @description Whether they left the diary; what they wrote there is now its owner’s
+             * @example false
+             */
+            formerMember: boolean;
+            /** @example 12 */
+            entries: number;
+            /**
+             * @description Words, sealed time capsules left out
+             * @example 3400
+             */
+            words: number;
+        };
+        /**
+         * @example {
          *       "totalThoughts": 120,
          *       "averageWordsPerEntry": 184,
          *       "averageReadingTimeMinutes": 1,
@@ -9058,7 +9097,18 @@ export interface components {
          *             "count": 6
          *           }
          *         ]
-         *       }
+         *       },
+         *       "writers": [
+         *         {
+         *           "id": 2,
+         *           "username": "maya",
+         *           "avatarUrl": null,
+         *           "you": false,
+         *           "formerMember": false,
+         *           "entries": 12,
+         *           "words": 3400
+         *         }
+         *       ]
          *     }
          */
         StatsResponseDto: {
@@ -9155,6 +9205,8 @@ export interface components {
             records: components["schemas"]["StatsRecordsDto"];
             /** @description The words used most in this month’s entries, in the writer’s month (`today`), without common English and French words */
             topWords: components["schemas"]["StatsTopWordsDto"];
+            /** @description Only for a shared diary picked (`diaryId`), whose stats count every member’s entries the reader may reach (never another member’s sealed or locked entry): each writer, most entries first. Goals, streaks and the AI analyses read the reader’s own entries only */
+            writers?: components["schemas"]["StatsWriterDto"][];
         };
         /**
          * @example {
@@ -9392,7 +9444,7 @@ export interface components {
         PreviewImportDto: {
             /** @description File content to preview */
             content: string;
-            /** @description Diary ID */
+            /** @description Diary ID: one of the writer’s own, or one shared with them (its entries come in private, as the importer’s) */
             diaryId?: number;
         };
         /**
@@ -9512,7 +9564,7 @@ export interface components {
              * @default true
              */
             skipDuplicates: boolean;
-            /** @description Diary ID */
+            /** @description Diary ID: one of the writer’s own, or one shared with them (its entries come in private, as the importer’s) */
             diaryId?: number;
         };
         /**
@@ -16398,7 +16450,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE";
         /**
          * @example {
          *       "statusCode": 401,
@@ -23713,7 +23765,18 @@ export interface operations {
                      *             "count": 6
                      *           }
                      *         ]
-                     *       }
+                     *       },
+                     *       "writers": [
+                     *         {
+                     *           "id": 2,
+                     *           "username": "maya",
+                     *           "avatarUrl": null,
+                     *           "you": false,
+                     *           "formerMember": false,
+                     *           "entries": 12,
+                     *           "words": 3400
+                     *         }
+                     *       ]
                      *     }
                      */
                     "application/json": components["schemas"]["StatsResponseDto"];
@@ -23914,7 +23977,7 @@ export interface operations {
     IoController_export: {
         parameters: {
             query?: {
-                /** @description Diary ID to filter export */
+                /** @description Diary ID to filter export: one of the writer’s own, or one shared with them. A shared diary its owner exports holds every member’s entries the owner may reach, each with its `author` (never another member’s sealed or locked entry, nor their place); a co-writer’s export of it holds their own entries only */
                 diaryId?: number;
                 /** @description Include visibility field in export */
                 includeVisibility?: boolean;
@@ -24670,7 +24733,7 @@ export interface operations {
                 savedSearchId?: number;
                 /** @description Comma-separated IDs of the hand-picked entries (source=entries), at most 500 */
                 entryIds?: string;
-                /** @description Diary ID to build a journal book from (source=journal) */
+                /** @description Diary ID to build a journal book from (source=journal): one of the writer’s own, or one shared with them. The owner’s book of a shared diary holds every member’s entries they may reach, each naming its writer, and is never woven or framed by AI (`400 BOOK_AI_SHARED_ENTRIES`); a co-writer’s holds their own entries only */
                 diaryId?: number;
                 /** @description Book output format */
                 format?: "pdf" | "epub" | "html" | "md";
@@ -24903,7 +24966,7 @@ export interface operations {
                 savedSearchId?: number;
                 /** @description Comma-separated IDs of the hand-picked entries (source=entries), at most 500 */
                 entryIds?: string;
-                /** @description Diary ID to build a journal book from (source=journal) */
+                /** @description Diary ID to build a journal book from (source=journal): one of the writer’s own, or one shared with them. The owner’s book of a shared diary holds every member’s entries they may reach, each naming its writer, and is never woven or framed by AI (`400 BOOK_AI_SHARED_ENTRIES`); a co-writer’s holds their own entries only */
                 diaryId?: number;
                 /** @description Book output format */
                 format?: "pdf" | "epub" | "html" | "md";
@@ -25011,7 +25074,7 @@ export interface operations {
                 savedSearchId?: number;
                 /** @description Comma-separated IDs of the hand-picked entries (source=entries), at most 500 */
                 entryIds?: string;
-                /** @description Diary ID to build a journal book from (source=journal) */
+                /** @description Diary ID to build a journal book from (source=journal): one of the writer’s own, or one shared with them. The owner’s book of a shared diary holds every member’s entries they may reach, each naming its writer, and is never woven or framed by AI (`400 BOOK_AI_SHARED_ENTRIES`); a co-writer’s holds their own entries only */
                 diaryId?: number;
                 /** @description Book output format */
                 format?: "pdf" | "epub" | "html" | "md";
@@ -25101,7 +25164,7 @@ export interface operations {
                 savedSearchId?: number;
                 /** @description Comma-separated IDs of the hand-picked entries (source=entries), at most 500 */
                 entryIds?: string;
-                /** @description Diary ID to build a journal book from (source=journal) */
+                /** @description Diary ID to build a journal book from (source=journal): one of the writer’s own, or one shared with them. The owner’s book of a shared diary holds every member’s entries they may reach, each naming its writer, and is never woven or framed by AI (`400 BOOK_AI_SHARED_ENTRIES`); a co-writer’s holds their own entries only */
                 diaryId?: number;
                 /** @description Book output format */
                 format?: "pdf" | "epub" | "html" | "md";
@@ -25198,7 +25261,7 @@ export interface operations {
                 savedSearchId?: number;
                 /** @description Comma-separated IDs of the hand-picked entries (source=entries), at most 500 */
                 entryIds?: string;
-                /** @description Diary ID to build a journal book from (source=journal) */
+                /** @description Diary ID to build a journal book from (source=journal): one of the writer’s own, or one shared with them. The owner’s book of a shared diary holds every member’s entries they may reach, each naming its writer, and is never woven or framed by AI (`400 BOOK_AI_SHARED_ENTRIES`); a co-writer’s holds their own entries only */
                 diaryId?: number;
                 /** @description Book output format */
                 format?: "pdf" | "epub" | "html" | "md";
@@ -32953,7 +33016,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description The memoir is already started */
+            /** @description The memoir is already started, or the chosen diary is shared (`SHARED_DIARY_LOCKED_OUT`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -32962,7 +33025,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 409,
-                     *       "message": "The memoir is already started",
+                     *       "message": "The memoir is already started, or the chosen diary is shared (`SHARED_DIARY_LOCKED_OUT`)",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
                      *     }
@@ -33107,6 +33170,23 @@ export interface operations {
                      *       "message": "The memoir is not started or the diary does not belong to you",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The chosen diary is shared (`SHARED_DIARY_LOCKED_OUT`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The chosen diary is shared (`SHARED_DIARY_LOCKED_OUT`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
                      *     }
                      */
                     "application/json": components["schemas"]["ApiErrorResponse"];
@@ -36044,7 +36124,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description The entry is sealed as a time capsule, or it (or an entry of the book) is locked */
+            /** @description The entry is sealed as a time capsule, or it (or an entry of the book) is locked (`CONTENT_LOCKED_PRIVATE`), or the book holds other members’ entries of a shared diary (`BOOK_SHARED_DIARY_PRIVATE`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -36053,7 +36133,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 409,
-                     *       "message": "The entry is sealed as a time capsule, or it (or an entry of the book) is locked",
+                     *       "message": "The entry is sealed as a time capsule, or it (or an entry of the book) is locked (`CONTENT_LOCKED_PRIVATE`), or the book holds other members’ entries of a shared diary (`BOOK_SHARED_DIARY_PRIVATE`)",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
                      *     }

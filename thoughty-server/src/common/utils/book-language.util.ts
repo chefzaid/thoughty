@@ -13,6 +13,10 @@ export function resolveBookLanguage(language: string | undefined): BookLanguage 
 
 export interface BookCopy {
   byAuthor: (author: string) => string;
+  /** Who wrote an entry, in a book of a whole shared diary. */
+  writtenBy: (writer: string) => string;
+  /** A co-writer who left a shared diary and whose account is gone. */
+  formerMember: string;
   coverAlt: (title: string) => string;
   titlePage: string;
   dedication: string;
@@ -41,6 +45,8 @@ export interface BookCopy {
 const BOOK_COPY: Record<BookLanguage, BookCopy> = {
   en: {
     byAuthor: (author) => `by ${author}`,
+    writtenBy: (writer) => `Written by ${writer}`,
+    formerMember: 'a former member',
     coverAlt: (title) => `${title} cover`,
     titlePage: 'Title Page',
     dedication: 'Dedication',
@@ -63,6 +69,8 @@ const BOOK_COPY: Record<BookLanguage, BookCopy> = {
   },
   fr: {
     byAuthor: (author) => `par ${author}`,
+    writtenBy: (writer) => `Écrit par ${writer}`,
+    formerMember: 'un ancien membre',
     coverAlt: (title) => `Couverture de ${title}`,
     titlePage: 'Page de titre',
     dedication: 'Dédicace',

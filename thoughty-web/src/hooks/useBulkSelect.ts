@@ -5,6 +5,7 @@ import type { AiAnswer, RephraseMode } from '../services/api/aiService';
 import type { EntryAudienceInput } from '../services/api/audiencesService';
 import { textAiForDiary } from '../services/localModel/localAiService';
 import { pluralPhrase } from '../utils/pluralPhrase';
+import { isReadersOwnEntry, type DiaryOwnership } from '../components/SharedDiaries/sharedEntries';
 import { useApiServices } from './useApiServices';
 import type { Notifier } from './useAppNotice';
 
@@ -75,7 +76,9 @@ const inDayOrder = (ids: number[], entries: Entry[]): number[] => {
  * converter (Make a book); without it that action does nothing. `onDeleted` hears which entries went to the
  * recycle bin, oldest day first and in their order within the day. Rephrasing leaves the entries of a diary
  * with AI off or asking each time (among `diaries`) as they are, and so those the server refuses for it, after
- * which `onDiaryAiOff` reloads the diaries; it sends those of a diary on the writer's own model to that model.
+ * which `onDiaryAiOff` reloads the diaries; it sends those of a diary on the writer's own model to that model. Another
+ * member's entry of a shared diary is never sent to any AI (ADR 0026: AI on an entry is its author's), so it stays as
+ * it is too.
  */
 export const useBulkSelect = (
   onComplete: () => void,
@@ -83,7 +86,7 @@ export const useBulkSelect = (
   { notify, t, language }: Notifier,
   onMakeBook?: (entryIds: number[]) => void,
   onDeleted?: (entryIds: number[]) => void,
-  diaries: readonly Pick<Diary, 'id' | 'aiMode'>[] = [],
+  diaries: readonly (Pick<Diary, 'id' | 'aiMode'> & DiaryOwnership)[] = [],
   onDiaryAiOff?: () => void,
 ) => {
   const { entriesService, aiService, localAiService } = useApiServices();
@@ -128,8 +131,11 @@ export const useBulkSelect = (
       .map((id) => entries.find((entry) => entry.id === id))
       .filter((entry): entry is Entry => Boolean(entry));
     // Many entries at once have no single text to show, so an entry of a diary that asks each time is left out too;
-    // one of a diary on the writer's own model goes to that model from this browser
-    const rephrasable = selectedEntries.filter((entry) => ['on', 'local'].includes(diaryAiMode(diaries, entry.diary_id)));
+    // one of a diary on the writer's own model goes to that model from this browser. Only the writer's own entries go:
+    // another member's entry of a shared diary is that member's to send to an AI
+    const rephrasable = selectedEntries.filter((entry) => (
+      isReadersOwnEntry(entry, diaries) && ['on', 'local'].includes(diaryAiMode(diaries, entry.diary_id))
+    ));
 
     if (rephrasable.length === 0) {
       notify(t('bulkRephraseNoEntries'));
@@ -137,7 +143,7 @@ export const useBulkSelect = (
     }
 
     let updatedCount = 0;
-    // An entry of a diary with AI off or set to ask is never sent, so it stays unchanged
+    // An entry of a diary with AI off or set to ask, or another member's, is never sent, so it stays unchanged
     let unchangedCount = selectedEntries.length - rephrasable.length;
     let failedCount = 0;
     // Entries the server refused because their diary's AI mode was changed elsewhere stay unchanged too

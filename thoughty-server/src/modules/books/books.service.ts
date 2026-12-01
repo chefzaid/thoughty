@@ -47,6 +47,8 @@ interface SourcedBook {
   source: BookVersionSource;
   /** Whether a chapter holds an entry of a diary with AI off or set to ask, which no AI narrative or framing may read. */
   holdsAiOffEntries: boolean;
+  /** Whether a chapter holds another member's entry of a shared diary, which no AI of the writer's may read (ADR 0026). */
+  holdsOthersEntries: boolean;
 }
 
 /** A dedication or epigraph as the book prints it, refused with `code` when it is longer than `maxLength`. */
@@ -99,7 +101,7 @@ export class BooksService {
     const dedication = bookPageText(query.dedication, MAX_BOOK_DEDICATION_LENGTH, 'BOOK_DEDICATION_TOO_LONG', 'dedication');
     const epigraph = bookPageText(query.epigraph, MAX_BOOK_EPIGRAPH_LENGTH, 'BOOK_EPIGRAPH_TOO_LONG', 'epigraph');
     // The book's own words follow the writer's app language, as the opt-in emails do
-    const [{ entries, source, defaultTitle }, author, eras, config] = await Promise.all([
+    const [{ entries, source, defaultTitle, writers }, author, eras, config] = await Promise.all([
       this.entrySource.select(userId, query),
       this.resolveAuthor(userId, query.author),
       query.chapterMode === 'eras' ? this.lifeEras.findAll(userId) : Promise.resolve([]),
@@ -109,7 +111,8 @@ export class BooksService {
 
     const title = query.title?.trim() || defaultTitle || bookCopy(language).defaultBookTitle;
 
-    const book = buildBook(entries, {
+    // A book of a whole shared diary names who wrote each entry
+    const book = buildBook(writers ? entries.map((entry) => ({ ...entry, writer: writers.get(entry.id) ?? '' })) : entries, {
       title,
       author,
       chapterMode: query.chapterMode,
@@ -124,8 +127,15 @@ export class BooksService {
     });
     // A diary that asks before each AI request is left out of AI weaving as well: a whole book has no single text to show
     const aiOffIds = new Set(entries.filter((entry) => entry.diaryAiOff || entry.diaryAiAsk).map((entry) => entry.id));
-    const holdsAiOffEntries = book.chapters.some((chapter) => chapter.entries.some((entry) => aiOffIds.has(entry.id ?? 0)));
-    return { book: { ...book, dedication, epigraph, closingPage: query.closingPage === true }, source, holdsAiOffEntries };
+    // Only a book of a shared diary its writer owns holds other members' entries (it names their writers)
+    const othersIds = new Set(writers ? entries.filter((entry) => entry.userId !== userId).map((entry) => entry.id) : []);
+    const holds = (ids: Set<number>) => book.chapters.some((chapter) => chapter.entries.some((entry) => ids.has(entry.id ?? 0)));
+    return {
+      book: { ...book, dedication, epigraph, closingPage: query.closingPage === true },
+      source,
+      holdsAiOffEntries: holds(aiOffIds),
+      holdsOthersEntries: holds(othersIds),
+    };
   }
 
   async preview(userId: number, query: BookQueryDto): Promise<BookPreviewResponseDto> {
@@ -190,8 +200,12 @@ export class BooksService {
     query: BookQueryDto,
     coverImage?: Express.Multer.File,
   ): Promise<BookFile> {
-    const { book, source, holdsAiOffEntries } = await this.buildSourcedBook(userId, query);
-    if (holdsAiOffEntries && (query.narrative !== false || query.chapterFraming === true)) {
+    const { book, source, holdsAiOffEntries, holdsOthersEntries } = await this.buildSourcedBook(userId, query);
+    const wovenByAi = query.narrative !== false || query.chapterFraming === true;
+    if (holdsOthersEntries && wovenByAi) {
+      throw apiError(BadRequestException, 'BOOK_AI_SHARED_ENTRIES');
+    }
+    if (holdsAiOffEntries && wovenByAi) {
       throw apiError(BadRequestException, 'BOOK_AI_DIARY_OFF');
     }
     book.cover = createBookCover(query.coverTheme, coverImage);

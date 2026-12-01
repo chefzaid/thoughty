@@ -203,6 +203,53 @@ describeContract('shared-diaries', (context) => {
     expect(kept.entry.tags).toEqual(['kite', 'gratitude']);
   });
 
+  it('makes the whole diary’s book, export and stats for its owner, a co-writer’s own copy, and leaves AI to each writer', async () => {
+    const { alice, bob } = context;
+    const bobsText = 'The kids flew a kite';
+    const aliceEntry = (await familyEntries(alice)).find((entry) => entry.user_id === alice.id)!.id;
+
+    const json = /^application\/json/;
+    const whole = await call('GET /api/io/export', { as: alice, query: { diaryId: String(family), format: 'json' }, status: 200, contentType: json });
+    const exported = (whole.body as { entries: { content: string; author?: string }[] }).entries;
+    expect(exported.find((entry) => entry.content === bobsText)?.author).toBe(bob.username);
+    expect(String(whole.headers['content-disposition'])).toContain('thoughty_Family_');
+    const bobs = await call('GET /api/io/export', { as: bob, query: { diaryId: String(family), format: 'json' }, status: 200, contentType: json });
+    const bobsOwn = (bobs.body as { entries: { content: string; author?: string }[] }).entries;
+    expect(bobsOwn.length).toBeGreaterThan(0);
+    expect(bobsOwn.every((entry) => entry.author === undefined && !entry.content.includes('Sunday lunch'))).toBe(true);
+
+    const book = await call('GET /api/books/export', {
+      as: alice, query: { diaryId: String(family), narrative: 'false', format: 'md' }, status: 200, contentType: /^text\/markdown/,
+    });
+    // Markdown escapes the writer's underscore and hyphen
+    expect(book.text).toContain(`*Written by ${bob.username.replaceAll(/[_-]/g, String.raw`\$&`)}*`);
+    await call('GET /api/books/export', { as: alice, query: { diaryId: String(family), format: 'md' }, status: 400, code: 'BOOK_AI_SHARED_ENTRIES' });
+
+    const stats = (await call('GET /api/stats', { as: bob, query: { diaryId: String(family) }, status: 200 })).body as {
+      writers?: { username: string; you: boolean }[];
+    };
+    expect(stats.writers?.map((writer) => writer.username).sort()).toEqual([alice.username, bob.username].sort());
+    const allStats = (await call('GET /api/stats', { as: bob, status: 200 })).body as { writers?: unknown };
+    expect(allStats.writers).toBeUndefined();
+
+    // AI on an entry is its writer's
+    await call('POST /api/ai/summarize', { as: bob, json: { entryId: aliceEntry }, status: 404, code: 'ENTRY_NOT_FOUND' });
+    await call('GET /api/ai/history/{entryId}', { as: bob, params: { entryId: aliceEntry }, status: 404, code: 'ENTRY_NOT_FOUND' });
+
+    // A co-writer imports into the diary: the entries are theirs, private
+    const imported = await call('POST /api/io/import', {
+      as: bob,
+      json: { content: JSON.stringify({ entries: [{ date: todayIso(), content: 'Imported by bob', tags: [], visibility: 'public' }] }), diaryId: family },
+      status: 200,
+    });
+    expect(imported.body).toMatchObject({ importedCount: 1 });
+    const mine = (await familyEntries(alice)).find((entry) => entry.user_id === bob.id && entry.author?.username === bob.username);
+    expect(mine).toBeDefined();
+    await call('POST /api/io/import', {
+      as: carol, json: { content: JSON.stringify({ entries: [{ date: todayIso(), content: 'Not mine', tags: [] }] }), diaryId: family }, status: 404, code: 'DIARY_NOT_FOUND',
+    });
+  });
+
   it('removes a member at once, keeping what they wrote with the owner, and lets an invitee decline', async () => {
     const { alice, bob } = context;
     const bobEntry = (await familyEntries(bob)).find((entry) => entry.user_id === bob.id)!.id;

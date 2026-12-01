@@ -2,7 +2,7 @@ import type { BookCover } from './book-cover-style.util';
 import type { EmbeddedBookImage } from './book-image.util';
 import type { BookEra } from './book-era.util';
 import type { BookInteriorTheme } from './book-interior.util';
-import { formatBookDate, type BookLanguage } from './book-language.util';
+import { bookCopy, formatBookDate, type BookLanguage } from './book-language.util';
 
 export type ChapterOrder = 'alpha' | 'entries' | 'chrono';
 export type TagScope = 'all' | 'first';
@@ -21,6 +21,11 @@ export interface BookEntry {
   images?: EmbeddedBookImage[];
   /** The entry's place as the book prints it under its date; only in a book made with places included. */
   place?: string;
+  /**
+   * Who wrote the entry, in a book or a document of a whole shared diary (ADR 0026): printed under its date. Empty
+   * for a former member whose account is gone, whom the book names in its own words.
+   */
+  writer?: string;
 }
 
 export interface BookChapter {
@@ -87,6 +92,17 @@ export function bookEntryHeading(
 ): string | null {
   const parts = [includeDates ? formatBookEntryDate(entry, language) : null, entry.title || null].filter(Boolean);
   return parts.length > 0 ? parts.join(' · ') : null;
+}
+
+/**
+ * The line a book prints under an entry's date: who wrote it, in a book of a whole shared diary, and its place, in a
+ * book made with places; undefined without either.
+ */
+export function bookEntryByline(entry: Pick<BookEntry, 'writer' | 'place'>, language?: BookLanguage): string | undefined {
+  const copy = bookCopy(language);
+  const writer = entry.writer === undefined ? null : copy.writtenBy(entry.writer || copy.formerMember);
+  const parts = [writer, entry.place || null].filter(Boolean);
+  return parts.length > 0 ? parts.join(' · ') : undefined;
 }
 
 export interface RenderBookOptions {

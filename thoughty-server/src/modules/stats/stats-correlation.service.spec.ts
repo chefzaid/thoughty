@@ -68,7 +68,7 @@ describe('StatsCorrelationService', () => {
   it('scopes the analysis to a diary', async () => {
     await service.analyze(7, 3);
 
-    expect(queryBuilder.where).toHaveBeenCalledWith('entry.user_id = :userId', { userId: 7 });
+    expect(queryBuilder.where).toHaveBeenCalledWith('entry.user_id = :userId', { userId: 7, sharedDiaryIds: [] });
     expect(queryBuilder.andWhere).toHaveBeenCalledWith('entry.diary_id = :diaryId', {
       diaryId: 3,
     });

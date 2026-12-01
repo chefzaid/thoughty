@@ -303,11 +303,16 @@ export const API_ERROR_MESSAGES = {
   SHARED_DIARY_OWNER_ONLY: 'Only the owner of this diary can do this',
   SHARED_DIARY_NOT_SHAREABLE: 'Your default diary, a locked diary and your memoir diary cannot be shared',
   SHARED_DIARY_ALREADY_MEMBER: 'This writer is already in this diary or invited to it',
-  // 409: a diary with co-writers or invites cannot be locked or become the default diary.
-  SHARED_DIARY_LOCKED_OUT: 'A shared diary cannot be locked or made your default diary',
+  // 409: a diary with co-writers or invites cannot be locked, become the default diary or hold the memoir.
+  SHARED_DIARY_LOCKED_OUT: 'A shared diary cannot be locked, made your default diary or hold your memoir',
   SHARED_DIARY_INVITE_NOT_FOUND: 'Invite not found',
   // 403: only an entry's writer makes it public or shares it with selected people, pins it or deletes its history.
   SHARED_DIARY_AUTHOR_ONLY: 'Only the writer of this entry can do this',
+  // 400: a book holding other members' entries is never woven or framed by AI, which reads only its writer's entries.
+  BOOK_AI_SHARED_ENTRIES:
+    'This book holds entries other members of a shared diary wrote, which no AI reads but theirs. Turn off the AI narrative and chapter framing.',
+  // 409: a saved book holding other members' entries stays with the diary's members.
+  BOOK_SHARED_DIARY_PRIVATE: 'A book holding other members’ entries of a shared diary cannot be shared by link',
 } as const;
 
 export type ApiErrorCode = keyof typeof API_ERROR_MESSAGES;

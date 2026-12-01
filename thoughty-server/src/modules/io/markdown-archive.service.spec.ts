@@ -8,12 +8,15 @@ import { ConfigService } from '@/modules/config';
 import { MarkdownArchiveService, MAX_ARCHIVE_VIDEO_BYTES } from './markdown-archive.service';
 import { noTimeCapsules } from '@/modules/time-capsules/time-capsules.test-helpers';
 import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.service';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 
 describe('MarkdownArchiveService', () => {
   let service: MarkdownArchiveService;
   let entries: Array<Partial<Entry>>;
   let queryBuilder: Record<string, jest.Mock>;
-  let diaryRepository: { find: jest.Mock };
+  let diaryRepository: { query: jest.Mock };
+  let sharedDiaries: ReturnType<typeof sharedDiaryAccessStub>;
   let attachmentsService: { getFileBuffer: jest.Mock };
   let configService: { getConfig: jest.Mock };
   let timeCapsules: { reveal: jest.Mock };
@@ -51,7 +54,8 @@ describe('MarkdownArchiveService', () => {
       addOrderBy: jest.fn().mockReturnThis(),
       getMany: jest.fn(async () => entries),
     };
-    diaryRepository = { find: jest.fn().mockResolvedValue(diaries) };
+    diaryRepository = { query: jest.fn().mockResolvedValue(diaries) };
+    sharedDiaries = sharedDiaryAccessStub();
     attachmentsService = { getFileBuffer: jest.fn().mockResolvedValue(photo) };
     configService = { getConfig: jest.fn().mockResolvedValue({ language: 'en' }) };
 
@@ -63,6 +67,7 @@ describe('MarkdownArchiveService', () => {
         { provide: AttachmentsService, useValue: attachmentsService },
         { provide: ConfigService, useValue: configService },
         noTimeCapsules(),
+        { provide: SharedDiaryAccessService, useValue: sharedDiaries },
       ],
     }).compile();
     service = moduleRef.get(MarkdownArchiveService);
@@ -144,6 +149,29 @@ describe('MarkdownArchiveService', () => {
     expect(queryBuilder.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 2 });
     expect(filename).toBe('thoughty_Travel__Spain_2026-11-01.zip');
     expect(Object.keys(zip.files)).toContain('Travel- Spain/2024/2024-03-05.md');
+  });
+
+  it('archives a shared diary its writer owns whole, each entry naming its writer', async () => {
+    sharedDiaries.ownedSharedDiaryIds.mockResolvedValue([2]);
+    queryBuilder.leftJoin = jest.fn().mockReturnThis();
+    queryBuilder.addSelect = jest.fn().mockReturnThis();
+    entries = [
+      { ...baseEntry, id: 1, userId: 7, diaryId: 2, date: '2026-10-27', index: 1, content: 'Mine', user: { username: 'ana' } as never },
+      { ...baseEntry, id: 2, userId: 8, diaryId: 2, date: '2026-10-27', index: 1, title: 'Ben', content: 'His', user: { username: 'ben' } as never },
+      { ...baseEntry, id: 3, userId: 7, diaryId: 2, date: '2026-10-28', index: 2, content: 'Left', byFormerMember: true, formerAuthor: null },
+    ];
+
+    const { zip } = await buildArchive(2);
+
+    expect(queryBuilder.where).toHaveBeenCalledWith(expect.stringContaining(':sharedDiaryIds'), { userId: 7, sharedDiaryIds: [2] });
+    expect(await zip.file('Travel- Spain/2026/2026-10-27.md')!.async('string')).toContain('author: "ana"');
+    expect(await zip.file('Travel- Spain/2026/2026-10-27 Ben.md')!.async('string')).toContain('author: "ben"');
+    expect(await zip.file('Travel- Spain/2026/2026-10-28.md')!.async('string')).toContain('author: "a former member"');
+
+    // Of the writer's own entries only, no file names a writer
+    sharedDiaries.ownedSharedDiaryIds.mockResolvedValue([]);
+    const own = await buildArchive(2);
+    expect(await own.zip.file('Travel- Spain/2026/2026-10-27.md')!.async('string')).not.toContain('author:');
   });
 
   it('refuses a diary the writer does not own before anything is written', async () => {

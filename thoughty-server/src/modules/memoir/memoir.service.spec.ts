@@ -58,7 +58,7 @@ describe('MemoirService', () => {
     };
     diaryRepository = { findOne: jest.fn().mockResolvedValue(null) };
     userRepository = { findOne: jest.fn().mockResolvedValue({ id: 3, email: 'writer@example.com', emailVerified: true }) };
-    diariesService = { create: jest.fn().mockResolvedValue({ id: 11 }), findByName: jest.fn().mockResolvedValue(null) };
+    diariesService = { create: jest.fn().mockResolvedValue({ id: 11 }), findByName: jest.fn().mockResolvedValue(null), isShared: jest.fn().mockResolvedValue(false) };
     emailService = { isConfigured: jest.fn().mockReturnValue(true) };
     photoAnswerRepository = { find: jest.fn().mockResolvedValue([]) };
     service = new MemoirService(
@@ -249,6 +249,15 @@ describe('MemoirService', () => {
 
       diaryRepository.findOne.mockResolvedValueOnce(null);
       await expect(service.start(3, { ...start, diaryId: 99 })).rejects.toThrow(NotFoundException);
+    });
+
+    it('refuses a shared diary for the memoir, which is the writer’s own (409 SHARED_DIARY_LOCKED_OUT)', async () => {
+      diaryRepository.findOne.mockResolvedValue({ id: 4, userId: 3 });
+      diariesService.isShared.mockResolvedValue(true);
+
+      await expectApiError(service.start(3, { ...start, diaryId: 4 }), ConflictException, 'SHARED_DIARY_LOCKED_OUT');
+      expect(diariesService.isShared).toHaveBeenCalledWith(4);
+      expect(programRepository.insert).not.toHaveBeenCalled();
     });
 
     it('refuses a second program, an unknown time zone, and a concurrent duplicate start', async () => {

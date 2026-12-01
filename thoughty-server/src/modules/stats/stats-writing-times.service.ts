@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Entry } from '@/database/entities';
 import type { StatsWritingTimesDto } from './dto';
-import { ENTRY_LOCAL_HOUR_SQL, ENTRY_LOCAL_WEEKDAY_SQL } from './stats-sql';
+import { ENTRY_LOCAL_HOUR_SQL, ENTRY_LOCAL_WEEKDAY_SQL, statsScope } from './stats-sql';
 import { readableEntrySql } from '@/common/content-lock';
 
 /**
@@ -25,14 +25,14 @@ export class StatsWritingTimesService {
   ) {}
 
   /** `timeZone` is already checked (`@WritersTimeZone()`); UTC without one. */
-  async analyze(userId: number, diaryId?: number, timeZone = 'UTC'): Promise<StatsWritingTimesDto> {
+  async analyze(userId: number, diaryId?: number, timeZone = 'UTC', sharedDiaryIds: readonly number[] = []): Promise<StatsWritingTimesDto> {
     const query = this.entryRepository
       .createQueryBuilder('e')
       .select(ENTRY_LOCAL_HOUR_SQL, 'hour')
       .addSelect(ENTRY_LOCAL_WEEKDAY_SQL, 'weekday')
       .addSelect(UNTIMED_IMPORT_SQL, 'untimed_import')
       .addSelect('COUNT(*)', 'entries')
-      .where('e.user_id = :userId', { userId })
+      .where(...statsScope('e', userId, sharedDiaryIds))
       .andWhere(readableEntrySql(userId))
       .setParameter('timeZone', timeZone)
       .groupBy('hour')

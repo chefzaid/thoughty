@@ -8848,7 +8848,18 @@
                         "count": 6
                       }
                     ]
-                  }
+                  },
+                  "writers": [
+                    {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false,
+                      "entries": 12,
+                      "words": 3400
+                    }
+                  ]
                 }
               }
             }
@@ -9106,7 +9117,7 @@
             "name": "diaryId",
             "required": false,
             "in": "query",
-            "description": "Diary ID to filter export",
+            "description": "Diary ID to filter export: one of the writer’s own, or one shared with them. A shared diary its owner exports holds every member’s entries the owner may reach, each with its `author` (never another member’s sealed or locked entry, nor their place); a co-writer’s export of it holds their own entries only",
             "schema": {
               "type": "number"
             }
@@ -10110,7 +10121,7 @@
             "name": "diaryId",
             "required": false,
             "in": "query",
-            "description": "Diary ID to build a journal book from (source=journal)",
+            "description": "Diary ID to build a journal book from (source=journal): one of the writer’s own, or one shared with them. The owner’s book of a shared diary holds every member’s entries they may reach, each naming its writer, and is never woven or framed by AI (`400 BOOK_AI_SHARED_ENTRIES`); a co-writer’s holds their own entries only",
             "schema": {
               "type": "number"
             }
@@ -10630,7 +10641,7 @@
             "name": "diaryId",
             "required": false,
             "in": "query",
-            "description": "Diary ID to build a journal book from (source=journal)",
+            "description": "Diary ID to build a journal book from (source=journal): one of the writer’s own, or one shared with them. The owner’s book of a shared diary holds every member’s entries they may reach, each naming its writer, and is never woven or framed by AI (`400 BOOK_AI_SHARED_ENTRIES`); a co-writer’s holds their own entries only",
             "schema": {
               "type": "number"
             }
@@ -10997,7 +11008,7 @@
             "name": "diaryId",
             "required": false,
             "in": "query",
-            "description": "Diary ID to build a journal book from (source=journal)",
+            "description": "Diary ID to build a journal book from (source=journal): one of the writer’s own, or one shared with them. The owner’s book of a shared diary holds every member’s entries they may reach, each naming its writer, and is never woven or framed by AI (`400 BOOK_AI_SHARED_ENTRIES`); a co-writer’s holds their own entries only",
             "schema": {
               "type": "number"
             }
@@ -11341,7 +11352,7 @@
             "name": "diaryId",
             "required": false,
             "in": "query",
-            "description": "Diary ID to build a journal book from (source=journal)",
+            "description": "Diary ID to build a journal book from (source=journal): one of the writer’s own, or one shared with them. The owner’s book of a shared diary holds every member’s entries they may reach, each naming its writer, and is never woven or framed by AI (`400 BOOK_AI_SHARED_ENTRIES`); a co-writer’s holds their own entries only",
             "schema": {
               "type": "number"
             }
@@ -11703,7 +11714,7 @@
             "name": "diaryId",
             "required": false,
             "in": "query",
-            "description": "Diary ID to build a journal book from (source=journal)",
+            "description": "Diary ID to build a journal book from (source=journal): one of the writer’s own, or one shared with them. The owner’s book of a shared diary holds every member’s entries they may reach, each naming its writer, and is never woven or framed by AI (`400 BOOK_AI_SHARED_ENTRIES`); a co-writer’s holds their own entries only",
             "schema": {
               "type": "number"
             }
@@ -20661,7 +20672,7 @@
             }
           },
           "409": {
-            "description": "The memoir is already started",
+            "description": "The memoir is already started, or the chosen diary is shared (`SHARED_DIARY_LOCKED_OUT`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -20669,7 +20680,7 @@
                 },
                 "example": {
                   "statusCode": 409,
-                  "message": "The memoir is already started",
+                  "message": "The memoir is already started, or the chosen diary is shared (`SHARED_DIARY_LOCKED_OUT`)",
                   "error": "Conflict",
                   "code": "CONFLICT"
                 }
@@ -20795,6 +20806,22 @@
                   "message": "The memoir is not started or the diary does not belong to you",
                   "error": "Not Found",
                   "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The chosen diary is shared (`SHARED_DIARY_LOCKED_OUT`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "The chosen diary is shared (`SHARED_DIARY_LOCKED_OUT`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
                 }
               }
             }
@@ -24185,7 +24212,7 @@
             }
           },
           "409": {
-            "description": "The entry is sealed as a time capsule, or it (or an entry of the book) is locked",
+            "description": "The entry is sealed as a time capsule, or it (or an entry of the book) is locked (`CONTENT_LOCKED_PRIVATE`), or the book holds other members’ entries of a shared diary (`BOOK_SHARED_DIARY_PRIVATE`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -24193,7 +24220,7 @@
                 },
                 "example": {
                   "statusCode": 409,
-                  "message": "The entry is sealed as a time capsule, or it (or an entry of the book) is locked",
+                  "message": "The entry is sealed as a time capsule, or it (or an entry of the book) is locked (`CONTENT_LOCKED_PRIVATE`), or the book holds other members’ entries of a shared diary (`BOOK_SHARED_DIARY_PRIVATE`)",
                   "error": "Conflict",
                   "code": "CONFLICT"
                 }
@@ -33403,6 +33430,64 @@
           ]
         }
       },
+      "StatsWriterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "nullable": true,
+            "example": 2,
+            "description": "Null for a member who left and whose account is gone"
+          },
+          "username": {
+            "type": "string",
+            "nullable": true,
+            "example": "maya"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "you": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether it is you"
+          },
+          "formerMember": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether they left the diary; what they wrote there is now its owner’s"
+          },
+          "entries": {
+            "type": "number",
+            "example": 12
+          },
+          "words": {
+            "type": "number",
+            "example": 3400,
+            "description": "Words, sealed time capsules left out"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "avatarUrl",
+          "you",
+          "formerMember",
+          "entries",
+          "words"
+        ],
+        "example": {
+          "id": 2,
+          "username": "maya",
+          "avatarUrl": null,
+          "you": false,
+          "formerMember": false,
+          "entries": 12,
+          "words": 3400
+        }
+      },
       "StatsResponseDto": {
         "type": "object",
         "properties": {
@@ -33562,6 +33647,13 @@
                 "$ref": "#/components/schemas/StatsTopWordsDto"
               }
             ]
+          },
+          "writers": {
+            "description": "Only for a shared diary picked (`diaryId`), whose stats count every member’s entries the reader may reach (never another member’s sealed or locked entry): each writer, most entries first. Goals, streaks and the AI analyses read the reader’s own entries only",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatsWriterDto"
+            }
           }
         },
         "required": [
@@ -33813,7 +33905,18 @@
                 "count": 6
               }
             ]
-          }
+          },
+          "writers": [
+            {
+              "id": 2,
+              "username": "maya",
+              "avatarUrl": null,
+              "you": false,
+              "formerMember": false,
+              "entries": 12,
+              "words": 3400
+            }
+          ]
         }
       },
       "WritingStreakLastEntryDto": {
@@ -34198,7 +34301,7 @@
           },
           "diaryId": {
             "type": "number",
-            "description": "Diary ID"
+            "description": "Diary ID: one of the writer’s own, or one shared with them (its entries come in private, as the importer’s)"
           }
         },
         "required": [
@@ -34403,7 +34506,7 @@
           },
           "diaryId": {
             "type": "number",
-            "description": "Diary ID"
+            "description": "Diary ID: one of the writer’s own, or one shared with them (its entries come in private, as the importer’s)"
           }
         },
         "required": [
@@ -45405,7 +45508,9 @@
           "SHARED_DIARY_ALREADY_MEMBER",
           "SHARED_DIARY_LOCKED_OUT",
           "SHARED_DIARY_INVITE_NOT_FOUND",
-          "SHARED_DIARY_AUTHOR_ONLY"
+          "SHARED_DIARY_AUTHOR_ONLY",
+          "BOOK_AI_SHARED_ENTRIES",
+          "BOOK_SHARED_DIARY_PRIVATE"
         ],
         "description": "Stable machine-readable code (docs/architecture.md, \"API error codes\"). Every error the API raises carries one; only an unexpected server failure (500) may come without it.",
         "example": "VALIDATION_FAILED"

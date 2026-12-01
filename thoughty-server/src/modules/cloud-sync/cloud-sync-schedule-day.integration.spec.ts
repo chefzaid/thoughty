@@ -1,4 +1,5 @@
 import type { DataSource } from 'typeorm';
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import {
   createPostgresTestDatabase,
   describePostgres,
@@ -35,7 +36,7 @@ describePostgres('PostgreSQL scheduled cloud sync on the writer’s day', () => 
     const settings = dataSource.getRepository(Setting);
     const io = new IoService(entries, settings, dataSource.getRepository(Diary), dataSource.getRepository(User),
       new EntryMentionsService(entries), timeCapsuleServiceOn(dataSource), { getFileBuffer: jest.fn() } as never,
-      { getConfig: async () => ({}) } as never, featureFlagsWith());
+      { getConfig: async () => ({}) } as never, featureFlagsWith(), sharedDiaryAccessOn(dataSource));
     const googleDrive = {
       isConfigured: () => true,
       exchangeCode: async () => ({ accessToken: 'access', refreshToken: 'refresh', expiresAt: Date.now() + 3_600_000 }),

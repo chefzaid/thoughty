@@ -174,6 +174,11 @@ export interface ImportExportProps {
     readonly language?: Language;
     readonly diaryId?: number | null;
     readonly diaryName?: string;
+    /**
+     * The writer's part in the shared diary picked (ADR 0026): its owner exports it and makes its book whole, a co-writer
+     * their own entries of it. None for a diary that is not shared.
+     */
+    readonly sharedDiaryRole?: 'owner' | 'coWriter';
     /** Called after an app import created diaries, so the diary list can be refreshed. */
     readonly onDiariesChanged?: () => void;
     readonly initialSection?: ImportExportSection;

@@ -28,7 +28,7 @@ describe('StatsTopWordsService', () => {
       ],
     });
     expect(query.select).toHaveBeenCalledWith('e.content', 'content');
-    expect(query.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7 });
+    expect(query.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7, sharedDiaryIds: [] });
     expect(query.andWhere).toHaveBeenCalledWith('e.sealed_until IS NULL');
     expect(query.andWhere).toHaveBeenCalledWith('e.date BETWEEN :monthStart AND :today', { monthStart: '2026-11-01', today: '2026-11-01' });
     expect(query.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 3 });

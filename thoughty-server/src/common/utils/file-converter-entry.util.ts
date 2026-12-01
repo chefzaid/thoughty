@@ -49,6 +49,11 @@ export interface EntryData {
   diaryName?: string;
   /** When a sealed time capsule opens; exports write it so the file says the entry is sealed. */
   sealedUntil?: Date | null;
+  /**
+   * Who wrote it, in an export of a whole shared diary (ADR 0026); files write it so they say so, and an import leaves
+   * it out, since the importer writes every entry they import.
+   */
+  author?: string;
 }
 
 /** When a sealed entry opens, as the exports write it (ISO 8601 in UTC), or null for an open entry. */

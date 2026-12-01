@@ -9,6 +9,8 @@ import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.servic
 import { ConfigService } from '@/modules/config';
 import { FeatureFlagsService } from '@/common/feature-flags';
 import { featureFlagsWith } from '@/common/feature-flags/feature-flags.test-helpers';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 
 export const mockEntry = {
   id: 1,
@@ -57,9 +59,18 @@ export async function createIoServiceTestBed(flags: Parameters<typeof featureFla
     upsert: jest.fn(),
   };
 
-  const diaryRepository = {
+  const diaryRepository: Record<string, jest.Mock> = {
     findOne: jest.fn(),
     find: jest.fn().mockResolvedValue([]),
+    // The diaries named in an export of all of them, the writer's own and those shared with them
+    query: jest.fn(async (): Promise<unknown> => diaryRepository.find()),
+    exists: jest.fn().mockResolvedValue(true),
+  };
+  // Every diary is the writer's own and none is shared, unless a spec changes it
+  const sharedDiaries = {
+    ...sharedDiaryAccessStub(),
+    readableDiary: jest.fn(async () => diaryRepository.findOne()),
+    canWriteIn: jest.fn(async () => Boolean(await diaryRepository.findOne())),
   };
 
   const userRepository = {
@@ -87,6 +98,7 @@ export async function createIoServiceTestBed(flags: Parameters<typeof featureFla
       { provide: AttachmentsService, useValue: attachmentsService },
       { provide: ConfigService, useValue: configService },
       { provide: FeatureFlagsService, useValue: featureFlagsWith(flags) },
+      { provide: SharedDiaryAccessService, useValue: sharedDiaries },
     ],
   }).compile();
 
@@ -99,5 +111,6 @@ export async function createIoServiceTestBed(flags: Parameters<typeof featureFla
     userRepository,
     attachmentsService,
     configService,
+    sharedDiaries,
   };
 }

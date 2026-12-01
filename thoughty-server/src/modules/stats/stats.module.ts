@@ -13,9 +13,11 @@ import { StatsStreakService } from './stats-streak.service';
 import { StatsWritingTimesService } from './stats-writing-times.service';
 import { StatsRecordsService } from './stats-records.service';
 import { StatsTopWordsService } from './stats-top-words.service';
+import { StatsWritersService } from './stats-writers.service';
+import { SharedDiariesModule } from '@/modules/shared-diaries/shared-diaries.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Diary, Entry]), AiModule],
+  imports: [TypeOrmModule.forFeature([Diary, Entry]), AiModule, SharedDiariesModule],
   controllers: [StatsController],
   providers: [
     StatsService,
@@ -28,6 +30,7 @@ import { StatsTopWordsService } from './stats-top-words.service';
     StatsWritingTimesService,
     StatsRecordsService,
     StatsTopWordsService,
+    StatsWritersService,
   ],
   exports: [StatsService, StatsStreakService],
 })

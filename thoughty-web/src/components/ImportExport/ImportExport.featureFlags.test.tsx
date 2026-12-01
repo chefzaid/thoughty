@@ -57,3 +57,26 @@ describe('ImportExport with the book converter and cloud sync switched off', () 
         expect((globalThis.fetch as Mock).mock.calls.map(([url]) => String(url)).filter((url) => url.startsWith('/api/books'))).toEqual([]);
     });
 });
+
+/** A shared diary picked (ADR 0026, slice 4): its owner exports it whole, a co-writer their own entries of it. */
+describe('ImportExport of a shared diary', () => {
+    beforeEach(() => {
+        globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => FORMAT_CONFIG });
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('tells its owner what goes into the whole diary’s exports and books, and a co-writer that theirs hold their own entries', async () => {
+        const flags = { wrapper: withFeatureFlags({ bookConverter: false, cloudSync: false }) };
+        const { unmount } = render(<ImportExport theme="dark" t={t} diaryId={4} diaryName="Family" sharedDiaryRole="owner" />, flags);
+        expect(await screen.findByText(/You own Family: its exports and books hold every member’s entries that you can read/)).toHaveAttribute('role', 'note');
+        unmount();
+
+        render(<ImportExport theme="light" t={t} diaryId={4} diaryName="Family" sharedDiaryRole="coWriter" />, flags);
+        const note = await screen.findByText(/Only your own entries of Family go into its exports and books/);
+        expect(note).toHaveTextContent('Entries you import into Family are yours and start private, like the others you write there.');
+    });
+});
+

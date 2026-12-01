@@ -4,6 +4,7 @@ import {
   formatBookEntryDate,
   RenderBookOptions,
   stripMarkdown,
+  bookEntryByline,
 } from './book-converter.util';
 import { BOOK_COVER_PALETTES } from './book-cover-style.util';
 import type { EmbeddedBookImage } from './book-image.util';
@@ -153,8 +154,9 @@ function renderChapterBody(
       doc.font(style.fonts.italic).fontSize(style.dateSize).fillColor('#888888').text(formatBookEntryDate(entry, language));
       doc.moveDown(0.3);
     }
-    if (entry.place) {
-      doc.font(style.fonts.italic).fontSize(style.dateSize).fillColor('#888888').text(entry.place);
+    const byline = bookEntryByline(entry, language);
+    if (byline) {
+      doc.font(style.fonts.italic).fontSize(style.dateSize).fillColor('#888888').text(byline);
       doc.moveDown(0.3);
     }
     if (entry.title) {

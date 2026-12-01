@@ -9,6 +9,7 @@ import {
   type Book,
   type BookChapter,
   type BookEntry,
+  bookEntryByline,
   bookEntryHeading,
   formatBookEntryDate,
   type RenderBookOptions,
@@ -223,8 +224,9 @@ function renderMarkdownChapter(
       if (heading) {
         lines.push(`### ${heading}`, '');
       }
-      if (entry.place) {
-        lines.push(`*${escapeBookMarkdownText(entry.place)}*`, '');
+      const byline = bookEntryByline(entry, language);
+      if (byline) {
+        lines.push(`*${escapeBookMarkdownText(byline)}*`, '');
       }
       const { content, trailing } = bookEntryMarkdown(entry);
       lines.push(content, '');
@@ -268,8 +270,9 @@ function renderHtmlChapter(
       if (includeDates) {
         parts.push(`<div class="entry-date">${escapeHtml(formatBookEntryDate(entry, language))}</div>`);
       }
-      if (entry.place) {
-        parts.push(`<div class="entry-place">${escapeHtml(entry.place)}</div>`);
+      const byline = bookEntryByline(entry, language);
+      if (byline) {
+        parts.push(`<div class="entry-place">${escapeHtml(byline)}</div>`);
       }
       if (entry.title) {
         parts.push(`<h3 class="entry-title">${escapeHtml(entry.title)}</h3>`);

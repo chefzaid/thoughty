@@ -126,11 +126,12 @@ describe('DiaryMembersService', () => {
 
   it('lets a co-writer leave, never the owner, and lists the diaries shared with the reader', async () => {
     let membership: unknown[] = [{ role: 'coWriter', status: 'active', owner_id: 1 }];
+    const shared = (id: number, template: string | null) => ({
+      id, user_id: 1, name: 'Family', icon: '🏡', color: '#2A9D8F', ai_mode: 'on', default_template_id: template, created_at: at, joined_at: at,
+      owner: writer(1, 'ana'), co_writer_count: '2',
+    });
     const dataSource = dataSourceAnswering([
-      ['co_writer_count', () => [{
-        id: 7, user_id: 1, name: 'Family', icon: '🏡', color: '#2A9D8F', ai_mode: 'on', created_at: at, joined_at: at,
-        owner: writer(1, 'ana'), co_writer_count: '2',
-      }]],
+      ['co_writer_count', () => [shared(7, 'custom-1767225600000'), shared(8, 'builtin-gratitude')]],
       ['FROM diary_members m\n    JOIN diaries d', () => membership],
       ['FOR UPDATE', () => [{ user_id: 1 }]],
     ]);
@@ -142,11 +143,12 @@ describe('DiaryMembersService', () => {
     membership = [];
     await expectApiError(service.leave(3, 7), NotFoundException, 'DIARY_NOT_FOUND');
 
-    await expect(service.sharedWithMe(2)).resolves.toEqual([{
-      id: 7, userId: 1, name: 'Family', icon: '🏡', color: '#2A9D8F', visibility: 'private', isDefault: false, position: 0,
-      goalType: null, goalTarget: null, defaultTemplateId: null, isLocked: false, aiMode: 'on', createdAt: at,
+    // The owner's own template stays theirs; one of the app's, which every writer has, carries over
+    await expect(service.sharedWithMe(2)).resolves.toEqual([7, 8].map((id) => ({
+      id, userId: 1, name: 'Family', icon: '🏡', color: '#2A9D8F', visibility: 'private', isDefault: false, position: 0,
+      goalType: null, goalTarget: null, defaultTemplateId: id === 8 ? 'builtin-gratitude' : null, isLocked: false, aiMode: 'on', createdAt: at,
       coWriterCount: 2, owner: writer(1, 'ana'), joinedAt: at.toISOString(),
-    }]);
+    })));
   });
 });
 

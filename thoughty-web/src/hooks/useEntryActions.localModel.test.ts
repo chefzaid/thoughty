@@ -122,4 +122,49 @@ describe('the entry actions of a diary on the writer’s own model', () => {
     });
     expect(mockNotify).toHaveBeenLastCalledWith('This diary uses only your own model. Set up its address in Profile › AI Configuration first.');
   });
+
+  it('bulk rephrase sends no other member’s entry of a shared diary to any model, and counts it unchanged', async () => {
+    const updateEntry = vi.fn().mockResolvedValue(true);
+    const fixWriting = vi.fn().mockResolvedValue({ data: 'Improved', refusal: null });
+    await createEntriesServiceMock({ updateEntry });
+    await createAiServiceMock({ fixWriting });
+    const fetchMock = vi.fn().mockImplementation(async () => answer('<text>\nImproved here\n</text>'));
+    vi.stubGlobal('fetch', fetchMock);
+    const other = { id: 2, username: 'maya', avatarUrl: null, you: false, formerMember: false };
+    const former = { id: 3, username: 'sam', avatarUrl: null, you: false, formerMember: true };
+    const mine = { id: 7, username: 'me', avatarUrl: null, you: true, formerMember: false };
+    // Diary 4 is maya's, shared with the writer, on their own model; diary 2 is the writer's own
+    const sharedDiaries = [...diaries, { id: 4, aiMode: 'local' as const, owner: { id: 2, username: 'maya', avatarUrl: null } }];
+    const entries = [
+      { ...entry(1, 4), author: other },
+      { ...entry(2, 1), author: other },
+      { ...entry(3, 4), author: former },
+      { ...entry(4, 2), author: former },
+      { ...entry(5, 4), author: mine },
+    ];
+
+    const { result } = renderHook(() => useBulkSelect(vi.fn(), entries, notifier, undefined, undefined, sharedDiaries));
+    act(() => result.current.selectAll([1, 2, 3, 4, 5]));
+    await act(async () => {
+      await result.current.executeBulkAction('rephrase', { mode: 'grammar' });
+    });
+
+    // Only the writer's own entry and the one a former member left in the writer's own diary reach their model
+    expect(fixWriting).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const sent = fetchMock.mock.calls.map(([, init]) => String((init as RequestInit).body));
+    expect(sent.some((body) => body.includes('Entry 4'))).toBe(true);
+    expect(sent.some((body) => body.includes('Entry 5'))).toBe(true);
+    expect(updateEntry.mock.calls.map(([id]) => id).sort()).toEqual([4, 5]);
+    expect(mockNotify).toHaveBeenCalledWith('Bulk rephrase completed: 2 updated, 3 unchanged, 0 failed.');
+
+    // Only other members' entries: nothing to rephrase
+    fetchMock.mockClear();
+    act(() => result.current.selectAll([1, 2, 3]));
+    await act(async () => {
+      await result.current.executeBulkAction('rephrase', { mode: 'grammar' });
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mockNotify).toHaveBeenLastCalledWith('No selected entries are available to rephrase.');
+  });
 });

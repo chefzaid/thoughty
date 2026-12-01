@@ -48,7 +48,7 @@ export const SHAREABLE_DIARY_SQL = `
  * whose owner's account is deleted or who is blocked either way is not listed.
  */
 export const SHARED_WITH_ME_SQL = `
-  SELECT d.id, d.user_id, d.name, d.icon, d.color, d.ai_mode, d.created_at, m.joined_at,
+  SELECT d.id, d.user_id, d.name, d.icon, d.color, d.ai_mode, d.default_template_id, d.created_at, m.joined_at,
          json_build_object('id', mu.id, 'username', mu.username, 'avatarUrl', mu.avatar_url) AS owner,
          (SELECT COUNT(*)::int FROM diary_members c WHERE c.diary_id = d.id AND c.role = 'coWriter' AND c.status = 'active')
            AS co_writer_count

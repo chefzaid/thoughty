@@ -8,7 +8,12 @@ import { BookSourceQueryDto, BookVersionSourceDto } from './book-source.dto';
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export class BookQueryDto extends BookSourceQueryDto {
-  @ApiPropertyOptional({ description: 'Diary ID to build a journal book from (source=journal)' })
+  @ApiPropertyOptional({
+    description:
+      'Diary ID to build a journal book from (source=journal): one of the writer’s own, or one shared with them. The ' +
+      'owner’s book of a shared diary holds every member’s entries they may reach, each naming its writer, and is ' +
+      'never woven or framed by AI (`400 BOOK_AI_SHARED_ENTRIES`); a co-writer’s holds their own entries only',
+  })
   @IsOptional()
   @StrictInt()
   diaryId?: number;

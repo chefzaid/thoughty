@@ -16,6 +16,8 @@ export interface ArchiveEntry {
   isArchived: boolean;
   /** When a sealed time capsule opens. */
   sealedUntil?: Date | null;
+  /** Who wrote it, in the archive of a whole shared diary (ADR 0026). */
+  author?: string;
 }
 
 export interface ArchiveLink {
@@ -114,6 +116,9 @@ export function renderArchiveEntry(entry: ArchiveEntry, diaryName: string | null
   }
   if (diaryName) {
     frontMatter.push(`diary: ${JSON.stringify(diaryName)}`);
+  }
+  if (entry.author !== undefined) {
+    frontMatter.push(`author: ${JSON.stringify(entry.author)}`);
   }
   if (entry.mood) {
     frontMatter.push(`mood: ${entry.mood}`);

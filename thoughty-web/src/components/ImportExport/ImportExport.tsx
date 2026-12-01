@@ -33,6 +33,7 @@ function ImportExport({
     language = 'en',
     diaryId,
     diaryName,
+    sharedDiaryRole,
     onDiariesChanged,
     initialSection = 'export',
     initialExportFormat = 'txt',
@@ -320,6 +321,14 @@ function ImportExport({
 
             {message && renderMessage(message)}
 
+            {sharedDiaryRole && (
+                <p className="section-description shared-diary-io-note" role="note">
+                    {sharedDiaryRole === 'owner'
+                        ? t('sharedDiaryExportWhole', { name: diaryName ?? '' })
+                        : `${t('sharedDiaryExportOwn', { name: diaryName ?? '' })} ${t('sharedDiaryImportInto', { name: diaryName ?? '' })}`}
+                </p>
+            )}
+
             <div className="io-grid">
                 <ExportSection
                     activeSection={activeSection}
@@ -374,6 +383,7 @@ function ImportExport({
                 sectionRef={bookSectionRef}
                 diaryName={diaryName}
                 diaryId={diaryId}
+                wholeSharedDiary={sharedDiaryRole === 'owner'}
                 initialStart={initialBookStart}
                 isLight={isLight}
                 authFetch={authFetch}

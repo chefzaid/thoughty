@@ -3,9 +3,10 @@ import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { AiDiaryGateService } from './ai-diary-gate.service';
 
 describe('AiDiaryGateService', () => {
-  const setup = (diary: { id: number; aiMode: string } | null) => {
-    const diaryRepository = { findOne: jest.fn().mockResolvedValue(diary) };
-    return { gate: new AiDiaryGateService(diaryRepository as never), diaryRepository };
+  const setup = (diary: { id: number; aiMode: string; userId?: number } | null, member = false) => {
+    const diaryRepository = { findOne: jest.fn().mockResolvedValue(diary && { userId: 1, ...diary }) };
+    const sharedDiaries = { canWriteIn: jest.fn().mockResolvedValue(member) };
+    return { gate: new AiDiaryGateService(diaryRepository as never, sharedDiaries as never), diaryRepository, sharedDiaries };
   };
 
   it('lets a request that names no diary through without reading one', async () => {
@@ -21,8 +22,8 @@ describe('AiDiaryGateService', () => {
 
     await expect(gate.assertTextAiAllowed(1, 4)).resolves.toBeUndefined();
     expect(diaryRepository.findOne).toHaveBeenCalledWith({
-      where: { id: 4, userId: 1 },
-      select: { id: true, aiMode: true },
+      where: { id: 4 },
+      select: { id: true, userId: true, aiMode: true },
     });
   });
 
@@ -47,9 +48,19 @@ describe('AiDiaryGateService', () => {
     await expectApiError(gate.assertTextAiAllowed(1, 4, true), ForbiddenException, 'DIARY_AI_LOCAL');
   });
 
-  it('refuses a diary the writer does not own with 404 DIARY_NOT_FOUND', async () => {
-    const { gate } = setup(null);
-
+  it('refuses a diary that does not exist, or that the writer neither owns nor writes in, with 404 DIARY_NOT_FOUND', async () => {
+    await expectApiError(setup(null).gate.assertTextAiAllowed(1, 9), NotFoundException, 'DIARY_NOT_FOUND');
+    const { gate, sharedDiaries } = setup({ id: 9, aiMode: 'on', userId: 2 });
     await expectApiError(gate.assertTextAiAllowed(1, 9), NotFoundException, 'DIARY_NOT_FOUND');
+    expect(sharedDiaries.canWriteIn).toHaveBeenCalledWith(1, 9);
+  });
+
+  it('answers a diary shared with the writer with its owner’s AI mode', async () => {
+    await expect(setup({ id: 9, aiMode: 'on', userId: 2 }, true).gate.assertTextAiAllowed(1, 9)).resolves.toBeUndefined();
+    await expectApiError(setup({ id: 9, aiMode: 'off', userId: 2 }, true).gate.assertTextAiAllowed(1, 9), ForbiddenException, 'DIARY_AI_OFF');
+    // The writer's own diary needs no membership
+    const { gate, sharedDiaries } = setup({ id: 4, aiMode: 'on' });
+    await gate.assertTextAiAllowed(1, 4);
+    expect(sharedDiaries.canWriteIn).not.toHaveBeenCalled();
   });
 });

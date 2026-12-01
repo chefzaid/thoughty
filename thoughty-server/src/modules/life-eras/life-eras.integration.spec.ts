@@ -50,7 +50,7 @@ describePostgres('PostgreSQL life eras', () => {
     service = new LifeErasService(dataSource.getRepository(LifeEra));
     calendar = new EntryCalendarService(entries, search, sharedDiaryAccessOn(dataSource));
     savedSearches = new SavedSearchesService(dataSource.getRepository(SavedSearch), dataSource.getRepository(BookVersion));
-    const source = new BookEntrySourceService(entries, dataSource.getRepository(Diary), savedSearches, search);
+    const source = new BookEntrySourceService(entries, savedSearches, search, sharedDiaryAccessOn(dataSource));
     const noAi = { isConfigured: jest.fn().mockResolvedValue(false) };
     books = new BooksService(source, dataSource.getRepository(User), noAi as never, {} as never, service, { getConfig: async () => ({}) } as never, featureFlagsWith());
   }, POSTGRES_SETUP_TIMEOUT_MS);

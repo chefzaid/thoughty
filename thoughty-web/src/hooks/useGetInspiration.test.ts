@@ -70,4 +70,21 @@ describe('readDiaryEntryTags', () => {
     const untagged = { ...batch([], null), entries: [{ id: 1 }] };
     await expect(readDiaryEntryTags({ fetchEntries: vi.fn().mockResolvedValue(untagged) }, 2)).resolves.toEqual([[]]);
   });
+
+  it('reads only the writer’s own entries’ tags from a shared diary’s list', async () => {
+    const author = (you: boolean, formerMember = false) => ({ id: 1, username: 'maya', avatarUrl: null, you, formerMember });
+    const listed = {
+      ...batch([], null),
+      entries: [
+        { id: 1, tags: ['mine'], author: author(true), diary_id: 4 },
+        { id: 2, tags: ['theirs'], author: author(false), diary_id: 4 },
+        { id: 3, tags: ['left'], author: author(false, true), diary_id: 4 },
+        { id: 4, tags: ['private'], diary_id: 4 },
+      ],
+    };
+    const shared = [{ id: 4, owner: { id: 1 } }];
+    await expect(readDiaryEntryTags({ fetchEntries: vi.fn().mockResolvedValue(listed) }, 4, shared)).resolves.toEqual([['mine'], ['private']]);
+    // In a diary of the writer's own, an entry a former member left is theirs
+    await expect(readDiaryEntryTags({ fetchEntries: vi.fn().mockResolvedValue(listed) }, 4, [{ id: 4 }])).resolves.toEqual([['mine'], ['left'], ['private']]);
+  });
 });

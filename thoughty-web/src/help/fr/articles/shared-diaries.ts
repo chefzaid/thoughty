@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Écrire un journal à plusieurs',
   summary: 'Partagez un journal avec des auteurs qui vous suivent et que vous suivez : chacun y écrit, et chaque entrée garde qui l’a écrite.',
   route: '/diaries',
-  related: ['diaries', 'editing-and-history', 'search-entries', 'meaning-search', 'calendar-view', 'highlights', 'read-like-a-book', 'tags', 'recycle-bin', 'mute-and-block', 'download-your-data', 'delete-account'],
+  related: ['diaries', 'editing-and-history', 'search-entries', 'meaning-search', 'calendar-view', 'highlights', 'read-like-a-book', 'tags', 'stats-overview', 'make-a-book', 'export-entries', 'import-files', 'recycle-bin', 'mute-and-block', 'download-your-data', 'delete-account'],
   sections: [
     {
       heading: 'Partager un de vos journaux',
@@ -57,6 +57,28 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'Statistiques, livres et exports du journal entier',
+      paragraphs: [
+        '**Statistiques** et **Données** › **Import/Export** listent les journaux partagés avec vous parmi leurs onglets.',
+        'Choisissez un journal partagé dans **Statistiques** pour le compter en entier : les entrées de tous ses membres que vous pouvez lire, avec ses auteurs à part, et combien d’entrées et de mots chacun a écrits. Votre série, vos objectifs, vos records personnels et les analyses IA ne comptent toujours que vos propres entrées.',
+        'Seul le propriétaire exporte un journal partagé en entier ou en fait un livre : ses exports et ses livres contiennent les entrées de tous les membres qu’il peut lire, chacune disant qui l’a écrite. Les entrées scellées et verrouillées des autres membres restent à l’écart, comme les lieux où ils les ont écrites. Aucune IA ne tisse ni n’introduit un tel livre, et une version enregistrée ne peut pas être partagée par lien.',
+        'Les exports et les livres d’un coauteur d’un journal partagé contiennent ses propres entrées de ce journal. Il peut aussi y importer : ce qu’il importe est à lui et commence privé.',
+        'La synchronisation cloud, l’e-mail Ce jour-là, le récapitulatif mensuel et votre bilan de l’année s’en tiennent à vos propres entrées ; celles que vous avez écrites dans des journaux partagés y figurent quand ils couvrent tous vos journaux.',
+      ],
+      screenshot: {
+        id: 'shared-diary-stats',
+        alt: 'Statistiques du journal partagé Jardin : la carte Auteurs de Jardin liste maya et robin (vous), chacun avec une entrée et ses mots, sous une note disant que la série, les objectifs, les records personnels et les analyses IA ne comptent que vos propres entrées.',
+        caption: 'Les statistiques d’un journal partagé le comptent en entier, avec la part de chaque auteur.',
+      },
+    },
+    {
+      heading: 'Ce que choisit le propriétaire',
+      paragraphs: [
+        'Le choix d’IA d’un journal partagé est celui de son propriétaire et s’applique aux entrées de tous ses membres : **Partagés avec vous** dans **Gérer les journaux** l’indique. Quand son modèle de départ est l’un de ceux de Thoughty, vos nouvelles entrées y partent de lui aussi ; un modèle créé par le propriétaire reste le sien.',
+        'Vos nouvelles entrées dans un journal partagé avec vous commencent privées, quoi que le propriétaire ait choisi pour les siennes.',
+      ],
+    },
+    {
       heading: 'Retirer un auteur ou quitter un journal',
       paragraphs: [
         'Le propriétaire peut **Annuler l’invitation** ou **Retirer** un coauteur. Les entrées que cet auteur a écrites restent dans le journal, au propriétaire, et deviennent privées.',
@@ -65,12 +87,12 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'Vos autres journaux ne montrent que ce que vous avez écrit, comme vos statistiques, votre série, vos objectifs, vos livres et vos exports.',
+    'Vos autres journaux ne montrent que ce que vous avez écrit, comme votre série, vos objectifs et les statistiques, livres et exports de tous vos journaux.',
     'Les entrées verrouillées et les capsules temporelles scellées d’un autre membre ne vous apparaissent jamais, pas plus que les entrées d’un auteur que l’un de vous a bloqué.',
     'Une entrée supprimée d’un journal partagé attend dans la corbeille de chaque membre, qui peut la restaurer.',
   ],
   limits: [
-    'Votre journal par défaut, un journal verrouillé et le journal de vos mémoires ne peuvent pas être partagés, et un journal partagé ne peut être ni verrouillé ni devenir votre journal par défaut.',
+    'Votre journal par défaut, un journal verrouillé et le journal de vos mémoires ne peuvent pas être partagés, et un journal partagé ne peut être ni verrouillé, ni devenir votre journal par défaut, ni accueillir vos mémoires.',
     'Bloquer un auteur le retire de vos journaux, et vous des siens.',
     'La recherche par **Sens** n’envoie les entrées d’un autre membre à l’IA qu’avec la clé de Thoughty, jamais avec votre propre clé OpenRouter.',
     'Quand le propriétaire supprime le journal ou son compte, les entrées de chaque coauteur vont dans le journal par défaut de ce coauteur.',

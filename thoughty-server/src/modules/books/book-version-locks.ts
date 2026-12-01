@@ -21,3 +21,21 @@ export async function bookVersionHoldsLockedEntries(
   );
   return rows.length > 0;
 }
+
+/**
+ * Whether a saved book version holds an entry another writer wrote: a book of a whole shared diary, made by its owner
+ * (ADR 0026, slice 4). It stays with the diary's members, so it gets no share link.
+ */
+export async function bookVersionHoldsOthersEntries(
+  manager: EntityManager,
+  userId: number,
+  manifest: BookVersionManifest | null | undefined,
+): Promise<boolean> {
+  const entryIds = manifest?.chapters?.flatMap((chapter) => chapter.entryIds ?? []) ?? [];
+  if (entryIds.length === 0) return false;
+  const rows: unknown[] = await manager.query(
+    'SELECT 1 FROM entries e WHERE e.user_id <> $1 AND e.id = ANY($2::int[]) LIMIT 1',
+    [userId, entryIds],
+  );
+  return rows.length > 0;
+}

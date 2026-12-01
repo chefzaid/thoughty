@@ -46,7 +46,12 @@ export class ShareLinksController {
   @ApiResponse({ status: 201, description: 'Link made', type: CreatedShareLinkResponseDto })
   @ApiResponse({ status: 400, description: 'Invalid expiry or options, or the share link limit is reached' })
   @ApiResponse({ status: 404, description: 'Entry or book version not found' })
-  @ApiResponse({ status: 409, description: 'The entry is sealed as a time capsule, or it (or an entry of the book) is locked' })
+  @ApiResponse({
+    status: 409,
+    description:
+      'The entry is sealed as a time capsule, or it (or an entry of the book) is locked (`CONTENT_LOCKED_PRIVATE`), or the book ' +
+      'holds other members’ entries of a shared diary (`BOOK_SHARED_DIARY_PRIVATE`)',
+  })
   async create(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: CreateShareLinkDto,

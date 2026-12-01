@@ -8,6 +8,7 @@ import { AiModule } from '@/modules/ai';
 import { CloudSyncModule } from '@/modules/cloud-sync';
 import { AttachmentsModule } from '@/modules/attachments';
 import { UserConfigModule } from '@/modules/config';
+import { SharedDiariesModule } from '@/modules/shared-diaries/shared-diaries.module';
 import { BooksController } from './books.controller';
 import { BooksService } from './books.service';
 import { BookVersionsService } from './book-versions.service';
@@ -22,6 +23,7 @@ import { BookEntrySourceService } from './book-entry-source.service';
     SavedSearchesModule,
     LifeErasModule,
     UserConfigModule,
+    SharedDiariesModule,
     TypeOrmModule.forFeature([BookVersion, Entry, Diary, User]),
   ],
   controllers: [BooksController],

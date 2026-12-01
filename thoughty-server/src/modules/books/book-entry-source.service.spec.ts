@@ -3,11 +3,12 @@ import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { apiError } from '@/common/errors';
 import { BookEntrySourceService, bookScopeKey, parsePickedEntryIds } from './book-entry-source.service';
 import { MAX_PICKED_BOOK_ENTRIES } from './dto';
+import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 
 describe('BookEntrySourceService', () => {
   let queryBuilder: Record<string, jest.Mock>;
   let entryRepository: { createQueryBuilder: jest.Mock };
-  let diaryRepository: { findOne: jest.Mock };
+  let sharedDiaries: ReturnType<typeof sharedDiaryAccessStub>;
   let savedSearches: { findOwn: jest.Mock };
   let entrySearch: { prepare: jest.Mock };
   let service: BookEntrySourceService;
@@ -37,17 +38,19 @@ describe('BookEntrySourceService', () => {
       orderBy: jest.fn().mockReturnThis(),
       addOrderBy: jest.fn().mockReturnThis(),
       leftJoinAndSelect: jest.fn().mockReturnThis(),
+      leftJoin: jest.fn().mockReturnThis(),
+      addSelect: jest.fn().mockReturnThis(),
       getMany: jest.fn().mockResolvedValue([]),
     };
     entryRepository = { createQueryBuilder: jest.fn(() => queryBuilder) };
-    diaryRepository = { findOne: jest.fn().mockResolvedValue({ id: 2, name: 'Home' }) };
+    sharedDiaries = sharedDiaryAccessStub();
     savedSearches = { findOwn: jest.fn().mockResolvedValue(savedSearch()) };
     entrySearch = { prepare: jest.fn().mockResolvedValue({ kind: 'literal', text: '🌊' }) };
     service = new BookEntrySourceService(
       entryRepository as never,
-      diaryRepository as never,
       savedSearches as never,
       entrySearch as never,
+      sharedDiaries as never,
     );
   });
 
@@ -57,7 +60,8 @@ describe('BookEntrySourceService', () => {
     it('reads the diary’s active entries in date order and takes its name as the default title', async () => {
       const selection = await service.select(7, { diaryId: 2, dateFrom: '2024-01-01' });
 
-      expect(queryBuilder.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7 });
+      expect(queryBuilder.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7, sharedDiaryIds: [] });
+      expect(sharedDiaries.readableDiary).toHaveBeenCalledWith(7, 2);
       expect(conditions()).toEqual([
         'e.sealed_until IS NULL',
         'NOT (e.is_locked OR e.diary_locked)',
@@ -124,6 +128,44 @@ describe('BookEntrySourceService', () => {
       await expect(service.select(7, { source: 'savedSearch', savedSearchId: 4 })).resolves.toEqual(
         expect.objectContaining({ defaultTitle: 'Family' }),
       );
+    });
+  });
+
+  describe('a shared diary', () => {
+    const writer = (id: number, userId: number, name: string, extra: Record<string, unknown> = {}) => ({
+      id, userId, user: { username: name }, byFormerMember: false, formerAuthor: null, locationName: 'Home', latitude: 1, longitude: 2, ...extra,
+    });
+
+    it('reads every member’s entries for its owner, naming each writer and leaving the others’ places out', async () => {
+      sharedDiaries.ownedSharedDiaryIds.mockResolvedValue([9]);
+      queryBuilder.getMany.mockResolvedValue([
+        writer(1, 7, 'ana'),
+        writer(2, 8, 'ben'),
+        writer(3, 7, 'ana', { byFormerMember: true, formerAuthor: { username: 'eve' } }),
+        writer(4, 7, 'ana', { byFormerMember: true, formerAuthor: null }),
+      ]);
+
+      const selection = await service.select(7, { diaryId: 9 });
+
+      expect(queryBuilder.where).toHaveBeenCalledWith(expect.stringContaining('ANY(CAST(:sharedDiaryIds'), { userId: 7, sharedDiaryIds: [9] });
+      expect(queryBuilder.leftJoin).toHaveBeenCalledWith('e.user', 'au');
+      expect([...selection.writers!.entries()]).toEqual([[1, 'ana'], [2, 'ben'], [3, 'eve'], [4, null]]);
+      expect(selection.entries.map((entry) => entry.locationName)).toEqual(['Home', null, 'Home', 'Home']);
+
+      // Picked entries of the diary too
+      const picked = await service.select(7, { source: 'entries', entryIds: '1,2,3,4' });
+      expect(picked.writers?.get(2)).toBe('ben');
+    });
+
+    it('reads a co-writer’s own entries only, and refuses a diary the writer is not in', async () => {
+      const selection = await service.select(8, { diaryId: 9 });
+
+      expect(queryBuilder.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 8, sharedDiaryIds: [] });
+      expect(queryBuilder.leftJoin).not.toHaveBeenCalled();
+      expect(selection.writers).toBeUndefined();
+
+      sharedDiaries.readableDiary.mockResolvedValue(null as never);
+      await expectApiError(service.select(8, { diaryId: 9 }), NotFoundException, 'DIARY_NOT_FOUND');
     });
   });
 

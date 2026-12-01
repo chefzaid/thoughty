@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Faire un livre de vos entrées',
   summary: 'Faites un livre PDF, EPUB, HTML ou Markdown à partir d’un journal, avec chapitres, couverture, pages à vous et prose d’IA facultative.',
   route: '/import-export?section=book',
-  related: ['book-preview', 'book-versions', 'book-sources', 'life-eras', 'feature-turned-off'],
+  related: ['book-preview', 'book-versions', 'book-sources', 'life-eras', 'feature-turned-off', 'shared-diaries'],
   sections: [
     {
       heading: 'Commencer un livre',
@@ -54,6 +54,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'Le livre d’un journal partagé dont vous êtes propriétaire contient les entrées de tous ses membres que vous pouvez lire, chacune nommant son auteur, sans prose ni introductions IA ; le livre d’un coauteur contient ses propres entrées.',
     'Les mots du livre lui-même (titres de chapitre, dates, table des matières) sont écrits dans votre langue.',
     'Les images placées dans le texte d’une entrée restent à leur place, avec leur description en légende.',
   ],

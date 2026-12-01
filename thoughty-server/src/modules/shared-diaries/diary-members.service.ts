@@ -36,6 +36,7 @@ interface SharedDiaryRow {
   icon: string;
   color: string | null;
   ai_mode: SharedDiaryDto['aiMode'];
+  default_template_id: string | null;
   created_at: Date;
   joined_at: Date;
   owner: DiaryWriterDto;
@@ -44,7 +45,15 @@ interface SharedDiaryRow {
 
 const iso = (value: Date | null): string | null => (value ? new Date(value).toISOString() : null);
 
-/** A diary shared with its co-writer, as the diaries list describes it: never with the owner's own settings. */
+/** A template every writer has, which a diary's default template is when it starts with this. */
+const BUILT_IN_TEMPLATE_PREFIX = 'builtin-';
+
+/**
+ * A diary shared with its co-writer, as the diaries list describes it (ADR 0026, slice 4): its name, icon, colour and AI
+ * mode, which apply to every member's entries; its default template when it is one of the app's own, which every
+ * writer has (a template of the owner's own is theirs, and the co-writer's composer starts blank); never the owner's
+ * default visibility, goal, position or lock.
+ */
 function toSharedDiary(row: SharedDiaryRow): SharedDiaryDto {
   return {
     id: row.id,
@@ -52,13 +61,13 @@ function toSharedDiary(row: SharedDiaryRow): SharedDiaryDto {
     name: row.name,
     icon: row.icon,
     color: row.color,
-    // The owner's default visibility, goal, template and lock are theirs: a co-writer's entries start private
+    // The owner's default visibility, goal and lock are theirs: a co-writer's entries start private
     visibility: 'private',
     isDefault: false,
     position: 0,
     goalType: null,
     goalTarget: null,
-    defaultTemplateId: null,
+    defaultTemplateId: row.default_template_id?.startsWith(BUILT_IN_TEMPLATE_PREFIX) ? row.default_template_id : null,
     isLocked: false,
     aiMode: row.ai_mode,
     createdAt: row.created_at,

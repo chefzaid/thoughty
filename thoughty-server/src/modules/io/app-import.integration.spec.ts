@@ -11,6 +11,7 @@ import { EntryInlineImagesService } from '@/modules/entries/entry-inline-images.
 import { EntryMentionsService } from '@/modules/entries/entry-mentions.service';
 import { AppImportService } from './app-import.service';
 import type { AppImportEntryDto } from './dto';
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 
 /** What the browser sends for a ZIP of daily notes: each note's path in the archive is its source ID. */
 const note = (sourceId: string, date: string, content: string, tags: string[] = []): AppImportEntryDto => ({
@@ -46,6 +47,7 @@ describePostgres('PostgreSQL daily-notes import', () => {
       new EntryMentionsService(entries),
       new EntryInlineImagesService(attachments, entries),
       new ConfigService(dataSource.getRepository(Setting)),
+      sharedDiaryAccessOn(dataSource),
     );
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });

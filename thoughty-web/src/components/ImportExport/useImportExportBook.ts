@@ -28,6 +28,11 @@ interface UseImportExportBookProps {
     authFetch: (url: string, options?: RequestInit) => Promise<Response>;
     connectedProviders: CloudProviderType[];
     diaryId?: number | null;
+    /**
+     * The book is of a shared diary the writer owns: its journal holds other members' entries, which no AI of the
+     * writer's reads (ADR 0026), so it is plain (picked entries of theirs are refused by the server).
+     */
+    wholeSharedDiary?: boolean;
     /** What a Make a book action opens the converter on: entries picked in the journal, or a person's saved search. */
     initialStart?: BookStart | null;
     showMessage: (type: MessageState['type'], text: string, duration?: number) => void;
@@ -38,6 +43,7 @@ export function useImportExportBook({
     authFetch,
     connectedProviders,
     diaryId,
+    wholeSharedDiary = false,
     initialStart,
     showMessage,
     t,
@@ -49,7 +55,7 @@ export function useImportExportBook({
     // and no AI chapter framing (a saved search or picked entries from such a diary are refused by the server)
     const diaryAi = useDiaryAiScope(diaryId);
     const journalBook = chosenOptions.source === 'journal';
-    const aiOn = useFeatureFlag('ai') && !(diaryAi.aiOff && journalBook);
+    const aiOn = useFeatureFlag('ai') && !((diaryAi.aiOff || wholeSharedDiary) && journalBook);
     // A book of all diaries while some leave AI out starts plain too, since the server refuses AI weaving of their
     // entries; the writer may still turn the AI options on, for a book that holds none of them
     const plainByDefault = diaryAi.aiOffLeftOut && journalBook && !aiOptionsChosen;

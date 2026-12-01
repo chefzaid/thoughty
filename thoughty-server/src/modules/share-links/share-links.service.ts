@@ -16,7 +16,7 @@ import {
 } from './dto';
 import { createShareToken, hashShareToken } from './share-link-token';
 import { isEntryLocked } from '@/common/content-lock';
-import { bookVersionHoldsLockedEntries } from '@/modules/books/book-version-locks';
+import { bookVersionHoldsLockedEntries, bookVersionHoldsOthersEntries } from '@/modules/books/book-version-locks';
 
 /** Namespace of the advisory lock that serializes one writer's new links, so the limit holds under concurrent requests. */
 const SHARE_LINK_LOCK_NAMESPACE = 'share_links';
@@ -125,7 +125,8 @@ export class ShareLinksService {
 
   /**
    * A sealed time capsule cannot be shared until it opens; neither can an entry in the recycle bin (it is
-   * not found). A locked entry, or a book version holding one, stays private (409 CONTENT_LOCKED_PRIVATE).
+   * not found). A locked entry, or a book version holding one, stays private (409 CONTENT_LOCKED_PRIVATE), and a book
+   * version holding another member's entries of a shared diary stays with its members (409 BOOK_SHARED_DIARY_PRIVATE).
    */
   private async assertShareable(manager: EntityManager, userId: number, kind: ShareLinkKind, targetId: number): Promise<void> {
     if (kind === 'entry') {
@@ -142,6 +143,9 @@ export class ShareLinksService {
     const version = await manager.getRepository(BookVersion).findOne({ select: { id: true, manifest: true }, where: { id: targetId, userId } });
     if (await bookVersionHoldsLockedEntries(manager, userId, version?.manifest)) {
       throw apiError(ConflictException, 'CONTENT_LOCKED_PRIVATE');
+    }
+    if (await bookVersionHoldsOthersEntries(manager, userId, version?.manifest)) {
+      throw apiError(ConflictException, 'BOOK_SHARED_DIARY_PRIVATE');
     }
   }
 

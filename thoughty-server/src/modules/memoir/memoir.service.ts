@@ -259,10 +259,17 @@ export class MemoirService {
     }
   }
 
+  /**
+   * The writer's own diary the memoir is kept in. A shared one (with co-writers or invites) is refused (`409
+   * SHARED_DIARY_LOCKED_OUT`): the memoir is the writer's own, as a memoir diary cannot be shared (ADR 0026).
+   */
   private async requireOwnedDiaryId(userId: number, diaryId: number): Promise<number> {
     const diary = await this.diaryRepository.findOne({ where: { id: diaryId, userId } });
     if (!diary) {
       throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
+    }
+    if (await this.diariesService.isShared(diary.id)) {
+      throw apiError(ConflictException, 'SHARED_DIARY_LOCKED_OUT');
     }
     return diary.id;
   }

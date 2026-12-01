@@ -89,9 +89,10 @@ export class SharedDiaryAccessService {
    * The diaries shared with the writer: they are an active member, and so is at least one other writer. Their journal
    * views list every member's entries; none while shared diaries are off.
    */
-  async sharedDiaryIds(userId: number): Promise<number[]> {
+  async sharedDiaryIds(userId: number, ownedOnly = false): Promise<number[]> {
     if (!(await this.enabled())) return [];
-    const rows = (await this.dataSource.query(`${sharedDiaryIdsSql('$1')} ORDER BY me.diary_id`, [userId])) as {
+    const owned = ownedOnly ? " AND me.role = 'owner'" : '';
+    const rows = (await this.dataSource.query(`${sharedDiaryIdsSql('$1')}${owned} ORDER BY me.diary_id`, [userId])) as {
       diary_id: number;
     }[];
     return rows.map((row) => Number(row.diary_id));
@@ -109,6 +110,39 @@ export class SharedDiaryAccessService {
    */
   async readScope(userId: number, diaryId?: number | null): Promise<EntryReadScope> {
     return entryReadScope(userId, await this.sharedDiaryIds(userId), diaryId);
+  }
+
+  /**
+   * The diaries the writer owns that are shared: an active co-writer writes in each. Their owner alone makes a book or an
+   * export of one whole (ADR 0026, slice 4); none while shared diaries are off.
+   */
+  async ownedSharedDiaryIds(userId: number): Promise<number[]> {
+    return this.sharedDiaryIds(userId, true);
+  }
+
+  /**
+   * What a book or an export of `diaryId` holds (ADR 0026, slice 4): every member's entries the owner may reach when the
+   * writer owns that diary and it is shared, else the writer's own entries only, as for every other book or export
+   * (all diaries, a co-writer's copy of a diary shared with them, cloud sync).
+   */
+  async wholeDiaryScope(userId: number, diaryId?: number | null): Promise<EntryReadScope> {
+    return entryReadScope(userId, diaryId ? await this.ownedSharedDiaryIds(userId) : [], diaryId);
+  }
+
+  /**
+   * The diary as the writer may name it in a book, an export or an import: their own, or one they are an active
+   * co-writer of (while shared diaries are on); null otherwise.
+   */
+  async readableDiary(userId: number, diaryId: number): Promise<{ id: number; userId: number; name: string } | null> {
+    const shared = await this.enabled();
+    const [row] = (await this.dataSource.query(
+      `SELECT d.id, d.user_id, d.name FROM diaries d
+        WHERE d.id = $2
+          AND (d.user_id = $1
+               OR ($3 AND EXISTS (SELECT 1 FROM diary_members m WHERE m.diary_id = d.id AND m.user_id = $1 AND m.status = 'active')))`,
+      [userId, diaryId, shared],
+    )) as { id: number; user_id: number; name: string }[];
+    return row ? { id: Number(row.id), userId: Number(row.user_id), name: row.name } : null;
   }
 
   /** Whether the writer may put entries in the diary: their own, or one they are an active co-writer of. */

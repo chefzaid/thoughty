@@ -41,7 +41,7 @@ describe('EntryTaggingService', () => {
     diaryRepository.exists.mockResolvedValue(true);
 
     await expect(service.resolveSavedTags(5, 'Hello world', ['work'], 8)).resolves.toEqual(['work']);
-    expect(diaryRepository.exists).toHaveBeenCalledWith({ where: { id: 8, userId: 5, aiMode: In(['off', 'ask', 'local']) } });
+    expect(diaryRepository.exists).toHaveBeenCalledWith({ where: { id: 8, aiMode: In(['off', 'ask', 'local']) } });
     expect(aiService.autoTagEntry).not.toHaveBeenCalled();
 
     diaryRepository.exists.mockResolvedValue(false);

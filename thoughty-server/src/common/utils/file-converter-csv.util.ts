@@ -21,6 +21,8 @@ export function generateCsvFile(entries: EntryData[], includeVisibility = false)
   const sorted = sortEntries(entries);
   // The column only appears when a sealed time capsule is in the file
   const includeSealed = sorted.some((entry) => entry.sealedUntil);
+  // And the writer's only in an export of a whole shared diary
+  const includeAuthor = sorted.some((entry) => entry.author !== undefined);
   const headers = [
     'date',
     'index',
@@ -29,6 +31,7 @@ export function generateCsvFile(entries: EntryData[], includeVisibility = false)
     'mood',
     'feelings',
     'diary',
+    ...(includeAuthor ? ['author'] : []),
     'tags',
     ...(includeVisibility ? ['visibility'] : []),
     ...(includeSealed ? ['sealed_until'] : []),
@@ -50,6 +53,7 @@ export function generateCsvFile(entries: EntryData[], includeVisibility = false)
       normalizeMood(entry.mood) ?? undefined,
       normalizeFeelings(entry.feelings).join(';'),
       entry.diaryName,
+      ...(includeAuthor ? [entry.author] : []),
       (entry.tags || []).join(';'),
       ...(includeVisibility ? [entry.visibility || 'private'] : []),
       ...(includeSealed ? [sealedUntilText(entry) ?? undefined] : []),

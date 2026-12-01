@@ -10,6 +10,7 @@ import { DiariesService } from '@/modules/diaries';
 import { resolveMaxPinnedEntries } from '@/modules/entries/entries-command.service';
 import { EntryMentionsService } from '@/modules/entries/entry-mentions.service';
 import { EntryInlineImagesService } from '@/modules/entries/entry-inline-images.service';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 import {
   AppImportDto,
   AppImportEntryDto,
@@ -53,6 +54,7 @@ export class AppImportService {
     private readonly entryMentions: EntryMentionsService,
     private readonly inlineImages: EntryInlineImagesService,
     private readonly configService: ConfigService,
+    private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
 
   async importEntries(userId: number, dto: AppImportDto): Promise<AppImportResponseDto> {
@@ -187,13 +189,15 @@ export class AppImportService {
     return { attachments };
   }
 
+  /** The diary picked for the import: one the writer may write in (their own, or one shared with them), else their default. */
   private async resolveDiaryId(userId: number, diaryId?: number): Promise<number | undefined> {
-    const diary = await this.diaryRepository.findOne({
-      where: diaryId ? { id: diaryId, userId } : { userId, isDefault: true },
-    });
-    if (diaryId && !diary) {
-      throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
+    if (diaryId) {
+      if (!(await this.sharedDiaries.canWriteIn(userId, diaryId))) {
+        throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
+      }
+      return diaryId;
     }
+    const diary = await this.diaryRepository.findOne({ where: { userId, isDefault: true } });
     return diary?.id;
   }
 

@@ -88,6 +88,18 @@ export function mockEntryAuthor(state: MockAppState, entry: MockEntry): Schemas[
   };
 }
 
+/** A shared diary's writers in Stats, most entries first, as `StatsWritersService` answers them. */
+export function mockStatsWriters(state: MockAppState, entries: readonly MockEntry[]): Schemas['StatsWriterDto'][] {
+  const writers = new Map<number, Schemas['StatsWriterDto']>();
+  for (const entry of entries) {
+    const author = mockEntryAuthor(state, entry);
+    const writer = writers.get(author.id ?? 0) ?? { ...author, entries: 0, words: 0 };
+    const words = entry.content.trim() ? entry.content.trim().split(/\s+/).length : 0;
+    writers.set(author.id ?? 0, { ...writer, entries: writer.entries + 1, words: writer.words + words });
+  }
+  return [...writers.values()].sort((a, b) => b.entries - a.entries || String(a.username).localeCompare(String(b.username)));
+}
+
 const writerById = (state: MockAppState, id: number): Writer | null => {
   const follower = state.writers.followers.find((candidate) => candidate.id === id);
   // Only a writer who follows the reader and whom they follow may be invited

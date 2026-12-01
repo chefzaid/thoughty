@@ -5,6 +5,7 @@ import { Entry } from '@/database/entities';
 import type { StatsTopWordsDto } from './dto';
 import { topWords } from './stats-words';
 import { readableEntrySql } from '@/common/content-lock';
+import { statsScope } from './stats-sql';
 
 /** The list shows at most this many words. */
 export const TOP_WORDS = 10;
@@ -26,12 +27,12 @@ export class StatsTopWordsService {
   ) {}
 
   /** `today` is the writer's day (`YYYY-MM-DD`), already checked by `@WritersDay()`. */
-  async analyze(userId: number, diaryId: number | undefined, today: string): Promise<StatsTopWordsDto> {
+  async analyze(userId: number, diaryId: number | undefined, today: string, sharedDiaryIds: readonly number[] = []): Promise<StatsTopWordsDto> {
     const month = today.slice(0, 7);
     const query = this.entryRepository
       .createQueryBuilder('e')
       .select('e.content', 'content')
-      .where('e.user_id = :userId', { userId })
+      .where(...statsScope('e', userId, sharedDiaryIds))
       .andWhere('e.sealed_until IS NULL')
       .andWhere(readableEntrySql(userId))
       .andWhere('e.date BETWEEN :monthStart AND :today', { monthStart: `${month}-01`, today });

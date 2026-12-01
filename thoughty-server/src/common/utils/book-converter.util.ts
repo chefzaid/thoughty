@@ -29,6 +29,8 @@ interface BookEntryInput {
   content: string;
   format?: 'plain' | 'markdown';
   locationName?: string | null;
+  /** Who wrote it, in a book or a document of a whole shared diary (empty for a former member whose account is gone). */
+  writer?: string;
   latitude?: number | null;
   longitude?: number | null;
   attachments?: Array<{
@@ -69,6 +71,7 @@ function normalizeBookEntry(input: BookEntryInput, options: Pick<BuildBookOption
     format: input.format === 'markdown' ? 'markdown' : 'plain',
     images: normalizeEmbeddedBookImages(input.attachments),
     ...(place ? { place } : {}),
+    ...(input.writer === undefined ? {} : { writer: input.writer }),
   };
 }
 

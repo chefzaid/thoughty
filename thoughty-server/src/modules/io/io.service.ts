@@ -15,20 +15,15 @@ import {
   parseJsonFile,
   parseMarkdownFile,
   findDuplicates,
-  buildJournalDocument,
-  renderBookPdf,
-  renderBookHtml,
-  renderBookEpub,
   FormatConfig,
   ParsedEntry,
   EMBEDDED_BOOK_IMAGE_TYPES,
   embeddedBookImageCondition,
-  hydrateBookImages,
-  inlineImageIds,
   inlineImagesToAltText,
   writersDayOr,
   bookCopy,
   resolveBookLanguage,
+  type BookLanguage,
   entryLocationColumns,
 } from '@/common/utils';
 import { AttachmentsService } from '@/modules/attachments';
@@ -38,6 +33,10 @@ import { ConfigService } from '@/modules/config';
 import { FeatureFlagsService } from '@/common/feature-flags';
 import { FormatConfigDto, PreviewImportDto, ImportDto, PreviewResponseDto, ImportResponseDto } from './dto';
 import { readableEntrySql } from '@/common/content-lock';
+import { entryWriterName, memberDiaryIdsSql, withoutOthersPlace } from '@/common/shared-diaries';
+import { joinEntryAuthors } from '@/modules/entries/entry-author';
+import { entryReadScope, SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { renderJournalDocument } from './io-export-document';
 
 const MAX_IMPORT_SIZE = 5 * 1024 * 1024; // 5MB
 const MAX_ENTRIES_PER_IMPORT = 10000;
@@ -47,6 +46,12 @@ export type ExportFormat = TextExportFormat | 'csv' | 'pdf' | 'html' | 'epub';
 
 function isDocumentFormat(format: ExportFormat): format is 'pdf' | 'html' | 'epub' {
   return format === 'pdf' || format === 'html' || format === 'epub';
+}
+
+/** Another member's entry as an export of a whole shared diary holds it: with its writer, without its place. */
+function withWriter(entry: Entry, readerId: number, language: BookLanguage): Entry & { author: string; writer: string } {
+  const writer = entryWriterName(entry) ?? bookCopy(language).formerMember;
+  return { ...withoutOthersPlace(entry, readerId), author: writer, writer };
 }
 
 export interface ExportFile {
@@ -71,6 +76,7 @@ export class IoService {
     private readonly attachmentsService: AttachmentsService,
     private readonly configService: ConfigService,
     private readonly featureFlags: FeatureFlagsService,
+    private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
 
   private async getFormatConfig(userId: number): Promise<FormatConfig> {
@@ -89,13 +95,13 @@ export class IoService {
     return validateFormatConfig(formatConfig);
   }
 
+  /** The diary an import goes to: one the writer may write in (their own, or one shared with them), else their default. */
   private async getTargetDiaryId(userId: number, providedDiaryId?: number): Promise<number | undefined> {
     if (providedDiaryId) {
-      const diary = await this.diaryRepository.findOne({ where: { id: providedDiaryId, userId } });
-      if (!diary) {
+      if (!(await this.sharedDiaries.canWriteIn(userId, providedDiaryId))) {
         throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
       }
-      return diary.id;
+      return providedDiaryId;
     }
 
     const defaultDiary = await this.diaryRepository.findOne({
@@ -174,6 +180,7 @@ export class IoService {
       return 'private';
     }
 
+    // A diary shared with the writer is another's: its default is the owner's, and a co-writer's entries start private
     const diary = await this.diaryRepository.findOne({ where: { id: diaryId, userId } });
     return diary?.visibility ?? 'private';
   }
@@ -247,59 +254,12 @@ export class IoService {
     return { success: true, config };
   }
 
-  private async renderExportDocument(
-    userId: number,
-    entries: Entry[],
-    format: 'pdf' | 'html' | 'epub',
-    diary: Diary | null,
-    today: string,
-  ): Promise<{ content: string | Buffer; extension: string; contentType: string }> {
-    // The document's own words follow the writer's app language, as books and the opt-in emails do
-    const [user, config] = await Promise.all([
-      this.userRepository.findOne({ where: { id: userId } }),
-      this.configService.getConfig(userId),
-    ]);
-    const language = resolveBookLanguage(config.language);
-    const document = buildJournalDocument(entries, {
-      title: diary?.name ?? bookCopy(language).defaultJournalTitle,
-      author: user?.username,
-      today,
-      language,
-    });
-    // Documents show attachments only where the text places them, within the books' image budgets
-    for (const chapter of document.chapters) {
-      for (const entry of chapter.entries) {
-        const placed = new Set(entry.format === 'markdown' ? inlineImageIds(entry.content) : []);
-        entry.images = entry.images?.filter((image) => placed.has(image.id));
-      }
-    }
-    await hydrateBookImages(document, (storedFilename, maxBytes) => this.attachmentsService.getFileBuffer(storedFilename, maxBytes));
-
-    switch (format) {
-      case 'html':
-        return {
-          content: renderBookHtml(document),
-          extension: 'html',
-          contentType: 'text/html; charset=utf-8',
-        };
-      case 'epub':
-        return {
-          content: await renderBookEpub(document),
-          extension: 'epub',
-          contentType: 'application/epub+zip',
-        };
-      default:
-        return {
-          content: await renderBookPdf(document),
-          extension: 'pdf',
-          contentType: 'application/pdf',
-        };
-    }
-  }
-
   /**
    * `today` is the writer's own day, which names the file and dates a reading copy; the UTC day without it. Places
-   * stay out of every file unless `includeLocation` asks a JSON file for them.
+   * stay out of every file unless `includeLocation` asks a JSON file for them. With `wholeDiary` (the export page, not
+   * cloud sync), the owner of a shared diary exports it whole (ADR 0026, slice 4): every member's entries the owner
+   * may reach, each saying who wrote it, without another member's place; any other export holds the writer's own
+   * entries, of a diary shared with them too.
    */
   async export(
     userId: number,
@@ -308,15 +268,19 @@ export class IoService {
     format: ExportFormat = 'txt',
     today = writersDayOr(undefined),
     includeLocation = false,
+    wholeDiary = false,
   ): Promise<ExportFile> {
-    const diary = diaryId
-      ? await this.diaryRepository.findOne({ where: { id: diaryId, userId } })
-      : null;
+    const [diary, scope, config] = await Promise.all([
+      diaryId ? this.sharedDiaries.readableDiary(userId, diaryId) : null,
+      wholeDiary ? this.sharedDiaries.wholeDiaryScope(userId, diaryId) : entryReadScope(userId, []),
+      this.configService.getConfig(userId),
+    ]);
+    const language = resolveBookLanguage(config.language);
 
     // Locked entries stay out unless the request is unlocked; the data download keeps them (with the PIN)
     const qb = this.entryRepository
       .createQueryBuilder('e')
-      .where('e.user_id = :userId', { userId })
+      .where(scope.where, scope.parameters)
       .andWhere(readableEntrySql(userId))
       .orderBy('e.date', 'ASC')
       .addOrderBy('e.index', 'ASC');
@@ -329,19 +293,27 @@ export class IoService {
         imageTypes: EMBEDDED_BOOK_IMAGE_TYPES,
       });
     }
+    const named = scope.sharedDiaryIds.length > 0;
+    if (named) {
+      joinEntryAuthors(qb);
+    }
 
     // Data files keep sealed time capsules as written, marked sealed, so the export is complete; the PDF,
     // HTML and EPUB reading copies leave them out like books do
     const loaded = await qb.getMany();
-    const entries = isDocumentFormat(format)
+    const read = isDocumentFormat(format)
       ? loaded.filter((entry) => !entry.sealedUntil)
       : await this.timeCapsules.reveal(loaded);
+    const entries = named ? read.map((entry) => withWriter(entry, userId, language)) : read;
 
-    // When exporting all diaries, attach diary names to entries
+    // When exporting all diaries, attach diary names to entries: the writer's own, and those shared with them
     let entriesWithDiary = entries as Array<Entry & { diaryName?: string }>;
     if (!diaryId) {
-      const diaries = await this.diaryRepository.find({ where: { userId } });
-      const diaryMap = new Map(diaries.map((d) => [d.id, d.name]));
+      const diaries: { id: number; name: string }[] = await this.diaryRepository.query(
+        `SELECT id, name FROM diaries WHERE user_id = $1 OR id IN (${memberDiaryIdsSql('$1')})`,
+        [userId],
+      );
+      const diaryMap = new Map(diaries.map((d) => [Number(d.id), d.name]));
       entriesWithDiary = entries.map((e) => ({
         ...e,
         diaryName: e.diaryId ? diaryMap.get(e.diaryId) : undefined,
@@ -371,7 +343,17 @@ export class IoService {
       case 'pdf':
       case 'html':
       case 'epub': {
-        const document = await this.renderExportDocument(userId, entries, format, diary, today);
+        // The document's own words follow the writer's app language, as books and the opt-in emails do
+        const user = await this.userRepository.findOne({ where: { id: userId } });
+        const document = await renderJournalDocument({
+          entries,
+          format,
+          diaryName: diary?.name ?? null,
+          author: user?.username,
+          today,
+          language,
+          readFile: (storedFilename, maxBytes) => this.attachmentsService.getFileBuffer(storedFilename, maxBytes),
+        });
         fileContent = document.content;
         extension = document.extension;
         contentType = document.contentType;
@@ -468,6 +450,7 @@ export class IoService {
     // While public sharing is off, or moderation keeps the writer from sharing, every imported entry comes in private
     const mayPublish =
       (await this.featureFlags.isEnabled('publicSharing')) && !(await isSharingRestricted(this.entryRepository, userId));
+    const intoOwnDiary = !dto.diaryId || (await this.diaryRepository.exists({ where: { id: dto.diaryId, userId } }));
 
     let importedCount = 0;
     let skippedCount = 0;
@@ -482,7 +465,8 @@ export class IoService {
 
       const entry = parsedEntries[i];
       const entryDiaryId = this.resolveEntryDiaryId(entry, targetDiaryId, diaryNameMap);
-      const visibility = mayPublish ? entry.visibility || defaultVisibility : 'private';
+      // Every entry imported into a diary shared with the writer comes in private, as their new entries there do
+      const visibility = mayPublish && intoOwnDiary ? entry.visibility || defaultVisibility : 'private';
       await this.saveImportedEntry(userId, entry, visibility, entryDiaryId, importedAt);
 
       importedCount++;

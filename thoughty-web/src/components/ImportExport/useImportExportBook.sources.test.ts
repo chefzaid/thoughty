@@ -138,4 +138,18 @@ describe('useImportExportBook sources', () => {
         expect(showMessage).toHaveBeenCalledWith('error', 't:apiError_BOOK_PICKED_ENTRIES_UNAVAILABLE');
         expect(showMessage).toHaveBeenCalledTimes(2);
     });
+
+    it('makes a plain book of a shared diary its writer owns, which holds other members’ entries no AI reads', async () => {
+        const authFetch = respond({ '/api/saved-searches': () => json({ savedSearches: [], limit: 50 }) });
+        const { result } = renderHook(() => useImportExportBook({
+            authFetch, connectedProviders: [], diaryId: 2, wholeSharedDiary: true, showMessage: vi.fn(), t: (key) => key,
+        }));
+
+        expect(result.current.aiOn).toBe(false);
+        expect(result.current.options).toEqual(expect.objectContaining({ narrative: false, chapterFraming: false }));
+        // A saved search of the writer's own entries may still be woven by AI
+        act(() => result.current.changeOption('source', 'savedSearch'));
+        expect(result.current.aiOn).toBe(true);
+        await waitFor(() => expect(authFetch).toHaveBeenCalledWith('/api/saved-searches'));
+    });
 });

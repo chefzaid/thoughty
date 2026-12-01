@@ -9,6 +9,9 @@ import { StatsGoalService } from './stats-goal.service';
 import { StatsWritingTimesService } from './stats-writing-times.service';
 import { StatsRecordsService } from './stats-records.service';
 import { StatsTopWordsService } from './stats-top-words.service';
+import { StatsWritersService } from './stats-writers.service';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 
 describe('StatsService', () => {
   let service: StatsService;
@@ -20,6 +23,8 @@ describe('StatsService', () => {
   let statsWritingTimesService: { analyze: jest.Mock };
   let statsRecordsService: { analyze: jest.Mock };
   let statsTopWordsService: { analyze: jest.Mock };
+  let statsWritersService: { analyze: jest.Mock };
+  let sharedDiaries: ReturnType<typeof sharedDiaryAccessStub>;
 
   beforeEach(async () => {
     const mockQueryBuilder = {
@@ -83,6 +88,8 @@ describe('StatsService', () => {
     };
 
     statsTopWordsService = { analyze: jest.fn().mockResolvedValue({ month: '2026-03', words: [] }) };
+    statsWritersService = { analyze: jest.fn().mockResolvedValue([]) };
+    sharedDiaries = sharedDiaryAccessStub();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -95,6 +102,8 @@ describe('StatsService', () => {
         { provide: StatsWritingTimesService, useValue: statsWritingTimesService },
         { provide: StatsRecordsService, useValue: statsRecordsService },
         { provide: StatsTopWordsService, useValue: statsTopWordsService },
+        { provide: StatsWritersService, useValue: statsWritersService },
+        { provide: SharedDiaryAccessService, useValue: sharedDiaries },
       ],
     }).compile();
 
@@ -297,8 +306,8 @@ describe('StatsService', () => {
       await service.getStats(1, 1);
 
       expect(mockQb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 1 });
-      expect(statsCorrelationService.analyze).toHaveBeenCalledWith(1, 1);
-      expect(statsMoodService.analyze).toHaveBeenCalledWith(1, 1);
+      expect(statsCorrelationService.analyze).toHaveBeenCalledWith(1, 1, []);
+      expect(statsMoodService.analyze).toHaveBeenCalledWith(1, 1, []);
     });
 
     it('measures writing goals up to the writer’s day, or the UTC day without one', async () => {
@@ -322,7 +331,7 @@ describe('StatsService', () => {
       statsTopWordsService.analyze.mockResolvedValue(topWords);
 
       await expect(service.getStats(1, 3, '2026-10-31')).resolves.toEqual(expect.objectContaining({ topWords }));
-      expect(statsTopWordsService.analyze).toHaveBeenCalledWith(1, 3, '2026-10-31');
+      expect(statsTopWordsService.analyze).toHaveBeenCalledWith(1, 3, '2026-10-31', []);
 
       jest.useFakeTimers({ now: new Date('2026-11-01T00:30:00.000Z') });
       try {
@@ -330,7 +339,7 @@ describe('StatsService', () => {
       } finally {
         jest.useRealTimers();
       }
-      expect(statsTopWordsService.analyze).toHaveBeenLastCalledWith(1, undefined, '2026-11-01');
+      expect(statsTopWordsService.analyze).toHaveBeenLastCalledWith(1, undefined, '2026-11-01', []);
     });
 
     it('reads the writing times in the diary and the writer’s time zone', async () => {
@@ -338,10 +347,36 @@ describe('StatsService', () => {
       statsWritingTimesService.analyze.mockResolvedValue(writingTimes);
 
       await expect(service.getStats(1, 3, '2026-10-27', 'Pacific/Pago_Pago')).resolves.toEqual(expect.objectContaining({ writingTimes }));
-      expect(statsWritingTimesService.analyze).toHaveBeenCalledWith(1, 3, 'Pacific/Pago_Pago');
+      expect(statsWritingTimesService.analyze).toHaveBeenCalledWith(1, 3, 'Pacific/Pago_Pago', []);
 
       await service.getStats(1);
-      expect(statsWritingTimesService.analyze).toHaveBeenLastCalledWith(1, undefined, undefined);
+      expect(statsWritingTimesService.analyze).toHaveBeenLastCalledWith(1, undefined, undefined, []);
+    });
+
+    it('counts a shared diary picked whole, with each writer’s share, and keeps the AI analysis to the writer’s own entries', async () => {
+      sharedDiaries.shared.push(5);
+      const writers = [{ id: 2, username: 'ben', avatarUrl: null, you: false, formerMember: false, entries: 3, words: 40 }];
+      statsWritersService.analyze.mockResolvedValue(writers);
+      const mockQb = entryRepository.createQueryBuilder();
+      mockQb.getCount.mockResolvedValue(4);
+      mockQb.getRawMany.mockResolvedValue([]);
+
+      await expect(service.getStats(1, 5)).resolves.toEqual(expect.objectContaining({ writers }));
+      expect(statsWritersService.analyze).toHaveBeenCalledWith(1, 5, [5]);
+      expect(mockQb.where).toHaveBeenCalledWith(expect.stringContaining(':sharedDiaryIds'), { userId: 1, sharedDiaryIds: [5] });
+      // The recent entries the AI reads: the writer's own
+      expect(mockQb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 1, sharedDiaryIds: [] });
+      for (const stat of [statsCorrelationService, statsMoodService]) {
+        expect(stat.analyze).toHaveBeenCalledWith(1, 5, [5]);
+      }
+      expect(statsGoalService.analyze).toHaveBeenCalledWith(1, 5, expect.any(String));
+      // The personal records come from the writer's own entries per day
+      expect(statsRecordsService.analyze).toHaveBeenCalledWith(1, 5, {}, undefined);
+
+      // Another diary names no writers
+      statsWritersService.analyze.mockClear();
+      await expect(service.getStats(1, 6)).resolves.not.toHaveProperty('writers');
+      expect(statsWritersService.analyze).not.toHaveBeenCalled();
     });
 
     it('finds the records in the diary, from its entries per day, in the writer’s time zone', async () => {

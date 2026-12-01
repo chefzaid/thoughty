@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Your stats at a glance',
   summary: 'How much and when you write, your activity day by day, your tags and the links between them.',
   route: '/stats',
-  related: ['writing-goals', 'moods', 'records-and-habits', 'diaries'],
+  related: ['writing-goals', 'moods', 'records-and-habits', 'diaries', 'shared-diaries'],
   sections: [
     {
       heading: 'Open your stats',
@@ -45,6 +45,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'Pick a diary shared with you to count it whole: every member’s entries you can read, and how many each wrote. Your streak, goals and personal records stay your own.',
     'Weeks start on Monday, and days go by your own clock.',
   ],
   limits: [

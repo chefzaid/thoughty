@@ -1,10 +1,12 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { BooksService } from './books.service';
 import { AiBookComposerService } from '@/modules/ai';
 import { AttachmentsService } from '@/modules/attachments';
-import { Entry, Diary, User } from '@/database/entities';
+import { Entry, User } from '@/database/entities';
 import { EntrySearchService } from '@/modules/entries';
 import { SavedSearchesService } from '@/modules/saved-searches';
 import { BookEntrySourceService } from './book-entry-source.service';
@@ -36,13 +38,7 @@ describe('BooksService', () => {
       tags: ['travel', 'food'],
       content: 'Pasta in Naples',
       format: 'plain',
-      attachments: [{
-        id: 10,
-        originalFilename: 'naples.png',
-        storedFilename: 'stored-naples.png',
-        mimetype: 'image/png',
-        size: png.length,
-      }],
+      attachments: [{ id: 10, originalFilename: 'naples.png', storedFilename: 'stored-naples.png', mimetype: 'image/png', size: png.length }],
     },
     { date: '2024-01-15', index: 1, tags: ['travel'], content: 'Trip to Rome', format: 'plain' },
     { date: '2024-03-05', index: 1, tags: [], content: 'Random thought', format: 'plain' },
@@ -95,7 +91,7 @@ describe('BooksService', () => {
         { provide: SavedSearchesService, useValue: {} },
         { provide: EntrySearchService, useValue: {} },
         { provide: getRepositoryToken(Entry), useValue: entryRepository },
-        { provide: getRepositoryToken(Diary), useValue: diaryRepository },
+        { provide: SharedDiaryAccessService, useValue: { ...sharedDiaryAccessStub(), readableDiary: async () => diaryRepository.findOne() } },
         { provide: getRepositoryToken(User), useValue: userRepository },
         { provide: AiBookComposerService, useValue: aiService },
         { provide: AttachmentsService, useValue: attachmentsService },

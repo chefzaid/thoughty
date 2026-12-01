@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Diary, Entry } from '@/database/entities';
 import {
+  bookCopy,
   ArchivePathAllocator,
   archiveUnfiledFolderName,
   renderArchiveEntry,
@@ -20,6 +21,9 @@ import { AttachmentsService, isVideoMimetype, maxSizeFor } from '@/modules/attac
 import { ConfigService } from '@/modules/config';
 import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.service';
 import { readableEntrySql } from '@/common/content-lock';
+import { entryWriterName, memberDiaryIdsSql } from '@/common/shared-diaries';
+import { joinEntryAuthors } from '@/modules/entries/entry-author';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 
 /** Videos go into an archive until they reach 2 GB in all; the README lists the ones left out. */
 export const MAX_ARCHIVE_VIDEO_BYTES = 2 * 1024 * 1024 * 1024;
@@ -68,6 +72,7 @@ export class MarkdownArchiveService {
     private readonly attachmentsService: AttachmentsService,
     private readonly configService: ConfigService,
     private readonly timeCapsules: TimeCapsuleService,
+    private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
 
   /**
@@ -75,22 +80,34 @@ export class MarkdownArchiveService {
    * `exportedOn` is the writer's own day, which names the archive and dates its README.
    */
   async prepare(userId: number, diaryId: number | undefined, exportedOn: string): Promise<MarkdownArchive> {
-    const diaries = await this.diaryRepository.find({ where: { userId }, order: { position: 'ASC', id: 'ASC' } });
+    // The writer's diaries, and those shared with them, which hold their own entries too (ADR 0026)
+    const diaries: Pick<Diary, 'id' | 'name'>[] = (
+      (await this.diaryRepository.query(
+        `SELECT id, name FROM diaries WHERE user_id = $1 OR id IN (${memberDiaryIdsSql('$1')}) ORDER BY user_id <> $1, position, id`,
+        [userId],
+      )) as { id: number; name: string }[]
+    ).map((row) => ({ id: Number(row.id), name: row.name }));
     const diary = diaryId ? diaries.find((candidate) => candidate.id === diaryId) : undefined;
     if (diaryId && !diary) {
       throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
     }
 
+    // The owner of a shared diary archives it whole, every member's entries saying who wrote them (ADR 0026, slice 4)
+    const scope = await this.sharedDiaries.wholeDiaryScope(userId, diaryId);
     const query = this.entryRepository
       .createQueryBuilder('e')
       .leftJoinAndSelect('e.attachments', 'a')
-      .where('e.user_id = :userId', { userId })
+      .where(scope.where, scope.parameters)
       .andWhere(readableEntrySql(userId))
       .orderBy('e.date', 'ASC')
       .addOrderBy('e.index', 'ASC')
       .addOrderBy('a.created_at', 'ASC');
     if (diaryId) {
       query.andWhere('e.diary_id = :diaryId', { diaryId });
+    }
+    const named = scope.sharedDiaryIds.length > 0;
+    if (named) {
+      joinEntryAuthors(query);
     }
     // Sealed time capsules are written as they were sealed, marked `sealed_until`, so the archive is complete
     const [entries, config] = await Promise.all([
@@ -99,19 +116,23 @@ export class MarkdownArchiveService {
     ]);
     const language: ArchiveLanguage = config.language === 'fr' ? 'fr' : 'en';
     const label = diary ? diary.name.replaceAll(/[^a-zA-Z0-9_-]/g, '_') : 'all_diaries';
+    const writers = named
+      ? new Map(entries.map((entry) => [entry.id, entryWriterName(entry) ?? bookCopy(language).formerMember]))
+      : null;
 
     return {
       filename: `thoughty_${label}_${exportedOn}.zip`,
-      write: (sink) => this.write(sink, entries, diaries, language, exportedOn),
+      write: (sink) => this.write(sink, entries, diaries, language, exportedOn, writers),
     };
   }
 
   private async write(
     sink: ZipSink,
     entries: Entry[],
-    diaries: Diary[],
+    diaries: Pick<Diary, 'id' | 'name'>[],
     language: ArchiveLanguage,
     exportedOn: string,
+    writers: Map<number, string> | null,
   ): Promise<void> {
     const zip = new ZipWriter(sink);
     const paths = new ArchivePathAllocator();
@@ -164,7 +185,8 @@ export class MarkdownArchiveService {
       }
 
       const diaryName = entry.diaryId === null ? null : (diaryNames.get(entry.diaryId) ?? null);
-      await zip.addFile(markdownPath, renderArchiveEntry({ ...entry, date }, diaryName, links));
+      const author = writers?.get(entry.id);
+      await zip.addFile(markdownPath, renderArchiveEntry({ ...entry, date, ...(author === undefined ? {} : { author }) }, diaryName, links));
     }
 
     await zip.finish();

@@ -36,7 +36,9 @@ export class EntryTaggingService {
     if (!(await this.featureFlags.isEnabled('ai'))) {
       return sanitizedTags;
     }
-    if (diaryId && (await this.diaryRepository.exists({ where: { id: diaryId, userId, aiMode: In(['off', 'ask', 'local']) } }))) {
+    // The diary's mode is its owner's, also for a co-writer's entry of a diary shared with them (ADR 0026); the entry's
+    // diary was checked as one the writer may write in before it saved
+    if (diaryId && (await this.diaryRepository.exists({ where: { id: diaryId, aiMode: In(['off', 'ask', 'local']) } }))) {
       return sanitizedTags;
     }
 

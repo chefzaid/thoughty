@@ -41,7 +41,7 @@ export class MemoirController {
   @ApiOperation({ summary: 'Start the guided memoir in a new or existing diary' })
   @ApiResponse({ status: 201, description: 'The memoir overview with the first question', type: MemoirOverviewDto })
   @ApiResponse({ status: 404, description: 'The chosen diary does not belong to you' })
-  @ApiResponse({ status: 409, description: 'The memoir is already started' })
+  @ApiResponse({ status: 409, description: 'The memoir is already started, or the chosen diary is shared (`SHARED_DIARY_LOCKED_OUT`)' })
   start(@CurrentUser() user: AuthenticatedUser, @Body() dto: StartMemoirDto): Promise<MemoirOverviewDto> {
     return this.memoirService.start(user.userId, dto);
   }
@@ -50,6 +50,7 @@ export class MemoirController {
   @ApiOperation({ summary: 'Change memoir settings, or pause and resume weekly questions' })
   @ApiResponse({ status: 200, description: 'The updated memoir overview', type: MemoirOverviewDto })
   @ApiResponse({ status: 404, description: 'The memoir is not started or the diary does not belong to you' })
+  @ApiResponse({ status: 409, description: 'The chosen diary is shared (`SHARED_DIARY_LOCKED_OUT`)' })
   update(@CurrentUser() user: AuthenticatedUser, @Body() dto: UpdateMemoirDto): Promise<MemoirOverviewDto> {
     return this.memoirService.update(user.userId, dto);
   }

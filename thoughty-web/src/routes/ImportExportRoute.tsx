@@ -26,6 +26,13 @@ interface ImportExportRouteProps {
   }) => void;
 }
 
+/** The writer's part in a diary when it is shared: its owner, or a co-writer of a diary another writer shared. */
+function sharedDiaryRoleOf(diary: (Diary & { owner?: unknown }) | undefined): 'owner' | 'coWriter' | undefined {
+  if (!diary) return undefined;
+  if (diary.owner) return 'coWriter';
+  return (diary.coWriterCount ?? 0) > 0 ? 'owner' : undefined;
+}
+
 function ImportExportRoute({
   diaries,
   currentDiaryId,
@@ -43,6 +50,7 @@ function ImportExportRoute({
   const { state } = useLocation();
   // A Make a book action opens the converter on the entries picked in the journal, or on a person's saved search
   const bookStart = useMemo(() => readBookConverterStart(state), [state]);
+  const diary = diaries.find((candidate) => candidate.id === currentDiaryId);
   return (
     <>
       <DiaryTabs
@@ -58,7 +66,8 @@ function ImportExportRoute({
         t={t}
         language={resolveLanguage(language)}
         diaryId={currentDiaryId}
-        diaryName={diaries.find((diary) => diary.id === currentDiaryId)?.name || t('allDiaries')}
+        diaryName={diary?.name || t('allDiaries')}
+        sharedDiaryRole={sharedDiaryRoleOf(diary)}
         onDiariesChanged={onDiariesChanged}
         initialSection={initialSection}
         initialExportFormat={initialExportFormat}

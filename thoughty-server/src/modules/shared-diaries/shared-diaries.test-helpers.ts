@@ -14,10 +14,17 @@ export function sharedDiaryAccessOn(
 /**
  * A stand-in `SharedDiaryAccessService` for unit specs: `shared` are the diaries shared with every writer, and the
  * read scopes are the real ones built from them; another member's entry is found by `findMemberEntry` when set.
+ * `owned` are those among them every writer owns, which books and exports read whole; `readableDiary` answers every
+ * diary as the writer's own, named Home, unless replaced.
  */
-export function sharedDiaryAccessStub(shared: number[] = []) {
+export function sharedDiaryAccessStub(shared: number[] = [], owned: number[] = []) {
+  const ownedSharedDiaryIds = jest.fn(async (_userId: number) => [...owned]);
   return {
     shared,
+    ownedSharedDiaryIds,
+    wholeDiaryScope: jest.fn(async (userId: number, diaryId?: number | null) =>
+      entryReadScope(userId, diaryId ? await ownedSharedDiaryIds(userId) : [], diaryId)),
+    readableDiary: jest.fn(async (userId: number, diaryId: number) => ({ id: diaryId, userId, name: 'Home' })),
     enabled: jest.fn().mockResolvedValue(true),
     sharedDiaryIds: jest.fn(async () => [...shared]),
     isSharedWith: jest.fn(async (_userId: number, diaryId: number) => shared.includes(diaryId)),

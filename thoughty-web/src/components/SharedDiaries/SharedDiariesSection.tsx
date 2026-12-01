@@ -10,6 +10,14 @@ import { FeedAvatar } from '../FeedPage/FeedAuthor';
 import DiaryInviteAnswer from './DiaryInviteAnswer';
 import { useDiaryInvites, useSharedDiaryActions, useSharedWithMe } from './useSharedDiaries';
 
+/** How each AI mode is named, the owner's, which applies to every member's entries (ADR 0026). */
+const AI_MODE_LABELS: Record<SharedDiary['aiMode'], string> = {
+  on: 'diaryAiModeOn',
+  off: 'diaryAiModeOff',
+  ask: 'diaryAiModeAsk',
+  local: 'diaryAiModeLocal',
+};
+
 interface SharedDiariesSectionProps {
   readonly theme: 'light' | 'dark';
   readonly t: TranslationFunction;
@@ -17,7 +25,8 @@ interface SharedDiariesSectionProps {
 
 /**
  * Manage Diaries' part for the diaries of other writers: the invites waiting (accept or decline), and the diaries
- * shared with the writer, each with its owner and a way to leave it. Leaving says first, before it is confirmed, that
+ * shared with the writer, each with its owner, the settings the owner chooses for it (its AI mode, which applies to
+ * every member's entries, and its starting template), and a way to leave it. Leaving says first, before it is confirmed, that
  * the entries they wrote stay in the diary, which is its owner's, and offers to download them.
  */
 export default function SharedDiariesSection({ theme, t }: SharedDiariesSectionProps) {
@@ -57,6 +66,9 @@ export default function SharedDiariesSection({ theme, t }: SharedDiariesSectionP
                   <span className="shared-diary-owner">
                     <FeedAvatar author={diary.owner} />
                     {t('sharedDiaryOwnedBy', { username: diary.owner.username })}
+                  </span>
+                  <span className="shared-diary-note">
+                    {t('sharedDiarySetByOwner', { username: diary.owner.username, mode: t(AI_MODE_LABELS[diary.aiMode]) })}
                   </span>
                 </span>
                 {leaving?.id === diary.id ? (

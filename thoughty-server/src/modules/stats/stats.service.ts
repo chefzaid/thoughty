@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, type SelectQueryBuilder } from 'typeorm';
 import { Entry } from '@/database/entities';
 import { StatsResponseDto } from './dto';
 import { StatsJournalAnalysisService } from './stats-journal-analysis.service';
@@ -10,7 +10,9 @@ import { StatsGoalService } from './stats-goal.service';
 import { StatsWritingTimesService } from './stats-writing-times.service';
 import { StatsRecordsService } from './stats-records.service';
 import { StatsTopWordsService } from './stats-top-words.service';
-import { ENTRY_WORDS_SQL } from './stats-sql';
+import { ENTRY_WORDS_SQL, statsScope } from './stats-sql';
+import { StatsWritersService } from './stats-writers.service';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 import { writersDayOr } from '@/common/utils/writers-day.util';
 import { readableEntrySql } from '@/common/content-lock';
 import { aiReadableEntrySql } from '@/common/diary-ai';
@@ -29,20 +31,27 @@ export class StatsService {
     private readonly statsWritingTimesService: StatsWritingTimesService,
     private readonly statsRecordsService: StatsRecordsService,
     private readonly statsTopWordsService: StatsTopWordsService,
+    private readonly statsWritersService: StatsWritersService,
+    private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
 
   /**
    * `today` is the writer's own day, which writing goals and the month of the words used most are measured
    * up to; the UTC day without it.
    * `timeZone` is the writer's, which the writing times and the records' times are read in; UTC without it.
+   * A shared diary picked (`diaryId`) counts every member's entries the writer may reach there, with each writer's
+   * share (`writers`); the writer's goals, personal records and the AI analyses read their own entries (ADR 0026,
+   * slice 4).
    */
   async getStats(userId: number, diaryId?: number, today?: string, timeZone?: string): Promise<StatsResponseDto> {
     const writersDay = writersDayOr(today);
+    // The shared diary picked, whose every member's entries count; none for the writer's own or all diaries
+    const shared = diaryId ? (await this.sharedDiaries.readScope(userId, diaryId)).sharedDiaryIds : [];
     // Build base query builder
-    const createQb = () => {
+    const createQb = (scoped: readonly number[] = shared) => {
       const qb = this.entryRepository
         .createQueryBuilder('e')
-        .where('e.user_id = :userId', { userId })
+        .where(...statsScope('e', userId, scoped))
         .andWhere(readableEntrySql(userId));
 
       if (diaryId) {
@@ -115,11 +124,11 @@ export class StatsService {
       createQb()
         .select(`COALESCE(SUM(${ENTRY_WORDS_SQL}), 0)`, 'totalWords')
         .getRawOne(),
-      this.statsCorrelationService.analyze(userId, diaryId),
-      this.statsMoodService.analyze(userId, diaryId),
+      this.statsCorrelationService.analyze(userId, diaryId, shared),
+      this.statsMoodService.analyze(userId, diaryId, shared),
       this.statsGoalService.analyze(userId, diaryId, writersDay),
-      this.statsWritingTimesService.analyze(userId, diaryId, timeZone),
-      this.statsTopWordsService.analyze(userId, diaryId, writersDay),
+      this.statsWritingTimesService.analyze(userId, diaryId, timeZone, shared),
+      this.statsTopWordsService.analyze(userId, diaryId, writersDay, shared),
     ]);
 
     const thoughtsPerYear: Record<string, number> = {};
@@ -170,10 +179,11 @@ export class StatsService {
       averageWordsPerEntry > 0
         ? Math.max(1, Math.ceil(averageWordsPerEntry / WORDS_PER_MINUTE))
         : 0;
+    // The AI reads the writer's own entries only, also in a shared diary (ADR 0026)
     const analyzeRecentEntries = async () => {
       const recentEntries =
         totalThoughts > 0
-          ? await createQb()
+          ? await createQb([])
               .andWhere(aiReadableEntrySql())
               .select(['e.id', 'e.content', 'e.date', 'e.tags'])
               .orderBy('e.date', 'DESC')
@@ -183,9 +193,13 @@ export class StatsService {
           : [];
       return this.statsJournalAnalysisService.analyze(userId, recentEntries);
     };
-    const [journalAnalysis, records] = await Promise.all([
+    const [journalAnalysis, records, writers] = await Promise.all([
       analyzeRecentEntries(),
-      this.statsRecordsService.analyze(userId, diaryId, thoughtsPerDay, timeZone),
+      // The writer's personal records, like their streaks and goals, are of their own entries, also in a shared diary
+      shared.length > 0
+        ? this.ownEntriesPerDay(createQb([])).then((perDay) => this.statsRecordsService.analyze(userId, diaryId, perDay, timeZone))
+        : this.statsRecordsService.analyze(userId, diaryId, thoughtsPerDay, timeZone),
+      diaryId && shared.length > 0 ? this.statsWritersService.analyze(userId, diaryId, shared) : undefined,
     ]);
 
     return {
@@ -208,6 +222,17 @@ export class StatsService {
       writingTimes,
       records,
       topWords,
+      ...(writers ? { writers } : {}),
     };
+  }
+
+  /** Entries per `YYYY-MM-DD` day of the entries `qb` reads. */
+  private async ownEntriesPerDay(qb: SelectQueryBuilder<Entry>): Promise<Record<string, number>> {
+    const rows = await qb
+      .select("TO_CHAR(e.date, 'YYYY-MM-DD')", 'day')
+      .addSelect('COUNT(*)', 'count')
+      .groupBy("TO_CHAR(e.date, 'YYYY-MM-DD')")
+      .getRawMany<{ day: string; count: string }>();
+    return Object.fromEntries(rows.map((row) => [row.day, Number.parseInt(row.count, 10)]));
   }
 }

@@ -5,6 +5,7 @@ import { StatsWritingTimesDto } from './stats-writing-times.dto';
 import { StatsRecordsDto } from './stats-records.dto';
 import { StatsTopWordsDto } from './stats-top-words.dto';
 import { StrictInt } from '@/common/validation';
+import { StatsWriterDto } from './stats-writers.dto';
 
 export class ToneMoodAnalysisDto {
   @ApiProperty({ example: 'reflective' })
@@ -345,4 +346,13 @@ export class StatsResponseDto {
     description: 'The words used most in this month’s entries, in the writer’s month (`today`), without common English and French words',
   })
   topWords!: StatsTopWordsDto;
+
+  @ApiPropertyOptional({
+    type: [StatsWriterDto],
+    description:
+      'Only for a shared diary picked (`diaryId`), whose stats count every member’s entries the reader may reach (never ' +
+      'another member’s sealed or locked entry): each writer, most entries first. Goals, streaks and the AI analyses ' +
+      'read the reader’s own entries only',
+  })
+  writers?: StatsWriterDto[];
 }

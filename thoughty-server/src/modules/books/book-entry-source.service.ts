@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, type SelectQueryBuilder } from 'typeorm';
 import { apiError } from '@/common/errors';
 import { EMBEDDED_BOOK_IMAGE_TYPES, embeddedBookImageCondition, stripMarkdown } from '@/common/utils';
-import { Diary, Entry, type BookVersionSource } from '@/database/entities';
+import { type Diary, Entry, type BookVersionSource } from '@/database/entities';
 import { applyEntryListFilters, EntrySearchService } from '@/modules/entries';
 import { SavedSearchesService, savedSearchBookScopeKey, toSavedSearchEntryFilters } from '@/modules/saved-searches';
 import {
@@ -13,12 +13,24 @@ import {
   type BookSourceKind,
 } from './dto';
 import { readableEntrySql } from '@/common/content-lock';
+import { entryWriterName, withoutOthersPlace } from '@/common/shared-diaries';
+import { joinEntryAuthors } from '@/modules/entries/entry-author';
+import {
+  entryReadScope as entryReadScopeOf,
+  SharedDiaryAccessService,
+  type EntryReadScope,
+} from '@/modules/shared-diaries/shared-diary-access.service';
 
 /** The entries a book is built from, where they came from, and the title it takes when given none. */
 export interface BookEntrySelection {
   entries: Entry[];
   source: BookVersionSource;
   defaultTitle?: string;
+  /**
+   * Each entry's writer by its ID, when the book holds other members' entries of a shared diary its writer owns (ADR
+   * 0026, slice 4): the book names who wrote each of them, null for a former member whose account is gone.
+   */
+  writers?: Map<number, string | null>;
 }
 
 const EXCERPT_LENGTH = 140;
@@ -59,18 +71,19 @@ export function bookScopeKey(source: BookSourceKind | undefined, diaryId?: numbe
 /**
  * Selects a book's entries from its source: the journal (a diary or all of them, a date range,
  * archived entries left out), a saved search (its stored filters, applied here as the journal
- * applies them), or entries picked by hand. Every source reads only the writer's own entries, and
- * the entity's soft delete leaves out the recycle bin.
+ * applies them), or entries picked by hand. Every source reads the writer's own entries, and the entity's soft
+ * delete leaves out the recycle bin. The owner of a shared diary alone makes a book of it whole (ADR 0026, slice 4):
+ * its journal, and the entries picked from it, hold every member's entries the owner may reach, never another
+ * member's sealed or locked one, and without another member's place.
  */
 @Injectable()
 export class BookEntrySourceService {
   constructor(
     @InjectRepository(Entry)
     private readonly entryRepository: Repository<Entry>,
-    @InjectRepository(Diary)
-    private readonly diaryRepository: Repository<Diary>,
     private readonly savedSearches: SavedSearchesService,
     private readonly entrySearch: EntrySearchService,
+    private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
 
   async select(userId: number, query: BookQueryDto): Promise<BookEntrySelection> {
@@ -87,10 +100,11 @@ export class BookEntrySourceService {
   /** The picked entries the writer still has, by date, and the IDs that are gone. */
   async describePickedEntries(userId: number, rawIds: string): Promise<BookPickedEntriesResponseDto> {
     const ids = parsePickedEntryIds(rawIds);
+    const scope = await this.pickedScope(userId);
     const entries = await this.entryRepository
       .createQueryBuilder('e')
       .leftJoinAndSelect('e.diary', 'd')
-      .where('e.user_id = :userId', { userId })
+      .where(scope.where, scope.parameters)
       .andWhere('e.id IN (:...ids)', { ids })
       .andWhere('e.sealed_until IS NULL')
       .andWhere(readableEntrySql(userId))
@@ -117,10 +131,10 @@ export class BookEntrySourceService {
    * The writer's entries for a book; sealed time capsules stay out of books until they open, and locked
    * entries unless the request is unlocked (a picked one then reads as unavailable).
    */
-  private baseQuery(userId: number, query: BookQueryDto): SelectQueryBuilder<Entry> {
+  private baseQuery(userId: number, query: BookQueryDto, scope: EntryReadScope = ownScope(userId)): SelectQueryBuilder<Entry> {
     const qb = this.entryRepository
       .createQueryBuilder('e')
-      .where('e.user_id = :userId', { userId })
+      .where(scope.where, scope.parameters)
       .andWhere('e.sealed_until IS NULL')
       .andWhere(readableEntrySql(userId))
       .orderBy('e.date', 'ASC')
@@ -133,11 +147,29 @@ export class BookEntrySourceService {
         { imageTypes: EMBEDDED_BOOK_IMAGE_TYPES },
       ).addOrderBy('bookAttachment.created_at', 'ASC');
     }
-    return qb;
+    return scope.sharedDiaryIds.length > 0 ? joinEntryAuthors(qb) : qb;
+  }
+
+  /** The book's entries, and their writers when it holds other members' entries. */
+  private async read(userId: number, qb: SelectQueryBuilder<Entry>, scope: EntryReadScope): Promise<Pick<BookEntrySelection, 'entries' | 'writers'>> {
+    const loaded = await qb.getMany();
+    if (scope.sharedDiaryIds.length === 0) {
+      return { entries: loaded };
+    }
+    return {
+      entries: loaded.map((entry) => withoutOthersPlace(entry, userId)),
+      writers: new Map(loaded.map((entry) => [entry.id, entryWriterName(entry)])),
+    };
+  }
+
+  /** What picked entries may hold: the writer's own, and every member's of the shared diaries they own. */
+  private async pickedScope(userId: number): Promise<EntryReadScope> {
+    return entryReadScopeOf(userId, await this.sharedDiaries.ownedSharedDiaryIds(userId));
   }
 
   private async fromJournal(userId: number, query: BookQueryDto): Promise<BookEntrySelection> {
-    const qb = this.baseQuery(userId, query).andWhere('e.is_archived = false');
+    const scope = await this.sharedDiaries.wholeDiaryScope(userId, query.diaryId);
+    const qb = this.baseQuery(userId, query, scope).andWhere('e.is_archived = false');
     if (query.diaryId) {
       qb.andWhere('e.diary_id = :diaryId', { diaryId: query.diaryId });
     }
@@ -148,9 +180,9 @@ export class BookEntrySourceService {
       qb.andWhere('e.date <= :dateTo', { dateTo: query.dateTo });
     }
 
-    const [diary, entries] = await Promise.all([this.resolveDiary(userId, query.diaryId), qb.getMany()]);
+    const [diary, read] = await Promise.all([this.resolveDiary(userId, query.diaryId), this.read(userId, qb, scope)]);
     return {
-      entries,
+      ...read,
       source: { kind: 'journal', diaryId: query.diaryId ?? null },
       defaultTitle: diary?.name,
     };
@@ -182,25 +214,30 @@ export class BookEntrySourceService {
 
   private async fromPickedEntries(userId: number, query: BookQueryDto): Promise<BookEntrySelection> {
     const entryIds = parsePickedEntryIds(query.entryIds);
-    const entries = await this.baseQuery(userId, query)
-      .andWhere('e.id IN (:...entryIds)', { entryIds })
-      .getMany();
-    if (new Set(entries.map((entry) => entry.id)).size !== entryIds.length) {
+    const scope = await this.pickedScope(userId);
+    const read = await this.read(userId, this.baseQuery(userId, query, scope).andWhere('e.id IN (:...entryIds)', { entryIds }), scope);
+    if (new Set(read.entries.map((entry) => entry.id)).size !== entryIds.length) {
       throw apiError(BadRequestException, 'BOOK_PICKED_ENTRIES_UNAVAILABLE');
     }
-    return { entries, source: { kind: 'entries', entryIds } };
+    return { ...read, source: { kind: 'entries', entryIds } };
   }
 
-  private async resolveDiary(userId: number, diaryId?: number): Promise<Diary | null> {
+  /** The book's diary: the writer's own, or one shared with them, of which the book holds their own entries. */
+  private async resolveDiary(userId: number, diaryId?: number): Promise<Pick<Diary, 'id' | 'name'> | null> {
     if (!diaryId) {
       return null;
     }
-    const diary = await this.diaryRepository.findOne({ where: { id: diaryId, userId } });
+    const diary = await this.sharedDiaries.readableDiary(userId, diaryId);
     if (!diary) {
       throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
     }
     return diary;
   }
+}
+
+/** The writer's own entries only. */
+function ownScope(userId: number): EntryReadScope {
+  return entryReadScopeOf(userId, []);
 }
 
 /** The first words of an entry as plain text on one line. */

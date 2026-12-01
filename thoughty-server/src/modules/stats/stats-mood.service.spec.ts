@@ -65,7 +65,7 @@ describe('StatsMoodService', () => {
       lowMoodTags: [{ tag: 'family', entries: 2 }],
     });
     for (const qb of [monthQb, weekdayQb, levelQb, goodTagQb, lowTagQb]) {
-      expect(qb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7 });
+      expect(qb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7, sharedDiaryIds: [] });
       expect(qb.andWhere).toHaveBeenCalledWith('e.mood IS NOT NULL');
       expect(qb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 3 });
     }

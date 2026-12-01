@@ -15,6 +15,8 @@ import type { StatsGoalService } from './stats-goal.service';
 import type { StatsWritingTimesService } from './stats-writing-times.service';
 import type { StatsRecordsService } from './stats-records.service';
 import type { StatsTopWordsService } from './stats-top-words.service';
+import { StatsWritersService } from './stats-writers.service';
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 
 /** The per-day counts are the stats service's own query; the other readings have their own specs. */
 const elsewhere = <T>() => ({ analyze: jest.fn().mockResolvedValue(null) }) as unknown as T;
@@ -39,6 +41,8 @@ describePostgres('PostgreSQL entries and words per day', () => {
       elsewhere<StatsWritingTimesService>(),
       elsewhere<StatsRecordsService>(),
       elsewhere<StatsTopWordsService>(),
+      elsewhere<StatsWritersService>(),
+      sharedDiaryAccessOn(dataSource),
     );
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });

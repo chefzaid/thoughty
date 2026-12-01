@@ -142,6 +142,8 @@ describe('SharedDiariesSection', () => {
     expect(await screen.findByText('sam invites you to write in ✈️ Trip')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Shared with you' })).toBeInTheDocument();
     expect(screen.getByText('Owned by maya')).toBeInTheDocument();
+    // The owner's settings that apply to every member: its AI and its starting template
+    expect(screen.getByText("maya chooses its AI (On) and its starting template. Your entries here start private.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
     await waitFor(() => expect(services.accept).toHaveBeenCalledWith(9));
   });

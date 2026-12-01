@@ -9,7 +9,8 @@ import { describeShots, entryCard, label, type Shot } from './shots';
 
 /**
  * The help centre's screenshots for shared diaries (`npm run help:screenshots`), over the social demo: Robin shares
- * the Garden diary with Maya, who accepted and wrote in it, and has invited Sam, who has not answered yet.
+ * the Garden diary with Maya, who accepted and wrote in it, and has invited Sam, who has not answered yet. Its stats count
+ * it whole, with each writer's share.
  */
 
 const GARDEN = 3;
@@ -68,6 +69,13 @@ const SHOTS: Record<string, Shot> = {
     await expect(robins.getByText(label(language, 'sharedDiaryWrittenByYou'))).toBeVisible();
     await page.mouse.move(0, 0);
     await saveHelpScreenshot(page, language, 'shared-diary-journal', [mayas, robins], { padding: 8 });
+  },
+  'shared-diary-stats': async (page, language) => {
+    await openShared(page, language, `/stats?diary=${GARDEN}`);
+    const writers = page.locator('.stats-writers-card');
+    await expect(writers.getByRole('rowheader', { name: new RegExp(WRITERS.maya.username) })).toBeVisible();
+    await page.mouse.move(0, 0);
+    await saveHelpScreenshot(page, language, 'shared-diary-stats', writers, { padding: 8 });
   },
 };
 

@@ -35,7 +35,7 @@ import { canReplyToEntry, entryReference, replyLabel } from './entryReply';
 import MoveToDiaryDialog from './MoveToDiaryDialog';
 import EntryAudienceDialog from '../Audience/EntryAudienceDialog';
 import EntryAuthorChip from '../SharedDiaries/EntryAuthorChip';
-import { isOtherMembersEntry } from '../SharedDiaries/sharedEntries';
+import { isOtherMembersEntry, isReadersOwnEntry } from '../SharedDiaries/sharedEntries';
 
 
 interface EntryViewModeProps {
@@ -183,9 +183,10 @@ function OpenEntryViewMode({
     // own model offers only those that model takes
     const aiMode = diaryAiMode(diaries, entry.diary_id);
     // Another member's entry in a shared diary: edited, archived, deleted like any, but who reads it, its pin, lock,
-    // reminders, links and AI stay with its writer
+    // reminders, links and AI stay with its writer. AI reads only the reader's own entries: an entry a former member
+    // left in a diary shared with the reader is its owner's
     const othersEntry = isOtherMembersEntry(entry);
-    const aiOn = useFeatureFlag('ai') && !othersEntry;
+    const aiOn = useFeatureFlag('ai') && isReadersOwnEntry(entry, diaries);
     const onDiscuss = aiOn && diaryOffersAi(aiMode, 'chat') ? discuss : undefined;
     const onRephrase = aiOn && diaryOffersAi(aiMode, 'writing') ? rephrase : undefined;
     const onSummarize = aiOn && diaryOffersAi(aiMode, 'summary') ? summarize : undefined;

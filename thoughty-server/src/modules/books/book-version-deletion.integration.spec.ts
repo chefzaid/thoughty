@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { DataSource } from 'typeorm';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import {
@@ -43,7 +44,7 @@ describePostgres('PostgreSQL book versions of deleted sources', () => {
     dataSource = database.dataSource;
     const entries = dataSource.getRepository(Entry);
     savedSearches = new SavedSearchesService(dataSource.getRepository(SavedSearch), dataSource.getRepository(BookVersion));
-    const source = new BookEntrySourceService(entries, dataSource.getRepository(Diary), savedSearches, new EntrySearchService(entries));
+    const source = new BookEntrySourceService(entries, savedSearches, new EntrySearchService(entries), sharedDiaryAccessOn(dataSource));
     const noAi = { isConfigured: jest.fn().mockResolvedValue(false) };
     const books = new BooksService(source, dataSource.getRepository(User), noAi as never, {} as never, { findAll: async () => [] } as never, { getConfig: async () => ({}) } as never, featureFlagsWith());
     versions = new BookVersionsService(dataSource.getRepository(BookVersion), books);

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Exporter vos entrées',
   summary: 'Téléchargez un journal ou tout votre journal en texte, JSON, Markdown, CSV, en document, ou en dossier avec vos fichiers.',
   route: '/import-export?section=export',
-  related: ['import-files', 'download-your-data', 'cloud-sync', 'make-a-book'],
+  related: ['import-files', 'download-your-data', 'cloud-sync', 'make-a-book', 'shared-diaries'],
   sections: [
     {
       heading: 'Télécharger un export',
@@ -33,6 +33,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'L’export d’un journal partagé dont vous êtes propriétaire contient les entrées de tous ses membres que vous pouvez lire, chacune disant qui l’a écrite ; celui d’un coauteur, comme la synchronisation cloud, contient ses propres entrées.',
     'Chaque fichier porte le nom du journal et la date de votre propre jour.',
     'La mise en page d’un export Texte suit les **Paramètres de format** plus bas sur la page, que les imports utilisent aussi.',
   ],

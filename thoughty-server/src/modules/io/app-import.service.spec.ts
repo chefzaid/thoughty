@@ -9,6 +9,7 @@ import { EntryMentionsService } from '@/modules/entries/entry-mentions.service';
 import { EntryInlineImagesService } from '@/modules/entries/entry-inline-images.service';
 import { AppImportService } from './app-import.service';
 import type { AppImportDto, AppImportEntryDto } from './dto';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 
 describe('AppImportService', () => {
   let service: AppImportService;
@@ -80,6 +81,11 @@ describe('AppImportService', () => {
         { provide: EntryMentionsService, useValue: { save: (_userId: number, value: unknown) => entryRepository.save(value) } },
         { provide: EntryInlineImagesService, useValue: inlineImages },
         { provide: ConfigService, useValue: configService },
+        // The diaries the writer may write in: theirs, by the diary repository's answer
+        {
+          provide: SharedDiaryAccessService,
+          useValue: { canWriteIn: jest.fn(async () => Boolean(await diaryRepository.findOne())) },
+        },
       ],
     }).compile();
     service = moduleRef.get(AppImportService);
@@ -274,16 +280,15 @@ describe('AppImportService', () => {
       expect(result.entries.map((item) => item.entryId)).toEqual([100, 100]);
     });
 
-    it('imports into a requested diary the writer owns', async () => {
+    it('imports into a requested diary the writer may write in, theirs or one shared with them', async () => {
       diaryRepository.findOne.mockResolvedValue({ id: 5, userId: 7 });
 
       await service.importEntries(7, batch([entry()], { diaryId: 5 }));
 
-      expect(diaryRepository.findOne).toHaveBeenCalledWith({ where: { id: 5, userId: 7 } });
       expect(entryRepository.save.mock.calls[0][0][0]).toEqual(expect.objectContaining({ diaryId: 5 }));
     });
 
-    it('refuses a diary the writer does not own', async () => {
+    it('refuses a diary the writer neither owns nor writes in', async () => {
       diaryRepository.findOne.mockResolvedValue(null);
 
       await expect(service.importEntries(7, batch([entry()], { diaryId: 99 }))).rejects.toBeInstanceOf(NotFoundException);

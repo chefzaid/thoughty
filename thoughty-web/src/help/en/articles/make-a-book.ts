@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Turn your entries into a book',
   summary: 'Make a PDF, EPUB, HTML or Markdown book from a diary, with chapters, a cover, pages of your own and optional AI prose.',
   route: '/import-export?section=book',
-  related: ['book-preview', 'book-versions', 'book-sources', 'life-eras', 'feature-turned-off'],
+  related: ['book-preview', 'book-versions', 'book-sources', 'life-eras', 'feature-turned-off', 'shared-diaries'],
   sections: [
     {
       heading: 'Start a book',
@@ -54,6 +54,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'The book of a shared diary you own holds every member’s entries you can read, each naming its writer, with no AI prose or introductions; a co-writer’s book of it holds their own entries.',
     'The book’s own words (chapter titles, dates, the table of contents) are written in your language.',
     'Pictures placed in an entry’s text stay where they are, with their description as a caption.',
   ],

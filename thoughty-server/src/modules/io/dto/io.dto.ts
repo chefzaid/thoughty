@@ -57,7 +57,12 @@ export class FormatConfigDto {
 }
 
 export class ExportQueryDto {
-  @ApiPropertyOptional({ description: 'Diary ID to filter export' })
+  @ApiPropertyOptional({
+    description:
+      'Diary ID to filter export: one of the writer’s own, or one shared with them. A shared diary its owner exports holds ' +
+      'every member’s entries the owner may reach, each with its `author` (never another member’s sealed or locked ' +
+      'entry, nor their place); a co-writer’s export of it holds their own entries only',
+  })
   @IsOptional()
   @StrictInt()
   diaryId?: number;
@@ -99,7 +104,7 @@ export class PreviewImportDto {
   @IsString()
   content: string;
 
-  @ApiPropertyOptional({ description: 'Diary ID' })
+  @ApiPropertyOptional({ description: 'Diary ID: one of the writer’s own, or one shared with them (its entries come in private, as the importer’s)' })
   @IsOptional()
   @StrictInt()
   diaryId?: number;
@@ -115,7 +120,7 @@ export class ImportDto {
   @StrictBoolean()
   skipDuplicates?: boolean;
 
-  @ApiPropertyOptional({ description: 'Diary ID' })
+  @ApiPropertyOptional({ description: 'Diary ID: one of the writer’s own, or one shared with them (its entries come in private, as the importer’s)' })
   @IsOptional()
   @StrictInt()
   diaryId?: number;

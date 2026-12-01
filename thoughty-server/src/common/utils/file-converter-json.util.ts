@@ -39,6 +39,9 @@ export function generateJsonFile(entries: EntryData[], includeVisibility = false
     if (entry.diaryName) {
       obj.diary = entry.diaryName;
     }
+    if (entry.author !== undefined) {
+      obj.author = entry.author;
+    }
     const sealedUntil = sealedUntilText(entry);
     if (sealedUntil) {
       obj.sealedUntil = sealedUntil;

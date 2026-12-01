@@ -5,6 +5,7 @@ import type { LocalAiService } from '../services/localModel/localAiService';
 import { INSPIRATION_ENTRY_WINDOW } from '../services/localModel/localModelWritingPrompts';
 import type { Diary } from '../types';
 import { composerDiaryId, diaryAiMode } from '../utils/diaryAi';
+import { isReadersOwnEntry, type DiaryOwnership } from '../components/SharedDiaries/sharedEntries';
 
 type EntriesService = Pick<ReturnType<typeof createEntriesService>, 'fetchEntries'>;
 
@@ -12,17 +13,22 @@ type EntriesService = Pick<ReturnType<typeof createEntriesService>, 'fetchEntrie
 const BATCH_SIZE = 100;
 
 /**
- * The tags of a diary's entries, newest first, as many as Get Inspired reads (two batches of the journal list),
- * or null when the list could not be read.
+ * The tags of the writer's own entries of a diary, newest first, as many as Get Inspired reads (two batches of the
+ * journal list), or null when the list could not be read. A shared diary's list holds every member's entries: the
+ * others' stay out, since what they wrote reaches no AI but theirs (ADR 0026).
  */
-export async function readDiaryEntryTags(entriesService: EntriesService, diaryId: number): Promise<string[][] | null> {
+export async function readDiaryEntryTags(
+  entriesService: EntriesService,
+  diaryId: number,
+  diaries: readonly DiaryOwnership[] = [],
+): Promise<string[][] | null> {
   const query = { search: '', filterTags: [], filterDate: '', filterVisibility: '', favorites: false, archiveStatus: 'all' as const, diaryId };
   const tags: string[][] = [];
   let after: string | null = null;
   do {
     const batch = await entriesService.fetchEntries(query, BATCH_SIZE, after ? { after } : {});
     if (batch === null || batch === 'notFound') return null;
-    tags.push(...batch.entries.map((entry) => entry.tags ?? []));
+    tags.push(...batch.entries.filter((entry) => isReadersOwnEntry(entry, diaries)).map((entry) => entry.tags ?? []));
     after = batch.nextCursor;
   } while (after && tags.length < INSPIRATION_ENTRY_WINDOW);
   return tags.slice(0, INSPIRATION_ENTRY_WINDOW);
@@ -32,7 +38,7 @@ interface GetInspirationOptions {
   readonly aiService: Pick<ReturnType<typeof createAiService>, 'getInspiration'>;
   readonly localAiService: Pick<LocalAiService, 'inspire'>;
   readonly entriesService: EntriesService;
-  readonly diaries: readonly Pick<Diary, 'id' | 'aiMode' | 'isDefault'>[];
+  readonly diaries: readonly (Pick<Diary, 'id' | 'aiMode' | 'isDefault'> & DiaryOwnership)[];
   readonly currentDiaryId: number | null;
 }
 
@@ -47,7 +53,7 @@ export function useGetInspiration({ aiService, localAiService, entriesService, d
     if (diaryId === undefined || diaryAiMode(diaries, diaryId) !== 'local') {
       return aiService.getInspiration(currentDiaryId ?? undefined);
     }
-    const tags = await readDiaryEntryTags(entriesService, diaryId);
+    const tags = await readDiaryEntryTags(entriesService, diaryId, diaries);
     if (tags === null) return null;
     const { data: question, refusal } = await localAiService.inspire(tags);
     return question ?? { problem: refusal ?? 'inspirationError' };

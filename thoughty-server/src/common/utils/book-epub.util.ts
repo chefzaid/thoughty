@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 import { randomUUID } from 'node:crypto';
-import { Book, RenderBookOptions, formatBookEntryDate } from './book-converter.util';
+import { Book, RenderBookOptions, bookEntryByline, formatBookEntryDate } from './book-converter.util';
 import { BOOK_COVER_PALETTES } from './book-cover-style.util';
 import {
   bookImageExtension,
@@ -129,8 +129,9 @@ function buildChapterPage(
       if (includeDates) {
         parts.push(`<p class="entry-date">${escapeXml(formatBookEntryDate(entry, book.language))}</p>`);
       }
-      if (entry.place) {
-        parts.push(`<p class="entry-place">${escapeXml(entry.place)}</p>`);
+      const byline = bookEntryByline(entry, book.language);
+      if (byline) {
+        parts.push(`<p class="entry-place">${escapeXml(byline)}</p>`);
       }
       if (entry.title) {
         parts.push(`<h3 class="entry-title">${escapeXml(entry.title)}</h3>`);

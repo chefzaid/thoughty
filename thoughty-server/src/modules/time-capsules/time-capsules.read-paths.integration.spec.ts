@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { join } from 'node:path';
 import type { DataSource } from 'typeorm';
 import {
@@ -54,7 +55,7 @@ describePostgres('PostgreSQL time capsules: every entry read path', () => {
     database = await createPostgresTestDatabase();
     dataSource = database.dataSource;
     bed = buildTimeCapsuleBed(dataSource);
-    books = new BookEntrySourceService(bed.entries, dataSource.getRepository(Diary), {} as never, new EntrySearchService(bed.entries));
+    books = new BookEntrySourceService(bed.entries, {} as never, new EntrySearchService(bed.entries), sharedDiaryAccessOn(dataSource));
 
     writerId = (await dataSource.getRepository(User).save({ username: 'writer', email: 'writer@example.com', emailVerified: true })).id;
     await dataSource.getRepository(Diary).save({ userId: writerId, name: 'Journal', isDefault: true, position: 0 });

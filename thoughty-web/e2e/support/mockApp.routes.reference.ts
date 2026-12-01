@@ -14,7 +14,7 @@ import { buildMockGoals } from './mockApp.goals';
 import { buildMockStreak } from './mockApp.streak';
 import { getFilteredEntries } from './mockApp.routes.entries';
 import { isOwnEntry, ownEntries, ownEntry } from './mockApp.social-shared';
-import { mockEntryAuthor, readableEntries, sharedAuthorOf } from './mockApp.routes.shared-diaries';
+import { isSharedWithReader, mockEntryAuthor, mockStatsWriters, readableEntries, sharedAuthorOf } from './mockApp.routes.shared-diaries';
 
 function getAiFixPrefix(mode?: string): string {
   if (mode === 'rewrite') {
@@ -30,14 +30,17 @@ async function handleStatsAndAiRoutes(context: RouteContext): Promise<boolean> {
   const { route, request, pathname, searchParams, state } = context;
   if (pathname === '/api/stats') {
     const diaryId = searchParams.get('diaryId');
+    // A shared diary picked counts every member's entries the reader may reach, with each writer's share (ADR 0026)
+    const shared = diaryId !== null && isSharedWithReader(state, Number(diaryId));
     const filteredEntries = diaryId
-      ? ownEntries(state).filter((entry) => String(entry.diaryId ?? 1) === diaryId)
+      ? (shared ? readableEntries(state, Number(diaryId)) : ownEntries(state)).filter((entry) => String(entry.diaryId ?? 1) === diaryId)
       : ownEntries(state);
 
     const today = searchParams.get('today') ?? new Date().toISOString().slice(0, 10);
     await fulfillJson(route, {
       ...buildStats(filteredEntries, searchParams.get('timeZone') ?? undefined, today),
       goals: buildMockGoals(ownEntries(state), state.diaries, diaryId ? Number(diaryId) : null, today),
+      ...(shared ? { writers: mockStatsWriters(state, filteredEntries) } : {}),
     });
     return true;
   }

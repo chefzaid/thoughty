@@ -95,6 +95,8 @@ export class IoController {
       query.format,
       writersDayOr(query.today),
       query.includeLocation,
+      // The owner of a shared diary exports it whole (ADR 0026, slice 4); cloud sync keeps the writer's own entries
+      true,
     );
     await this.activity.record(user.userId, 'journal_exported');
 

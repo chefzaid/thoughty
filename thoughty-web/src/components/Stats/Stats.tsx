@@ -28,6 +28,7 @@ import StatsBarChart, { type StatsChartPoint } from './StatsBarChart';
 import StatsSummaryCards from './StatsSummaryCards';
 import StatsWritingTimes from './StatsWritingTimes';
 import StatsRecords from './StatsRecords';
+import StatsWriters from './StatsWriters';
 import StatsTopWords from './StatsTopWords';
 import StatsTagsByYear, { type YearTagData } from './StatsTagsByYear';
 import { EMPTY_STATS, type StatsData } from './emptyStats';
@@ -53,6 +54,8 @@ interface StatsProps {
     readonly theme?: 'light' | 'dark';
     readonly t: (key: string, params?: Record<string, string | number>) => string;
     readonly diaryId?: number | null;
+    /** The diary picked's name, for a shared diary's writers. */
+    readonly diaryName?: string;
     readonly onOpenJournalDay?: (date: string) => void | Promise<void>;
     /** Opens the journal filtered to one tag, for the tags beside the moods. */
     readonly onOpenJournalTag?: (tag: string) => void;
@@ -81,7 +84,7 @@ const TAG_COLORS = [
     'rgba(234, 179, 8, 0.7)',
 ];
 
-function Stats({ theme, t, diaryId, onOpenJournalDay, onOpenJournalTag, onSearchJournal, onOpenEntry, onManageDiaries, tagMetadata, language }: StatsProps) {
+function Stats({ theme, t, diaryId, diaryName, onOpenJournalDay, onOpenJournalTag, onSearchJournal, onOpenEntry, onManageDiaries, tagMetadata, language }: StatsProps) {
     const { authFetch } = useAuth();
     // Quiet mode keeps the readings of the journal (insights, moods, personality, links) and leaves out its counts and goals
     const quiet = useQuietMode();
@@ -251,6 +254,12 @@ function Stats({ theme, t, diaryId, onOpenJournalDay, onOpenJournalTag, onSearch
 
             {quiet ? <QuietModeNote theme={themeClass} t={t} /> : (
                 <StatsSummaryCards stats={stats} yearsActive={allYearLabels.length} themeClass={themeClass} t={t} />
+            )}
+
+            {stats.writers && (
+                <div className="charts-grid">
+                    <StatsWriters writers={stats.writers} diaryName={diaryName ?? ''} themeClass={themeClass} language={uiLanguage} t={t} />
+                </div>
             )}
 
             {/*

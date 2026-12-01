@@ -43,6 +43,20 @@ describe('EntryViewMode in a shared diary', () => {
     expect(screen.getByTitle('Delete')).toBeInTheDocument();
   });
 
+  it('offers AI on an entry a former member left only to the owner it passed to', async () => {
+    const left: Entry = { ...mockEntries[0], diary_id: 2, user_id: 5, author: { id: 3, username: 'sam', avatarUrl: null, you: false, formerMember: true } };
+    const props = { entry: left, t: en, onDiscuss: vi.fn(), onSummarize: vi.fn() };
+    const family = { id: 2, name: 'Family', icon: '🏡', aiMode: 'on' };
+    // The writer's own diary: the entry is theirs since sam left
+    const { unmount } = render(<EntryViewMode {...createEntryViewModeProps({ ...props, diaries: [family] as never })} />);
+    expect(screen.getByTitle('Discuss this entry')).toBeInTheDocument();
+    unmount();
+
+    // A diary another writer shared with the reader: the entry is that owner's, and reaches no AI of the reader's
+    render(<EntryViewMode {...createEntryViewModeProps({ ...props, diaries: [{ ...family, owner: { id: 5, username: 'ana', avatarUrl: null } }] as never })} />);
+    expect(screen.queryByTitle('Discuss this entry')).toBeNull();
+  });
+
   it('links to another member’s entry by their name, and follows a backlink by its writer among theirs', async () => {
     const user = userEvent.setup();
     const onNavigateToEntry = vi.fn();

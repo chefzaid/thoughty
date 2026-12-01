@@ -11,7 +11,7 @@ import type { MoveToDiary } from './useMoveToDiary';
 import { useFeatureFlag } from '../components/FeatureFlags/featureFlags';
 import { useLeaveWarning } from '../components/ComposerDraft/useLeaveWarning';
 import { autoTagWithLocalModel } from '../services/localModel/localAutoTag';
-import { isOtherMembersEntry } from '../components/SharedDiaries/sharedEntries';
+import { isReadersOwnEntry, type DiaryOwnership } from '../components/SharedDiaries/sharedEntries';
 import { diaryAiMode } from '../utils/diaryAi';
 import { recordingTranscriptions } from '../services/speech/recordingTranscriptions';
 import { speechLanguage } from '../services/speech/speechProtocol';
@@ -32,7 +32,7 @@ export const useEntryEdit = (
   onSave: () => void,
   { notify, t }: Notifier,
   moveToDiary?: MoveToDiary,
-  diaries: readonly Pick<Diary, 'id' | 'aiMode'>[] = NO_DIARIES,
+  diaries: readonly (Pick<Diary, 'id' | 'aiMode'> & DiaryOwnership)[] = NO_DIARIES,
 ) => {
   const { entriesService, attachmentsService, localAiService } = useApiServices();
   // With AI switched off nothing adds tags on save, so an edited entry needs one of its own
@@ -133,7 +133,7 @@ export const useEntryEdit = (
       notify(t('entryUpdateFailed'));
       return;
     }
-    const ownEntry = !isOtherMembersEntry(editingEntry);
+    const ownEntry = isReadersOwnEntry(editingEntry, diaries);
     if (ownEntry && autoTagLimit > 0 && diaryAiMode(diaries, editingEntry.diary_id) === 'local') {
       void autoTagWithLocalModel({ localAi: localAiService, entriesService, entryId, text: placed.text, tags: editTags, limit: autoTagLimit })
         .then((outcome) => {

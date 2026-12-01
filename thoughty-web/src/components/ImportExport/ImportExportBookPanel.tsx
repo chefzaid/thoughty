@@ -17,6 +17,7 @@ export function ImportExportBookPanel({
     connectedProviders,
     diaryId,
     diaryName,
+    wholeSharedDiary = false,
     initialStart,
     isLight,
     language,
@@ -29,6 +30,8 @@ export function ImportExportBookPanel({
     connectedProviders: CloudProviderType[];
     diaryId?: number | null;
     diaryName?: string;
+    /** The book is of a shared diary the writer owns, which holds other members' entries: no AI writes it. */
+    wholeSharedDiary?: boolean;
     initialStart?: BookStart | null;
     isLight: boolean;
     language: Language;
@@ -40,6 +43,7 @@ export function ImportExportBookPanel({
         authFetch,
         connectedProviders,
         diaryId,
+        wholeSharedDiary,
         initialStart,
         showMessage,
         t,

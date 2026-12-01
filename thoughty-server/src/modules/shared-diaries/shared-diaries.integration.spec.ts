@@ -194,14 +194,18 @@ describePostgres('PostgreSQL shared diaries', () => {
     await write(ben, 'Ben was here with many many words', family.id);
     await write(ana, 'Ana alone', family.id);
     const elsewhere = { analyze: jest.fn().mockResolvedValue(null) } as never;
-    const stats = new StatsService(dataSource.getRepository(Entry), elsewhere, elsewhere, elsewhere, elsewhere, elsewhere, elsewhere, elsewhere);
+    const stats = new StatsService(
+      dataSource.getRepository(Entry), elsewhere, elsewhere, elsewhere, elsewhere, elsewhere, elsewhere, elsewhere, elsewhere,
+      sharedDiaryAccessOn(dataSource),
+    );
     const io = new IoService(
       dataSource.getRepository(Entry), dataSource.getRepository(Setting), dataSource.getRepository(Diary), dataSource.getRepository(User),
       new EntryMentionsService(dataSource.getRepository(Entry)), timeCapsuleServiceOn(dataSource), { getFileBuffer: jest.fn() } as never,
-      { getConfig: async () => ({}) } as never, featureFlagsWith(),
+      { getConfig: async () => ({}) } as never, featureFlagsWith(), sharedDiaryAccessOn(dataSource),
     );
 
-    await expect(stats.getStats(ana, family.id)).resolves.toMatchObject({ totalThoughts: 1 });
+    // A writer's stats of all their diaries count their own entries; a shared diary picked counts it whole (slice 4)
+    await expect(stats.getStats(ana)).resolves.toMatchObject({ totalThoughts: 1 });
     await expect(stats.getStats(ben)).resolves.toMatchObject({ totalThoughts: 1 });
     for (const diaryId of [undefined, family.id]) {
       const file = await io.export(ana, diaryId, false, 'json');

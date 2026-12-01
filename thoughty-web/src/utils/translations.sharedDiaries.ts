@@ -45,7 +45,16 @@ export type SharedDiariesTranslationKey =
   | 'sharedDiaryRemoveError'
   | 'sharedDiaryLeaveError'
   | 'sharedDiaryAnswerError'
-  | 'sharedDiaryExportError';
+  | 'sharedDiaryExportError'
+  | 'sharedDiarySetByOwner'
+  | 'sharedDiaryStatsNote'
+  | 'sharedDiaryStatsWriters'
+  | 'sharedDiaryStatsWriter'
+  | 'sharedDiaryStatsEntries'
+  | 'sharedDiaryStatsWords'
+  | 'sharedDiaryExportWhole'
+  | 'sharedDiaryExportOwn'
+  | 'sharedDiaryImportInto';
 
 export const sharedDiariesTranslations: Record<Language, Record<SharedDiariesTranslationKey, string>> = {
   en: {
@@ -93,6 +102,15 @@ export const sharedDiariesTranslations: Record<Language, Record<SharedDiariesTra
     sharedDiaryLeaveError: 'You could not leave this diary. Try again.',
     sharedDiaryAnswerError: 'Your answer could not be saved. Try again.',
     sharedDiaryExportError: 'Your entries could not be downloaded.',
+    sharedDiarySetByOwner: '{username} chooses its AI ({mode}) and its starting template. Your entries here start private.',
+    sharedDiaryStatsNote: 'These stats count every member’s entries of {name} that you can read. Your streak, your goals, your personal records and the AI analyses count your own entries only.',
+    sharedDiaryStatsWriters: 'Writers of {name}',
+    sharedDiaryStatsWriter: 'Writer',
+    sharedDiaryStatsEntries: 'Entries',
+    sharedDiaryStatsWords: 'Words',
+    sharedDiaryExportWhole: 'You own {name}: its exports and books hold every member’s entries that you can read, each with its writer. Other members’ sealed and locked entries and their places stay out, and no AI writes the book. Importing and deleting all entries touch only your own.',
+    sharedDiaryExportOwn: 'Only your own entries of {name} go into its exports and books: its owner alone makes those of the whole diary. Deleting all entries removes only yours.',
+    sharedDiaryImportInto: 'Entries you import into {name} are yours and start private, like the others you write there.',
   },
   fr: {
     sharedDiaryShare: 'Partager',
@@ -139,5 +157,14 @@ export const sharedDiariesTranslations: Record<Language, Record<SharedDiariesTra
     sharedDiaryLeaveError: 'Vous n’avez pas pu quitter ce journal. Réessayez.',
     sharedDiaryAnswerError: 'Votre réponse n’a pas pu être enregistrée. Réessayez.',
     sharedDiaryExportError: 'Vos entrées n’ont pas pu être téléchargées.',
+    sharedDiarySetByOwner: '{username} choisit son IA ({mode}) et son modèle de départ. Vos entrées y commencent privées.',
+    sharedDiaryStatsNote: 'Ces statistiques comptent les entrées de {name} de tous ses membres que vous pouvez lire. Votre série, vos objectifs, vos records personnels et les analyses IA ne comptent que vos propres entrées.',
+    sharedDiaryStatsWriters: 'Auteurs de {name}',
+    sharedDiaryStatsWriter: 'Auteur',
+    sharedDiaryStatsEntries: 'Entrées',
+    sharedDiaryStatsWords: 'Mots',
+    sharedDiaryExportWhole: 'Vous êtes propriétaire de {name} : ses exports et ses livres contiennent les entrées de tous ses membres que vous pouvez lire, chacune avec son auteur. Les entrées scellées et verrouillées des autres membres et leurs lieux restent à l’écart, et aucune IA n’écrit le livre. Importer et supprimer toutes les entrées ne touchent que les vôtres.',
+    sharedDiaryExportOwn: 'Seules vos propres entrées de {name} entrent dans ses exports et ses livres : seul son propriétaire fait ceux du journal entier. Supprimer toutes les entrées ne retire que les vôtres.',
+    sharedDiaryImportInto: 'Les entrées que vous importez dans {name} sont les vôtres et commencent privées, comme les autres que vous y écrivez.',
   },
 };

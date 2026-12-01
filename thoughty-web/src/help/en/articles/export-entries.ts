@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Export your entries',
   summary: 'Download a diary or your whole journal as text, JSON, Markdown, CSV, a document, or a folder with your files.',
   route: '/import-export?section=export',
-  related: ['import-files', 'download-your-data', 'cloud-sync', 'make-a-book'],
+  related: ['import-files', 'download-your-data', 'cloud-sync', 'make-a-book', 'shared-diaries'],
   sections: [
     {
       heading: 'Download an export',
@@ -33,6 +33,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'The export of a shared diary you own holds every member’s entries you can read, each saying who wrote it; a co-writer’s export of it, and cloud sync, hold their own entries.',
     'Each file is named after the diary and dated by your own day.',
     'The text layout of a Text export follows the **Format Settings** further down the page, which imports use too.',
   ],

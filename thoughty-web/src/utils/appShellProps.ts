@@ -296,7 +296,8 @@ export function buildAuthenticatedRoutesProps({
       t,
     },
     statsRouteProps: {
-      diaries: diariesState.diaries,
+      // The diaries shared with the writer too, whose stats count every member's entries (ADR 0026)
+      diaries: diariesState.journalDiaries,
       currentDiaryId: diariesState.currentDiaryId,
       onDiaryChange: routingState.handleDiaryChange,
       onManageDiaries: () => routingState.handleManageDiaries('stats'),
@@ -332,7 +333,8 @@ export function buildAuthenticatedRoutesProps({
       t,
     },
     importExportRouteProps: {
-      diaries: diariesState.diaries,
+      // The diaries shared with the writer too: they import into them, and export their own entries of them
+      diaries: diariesState.journalDiaries,
       currentDiaryId: diariesState.currentDiaryId,
       onDiaryChange: routingState.handleDiaryChange,
       onManageDiaries: () => routingState.handleManageDiaries('importExport'),

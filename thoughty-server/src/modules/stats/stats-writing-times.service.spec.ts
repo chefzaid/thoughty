@@ -35,7 +35,7 @@ describe('StatsWritingTimesService', () => {
     expect(times.hours.reduce((sum, count) => sum + count, 0)).toBe(7);
     expect(times.weekdays).toEqual([2, 3, 0, 0, 0, 0, 2]);
     expect(times.untimedImports).toBe(0);
-    expect(query.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 4 });
+    expect(query.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 4, sharedDiaryIds: [] });
     expect(query.setParameter).toHaveBeenCalledWith('timeZone', 'Pacific/Kiritimati');
     // Only the locked entries are left out, while the request is not unlocked
     expect(query.andWhere.mock.calls).toEqual([['NOT (e.is_locked OR e.diary_locked)']]);

@@ -50,6 +50,7 @@ function StatsRoute({
         theme={theme}
         t={t}
         diaryId={currentDiaryId}
+        diaryName={diaries.find((diary) => diary.id === currentDiaryId)?.name}
         onOpenJournalDay={onOpenJournalDay}
         onOpenJournalTag={onOpenJournalTag}
         onSearchJournal={onSearchJournal}

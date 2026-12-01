@@ -1,0 +1,46 @@
+/* A shared diary's writers in Stats: one row each, with their entries and words */
+.stats-writers-card {
+    grid-column: 1 / -1;
+}
+
+.stats-writers-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.stats-writers-table th,
+.stats-writers-table td {
+    padding: 0.5rem 0.25rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+}
+
+.stats-writers-table thead th {
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0.75;
+}
+
+.stats-writers-table tbody th {
+    font-weight: 500;
+}
+
+.stats-writers-table td {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.stats-writers-table thead th:not(:first-child) {
+    text-align: right;
+}
+
+.stats-writer {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+

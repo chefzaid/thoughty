@@ -5,6 +5,7 @@ import { Entry } from '@/database/entities';
 import { MAX_MOOD } from '@/common/utils/entry-mood.util';
 import type { StatsMoodDto } from './dto';
 import { readableEntrySql } from '@/common/content-lock';
+import { statsScope } from './stats-sql';
 
 const TOP_FEELINGS = 10;
 
@@ -37,11 +38,11 @@ export class StatsMoodService {
     private readonly entryRepository: Repository<Entry>,
   ) {}
 
-  async analyze(userId: number, diaryId?: number): Promise<StatsMoodDto> {
+  async analyze(userId: number, diaryId?: number, sharedDiaryIds: readonly number[] = []): Promise<StatsMoodDto> {
     const recorded = () => {
       const query = this.entryRepository
         .createQueryBuilder('e')
-        .where('e.user_id = :userId', { userId })
+        .where(...statsScope('e', userId, sharedDiaryIds))
         .andWhere(readableEntrySql(userId))
         .andWhere('e.mood IS NOT NULL');
       return diaryId ? query.andWhere('e.diary_id = :diaryId', { diaryId }) : query;
@@ -49,7 +50,7 @@ export class StatsMoodService {
     const withFeelings = () => {
       const query = this.entryRepository
         .createQueryBuilder('e')
-        .where('e.user_id = :userId', { userId })
+        .where(...statsScope('e', userId, sharedDiaryIds))
         .andWhere(readableEntrySql(userId))
         .andWhere('CARDINALITY(e.feelings) > 0');
       return diaryId ? query.andWhere('e.diary_id = :diaryId', { diaryId }) : query;

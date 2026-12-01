@@ -8,9 +8,10 @@ describe('IoService', () => {
   let entryRepository: any;
   let settingRepository: any;
   let diaryRepository: any;
+  let sharedDiaries: Awaited<ReturnType<typeof createIoServiceTestBed>>['sharedDiaries'];
 
   beforeEach(async () => {
-    ({ service, entryRepository, settingRepository, diaryRepository } = await createIoServiceTestBed());
+    ({ service, entryRepository, settingRepository, diaryRepository, sharedDiaries } = await createIoServiceTestBed());
   });
 
   afterEach(() => {
@@ -236,7 +237,7 @@ Test content
       );
     });
 
-    it('refuses to import into a diary the user does not own', async () => {
+    it('refuses to import into a diary the writer neither owns nor writes in', async () => {
       settingRepository.find.mockResolvedValue([]);
       diaryRepository.findOne.mockResolvedValue(null);
 
@@ -248,8 +249,22 @@ Test content
 `;
 
       await expect(service.import(1, { content, diaryId: 99 })).rejects.toThrow(NotFoundException);
-      expect(diaryRepository.findOne).toHaveBeenCalledWith({ where: { id: 99, userId: 1 } });
+      expect(sharedDiaries.canWriteIn).toHaveBeenCalledWith(1, 99);
       expect(entryRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('imports into a diary shared with the writer, every entry as theirs and private', async () => {
+      settingRepository.find.mockResolvedValue([]);
+      entryRepository.count.mockResolvedValue(0);
+      sharedDiaries.canWriteIn.mockResolvedValue(true);
+      // The diary is another writer's, made public by default
+      diaryRepository.exists.mockResolvedValue(false);
+      diaryRepository.findOne.mockResolvedValue(null);
+
+      const content = JSON.stringify({ entries: [{ date: '2024-01-15', content: 'Shared day', tags: [], visibility: 'public', author: 'maya' }] });
+      await expect(service.import(1, { content, diaryId: 9 })).resolves.toEqual(expect.objectContaining({ importedCount: 1 }));
+      expect(entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ userId: 1, diaryId: 9, visibility: 'private', content: 'Shared day' }));
+      expect(diaryRepository.exists).toHaveBeenCalledWith({ where: { id: 9, userId: 1 } });
     });
 
     it('should use diary default visibility when entry has no visibility', async () => {
