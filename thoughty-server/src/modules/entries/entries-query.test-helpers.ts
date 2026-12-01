@@ -10,6 +10,7 @@ export function createQueryBuilder(overrides: Record<string, unknown> = {}) {
     getRawAndEntities: jest.fn(),
     getRawMany: jest.fn(),
     getRawOne: jest.fn(),
+    leftJoin: jest.fn(() => qb),
     leftJoinAndSelect: jest.fn(() => qb),
     limit: jest.fn(() => qb),
     orderBy: jest.fn(() => qb),

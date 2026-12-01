@@ -1,4 +1,5 @@
 import type { DataSource } from 'typeorm';
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
 import { Attachment, CommentLike, Diary, Entry, EntryComment, EntryLike, EntryRevision, Person, SavedEntry, Setting, UserFollow } from '@/database/entities';
 import { EntriesCommandService } from '@/modules/entries/entries-command.service';
@@ -49,21 +50,23 @@ export function buildTimeCapsuleBed(dataSource: DataSource) {
     new EntryInlineImagesService(dataSource.getRepository(Attachment), entries),
     featureFlagsWith(),
     new EntryAudienceService(dataSource),
+    sharedDiaryAccessOn(dataSource),
   );
-  const queries = new EntriesQueryService(entries, revisions, timeCapsules, rereadReminderServiceOn(dataSource), personDatesServiceOn(dataSource));
+  const queries = new EntriesQueryService(entries, revisions, timeCapsules, rereadReminderServiceOn(dataSource), personDatesServiceOn(dataSource), sharedDiaryAccessOn(dataSource));
   const journal = new EntriesService(
     queries,
-    new EntryLookupService(entries, search),
+    new EntryLookupService(entries, search, sharedDiaryAccessOn(dataSource)),
     commands,
     cache,
-    new EntryListService(entries, search),
-    new EntryTaskListService(dataSource),
+    new EntryListService(entries, search, sharedDiaryAccessOn(dataSource)),
+    new EntryTaskListService(dataSource, sharedDiaryAccessOn(dataSource)),
     new EntryOpenTasksService(entries),
     new EntryCalendarService(entries, search),
     new EntryRandomService(entries, search),
     new EntryComfortReadsService(entries),
     new EntryReaderService(entries, search),
     timeCapsules,
+    sharedDiaryAccessOn(dataSource),
   );
   const likes = new LikesService(dataSource.getRepository(EntryLike), dataSource.getRepository(CommentLike), comments, entries);
   const emailService = { isConfigured: () => true, sendRenderedEmail: jest.fn().mockResolvedValue(undefined) };
@@ -87,6 +90,7 @@ export function buildTimeCapsuleBed(dataSource: DataSource) {
       dataSource.getRepository(Attachment),
       { removeStoredFiles: jest.fn().mockResolvedValue([]) } as never,
       configService as never,
+      sharedDiaryAccessOn(dataSource),
     ),
     people: new PeopleService(dataSource.getRepository(Person)),
     feed: new PublicFeedService(

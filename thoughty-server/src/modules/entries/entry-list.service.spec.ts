@@ -31,6 +31,7 @@ describe('EntryListService', () => {
   let counts: Record<string, number>;
   let loaded: Array<Record<string, unknown>>;
   let entrySearch: { prepare: jest.Mock; findMatches: jest.Mock };
+  let sharedDiaries: { isSharedWith: jest.Mock };
   let service: EntryListService;
 
   beforeEach(() => {
@@ -54,7 +55,8 @@ describe('EntryListService', () => {
       }),
     };
     entrySearch = { prepare: jest.fn(), findMatches: jest.fn().mockResolvedValue(new Map([[3, ['Work']]])) };
-    service = new EntryListService(entryRepository as never, entrySearch as never);
+    sharedDiaries = { isSharedWith: jest.fn().mockResolvedValue(false) };
+    service = new EntryListService(entryRepository as never, entrySearch as never, sharedDiaries as never);
   });
 
   const entity = (id: number) => ({ id, date: '2024-01-15', index: 1, tags: [], content: `Entry ${id}`, attachments: [] });
@@ -83,6 +85,46 @@ describe('EntryListService', () => {
       allTags: ['alpha', 'work'],
     });
     expect(entrySearch.prepare).not.toHaveBeenCalled();
+  });
+
+  it('lists every member’s entries of a shared diary, each with who wrote it, and leaves out another’s place', async () => {
+    rows.start = [row(3, '2024-01-15'), row(2, '2024-01-14')];
+    sharedDiaries.isSharedWith.mockResolvedValueOnce(true);
+    loaded = [
+      { ...entity(3), userId: 4, user: { id: 4, username: 'ana', avatarUrl: null }, locationName: 'Home', latitude: null, longitude: null },
+      { ...entity(2), userId: 6, user: { id: 6, username: 'ben', avatarUrl: '/b.png' }, locationName: 'Café', latitude: null, longitude: null, rereadOn: '2024-02-01' },
+    ];
+
+    const result = await service.getEntries(4, { diaryId: 8 });
+
+    expect(sharedDiaries.isSharedWith).toHaveBeenCalledWith(4, 8);
+    const listedQb = builders.find((qb) => qb.select!.mock.calls[0]?.[0] === 'e.id')!;
+    expect(listedQb.where).toHaveBeenCalledWith(expect.stringContaining('e.user_id = :userId OR (e.diary_id IN'), { userId: 4 });
+    expect(listedQb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 8 });
+    const loadQb = builders.find((qb) => qb.leftJoin!.mock.calls.length > 0)!;
+    expect(loadQb.leftJoin).toHaveBeenCalledWith('e.user', 'au');
+    expect(loadQb.addSelect).toHaveBeenCalledWith(['au.id', 'au.username', 'au.avatarUrl', 'fa.id', 'fa.username', 'fa.avatarUrl']);
+    const tagsQb = builders.find((qb) => qb.select!.mock.calls[0]?.[0] === 'DISTINCT UNNEST(e.tags)')!;
+    expect(tagsQb.where).toHaveBeenCalledWith(expect.stringContaining('e.diary_id = :sharedDiaryId'), { userId: 4, sharedDiaryId: 8 });
+    expect(result.entries.map((entry) => [entry.id, entry.author, entry.location?.name ?? null, entry.reread_on])).toEqual([
+      [3, { id: 4, username: 'ana', avatarUrl: null, you: true, formerMember: false }, 'Home', null],
+      [2, { id: 6, username: 'ben', avatarUrl: '/b.png', you: false, formerMember: false }, null, null],
+    ]);
+  });
+
+  it('says who wrote an entry a co-writer left behind, and nothing of the writer’s own entries', async () => {
+    rows.start = [row(3, '2024-01-15'), row(2, '2024-01-14')];
+    loaded = [
+      { ...entity(3), userId: 4, byFormerMember: true, formerAuthor: { id: 9, username: 'cy', avatarUrl: null } },
+      { ...entity(2), userId: 4, byFormerMember: false },
+    ];
+
+    const result = await service.getEntries(4, {});
+
+    expect(result.entries.map((entry) => entry.author)).toEqual([
+      { id: 9, username: 'cy', avatarUrl: null, you: false, formerMember: true },
+      undefined,
+    ]);
   });
 
   it('reads the batch after a cursor, counting the entries before it', async () => {

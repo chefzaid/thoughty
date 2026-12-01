@@ -5,6 +5,24 @@ import { EntryLocationResponseDto } from './entry-location.dto';
 import { PersonDateDto } from '@/modules/people/dto/person.dto';
 import { PersonReachOutHighlightDto } from '@/modules/people/dto/person-reach-out.dto';
 
+/** Who wrote an entry of a shared diary (ADR 0026). */
+export class EntryAuthorDto {
+  @ApiProperty({ type: Number, nullable: true, example: 2, description: 'Null for a member who left and whose account is gone' })
+  id: number | null;
+
+  @ApiProperty({ type: String, nullable: true, example: 'maya' })
+  username: string | null;
+
+  @ApiProperty({ type: String, nullable: true, example: null })
+  avatarUrl: string | null;
+
+  @ApiProperty({ example: false, description: 'Whether you wrote it' })
+  you: boolean;
+
+  @ApiProperty({ example: false, description: 'Whether a co-writer who has since left the diary wrote it; the entry is then its owner’s' })
+  formerMember: boolean;
+}
+
 export class EntryResponseDto {
   @ApiProperty()
   id: number;
@@ -120,6 +138,14 @@ export class EntryResponseDto {
     example: ['morning run', 'swimming'],
   })
   search_matches?: string[];
+
+  @ApiPropertyOptional({
+    type: EntryAuthorDto,
+    description:
+      'In a shared diary\'s list, and for an entry a co-writer left behind: who wrote it. Another member\'s entry ' +
+      'leaves out its place and reread day, which are its writer\'s own.',
+  })
+  author?: EntryAuthorDto;
 }
 
 export class EntryHighlightsDateDto {

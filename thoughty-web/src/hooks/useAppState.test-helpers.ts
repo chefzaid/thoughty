@@ -22,6 +22,7 @@ export const authContextMock = () => ({
 /** The `../services/api` module as these specs mock it: every service method is a bare `vi.fn()`. */
 export const apiModuleMock = () => ({
   createAuthFetch: vi.fn((authFetch) => authFetch),
+  createSharedDiariesService: vi.fn(() => ({ sharedWithMe: vi.fn().mockResolvedValue({ data: [], error: null }) })),
   createConfigService: vi.fn(() => ({
     fetchConfig: vi.fn(),
     fetchFeatureFlags: vi.fn(),

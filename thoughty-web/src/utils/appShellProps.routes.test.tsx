@@ -214,6 +214,7 @@ describe('appShellProps', () => {
       diariesState: {
         currentDiaryId: 3,
         diaries: [makeDiary({ id: 3, name: 'Work', icon: 'W' })],
+        journalDiaries: [makeDiary({ id: 3, name: 'Work', icon: 'W' })],
         fetchDiaries: vi.fn().mockResolvedValue(undefined),
         handleCreateDiary: vi.fn().mockResolvedValue(undefined),
         handleDeleteDiary,

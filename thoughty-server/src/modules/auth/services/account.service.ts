@@ -16,6 +16,7 @@ import { EmailService } from './email.service';
 import { findAccountLanguage } from './account-language';
 import { accountEmailFields } from './account-email';
 import { LEAVE_GROUPS_SQL } from '@/modules/messages/conversations.sql';
+import { leaveSharedDiariesOfDeletedAccount } from '@/modules/shared-diaries/shared-diary-departure';
 
 /** The signed-in user's own account: reading its profile and deleting it. */
 @Injectable()
@@ -83,6 +84,8 @@ export class AccountService {
     await this.userRepository.save(user);
     // The account leaves its group conversations at once; its one-to-one conversations hide with it
     await this.userRepository.query(LEAVE_GROUPS_SQL, [userId]);
+    // And its shared diaries: their co-writers get their entries back, and what it wrote in others' goes with it
+    await this.userRepository.manager.transaction((manager) => leaveSharedDiariesOfDeletedAccount(manager, userId));
 
     // Invalidate all refresh tokens and personal access tokens, and stop the reminders on the writer's devices
     await this.refreshTokenRepository.delete({ userId });

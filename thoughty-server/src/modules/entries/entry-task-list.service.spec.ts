@@ -39,6 +39,8 @@ describe('EntryTaskListService', () => {
     ...overrides,
   }) as EntryRevision;
 
+  let sharedDiaries: { findMemberEntry: jest.Mock };
+
   beforeEach(() => {
     entryRepository = {
       findOne: jest.fn(),
@@ -52,7 +54,19 @@ describe('EntryTaskListService', () => {
       getRepository: jest.fn((target: unknown) => (target === Entry ? entryRepository : revisionRepository)),
     };
     const dataSource = { transaction: jest.fn(async (work: (m: typeof manager) => unknown) => work(manager)) };
-    service = new EntryTaskListService(dataSource as never);
+    sharedDiaries = { findMemberEntry: jest.fn().mockResolvedValue(null) };
+    service = new EntryTaskListService(dataSource as never, sharedDiaries as never);
+  });
+
+  it('ticks another member’s task in a shared diary, keeping the version before with who changed it', async () => {
+    entryRepository.findOne.mockResolvedValue(null);
+    sharedDiaries.findMemberEntry.mockResolvedValue(entry({ userId: 2 }));
+
+    await service.setTask(1, 4, { line: 1, checked: true });
+
+    expect(sharedDiaries.findMemberEntry).toHaveBeenCalledWith(1, 4, expect.objectContaining({ lock: true }));
+    expect(revisionRepository.save).toHaveBeenCalledWith(expect.objectContaining({ entryId: 4, userId: 2, editedBy: 1 }));
+    expect(entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ content: '- [ ] Call the bank\n- [x] Post the letter' }));
   });
 
   it('ticks the task on the line, locking the entry and keeping the previous version as a revision', async () => {

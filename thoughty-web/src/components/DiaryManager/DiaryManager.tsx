@@ -8,6 +8,9 @@ import DiaryColorField from './DiaryColorField';
 import DiaryTemplateField from './DiaryTemplateField';
 import DiaryReminderField from './DiaryReminderField';
 import DiaryAiField, { type DiaryAiMode } from './DiaryAiField';
+import DiaryVisibilityField from './DiaryVisibilityField';
+import DiaryMembersPanel from '../SharedDiaries/DiaryMembersPanel';
+import SharedDiariesSection from '../SharedDiaries/SharedDiariesSection';
 import { describeDiaryTemplate, type EntryTemplate } from '../../utils/entryTemplates';
 import type { Diary as ApiDiary, DiaryFormData } from '../../types';
 import { DEFAULT_DIARY_COLORS, normalizeDiaryColor, resolveDiaryColor, withAlpha } from '../../utils/diaryColors';
@@ -20,7 +23,7 @@ import { DIARY_AI_MODE_SUMMARIES } from '../../utils/diaryAi';
 
 /** The diary fields Manage Diaries reads. */
 type Diary = Pick<ApiDiary, 'id' | 'name' | 'icon' | 'color' | 'visibility' | 'isDefault' | 'goalType' | 'goalTarget' | 'defaultTemplateId'>
-    & Partial<Pick<ApiDiary, 'isLocked' | 'aiMode'>>;
+    & Partial<Pick<ApiDiary, 'isLocked' | 'aiMode' | 'coWriterCount'>>;
 
 /** The diaries' own writing reminder hours (by diary ID), and whether an email can reach the writer. */
 export interface DiaryReminderHours {
@@ -46,17 +49,19 @@ interface DiaryManagerProps {
     readonly onSaveWritingReminder?: (diaryId: number, hour: number | null) => Promise<void>;
     readonly theme?: 'light' | 'dark';
     readonly language?: string;
+    /** Shared diaries are on: each diary can be shared, and the invites and the diaries shared with the writer show. */
+    readonly sharing?: boolean;
     readonly t: (key: string, params?: Record<string, string | number>) => string;
 }
 
-function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, onSetDefault, onReorderDiaries, onBack, entryTemplates = [], writingReminders, onSaveWritingReminder, theme, language, t }: DiaryManagerProps) {
+function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, onSetDefault, onReorderDiaries, onBack, entryTemplates = [], writingReminders, onSaveWritingReminder, theme, language, sharing: sharedDiaries = false, t }: DiaryManagerProps) {
     const [newDiaryName, setNewDiaryName] = useState<string>('');
     const [newDiaryIcon, setNewDiaryIcon] = useState<string>('📓');
     const [newDiaryColor, setNewDiaryColor] = useState<string>(DEFAULT_NEW_DIARY_COLOR);
     const [newDiaryVisibility, setNewDiaryVisibility] = useState<'public' | 'private'>('private');
     // While public sharing is switched off a diary's default can be made private, not public
     const publicSharing = useFeatureFlag('publicSharing');
-    const visibilityHint = (current: 'public' | 'private') => (!publicSharing && current === 'private' ? t('featureOffPublicVisibility') : t('visibilityOverrideHint'));
+    const [sharingDiaryId, setSharingDiaryId] = useState<number | null>(null);
     const [newDiaryGoal, setNewDiaryGoal] = useState(NO_DIARY_GOAL);
     const [newDiaryTemplate, setNewDiaryTemplate] = useState('');
     const [newDiaryAiMode, setNewDiaryAiMode] = useState<DiaryAiMode>('on');
@@ -288,23 +293,7 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
                             onChange={setNewDiaryColor}
                             label={t('diaryColor')}
                         />
-                        <div className="visibility-section">
-                            <span className="visibility-label">{t('defaultVisibility')}</span>
-                            <div className="visibility-toggle">
-                                <span className={`toggle-label ${newDiaryVisibility === 'private' ? 'active' : ''}`}>{t('private')}</span>
-                                <button
-                                    type="button"
-                                    className={`toggle-switch ${newDiaryVisibility === 'public' ? 'public' : 'private'}`}
-                                    onClick={() => setNewDiaryVisibility(newDiaryVisibility === 'private' ? 'public' : 'private')}
-                                    disabled={!publicSharing && newDiaryVisibility === 'private'}
-                                    aria-label={t('diaryVisibilityToggle')}
-                                    title={visibilityHint(newDiaryVisibility)}
-                                >
-                                    <span className={`toggle-thumb ${newDiaryVisibility === 'public' ? 'on' : 'off'}`} />
-                                </button>
-                                <span className={`toggle-label ${newDiaryVisibility === 'public' ? 'active' : ''}`}>{t('public')}</span>
-                            </div>
-                        </div>
+                        <DiaryVisibilityField visibility={newDiaryVisibility} onChange={setNewDiaryVisibility} publicSharing={publicSharing} t={t} />
                         <DiaryGoalField goal={newDiaryGoal} onChange={setNewDiaryGoal} t={t} />
                         <DiaryTemplateField templateId={newDiaryTemplate} templates={entryTemplates} onChange={setNewDiaryTemplate} t={t} />
                         <DiaryAiField aiMode={newDiaryAiMode} onChange={setNewDiaryAiMode} t={t} />
@@ -325,7 +314,7 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
                         {diaries.map((diary, index) => (
                             <li
                                 key={diary.id}
-                                className={`diary-card ${diary.isDefault ? 'default' : ''} ${editingDiary?.id === diary.id ? 'editing' : ''}`}
+                                className={`diary-card ${diary.isDefault ? 'default' : ''} ${editingDiary?.id === diary.id ? 'editing' : ''} ${sharingDiaryId === diary.id ? 'sharing' : ''}`}
                                 draggable={editingDiary?.id !== diary.id}
                                 onDragStart={() => handleDragStart(index)}
                                 onDragOver={(e) => handleDragOver(e, index)}
@@ -356,23 +345,7 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
                                                 onChange={setEditColor}
                                                 label={t('diaryColor')}
                                             />
-                                            <div className="visibility-section">
-                                                <span className="visibility-label">{t('defaultVisibility')}</span>
-                                                <div className="visibility-toggle">
-                                                    <span className={`toggle-label ${editVisibility === 'private' ? 'active' : ''}`}>{t('private')}</span>
-                                                    <button
-                                                        type="button"
-                                                        className={`toggle-switch ${editVisibility === 'public' ? 'public' : 'private'}`}
-                                                        onClick={() => setEditVisibility(editVisibility === 'private' ? 'public' : 'private')}
-                                                        disabled={!publicSharing && editVisibility === 'private'}
-                                                        aria-label={t('diaryVisibilityToggle')}
-                                                        title={visibilityHint(editVisibility)}
-                                                    >
-                                                        <span className={`toggle-thumb ${editVisibility === 'public' ? 'on' : 'off'}`} />
-                                                    </button>
-                                                    <span className={`toggle-label ${editVisibility === 'public' ? 'active' : ''}`}>{t('public')}</span>
-                                                </div>
-                                            </div>
+                                            <DiaryVisibilityField visibility={editVisibility} onChange={setEditVisibility} publicSharing={publicSharing} t={t} />
                                             <DiaryGoalField goal={editGoal} onChange={setEditGoal} t={t} />
                                             <DiaryTemplateField templateId={editTemplate} templates={entryTemplates} onChange={setEditTemplate} t={t} />
                                             <DiaryAiField aiMode={editAiMode} onChange={setEditAiMode} t={t} />
@@ -413,6 +386,7 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
                                                     <span className="diary-color-dot" />
                                                     <span className="diary-name">{diary.name}</span>
                                                     {diary.isLocked && <span className="codicon codicon-lock diary-lock-badge" title={t('lockedEntryHint')} aria-label={t('lockedEntryHint')} role="img" />}
+                                                    {sharedDiaries && (diary.coWriterCount ?? 0) > 0 && <span className="codicon codicon-organization diary-shared-badge" title={t('sharedDiaryBadge')} aria-label={t('sharedDiaryBadge')} role="img" />}
                                                 </span>
                                                 <span className="diary-visibility">{t('defaultVisibility')}: {t(diary.visibility)}</span>
                                                 {diary.goalType && diary.goalTarget && (
@@ -442,6 +416,17 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
                                                     ☆
                                                 </button>
                                             )}
+                                            {sharedDiaries && (
+                                                <button type="button"
+                                                    onClick={() => setSharingDiaryId(sharingDiaryId === diary.id ? null : diary.id)}
+                                                    className="action-btn share"
+                                                    title={t('sharedDiaryShareHint')}
+                                                    aria-label={`${diary.name}: ${t('sharedDiaryShare')}`}
+                                                    aria-expanded={sharingDiaryId === diary.id}
+                                                >
+                                                    <span className="codicon codicon-organization" aria-hidden="true" />
+                                                </button>
+                                            )}
                                             <DiaryLockButton diary={diary} theme={isLight ? 'light' : 'dark'} t={t} />
                                             <button type="button"
                                                 onClick={() => handleEdit(diary)}
@@ -460,6 +445,9 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
                                                 </button>
                                             )}
                                         </div>
+                                        {sharedDiaries && sharingDiaryId === diary.id && (
+                                            <DiaryMembersPanel diary={diary} theme={isLight ? 'light' : 'dark'} t={t} />
+                                        )}
                                     </>
                                 )}
                             </li>
@@ -467,6 +455,7 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
                     </ul>
                 )}
             </div>
+            {sharedDiaries && <SharedDiariesSection theme={isLight ? 'light' : 'dark'} t={t} />}
             <ConfirmModal
                 isOpen={diaryPendingDelete !== null}
                 onClose={() => setDiaryPendingDelete(null)}

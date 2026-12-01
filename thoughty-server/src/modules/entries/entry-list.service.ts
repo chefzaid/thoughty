@@ -8,6 +8,9 @@ import type { EntriesListResponseDto, GetEntriesQueryDto } from './dto';
 import { toEntryResponse } from './entry-response.mapper';
 import { applyEntryListFilters, entrySearchRank, parseEntryIdsFilter } from './entry-list-filters';
 import { EntrySearchService, type PreparedEntrySearch } from './entry-search.service';
+import { entryAccessSql } from '@/common/shared-diaries';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { ENTRY_AUTHOR_COLUMNS, withEntryAuthor } from './entry-author';
 import {
   ENTRY_LIST_CURSOR_KEY,
   entryListCursorParameters,
@@ -56,6 +59,9 @@ function toPosition(row: PositionRow): EntryListPosition {
  * scrolls both ways from there. Cursors hold sort values (`entry-list-cursor.ts`), so entries written or
  * deleted meanwhile neither repeat nor go missing. The entries are found by their sort key first, then read
  * with their diary and files.
+ *
+ * A diary shared with the writer (ADR 0026) lists every member's entries the writer may read, each with who wrote
+ * it; every other list holds the writer's own entries only.
  */
 @Injectable()
 export class EntryListService {
@@ -63,13 +69,16 @@ export class EntryListService {
     @InjectRepository(Entry)
     private readonly entryRepository: Repository<Entry>,
     private readonly entrySearch: EntrySearchService,
+    private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
 
   async getEntries(userId: number, query: GetEntriesQueryDto): Promise<EntriesListResponseDto> {
     const limit = query.limit ?? 10;
     const prepared = query.search ? await this.entrySearch.prepare(query.search) : null;
+    const sharedDiaryId = query.diaryId && (await this.sharedDiaries.isSharedWith(userId, query.diaryId)) ? query.diaryId : null;
+    const scope = sharedDiaryId ? entryAccessSql('e', ':userId') : 'e.user_id = :userId';
     const listed = (): { qb: SelectQueryBuilder<Entry>; lead: string } => {
-      const qb = this.entryRepository.createQueryBuilder('e').where('e.user_id = :userId', { userId });
+      const qb = this.entryRepository.createQueryBuilder('e').where(scope, { userId });
       applyEntryListFilters(qb, query, prepared, userId);
       if (query.date) {
         qb.andWhere('e.date = :date', { date: query.date });
@@ -79,7 +88,7 @@ export class EntryListService {
 
     const [total, tags, window] = await Promise.all([
       listed().qb.getCount(),
-      this.allTags(userId),
+      this.allTags(userId, sharedDiaryId),
       this.readWindow(listed, this.batchStart(query), limit),
     ]);
     const { positions, hasNext } = window;
@@ -87,7 +96,7 @@ export class EntryListService {
     const last = positions.at(-1);
     const [offset, entries] = await Promise.all([
       first ? this.countBefore(listed, first) : Promise.resolve(0),
-      this.loadEntries(userId, positions.map((position) => position.id)),
+      this.loadEntries(userId, scope, positions.map((position) => position.id)),
     ]);
     const searchMatches = prepared?.kind === 'text'
       ? await this.entrySearch.findMatches(userId, entries.map((entry) => entry.id), prepared.terms)
@@ -95,7 +104,7 @@ export class EntryListService {
 
     return {
       entries: entries.map((entry) => ({
-        ...toEntryResponse(entry),
+        ...withEntryAuthor(toEntryResponse(entry), entry, userId, sharedDiaryId !== null),
         ...(searchMatches ? { search_matches: searchMatches.get(entry.id) ?? [] } : {}),
       })),
       total,
@@ -188,8 +197,8 @@ export class EntryListService {
       .getCount();
   }
 
-  /** The entries with their diary and files, in the order of `ids`; one deleted meanwhile is left out. */
-  private async loadEntries(userId: number, ids: number[]): Promise<Entry[]> {
+  /** The entries with their diary, files and writer, in the order of `ids`; one deleted meanwhile is left out. */
+  private async loadEntries(userId: number, scope: string, ids: number[]): Promise<Entry[]> {
     if (ids.length === 0) {
       return [];
     }
@@ -197,19 +206,28 @@ export class EntryListService {
       .createQueryBuilder('e')
       .leftJoinAndSelect('e.diary', 'd')
       .leftJoinAndSelect('e.attachments', 'a')
-      .where('e.user_id = :userId', { userId })
+      .leftJoin('e.user', 'au')
+      .leftJoin('e.formerAuthor', 'fa')
+      .addSelect(ENTRY_AUTHOR_COLUMNS)
+      .where(scope, { userId })
       .andWhere('e.id IN (:...ids)', { ids })
       .getMany();
     const byId = new Map(loaded.map((entry) => [entry.id, entry]));
     return ids.flatMap((id) => byId.get(id) ?? []);
   }
 
-  /** Every tag the writer uses, for the tag filter; a locked entry's only while the request is unlocked. */
-  private async allTags(userId: number): Promise<string[]> {
+  /**
+   * Every tag the writer uses, for the tag filter, and in a shared diary every tag its members use there; a locked
+   * entry's only while the request is unlocked.
+   */
+  private async allTags(userId: number, sharedDiaryId: number | null): Promise<string[]> {
     const qb = this.entryRepository
       .createQueryBuilder('e')
       .select('DISTINCT UNNEST(e.tags)', 'tag')
-      .where('e.user_id = :userId', { userId });
+      .where(
+        sharedDiaryId ? `(e.user_id = :userId OR (e.diary_id = :sharedDiaryId AND ${entryAccessSql('e', ':userId')}))` : 'e.user_id = :userId',
+        { userId, sharedDiaryId },
+      );
     const rows: Array<{ tag: string }> = await hideLockedEntries(qb, userId).getRawMany();
     return rows.map((row) => row.tag).sort((left, right) => left.localeCompare(right));
   }

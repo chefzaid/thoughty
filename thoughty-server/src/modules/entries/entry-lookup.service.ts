@@ -9,6 +9,7 @@ import { GetFirstEntryQueryDto, GetEntryByDateQueryDto, EntryBacklinksResponseDt
 import { entryContentReferencesTarget } from './entry-references.util';
 import { applyEntryListFilters, applyEntryMonthFilter } from './entry-list-filters';
 import { EntrySearchService } from './entry-search.service';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 
 /**
  * Finding one entry in the journal: the first entry of a year or month, an entry by its date and
@@ -20,6 +21,7 @@ export class EntryLookupService {
     @InjectRepository(Entry)
     private readonly entryRepository: Repository<Entry>,
     private readonly entrySearch: EntrySearchService,
+    private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
 
   /**
@@ -92,9 +94,9 @@ export class EntryLookupService {
     let entry: Entry | null;
 
     if (id) {
-      entry = await this.entryRepository.findOne({
-        where: { userId, id },
-      });
+      // An entry by its id may be another member's in a diary shared with the writer (ADR 0026)
+      entry =
+        (await this.entryRepository.findOne({ where: { userId, id } })) ?? (await this.sharedDiaries.findMemberEntry(userId, id));
     } else {
       if (!date) {
         return { found: false, error: 'Date is required' };

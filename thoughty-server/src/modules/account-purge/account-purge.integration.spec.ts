@@ -160,7 +160,12 @@ describePostgres('PostgreSQL account purge', () => {
       // A purged admin's changes in the Admin area stay logged, and the settings they changed stay set
       expect.objectContaining({ table: 'admin_actions', column: 'admin_id', deleteRule: 'n' }),
       expect.objectContaining({ table: 'app_settings', column: 'updated_by', deleteRule: 'n' }),
+      // Who sent an invite to a shared diary, who wrote an entry left in one and who edited an entry (ADR 0026): the
+      // invite, the entry and its history stay, without them
+      expect.objectContaining({ table: 'diary_members', column: 'invited_by', deleteRule: 'n' }),
+      expect.objectContaining({ table: 'entries', column: 'former_author_id', deleteRule: 'n' }),
       expect.objectContaining({ table: 'entry_reports', column: 'reporter_id', deleteRule: 'n' }),
+      expect.objectContaining({ table: 'entry_revisions', column: 'edited_by', deleteRule: 'n' }),
       expect.objectContaining({ table: 'moderation_actions', column: 'admin_id', deleteRule: 'n' }),
     ]);
   });

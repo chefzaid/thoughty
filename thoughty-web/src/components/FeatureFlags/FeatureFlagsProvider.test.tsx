@@ -18,6 +18,7 @@ function Flags() {
     bookConverter: useFeatureFlag('bookConverter'),
     cloudSync: useFeatureFlag('cloudSync'),
     publicSharing: useFeatureFlag('publicSharing'),
+    sharedDiaries: useFeatureFlag('sharedDiaries'),
   };
   return <p data-testid="flags">{Object.entries(flags).map(([name, on]) => `${name}=${String(on)}`).join(' ')}</p>;
 }
@@ -33,7 +34,7 @@ function renderProvider(queryClient = createTestQueryClient()) {
   return queryClient;
 }
 
-const ALL_ON = 'ai=true bookConverter=true cloudSync=true publicSharing=true';
+const ALL_ON = 'ai=true bookConverter=true cloudSync=true publicSharing=true sharedDiaries=true';
 
 describe('FeatureFlagsProvider', () => {
   beforeEach(() => {
@@ -55,7 +56,7 @@ describe('FeatureFlagsProvider', () => {
     expect(screen.getByTestId('flags')).toHaveTextContent(ALL_ON);
     await act(async () => answer({ ai: false, publicSharing: false, newEditor: true }));
 
-    await waitFor(() => expect(screen.getByTestId('flags')).toHaveTextContent('ai=false bookConverter=true cloudSync=true publicSharing=false'));
+    await waitFor(() => expect(screen.getByTestId('flags')).toHaveTextContent('ai=false bookConverter=true cloudSync=true publicSharing=false sharedDiaries=true'));
   });
 
   it('falls back to the defaults when the flags cannot be read', async () => {

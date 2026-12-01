@@ -2022,7 +2022,14 @@
                       "search_matches": [
                         "morning run",
                         "swimming"
-                      ]
+                      ],
+                      "author": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null,
+                        "you": false,
+                        "formerMember": false
+                      }
                     }
                   ],
                   "total": 340,
@@ -2950,7 +2957,14 @@
                     "search_matches": [
                       "morning run",
                       "swimming"
-                    ]
+                    ],
+                    "author": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false
+                    }
                   },
                   "previousId": 41,
                   "nextId": 43,
@@ -3258,7 +3272,14 @@
                     "search_matches": [
                       "morning run",
                       "swimming"
-                    ]
+                    ],
+                    "author": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false
+                    }
                   },
                   "entryId": 1,
                   "error": "example"
@@ -3363,7 +3384,14 @@
                     "search_matches": [
                       "morning run",
                       "swimming"
-                    ]
+                    ],
+                    "author": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false
+                    }
                   },
                   "onThisDay": {
                     "1": []
@@ -3426,7 +3454,14 @@
                         "search_matches": [
                           "morning run",
                           "swimming"
-                        ]
+                        ],
+                        "author": {
+                          "id": 2,
+                          "username": "maya",
+                          "avatarUrl": null,
+                          "you": false,
+                          "formerMember": false
+                        }
                       },
                       "sealed_at": "2026-06-24T10:00:00.000Z",
                       "opened_at": "2026-06-24T10:00:00.000Z",
@@ -3485,7 +3520,14 @@
                       "search_matches": [
                         "morning run",
                         "swimming"
-                      ]
+                      ],
+                      "author": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null,
+                        "you": false,
+                        "formerMember": false
+                      }
                     }
                   ],
                   "personDates": [
@@ -3552,7 +3594,14 @@
                         "search_matches": [
                           "morning run",
                           "swimming"
-                        ]
+                        ],
+                        "author": {
+                          "id": 2,
+                          "username": "maya",
+                          "avatarUrl": null,
+                          "you": false,
+                          "formerMember": false
+                        }
                       }
                     }
                   ],
@@ -3998,7 +4047,14 @@
                     "search_matches": [
                       "morning run",
                       "swimming"
-                    ]
+                    ],
+                    "author": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false
+                    }
                   }
                 }
               }
@@ -4175,7 +4231,14 @@
                     "search_matches": [
                       "morning run",
                       "swimming"
-                    ]
+                    ],
+                    "author": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false
+                    }
                   }
                 }
               }
@@ -4316,7 +4379,14 @@
                     "search_matches": [
                       "morning run",
                       "swimming"
-                    ]
+                    ],
+                    "author": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false
+                    }
                   }
                 }
               }
@@ -4462,7 +4532,14 @@
                     "search_matches": [
                       "morning run",
                       "swimming"
-                    ]
+                    ],
+                    "author": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false
+                    }
                   }
                 }
               }
@@ -4631,7 +4708,14 @@
                     "search_matches": [
                       "morning run",
                       "swimming"
-                    ]
+                    ],
+                    "author": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false
+                    }
                   }
                 }
               }
@@ -4736,7 +4820,14 @@
                     "search_matches": [
                       "morning run",
                       "swimming"
-                    ]
+                    ],
+                    "author": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false
+                    }
                   }
                 }
               }
@@ -4841,7 +4932,14 @@
                     "search_matches": [
                       "morning run",
                       "swimming"
-                    ]
+                    ],
+                    "author": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false
+                    }
                   }
                 }
               }
@@ -4900,7 +4998,12 @@
                     "date": "2026-06-24",
                     "format": "2026-06-24T10:00:00.000Z",
                     "visibility": "public",
-                    "createdAt": "2026-06-24T10:00:00.000Z"
+                    "createdAt": "2026-06-24T10:00:00.000Z",
+                    "editedBy": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null
+                    }
                   }
                 ]
               }
@@ -5450,14 +5553,16 @@
                     "ai": true,
                     "bookConverter": true,
                     "cloudSync": true,
-                    "publicSharing": true
+                    "publicSharing": true,
+                    "sharedDiaries": true
                   }
                 },
                 "example": {
                   "ai": true,
                   "bookConverter": true,
                   "cloudSync": true,
-                  "publicSharing": true
+                  "publicSharing": true,
+                  "sharedDiaries": true
                 }
               }
             }
@@ -6616,7 +6721,14 @@
                     "search_matches": [
                       "morning run",
                       "swimming"
-                    ]
+                    ],
+                    "author": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false
+                    }
                   }
                 }
               }
@@ -6755,7 +6867,14 @@
                     "search_matches": [
                       "morning run",
                       "swimming"
-                    ]
+                    ],
+                    "author": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false
+                    }
                   }
                 }
               }
@@ -7239,6 +7358,720 @@
         ]
       }
     },
+    "/api/diary-invites": {
+      "get": {
+        "operationId": "DiaryInvitesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The invites, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaryInvitesResponseDto"
+                },
+                "example": {
+                  "invites": [
+                    {
+                      "diary": {
+                        "id": 12,
+                        "name": "Our family",
+                        "icon": "📓",
+                        "color": "#2A9D8F"
+                      },
+                      "owner": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      },
+                      "invitedAt": "2026-12-01T09:30:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the invites to write in other writers’ diaries waiting for your answer",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
+    "/api/diary-invites/{diaryId}/accept": {
+      "post": {
+        "operationId": "DiaryInvitesController_accept",
+        "parameters": [
+          {
+            "name": "diaryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The diary you joined",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedDiaryDto"
+                },
+                "example": {
+                  "id": 1,
+                  "userId": 1,
+                  "name": "Daily Journal",
+                  "icon": "journal",
+                  "color": "#2A9D8F",
+                  "visibility": "private",
+                  "isDefault": true,
+                  "position": 1,
+                  "goalType": "entries_per_week",
+                  "goalTarget": 3,
+                  "defaultTemplateId": "builtin-gratitude",
+                  "isLocked": false,
+                  "aiMode": "on",
+                  "createdAt": "2026-06-24T10:00:00.000Z",
+                  "coWriterCount": 0,
+                  "owner": {
+                    "id": 2,
+                    "username": "maya",
+                    "avatarUrl": null
+                  },
+                  "joinedAt": "2026-12-01T10:00:00.000Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No invite to this diary is waiting for you (`SHARED_DIARY_INVITE_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No invite to this diary is waiting for you (`SHARED_DIARY_INVITE_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept an invite: the diary joins your diaries, and you write in it with its members",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
+    "/api/diary-invites/{diaryId}": {
+      "delete": {
+        "operationId": "DiaryInvitesController_decline",
+        "parameters": [
+          {
+            "name": "diaryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The invite is gone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No invite to this diary is waiting for you (`SHARED_DIARY_INVITE_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No invite to this diary is waiting for you (`SHARED_DIARY_INVITE_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Decline an invite",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
+    "/api/diaries/shared": {
+      "get": {
+        "operationId": "DiaryMembersController_sharedWithMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The diaries, in the order you joined them",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SharedDiaryDto"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "userId": 1,
+                    "name": "Daily Journal",
+                    "icon": "journal",
+                    "color": "#2A9D8F",
+                    "visibility": "private",
+                    "isDefault": true,
+                    "position": 1,
+                    "goalType": "entries_per_week",
+                    "goalTarget": 3,
+                    "defaultTemplateId": "builtin-gratitude",
+                    "isLocked": false,
+                    "aiMode": "on",
+                    "createdAt": "2026-06-24T10:00:00.000Z",
+                    "coWriterCount": 0,
+                    "owner": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null
+                    },
+                    "joinedAt": "2026-12-01T10:00:00.000Z"
+                  }
+                ]
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the diaries other writers shared with you, which you write in as a co-writer",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
+    "/api/diaries/{diaryId}/members": {
+      "get": {
+        "operationId": "DiaryMembersController_list",
+        "parameters": [
+          {
+            "name": "diaryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The members",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaryMembersResponseDto"
+                },
+                "example": {
+                  "members": [
+                    {
+                      "writer": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      },
+                      "role": "coWriter",
+                      "status": "active",
+                      "invitedAt": "2026-12-01T09:30:00.000Z",
+                      "joinedAt": "2026-12-01T10:00:00.000Z"
+                    }
+                  ],
+                  "isOwner": true,
+                  "limit": 20
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the writers of a diary you own or write in, and the pending invites",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
+    "/api/diaries/{diaryId}/members/{userId}": {
+      "put": {
+        "operationId": "DiaryMembersController_invite",
+        "parameters": [
+          {
+            "name": "diaryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The members, the invite included",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaryMembersResponseDto"
+                },
+                "example": {
+                  "members": [
+                    {
+                      "writer": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      },
+                      "role": "coWriter",
+                      "status": "active",
+                      "invitedAt": "2026-12-01T09:30:00.000Z",
+                      "joinedAt": "2026-12-01T10:00:00.000Z"
+                    }
+                  ],
+                  "isOwner": true,
+                  "limit": 20
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You write in this diary as a co-writer: only its owner does this (`SHARED_DIARY_OWNER_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "You write in this diary as a co-writer: only its owner does this (`SHARED_DIARY_OWNER_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`), or a writer who does not follow you, whom you do not follow or with a block either way (`USER_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`), or a writer who does not follow you, whom you do not follow or with a block either way (`USER_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Your default diary, a locked diary or your memoir's (`SHARED_DIARY_NOT_SHAREABLE`), a writer already in it or invited, or yourself (`SHARED_DIARY_ALREADY_MEMBER`), or 20 writers already, invites included (`SHARED_DIARY_FULL`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "Your default diary, a locked diary or your memoir's (`SHARED_DIARY_NOT_SHAREABLE`), a writer already in it or invited, or yourself (`SHARED_DIARY_ALREADY_MEMBER`), or 20 writers already, invites included (`SHARED_DIARY_FULL`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Invite a writer who follows you and whom you follow to write in your diary; they accept or decline",
+        "tags": [
+          "Shared diaries"
+        ]
+      },
+      "delete": {
+        "operationId": "DiaryMembersController_remove",
+        "parameters": [
+          {
+            "name": "diaryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The members left",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaryMembersResponseDto"
+                },
+                "example": {
+                  "members": [
+                    {
+                      "writer": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      },
+                      "role": "coWriter",
+                      "status": "active",
+                      "invitedAt": "2026-12-01T09:30:00.000Z",
+                      "joinedAt": "2026-12-01T10:00:00.000Z"
+                    }
+                  ],
+                  "isOwner": true,
+                  "limit": 20
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Yourself: the owner stays in their diary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Yourself: the owner stays in their diary",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You write in this diary as a co-writer: only its owner does this (`SHARED_DIARY_OWNER_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "You write in this diary as a co-writer: only its owner does this (`SHARED_DIARY_OWNER_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`), or no such member or invite (`USER_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`), or no such member or invite (`USER_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel an invite to your diary, or remove a co-writer: the entries they wrote stay in it, as yours",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
+    "/api/diaries/{diaryId}/membership": {
+      "delete": {
+        "operationId": "DiaryMembersController_leave",
+        "parameters": [
+          {
+            "name": "diaryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "You left the diary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Your own diary: the owner stays in it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Your own diary: the owner stays in it",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not in this diary (`DIARY_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "You are not in this diary (`DIARY_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave a diary shared with you: the entries you wrote in it stay there, as its owner’s",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
     "/api/diaries": {
       "get": {
         "operationId": "DiariesController_findAll",
@@ -7269,7 +8102,8 @@
                     "defaultTemplateId": "builtin-gratitude",
                     "isLocked": false,
                     "aiMode": "on",
-                    "createdAt": "2026-06-24T10:00:00.000Z"
+                    "createdAt": "2026-06-24T10:00:00.000Z",
+                    "coWriterCount": 0
                   }
                 ]
               }
@@ -7331,7 +8165,8 @@
                   "defaultTemplateId": "builtin-gratitude",
                   "isLocked": false,
                   "aiMode": "on",
-                  "createdAt": "2026-06-24T10:00:00.000Z"
+                  "createdAt": "2026-06-24T10:00:00.000Z",
+                  "coWriterCount": 0
                 }
               }
             }
@@ -7435,7 +8270,8 @@
                   "defaultTemplateId": "builtin-gratitude",
                   "isLocked": false,
                   "aiMode": "on",
-                  "createdAt": "2026-06-24T10:00:00.000Z"
+                  "createdAt": "2026-06-24T10:00:00.000Z",
+                  "coWriterCount": 0
                 }
               }
             }
@@ -7563,7 +8399,7 @@
             "bearer": []
           }
         ],
-        "summary": "Delete a diary (entries moved to default diary)",
+        "summary": "Delete a diary (your entries move to your default diary, and each co-writer’s to theirs)",
         "tags": [
           "Diaries"
         ]
@@ -7604,7 +8440,8 @@
                   "defaultTemplateId": "builtin-gratitude",
                   "isLocked": false,
                   "aiMode": "on",
-                  "createdAt": "2026-06-24T10:00:00.000Z"
+                  "createdAt": "2026-06-24T10:00:00.000Z",
+                  "coWriterCount": 0
                 }
               }
             }
@@ -7621,6 +8458,22 @@
                   "message": "Diary not found",
                   "error": "Not Found",
                   "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The diary is shared, with co-writers or invites (`SHARED_DIARY_LOCKED_OUT`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "The diary is shared, with co-writers or invites (`SHARED_DIARY_LOCKED_OUT`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
                 }
               }
             }
@@ -15359,6 +16212,11 @@
                       },
                       "aiAccess": {
                         "enabled": false
+                      },
+                      "diary": {
+                        "id": 12,
+                        "name": "Our family",
+                        "icon": "📓"
                       }
                     }
                   ],
@@ -21025,7 +21883,14 @@
                       "sealedUntil": null,
                       "withheld": false,
                       "deletedAt": "2026-10-22T08:30:00.000Z",
-                      "purgeAt": "2026-11-21T08:30:00.000Z"
+                      "purgeAt": "2026-11-21T08:30:00.000Z",
+                      "author": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null,
+                        "you": false,
+                        "formerMember": false
+                      }
                     }
                   ],
                   "total": 1,
@@ -24368,7 +25233,14 @@
                     "search_matches": [
                       "morning run",
                       "swimming"
-                    ]
+                    ],
+                    "author": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null,
+                      "you": false,
+                      "formerMember": false
+                    }
                   }
                 }
               }
@@ -24391,7 +25263,7 @@
             }
           },
           "409": {
-            "description": "No PIN is set yet (`CONTENT_PIN_NOT_SET`)",
+            "description": "No PIN is set yet (`CONTENT_PIN_NOT_SET`), or the diary is shared (`SHARED_DIARY_LOCKED_OUT`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -24399,7 +25271,7 @@
                 },
                 "example": {
                   "statusCode": 409,
-                  "message": "No PIN is set yet (`CONTENT_PIN_NOT_SET`)",
+                  "message": "No PIN is set yet (`CONTENT_PIN_NOT_SET`), or the diary is shared (`SHARED_DIARY_LOCKED_OUT`)",
                   "error": "Conflict",
                   "code": "CONFLICT"
                 }
@@ -24483,7 +25355,8 @@
                   "defaultTemplateId": "builtin-gratitude",
                   "isLocked": false,
                   "aiMode": "on",
-                  "createdAt": "2026-06-24T10:00:00.000Z"
+                  "createdAt": "2026-06-24T10:00:00.000Z",
+                  "coWriterCount": 0
                 }
               }
             }
@@ -24505,7 +25378,7 @@
             }
           },
           "409": {
-            "description": "No PIN is set yet (`CONTENT_PIN_NOT_SET`)",
+            "description": "No PIN is set yet (`CONTENT_PIN_NOT_SET`), or the diary is shared (`SHARED_DIARY_LOCKED_OUT`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -24513,7 +25386,7 @@
                 },
                 "example": {
                   "statusCode": 409,
-                  "message": "No PIN is set yet (`CONTENT_PIN_NOT_SET`)",
+                  "message": "No PIN is set yet (`CONTENT_PIN_NOT_SET`), or the diary is shared (`SHARED_DIARY_LOCKED_OUT`)",
                   "error": "Conflict",
                   "code": "CONFLICT"
                 }
@@ -25945,6 +26818,51 @@
           "transcribed_at": "2026-06-24T10:00:00.000Z"
         }
       },
+      "EntryAuthorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "nullable": true,
+            "example": 2,
+            "description": "Null for a member who left and whose account is gone"
+          },
+          "username": {
+            "type": "string",
+            "nullable": true,
+            "example": "maya"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "you": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether you wrote it"
+          },
+          "formerMember": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether a co-writer who has since left the diary wrote it; the entry is then its owner’s"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "avatarUrl",
+          "you",
+          "formerMember"
+        ],
+        "example": {
+          "id": 2,
+          "username": "maya",
+          "avatarUrl": null,
+          "you": false,
+          "formerMember": false
+        }
+      },
       "EntryResponseDto": {
         "type": "object",
         "properties": {
@@ -26095,6 +27013,14 @@
             "items": {
               "type": "string"
             }
+          },
+          "author": {
+            "description": "In a shared diary's list, and for an entry a co-writer left behind: who wrote it. Another member's entry leaves out its place and reread day, which are its writer's own.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryAuthorDto"
+              }
+            ]
           }
         },
         "required": [
@@ -26172,7 +27098,14 @@
           "search_matches": [
             "morning run",
             "swimming"
-          ]
+          ],
+          "author": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null,
+            "you": false,
+            "formerMember": false
+          }
         }
       },
       "EntriesListResponseDto": {
@@ -26274,7 +27207,14 @@
               "search_matches": [
                 "morning run",
                 "swimming"
-              ]
+              ],
+              "author": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null,
+                "you": false,
+                "formerMember": false
+              }
             }
           ],
           "total": 340,
@@ -26712,7 +27652,14 @@
             "search_matches": [
               "morning run",
               "swimming"
-            ]
+            ],
+            "author": {
+              "id": 2,
+              "username": "maya",
+              "avatarUrl": null,
+              "you": false,
+              "formerMember": false
+            }
           },
           "previousId": 41,
           "nextId": 43,
@@ -26830,7 +27777,14 @@
             "search_matches": [
               "morning run",
               "swimming"
-            ]
+            ],
+            "author": {
+              "id": 2,
+              "username": "maya",
+              "avatarUrl": null,
+              "you": false,
+              "formerMember": false
+            }
           },
           "entryId": 1,
           "error": "example"
@@ -26943,7 +27897,14 @@
             "search_matches": [
               "morning run",
               "swimming"
-            ]
+            ],
+            "author": {
+              "id": 2,
+              "username": "maya",
+              "avatarUrl": null,
+              "you": false,
+              "formerMember": false
+            }
           },
           "sealed_at": "2026-06-24T10:00:00.000Z",
           "opened_at": "2026-06-24T10:00:00.000Z",
@@ -27119,7 +28080,14 @@
             "search_matches": [
               "morning run",
               "swimming"
-            ]
+            ],
+            "author": {
+              "id": 2,
+              "username": "maya",
+              "avatarUrl": null,
+              "you": false,
+              "formerMember": false
+            }
           }
         }
       },
@@ -27304,7 +28272,14 @@
             "search_matches": [
               "morning run",
               "swimming"
-            ]
+            ],
+            "author": {
+              "id": 2,
+              "username": "maya",
+              "avatarUrl": null,
+              "you": false,
+              "formerMember": false
+            }
           },
           "onThisDay": {
             "1": []
@@ -27367,7 +28342,14 @@
                 "search_matches": [
                   "morning run",
                   "swimming"
-                ]
+                ],
+                "author": {
+                  "id": 2,
+                  "username": "maya",
+                  "avatarUrl": null,
+                  "you": false,
+                  "formerMember": false
+                }
               },
               "sealed_at": "2026-06-24T10:00:00.000Z",
               "opened_at": "2026-06-24T10:00:00.000Z",
@@ -27426,7 +28408,14 @@
               "search_matches": [
                 "morning run",
                 "swimming"
-              ]
+              ],
+              "author": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null,
+                "you": false,
+                "formerMember": false
+              }
             }
           ],
           "personDates": [
@@ -27493,7 +28482,14 @@
                 "search_matches": [
                   "morning run",
                   "swimming"
-                ]
+                ],
+                "author": {
+                  "id": 2,
+                  "username": "maya",
+                  "avatarUrl": null,
+                  "you": false,
+                  "formerMember": false
+                }
               }
             }
           ],
@@ -28290,7 +29286,14 @@
             "search_matches": [
               "morning run",
               "swimming"
-            ]
+            ],
+            "author": {
+              "id": 2,
+              "username": "maya",
+              "avatarUrl": null,
+              "you": false,
+              "formerMember": false
+            }
           }
         }
       },
@@ -28407,6 +29410,34 @@
           "isPinned": true
         }
       },
+      "EntryEditorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 2
+          },
+          "username": {
+            "type": "string",
+            "example": "maya"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "avatarUrl"
+        ],
+        "example": {
+          "id": 2,
+          "username": "maya",
+          "avatarUrl": null
+        }
+      },
       "EntryRevisionResponseDto": {
         "type": "object",
         "properties": {
@@ -28467,6 +29498,16 @@
             "format": "date-time",
             "type": "string",
             "description": "When this version was replaced"
+          },
+          "editedBy": {
+            "nullable": true,
+            "description": "Who replaced this version: the writer, or in a shared diary any of its members; null once that account is gone",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryEditorDto"
+              }
+            ]
           }
         },
         "required": [
@@ -28481,7 +29522,8 @@
           "date",
           "format",
           "visibility",
-          "createdAt"
+          "createdAt",
+          "editedBy"
         ],
         "example": {
           "id": 1,
@@ -28499,7 +29541,12 @@
           "date": "2026-06-24",
           "format": "2026-06-24T10:00:00.000Z",
           "visibility": "public",
-          "createdAt": "2026-06-24T10:00:00.000Z"
+          "createdAt": "2026-06-24T10:00:00.000Z",
+          "editedBy": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null
+          }
         }
       },
       "DeleteAllResponseDto": {
@@ -30582,6 +31629,374 @@
           ]
         }
       },
+      "InvitedDiaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 12
+          },
+          "name": {
+            "type": "string",
+            "example": "Our family"
+          },
+          "icon": {
+            "type": "string",
+            "example": "📓"
+          },
+          "color": {
+            "type": "string",
+            "nullable": true,
+            "example": "#2A9D8F"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "icon",
+          "color"
+        ],
+        "example": {
+          "id": 12,
+          "name": "Our family",
+          "icon": "📓",
+          "color": "#2A9D8F"
+        }
+      },
+      "DiaryWriterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 2
+          },
+          "username": {
+            "type": "string",
+            "example": "maya"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "avatarUrl"
+        ],
+        "example": {
+          "id": 2,
+          "username": "maya",
+          "avatarUrl": null
+        }
+      },
+      "DiaryInviteDto": {
+        "type": "object",
+        "properties": {
+          "diary": {
+            "$ref": "#/components/schemas/InvitedDiaryDto"
+          },
+          "owner": {
+            "description": "The owner, who sent the invite",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DiaryWriterDto"
+              }
+            ]
+          },
+          "invitedAt": {
+            "type": "string",
+            "example": "2026-12-01T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "diary",
+          "owner",
+          "invitedAt"
+        ],
+        "example": {
+          "diary": {
+            "id": 12,
+            "name": "Our family",
+            "icon": "📓",
+            "color": "#2A9D8F"
+          },
+          "owner": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null
+          },
+          "invitedAt": "2026-12-01T09:30:00.000Z"
+        }
+      },
+      "DiaryInvitesResponseDto": {
+        "type": "object",
+        "properties": {
+          "invites": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiaryInviteDto"
+            }
+          }
+        },
+        "required": [
+          "invites"
+        ],
+        "example": {
+          "invites": [
+            {
+              "diary": {
+                "id": 12,
+                "name": "Our family",
+                "icon": "📓",
+                "color": "#2A9D8F"
+              },
+              "owner": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null
+              },
+              "invitedAt": "2026-12-01T09:30:00.000Z"
+            }
+          ]
+        }
+      },
+      "SharedDiaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "userId": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "nullable": true,
+            "example": "#2A9D8F"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ],
+            "example": "private"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "number"
+          },
+          "goalType": {
+            "type": "string",
+            "enum": [
+              "entries_per_week",
+              "words_per_day"
+            ],
+            "nullable": true,
+            "example": "entries_per_week"
+          },
+          "goalTarget": {
+            "type": "number",
+            "nullable": true,
+            "example": 3
+          },
+          "defaultTemplateId": {
+            "type": "string",
+            "nullable": true,
+            "example": "builtin-gratitude",
+            "description": "Entry template the composer starts from in this diary; an ID that no longer resolves is ignored"
+          },
+          "isLocked": {
+            "type": "boolean",
+            "description": "Whether the diary is locked behind the writer’s PIN, with every entry in it",
+            "example": false
+          },
+          "aiMode": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off",
+              "ask",
+              "local"
+            ],
+            "example": "on",
+            "description": "Whether the AI features may read the diary’s entries; with `off` none reads them, with `ask` only a request the writer agreed to, with `local` only the writer’s own model, called from the browser"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "coWriterCount": {
+            "type": "number",
+            "example": 0,
+            "description": "Co-writers who accepted an invite to the diary (pending invites left out); more than 0 means it is shared"
+          },
+          "owner": {
+            "description": "The writer who owns the diary",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DiaryWriterDto"
+              }
+            ]
+          },
+          "joinedAt": {
+            "type": "string",
+            "example": "2026-12-01T10:00:00.000Z",
+            "description": "When you accepted the invite"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "name",
+          "icon",
+          "color",
+          "visibility",
+          "isDefault",
+          "position",
+          "goalType",
+          "goalTarget",
+          "defaultTemplateId",
+          "isLocked",
+          "aiMode",
+          "createdAt",
+          "coWriterCount",
+          "owner",
+          "joinedAt"
+        ],
+        "example": {
+          "id": 1,
+          "userId": 1,
+          "name": "Daily Journal",
+          "icon": "journal",
+          "color": "#2A9D8F",
+          "visibility": "private",
+          "isDefault": true,
+          "position": 1,
+          "goalType": "entries_per_week",
+          "goalTarget": 3,
+          "defaultTemplateId": "builtin-gratitude",
+          "isLocked": false,
+          "aiMode": "on",
+          "createdAt": "2026-06-24T10:00:00.000Z",
+          "coWriterCount": 0,
+          "owner": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null
+          },
+          "joinedAt": "2026-12-01T10:00:00.000Z"
+        }
+      },
+      "DiaryMemberDto": {
+        "type": "object",
+        "properties": {
+          "writer": {
+            "$ref": "#/components/schemas/DiaryWriterDto"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "coWriter"
+            ],
+            "example": "coWriter"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "invited",
+              "active"
+            ],
+            "example": "active",
+            "description": "`invited` until the writer accepts"
+          },
+          "invitedAt": {
+            "type": "string",
+            "example": "2026-12-01T09:30:00.000Z",
+            "description": "When the writer was invited (the owner: when the diary was first shared)"
+          },
+          "joinedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-01T10:00:00.000Z",
+            "description": "When the invite was accepted; null while invited"
+          }
+        },
+        "required": [
+          "writer",
+          "role",
+          "status",
+          "invitedAt",
+          "joinedAt"
+        ],
+        "example": {
+          "writer": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null
+          },
+          "role": "coWriter",
+          "status": "active",
+          "invitedAt": "2026-12-01T09:30:00.000Z",
+          "joinedAt": "2026-12-01T10:00:00.000Z"
+        }
+      },
+      "DiaryMembersResponseDto": {
+        "type": "object",
+        "properties": {
+          "members": {
+            "description": "The owner first, then the co-writers and the pending invites; writers blocked either way with you and deleted accounts are left out",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiaryMemberDto"
+            }
+          },
+          "isOwner": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether you own the diary, and so may invite and remove writers"
+          },
+          "limit": {
+            "type": "number",
+            "example": 20,
+            "description": "The most writers the diary holds, its owner and pending invites included"
+          }
+        },
+        "required": [
+          "members",
+          "isOwner",
+          "limit"
+        ],
+        "example": {
+          "members": [
+            {
+              "writer": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null
+              },
+              "role": "coWriter",
+              "status": "active",
+              "invitedAt": "2026-12-01T09:30:00.000Z",
+              "joinedAt": "2026-12-01T10:00:00.000Z"
+            }
+          ],
+          "isOwner": true,
+          "limit": 20
+        }
+      },
       "DiaryResponseDto": {
         "type": "object",
         "properties": {
@@ -30655,6 +32070,11 @@
           "createdAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "coWriterCount": {
+            "type": "number",
+            "example": 0,
+            "description": "Co-writers who accepted an invite to the diary (pending invites left out); more than 0 means it is shared"
           }
         },
         "required": [
@@ -30671,7 +32091,8 @@
           "defaultTemplateId",
           "isLocked",
           "aiMode",
-          "createdAt"
+          "createdAt",
+          "coWriterCount"
         ],
         "example": {
           "id": 1,
@@ -30687,7 +32108,8 @@
           "defaultTemplateId": "builtin-gratitude",
           "isLocked": false,
           "aiMode": "on",
-          "createdAt": "2026-06-24T10:00:00.000Z"
+          "createdAt": "2026-06-24T10:00:00.000Z",
+          "coWriterCount": 0
         }
       },
       "CreateDiaryDto": {
@@ -36332,6 +37754,33 @@
           "enabled": false
         }
       },
+      "NotificationDiaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 12
+          },
+          "name": {
+            "type": "string",
+            "example": "Our family"
+          },
+          "icon": {
+            "type": "string",
+            "example": "📓"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "icon"
+        ],
+        "example": {
+          "id": 12,
+          "name": "Our family",
+          "icon": "📓"
+        }
+      },
       "NotificationDto": {
         "type": "object",
         "properties": {
@@ -36352,7 +37801,8 @@
               "moderation",
               "aiAccess",
               "aiChatLike",
-              "aiChatComment"
+              "aiChatComment",
+              "diaryInvite"
             ],
             "example": "comment"
           },
@@ -36424,6 +37874,16 @@
                 "$ref": "#/components/schemas/NotificationAiAccessDto"
               }
             ]
+          },
+          "diary": {
+            "nullable": true,
+            "description": "The diary the actor invited you to write in (`diaryInvite`), until you accept or decline; null otherwise",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationDiaryDto"
+              }
+            ]
           }
         },
         "required": [
@@ -36436,7 +37896,8 @@
           "comment",
           "conversation",
           "moderation",
-          "aiAccess"
+          "aiAccess",
+          "diary"
         ],
         "example": {
           "id": "comment:7",
@@ -36478,6 +37939,11 @@
           },
           "aiAccess": {
             "enabled": false
+          },
+          "diary": {
+            "id": 12,
+            "name": "Our family",
+            "icon": "📓"
           }
         }
       },
@@ -36543,6 +38009,11 @@
               },
               "aiAccess": {
                 "enabled": false
+              },
+              "diary": {
+                "id": 12,
+                "name": "Our family",
+                "icon": "📓"
               }
             }
           ],
@@ -40618,6 +42089,14 @@
             "example": "2026-11-21T08:30:00.000Z",
             "format": "date-time",
             "description": "When the entry is removed for good"
+          },
+          "author": {
+            "description": "Another member’s entry of a diary shared with you, or one a co-writer left behind: who wrote it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryAuthorDto"
+              }
+            ]
           }
         },
         "required": [
@@ -40656,7 +42135,14 @@
           "sealedUntil": null,
           "withheld": false,
           "deletedAt": "2026-10-22T08:30:00.000Z",
-          "purgeAt": "2026-11-21T08:30:00.000Z"
+          "purgeAt": "2026-11-21T08:30:00.000Z",
+          "author": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null,
+            "you": false,
+            "formerMember": false
+          }
         }
       },
       "RecycleBinListResponseDto": {
@@ -40712,7 +42198,14 @@
               "sealedUntil": null,
               "withheld": false,
               "deletedAt": "2026-10-22T08:30:00.000Z",
-              "purgeAt": "2026-11-21T08:30:00.000Z"
+              "purgeAt": "2026-11-21T08:30:00.000Z",
+              "author": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null,
+                "you": false,
+                "formerMember": false
+              }
             }
           ],
           "total": 1,
@@ -43794,7 +45287,14 @@
           "PUSH_NOT_CONFIGURED",
           "PUSH_SERVICE_UNSUPPORTED",
           "PUSH_DEVICE_LIMIT_REACHED",
-          "PUSH_DEVICE_NOT_FOUND"
+          "PUSH_DEVICE_NOT_FOUND",
+          "SHARED_DIARY_FULL",
+          "SHARED_DIARY_OWNER_ONLY",
+          "SHARED_DIARY_NOT_SHAREABLE",
+          "SHARED_DIARY_ALREADY_MEMBER",
+          "SHARED_DIARY_LOCKED_OUT",
+          "SHARED_DIARY_INVITE_NOT_FOUND",
+          "SHARED_DIARY_AUTHOR_ONLY"
         ],
         "description": "Stable machine-readable code (docs/architecture.md, \"API error codes\"). Every error the API raises carries one; only an unexpected server failure (500) may come without it.",
         "example": "VALIDATION_FAILED"

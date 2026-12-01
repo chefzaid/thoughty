@@ -154,7 +154,7 @@ export function useAppShellModel(): AppShellModel {
     // and so do the backlinks, which the new entry's links (a reply's, say) add to
     refreshBacklinks();
     void refreshEntryQueries();
-  }, diariesState.diaries, fetchDiaries, aiConsent.requestConsent);
+  }, diariesState.journalDiaries, fetchDiaries, aiConsent.requestConsent);
 
   // Every view measured from the entries (list, calendar, writing streak, backlinks) reads them again
   const refreshEntryViews = useCallback(() => {
@@ -178,7 +178,7 @@ export function useAppShellModel(): AppShellModel {
     navigate(to, { state });
   }, [currentDiaryId, navigate]);
 
-  const bulkSelectState = useBulkSelect(entriesState.fetchEntries, entriesState.entries, notifier, handleMakeBook, offerDeleteUndo, diariesState.diaries, fetchDiaries);
+  const bulkSelectState = useBulkSelect(entriesState.fetchEntries, entriesState.entries, notifier, handleMakeBook, offerDeleteUndo, diariesState.journalDiaries, fetchDiaries);
 
   /** Opens the list at the first entry of a year or month among the filters, leaving out the day filter. */
   const { entriesService, listQuery, openListAt, setFilterDateObj, setTargetEntryId } = entriesState;
@@ -253,7 +253,7 @@ export function useAppShellModel(): AppShellModel {
 
   // A moved entry leaves the views that follow its old diary and joins those of the new one
   const moveToDiary = useMoveToDiary({
-    diaries: diariesState.diaries,
+    diaries: diariesState.journalDiaries,
     currentDiaryId,
     onMoved: refreshEntryViews,
     notifier,
@@ -268,7 +268,7 @@ export function useAppShellModel(): AppShellModel {
   const entryEditState = useEntryEdit(config, useCallback(() => {
     refreshBacklinks();
     void fetchEntries();
-  }, [fetchEntries, refreshBacklinks]), notifier, moveToDiary, diariesState.diaries);
+  }, [fetchEntries, refreshBacklinks]), notifier, moveToDiary, diariesState.journalDiaries);
 
   const quickCapture = useAppQuickCapture({
     entriesService: entriesState.entriesService,
@@ -292,7 +292,7 @@ export function useAppShellModel(): AppShellModel {
   const { handleRephrase, handleSummarize, handleChat: handleAiChat, handleLoadChatHistory: handleLoadAiChatHistory } = useEntryAiActions({
     aiService,
     localAiService,
-    diaries: diariesState.diaries,
+    diaries: diariesState.journalDiaries,
     requestConsent: aiConsent.requestConsent,
     editWith: useCallback((entry: Entry, text: string) => {
       editEntry(entry);

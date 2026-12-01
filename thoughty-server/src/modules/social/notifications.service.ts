@@ -20,7 +20,8 @@ export const NOTIFICATION_EXCERPT_LENGTH = 140;
  * What a writer is told about, read straight from where it is kept, with the reader as `$1`: comments on their
  * entries and likes on them, likes and comments on the AI chats they shared under their entries (gone with the chat
  * when it is unshared), likes on their comments, new followers, requests to follow them still waiting
- * for their approval (which become a new follower once approved, and go once declined or withdrawn), and the
+ * for their approval (which become a new follower once approved, and go once declined or withdrawn), invites to
+ * write in another writer's shared diary still waiting for an answer (gone once accepted or declined), and the
  * messages they have not read, one notification per conversation (one-to-one or group) dated by its newest unread
  * message, so a burst of messages is one notification and reading the conversation takes it away (as does
  * deleting those messages or the conversation for themselves, or leaving the group). In a group, the messages of
@@ -45,27 +46,27 @@ const ACTIVITY_CTE = `
   activity AS (
     SELECT 'comment' AS type, c.created_at, c.user_id AS actor_id, c.entry_id, c.id AS comment_id,
            NULL::int AS conversation_id, NULL::int AS message_id, NULL::int AS message_count,
-           NULL::int AS moderation_id, NULL::int AS admin_action_id
+           NULL::int AS moderation_id, NULL::int AS admin_action_id, NULL::int AS diary_id
       FROM entry_comments c
       JOIN entries ce ON ce.id = c.entry_id
      WHERE ce.user_id = $1 AND c.hidden_at IS NULL
     UNION ALL
-    SELECT 'entryLike', l.created_at, l.user_id, l.entry_id, NULL, NULL, NULL, NULL, NULL, NULL
+    SELECT 'entryLike', l.created_at, l.user_id, l.entry_id, NULL, NULL, NULL, NULL, NULL, NULL, NULL
       FROM entry_likes l
       JOIN entries le ON le.id = l.entry_id
      WHERE le.user_id = $1
     UNION ALL
-    SELECT 'commentLike', cl.created_at, cl.user_id, lc.entry_id, lc.id, NULL, NULL, NULL, NULL, NULL
+    SELECT 'commentLike', cl.created_at, cl.user_id, lc.entry_id, lc.id, NULL, NULL, NULL, NULL, NULL, NULL
       FROM comment_likes cl
       JOIN entry_comments lc ON lc.id = cl.comment_id
      WHERE lc.user_id = $1
     UNION ALL
     SELECT CASE f.status WHEN 'pending' THEN 'followRequest' ELSE 'follow' END, f.created_at, f.follower_id,
-           NULL, NULL, NULL, NULL, NULL, NULL, NULL
+           NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
       FROM user_follows f
      WHERE f.followed_id = $1
     UNION ALL
-    SELECT 'message', um.created_at, um.sender_id, NULL, NULL, um.conversation_id, um.id, um.message_count, NULL, NULL
+    SELECT 'message', um.created_at, um.sender_id, NULL, NULL, um.conversation_id, um.id, um.message_count, NULL, NULL, NULL
       FROM (
         SELECT DISTINCT ON (m.conversation_id) m.conversation_id, m.id, m.sender_id, m.created_at,
                (COUNT(*) OVER (PARTITION BY m.conversation_id))::int AS message_count
@@ -81,23 +82,27 @@ const ACTIVITY_CTE = `
          ORDER BY m.conversation_id, m.id DESC
       ) um
     UNION ALL
-    SELECT 'aiChatLike', sl.created_at, sl.user_id, sch.entry_id, NULL, NULL, NULL, NULL, NULL, NULL
+    SELECT 'aiChatLike', sl.created_at, sl.user_id, sch.entry_id, NULL, NULL, NULL, NULL, NULL, NULL, NULL
       FROM shared_ai_chat_likes sl
       JOIN shared_ai_chats sch ON sch.id = sl.shared_chat_id
      WHERE sch.user_id = $1
     UNION ALL
-    SELECT 'aiChatComment', sco.created_at, sco.user_id, scc.entry_id, sco.id, NULL, NULL, NULL, NULL, NULL
+    SELECT 'aiChatComment', sco.created_at, sco.user_id, scc.entry_id, sco.id, NULL, NULL, NULL, NULL, NULL, NULL
       FROM shared_ai_chat_comments sco
       JOIN shared_ai_chats scc ON scc.id = sco.shared_chat_id
      WHERE scc.user_id = $1
     UNION ALL
-    SELECT 'moderation', ma.created_at, NULL, ma.entry_id, NULL, NULL, NULL, NULL, ma.id, NULL
+    SELECT 'moderation', ma.created_at, NULL, ma.entry_id, NULL, NULL, NULL, NULL, ma.id, NULL, NULL
       FROM moderation_actions ma
      WHERE ma.writer_id = $1 AND ma.action <> 'dismiss'
     UNION ALL
-    SELECT 'aiAccess', aa.created_at, NULL, NULL, NULL, NULL, NULL, NULL, NULL, aa.id
+    SELECT 'aiAccess', aa.created_at, NULL, NULL, NULL, NULL, NULL, NULL, NULL, aa.id, NULL
       FROM admin_actions aa
      WHERE aa.writer_id = $1 AND aa.action IN ('ai_disable', 'ai_enable')
+    UNION ALL
+    SELECT 'diaryInvite', dmi.created_at, dmi.invited_by, NULL, NULL, NULL, NULL, NULL, NULL, NULL, dmi.diary_id
+      FROM diary_members dmi
+     WHERE dmi.user_id = $1 AND dmi.status = 'invited'
   )
 `;
 
@@ -120,6 +125,7 @@ const ACTIVITY_FROM = `
   LEFT JOIN conversations gc ON gc.id = a.conversation_id
   LEFT JOIN moderation_actions ma ON ma.id = a.moderation_id
   LEFT JOIN admin_actions aa ON aa.id = a.admin_action_id
+  LEFT JOIN diaries di ON di.id = a.diary_id
   LEFT JOIN notification_reads r ON r.user_id = $1
   WHERE (a.type IN ('moderation', 'aiAccess') OR (
     u.id IS NOT NULL
@@ -164,6 +170,9 @@ interface NotificationRow {
   moderation_until: Date | null;
   admin_action_id: number | null;
   admin_action: 'ai_disable' | 'ai_enable' | null;
+  diary_id: number | null;
+  diary_name: string | null;
+  diary_icon: string | null;
 }
 
 @Injectable()
@@ -186,10 +195,11 @@ export class NotificationsService {
                 gc.is_group, gc.name AS group_name, ${groupMembersJson('gc', `'username', gu.username`)} AS group_members,
                 a.moderation_id, ma.action AS moderation_action, ma.reason AS moderation_reason,
                 ma.deadline AS moderation_deadline, ma.until AS moderation_until,
-                a.admin_action_id, aa.action AS admin_action
+                a.admin_action_id, aa.action AS admin_action,
+                a.diary_id, di.name AS diary_name, di.icon AS diary_icon
          ${ACTIVITY_FROM}
          ORDER BY a.created_at DESC, a.type, a.actor_id DESC, a.comment_id DESC, a.entry_id DESC,
-                  a.conversation_id DESC, a.moderation_id DESC, a.admin_action_id DESC
+                  a.conversation_id DESC, a.moderation_id DESC, a.admin_action_id DESC, a.diary_id DESC
          LIMIT ${NOTIFICATION_LIST_LIMIT}`,
         [userId],
       ) as Promise<NotificationRow[]>,
@@ -241,6 +251,8 @@ function notificationKey(row: NotificationRow): string {
       return `aiChatLike:${row.entry_id}:${row.actor_id}`;
     case 'aiChatComment':
       return `aiChatComment:${row.comment_id}`;
+    case 'diaryInvite':
+      return `diaryInvite:${row.diary_id}`;
     default:
       return `commentLike:${row.comment_id}:${row.actor_id}`;
   }
@@ -298,5 +310,7 @@ function toNotification(row: NotificationRow): NotificationDto {
         }
       : null,
     aiAccess: row.admin_action ? { enabled: row.admin_action === 'ai_enable' } : null,
+    // Only an invite names a diary, which the query joined
+    diary: row.diary_id ? { id: Number(row.diary_id), name: row.diary_name as string, icon: row.diary_icon as string } : null,
   };
 }

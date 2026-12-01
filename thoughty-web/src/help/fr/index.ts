@@ -91,6 +91,7 @@ import savedSearches from './articles/saved-searches.ts';
 import searchEntries from './articles/search-entries.ts';
 import shareAsImage from './articles/share-as-image.ts';
 import shareInAMessage from './articles/share-in-a-message.ts';
+import sharedDiaries from './articles/shared-diaries.ts';
 import shareWithSelectedPeople from './articles/share-with-selected-people.ts';
 import sharingPaused from './articles/sharing-paused.ts';
 import signIn from './articles/sign-in.ts';
@@ -125,6 +126,7 @@ const content: HelpContent = {
     editingAndHistory,
     recycleBin,
     diaries,
+    sharedDiaries,
     tags,
     moveToDiary,
     searchEntries,

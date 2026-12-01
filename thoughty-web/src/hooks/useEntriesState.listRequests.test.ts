@@ -25,6 +25,7 @@ vi.mock("../services/api", () => ({
   createAttachmentsService: vi.fn(() => ({})),
   createAiService: vi.fn(() => ({})),
   createCloudSyncService: vi.fn(() => ({})),
+  createSharedDiariesService: vi.fn(() => ({ sharedWithMe: vi.fn().mockResolvedValue({ data: [], error: null }) })),
 }));
 
 const notifier = { notify: vi.fn(), t: (key: string) => key, language: "en" as const };

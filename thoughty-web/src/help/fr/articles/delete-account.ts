@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Supprimer votre compte',
   summary: 'Ce que fait la suppression de votre compte, comment la faire, et ce qui se passe pendant les 30 jours qui suivent.',
   route: '/profile',
-  related: ['download-your-data', 'export-entries', 'what-is-encrypted', 'contact-support'],
+  related: ['download-your-data', 'export-entries', 'what-is-encrypted', 'contact-support', 'shared-diaries'],
   sections: [
     {
       heading: 'Avant de commencer',
@@ -39,6 +39,7 @@ const article: HelpArticle = {
   limits: [
     'La connexion à un compte supprimé échoue. Avec Google ou l’authentification unique, elle dit « Ce compte a été supprimé. Contactez le support si vous pensez qu’il s’agit d’une erreur. »',
     'Si vous n’avez rien demandé, écrivez sans attendre depuis la page Contact, comme le dit l’e-mail.',
+    'Supprimer votre compte vous retire aussitôt de chaque journal partagé. Les coauteurs de vos journaux retrouvent leurs entrées dans leur propre journal par défaut, et ce que vous avez écrit dans les journaux des autres est supprimé avec votre compte.',
   ],
 };
 

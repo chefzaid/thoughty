@@ -14,6 +14,7 @@ export interface EntriesCommandTestBed {
   timeCapsules: Record<string, jest.Mock>;
   inlineImages: Record<string, jest.Mock>;
   audiences: Record<string, jest.Mock>;
+  sharedDiaries: Record<string, jest.Mock>;
 }
 
 /**
@@ -72,6 +73,14 @@ export function createEntriesCommandTestBed(flags: Partial<Record<FeatureFlag, b
     apply: jest.fn().mockResolvedValue(undefined),
   };
 
+  // No diary is shared until a spec says so: a diary is writable when the writer owns it
+  const sharedDiaries = {
+    findMemberEntry: jest.fn().mockResolvedValue(null),
+    canWriteIn: jest.fn(async (userId: number, diaryId: number) =>
+      Boolean(await diaryRepository.findOne({ where: { id: diaryId, userId } })),
+    ),
+  };
+
   const service = new EntriesCommandService(
     entryRepository as never,
     revisionRepository as never,
@@ -83,7 +92,8 @@ export function createEntriesCommandTestBed(flags: Partial<Record<FeatureFlag, b
     inlineImages as never,
     featureFlagsWith(flags),
     audiences as never,
+    sharedDiaries as never,
   );
 
-  return { service, entryRepository, revisionRepository, diaryRepository, entryTaggingService, configService, entryMentions, timeCapsules, inlineImages, audiences };
+  return { service, entryRepository, revisionRepository, diaryRepository, entryTaggingService, configService, entryMentions, timeCapsules, inlineImages, audiences, sharedDiaries };
 }

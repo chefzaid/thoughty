@@ -42,7 +42,7 @@ const LIFTED: NonNullable<SetupMockAppOptions['notifications']> = [
     entry: null,
     comment: null,
     conversation: null,
-    moderation: { action: 'lift', reason: null, deadline: null, until: null }, aiAccess: null,
+    moderation: { action: 'lift', reason: null, deadline: null, until: null }, aiAccess: null, diary: null,
   },
 ];
 

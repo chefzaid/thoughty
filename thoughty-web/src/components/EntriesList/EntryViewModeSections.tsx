@@ -40,9 +40,12 @@ export function EntryHistorySection({
     onDeleteRevision,
     onHandleDeleteRevision,
     language,
+    showEditors = false,
     t,
 }: Readonly<{
     isVisible: boolean;
+    /** In a shared diary: who replaced each version. */
+    showEditors?: boolean;
     isDark: boolean;
     loadingHistory: boolean;
     revisions: EntryRevision[];
@@ -74,6 +77,7 @@ export function EntryHistorySection({
                         <div className="flex justify-between items-center mb-2">
                             <span className={`text-xs font-medium ${mutedTextClass(isDark)}`}>
                                 {t('revision')} #{revisions.length - idx}
+                                {showEditors && rev.editedBy && <span className="revision-editor"> · {t('sharedDiaryEditedBy', { username: rev.editedBy.username })}</span>}
                             </span>
                             <div className="flex items-center gap-2">
                                 <span className={`text-xs ${mutedTextClass(isDark)}`}>
@@ -356,6 +360,7 @@ export function EntryBodySection({
                 onDeleteRevision={onDeleteRevision}
                 onHandleDeleteRevision={onHandleDeleteRevision}
                 language={language}
+                showEditors={Boolean(entry.author)}
                 t={t}
             />
         </>

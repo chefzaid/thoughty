@@ -79,6 +79,11 @@ export function createAuthServiceMocks(): AuthServiceMocks {
       getOne: jest.fn(),
     })),
   };
+  // Account deletion leaves the shared diaries in a transaction of its own
+  const sharedDiariesManager = { query: jest.fn().mockResolvedValue([]) };
+  Object.assign(userRepository, {
+    manager: { transaction: jest.fn(async (work: (manager: unknown) => unknown) => work(sharedDiariesManager)) },
+  });
   const diaryRepository: Record<string, jest.Mock> = { save: jest.fn() };
   const deleteQuery = {
     delete: jest.fn().mockReturnThis(),

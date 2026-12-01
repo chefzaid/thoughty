@@ -80,6 +80,7 @@ export function toRevisionResponse(revision: MockEntryRevision): components['sch
     timeOfDay: revision.timeOfDay ?? null,
     mood: revision.mood ?? null,
     feelings: revision.feelings ?? [],
+    editedBy: revision.editedBy ?? null,
   };
 }
 

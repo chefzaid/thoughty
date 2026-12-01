@@ -7,6 +7,8 @@ describe('EntryLookupService', () => {
   let entryRepository: Record<string, jest.Mock>;
   let entrySearch: { prepare: jest.Mock };
 
+  let sharedDiaries: { findMemberEntry: jest.Mock };
+
   beforeEach(() => {
     entryRepository = {
       createQueryBuilder: jest.fn(),
@@ -14,7 +16,20 @@ describe('EntryLookupService', () => {
     };
 
     entrySearch = { prepare: jest.fn().mockResolvedValue({ kind: 'literal', text: 'walk' }) };
-    service = new EntryLookupService(entryRepository as never, entrySearch as never);
+    sharedDiaries = { findMemberEntry: jest.fn().mockResolvedValue(null) };
+    service = new EntryLookupService(entryRepository as never, entrySearch as never, sharedDiaries as never);
+  });
+
+  it('finds another member’s entry of a shared diary by its id, not by its date', async () => {
+    entryRepository.findOne.mockResolvedValueOnce(null);
+    sharedDiaries.findMemberEntry.mockResolvedValueOnce({ id: 7, userId: 3 });
+
+    await expect(service.getEntryByDate(1, { id: 7 })).resolves.toEqual({ found: true, entry: { id: 7, userId: 3 }, entryId: 7 });
+    expect(sharedDiaries.findMemberEntry).toHaveBeenCalledWith(1, 7);
+
+    entryRepository.findOne.mockResolvedValueOnce(null);
+    await expect(service.getEntryByDate(1, { date: '2024-01-15', index: 1 })).resolves.toMatchObject({ found: false });
+    expect(sharedDiaries.findMemberEntry).toHaveBeenCalledTimes(1);
   });
 
   afterEach(() => {

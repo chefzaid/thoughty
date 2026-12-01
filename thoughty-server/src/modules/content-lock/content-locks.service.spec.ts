@@ -8,7 +8,7 @@ import { DiaryLockController, EntryLockController } from './content-locks.contro
 
 describe('ContentLocksService', () => {
   let entries: { findOne: jest.Mock; update: jest.Mock; findOneOrFail: jest.Mock };
-  let diaries: { findOne: jest.Mock; update: jest.Mock; findOneOrFail: jest.Mock };
+  let diaries: { findOne: jest.Mock; update: jest.Mock; findOneOrFail: jest.Mock; query: jest.Mock };
   let pins: { assertPinSet: jest.Mock };
   let service: ContentLocksService;
 
@@ -22,6 +22,7 @@ describe('ContentLocksService', () => {
       findOne: jest.fn().mockResolvedValue({ id: 2, userId: 3, isLocked: true }),
       update: jest.fn(),
       findOneOrFail: jest.fn().mockResolvedValue({ id: 2, isLocked: false }),
+      query: jest.fn().mockResolvedValue([{ shared: false }]),
     };
     pins = { assertPinSet: jest.fn() };
     service = new ContentLocksService(entries as never, diaries as never, pins as never);
@@ -51,7 +52,7 @@ describe('ContentLocksService', () => {
     expect(diaries.update).toHaveBeenCalledWith({ id: 2, userId: 3 }, { isLocked: true, visibility: 'private' });
 
     await expectApiError(service.setDiaryLocked(3, 2, false), ContentLockedException, 'CONTENT_LOCKED');
-    await expect(asUnlocked(3, () => service.setDiaryLocked(3, 2, false))).resolves.toEqual({ id: 2, isLocked: false });
+    await expect(asUnlocked(3, () => service.setDiaryLocked(3, 2, false))).resolves.toEqual({ id: 2, isLocked: false, coWriterCount: 0 });
     expect(diaries.update).toHaveBeenLastCalledWith({ id: 2, userId: 3 }, { isLocked: false });
 
     // A diary that is not locked needs no unlock to stay unlocked
@@ -59,6 +60,16 @@ describe('ContentLocksService', () => {
     await service.setDiaryLocked(3, 2, false);
     diaries.findOne.mockResolvedValue(null);
     await expectApiError(service.setDiaryLocked(3, 2, true), NotFoundException, 'DIARY_NOT_FOUND');
+  });
+
+  it('refuses to lock a shared diary: the owner’s PIN would hide every member’s entries', async () => {
+    diaries.findOne.mockResolvedValue({ id: 2, userId: 3, isLocked: false });
+    diaries.query.mockResolvedValueOnce([{ shared: true }]);
+
+    await expectApiError(service.setDiaryLocked(3, 2, true), ConflictException, 'SHARED_DIARY_LOCKED_OUT');
+    expect(diaries.query.mock.calls[0][0]).toContain("sds.role = 'coWriter'");
+    expect(pins.assertPinSet).not.toHaveBeenCalled();
+    expect(diaries.update).not.toHaveBeenCalled();
   });
 
   it('answers the routes with the entry as the entries API sends it, and the diary', async () => {

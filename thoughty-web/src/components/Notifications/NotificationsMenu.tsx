@@ -13,6 +13,7 @@ import { useNotifications } from './useNotifications';
 import { useDisplayLanguage } from '../../contexts/displayLanguage';
 import { helpSubpath } from '../../help/paths';
 import { getPublicPathForView } from '../../types';
+import DiaryInviteAnswer from '../SharedDiaries/DiaryInviteAnswer';
 import './NotificationsMenu.css';
 
 interface NotificationsMenuProps {
@@ -23,7 +24,7 @@ interface NotificationsMenuProps {
 /**
  * The bell beside quick capture: how many notifications are new (only that there are some, in quiet mode), and a
  * panel listing the comments and likes on your public entries, the likes on your comments, your new followers, the
- * conversations with unread messages and the moderation decisions about you (each with a way to appeal it, but for sharing restored). Opening it marks them read; one about an entry opens that entry in the
+ * conversations with unread messages, the invites to write in another writer's diary (accepted or declined there) and the moderation decisions about you (each with a way to appeal it, but for sharing restored). Opening it marks them read; one about an entry opens that entry in the
  * feed, one about messages opens the conversation. Not shown while public sharing is off.
  */
 function NotificationsMenu(props: NotificationsMenuProps) {
@@ -155,6 +156,7 @@ function NotificationItem({ notification, message, time, onOpen, t }: Notificati
                         {t('notificationModerationAppeal')}
                     </a>
                 )}
+                {notification.type === 'diaryInvite' && notification.diary && <DiaryInviteAnswer diaryId={notification.diary.id} t={t} />}
                 {notification.type === 'aiAccess' && !notification.aiAccess?.enabled && (
                     <a className="nav-notification-appeal" href={`${getPublicPathForView('help', language)}${helpSubpath('troubleshooting', 'ai-not-available')}`}>
                         {t('notificationAiAccessHelp')}

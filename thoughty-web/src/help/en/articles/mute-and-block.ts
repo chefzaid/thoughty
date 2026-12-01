@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Mute or block a writer',
   summary: 'Keep a writer out of your feed, or stop them and you from seeing or reaching each other. Neither is told.',
   route: '/feed',
-  related: ['report-an-entry', 'follow-writers', 'comment-controls', 'message-requests'],
+  related: ['report-an-entry', 'follow-writers', 'comment-controls', 'message-requests', 'shared-diaries'],
   sections: [
     {
       heading: 'Mute or block from the feed',
@@ -43,6 +43,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'The writer is never told that you muted or blocked them.',
+    'Blocking a writer also takes them out of your shared diaries, and you out of theirs. The entries they wrote in yours stay there, as yours.',
   ],
 };
 

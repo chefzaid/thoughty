@@ -150,6 +150,12 @@ export class DiaryResponseDto {
 
   @ApiProperty()
   createdAt: Date;
+
+  @ApiProperty({
+    example: 0,
+    description: 'Co-writers who accepted an invite to the diary (pending invites left out); more than 0 means it is shared',
+  })
+  coWriterCount: number;
 }
 
 export class ReorderDiariesDto {

@@ -25,7 +25,7 @@ function notices(language: DemoLanguage): Notice[] {
   const title = language === 'fr' ? 'Balade au bord de la rivière' : 'Walk by the river';
   const entry = { id: ROBINS_PUBLIC_ENTRY, date: '2026-05-13', index: 1, title };
   const actor = (name: keyof typeof WRITERS) => ({ ...WRITERS[name], avatarUrl: null });
-  const base = { comment: null, conversation: null, moderation: null, aiAccess: null };
+  const base = { comment: null, conversation: null, moderation: null, aiAccess: null, diary: null };
   return [
     { ...base, id: 'followRequest:5', type: 'followRequest', createdAt: '2026-05-14T08:10:00.000Z', unread: true, actor: actor('ines'), entry: null },
     { ...base, id: 'comment:7', type: 'comment', createdAt: '2026-05-14T07:45:00.000Z', unread: true, actor: actor('maya'), entry, comment: { id: 7, excerpt: WORDS[language].comment } },

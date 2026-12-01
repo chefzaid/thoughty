@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Masquer ou bloquer un auteur',
   summary: 'Gardez un auteur hors de votre fil, ou faites que lui et vous ne puissiez plus vous voir ni vous joindre. Aucun n’en est averti.',
   route: '/feed',
-  related: ['report-an-entry', 'follow-writers', 'comment-controls', 'message-requests'],
+  related: ['report-an-entry', 'follow-writers', 'comment-controls', 'message-requests', 'shared-diaries'],
   sections: [
     {
       heading: 'Masquer ou bloquer depuis le fil',
@@ -43,6 +43,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'L’auteur n’est jamais averti que vous l’avez masqué ou bloqué.',
+    'Bloquer un auteur le retire aussi de vos journaux partagés, et vous des siens. Les entrées qu’il a écrites dans les vôtres y restent, à vous.',
   ],
 };
 

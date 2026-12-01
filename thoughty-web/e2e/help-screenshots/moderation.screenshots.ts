@@ -31,7 +31,7 @@ const notice = (title: string): NonNullable<SetupMockAppOptions['notifications']
   id: 'moderation:3', type: 'moderation', createdAt: '2026-05-14T08:00:00.000Z', unread: true, actor: null,
   entry: { id: ROBINS_PUBLIC_ENTRY, date: '2026-05-13', index: 1, title },
   comment: null, conversation: null,
-  moderation: { action: 'request_private', reason: 'other', deadline: '2026-05-21T21:59:59.000Z', until: null }, aiAccess: null,
+  moderation: { action: 'request_private', reason: 'other', deadline: '2026-05-21T21:59:59.000Z', until: null }, aiAccess: null, diary: null,
 });
 
 /** One open report, a spam entry by Ines, rated low by the AI pre-check. */

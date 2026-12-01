@@ -84,7 +84,7 @@ export function buildEntriesListProps({
     onClearSelection: bulkSelectState.clearSelection,
     onBulkAction: bulkSelectState.requestBulkAction,
     onToggleBulkMode: bulkSelectState.toggleBulkMode,
-    diaries: diariesState.diaries,
+    diaries: diariesState.journalDiaries,
     onFetchHistory: entriesState.fetchEntryHistory,
     onFetchBacklinks: entriesState.fetchEntryBacklinks,
     backlinksVersion: entriesState.backlinksVersion,

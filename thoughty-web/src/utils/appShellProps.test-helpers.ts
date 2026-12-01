@@ -79,6 +79,7 @@ export function createRoutesParams(
     diariesState: {
       currentDiaryId: 3,
       diaries: [],
+      journalDiaries: [],
       fetchDiaries: vi.fn().mockResolvedValue(undefined),
       handleCreateDiary: vi.fn().mockResolvedValue(undefined),
       handleDeleteDiary: vi.fn().mockResolvedValue(undefined),

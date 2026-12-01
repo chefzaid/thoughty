@@ -5,6 +5,7 @@ import type {
   MockCloudSchedule,
 } from "./mockApp.shared";
 import { mockDiary, type MockDiary } from "./mockApp.diaries";
+import type { components } from "../../src/generated/openapi";
 
 /** The fixtures every mock app starts with unless a spec passes its own. */
 export const DEFAULT_DIARIES: MockDiary[] = [
@@ -79,3 +80,17 @@ export const DEFAULT_FEATURE_REQUESTS: MockFeatureRequest[] = [
     createdAt: "2026-07-22T12:00:00.000Z",
   },
 ];
+
+export const DEFAULT_FORMAT_CONFIG: components["schemas"]["FormatConfigResponseDto"] = {
+  entrySeparator:
+    "--------------------------------------------------------------------------------",
+  sameDaySeparator:
+    "********************************************************************************",
+  datePrefix: "---",
+  dateSuffix: "--",
+  dateFormat: "YYYY-MM-DD",
+  tagOpenBracket: "[",
+  tagCloseBracket: "]",
+  tagSeparator: ",",
+  titlePlacement: "header",
+};

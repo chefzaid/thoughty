@@ -13,6 +13,8 @@ import {
   TrashedEntryDto,
 } from './dto';
 import { isEntryWithheld } from '@/common/content-lock';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { ENTRY_AUTHOR_COLUMNS, entryAuthorOf } from '@/modules/entries/entry-author';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PURGE_BATCH_SIZE = 100;
@@ -31,7 +33,8 @@ export function purgeDateFor(deletedAt: Date): Date {
 
 /**
  * Deleted entries wait here for 30 days with their revisions, attachments, chat, and memoir
- * link. Restoring puts them back at the end of their day (or, for an undo, where they were in it); removing them, by hand or once the
+ * link. A shared diary's deleted entries wait in the bin of each of its members, who may restore or remove any
+ * of them (ADR 0026). Restoring puts them back at the end of their day (or, for an undo, where they were in it); removing them, by hand or once the
  * 30 days are up, deletes the rows and their files in object storage.
  */
 @Injectable()
@@ -44,15 +47,19 @@ export class RecycleBinService {
     private readonly attachmentRepository: Repository<Attachment>,
     private readonly attachmentsService: AttachmentsService,
     private readonly configService: ConfigService,
+    private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
 
-  /** The writer's bin, most recently deleted first. */
+  /** The writer's bin, with their shared diaries' deleted entries, most recently deleted first. */
   async list(userId: number, page = 1, limit = 20): Promise<RecycleBinListResponseDto> {
     const [entries, total] = await this.entryRepository
       .createQueryBuilder('e')
       .withDeleted()
       .leftJoinAndSelect('e.diary', 'd')
-      .where('e.user_id = :userId', { userId })
+      .leftJoin('e.user', 'au')
+      .leftJoin('e.formerAuthor', 'fa')
+      .addSelect(ENTRY_AUTHOR_COLUMNS)
+      .where(await this.sharedDiaries.entryScope('e', ':userId'), { userId })
       .andWhere('e.deleted_at IS NOT NULL')
       .orderBy('e.deletedAt', 'DESC')
       .addOrderBy('e.id', 'DESC')
@@ -63,7 +70,7 @@ export class RecycleBinService {
     const attachmentCounts = await this.countAttachments(entries.map((entry) => entry.id));
 
     return {
-      entries: entries.map((entry) => this.toDto(entry, attachmentCounts.get(entry.id) ?? 0)),
+      entries: entries.map((entry) => this.toDto(entry, attachmentCounts.get(entry.id) ?? 0, userId)),
       total,
       page,
       totalPages: Math.max(1, Math.ceil(total / limit)),
@@ -73,12 +80,13 @@ export class RecycleBinService {
 
   /** Restores the chosen entries, or every entry in the bin when no IDs are given. */
   async restore(userId: number, ids?: number[], options: RestoreOptions = {}): Promise<RecycleBinRestoreResponseDto> {
+    const scope = await this.sharedDiaries.entryScope('e', ':userId');
     return this.dataSource.transaction(async (manager) => {
       const qb = manager
         .getRepository(Entry)
         .createQueryBuilder('e')
         .withDeleted()
-        .where('e.user_id = :userId', { userId })
+        .where(scope, { userId })
         .andWhere('e.deleted_at IS NOT NULL')
         .orderBy('e.date', 'ASC')
         .addOrderBy('e.index', 'ASC')
@@ -92,14 +100,24 @@ export class RecycleBinService {
       if (trashed.length === 0) {
         throw apiError(NotFoundException, 'RECYCLE_BIN_ENTRIES_NOT_FOUND');
       }
-      return this.putBack(manager, userId, trashed, options.inPlace === true);
+      // Each entry goes back among its own writer's entries of the day
+      const byWriter = new Map<number, Entry[]>();
+      for (const entry of trashed) {
+        byWriter.set(entry.userId, [...(byWriter.get(entry.userId) ?? []), entry]);
+      }
+      let movedToDefaultCount = 0;
+      for (const [writerId, entries] of byWriter) {
+        movedToDefaultCount += (await this.putBack(manager, writerId, entries, options.inPlace === true)).movedToDefaultCount;
+      }
+      return { success: true, restoredCount: trashed.length, movedToDefaultCount };
     });
   }
 
   /** Removes the chosen entries for good, or the whole bin when no IDs are given. */
   async deletePermanently(userId: number, ids?: number[]): Promise<number> {
+    const scope = await this.sharedDiaries.entryScope('e', ':userId');
     const deletedCount = await this.purge((qb) => {
-      qb.andWhere('e.user_id = :userId', { userId });
+      qb.andWhere(scope, { userId });
       return ids ? qb.andWhere('e.id IN (:...ids)', { ids }) : qb;
     });
 
@@ -176,7 +194,12 @@ export class RecycleBinService {
   ): Promise<RecycleBinRestoreResponseDto> {
     const entries = manager.getRepository(Entry);
     const diaries = await manager.find(Diary, { where: { userId } });
-    const diaryIds = new Set(diaries.map((diary) => diary.id));
+    // The writer's diaries, and those shared with them, where their entries may go back
+    const memberOf = (await manager.query(
+      `SELECT diary_id FROM diary_members WHERE user_id = $1 AND status = 'active'`,
+      [userId],
+    )) as { diary_id: number }[];
+    const diaryIds = new Set([...diaries.map((diary) => diary.id), ...memberOf.map((row) => Number(row.diary_id))]);
     const defaultDiaryId = diaries.find((diary) => diary.isDefault)?.id ?? null;
 
     const dayCounts = await this.countLiveEntriesByDate(manager, userId, trashed.map((entry) => entry.date));
@@ -260,7 +283,7 @@ export class RecycleBinService {
    * A sealed time capsule shows only its date, time and diary until it opens; a locked entry keeps its
    * title too, unless the request is unlocked.
    */
-  private toDto(entry: Entry, attachmentCount: number): TrashedEntryDto {
+  private toDto(entry: Entry, attachmentCount: number, readerId: number): TrashedEntryDto {
     const deletedAt = entry.deletedAt as Date;
     const sealed = Boolean(entry.sealedUntil);
     const withheld = isEntryWithheld(entry);
@@ -281,6 +304,7 @@ export class RecycleBinService {
       sealedUntil: entry.sealedUntil ? entry.sealedUntil.toISOString() : null,
       deletedAt: deletedAt.toISOString(),
       purgeAt: purgeDateFor(deletedAt).toISOString(),
+      ...(entry.userId !== readerId || entry.byFormerMember ? { author: entryAuthorOf(entry, readerId) } : {}),
     };
   }
 }

@@ -43,6 +43,7 @@ export const mockRevisions: EntryRevision[] = [
         format: 'plain',
         visibility: 'private',
         createdAt: '2024-01-14T12:00:00.000Z',
+        editedBy: null,
     },
 ];
 

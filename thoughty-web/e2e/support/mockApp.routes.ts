@@ -8,6 +8,7 @@ import { handleIoRoutes } from "./mockApp.routes.io";
 import { handleBookRoutes } from "./mockApp.routes.books";
 import { handleReferenceRoutes } from "./mockApp.routes.reference";
 import { handleDiaryRoutes } from "./mockApp.routes.diaries";
+import { handleSharedDiaryRoutes } from "./mockApp.routes.shared-diaries";
 import { handleSocialRoutes } from "./mockApp.routes.social";
 import { handleMemoirRoutes } from "./mockApp.routes.memoir";
 import { handleAppImportRoutes } from "./mockApp.routes.app-import";
@@ -357,7 +358,7 @@ export async function registerMockAppRoutes(page: Page, state: MockAppState) {
     if (await handleSharedAiChatRoutes(context)) {
       return;
     }
-    if (await handleDiaryRoutes(context)) {
+    if (await handleSharedDiaryRoutes(context) || await handleDiaryRoutes(context)) {
       return true;
     }
     if (await handleReferenceRoutes(context)) {

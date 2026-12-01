@@ -367,13 +367,16 @@ describe('EntriesController', () => {
         {
           id: 1, entryId: 1, userId: 1, content: 'Old content', tags: ['walk'], date: '2026-10-20', timeOfDay: '07:30',
           title: 'Walk', mood: 4, feelings: ['calm'], format: 'markdown', visibility: 'private', createdAt,
+          editor: { id: 2, username: 'maya', avatarUrl: '/avatars/maya.png', deletedAt: null },
         },
-        // Columns stored before titles, moods and feelings existed
+        // Columns stored before titles, moods and feelings existed, by a writer whose account is gone
         {
           id: 2, entryId: 1, userId: 1, content: 'First', tags: null, date: '2026-10-20', timeOfDay: undefined,
           title: undefined, mood: undefined, feelings: undefined, format: 'plain', visibility: 'public', createdAt,
+          editor: { id: 3, username: 'gone', avatarUrl: null, deletedAt: new Date() },
         },
       ]);
+
 
       const result = await controller.getHistory(mockUser as any, 1);
       expect(entriesService.getRevisions).toHaveBeenCalledWith(1, 1);
@@ -381,10 +384,12 @@ describe('EntriesController', () => {
         {
           id: 1, entryId: 1, content: 'Old content', tags: ['walk'], date: '2026-10-20', timeOfDay: '07:30',
           title: 'Walk', mood: 4, feelings: ['calm'], format: 'markdown', visibility: 'private', createdAt,
+          editedBy: { id: 2, username: 'maya', avatarUrl: '/avatars/maya.png' },
         },
         {
           id: 2, entryId: 1, content: 'First', tags: [], date: '2026-10-20', timeOfDay: null,
           title: null, mood: null, feelings: [], format: 'plain', visibility: 'public', createdAt,
+          editedBy: null,
         },
       ]);
     });

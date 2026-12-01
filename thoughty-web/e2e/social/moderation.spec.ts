@@ -54,7 +54,7 @@ const NOTICES: NonNullable<SetupMockAppOptions['notifications']> = [
     entry: { id: 10, date: '2026-11-20', index: 1, title: 'Out loud' },
     comment: null,
     conversation: null,
-    moderation: { action: 'request_private', reason: 'violence', deadline: '2026-12-02T22:59:59.000Z', until: null }, aiAccess: null,
+    moderation: { action: 'request_private', reason: 'violence', deadline: '2026-12-02T22:59:59.000Z', until: null }, aiAccess: null, diary: null,
   },
   {
     id: 'moderation:5',
@@ -65,7 +65,7 @@ const NOTICES: NonNullable<SetupMockAppOptions['notifications']> = [
     entry: { id: 10, date: '2026-11-20', index: 1, title: 'Out loud' },
     comment: null,
     conversation: null,
-    moderation: { action: 'suspend', reason: 'violence', deadline: null, until: '2026-12-29T22:59:59.000Z' }, aiAccess: null,
+    moderation: { action: 'suspend', reason: 'violence', deadline: null, until: '2026-12-29T22:59:59.000Z' }, aiAccess: null, diary: null,
   },
 ];
 

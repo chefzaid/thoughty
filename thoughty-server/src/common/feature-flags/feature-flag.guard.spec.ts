@@ -15,6 +15,8 @@ import { FollowsController } from '@/modules/social/follows.controller';
 import { LeaderboardController } from '@/modules/social/leaderboard.controller';
 import { LikesController } from '@/modules/social/likes.controller';
 import { StatsController } from '@/modules/stats/stats.controller';
+import { DiaryInvitesController } from '@/modules/shared-diaries/diary-invites.controller';
+import { DiaryMembersController } from '@/modules/shared-diaries/diary-members.controller';
 import { FeatureFlagGuard } from './feature-flag.guard';
 import { DEFAULT_FEATURE_FLAGS, type FeatureFlag } from './feature-flags.service';
 import { featureFlagsWith } from './feature-flags.test-helpers';
@@ -93,6 +95,16 @@ const GUARDED_ROUTES: Record<FeatureFlag, Array<[Controller, string]>> = {
     [SharedContentController, 'downloadBook'],
     [SharedContentController, 'attachment'],
     [SharedContentController, 'poster'],
+  ],
+  sharedDiaries: [
+    [DiaryMembersController, 'sharedWithMe'],
+    [DiaryMembersController, 'list'],
+    [DiaryMembersController, 'invite'],
+    [DiaryMembersController, 'remove'],
+    [DiaryMembersController, 'leave'],
+    [DiaryInvitesController, 'list'],
+    [DiaryInvitesController, 'accept'],
+    [DiaryInvitesController, 'decline'],
   ],
 };
 

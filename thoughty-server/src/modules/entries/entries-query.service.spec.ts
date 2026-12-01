@@ -9,6 +9,8 @@ describe('EntriesQueryService', () => {
   let timeCapsules: Record<string, jest.Mock>;
   let rereadReminders: Record<string, jest.Mock>;
   let personDates: Record<string, jest.Mock>;
+  let sharedDiaries: { findMemberEntry: jest.Mock };
+  let revisions: ReturnType<typeof createQueryBuilder>;
 
   beforeEach(() => {
     entryRepository = {
@@ -17,9 +19,12 @@ describe('EntriesQueryService', () => {
       query: jest.fn(),
     };
 
+    revisions = createQueryBuilder({ getMany: jest.fn().mockResolvedValue([{ id: 5 }]) });
     revisionRepository = {
       find: jest.fn(),
+      createQueryBuilder: jest.fn(() => revisions),
     };
+    sharedDiaries = { findMemberEntry: jest.fn().mockResolvedValue(null) };
 
     timeCapsules = { findRecentlyOpened: jest.fn().mockResolvedValue([]) };
     rereadReminders = { findDue: jest.fn().mockResolvedValue([]) };
@@ -30,6 +35,7 @@ describe('EntriesQueryService', () => {
       timeCapsules as never,
       rereadReminders as never,
       personDates as never,
+      sharedDiaries as never,
     );
   });
 
@@ -186,7 +192,7 @@ describe('EntriesQueryService', () => {
     entryRepository.findOne.mockResolvedValueOnce({ id: 8, userId: 2, sealedUntil: new Date('2030-01-01T08:00:00Z') });
 
     await expect(service.getRevisions(2, 8)).resolves.toEqual([]);
-    expect(revisionRepository.find).not.toHaveBeenCalled();
+    expect(revisionRepository.createQueryBuilder).not.toHaveBeenCalled();
   });
 
   it('answers no random entry and no earlier years when the journal is empty', async () => {
@@ -200,16 +206,25 @@ describe('EntriesQueryService', () => {
     expect(result.onThisDay).toEqual({});
   });
 
-  it('returns revisions ordered by date and throws when the entry is missing', async () => {
+  it('returns revisions newest first with who edited each, and throws when the entry is missing', async () => {
     entryRepository.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 8, userId: 2 });
-    revisionRepository.find.mockResolvedValue([{ id: 5 }]);
 
     await expect(service.getRevisions(2, 8)).rejects.toThrow(NotFoundException);
+    expect(sharedDiaries.findMemberEntry).toHaveBeenCalledWith(2, 8);
     await expect(service.getRevisions(2, 8)).resolves.toEqual([{ id: 5 }]);
-    expect(revisionRepository.find).toHaveBeenCalledWith({
-      where: { entryId: 8, userId: 2 },
-      order: { createdAt: 'DESC' },
-    });
+    expect(revisions.leftJoin).toHaveBeenCalledWith('r.editor', 'editor');
+    expect(revisions.addSelect).toHaveBeenCalledWith(['editor.id', 'editor.username', 'editor.avatarUrl', 'editor.deletedAt']);
+    expect(revisions.where).toHaveBeenCalledWith('r.entry_id = :entryId', { entryId: 8 });
+    expect(revisions.andWhere).toHaveBeenCalledWith('r.user_id = :authorId', { authorId: 2 });
+    expect(revisions.orderBy).toHaveBeenCalledWith('r.created_at', 'DESC');
+  });
+
+  it('lists the history of another member’s entry in a shared diary, kept under its writer', async () => {
+    entryRepository.findOne.mockResolvedValueOnce(null);
+    sharedDiaries.findMemberEntry.mockResolvedValueOnce({ id: 8, userId: 3 });
+
+    await expect(service.getRevisions(2, 8)).resolves.toEqual([{ id: 5 }]);
+    expect(revisions.andWhere).toHaveBeenCalledWith('r.user_id = :authorId', { authorId: 3 });
   });
 
   it('lists user-scoped tag usage counts outside the recycle bin', async () => {

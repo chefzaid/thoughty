@@ -298,6 +298,17 @@ export const CONTRACT_SUITES = {
     'PUT /api/conversations/{conversationId}/members/{userId}',
     'POST /api/conversations/{conversationId}/leave',
   ],
+  // Shared diaries (ADR 0026): members, invites, and every entry route for a member and a non-member
+  'shared-diaries': [
+    'GET /api/diaries/shared',
+    'GET /api/diaries/{diaryId}/members',
+    'PUT /api/diaries/{diaryId}/members/{userId}',
+    'DELETE /api/diaries/{diaryId}/members/{userId}',
+    'DELETE /api/diaries/{diaryId}/membership',
+    'GET /api/diary-invites',
+    'POST /api/diary-invites/{diaryId}/accept',
+    'DELETE /api/diary-invites/{diaryId}',
+  ],
   calendar: ['GET /api/calendar', 'GET /api/calendar/events', 'GET /api/calendar/days', 'POST /api/calendar/import', 'DELETE /api/calendar'],
   featureFlags: ['GET /api/config/feature-flags'],
   // The flags read from an Unleash client API instead of FEATURE_FLAGS; its route is listed above

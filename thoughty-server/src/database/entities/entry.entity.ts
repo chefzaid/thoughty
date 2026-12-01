@@ -48,6 +48,7 @@ export const TIME_OF_DAY_TRANSFORMER: ValueTransformer = {
 @Index('idx_entries_user_deleted_at', ['userId', 'deletedAt'], { where: 'deleted_at IS NOT NULL' })
 @Index('idx_entries_user_mood_date', ['userId', 'mood', 'date'], { where: 'mood IS NOT NULL' })
 @Index('idx_entries_user_reread_on', ['userId', 'rereadOn'], { where: 'reread_on IS NOT NULL' })
+@Index('idx_entries_former_author', ['formerAuthorId'], { where: 'former_author_id IS NOT NULL' })
 export class Entry {
   @PrimaryGeneratedColumn()
   id: number;
@@ -191,6 +192,17 @@ export class Entry {
   @Column({ name: 'diary_ai_local', type: 'boolean', default: false, insert: false, update: false })
   diaryAiLocal: boolean;
 
+  /**
+   * Set when a co-writer left (or was removed from) the shared diary the entry is in: the entry then belongs to the
+   * diary's owner (`userId`), and this is who wrote it, until that account is gone (ADR 0026).
+   */
+  @Column({ name: 'former_author_id', type: 'integer', nullable: true })
+  formerAuthorId: number | null;
+
+  /** Whether a co-writer who has left the shared diary wrote the entry, which stays true after their account is gone. */
+  @Column({ name: 'by_former_member', type: 'boolean', default: false })
+  byFormerMember: boolean;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
@@ -218,6 +230,10 @@ export class Entry {
   @ManyToOne(() => User, (user) => user.entries, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user: User;
+
+  @ManyToOne(() => User, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'former_author_id' })
+  formerAuthor?: User | null;
 
   @ManyToOne(() => Diary, (diary) => diary.entries, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'diary_id' })

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Download all your data',
   summary: 'Get everything Thoughty keeps about you in one JSON file, and know what it leaves out.',
   route: '/profile',
-  related: ['export-entries', 'recycle-bin', 'ai-key-and-models', 'delete-account', 'what-is-encrypted'],
+  related: ['export-entries', 'recycle-bin', 'ai-key-and-models', 'delete-account', 'what-is-encrypted', 'shared-diaries'],
   sections: [
     {
       heading: 'Download it',
@@ -30,6 +30,7 @@ const article: HelpArticle = {
   ],
   tips: [
     'Downloading your data shows in your account activity.',
+    'It lists the shared diaries you own or write in, and holds the entries you wrote there; another member’s entries are theirs.',
   ],
   limits: [
     'It is a file to keep or to read, not one to import: to move your entries, use an export.',

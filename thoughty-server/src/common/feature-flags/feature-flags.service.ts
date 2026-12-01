@@ -12,6 +12,7 @@ export const DEFAULT_FEATURE_FLAGS = {
   bookConverter: true,
   cloudSync: true,
   publicSharing: true,
+  sharedDiaries: true,
 } as const satisfies Record<string, boolean>;
 
 export type FeatureFlag = keyof typeof DEFAULT_FEATURE_FLAGS;

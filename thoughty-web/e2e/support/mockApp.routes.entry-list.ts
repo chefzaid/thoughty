@@ -1,7 +1,8 @@
 import { unique, type MockEntry } from './mockApp.shared';
 import { fulfillApiError, fulfillJson, sortStrings, toEntryResponse, type RouteContext } from './mockApp.route-utils';
 import { getFilteredEntries } from './mockApp.routes.entries';
-import { ownEntries } from './mockApp.social-shared';
+import { isOwnEntry, ownEntries } from './mockApp.social-shared';
+import { isSharedWithReader, mockEntryAuthor } from './mockApp.routes.shared-diaries';
 
 /** An entry's place in the list as ascending values, as the API's cursors hold them (`lead_date_time_index_id`). */
 type ListKey = [lead: number, day: number, timed: number, time: string, index: number, id: number];
@@ -37,6 +38,7 @@ export async function handleEntryListRoute({ route, request, pathname, searchPar
   }
 
   const { filtered, searchResults, leadOf } = getFilteredEntries(state, searchParams);
+  const sharedView = isSharedWithReader(state, Number(searchParams.get('diaryId')));
   const limit = Number(searchParams.get('limit') || '10');
   const listed = filtered
     .map((entry) => ({ entry, key: keyOf(leadOf(entry), entry.date, entry.time_of_day ?? null, entry.index, entry.id) }))
@@ -72,6 +74,8 @@ export async function handleEntryListRoute({ route, request, pathname, searchPar
   await fulfillJson(route, {
     entries: batch.map(({ entry }) => ({
       ...toEntryResponse(entry, state),
+      // A shared diary's list says who wrote each entry, and leaves out another member's place
+      ...(sharedView ? { author: mockEntryAuthor(state, entry), ...(isOwnEntry(entry, state) ? {} : { location: null, reread_on: null }) } : {}),
       ...(searchResults ? { search_matches: searchResults.get(entry.id)?.matches ?? [] } : {}),
     })),
     total: listed.length,

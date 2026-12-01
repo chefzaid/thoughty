@@ -31,7 +31,7 @@ describeContract(
         { name: 'cloudSync', enabled: true, strategies: [{ name: 'flexibleRollout', parameters: { rollout: '100' }, constraints: [] }] },
         { name: 'anotherAppsToggle', enabled: false, strategies: [] },
       ];
-      expect(await flags()).toEqual({ ai: false, bookConverter: false, cloudSync: true, publicSharing: true });
+      expect(await flags()).toEqual({ ai: false, bookConverter: false, cloudSync: true, publicSharing: true, sharedDiaries: true });
       await context.client.call('POST /api/ai/fix-writing', {
         as: alice,
         json: { content: 'i has a dog', mode: 'grammar' },
@@ -41,7 +41,7 @@ describeContract(
 
       unleash.features = [{ name: 'ai', enabled: true, strategies: [standard] }];
       await nextRead();
-      expect(await flags()).toEqual({ ai: true, bookConverter: false, cloudSync: false, publicSharing: true });
+      expect(await flags()).toEqual({ ai: true, bookConverter: false, cloudSync: false, publicSharing: true, sharedDiaries: true });
       expect(context.api.blockedRequests).toEqual([]);
     });
 

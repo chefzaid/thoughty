@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -23,36 +23,11 @@ import {
   type PublishCheck,
 } from './entry-publishing';
 import { assertEntryUnlocked, isEntryLocked, isEntryWithheld } from '@/common/content-lock';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { entryRevisionSnapshot, resolveMaxPinnedEntries } from './entry-snapshots';
+import { sanitizeEntryTags } from './entry-tagging.service';
 
-const DEFAULT_MAX_PINNED_ENTRIES = 3;
-
-/** The writer's pinned-entry limit from their `maxPinnedEntries` setting: 3 by default, at most 20. */
-export function resolveMaxPinnedEntries(setting?: string | null): number {
-  const parsedLimit = Number.parseInt(setting ?? '', 10);
-
-  if (!Number.isFinite(parsedLimit) || parsedLimit < 1) {
-    return DEFAULT_MAX_PINNED_ENTRIES;
-  }
-
-  return Math.min(parsedLimit, 20);
-}
-
-/** The entry as it is now, to keep in its history before it changes. */
-export function entryRevisionSnapshot(entry: Entry): Partial<EntryRevision> {
-  return {
-    entryId: entry.id,
-    userId: entry.userId,
-    content: entry.content,
-    title: entry.title,
-    timeOfDay: entry.timeOfDay,
-    mood: entry.mood,
-    feelings: entry.feelings ?? [],
-    tags: entry.tags,
-    date: entry.date,
-    format: entry.format,
-    visibility: entry.visibility,
-  };
-}
+export { entryRevisionSnapshot, resolveMaxPinnedEntries } from './entry-snapshots';
 
 @Injectable()
 export class EntriesCommandService {
@@ -70,7 +45,21 @@ export class EntriesCommandService {
     private readonly inlineImages: EntryInlineImagesService,
     private readonly featureFlags: FeatureFlagsService,
     private readonly audiences: EntryAudienceService,
+    private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
+
+  /**
+   * The entry the writer may work on: their own, or another member's in a diary shared with them (ADR 0026). Any
+   * other answers as missing, so entries cannot be probed.
+   */
+  private async findWorkable(userId: number, id: number): Promise<Entry> {
+    const entry =
+      (await this.entryRepository.findOne({ where: { id, userId } })) ?? (await this.sharedDiaries.findMemberEntry(userId, id));
+    if (!entry) {
+      throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
+    }
+    return entry;
+  }
 
   async create(userId: number, dto: CreateEntryDto): Promise<{ success: boolean; entryId: number }> {
     await assertMayPublish(this.publishCheck(userId), dto.visibility);
@@ -109,74 +98,83 @@ export class EntriesCommandService {
     return { success: true, entryId: entry.id };
   }
 
-  /** A requested diary must belong to the writer; without one, the entry goes to their default diary. */
+  /** A requested diary must be the writer's or shared with them; without one, the entry goes to their default diary. */
   private async resolveTargetDiaryId(userId: number, diaryId?: number): Promise<number | undefined> {
     if (diaryId) {
-      const diary = await this.diaryRepository.findOne({ where: { id: diaryId, userId } });
-      if (!diary) {
+      if (!(await this.sharedDiaries.canWriteIn(userId, diaryId))) {
         throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
       }
-      return diary.id;
+      return diaryId;
     }
 
     const defaultDiary = await this.diaryRepository.findOne({ where: { userId, isDefault: true } });
     return defaultDiary?.id;
   }
 
+  /**
+   * Edits the entry, keeping the version before in its history with who edited it. In a shared diary any member
+   * edits any entry, while only its writer changes who reads it: another member's edit keeps its visibility and
+   * audience, its writer's tags settings and people (ADR 0026).
+   */
   async update(
     userId: number,
     id: number,
     dto: UpdateEntryDto,
   ): Promise<{ success: boolean; entry: Entry }> {
-    const entry = await this.entryRepository.findOne({
-      where: { id, userId },
-    });
-
-    if (!entry) {
-      throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
-    }
+    const entry = await this.findWorkable(userId, id);
+    const authorId = entry.userId;
+    const byAuthor = authorId === userId;
     assertEntryNotSealed(entry);
     assertEntryUnlocked(entry);
-    assertStaysPrivateWhileLocked(entry, dto.visibility);
-    await assertMayPublish(this.publishCheck(userId), dto.visibility, entry.visibility);
-    const audience = await this.audiences.plan(userId, dto.visibility ?? 'private', dto.audience, entry.visibility);
+    if (!byAuthor && dto.visibility !== undefined && dto.visibility !== entry.visibility) {
+      throw apiError(ForbiddenException, 'SHARED_DIARY_AUTHOR_ONLY');
+    }
+    const visibility = byAuthor ? dto.visibility || 'private' : entry.visibility;
+    assertStaysPrivateWhileLocked(entry, visibility);
+    await assertMayPublish(this.publishCheck(userId), visibility, entry.visibility);
+    const audience = byAuthor ? await this.audiences.plan(userId, visibility, dto.audience, entry.visibility) : null;
 
-    const before = entryRevisionSnapshot(entry);
+    const before = entryRevisionSnapshot(entry, userId);
     await this.revisionRepository.save(before);
 
-    const resolvedTags = await this.entryTaggingService.resolveSavedTags(userId, dto.text, dto.tags, entry.diaryId);
+    const resolvedTags = byAuthor
+      ? await this.entryTaggingService.resolveSavedTags(userId, dto.text, dto.tags, entry.diaryId)
+      : sanitizeEntryTags(dto.tags);
     const oldDate = entry.date;
     let newIndex = entry.index;
 
     if (oldDate !== dto.date) {
       const countResult = await this.entryRepository.count({
-        where: { userId, date: dto.date },
+        where: { userId: authorId, date: dto.date },
       });
       newIndex = countResult + 1;
     }
 
     const format = dto.format || entry.format;
-    const { content, placed } = await this.inlineImages.check(userId, {
+    const { content, placed } = await this.inlineImages.check(authorId, {
       content: dto.text,
       format,
       entryId: entry.id,
       previousContent: entry.content,
     });
     entry.content = content;
-    applyEntryDetails(entry, dto);
+    // Where the entry was written is its writer's own: another member never sees nor changes it
+    applyEntryDetails(entry, byAuthor ? dto : { ...dto, location: undefined });
     entry.tags = resolvedTags;
     entry.date = dto.date;
     entry.format = format;
-    entry.visibility = dto.visibility || 'private';
+    entry.visibility = visibility;
     entry.index = newIndex;
 
-    const updated = await this.entryMentions.save(userId, entry);
-    await this.inlineImages.attachPlaced(userId, entry.id, placed);
-    await this.audiences.apply([entry.id], audience);
-    await announcePublished(this.entryRepository, userId, [updated], [before]);
+    const updated = await this.entryMentions.save(authorId, entry);
+    await this.inlineImages.attachPlaced(authorId, entry.id, placed);
+    if (audience) {
+      await this.audiences.apply([entry.id], audience);
+      await announcePublished(this.entryRepository, userId, [updated], [before]);
+    }
 
     if (oldDate !== dto.date) {
-      await this.renumberDay(userId, oldDate);
+      await this.renumberDay(authorId, oldDate);
     }
 
     return { success: true, entry: updated };
@@ -192,9 +190,9 @@ export class EntriesCommandService {
     visibility: UpdateVisibilityDto['visibility'],
     audience?: UpdateVisibilityDto['audience'],
   ): Promise<{ success: boolean; entry: Entry }> {
-    const entry = await this.entryRepository.findOne({ where: { id, userId } });
-    if (!entry) {
-      throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
+    const entry = await this.findWorkable(userId, id);
+    if (entry.userId !== userId) {
+      throw apiError(ForbiddenException, 'SHARED_DIARY_AUTHOR_ONLY');
     }
     assertEntryNotSealed(entry);
     assertStaysPrivateWhileLocked(entry, visibility);
@@ -210,10 +208,7 @@ export class EntriesCommandService {
   }
 
   async toggleFavorite(userId: number, id: number, isFavorite: boolean): Promise<{ success: boolean; entry: Entry }> {
-    const entry = await this.entryRepository.findOne({ where: { id, userId } });
-    if (!entry) {
-      throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
-    }
+    const entry = await this.findWorkable(userId, id);
 
     entry.isFavorite = isFavorite;
     const updated = await this.entryRepository.save(entry);
@@ -221,10 +216,7 @@ export class EntriesCommandService {
   }
 
   async toggleArchived(userId: number, id: number, isArchived: boolean): Promise<{ success: boolean; entry: Entry }> {
-    const entry = await this.entryRepository.findOne({ where: { id, userId } });
-    if (!entry) {
-      throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
-    }
+    const entry = await this.findWorkable(userId, id);
 
     entry.isArchived = isArchived;
     const updated = await this.entryRepository.save(entry);
@@ -269,15 +261,15 @@ export class EntriesCommandService {
     return { success: true, deletedCount: result.affected || 0 };
   }
 
-  /** Moves the entry to the recycle bin and closes the gap it leaves in its day. */
+  /**
+   * Moves the entry to the recycle bin and closes the gap it leaves in its writer's day. In a shared diary any member
+   * deletes any entry; it waits in the bin of every member of the diary.
+   */
   async delete(userId: number, id: number): Promise<{ success: boolean }> {
-    const entry = await this.entryRepository.findOne({ where: { id, userId } });
-    if (!entry) {
-      throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
-    }
+    const entry = await this.findWorkable(userId, id);
 
-    await this.entryRepository.softDelete({ id, userId });
-    await this.renumberDay(userId, entry.date);
+    await this.entryRepository.softDelete({ id, userId: entry.userId });
+    await this.renumberDay(entry.userId, entry.date);
     return { success: true };
   }
 
@@ -427,8 +419,7 @@ export class EntriesCommandService {
       throw apiError(BadRequestException, 'VALIDATION_FAILED', 'Diary ID is required');
     }
 
-    const diary = await this.diaryRepository.findOne({ where: { id: diaryId, userId } });
-    if (!diary) {
+    if (!(await this.sharedDiaries.canWriteIn(userId, diaryId))) {
       throw apiError(NotFoundException, 'DIARY_NOT_FOUND', 'Target diary not found');
     }
 

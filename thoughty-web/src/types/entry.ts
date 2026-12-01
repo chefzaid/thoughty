@@ -59,7 +59,15 @@ export interface Entry {
    * feelings and attachments are left out; its date, title, diary and flags stay.
    */
   withheld?: boolean;
+  /**
+   * In a shared diary's list, and for an entry a co-writer left behind: who wrote it. Another member's entry has no
+   * place or reread day, which are its writer's own.
+   */
+  author?: EntryAuthor;
 }
+
+/** Who wrote an entry of a shared diary, and whether it is the reader. */
+export type EntryAuthor = components['schemas']['EntryAuthorDto'];
 
 /** Keyword search results come best match first, or by date as without a search. */
 export type EntrySearchSort = 'relevance' | 'date';

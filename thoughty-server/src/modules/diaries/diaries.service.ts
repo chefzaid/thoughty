@@ -7,6 +7,11 @@ import { getDefaultDiaryColor, normalizeDiaryColor, sanitizeString } from '@/com
 import { CreateDiaryDto, UpdateDiaryDto } from './dto';
 import { DiaryEntryTransferService } from './diary-entry-transfer.service';
 import { ContentLockedException, isContentUnlocked } from '@/common/content-lock';
+import { diaryIsSharedSql } from '@/common/shared-diaries';
+import { CO_WRITER_COUNTS_SQL, returnCoWritersEntries } from '@/modules/shared-diaries';
+
+/** A diary as the API answers it: with how many co-writers it is shared with. */
+export type DiaryWithCoWriters = Diary & { coWriterCount: number };
 
 type DiaryGoalFields = Pick<Diary, 'goalType' | 'goalTarget'>;
 
@@ -52,14 +57,28 @@ export class DiariesService {
     private readonly diaryEntryTransferService: DiaryEntryTransferService,
   ) {}
 
-  async findAll(userId: number): Promise<Diary[]> {
-    return this.diaryRepository.find({
-      where: { userId },
-      order: { position: 'ASC', createdAt: 'ASC' },
-    });
+  async findAll(userId: number): Promise<DiaryWithCoWriters[]> {
+    const [diaries, counts] = await Promise.all([
+      this.diaryRepository.find({
+        where: { userId },
+        order: { position: 'ASC', createdAt: 'ASC' },
+      }),
+      this.diaryRepository.query(CO_WRITER_COUNTS_SQL, [userId]) as Promise<{ diary_id: number; count: number }[]>,
+    ]);
+    const byDiary = new Map(counts.map((row) => [Number(row.diary_id), Number(row.count)]));
+    return diaries.map((diary) => Object.assign(diary, { coWriterCount: byDiary.get(diary.id) ?? 0 }));
   }
 
-  async create(userId: number, dto: CreateDiaryDto): Promise<Diary> {
+  /** The diary with how many co-writers accepted an invite to it. */
+  private async withCoWriters(diary: Diary): Promise<DiaryWithCoWriters> {
+    const [row] = (await this.diaryRepository.query(
+      `SELECT COUNT(*)::int AS count FROM diary_members WHERE diary_id = $1 AND role = 'coWriter' AND status = 'active'`,
+      [diary.id],
+    )) as { count: number }[];
+    return Object.assign(diary, { coWriterCount: Number(row?.count ?? 0) });
+  }
+
+  async create(userId: number, dto: CreateDiaryDto): Promise<DiaryWithCoWriters> {
     const sanitizedName = sanitizeString(dto.name.trim()).substring(0, 100);
     const sanitizedIcon = sanitizeString(dto.icon || '📓').substring(0, 10);
     const visibility = ['public', 'private'].includes(dto.visibility || '')
@@ -69,7 +88,7 @@ export class DiariesService {
 
     // Set position to the end
     const count = await this.diaryRepository.count({ where: { userId } });
-    return withUniqueName(() =>
+    const created = await withUniqueName(() =>
       this.diaryRepository.save({
         userId,
         name: sanitizedName,
@@ -83,6 +102,7 @@ export class DiariesService {
         ...(aiModeField(dto) ?? { aiMode: 'on' }),
       }),
     );
+    return Object.assign(created, { coWriterCount: 0 });
   }
 
   /** The writer's diary of that name, ignoring case and surrounding spaces as the unique index does. */
@@ -92,7 +112,7 @@ export class DiariesService {
     });
   }
 
-  async update(userId: number, id: number, dto: UpdateDiaryDto): Promise<Diary> {
+  async update(userId: number, id: number, dto: UpdateDiaryDto): Promise<DiaryWithCoWriters> {
     const diary = await this.diaryRepository.findOne({
       where: { id, userId },
     });
@@ -117,7 +137,7 @@ export class DiariesService {
     diary.visibility = visibility as 'public' | 'private';
     Object.assign(diary, goalFields(dto), defaultTemplateField(dto), aiModeField(dto));
 
-    return withUniqueName(() => this.diaryRepository.save(diary));
+    return this.withCoWriters(await withUniqueName(() => this.diaryRepository.save(diary)));
   }
 
   async delete(userId: number, id: number): Promise<{ success: boolean }> {
@@ -142,6 +162,8 @@ export class DiariesService {
       where: { userId, isDefault: true },
     });
 
+    // Each co-writer's entries go to their own default diary; the owner's to theirs (ADR 0026)
+    await this.diaryRepository.manager.transaction((manager) => returnCoWritersEntries(manager, id));
     if (defaultDiary) {
       await this.diaryEntryTransferService.moveEntriesToDiary(userId, id, defaultDiary.id);
     }
@@ -151,7 +173,7 @@ export class DiariesService {
     return { success: true };
   }
 
-  async setDefault(userId: number, id: number): Promise<Diary> {
+  async setDefault(userId: number, id: number): Promise<DiaryWithCoWriters> {
     const diary = await this.diaryRepository.findOne({
       where: { id, userId },
     });
@@ -159,13 +181,25 @@ export class DiariesService {
     if (!diary) {
       throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
     }
+    // New entries go to the default diary by themselves: a shared one would show them to its members
+    if (await this.isShared(id)) {
+      throw apiError(ConflictException, 'SHARED_DIARY_LOCKED_OUT');
+    }
 
     // Unset all other defaults
     await this.diaryRepository.update({ userId }, { isDefault: false });
 
     // Set new default
     diary.isDefault = true;
-    return this.diaryRepository.save(diary);
+    return this.withCoWriters(await this.diaryRepository.save(diary));
+  }
+
+  /** Whether the diary has a co-writer or a pending invite. */
+  async isShared(diaryId: number): Promise<boolean> {
+    const [row] = (await this.diaryRepository.query(`SELECT ${diaryIsSharedSql('$1')} AS shared`, [diaryId])) as {
+      shared: boolean;
+    }[];
+    return row?.shared === true;
   }
 
   async reorder(

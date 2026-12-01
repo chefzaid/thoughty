@@ -1,4 +1,5 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
 import type { DataSource } from 'typeorm';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
@@ -61,6 +62,7 @@ describePostgres('PostgreSQL people', () => {
       new EntryInlineImagesService(dataSource.getRepository(Attachment), entries),
       featureFlagsWith(),
       new EntryAudienceService(dataSource),
+      sharedDiaryAccessOn(dataSource),
     );
     const search = new EntrySearchService(entries);
     calendar = new EntryCalendarService(entries, search);
@@ -70,6 +72,7 @@ describePostgres('PostgreSQL people', () => {
       dataSource.getRepository(Attachment),
       { removeStoredFiles: jest.fn() } as never,
       configService as never,
+      sharedDiaryAccessOn(dataSource),
     );
     io = new IoService(entries, dataSource.getRepository(Setting), dataSource.getRepository(Diary), dataSource.getRepository(User), mentions, timeCapsuleServiceOn(dataSource), { getFileBuffer: jest.fn() } as never, { getConfig: async () => ({}) } as never, featureFlagsWith());
     savedSearches = new SavedSearchesService(dataSource.getRepository(SavedSearch), dataSource.getRepository(BookVersion));

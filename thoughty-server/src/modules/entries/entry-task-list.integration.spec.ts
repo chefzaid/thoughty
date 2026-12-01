@@ -1,4 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { DataSource, type Repository } from 'typeorm';
 import {
   createPostgresTestDatabase,
@@ -22,7 +23,7 @@ describePostgres('PostgreSQL task list ticks', () => {
     dataSource = database.dataSource;
     entries = dataSource.getRepository(Entry);
     revisions = dataSource.getRepository(EntryRevision);
-    tasks = new EntryTaskListService(dataSource);
+    tasks = new EntryTaskListService(dataSource, sharedDiaryAccessOn(dataSource));
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });
 

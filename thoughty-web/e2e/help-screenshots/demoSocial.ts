@@ -205,13 +205,13 @@ const NOTIFICATIONS: NonNullable<SetupMockAppOptions['notifications']> = [
     id: 'entryLike:12', type: 'entryLike', createdAt: '2026-05-14T06:30:00.000Z', unread: true,
     actor: { id: 3, username: 'sam', avatarUrl: null },
     entry: { id: ROBINS_PUBLIC_ENTRY, date: '2026-05-13', index: 1, title: null },
-    comment: null, conversation: null, moderation: null, aiAccess: null,
+    comment: null, conversation: null, moderation: null, aiAccess: null, diary: null,
   },
   {
     id: 'comment:2', type: 'comment', createdAt: '2026-05-13T19:05:00.000Z', unread: false,
     actor: { id: 3, username: 'sam', avatarUrl: null },
     entry: { id: ROBINS_PUBLIC_ENTRY, date: '2026-05-13', index: 1, title: null },
-    comment: { id: 2, excerpt: '' }, conversation: null, moderation: null, aiAccess: null,
+    comment: { id: 2, excerpt: '' }, conversation: null, moderation: null, aiAccess: null, diary: null,
   },
 ];
 

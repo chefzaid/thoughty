@@ -15,6 +15,7 @@ export function makeDiary(overrides: Partial<Diary> & Pick<Diary, 'id' | 'name'>
     isLocked: false,
     aiMode: 'on',
     createdAt: '2026-01-01T00:00:00.000Z',
+    coWriterCount: 0,
     ...overrides,
   };
 }

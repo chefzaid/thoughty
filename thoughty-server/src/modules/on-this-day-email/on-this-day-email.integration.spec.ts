@@ -1,4 +1,5 @@
 import type { DataSource } from 'typeorm';
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import {
   createPostgresTestDatabase,
   describePostgres,
@@ -34,7 +35,7 @@ describePostgres('PostgreSQL On this day email', () => {
     database = await createPostgresTestDatabase();
     dataSource = database.dataSource;
     const entries = dataSource.getRepository(Entry);
-    const queries = new EntriesQueryService(entries, dataSource.getRepository(EntryRevision), timeCapsuleServiceOn(dataSource), rereadReminderServiceOn(dataSource), personDatesServiceOn(dataSource));
+    const queries = new EntriesQueryService(entries, dataSource.getRepository(EntryRevision), timeCapsuleServiceOn(dataSource), rereadReminderServiceOn(dataSource), personDatesServiceOn(dataSource), sharedDiaryAccessOn(dataSource));
     const emailService = {
       isConfigured: () => true,
       sendRenderedEmail: async (to: string, email: RenderedEmail) => {

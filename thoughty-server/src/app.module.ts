@@ -42,6 +42,7 @@ import { AccessTokensModule } from './modules/access-tokens';
 import { ModerationModule } from './modules/moderation';
 import { AdminModule } from './modules/admin';
 import { SharedAiChatsModule } from './modules/shared-ai-chats';
+import { SharedDiariesModule } from './modules/shared-diaries';
 import { HealthController } from './health.controller';
 import {
   AccountThrottlerGuard,
@@ -112,6 +113,7 @@ import {
     ComposerDraftsModule,
     ContentLockModule,
     AccessTokensModule,
+    SharedDiariesModule,
   ],
   providers: [
     // Global JWT Auth Guard

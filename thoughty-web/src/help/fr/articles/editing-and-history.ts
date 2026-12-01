@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Modifier une entrée et voir son historique',
   summary: 'Changez une entrée quand vous voulez. Chaque version précédente est gardée : vous pouvez la lire ou la supprimer.',
   route: '/journal',
-  related: ['recycle-bin', 'move-to-diary', 'composer', 'rephrase'],
+  related: ['recycle-bin', 'move-to-diary', 'composer', 'rephrase', 'shared-diaries'],
   sections: [
     {
       heading: 'Modifier une entrée',
@@ -36,6 +36,7 @@ const article: HelpArticle = {
   tips: [
     'À chaque modification enregistrée, la version d’avant rejoint l’historique.',
     'Cocher une tâche depuis le journal est aussi une modification, gardée dans l’historique.',
+    'Dans un journal partagé, chaque membre peut modifier une entrée, et chaque version précédente dit qui l’a changée.',
   ],
   limits: [
     'Une capsule temporelle scellée ne peut pas être modifiée avant son ouverture, et n’a pas d’historique.',

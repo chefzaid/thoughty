@@ -34,6 +34,8 @@ import RereadReminderBadge from '../RereadReminder/RereadReminderBadge';
 import { canReplyToEntry, replyLabel } from './entryReply';
 import MoveToDiaryDialog from './MoveToDiaryDialog';
 import EntryAudienceDialog from '../Audience/EntryAudienceDialog';
+import EntryAuthorChip from '../SharedDiaries/EntryAuthorChip';
+import { isOtherMembersEntry } from '../SharedDiaries/sharedEntries';
 
 
 interface EntryViewModeProps {
@@ -180,11 +182,15 @@ function OpenEntryViewMode({
     // time, each of them (chat messages and transcriptions too) shows what it would send first; one on the writer's
     // own model offers only those that model takes
     const aiMode = diaryAiMode(diaries, entry.diary_id);
-    const aiOn = useFeatureFlag('ai');
+    // Another member's entry in a shared diary: edited, archived, deleted like any, but who reads it, its pin, lock,
+    // reminders, links and AI stay with its writer
+    const othersEntry = isOtherMembersEntry(entry);
+    const aiOn = useFeatureFlag('ai') && !othersEntry;
     const onDiscuss = aiOn && diaryOffersAi(aiMode, 'chat') ? discuss : undefined;
     const onRephrase = aiOn && diaryOffersAi(aiMode, 'writing') ? rephrase : undefined;
     const onSummarize = aiOn && diaryOffersAi(aiMode, 'summary') ? summarize : undefined;
     const publicSharing = useFeatureFlag('publicSharing');
+    const own = !othersEntry;
     const [summaryOpen, setSummaryOpen] = useLocalState(false);
     const [shareImage, setShareImage] = useLocalState<{ excerpt?: string } | null>(null);
     const [sharePrivatelyOpen, setSharePrivatelyOpen] = useLocalState(false);
@@ -219,15 +225,18 @@ function OpenEntryViewMode({
     return (
         <>
             <div className="flex flex-wrap justify-between items-start gap-2 mb-3">
-                <EntryHeaderBadges
-                    entry={entry}
-                    showDiaryLabel={showDiaryLabel}
-                    isDark={isDark}
-                    theme={config.theme}
-                    language={config.language}
-                    tagMetadata={tagMetadata}
-                    t={t}
-                />
+                <div className="flex flex-col gap-1 min-w-0">
+                    <EntryAuthorChip entry={entry} t={t} />
+                    <EntryHeaderBadges
+                        entry={entry}
+                        showDiaryLabel={showDiaryLabel}
+                        isDark={isDark}
+                        theme={config.theme}
+                        language={config.language}
+                        tagMetadata={tagMetadata}
+                        t={t}
+                    />
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <BackToSourceButton
                         entryId={entry.id}
@@ -242,16 +251,27 @@ function OpenEntryViewMode({
                     >
                         #{entry.index}
                     </span>
-                    <IconActionButton
-                        // An entry shared with selected people opens who it is shared with, to change them or make it private
-                        onClick={() => (entry.visibility === 'selected' ? setAudienceOpen(true) : onToggleVisibility(entry))}
-                        className={`p-1 ${visibilityButtonColor(entry.visibility, isDark)}`}
-                        // While public sharing is off a private entry cannot be made public; a public one can be made private
-                        disabled={!publicSharing && entry.visibility === 'private'}
-                        title={entryVisibilityTitle(entry.visibility, publicSharing, t)}
-                    >
-                        <VisibilityIcon visibility={entry.visibility} />
-                    </IconActionButton>
+                    {own ? (
+                        <IconActionButton
+                            // An entry shared with selected people opens who it is shared with, to change them or make it private
+                            onClick={() => (entry.visibility === 'selected' ? setAudienceOpen(true) : onToggleVisibility(entry))}
+                            className={`p-1 ${visibilityButtonColor(entry.visibility, isDark)}`}
+                            // While public sharing is off a private entry cannot be made public; a public one can be made private
+                            disabled={!publicSharing && entry.visibility === 'private'}
+                            title={entryVisibilityTitle(entry.visibility, publicSharing, t)}
+                        >
+                            <VisibilityIcon visibility={entry.visibility} />
+                        </IconActionButton>
+                    ) : (
+                        <span
+                            className={`p-1 ${visibilityButtonColor(entry.visibility, isDark)}`}
+                            role="img"
+                            aria-label={t('sharedDiaryAuthorOnly', { username: entry.author?.username ?? '' })}
+                            title={t('sharedDiaryAuthorOnly', { username: entry.author?.username ?? '' })}
+                        >
+                            <VisibilityIcon visibility={entry.visibility} />
+                        </span>
+                    )}
                     <IconActionButton
                         onClick={() => onToggleFavorite(entry)}
                         className={`p-1 ${favoriteStarClass(entry.is_favorite, isDark)}`}
@@ -262,7 +282,7 @@ function OpenEntryViewMode({
                             <path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                         </svg>
                     </IconActionButton>
-                    <IconActionButton
+                    {own && <IconActionButton
                         onClick={() => onTogglePinned(entry)}
                         className={`p-1 ${entry.is_pinned ? 'text-rose-500 hover:bg-rose-500/10' : 'text-gray-500 hover:bg-gray-500/10'}`}
                         title={entry.is_pinned ? t('unpinEntry') : t('pinEntry')}
@@ -270,7 +290,7 @@ function OpenEntryViewMode({
                         <svg className="w-4 h-4" viewBox="0 0 24 24" fill={entry.is_pinned ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M14.5 4.5l5 5-3.25 3.25.75 5.25-1 1-4.75-4.75L7 18.5 5.5 17l4.25-4.25L5 8l1-1 5.25.75L14.5 4.5z" />
                         </svg>
-                    </IconActionButton>
+                    </IconActionButton>}
                     <ListenButton
                         entryId={entry.id}
                         speaking={speaking}
@@ -290,7 +310,7 @@ function OpenEntryViewMode({
                         isDark={isDark}
                         language={resolveLanguage(config.language)}
                         onDiscussWithAi={onDiscuss ? () => onDiscuss(entry) : undefined}
-                        withSomeone={publicSharing}
+                        withSomeone={publicSharing && own}
                         t={t}
                     />
                     <EntryRephraseButton
@@ -327,20 +347,20 @@ function OpenEntryViewMode({
                         archiveActionLabel={archiveActionLabel}
                         isArchived={entry.is_archived ?? false}
                         showHistory={showHistory}
-                        onShareEntry={onShareEntry ? async () => {
+                        onShareEntry={onShareEntry && own ? async () => {
                             await onShareEntry(entry);
                         } : undefined}
-                        onShareImage={() => setShareImage({ excerpt: selectedExcerpt(globalThis.getSelection?.()?.toString(), toCardText(entry.content, entry.format)) })}
-                        onSharePrivately={() => setSharePrivatelyOpen(true)}
-                        onShareWithSelected={mayShareWithSelected ? () => setAudienceOpen(true) : undefined}
+                        onShareImage={own ? () => setShareImage({ excerpt: selectedExcerpt(globalThis.getSelection?.()?.toString(), toCardText(entry.content, entry.format)) }) : undefined}
+                        onSharePrivately={own ? () => setSharePrivatelyOpen(true) : undefined}
+                        onShareWithSelected={mayShareWithSelected && own ? () => setAudienceOpen(true) : undefined}
                         onPrint={() => setPrintOpen(true)}
-                        onRemindToReread={() => setRereadOpen(true)}
+                        onRemindToReread={own ? () => setRereadOpen(true) : undefined}
                         onToggleHistory={onFetchHistory ? handleToggleHistory : undefined}
                         onSummarize={onSummarize ? () => setSummaryOpen(true) : undefined}
                         onUseAsStartingPoint={onUseAsStartingPoint ? () => onUseAsStartingPoint(entry) : undefined}
-                        onMoveToDiary={onMoveToDiary && diaries.length > 1 ? () => setMoveOpen(true) : undefined}
+                        onMoveToDiary={onMoveToDiary && own && diaries.length > 1 ? () => setMoveOpen(true) : undefined}
                         onToggleArchived={() => onToggleArchived(entry)}
-                        lockAction={lockAction.action}
+                        lockAction={own ? lockAction.action : undefined}
                         onDelete={() => onDelete(entry.id)}
                         t={t}
                     />
@@ -371,7 +391,7 @@ function OpenEntryViewMode({
                 loadingHistory={loadingHistory}
                 revisions={revisions}
                 tagMetadata={tagMetadata}
-                onDeleteRevision={onDeleteRevision}
+                onDeleteRevision={own ? onDeleteRevision : undefined}
                 onHandleDeleteRevision={handleDeleteRevision}
                 aiMode={aiMode}
                 t={t}

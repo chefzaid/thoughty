@@ -26,7 +26,7 @@ function createQueryBuilder() {
 }
 
 describe('WriterControlsService', () => {
-  const manager = { createQueryBuilder: jest.fn(), query: jest.fn() };
+  const manager = { createQueryBuilder: jest.fn(), query: jest.fn().mockResolvedValue([]) };
   const dataSource = {
     transaction: jest.fn((work: (m: typeof manager) => unknown) => work(manager)),
   };
@@ -141,6 +141,10 @@ describe('WriterControlsService', () => {
     expect(saves[0]).toContain('(s.user_id = $2 AND e.user_id = $1)');
     expect(follows[1]).toEqual([1, 2]);
     expect(saves[1]).toEqual([1, 2]);
+    // And parts them in each other's shared diaries
+    const parted = manager.query.mock.calls.find(([sql]) => String(sql).includes('FROM diary_members m JOIN diaries d'));
+    expect(parted?.[0]).toContain('(d.user_id = $1 AND m.user_id = $2) OR (d.user_id = $2 AND m.user_id = $1)');
+    expect(parted?.[1]).toEqual([1, 2]);
   });
 
   it('unblocks without bringing the follows back', async () => {

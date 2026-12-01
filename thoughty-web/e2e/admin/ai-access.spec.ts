@@ -86,7 +86,7 @@ test.describe('Admin › AI access', () => {
   test('tells the writer in the bell and refuses their AI requests while it is off, in English and French', async ({ page }) => {
     const notice = (id: number, enabled: boolean, createdAt: string) => ({
       id: `aiAccess:${id}`, type: 'aiAccess' as const, createdAt, unread: true, actor: null, entry: null, comment: null,
-      conversation: null, moderation: null, aiAccess: { enabled },
+      conversation: null, moderation: null, aiAccess: { enabled }, diary: null,
     });
     const { state } = await setupMockApp(page, {
       startAuthenticated: true,

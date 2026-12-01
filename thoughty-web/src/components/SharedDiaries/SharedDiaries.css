@@ -1,0 +1,215 @@
+/* Shared diaries: a diary's writers in Manage Diaries, the invites, the diaries shared with the writer, and who wrote an entry. */
+
+.diary-card.sharing {
+    flex-wrap: wrap;
+}
+
+.shared-diary-panel {
+    flex: 1 0 100%;
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.shared-diary-panel h3,
+.shared-diary-leave-confirm-panel h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.shared-diary-note {
+    margin: 0;
+    font-size: 0.85rem;
+    opacity: 0.85;
+}
+
+.shared-diary-error {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #b91c1c;
+}
+
+.diary-manager.dark .shared-diary-error,
+.nav-menu.dark .shared-diary-error {
+    color: #fca5a5;
+}
+
+.shared-diary-members,
+.shared-diary-cards {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.shared-diary-members li,
+.shared-diary-card,
+.shared-diary-owner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.shared-diary-card {
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.shared-diary-card-text {
+    display: grid;
+    flex: 1 1 12rem;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.shared-diary-owner {
+    font-size: 0.85rem;
+    opacity: 0.85;
+}
+
+.shared-diary-member-name {
+    font-weight: 500;
+}
+
+.shared-diary-member-status {
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+.shared-diary-panel .feed-avatar,
+.shared-diaries .feed-avatar,
+.entry-author-chip .feed-avatar {
+    display: inline-flex;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: 0 0 1.5rem;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid #64748b;
+    border-radius: 50%;
+    background: #0f766e;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.shared-diary-panel .feed-avatar img,
+.shared-diaries .feed-avatar img,
+.entry-author-chip .feed-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.shared-diary-invite {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.shared-diary-panel button,
+.shared-diaries button,
+.shared-diary-answer button,
+.shared-diary-invite select {
+    min-height: 2.25rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.shared-diary-panel button:disabled,
+.shared-diaries button:disabled,
+.shared-diary-answer button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.diary-manager.dark .shared-diary-invite select {
+    background: #1f2937;
+}
+
+.diary-manager.light .shared-diary-invite select {
+    background: #fff;
+}
+
+.shared-diary-answer {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.shared-diary-accept,
+.shared-diary-leave-confirm {
+    font-weight: 600;
+}
+
+.shared-diary-answered {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.shared-diary-leave-confirm-panel {
+    display: grid;
+    flex: 1 0 100%;
+    gap: 0.5rem;
+}
+
+.shared-diary-leave-confirm-panel p {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.shared-diary-leave-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.shared-diary-leave-actions .codicon {
+    margin-right: 0.35rem;
+    vertical-align: -2px;
+}
+
+.entry-author-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 100%;
+    font-size: 0.8rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.entry-author-chip .feed-avatar {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-basis: 1.25rem;
+    font-size: 0.6rem;
+}
+
+.revision-editor {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.diary-shared-badge {
+    margin-left: 0.25rem;
+    font-size: 0.85rem;
+    opacity: 0.85;
+}

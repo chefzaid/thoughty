@@ -56,9 +56,9 @@ export class UserConfigDto extends OmitType(UpdateConfigDto, [
   onboardingDone?: string;
 }
 
-/** The runtime feature flags by name: `ai`, `bookConverter`, `cloudSync`, `publicSharing`, and any the provider adds; a missing one is on. */
+/** The runtime feature flags by name: `ai`, `bookConverter`, `cloudSync`, `publicSharing`, `sharedDiaries`, and any the provider adds; a missing one is on. */
 export const FEATURE_FLAGS_SCHEMA = {
   type: 'object',
   additionalProperties: { type: 'boolean' },
-  example: { ai: true, bookConverter: true, cloudSync: true, publicSharing: true },
+  example: { ai: true, bookConverter: true, cloudSync: true, publicSharing: true, sharedDiaries: true },
 };

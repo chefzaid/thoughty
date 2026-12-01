@@ -53,6 +53,7 @@ import { messagesTranslations, type MessagesTranslationKey } from "./translation
 import { messageSharingTranslations, type MessageSharingTranslationKey } from "./translations.messageSharing";
 import { messageDeletionTranslations, type MessageDeletionTranslationKey } from "./translations.messageDeletion";
 import { groupConversationTranslations, type GroupConversationTranslationKey } from "./translations.groupConversations";
+import { sharedDiariesTranslations, type SharedDiariesTranslationKey } from "./translations.sharedDiaries";
 import { messageRequestsTranslations, type MessageRequestsTranslationKey } from "./translations.messageRequests";
 import { commentControlsTranslations, type CommentControlsTranslationKey } from "./translations.commentControls";
 import { peopleCheckTranslations, type PeopleCheckTranslationKey } from "./translations.peopleCheck";
@@ -173,6 +174,7 @@ export type TranslationKey =
   | MessageSharingTranslationKey
   | MessageDeletionTranslationKey
   | GroupConversationTranslationKey
+  | SharedDiariesTranslationKey
   | MessageRequestsTranslationKey
   | NavigationTranslationKey
   | HelpTranslationKey
@@ -293,6 +295,7 @@ export const translations: Translations = {
     ...messageSharingTranslations.en,
     ...messageDeletionTranslations.en,
     ...groupConversationTranslations.en,
+    ...sharedDiariesTranslations.en,
     ...messageRequestsTranslations.en,
     ...commentControlsTranslations.en,
     ...peopleCheckTranslations.en,
@@ -408,6 +411,7 @@ export const translations: Translations = {
     ...messageSharingTranslations.fr,
     ...messageDeletionTranslations.fr,
     ...groupConversationTranslations.fr,
+    ...sharedDiariesTranslations.fr,
     ...messageRequestsTranslations.fr,
     ...commentControlsTranslations.fr,
     ...peopleCheckTranslations.fr,

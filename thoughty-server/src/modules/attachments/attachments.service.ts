@@ -4,8 +4,11 @@ import {
   BadRequestException,
   Logger,
   OnModuleInit,
+  Optional,
 } from '@nestjs/common';
 import { apiError } from '@/common/errors';
+import { FeatureFlagsService } from '@/common/feature-flags';
+import { sharedEntrySql } from '@/common/shared-diaries';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Attachment, Entry } from '@/database/entities';
@@ -71,6 +74,7 @@ export class AttachmentsService implements OnModuleInit {
     private readonly attachmentRepository: Repository<Attachment>,
     @InjectRepository(Entry)
     private readonly entryRepository: Repository<Entry>,
+    @Optional() private readonly featureFlags?: FeatureFlagsService,
   ) {
     this.bucket = process.env.S3_BUCKET || 'thoughty-attachments';
     this.s3 = new S3Client({
@@ -233,14 +237,15 @@ export class AttachmentsService implements OnModuleInit {
    * allowlist), not from storage; a poster frame is always a JPEG.
    */
   async findOwnedFile(userId: number, key: string): Promise<OwnedAttachmentFile> {
-    const attachment = await this.attachmentRepository.findOne({
-      where: [
-        { storedFilename: key, userId },
-        { posterFilename: key, userId },
-      ],
-      relations: { entry: true },
-      withDeleted: true,
-    });
+    const attachment =
+      (await this.attachmentRepository.findOne({
+        where: [
+          { storedFilename: key, userId },
+          { posterFilename: key, userId },
+        ],
+        relations: { entry: true },
+        withDeleted: true,
+      })) ?? (await this.findMemberFile(userId, key));
     if (!attachment || attachment.entry?.sealedUntil) {
       throw apiError(NotFoundException, 'ATTACHMENT_FILE_NOT_FOUND');
     }
@@ -248,6 +253,24 @@ export class AttachmentsService implements OnModuleInit {
       assertEntryUnlocked(attachment.entry);
     }
     return describeStoredFile(attachment, key);
+  }
+
+  /**
+   * A file of another member's entry in a diary shared with the writer (ADR 0026), while shared diaries are on: the
+   * members read each other's entries with their pictures and recordings, never a sealed or locked one's.
+   */
+  private async findMemberFile(userId: number, key: string): Promise<Attachment | null> {
+    if (!this.featureFlags || !(await this.featureFlags.isEnabled('sharedDiaries'))) {
+      return null;
+    }
+    return this.attachmentRepository
+      .createQueryBuilder('a')
+      .withDeleted()
+      .innerJoinAndSelect('a.entry', 'e')
+      .where('(a.stored_filename = :key OR a.poster_filename = :key)', { key })
+      .andWhere('e.user_id <> :userId')
+      .andWhere(sharedEntrySql('e', ':userId'), { userId })
+      .getOne();
   }
 
   /** Opens a stored file, or only the bytes of `range`, as a video player asks for when it seeks. */

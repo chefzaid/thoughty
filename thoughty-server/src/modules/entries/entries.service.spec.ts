@@ -13,6 +13,7 @@ import { EntryReaderService } from './entry-reader.service';
 import { EntryOpenTasksService } from './entry-open-tasks.service';
 import type { Entry } from '@/database/entities';
 import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.service';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 
 /** A saved entry as TypeORM returns it, without the relations a mutation does not load. */
 const savedEntry = (fields: Partial<Entry> = {}) =>
@@ -51,8 +52,10 @@ describe('EntriesService', () => {
   let entryComfortReadsService: Record<string, jest.Mock>;
   let entryReaderService: Record<string, jest.Mock>;
   let entryOpenTasksService: Record<string, jest.Mock>;
+  let sharedDiaries: { isSharedWith: jest.Mock };
 
   beforeEach(async () => {
+    sharedDiaries = { isSharedWith: jest.fn().mockResolvedValue(false) };
     entryListService = { getEntries: jest.fn() };
     entriesQueryService = {
       getDates: jest.fn(),
@@ -129,6 +132,7 @@ describe('EntriesService', () => {
         { provide: EntryReaderService, useValue: entryReaderService },
         { provide: EntryOpenTasksService, useValue: entryOpenTasksService },
         { provide: TimeCapsuleService, useValue: timeCapsuleService },
+        { provide: SharedDiaryAccessService, useValue: sharedDiaries },
       ],
     }).compile();
 
@@ -137,6 +141,18 @@ describe('EntriesService', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('reads a shared diary’s list fresh each time, as its other members write in it', async () => {
+    entryListService.getEntries.mockResolvedValue({ entries: [] });
+    sharedDiaries.isSharedWith.mockResolvedValueOnce(true);
+
+    await service.getEntries(1, { diaryId: 7 });
+    expect(sharedDiaries.isSharedWith).toHaveBeenCalledWith(1, 7);
+    expect(entryListCacheService.getOrLoad).not.toHaveBeenCalled();
+
+    await service.getEntries(1, { diaryId: 8 });
+    expect(entryListCacheService.getOrLoad).toHaveBeenCalledTimes(1);
   });
 
   it('reads the list through the cache, which loads it from EntryListService when stale', async () => {

@@ -147,6 +147,25 @@ describe("useAppState Hooks", () => {
       expect(typeof result.current.handleReorderDiaries).toBe("function");
     });
 
+    it("puts the diaries shared with the writer after their own, for the journal only", async () => {
+      const { createDiariesService, createSharedDiariesService } = await import("../services/api");
+      vi.mocked(createDiariesService).mockReturnValue({
+        fetchDiaries: vi.fn().mockResolvedValue([makeDiary({ id: 1, name: "Default", isDefault: true })]),
+        createDiary: vi.fn(),
+        updateDiary: vi.fn(),
+        deleteDiary: vi.fn(),
+        setDefaultDiary: vi.fn(),
+        reorderDiaries: vi.fn(),
+      });
+      const family = { ...makeDiary({ id: 7, name: "Family", userId: 2, coWriterCount: 1 }), owner: { id: 2, username: "maya", avatarUrl: null }, joinedAt: "2026-12-01T10:00:00.000Z" };
+      vi.mocked(createSharedDiariesService).mockReturnValue({ sharedWithMe: vi.fn().mockResolvedValue({ data: [family], error: null }) } as never);
+
+      const { result } = renderHook(() => useDiaries(true));
+
+      await waitFor(() => expect(result.current.journalDiaries.map((diary) => diary.id)).toEqual([1, 7]));
+      expect(result.current.diaries.map((diary) => diary.id)).toEqual([1]);
+    });
+
     it("selects the default diary after fetch and preserves user clearing it later", async () => {
       const { createDiariesService } = await import("../services/api");
       vi.mocked(createDiariesService).mockReturnValue({

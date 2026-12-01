@@ -6,7 +6,7 @@ import {
   unleashFeaturesUrl,
 } from './unleash-feature-flags';
 
-const KNOWN = ['ai', 'bookConverter', 'cloudSync', 'publicSharing'];
+const KNOWN = ['ai', 'bookConverter', 'cloudSync', 'publicSharing', 'sharedDiaries'];
 const standard = { name: 'default', parameters: {}, constraints: [] };
 const rollout = (percent: number | string) => ({
   name: 'flexibleRollout',

@@ -34,6 +34,9 @@ describe('NotificationsService', () => {
     moderation_until: null,
     admin_action_id: null,
     admin_action: null,
+    diary_id: null,
+    diary_name: null,
+    diary_icon: null,
     ...overrides,
   });
 
@@ -46,6 +49,7 @@ describe('NotificationsService', () => {
         row({ type: 'follow', actor_id: 4, username: 'lee' }),
         row({ type: 'followRequest', actor_id: 6, username: 'pia' }),
         row({ type: 'message', actor_id: 7, username: 'noa', conversation_id: '9', message_count: '3', message_excerpt: 'See you' }),
+        row({ type: 'diaryInvite', actor_id: 8, username: 'ida', diary_id: '12', diary_name: 'Our family', diary_icon: '🏡' }),
       ])
       .mockResolvedValueOnce([{ count: '3' }]);
 
@@ -70,6 +74,7 @@ describe('NotificationsService', () => {
         conversation: null,
         moderation: null,
         aiAccess: null,
+        diary: null,
       },
       expect.objectContaining({
         id: 'entryLike:42:3',
@@ -89,6 +94,13 @@ describe('NotificationsService', () => {
         comment: null,
         conversation: { id: 9, messageCount: 3, excerpt: 'See you', group: null },
       }),
+      expect.objectContaining({
+        id: 'diaryInvite:12',
+        type: 'diaryInvite',
+        actor: { id: 8, username: 'ida', avatarUrl: null },
+        entry: null,
+        diary: { id: 12, name: 'Our family', icon: '🏡' },
+      }),
     ]);
   });
 
@@ -102,6 +114,9 @@ describe('NotificationsService', () => {
     for (const table of ['entry_comments c', 'entry_likes l', 'comment_likes cl', 'user_follows f']) {
       expect(statement).toContain(`FROM ${table}`);
     }
+    // An invite to a shared diary, until the reader accepts or declines it
+    expect(statement).toContain("FROM diary_members dmi");
+    expect(statement).toContain("dmi.user_id = $1 AND dmi.status = 'invited'");
     // A request waiting for the reader's approval is told apart from a follow
     expect(statement).toContain("CASE f.status WHEN 'pending' THEN 'followRequest' ELSE 'follow' END");
     // Unread messages, one notification per conversation dated by its newest unread message

@@ -150,7 +150,7 @@ test.describe('public entries in real time', () => {
       entry: { id: 1, date: MINE.date, index: 1, title: null },
       comment: null,
       conversation: null,
-      moderation: null, aiAccess: null,
+      moderation: null, aiAccess: null, diary: null,
     });
     realtime.push({ type: 'activity' });
 

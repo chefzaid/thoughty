@@ -15,6 +15,7 @@ import { ENTRY_WORDS_SQL } from '@/modules/stats/stats-sql';
 import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.service';
 import { RereadReminderService } from '@/modules/reread-reminders/reread-reminders.service';
 import { PersonDatesService } from '@/modules/people/person-dates.service';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 
 /** Entries "On this day" shows at most. */
 export const ON_THIS_DAY_LIMIT = 10;
@@ -55,6 +56,7 @@ export class EntriesQueryService {
     private readonly timeCapsules: TimeCapsuleService,
     private readonly rereadReminders: RereadReminderService,
     private readonly personDates: PersonDatesService,
+    private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
 
   async getTagUsage(userId: number): Promise<{ tags: Array<{ tag: string; count: number }> }> {
@@ -201,10 +203,11 @@ export class EntriesQueryService {
     return entities[0] ? { entry: entities[0], yearsAgo: on.year - Number.parseInt(raw[0].entry_year, 10) } : null;
   }
 
+  /** The entry's earlier versions, newest first, with who replaced each; for any member of its shared diary too. */
   async getRevisions(userId: number, entryId: number): Promise<EntryRevision[]> {
-    const entry = await this.entryRepository.findOne({
-      where: { id: entryId, userId },
-    });
+    const entry =
+      (await this.entryRepository.findOne({ where: { id: entryId, userId } })) ??
+      (await this.sharedDiaries.findMemberEntry(userId, entryId));
 
     if (!entry) {
       throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
@@ -215,9 +218,14 @@ export class EntriesQueryService {
       return [];
     }
 
-    return this.revisionRepository.find({
-      where: { entryId, userId },
-      order: { createdAt: 'DESC' },
-    });
+    return this.revisionRepository
+      .createQueryBuilder('r')
+      .leftJoin('r.editor', 'editor')
+      .addSelect(['editor.id', 'editor.username', 'editor.avatarUrl', 'editor.deletedAt'])
+      .where('r.entry_id = :entryId', { entryId })
+      .andWhere('r.user_id = :authorId', { authorId: entry.userId })
+      .orderBy('r.created_at', 'DESC')
+      .addOrderBy('r.id', 'DESC')
+      .getMany();
   }
 }

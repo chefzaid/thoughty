@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Keep separate diaries',
   summary: 'Make a diary for each part of your life, each with its own name, emoji, color and settings.',
   route: '/diaries',
-  related: ['move-to-diary', 'tags', 'first-entry', 'writing-goals', 'diary-ai-choice', 'pin-lock', 'writing-reminder-email'],
+  related: ['move-to-diary', 'tags', 'first-entry', 'writing-goals', 'diary-ai-choice', 'pin-lock', 'writing-reminder-email', 'shared-diaries'],
   sections: [
     {
       heading: 'Create a diary',
@@ -43,6 +43,7 @@ const article: HelpArticle = {
   tips: [
     'A **Default template** starts every new entry of the diary from a template, while the composer is empty.',
     'The **AI** choice can keep a diary away from every AI feature: **On**, **Off**, **Ask each time** or **My own model only**.',
+    'To write a diary with other writers, press **Share** on it: see Write a diary together.',
   ],
   limits: [
     'Two diaries cannot have the same name, whatever the capital letters.',

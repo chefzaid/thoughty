@@ -1,4 +1,5 @@
 import { DataSource, type Repository } from 'typeorm';
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
 import {
   createPostgresTestDatabase,
@@ -40,6 +41,7 @@ describePostgres('PostgreSQL inline images', () => {
       inlineImages,
       featureFlagsWith(),
       new EntryAudienceService(dataSource),
+      sharedDiaryAccessOn(dataSource),
     );
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });

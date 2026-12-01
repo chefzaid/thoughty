@@ -14,3 +14,4 @@ export * from './content-lock';
 export * from './diary-ai';
 export * from './realtime';
 export * from './entry-audience';
+export * from './shared-diaries';

@@ -1,9 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Diary, Entry } from '@/database/entities';
 import { apiError } from '@/common/errors';
 import { ContentLockedException, assertEntryUnlocked, isContentUnlocked } from '@/common/content-lock';
+import { diaryIsSharedSql } from '@/common/shared-diaries';
 import { ContentPinService } from './content-pin.service';
 
 /**
@@ -33,15 +34,21 @@ export class ContentLocksService {
     return this.entryRepository.findOneOrFail({ where: { id, userId }, relations: { diary: true, attachments: true } });
   }
 
-  async setDiaryLocked(userId: number, id: number, locked: boolean): Promise<Diary> {
+  async setDiaryLocked(userId: number, id: number, locked: boolean): Promise<Diary & { coWriterCount: number }> {
     const diary = await this.diaryRepository.findOne({ where: { id, userId } });
     if (!diary) throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
     if (locked) {
+      // The owner's PIN would hide every member's entries from the others (ADR 0026)
+      const [shared] = (await this.diaryRepository.query(`SELECT ${diaryIsSharedSql('$1')} AS shared`, [id])) as {
+        shared: boolean;
+      }[];
+      if (shared?.shared) throw apiError(ConflictException, 'SHARED_DIARY_LOCKED_OUT');
       await this.pins.assertPinSet(userId);
     } else if (diary.isLocked && !isContentUnlocked(userId)) {
       throw apiError(ContentLockedException, 'CONTENT_LOCKED');
     }
     await this.diaryRepository.update({ id, userId }, locked ? { isLocked: true, visibility: 'private' } : { isLocked: false });
-    return this.diaryRepository.findOneOrFail({ where: { id, userId } });
+    // A locked diary is never shared, and a diary just unlocked has not been yet
+    return Object.assign(await this.diaryRepository.findOneOrFail({ where: { id, userId } }), { coWriterCount: 0 });
   }
 }

@@ -4,7 +4,7 @@ import { resolveDiaryColor, withAlpha } from '../../utils/diaryColors';
 import type { Diary as ApiDiary } from '../../types';
 
 /** The diary fields the tabs read. */
-type Diary = Pick<ApiDiary, 'id' | 'name' | 'icon' | 'color' | 'isDefault'>;
+type Diary = Pick<ApiDiary, 'id' | 'name' | 'icon' | 'color' | 'isDefault'> & Partial<Pick<ApiDiary, 'coWriterCount'>>;
 
 interface DiaryTabsProps {
     readonly diaries: Diary[];
@@ -41,6 +41,8 @@ function DiaryTabs({ diaries, currentDiaryId, onDiaryChange, onManageDiaries, th
                 {/* Individual Diary Tabs */}
                 {diaries.map(diary => {
                     const diaryAccent = resolveDiaryColor(diary);
+                    // Shared with co-writers, the writer's own or another writer's
+                    const shared = (diary.coWriterCount ?? 0) > 0;
 
                     return (
                         <button
@@ -48,7 +50,7 @@ function DiaryTabs({ diaries, currentDiaryId, onDiaryChange, onManageDiaries, th
                             type="button"
                             className={`diary-tab ${currentDiaryId === diary.id ? 'active' : ''} ${diary.isDefault ? 'default' : ''}`}
                             onClick={() => { onDiaryChange(diary.id); }}
-                            title={diary.name}
+                            title={shared ? `${diary.name} · ${t('sharedDiaryBadge')}` : diary.name}
                             style={{
                                 '--diary-accent': diaryAccent,
                                 '--diary-accent-soft': withAlpha(diaryAccent, currentDiaryId === diary.id ? 0.22 : 0.12),
@@ -58,6 +60,7 @@ function DiaryTabs({ diaries, currentDiaryId, onDiaryChange, onManageDiaries, th
                             <span className="diary-accent-dot" />
                             <span className="diary-name">{diary.name}</span>
                             {diary.isDefault && <span className="default-badge">★</span>}
+                            {shared && <span className="codicon codicon-organization diary-shared-mark" role="img" aria-label={t('sharedDiaryBadge')} />}
                         </button>
                     );
                 })}

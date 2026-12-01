@@ -165,6 +165,10 @@ export function createDefaultFetchResponse(url: string) {
   if (url.includes('/api/push-subscriptions')) {
     return createJsonResponse({ available: false, publicKey: null, devices: [] });
   }
+  // No diary is shared with the writer, and none of theirs has a co-writer or an invite
+  if (url.includes('/api/diaries/shared') || url.includes('/api/diary-invites')) {
+    return createJsonResponse(url.includes('/api/diary-invites') ? { invites: [] } : []);
+  }
   if (url.includes('/api/diaries')) {
     return createJsonResponse([makeDiary({ id: 1, name: 'My Diary', isDefault: true })]);
   }

@@ -177,6 +177,8 @@ interface EditFormProps {
     onRemoveEditAttachment?: (id: number) => void;
     onSaveEdit: () => void;
     onCancelEdit: () => void;
+    /** Another member's entry of a shared diary: its place, diary, files and readers stay its writer's to change. */
+    othersEntry?: boolean;
     t: TranslationFn;
 }
 
@@ -217,6 +219,7 @@ export function EditForm({
     onRemoveEditAttachment,
     onSaveEdit,
     onCancelEdit,
+    othersEntry = false,
     t,
 }: Readonly<EditFormProps>) {
     const isDark = config.theme !== 'light';
@@ -320,7 +323,7 @@ export function EditForm({
                     t={t}
                 />
             )}
-            {locationShown && editLocation && setEditLocation && (
+            {!othersEntry && locationShown && editLocation && setEditLocation && (
                 <EntryLocationField
                     id={`${fieldId}-location`}
                     value={editLocation}
@@ -352,7 +355,7 @@ export function EditForm({
                         t={t}
                     />
                 )}
-                {setEditDiaryId && (
+                {setEditDiaryId && !othersEntry && (
                     <EntryDiaryField
                         id={`${fieldId}-diary`}
                         diaries={diaries}
@@ -394,7 +397,7 @@ export function EditForm({
                     t={t}
                 />
                 {dictation.button}
-                {onAddEditFile && (
+                {onAddEditFile && !othersEntry && (
                     <AttachmentUpload
                         pendingFiles={editPendingFiles || []}
                         uploadedAttachments={editExistingAttachments || []}
@@ -406,7 +409,7 @@ export function EditForm({
                         t={t}
                     />
                 )}
-                <EntryVisibilityControls
+                {!othersEntry && <EntryVisibilityControls
                     visibility={editVisibility}
                     onToggle={() => setEditVisibility(nextToggledVisibility)}
                     // While public sharing is off the editor can make an entry private, not public
@@ -424,7 +427,7 @@ export function EditForm({
                     theme={config.theme}
                     language={resolveLanguage(config.language)}
                     t={t}
-                />
+                />}
             </div>
             <div className="flex gap-2">
                 <button type="button"

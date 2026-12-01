@@ -14,6 +14,7 @@ const MESSAGE_KEYS: Record<Exclude<AppNotification['type'], 'message' | 'moderat
     followRequest: 'notificationFollowRequest',
     aiChatLike: 'notificationAiChatLike',
     aiChatComment: 'notificationAiChatComment',
+    diaryInvite: 'notificationDiaryInvite',
 };
 
 const ICONS: Record<AppNotification['type'], string> = {
@@ -27,6 +28,7 @@ const ICONS: Record<AppNotification['type'], string> = {
     aiAccess: 'sparkle',
     aiChatLike: 'heart',
     aiChatComment: 'comment',
+    diaryInvite: 'book',
 };
 
 /**
@@ -72,6 +74,11 @@ export function notificationMessage(notification: AppNotification, language: str
         return quiet
             ? t('notificationMessageQuiet', { username })
             : pluralPhrase(t, 'notificationMessage', count, listLanguage, { username });
+    }
+    // An invite to write in another writer's shared diary, named with its icon
+    if (notification.type === 'diaryInvite') {
+        const diary = notification.diary;
+        return t('notificationDiaryInvite', { username, diary: diary ? `${diary.icon} ${diary.name}` : '' });
     }
     let entryLabel = '';
     if (entry?.title) {

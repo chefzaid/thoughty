@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Edit an entry and see its history',
   summary: 'Change an entry at any time. Each earlier version is kept, and you can read or delete it.',
   route: '/journal',
-  related: ['recycle-bin', 'move-to-diary', 'composer', 'rephrase'],
+  related: ['recycle-bin', 'move-to-diary', 'composer', 'rephrase', 'shared-diaries'],
   sections: [
     {
       heading: 'Edit an entry',
@@ -36,6 +36,7 @@ const article: HelpArticle = {
   tips: [
     'Each time you save a change, the version before it goes into the history.',
     'Ticking a task from the journal is a change too, and it is kept in the history.',
+    'In a shared diary, any member can edit an entry, and each earlier version says who changed it.',
   ],
   limits: [
     'A sealed time capsule cannot be edited until it opens, and it has no history.',

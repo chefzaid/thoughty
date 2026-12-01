@@ -1,3 +1,4 @@
+import { isMemberEntry, isSharedWithReader, revisionBefore } from './mockApp.routes.shared-diaries';
 import {
   moveToTrash,
   sortEntries,
@@ -42,8 +43,11 @@ export function getFilteredEntries(
   state: MockAppState,
   searchParams: URLSearchParams,
 ): { filtered: MockEntry[]; searchResults: Map<number, MockSearchResult> | null; leadOf: (entry: MockEntry) => number } {
-  // Like `EntryListService`, only the writer's own entries
-  let filtered = sortEntries(ownEntries(state));
+  // Like `EntryListService`, only the writer's own entries, and in a diary shared with them every member's
+  const sharedDiaryId = Number(searchParams.get('diaryId'));
+  let filtered = sortEntries(isSharedWithReader(state, sharedDiaryId)
+    ? state.entries.filter((entry) => isOwnEntry(entry, state) || (entry.diaryId === sharedDiaryId && isMemberEntry(state, entry)))
+    : ownEntries(state));
   const search = (searchParams.get('search') || '').trim();
   const sort = searchParams.get('sort') || 'relevance';
   const tags = (searchParams.get('tags') || '').split(',').filter(Boolean);
@@ -182,9 +186,11 @@ async function handleEntriesCollectionRoute({ route, request, pathname, state }:
 }
 
 async function handleEntryMutationRoutes({ route, request, pathname, searchParams, state }: RouteContext): Promise<boolean> {
-  // The API changes an entry found by id among the writer's own only: anyone else's is not found
+  // The API changes an entry found by id among the writer's own, and other members' in a diary shared with them,
+  // only: anyone else's is not found
   const byId = /^\/api\/entries\/(\d+)(?:\/(?:tasks|favorite|visibility|archive))?$/.exec(pathname);
-  if (byId && request.method() !== 'GET' && state.entries.some((entry) => entry.id === Number(byId[1]) && !isOwnEntry(entry, state))) {
+  if (byId && request.method() !== 'GET'
+    && state.entries.some((entry) => entry.id === Number(byId[1]) && !isOwnEntry(entry, state) && !isMemberEntry(state, entry))) {
     await fulfillApiError(route, 404, 'ENTRY_NOT_FOUND', 'Entry not found');
     return true;
   }
@@ -324,23 +330,7 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
         return entry;
       }
 
-      state.revisions[entryId] = [
-        ...(state.revisions[entryId] || []),
-        {
-          id: Date.now(),
-          entryId,
-          content: entry.content,
-          title: entry.title ?? null,
-          timeOfDay: entry.time_of_day ?? null,
-          mood: entry.mood ?? null,
-          feelings: entry.feelings ?? [],
-          tags: entry.tags,
-          date: entry.date,
-          visibility: entry.visibility,
-          format: entry.format || 'plain',
-          createdAt: new Date().toISOString(),
-        },
-      ];
+      state.revisions[entryId] = [...(state.revisions[entryId] || []), revisionBefore(state, entry)];
 
       const updated: MockEntry = {
         ...entry,
@@ -367,6 +357,12 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
 
   if (updateMatch && request.method() === 'DELETE') {
     const entryId = Number(updateMatch[1]);
+    // Another member's entry of a shared diary goes to the bin as well
+    const member = state.entries.find((entry) => entry.id === entryId && isMemberEntry(state, entry));
+    if (member) {
+      state.trash.push({ ...member, deletedAt: new Date().toISOString() });
+      state.entries = state.entries.filter((entry) => entry !== member);
+    }
     moveToTrash(state, (entry) => entry.id === entryId);
     await fulfillJson(route, { success: true });
     return true;
@@ -395,20 +391,7 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
     // Like the server, a run of ticks keeps one revision: the version from before the first tick
     const latest = state.revisions[entryId]?.at(-1);
     if (content !== entry.content && (!latest || withoutTicks(latest.content) !== withoutTicks(entry.content))) {
-      state.revisions[entryId] = [...(state.revisions[entryId] || []), {
-        id: Date.now(),
-        entryId,
-        content: entry.content,
-        title: entry.title ?? null,
-        timeOfDay: entry.time_of_day ?? null,
-        mood: entry.mood ?? null,
-        feelings: entry.feelings ?? [],
-        tags: entry.tags,
-        date: entry.date,
-        visibility: entry.visibility,
-        format: entry.format || 'plain',
-        createdAt: new Date().toISOString(),
-      }];
+      state.revisions[entryId] = [...(state.revisions[entryId] || []), revisionBefore(state, entry)];
     }
     state.entries = state.entries.map((candidate) => (candidate.id === entryId ? { ...candidate, content } : candidate));
     await fulfillJson(route, toEntryMutationResponse(state, entryId));

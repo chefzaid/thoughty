@@ -3,7 +3,8 @@ import { apiError } from '@/common/errors';
 import { DataSource } from 'typeorm';
 import { Entry, EntryRevision } from '@/database/entities';
 import { setTaskListItem, withoutTaskStates } from '@/common/utils';
-import { entryRevisionSnapshot } from './entries-command.service';
+import { entryRevisionSnapshot } from './entry-snapshots';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 import { UpdateEntryTaskDto } from './dto';
 import { assertEntryNotSealed } from '@/modules/time-capsules/time-capsule.guard';
 import { assertEntryUnlocked } from '@/common/content-lock';
@@ -38,7 +39,10 @@ export function revisionCoversTicks(revision: EntryRevision | null, entry: Entry
 /** Ticking the task list items of Markdown entries from the journal. */
 @Injectable()
 export class EntryTaskListService {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly sharedDiaries: SharedDiaryAccessService,
+  ) {}
 
   /**
    * Sets one task of an entry as done or not, by its line (and, from the open tasks list, its text). The entry is locked while it changes, so ticks sent
@@ -48,7 +52,10 @@ export class EntryTaskListService {
   async setTask(userId: number, id: number, dto: UpdateEntryTaskDto): Promise<{ success: boolean; entry: Entry }> {
     return this.dataSource.transaction(async (manager) => {
       const entries = manager.getRepository(Entry);
-      const entry = await entries.findOne({ where: { id, userId }, lock: { mode: 'pessimistic_write' } });
+      // Any member of a shared diary ticks any of its entries' tasks (ADR 0026)
+      const entry =
+        (await entries.findOne({ where: { id, userId }, lock: { mode: 'pessimistic_write' } })) ??
+        (await this.sharedDiaries.findMemberEntry(userId, id, { manager, lock: true }));
       if (!entry) {
         throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
       }
@@ -69,7 +76,7 @@ export class EntryTaskListService {
       const revisions = manager.getRepository(EntryRevision);
       const latest = await revisions.findOne({ where: { entryId: entry.id }, order: { createdAt: 'DESC', id: 'DESC' } });
       if (!revisionCoversTicks(latest, entry, new Date())) {
-        await revisions.save(entryRevisionSnapshot(entry));
+        await revisions.save(entryRevisionSnapshot(entry, userId));
       }
 
       entry.content = content;

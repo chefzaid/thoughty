@@ -1,0 +1,123 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import type { Entry } from '../../types';
+import { getTranslation } from '../../utils/translations';
+import EntryViewMode from './EntryViewMode';
+import { EditForm } from './EntriesList.helpers';
+import { createEntryViewModeProps, mockEntries, mockRevisions } from './EntriesList.test-utils';
+
+const en = (key: string, params?: Record<string, string | number>) => getTranslation('en', key, params);
+const byMaya: Entry = { ...mockEntries[0], user_id: 2, author: { id: 2, username: 'maya', avatarUrl: null, you: false, formerMember: false } };
+const byMe: Entry = { ...mockEntries[0], author: { id: 1, username: 'ana', avatarUrl: null, you: true, formerMember: false } };
+
+/** An entry card of a shared diary (ADR 0026): who wrote it, and what another member's entry offers. */
+describe('EntryViewMode in a shared diary', () => {
+  it('names another member as its writer and leaves who reads it, its pin, sharing, reminder and AI to them', async () => {
+    const user = userEvent.setup();
+    const onToggleVisibility = vi.fn();
+    render(<EntryViewMode {...createEntryViewModeProps({
+      entry: byMaya,
+      t: en,
+      onToggleVisibility,
+      onDiscuss: vi.fn(),
+      onSummarize: vi.fn(),
+      onMoveToDiary: vi.fn(),
+      diaries: [{ id: 1, name: 'Work', icon: '💼' }, { id: 2, name: 'Family', icon: '🏡' }] as never,
+    })} />);
+
+    expect(screen.getByText('Written by maya')).toBeInTheDocument();
+    const visibility = screen.getByRole('img', { name: 'Only maya can change who reads this entry' });
+    await user.click(visibility);
+    expect(onToggleVisibility).not.toHaveBeenCalled();
+    expect(screen.queryByTitle('Pin entry')).toBeNull();
+    expect(screen.queryByTitle('Discuss this entry')).toBeNull();
+
+    await user.click(screen.getByLabelText('More actions'));
+    for (const action of ['Share entry', 'Summarize', 'Move to diary…']) {
+      expect(screen.queryByTitle(action)).toBeNull();
+    }
+    expect(screen.getByTitle('Edit')).toBeInTheDocument();
+    expect(screen.getByTitle('Archive entry')).toBeInTheDocument();
+    expect(screen.getByTitle('Delete')).toBeInTheDocument();
+  });
+
+  it('keeps every action on the reader’s own entry of a shared diary, and says they wrote it', async () => {
+    const user = userEvent.setup();
+    const onToggleVisibility = vi.fn();
+    render(<EntryViewMode {...createEntryViewModeProps({ entry: byMe, t: en, onToggleVisibility })} />);
+
+    expect(screen.getByText('Written by you')).toBeInTheDocument();
+    await user.click(screen.getByTitle('Private - only you can see'));
+    expect(onToggleVisibility).toHaveBeenCalledWith(byMe);
+    expect(screen.getByTitle('Pin entry')).toBeInTheDocument();
+  });
+
+  it('shows in a shared diary’s history who replaced each version, and offers no deletion of another member’s', async () => {
+    const user = userEvent.setup();
+    const revisions = [{ ...mockRevisions[0]!, editedBy: { id: 3, username: 'sam', avatarUrl: null } }];
+    render(<EntryViewMode {...createEntryViewModeProps({
+      entry: byMaya,
+      t: en,
+      onFetchHistory: vi.fn().mockResolvedValue(revisions),
+      onDeleteRevision: vi.fn(),
+    })} />);
+
+    await user.click(screen.getByLabelText('More actions'));
+    await user.click(screen.getByTitle('View history'));
+
+    expect(await screen.findByText('· Changed by sam', { exact: false })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+  });
+
+  it('names no editor outside a shared diary', async () => {
+    const user = userEvent.setup();
+    render(<EntryViewMode {...createEntryViewModeProps({
+      t: en,
+      onFetchHistory: vi.fn().mockResolvedValue([{ ...mockRevisions[0]!, editedBy: { id: 1, username: 'ana', avatarUrl: null } }]),
+    })} />);
+
+    await user.click(screen.getByLabelText('More actions'));
+    await user.click(screen.getByTitle('View history'));
+    await screen.findByText(/Revision/);
+    expect(screen.queryByText(/Changed by/)).toBeNull();
+  });
+});
+
+describe('EditForm for another member’s entry', () => {
+  it('leaves out its place, diary, files and who reads it', () => {
+    render(
+      <EditForm
+        config={{ theme: 'dark', language: 'en', entryLocation: true } as never}
+        editText="Lunch"
+        setEditText={vi.fn()}
+        editLocation={{ name: 'Home', latitude: null, longitude: null } as never}
+        setEditLocation={vi.fn()}
+        editDate={new Date('2024-01-15')}
+        setEditDate={vi.fn()}
+        allTags={[]}
+        tagMetadata={{}}
+        editTags={[]}
+        setEditTags={vi.fn()}
+        editVisibility="private"
+        setEditVisibility={vi.fn()}
+        editFormat="plain"
+        setEditFormat={vi.fn()}
+        diaries={[{ id: 1, name: 'Work' }, { id: 2, name: 'Family' }] as never}
+        setEditDiaryId={vi.fn()}
+        onAddEditFile={vi.fn()}
+        onSaveEdit={vi.fn()}
+        onCancelEdit={vi.fn()}
+        othersEntry
+        t={en}
+      />,
+    );
+
+    expect(screen.getByDisplayValue('Lunch')).toBeInTheDocument();
+    expect(screen.queryByDisplayValue('Home')).toBeNull();
+    expect(screen.queryByRole('combobox', { name: /Diary/ })).toBeNull();
+    expect(screen.queryByTitle('Private')).toBeNull();
+    expect(screen.queryByText(/Attach/)).toBeNull();
+  });
+});

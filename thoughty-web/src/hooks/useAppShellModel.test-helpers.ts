@@ -146,6 +146,7 @@ export function stubShellModelHooks() {
     setCurrentDiaryId,
     fetchDiaries,
     diaries: [{ id: 9, name: 'Work', icon: 'W' }],
+    journalDiaries: [{ id: 9, name: 'Work', icon: 'W' }],
     handleCreateDiary: vi.fn(),
     handleDeleteDiary: vi.fn(),
     handleReorderDiaries: vi.fn(),

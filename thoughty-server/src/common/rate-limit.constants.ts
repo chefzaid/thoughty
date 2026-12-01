@@ -19,6 +19,8 @@ export const RATE_LIMITS = {
   passwordRecovery: { limit: 3, ttl: ONE_HOUR_MS },
   accountSecurity: { limit: 5, ttl: ONE_HOUR_MS },
   socialWrite: { limit: 30, ttl: FIFTEEN_MINUTES_MS },
+  // Invites to write in a shared diary: each reaches another writer's bell, so few an hour.
+  diaryInvite: { limit: 20, ttl: ONE_HOUR_MS },
   // Messages: a conversation is read again every 20 seconds while it is open, and a chat sends many lines.
   messagesRead: { limit: 300, ttl: FIFTEEN_MINUTES_MS },
   messageWrite: { limit: 120, ttl: FIFTEEN_MINUTES_MS },

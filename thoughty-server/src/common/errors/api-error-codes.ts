@@ -16,7 +16,7 @@ export const API_ERROR_MESSAGES = {
   SERVICE_UNAVAILABLE: 'Service unavailable',
   BAD_GATEWAY: 'Bad gateway',
   INTERNAL_ERROR: 'Internal server error',
-  // A feature switched off by its runtime flag (`ai`, `bookConverter`, `cloudSync`, `publicSharing`); 503.
+  // A feature switched off by its runtime flag (`ai`, `bookConverter`, `cloudSync`, `publicSharing`, `sharedDiaries`); 503.
   FEATURE_DISABLED: 'This feature is turned off for now',
 
   // Sign-in, registration and sessions.
@@ -297,6 +297,17 @@ export const API_ERROR_MESSAGES = {
   PUSH_SERVICE_UNSUPPORTED: 'This browser’s push service is not supported',
   PUSH_DEVICE_LIMIT_REACHED: 'Too many devices have reminders on; remove one first',
   PUSH_DEVICE_NOT_FOUND: 'Device not found',
+
+  // Shared diaries (`/api/diaries/:diaryId/members`, `/api/diary-invites`), ADR 0026.
+  SHARED_DIARY_FULL: 'This diary already has 20 writers, invites included',
+  SHARED_DIARY_OWNER_ONLY: 'Only the owner of this diary can do this',
+  SHARED_DIARY_NOT_SHAREABLE: 'Your default diary, a locked diary and your memoir diary cannot be shared',
+  SHARED_DIARY_ALREADY_MEMBER: 'This writer is already in this diary or invited to it',
+  // 409: a diary with co-writers or invites cannot be locked or become the default diary.
+  SHARED_DIARY_LOCKED_OUT: 'A shared diary cannot be locked or made your default diary',
+  SHARED_DIARY_INVITE_NOT_FOUND: 'Invite not found',
+  // 403: only an entry's writer makes it public or shares it with selected people, pins it or deletes its history.
+  SHARED_DIARY_AUTHOR_ONLY: 'Only the writer of this entry can do this',
 } as const;
 
 export type ApiErrorCode = keyof typeof API_ERROR_MESSAGES;

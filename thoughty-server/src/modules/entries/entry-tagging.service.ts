@@ -7,6 +7,11 @@ import { AiService } from '@/modules/ai';
 import { ConfigService } from '@/modules/config';
 import { FeatureFlagsService } from '@/common/feature-flags';
 
+/** Tags as an entry keeps them: trimmed, cleaned, at most 50 characters each, each once. */
+export function sanitizeEntryTags(rawTags: string[]): string[] {
+  return [...new Set(rawTags.map((tag: string) => sanitizeString(tag.trim()).substring(0, 50)).filter(Boolean))];
+}
+
 @Injectable()
 export class EntryTaggingService {
   constructor(
@@ -19,9 +24,7 @@ export class EntryTaggingService {
 
   /** The tags an entry saves with: those given, then the AI's up to the writer's limit, unless its diary (`diaryId`) has AI off, asks before each AI request (saving is not a request the writer saw) or uses only the writer's own model. */
   async resolveSavedTags(userId: number, text: string, rawTags: string[], diaryId?: number | null): Promise<string[]> {
-    const sanitizedTags = [...new Set(rawTags
-      .map((tag: string) => sanitizeString(tag.trim()).substring(0, 50))
-      .filter(Boolean))];
+    const sanitizedTags = sanitizeEntryTags(rawTags);
 
     const config = await this.configService.getConfig(userId);
     const autoTagMaxTags = Number.parseInt(String(config.autoTagMaxTags || '0'), 10);

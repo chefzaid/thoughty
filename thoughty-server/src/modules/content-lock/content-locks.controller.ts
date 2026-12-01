@@ -23,7 +23,7 @@ export class EntryLockController {
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'The entry, withheld while the request is not unlocked', type: EntryMutationResponseDto })
   @ApiResponse({ status: 404, description: 'Entry not found' })
-  @ApiResponse({ status: 409, description: 'No PIN is set yet (`CONTENT_PIN_NOT_SET`)' })
+  @ApiResponse({ status: 409, description: 'No PIN is set yet (`CONTENT_PIN_NOT_SET`), or the diary is shared (`SHARED_DIARY_LOCKED_OUT`)' })
   @ApiResponse({ status: 423, description: 'Lifting the lock needs an unlocked request' })
   async setLocked(
     @CurrentUser() user: AuthenticatedUser,
@@ -46,7 +46,7 @@ export class DiaryLockController {
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'The diary', type: DiaryResponseDto })
   @ApiResponse({ status: 404, description: 'Diary not found' })
-  @ApiResponse({ status: 409, description: 'No PIN is set yet (`CONTENT_PIN_NOT_SET`)' })
+  @ApiResponse({ status: 409, description: 'No PIN is set yet (`CONTENT_PIN_NOT_SET`), or the diary is shared (`SHARED_DIARY_LOCKED_OUT`)' })
   @ApiResponse({ status: 423, description: 'Lifting the lock needs an unlocked request' })
   async setLocked(
     @CurrentUser() user: AuthenticatedUser,

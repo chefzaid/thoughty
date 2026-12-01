@@ -4,8 +4,8 @@ import { REPORT_REASONS, type ReportReason } from '@/database/entities';
 /**
  * What happened: a comment on your entry, a like on your entry or comment, a new follower, a request to follow
  * you waiting for your approval (Followers by approval), messages you have not read in a conversation, a
- * moderation decision about your entry or your sharing, an admin turning AI off for you or back on, or a like or
- * a comment on the AI chat you shared under an entry.
+ * moderation decision about your entry or your sharing, an admin turning AI off for you or back on, a like or
+ * a comment on the AI chat you shared under an entry, or an invite to write in another writer's diary.
  */
 export const notificationTypes = [
   'comment',
@@ -18,6 +18,7 @@ export const notificationTypes = [
   'aiAccess',
   'aiChatLike',
   'aiChatComment',
+  'diaryInvite',
 ] as const;
 export type NotificationType = (typeof notificationTypes)[number];
 
@@ -61,6 +62,18 @@ export class NotificationModerationDto {
 export class NotificationAiAccessDto {
   @ApiProperty({ example: false, description: 'false: AI was turned off for you; true: it is back on' })
   enabled!: boolean;
+}
+
+/** A diary you are invited to write in, by its name and icon. */
+export class NotificationDiaryDto {
+  @ApiProperty({ example: 12 })
+  id!: number;
+
+  @ApiProperty({ example: 'Our family' })
+  name!: string;
+
+  @ApiProperty({ example: '📓' })
+  icon!: string;
 }
 
 /** Who commented, liked, followed, asked to follow or wrote to you. */
@@ -194,6 +207,13 @@ export class NotificationDto {
     description: 'Whether AI is now off or back on for you (`aiAccess`); null otherwise',
   })
   aiAccess!: NotificationAiAccessDto | null;
+
+  @ApiProperty({
+    type: () => NotificationDiaryDto,
+    nullable: true,
+    description: 'The diary the actor invited you to write in (`diaryInvite`), until you accept or decline; null otherwise',
+  })
+  diary!: NotificationDiaryDto | null;
 }
 
 export class NotificationsResponseDto {

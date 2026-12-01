@@ -8,7 +8,7 @@ type QueryBuilderMock = Record<string, jest.Mock>;
 /** A query builder whose chained calls return itself and whose terminal calls resolve `result`. */
 function queryBuilder(result: { many?: unknown[]; count?: number; raw?: unknown[] } = {}): QueryBuilderMock {
   const qb: QueryBuilderMock = {};
-  for (const method of ['withDeleted', 'leftJoinAndSelect', 'select', 'addSelect', 'where', 'andWhere', 'orderBy', 'addOrderBy', 'skip', 'take', 'limit', 'groupBy', 'setLock', 'setOnLocked']) {
+  for (const method of ['withDeleted', 'leftJoin', 'leftJoinAndSelect', 'select', 'addSelect', 'where', 'andWhere', 'orderBy', 'addOrderBy', 'skip', 'take', 'limit', 'groupBy', 'setLock', 'setOnLocked']) {
     qb[method] = jest.fn().mockReturnValue(qb);
   }
   qb.getManyAndCount = jest.fn().mockResolvedValue([result.many ?? [], result.count ?? 0]);
@@ -45,6 +45,7 @@ describe('RecycleBinService', () => {
   let dataSource: { transaction: jest.Mock };
   let attachmentsService: { removeStoredFiles: jest.Mock };
   let configService: { getConfig: jest.Mock };
+  let sharedDiaries: { entryScope: jest.Mock };
   let service: RecycleBinService;
 
   beforeEach(() => {
@@ -63,20 +64,35 @@ describe('RecycleBinService', () => {
         ? [{ id: 1, isDefault: true }, { id: 2, isDefault: false }]
         : [])),
       delete: jest.fn().mockResolvedValue({ affected: 1 }),
+      query: jest.fn().mockResolvedValue([]),
     };
     dataSource = { transaction: jest.fn(async (work: (value: typeof manager) => unknown) => work(manager)) };
     attachmentsService = { removeStoredFiles: jest.fn().mockResolvedValue(undefined) };
     configService = { getConfig: jest.fn().mockResolvedValue({ maxPinnedEntries: '3' }) };
+    // Shared diaries off: the bin holds the writer's own entries
+    sharedDiaries = { entryScope: jest.fn(async (alias: string, reader: string) => `${alias}.user_id = ${reader}`) };
     service = new RecycleBinService(
       dataSource as never,
       entryRepository as never,
       attachmentRepository as never,
       attachmentsService as never,
       configService as never,
+      sharedDiaries as never,
     );
   });
 
   describe('list', () => {
+    it('says who wrote another member’s entry of a shared diary', async () => {
+      entryRepository.createQueryBuilder.mockReturnValue(queryBuilder({
+        many: [trashed({ userId: 8, deletedAt: new Date('2026-10-22T08:00:00Z'), user: { id: 8, username: 'ben', avatarUrl: null } as never })],
+        count: 1,
+      }));
+
+      const page = await service.list(7);
+
+      expect(page.entries[0].author).toEqual({ id: 8, username: 'ben', avatarUrl: null, you: false, formerMember: false });
+    });
+
     it('pages the writer’s trashed entries, newest deletion first, with their diary, files, and purge date', async () => {
       const qb = queryBuilder({
         many: [
@@ -138,6 +154,23 @@ describe('RecycleBinService', () => {
   });
 
   describe('restore', () => {
+    it('puts a shared diary’s entries back among each writer’s own entries of the day, in a diary shared with them', async () => {
+      sharedDiaries.entryScope.mockResolvedValue('(shared scope)');
+      manager.query.mockResolvedValue([{ diary_id: 9 }]);
+      managerEntries.createQueryBuilder
+        .mockReturnValueOnce(queryBuilder({ many: [trashed({ id: 12, diaryId: 9 }), trashed({ id: 20, userId: 8, diaryId: 9 })] }))
+        .mockReturnValue(queryBuilder({ raw: [] }));
+
+      await expect(service.restore(7, [12, 20])).resolves.toEqual({ success: true, restoredCount: 2, movedToDefaultCount: 0 });
+
+      expect(managerEntries.createQueryBuilder.mock.results[0].value.where).toHaveBeenCalledWith('(shared scope)', { userId: 7 });
+      expect(manager.query).toHaveBeenCalledWith(expect.stringContaining("FROM diary_members WHERE user_id = $1 AND status = 'active'"), [8]);
+      expect(managerEntries.update.mock.calls.map(([criteria, values]) => [criteria.id, criteria.userId, values.diaryId])).toEqual([
+        [12, 7, 9],
+        [20, 8, 9],
+      ]);
+    });
+
     it('puts entries back at the end of their day, in order', async () => {
       const selection = queryBuilder({
         many: [trashed({ id: 12, index: 1 }), trashed({ id: 14, index: 3 }), trashed({ id: 15, date: '2026-10-21', index: 1 })],

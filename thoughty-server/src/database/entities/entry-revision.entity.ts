@@ -5,10 +5,13 @@ import {
   ManyToOne,
   JoinColumn,
   CreateDateColumn,
+  Index,
 } from 'typeorm';
 import { Entry, TIME_OF_DAY_TRANSFORMER } from './entry.entity';
+import { User } from './user.entity';
 
 @Entity('entry_revisions')
+@Index('idx_entry_revisions_edited_by', ['editedBy'])
 export class EntryRevision {
   @PrimaryGeneratedColumn()
   id: number;
@@ -45,6 +48,17 @@ export class EntryRevision {
 
   @Column({ type: 'varchar', length: 20, default: 'private' })
   visibility: string;
+
+  /**
+   * Who made the edit that replaced this version: the entry's writer, or in a shared diary any of its members; null
+   * once that account is gone.
+   */
+  @Column({ name: 'edited_by', type: 'integer', nullable: true })
+  editedBy: number | null;
+
+  @ManyToOne(() => User, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'edited_by' })
+  editor?: User | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

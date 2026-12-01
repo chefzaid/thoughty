@@ -1,4 +1,5 @@
 import { DataSource, type Repository } from 'typeorm';
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import {
   createPostgresTestDatabase,
   describePostgres,
@@ -21,7 +22,7 @@ describePostgres('PostgreSQL entry titles and times of day', () => {
     database = await createPostgresTestDatabase();
     dataSource = database.dataSource;
     entries = dataSource.getRepository(Entry);
-    lookup = new EntryLookupService(entries, new EntrySearchService(entries));
+    lookup = new EntryLookupService(entries, new EntrySearchService(entries), sharedDiaryAccessOn(dataSource));
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });
 

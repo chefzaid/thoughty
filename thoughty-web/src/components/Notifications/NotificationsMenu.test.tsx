@@ -12,6 +12,11 @@ import { notificationIcon, notificationMessage } from './notificationMessage';
 
 const service = { list: vi.fn(), countUnread: vi.fn(), markRead: vi.fn() };
 
+// Answering an invite is DiaryInviteAnswer's own (SharedDiaries.test.tsx)
+vi.mock('../SharedDiaries/DiaryInviteAnswer', () => ({
+  default: ({ diaryId }: { diaryId: number }) => <span>{`answer invite ${diaryId}`}</span>,
+}));
+
 vi.mock('../../hooks/useAuthenticatedService', () => ({
   useAuthenticatedService: () => service,
 }));
@@ -29,7 +34,7 @@ const commentNotification: AppNotification = {
   entry: { id: 42, date: '2026-11-20', index: 1, title: 'Morning walk' },
   comment: { id: 7, excerpt: 'What a lovely morning' },
   conversation: null,
-  moderation: null, aiAccess: null,
+  moderation: null, aiAccess: null, diary: null,
 };
 const messageNotification: AppNotification = {
   id: 'message:9',
@@ -40,7 +45,7 @@ const messageNotification: AppNotification = {
   entry: null,
   comment: null,
   conversation: { id: 9, messageCount: 3, excerpt: 'See you on Sunday', group: null },
-  moderation: null, aiAccess: null,
+  moderation: null, aiAccess: null, diary: null,
 };
 const moderationNotification: AppNotification = {
   id: 'moderation:5',
@@ -51,7 +56,7 @@ const moderationNotification: AppNotification = {
   entry: { id: 42, date: '2026-11-20', index: 1, title: null },
   comment: null,
   conversation: null,
-  moderation: { action: 'request_private', reason: 'violence', deadline: '2026-12-02T12:00:00.000Z', until: null }, aiAccess: null,
+  moderation: { action: 'request_private', reason: 'violence', deadline: '2026-12-02T12:00:00.000Z', until: null }, aiAccess: null, diary: null,
 };
 const notifications: AppNotification[] = [
   commentNotification,
@@ -64,7 +69,7 @@ const notifications: AppNotification[] = [
     entry: null,
     comment: null,
     conversation: null,
-    moderation: null, aiAccess: null,
+    moderation: null, aiAccess: null, diary: null,
   },
 ];
 
@@ -303,6 +308,24 @@ describe('notificationMessage', () => {
       'maya a aimé votre commentaire sur l’entrée du 20 novembre 2026',
     );
     expect(notificationMessage(base, 'fr', fr)).toBe('maya a commenté « Morning walk »');
+  });
+
+  it('tells of an invite to write in another writer’s diary, with the diary’s icon, in each language', () => {
+    const invite = { ...base, type: 'diaryInvite' as const, entry: null, comment: null, diary: { id: 12, name: 'Our family', icon: '🏡' } };
+    expect(notificationMessage(invite, 'en', en)).toBe('maya invited you to write in 🏡 Our family');
+    expect(notificationMessage(invite, 'fr', fr)).toBe('maya vous a invité à écrire dans 🏡 Our family');
+    expect(notificationMessage({ ...invite, diary: null }, 'en', en)).toBe('maya invited you to write in ');
+    expect(notificationIcon(invite)).toBe('book');
+  });
+
+  it('offers to accept or decline an invite to a shared diary in the list', async () => {
+    const invite = { ...notifications[0]!, id: 'diaryInvite:12', type: 'diaryInvite' as const, entry: null, comment: null, diary: { id: 12, name: 'Our family', icon: '🏡' } };
+    service.list.mockResolvedValue({ data: { notifications: [invite], unreadCount: 1 }, error: null });
+    renderMenu();
+
+    fireEvent.click(await screen.findByRole('button', { name: /Notifications/ }));
+    expect(await screen.findByText('maya invited you to write in 🏡 Our family')).toBeInTheDocument();
+    expect(screen.getByText('answer invite 12')).toBeInTheDocument();
   });
 
   it('tells of a request to follow, and where to answer it', () => {

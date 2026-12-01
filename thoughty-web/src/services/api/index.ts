@@ -42,3 +42,4 @@ export * from './sharedAiChatService';
 export * from './adminService';
 export * from './messagesService';
 export * from './audiencesService';
+export * from './sharedDiariesService';

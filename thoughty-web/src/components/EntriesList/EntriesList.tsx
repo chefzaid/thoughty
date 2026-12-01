@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState as useLocalState, type Dispatch, type KeyboardEvent, type PointerEvent, type ReactNode, type SetStateAction } from 'react';
+import { isOtherMembersEntry } from '../SharedDiaries/sharedEntries';
 import 'react-datepicker/dist/react-datepicker.css';
 import { useSpeech, type SpeechEntry } from '../../hooks/useSpeech';
 import type { Attachment, Config, Diary, Entry, GroupedEntries, SourceEntryInfo, TranslationFunction as TranslationFn } from '../../types';
@@ -449,6 +450,7 @@ function EntriesList({
                                             onRemoveEditAttachment={onRemoveEditAttachment}
                                             onSaveEdit={onSaveEdit}
                                             onCancelEdit={onCancelEdit}
+                                            othersEntry={isOtherMembersEntry(entry)}
                                             t={t}
                                         />
                                     ) : (

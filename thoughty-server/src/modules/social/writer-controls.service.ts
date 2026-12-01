@@ -1,3 +1,4 @@
+import { partBlockedWriters } from '@/modules/shared-diaries/shared-diary-departure';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, type ObjectLiteral, Repository, type SelectQueryBuilder } from 'typeorm';
@@ -95,8 +96,9 @@ export class WriterControlsService {
 
   /**
    * A block ends the follows both ways, takes each writer's entries out of the other's Saved list and each out of
-   * the entries the other shared with selected people and their lists, in one transaction; the block itself then
-   * keeps them apart. Unblocking brings none of it back.
+   * the entries the other shared with selected people and their lists, and each out of the diaries the other owns
+   * (what they wrote there stays, as the owner's: ADR 0026), in one transaction; the block itself then keeps them
+   * apart. Unblocking brings none of it back.
    */
   async setBlocked(
     userId: number,
@@ -130,6 +132,7 @@ export class WriterControlsService {
       );
       await manager.query(FORGET_READER_SQL, [userId, targetUserId]);
       await manager.query(FORGET_READER_SQL, [targetUserId, userId]);
+      await partBlockedWriters(manager, userId, targetUserId);
     });
     return { userId: targetUserId, blocked: true };
   }

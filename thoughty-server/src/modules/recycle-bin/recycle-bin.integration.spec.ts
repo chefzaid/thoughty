@@ -1,4 +1,5 @@
 import { DataSource, type Repository } from 'typeorm';
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
 import {
   createPostgresTestDatabase,
@@ -67,8 +68,9 @@ describePostgres('PostgreSQL recycle bin', () => {
       new EntryInlineImagesService(attachments, entries),
       featureFlagsWith(),
       new EntryAudienceService(dataSource),
+      sharedDiaryAccessOn(dataSource),
     );
-    queries = new EntriesQueryService(entries, revisions, timeCapsuleServiceOn(dataSource), rereadReminderServiceOn(dataSource), personDatesServiceOn(dataSource));
+    queries = new EntriesQueryService(entries, revisions, timeCapsuleServiceOn(dataSource), rereadReminderServiceOn(dataSource), personDatesServiceOn(dataSource), sharedDiaryAccessOn(dataSource));
     removeStoredFiles = jest.fn().mockResolvedValue(undefined);
     bin = new RecycleBinService(
       dataSource,
@@ -76,6 +78,7 @@ describePostgres('PostgreSQL recycle bin', () => {
       attachments,
       { removeStoredFiles } as never,
       configService as never,
+      sharedDiaryAccessOn(dataSource),
     );
     diariesService = new DiariesService(diaries, new DiaryEntryTransferService(entries));
   });

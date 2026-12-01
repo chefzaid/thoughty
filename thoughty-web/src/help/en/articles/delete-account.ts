@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Delete your account',
   summary: 'What deleting your account does, how to do it, and what happens in the 30 days after.',
   route: '/profile',
-  related: ['download-your-data', 'export-entries', 'what-is-encrypted', 'contact-support'],
+  related: ['download-your-data', 'export-entries', 'what-is-encrypted', 'contact-support', 'shared-diaries'],
   sections: [
     {
       heading: 'Before you start',
@@ -39,6 +39,7 @@ const article: HelpArticle = {
   limits: [
     'Signing in to a deleted account fails. With Google or single sign-on, it says “This account has been deleted. Contact support if you think this is a mistake.”',
     'If you did not ask for it, write at once from the Contact page, as the email says.',
+    'Deleting your account takes you out of every shared diary at once. The co-writers of your diaries get their entries back in their own default diary, and what you wrote in others’ diaries is deleted with your account.',
   ],
 };
 

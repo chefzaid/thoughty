@@ -58,7 +58,7 @@ export class DiariesController {
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'Delete a diary (entries moved to default diary)' })
+  @ApiOperation({ summary: 'Delete a diary (your entries move to your default diary, and each co-writer’s to theirs)' })
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Diary deleted', type: SuccessResponseDto })
   @ApiResponse({ status: 400, description: 'Cannot delete default diary' })
@@ -76,6 +76,7 @@ export class DiariesController {
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Default diary set', type: DiaryResponseDto })
   @ApiResponse({ status: 404, description: 'Diary not found' })
+  @ApiResponse({ status: 409, description: 'The diary is shared, with co-writers or invites (`SHARED_DIARY_LOCKED_OUT`)' })
   async setDefault(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseIntPipe) id: number,

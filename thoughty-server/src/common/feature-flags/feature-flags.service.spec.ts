@@ -135,6 +135,7 @@ describe('FeatureFlagsService', () => {
         bookConverter: true,
         cloudSync: false,
         publicSharing: true,
+        sharedDiaries: true,
       });
       expect(fetch).toHaveBeenCalledWith('http://thoughty-unleash:4242/api/client/features', expect.objectContaining({
         headers: expect.objectContaining({ Authorization: 'default:production.unleash-secret' }),

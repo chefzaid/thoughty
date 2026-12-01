@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsOptional, Max, Min } from 'class-validator';
 import { StrictBoolean, StrictInt } from '@/common/validation';
+import { EntryAuthorDto } from '@/modules/entries/dto/entry-response.dto';
 
 /** How long a deleted entry stays in the recycle bin before it is removed for good. */
 export const RECYCLE_BIN_RETENTION_DAYS = 30;
@@ -99,6 +100,12 @@ export class TrashedEntryDto {
 
   @ApiProperty({ example: '2026-11-21T08:30:00.000Z', format: 'date-time', description: 'When the entry is removed for good' })
   purgeAt!: string;
+
+  @ApiPropertyOptional({
+    type: EntryAuthorDto,
+    description: 'Another member’s entry of a diary shared with you, or one a co-writer left behind: who wrote it',
+  })
+  author?: EntryAuthorDto;
 }
 
 export class RecycleBinListResponseDto {

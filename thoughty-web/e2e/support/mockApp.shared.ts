@@ -12,6 +12,7 @@ import type { MockFeatureFlags } from "./mockApp.feature-flags";
 import type { MockBookVersion } from "./mockApp.routes.books";
 import type { components } from "../../src/generated/openapi";
 import { DEFAULT_CLOUD_FILES, DEFAULT_CLOUD_SCHEDULES, DEFAULT_CLOUD_STATUS, DEFAULT_DIARIES, DEFAULT_FEATURE_REQUESTS, type MockFeatureRequest } from "./mockApp.defaults";
+export { DEFAULT_FORMAT_CONFIG } from "./mockApp.defaults";
 import { createMockAccountActivityState, type MockAccountActivityState } from "./mockApp.account-activity";
 import { createMockContentLockState, type MockContentLockState } from "./mockApp.content-lock";
 import type { MockCloudFile, MockCloudProvider, MockCloudProviderStatus, MockCloudSchedule } from "./mockApp.cloud";
@@ -20,6 +21,7 @@ import { createMockContactState, type MockContactOptions, type MockContactState 
 import { createMockModerationState, type MockModerationOptions, type MockModerationState } from "./mockApp.moderation";
 import { createMockFollowApprovalState, type MockFollowApprovalState } from "./mockApp.routes.follow-approval";
 import { createMockMessagesState, type MockConversation, type MockMessageRequestOptions, type MockMessagesState } from "./mockApp.routes.messages";
+import { createMockSharedDiariesState, type MockSharedDiariesState } from "./mockApp.routes.shared-diaries";
 
 export type { MockCloudFile, MockCloudProvider, MockCloudProviderStatus, MockCloudSchedule } from "./mockApp.cloud";
 
@@ -101,6 +103,8 @@ export interface MockEntryRevision {
   format: "plain" | "markdown";
   visibility: "public" | "private" | "selected";
   createdAt: string;
+  /** Who replaced this version; in a shared diary, any of its members. */
+  editedBy?: components["schemas"]["EntryEditorDto"] | null;
 }
 
 export interface MockComment {
@@ -173,6 +177,8 @@ export interface SetupMockAppOptions {
   signUp?: MockSignUpOptions;
   contact?: MockContactOptions;
   moderation?: MockModerationOptions;
+  /** Shared diaries: those shared with the reader, each diary's members, and the invites waiting. */
+  sharedDiaries?: Partial<MockSharedDiariesState>;
 }
 
 export interface MockAppState {
@@ -220,6 +226,7 @@ export interface MockAppState {
     tagMetadata?: string;
   };
   diaries: MockDiary[];
+  sharedDiaries: MockSharedDiariesState;
   /** The PIN, its wrong tries and the unlock (`mockApp.content-lock.ts`). */
   contentLock: MockContentLockState;
   /** The account's sign-ins and security changes (`mockApp.account-activity.ts`). */
@@ -312,20 +319,6 @@ export interface MockAppState {
   lastCloudDeleteScheduleProvider: string | null;
 }
 
-export const DEFAULT_FORMAT_CONFIG: components["schemas"]["FormatConfigResponseDto"] = {
-  entrySeparator:
-    "--------------------------------------------------------------------------------",
-  sameDaySeparator:
-    "********************************************************************************",
-  datePrefix: "---",
-  dateSuffix: "--",
-  dateFormat: "YYYY-MM-DD",
-  tagOpenBracket: "[",
-  tagCloseBracket: "]",
-  tagSeparator: ",",
-  titlePlacement: "header",
-};
-
 /**
  * Newest day first; within a day, entries without a time in index order, then entries with a
  * time, earliest first, as the API lists them.
@@ -414,6 +407,7 @@ export function createMockAppState(given: SetupMockAppOptions = {}): MockAppStat
       ...options.config,
     },
     diaries: options.diaries || structuredClone(DEFAULT_DIARIES),
+    sharedDiaries: createMockSharedDiariesState(options.sharedDiaries),
     contentLock: createMockContentLockState(),
     accountActivity: createMockAccountActivityState(options.accountActivity),
     featureFlags: { ...options.featureFlags },

@@ -27,6 +27,13 @@ describe('DiaryTabs', () => {
     vi.clearAllMocks();
   });
 
+  it('marks a diary shared with co-writers, the writer’s own or another writer’s', () => {
+    render(<DiaryTabs {...defaultProps} diaries={[...mockDiaries, makeDiary({ id: 4, name: 'Family', coWriterCount: 2 })]} />);
+
+    expect(screen.getByTitle('Family · sharedDiaryBadge')).toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: 'sharedDiaryBadge' })).toHaveLength(1);
+  });
+
   it('renders All Diaries button', () => {
     render(<DiaryTabs {...defaultProps} />);
     expect(screen.getByTitle('allDiaries')).toBeInTheDocument();

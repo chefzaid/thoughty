@@ -1,6 +1,7 @@
 // An entry's earlier versions, as GET /api/entries/:id/history lists them.
 import { ApiProperty } from '@nestjs/swagger';
 import type { EntryRevision } from '@/database/entities';
+import { EntryEditorDto } from './entry-editor.dto';
 import { MAX_MOOD, MIN_MOOD } from '@/common/utils/entry-mood.util';
 
 export class EntryRevisionResponseDto {
@@ -39,6 +40,13 @@ export class EntryRevisionResponseDto {
 
   @ApiProperty({ description: 'When this version was replaced' })
   createdAt: Date;
+
+  @ApiProperty({
+    type: EntryEditorDto,
+    nullable: true,
+    description: 'Who replaced this version: the writer, or in a shared diary any of its members; null once that account is gone',
+  })
+  editedBy: EntryEditorDto | null;
 }
 
 /** A stored revision as the API answers it, without its owner. */
@@ -56,5 +64,9 @@ export function toEntryRevisionResponse(revision: EntryRevision): EntryRevisionR
     format: revision.format,
     visibility: revision.visibility,
     createdAt: revision.createdAt,
+    editedBy:
+      revision.editor && !revision.editor.deletedAt
+        ? { id: revision.editor.id, username: revision.editor.username, avatarUrl: revision.editor.avatarUrl ?? null }
+        : null,
   };
 }

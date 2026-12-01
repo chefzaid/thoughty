@@ -1,4 +1,5 @@
 import type { components } from '../../src/generated/openapi';
+import { withCoWriterCounts } from './mockApp.routes.shared-diaries';
 import { mockDiary, type MockDiary } from './mockApp.diaries';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import { isOwnEntry } from './mockApp.social-shared';
@@ -17,7 +18,7 @@ const refuseTakenName = (route: RouteContext['route']) =>
 export async function handleDiaryRoutes({ route, request, pathname, state }: RouteContext): Promise<boolean> {
   if (pathname === '/api/diaries') {
     if (request.method() === 'GET') {
-      await fulfillJson(route, state.diaries satisfies MockDiary[]);
+      await fulfillJson(route, withCoWriterCounts(state) satisfies MockDiary[]);
       return true;
     }
 

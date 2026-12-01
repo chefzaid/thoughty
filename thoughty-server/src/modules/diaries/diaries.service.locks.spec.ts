@@ -6,7 +6,7 @@ import { DiariesService } from './diaries.service';
 
 describe('DiariesService with a locked diary', () => {
   const vault = () => ({ id: 2, userId: 1, name: 'Vault', icon: '📓', color: null, visibility: 'private', isDefault: false, isLocked: true });
-  let diaries: { findOne: jest.Mock; save: jest.Mock; delete: jest.Mock };
+  let diaries: { findOne: jest.Mock; save: jest.Mock; delete: jest.Mock; query: jest.Mock; manager: { transaction: jest.Mock } };
   let transfer: { moveEntriesToDiary: jest.Mock };
   let service: DiariesService;
 
@@ -15,6 +15,8 @@ describe('DiariesService with a locked diary', () => {
       findOne: jest.fn(async ({ where }: { where: { isDefault?: boolean } }) => (where.isDefault ? { id: 1, isDefault: true } : vault())),
       save: jest.fn(async (value: unknown) => value),
       delete: jest.fn(),
+      query: jest.fn().mockResolvedValue([]),
+      manager: { transaction: jest.fn(async (work: (manager: unknown) => unknown) => work({ query: jest.fn() })) },
     };
     transfer = { moveEntriesToDiary: jest.fn() };
     service = new DiariesService(diaries as never, transfer as never);

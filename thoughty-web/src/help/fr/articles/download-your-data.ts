@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Télécharger toutes vos données',
   summary: 'Récupérez tout ce que Thoughty garde sur vous dans un fichier JSON, et sachez ce qu’il laisse de côté.',
   route: '/profile',
-  related: ['export-entries', 'recycle-bin', 'ai-key-and-models', 'delete-account', 'what-is-encrypted'],
+  related: ['export-entries', 'recycle-bin', 'ai-key-and-models', 'delete-account', 'what-is-encrypted', 'shared-diaries'],
   sections: [
     {
       heading: 'Le télécharger',
@@ -30,6 +30,7 @@ const article: HelpArticle = {
   ],
   tips: [
     'Le téléchargement de vos données apparaît dans l’activité du compte.',
+    'Il liste les journaux partagés dont vous êtes propriétaire ou où vous écrivez, et contient les entrées que vous y avez écrites ; celles d’un autre membre sont les siennes.',
   ],
   limits: [
     'C’est un fichier à garder ou à lire, pas à importer : pour déplacer vos entrées, utilisez un export.',

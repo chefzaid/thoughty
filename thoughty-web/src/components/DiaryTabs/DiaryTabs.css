@@ -135,3 +135,9 @@
     line-height: 1;
     flex: 0 0 auto;
 }
+
+/* A diary shared with co-writers (ADR 0026) */
+.diary-tab .diary-shared-mark {
+    font-size: 0.8rem;
+    opacity: 0.85;
+}

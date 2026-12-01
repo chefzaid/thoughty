@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Tenir des journaux séparés',
   summary: 'Créez un journal pour chaque partie de votre vie, chacun avec son nom, son emoji, sa couleur et ses réglages.',
   route: '/diaries',
-  related: ['move-to-diary', 'tags', 'first-entry', 'writing-goals', 'diary-ai-choice', 'pin-lock', 'writing-reminder-email'],
+  related: ['move-to-diary', 'tags', 'first-entry', 'writing-goals', 'diary-ai-choice', 'pin-lock', 'writing-reminder-email', 'shared-diaries'],
   sections: [
     {
       heading: 'Créer un journal',
@@ -43,6 +43,7 @@ const article: HelpArticle = {
   tips: [
     'Un **Modèle par défaut** fait partir chaque nouvelle entrée du journal d’un modèle, quand l’éditeur est vide.',
     'Le choix **IA** peut tenir un journal à l’écart de toute fonction d’IA : **Activée**, **Désactivée**, **Demander à chaque fois** ou **Mon propre modèle uniquement**.',
+    'Pour écrire un journal avec d’autres auteurs, appuyez sur **Partager** : voir Écrire un journal à plusieurs.',
   ],
   limits: [
     'Deux journaux ne peuvent pas porter le même nom, majuscules ou non.',

@@ -39,6 +39,7 @@ import { EntryRandomService } from './entry-random.service';
 import { EntryComfortReadsService } from './entry-comfort-reads.service';
 import { EntryReaderService } from './entry-reader.service';
 import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.service';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 
 @Injectable()
 export class EntriesService {
@@ -55,9 +56,17 @@ export class EntriesService {
     private readonly entryComfortReadsService: EntryComfortReadsService,
     private readonly entryReaderService: EntryReaderService,
     private readonly timeCapsuleService: TimeCapsuleService,
+    private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
 
+  /**
+   * A page of the journal list, from the cache while the writer's entries are unchanged. A shared diary's list
+   * changes with every member's writing, which the writer's version does not follow, so it is read each time.
+   */
   async getEntries(userId: number, query: GetEntriesQueryDto): Promise<EntriesListResponseDto> {
+    if (query.diaryId && (await this.sharedDiaries.isSharedWith(userId, query.diaryId))) {
+      return this.entryListService.getEntries(userId, query);
+    }
     return this.entryListCacheService.getOrLoad(userId, query, () =>
       this.entryListService.getEntries(userId, query),
     );
