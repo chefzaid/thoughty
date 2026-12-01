@@ -116,7 +116,7 @@
     border-radius: 0.5rem;
     border: none;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .thought-of-day-modal .action-button svg {
@@ -219,7 +219,7 @@
 .thought-of-day-modal .highlight-card {
     padding: 1.25rem;
     border-radius: 0.75rem;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .thought-of-day-modal .highlight-card.clickable {
@@ -436,7 +436,7 @@
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, transform 0.2s ease;
     background: #2563eb;
     color: white;
 }

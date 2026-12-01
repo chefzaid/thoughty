@@ -48,7 +48,7 @@ export default function SelectedPeopleButton({
         aria-pressed={active}
         aria-label={label}
         title={disabled && disabledTitle ? disabledTitle : label}
-        className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all disabled:cursor-not-allowed disabled:opacity-60 ${getVisibilityButtonClass(active ? 'selected' : 'private', theme)}`}
+        className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition disabled:cursor-not-allowed disabled:opacity-60 ${getVisibilityButtonClass(active ? 'selected' : 'private', theme)}`}
       >
         <VisibilityIcon visibility="selected" className="w-5 h-5" />
       </button>

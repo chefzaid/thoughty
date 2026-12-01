@@ -74,7 +74,7 @@
     font-weight: 600;
     font-size: 0.875rem;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
     border: none;
     background: #4f46e5;
     color: white;
@@ -99,7 +99,7 @@
     font-weight: 600;
     font-size: 0.875rem;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
     border: none;
     background: #4f46e5;
     color: white;
@@ -134,7 +134,7 @@
     font-weight: 600;
     font-size: 0.875rem;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
     border: 1px solid #ef4444;
     background: transparent;
     color: #ef4444;
@@ -199,7 +199,7 @@
     font-weight: 500;
     font-size: 0.875rem;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease;
     border: 1px solid #6b7280;
     background: transparent;
     color: #6b7280;
@@ -225,7 +225,7 @@
     font-weight: 600;
     font-size: 0.875rem;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
     border: none;
     background: #dc2626;
     color: white;

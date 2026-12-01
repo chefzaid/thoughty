@@ -18,13 +18,13 @@ const article: HelpArticle = {
     {
       heading: 'What it holds',
       paragraphs: [
-        'Your entries, including those in the recycle bin and sealed time capsules, their earlier versions, the details of your files, your settings, your diaries and tags, your memoir, people, life eras, saved searches, imported calendar events, your composer draft, the private links you made, your social data (the AI chats you shared under your entries among it) and the past year of account activity.',
+        'Your entries, including those in the recycle bin and sealed time capsules, their earlier versions, the details of your files, your settings, your diaries and tags, your memoir, people, life eras, saved searches, imported calendar events, your composer draft, the private links you made, your chats with the AI about your entries, your social data (the AI chats you shared under your entries among it) and the past year of account activity.',
       ],
     },
     {
       heading: 'What it leaves out',
       paragraphs: [
-        'Your password, sessions and tokens, your personal AI key, your cloud connections and your AI chats. The files themselves are not in it, only their details: export a **Markdown folder with attachments (.zip)** to get them.',
+        'Your password, sessions and tokens, your personal AI key, your cloud connections, and the AI chats of a diary set to **My own model only**, which stay in your browser. The files themselves are not in it, only their details: export a **Markdown folder with attachments (.zip)** to get them.',
       ],
     },
   ],

@@ -60,7 +60,7 @@ function RandomEntryButton({ query, listEmpty, onOpen, onNotify, language, theme
         aria-disabled={unavailable}
         aria-describedby={hintId}
         title={t(listEmpty ? 'randomEntryEmpty' : 'randomEntryHint')}
-        className={`random-entry-button flex h-10 shrink-0 items-center gap-2 rounded-lg border border-teal-500/50 bg-teal-500/10 px-4 text-sm font-medium transition-all ${tintedTextClass('teal', theme)} ${unavailable ? 'cursor-not-allowed opacity-50' : 'hover:bg-teal-500/20'}`}
+        className={`random-entry-button flex h-10 shrink-0 items-center gap-2 rounded-lg border border-teal-500/50 bg-teal-500/10 px-4 text-sm font-medium transition ${tintedTextClass('teal', theme)} ${unavailable ? 'cursor-not-allowed opacity-50' : 'hover:bg-teal-500/20'}`}
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />

@@ -36,7 +36,7 @@ import {
   UserMute,
 } from '@/database/entities';
 import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.service';
-import { PERSON_DATES_JSON_SQL, toPersonDate, type PersonDateColumns } from '@/modules/people/person-dates';
+import { collectPeopleForDownload } from '@/modules/people/people-download';
 import { isExportableSettingKey } from './config.service';
 import { ContentLockedException, holdsLockedContent, isContentUnlocked } from '@/common/content-lock';
 import { apiError } from '@/common/errors';
@@ -47,6 +47,7 @@ import { collectAudiences, CONVERSATIONS_DOWNLOAD_SQL, type ConversationDownload
 import { collectModerationForDownload } from '@/modules/moderation/moderation-download';
 import { collectSharedAiChatsForDownload } from '@/modules/shared-ai-chats/shared-ai-chats-download';
 import { collectAiAccessForDownload } from '@/modules/admin/ai-access-download';
+import { collectAiChatsForDownload } from '@/modules/ai/ai-chat-download';
 import { collectPushDevicesForDownload } from '@/modules/push-notifications/push-download';
 
 @Injectable()
@@ -128,7 +129,7 @@ export class UserDataExportService {
     if (!isContentUnlocked(userId) && (await holdsLockedContent(this.entryRepository, userId))) {
       throw apiError(ContentLockedException, 'CONTENT_LOCKED');
     }
-    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail, audiences, aiAccess, pushDevices] = await Promise.all([
+    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail, audiences, aiAccess, pushDevices, aiChats] = await Promise.all([
       this.userRepository.findOne({ where: { id: userId } }),
       // With each diary's own writing reminder hour, when it has one
       this.diaryRepository.find({ where: { userId }, order: { position: 'ASC' }, relations: { writingReminder: true } }),
@@ -145,7 +146,7 @@ export class UserDataExportService {
       this.yearReviewMoodRepository.find({ where: { userId }, order: { year: 'ASC', createdAt: 'ASC' } }),
       this.savedSearchRepository.find({ where: { userId }, order: { createdAt: 'ASC', id: 'ASC' } }),
       this.lifeEraRepository.find({ where: { userId }, order: { startDate: 'ASC', id: 'ASC' } }),
-      this.collectPeople(userId),
+      collectPeopleForDownload(this.personRepository, userId),
       this.onThisDayEmailRepository.findOne({ where: { userId } }),
       this.monthlyRecapEmailRepository.findOne({ where: { userId } }),
       this.timeCapsuleRepository.find({ where: { userId }, order: { createdAt: 'ASC', id: 'ASC' } }),
@@ -164,6 +165,7 @@ export class UserDataExportService {
       // Whether an admin turned AI off for the writer, and when it changed; never who nor why
       collectAiAccessForDownload(this.entryRepository, userId),
       collectPushDevicesForDownload(this.writingReminderEmailRepository, userId),
+      collectAiChatsForDownload(this.entryRepository, userId),
     ]);
 
     const safeUser = user
@@ -266,6 +268,8 @@ export class UserDataExportService {
         .filter((setting) => isExportableSettingKey(setting.key))
         .map((setting) => ({ key: setting.key, value: setting.value, updatedAt: setting.updatedAt })),
       aiAccess,
+      // The writer's chats with the AI about their entries, one per entry; the copies they shared are in `sharedAiChats`
+      aiChats,
       ...social,
       memoir,
       yearReviewMoods: yearReviewMoods.map((mood) => ({
@@ -363,39 +367,6 @@ export class UserDataExportService {
         uid, summary, location, allDay, startsAt, endsAt, startDate, endDate, recurrence, importedAt: createdAt, updatedAt,
       })),
     };
-  }
-
-  /**
-   * The people the writer mentions, with their handles, their birthday and anniversaries, their reach-out
-   * reminder and last contact, the writer's notes on them, their groups, and the entries
-   * (recycle bin included) that mention them. The ID is what a saved search's `personId` filter refers to.
-   */
-  private async collectPeople(userId: number) {
-    const rows = (await this.personRepository.query(
-      `SELECT p.id, p.name, p.created_at AS "createdAt", p.updated_at AS "updatedAt",
-              ${PERSON_DATES_JSON_SQL} AS dates,
-              p.reach_out_days AS "reachOutDays", to_char(p.last_contact_on, 'YYYY-MM-DD') AS "lastContactOn", p.notes, p.groups,
-              COALESCE((SELECT array_agg(h.handle ORDER BY h.created_at, h.handle) FROM person_handles h WHERE h.person_id = p.id), '{}') AS handles,
-              COALESCE((SELECT array_agg(ep.entry_id ORDER BY ep.entry_id) FROM entry_people ep WHERE ep.person_id = p.id), '{}') AS "entryIds"
-         FROM people p
-        WHERE p.user_id = $1
-        ORDER BY p.id`,
-      [userId],
-    )) as Array<{ dates: PersonDateColumns[]; id: number; name: string; handles: string[]; entryIds: number[]; createdAt: Date; updatedAt: Date }
-      & { reachOutDays: number | string | null; lastContactOn: string | null; notes: string | null; groups: string[] }>;
-    return rows.map((person) => ({
-      id: person.id,
-      name: person.name,
-      handles: person.handles,
-      dates: person.dates.map(toPersonDate),
-      reachOutDays: person.reachOutDays === null ? null : Number(person.reachOutDays),
-      lastContactOn: person.lastContactOn,
-      notes: person.notes,
-      groups: person.groups,
-      entryIds: person.entryIds.map(Number),
-      createdAt: person.createdAt,
-      updatedAt: person.updatedAt,
-    }));
   }
 
   private async collectMemoirData(userId: number) {

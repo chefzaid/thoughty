@@ -117,7 +117,7 @@ function SavedSearches({ filters, currentDiaryId, diaries, eras = [], people = [
       <button
         ref={triggerRef}
         type="button"
-        className={`flex h-10 max-w-[16rem] shrink-0 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition-all ${shownSearch
+        className={`flex h-10 max-w-[16rem] shrink-0 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition ${shownSearch
           ? `border-blue-500/60 bg-blue-500/10 ${isLight ? 'text-blue-800' : 'text-blue-200'} hover:bg-blue-500/20`
           : isLight ? 'border-gray-300 bg-gray-50 text-gray-700 hover:bg-gray-100' : 'border-gray-600 bg-gray-900 text-gray-300 hover:bg-gray-800'}`}
         aria-haspopup="dialog"

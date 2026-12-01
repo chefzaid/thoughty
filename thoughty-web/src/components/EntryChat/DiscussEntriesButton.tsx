@@ -45,7 +45,7 @@ export default function DiscussEntriesButton({ scope, listEmpty, aiOffLeftOut = 
         aria-haspopup="dialog"
         aria-describedby={hintId}
         title={hint}
-        className={`flex h-10 shrink-0 items-center gap-2 rounded-lg border border-violet-500/50 bg-violet-500/10 px-4 text-sm font-medium transition-all ${tintedTextClass('violet', theme)} ${listEmpty ? 'cursor-not-allowed opacity-50' : 'hover:bg-violet-500/20'}`}
+        className={`flex h-10 shrink-0 items-center gap-2 rounded-lg border border-violet-500/50 bg-violet-500/10 px-4 text-sm font-medium transition ${tintedTextClass('violet', theme)} ${listEmpty ? 'cursor-not-allowed opacity-50' : 'hover:bg-violet-500/20'}`}
       >
         <span className="codicon codicon-comment-discussion" aria-hidden="true" />
         {t('entryChatOpen')}

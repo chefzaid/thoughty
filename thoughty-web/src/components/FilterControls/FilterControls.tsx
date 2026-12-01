@@ -349,7 +349,7 @@ function FilterControls({
                     </div>
                     <button type="button"
                         onClick={cycleVisibility}
-                        className={`flex h-10 items-center gap-2 px-3 rounded-lg border transition-all text-sm font-medium ${getVisibilityButtonStyle()}`}
+                        className={`flex h-10 items-center gap-2 px-3 rounded-lg border transition text-sm font-medium ${getVisibilityButtonStyle()}`}
                         title={t('visibilityFilter')}
                         aria-label={t('visibilityFilter')}
                     >
@@ -358,7 +358,7 @@ function FilterControls({
                     </button>
                     <button type="button"
                         onClick={cycleArchiveStatus}
-                        className={`flex h-10 shrink-0 items-center gap-2 px-3 rounded-lg border transition-all text-sm font-medium ${getArchiveButtonClass()}`}
+                        className={`flex h-10 shrink-0 items-center gap-2 px-3 rounded-lg border transition text-sm font-medium ${getArchiveButtonClass()}`}
                         title={t('filterArchived')}
                         aria-label={t('filterArchived')}
                     >
@@ -367,7 +367,7 @@ function FilterControls({
                     </button>
                     <button type="button"
                         onClick={() => setFilterFavorites(!filterFavorites)}
-                        className={`flex h-10 shrink-0 items-center gap-2 px-3 rounded-lg border transition-all text-sm font-medium ${getFavoriteButtonClass()}`}
+                        className={`flex h-10 shrink-0 items-center gap-2 px-3 rounded-lg border transition text-sm font-medium ${getFavoriteButtonClass()}`}
                         title={t('filterFavorites')}
                     >
                         <svg className="h-4 w-4" viewBox="0 0 24 24" fill={filterFavorites ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
@@ -410,7 +410,7 @@ function FilterControls({
                     />
                     <button type="button"
                         onClick={handleReset}
-                        className={`inline-flex h-10 shrink-0 items-center gap-2 px-4 bg-red-500/10 hover:bg-red-500/20 ${tintedTextClass('red', theme)} border border-red-500/50 rounded-lg transition-all text-sm font-medium`}
+                        className={`inline-flex h-10 shrink-0 items-center gap-2 px-4 bg-red-500/10 hover:bg-red-500/20 ${tintedTextClass('red', theme)} border border-red-500/50 rounded-lg transition text-sm font-medium`}
                         title={t('resetFilters')}
                     >
                         <span className="codicon codicon-discard" aria-hidden="true" />
@@ -420,7 +420,7 @@ function FilterControls({
                 <div className="flex flex-wrap items-center gap-2">
                     <button type="button"
                         onClick={onOpenHighlights}
-                        className={`flex h-10 shrink-0 items-center gap-2 px-4 bg-amber-500/10 hover:bg-amber-500/20 ${tintedTextClass('amber', theme)} border border-amber-500/50 rounded-lg transition-all text-sm font-medium`}
+                        className={`flex h-10 shrink-0 items-center gap-2 px-4 bg-amber-500/10 hover:bg-amber-500/20 ${tintedTextClass('amber', theme)} border border-amber-500/50 rounded-lg transition text-sm font-medium`}
                         title={t('seeHighlights')}
                     >
                         <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

@@ -147,4 +147,27 @@ describeContract('shared-ai-chats', (context) => {
     await call('PUT /api/ai/chat/{entryId}/share', { as: alice, params: { entryId }, status: 200 });
     expect(await read(bob)).toEqual(expect.objectContaining({ likeCount: 0, commentTotal: 0, comments: [] }));
   });
+
+  it('puts the writer’s own chats in their data download, private entries’ too, and none in a reader’s', async () => {
+    const { alice, bob } = context;
+    const download = async (as: ContractUser) =>
+      (await call('GET /api/config/download-data', { as, status: 200, contentType: /^application\/json/ })).body as {
+        aiChats: { entryId: number; messages: { role: string; content: string }[]; createdAt: string; updatedAt: string }[];
+      };
+
+    const { aiChats } = await download(alice);
+    expect(aiChats.map((chat) => chat.entryId)).toEqual([entryId, privateId]);
+    expect(aiChats[0]).toEqual({
+      entryId,
+      messages: [
+        { role: 'user', content: 'Why at night?' },
+        { role: 'assistant', content: 'Maybe the quiet.' },
+        { role: 'user', content: 'Later thought' },
+      ],
+      createdAt: expect.any(String),
+      updatedAt: expect.any(String),
+    });
+    expect(aiChats[1].messages).toEqual([{ role: 'user', content: 'Secret' }]);
+    expect((await download(bob)).aiChats).toEqual([]);
+  });
 });

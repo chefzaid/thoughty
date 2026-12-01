@@ -72,7 +72,7 @@ function YearMonthNavigator({
           navMonth ? Number.parseInt(navMonth.split('-')[1] ?? '1', 10) : null
         )}
         disabled={!navYear}
-        className={`px-3 py-1 bg-blue-500/10 hover:bg-blue-500/20 ${tintedTextClass('blue', config.theme)} border border-blue-500/50 rounded transition-all text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed`}
+        className={`px-3 py-1 bg-blue-500/10 hover:bg-blue-500/20 ${tintedTextClass('blue', config.theme)} border border-blue-500/50 rounded transition text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed`}
       >
         {t('go')}
       </button>

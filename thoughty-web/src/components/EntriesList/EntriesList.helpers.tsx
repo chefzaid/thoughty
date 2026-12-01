@@ -111,7 +111,7 @@ export function EntryReorderControls({
                 type="button"
                 onPointerDown={onHandlePointerDown}
                 onKeyDown={onHandleKeyDown}
-                className={`relative z-40 flex w-6 shrink-0 items-center justify-center rounded-md py-0.5 transition-all cursor-grab active:cursor-grabbing select-none ${dragHandleClass}`}
+                className={`relative z-40 flex w-6 shrink-0 items-center justify-center rounded-md py-0.5 transition cursor-grab active:cursor-grabbing select-none ${dragHandleClass}`}
                 title={dragToReorderLabel}
                 aria-label={dragToReorderLabel}
             >
@@ -376,7 +376,7 @@ export function EditForm({
                 <button
                     type="button"
                     onClick={() => setEditFormat((f) => f === 'plain' ? 'markdown' : 'plain')}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all ${editFormatButtonClass}`}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition ${editFormatButtonClass}`}
                     title={editFormat === 'markdown' ? t('markdownEnabled') : t('markdownDisabled')}
                 >
                     <span className="font-mono text-sm font-bold">MD</span>

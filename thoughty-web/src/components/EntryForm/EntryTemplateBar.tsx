@@ -83,7 +83,7 @@ export default function EntryTemplateBar({ templates, onApply, onSave, onDelete,
                     onClick={() => setIsNaming(true)}
                     disabled={!canSave}
                     aria-haspopup="dialog"
-                    className={`inline-flex h-10 shrink-0 items-center gap-2 px-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-sm ${tintedTextClass('emerald', theme)} hover:bg-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed`}
+                    className={`inline-flex h-10 shrink-0 items-center gap-2 px-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-sm ${tintedTextClass('emerald', theme)} hover:bg-emerald-500/20 transition disabled:opacity-50 disabled:cursor-not-allowed`}
                     title={t('saveEntryTemplate')}
                 >
                     <span className="codicon codicon-save" aria-hidden="true" />
@@ -94,7 +94,7 @@ export default function EntryTemplateBar({ templates, onApply, onSave, onDelete,
                 <button
                     type="button"
                     onClick={() => void deleteSelectedTemplate()}
-                    className={`h-10 shrink-0 px-3 rounded-lg border border-red-500/40 bg-red-500/10 ${tintedTextClass('red', theme)} hover:bg-red-500/20 transition-all`}
+                    className={`h-10 shrink-0 px-3 rounded-lg border border-red-500/40 bg-red-500/10 ${tintedTextClass('red', theme)} hover:bg-red-500/20 transition`}
                     title={t('deleteEntryTemplate')}
                 >
                     {t('deleteEntryTemplate')}

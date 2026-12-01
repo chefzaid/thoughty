@@ -187,7 +187,7 @@ export default function EntryChatDialog({ chat, aiOffLeftOut = false, onClose, o
               disabled={!input.trim() || chat.loading}
               aria-label={t('aiChatSend')}
               title={t('aiChatSend')}
-              className="px-4 py-2.5 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2.5 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span className="codicon codicon-send" aria-hidden="true" />
             </button>

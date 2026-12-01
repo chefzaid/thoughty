@@ -7,7 +7,7 @@ type FocusModeLauncherProps = Omit<ComponentProps<typeof FocusMode>, 'onClose'>;
 export default function FocusModeLauncher(focusModeProps: FocusModeLauncherProps) {
     const [open, setOpen] = useState(false);
     const label = focusModeProps.t('focusModeOpen');
-    const buttonClassName = `flex items-center px-3 py-2 rounded-lg border transition-all ${focusModeProps.theme === 'light'
+    const buttonClassName = `flex items-center px-3 py-2 rounded-lg border transition ${focusModeProps.theme === 'light'
         ? 'border-gray-300 bg-gray-50 text-gray-600 hover:bg-gray-100'
         : 'border-gray-600 bg-gray-800 text-gray-300 hover:bg-gray-700'}`;
 

@@ -277,6 +277,28 @@ test.describe('Navigation groups', () => {
     });
   }
 
+  test('fits a window narrowed to a phone at once, with no size easing to its new value', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await signIn(page);
+    await page.goto('/journal');
+    await expect(page.locator('.nav-group-btn')).toHaveCount(GROUPS.length);
+
+    // Across 1100 and 640px at once; read straight away, without waiting for any transition to end
+    await page.setViewportSize({ width: 390, height: 844 });
+    const now = await page.evaluate(() => ({
+      pageWidth: document.documentElement.scrollWidth,
+      windowWidth: document.documentElement.clientWidth,
+      easing: document.getAnimations()
+        .filter((animation): animation is CSSTransition => animation instanceof CSSTransition)
+        .map((transition) => transition.transitionProperty),
+    }));
+    expect(now.pageWidth).toBeLessThanOrEqual(now.windowWidth);
+    // Colors, shadows, transforms and opacity may ease; a size or a spacing never does
+    const PAINT = /^(?:color|background-color|border-(?:top|right|bottom|left)-color|outline-color|box-shadow|opacity|transform|translate|scale|rotate|filter)$/;
+    expect(now.easing.filter((property) => !PAINT.test(property))).toEqual([]);
+    await expectTidyNav(page, '1280 to 390px');
+  });
+
   test('the profile name ends in an ellipsis when it is too long for the row', async ({ page }) => {
     // A writer's four groups share the row from 1100px; an admin's five, from 1300px
     await page.setViewportSize({ width: 1100, height: 900 });

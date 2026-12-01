@@ -17,7 +17,7 @@ interface DictationButtonProps {
 }
 
 function toolbarClass(listening: boolean, theme?: 'light' | 'dark'): string {
-    const base = 'flex items-center px-3 py-2 rounded-lg border transition-all';
+    const base = 'flex items-center px-3 py-2 rounded-lg border transition';
     if (listening) return `${base} border-red-500 bg-red-500/10 ${tintedTextClass('red', theme)}`;
     return theme === 'light'
         ? `${base} border-gray-300 bg-gray-50 text-gray-600 hover:bg-gray-100`

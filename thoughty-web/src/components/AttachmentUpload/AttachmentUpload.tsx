@@ -296,7 +296,7 @@ function AttachmentUpload({
             <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all h-full ${isDark
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition h-full ${isDark
                     ? 'border-gray-600 bg-gray-800 text-gray-400 hover:border-gray-500 hover:text-gray-300'
                     : 'border-gray-300 bg-gray-50 text-gray-500 hover:border-gray-400 hover:text-gray-600'
                 }`}

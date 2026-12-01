@@ -1,7 +1,6 @@
 import { test, expect } from '../support/test';
 import { setupMockApp } from "../support/mockApp";
 import { goToView } from "../support/navigation";
-import { settleAnimations } from "../support/animations";
 
 test.describe("Stats insight surfaces", () => {
   test("shows totals, activity heatmap, top tags, and year-by-year tag breakdowns", async ({
@@ -80,8 +79,6 @@ test.describe("Stats insight surfaces", () => {
       .click();
 
     await page.setViewportSize({ width: 390, height: 844 });
-    // The menu's buttons ease to their phone sizes for 0.2 s, overflowing the page meanwhile: the width is checked after
-    await settleAnimations(page);
     const personalityPanel = page.getByRole("region", {
       name: "Writing Tendencies",
     });

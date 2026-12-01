@@ -421,7 +421,7 @@ function EntryForm({
                     <button
                         type="button"
                         onClick={() => setFormat(f => f === 'plain' ? 'markdown' : 'plain')}
-                        className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all ${markdownToggleClass}`}
+                        className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition ${markdownToggleClass}`}
                         title={format === 'markdown' ? t('markdownEnabled') : t('markdownDisabled')}
                     >
                         <span className="font-mono text-sm font-bold">MD</span>
@@ -469,7 +469,7 @@ function EntryForm({
                     />
                     <button
                         type="submit"
-                        className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold px-6 py-2 rounded-lg transition-all transform hover:scale-105 active:scale-95 shadow-md"
+                        className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold px-6 py-2 rounded-lg transition transform hover:scale-105 active:scale-95 shadow-md"
                     >
                         <span className="codicon codicon-save" aria-hidden="true" />
                         {t('save')}

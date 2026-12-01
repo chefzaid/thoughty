@@ -97,7 +97,7 @@
     border: 2px dashed rgba(107, 114, 128, 0.4);
     border-radius: 0.75rem;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s;
 }
 
 .ppe-modal.dark .ppe-upload-area:hover {
@@ -268,7 +268,7 @@
     font-weight: 600;
     font-size: 0.875rem;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .ppe-cancel-btn {

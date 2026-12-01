@@ -46,7 +46,7 @@ export default function EntryVisibilityControls({
         type="button"
         onClick={onToggle}
         disabled={toggleDisabled}
-        className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all disabled:cursor-not-allowed disabled:opacity-60 ${getVisibilityButtonClass(visibility, theme)}`}
+        className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition disabled:cursor-not-allowed disabled:opacity-60 ${getVisibilityButtonClass(visibility, theme)}`}
         title={toggleTitle}
       >
         <VisibilityIcon visibility={visibility} className={iconClassName} />

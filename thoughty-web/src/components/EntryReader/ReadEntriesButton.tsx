@@ -32,7 +32,7 @@ export default function ReadEntriesButton({ listEmpty, onRead, theme, t }: ReadE
         aria-label={t('readerOpen')}
         aria-describedby={hintId}
         title={hint}
-        className={`flex h-10 shrink-0 items-center gap-2 rounded-lg border border-amber-500/50 bg-amber-500/10 px-4 text-sm font-medium transition-all ${tintedTextClass('amber', theme)} ${listEmpty ? 'cursor-not-allowed opacity-50' : 'hover:bg-amber-500/20'}`}
+        className={`flex h-10 shrink-0 items-center gap-2 rounded-lg border border-amber-500/50 bg-amber-500/10 px-4 text-sm font-medium transition ${tintedTextClass('amber', theme)} ${listEmpty ? 'cursor-not-allowed opacity-50' : 'hover:bg-amber-500/20'}`}
       >
         <span className="codicon codicon-book" aria-hidden="true" />
         {t('reader')}
