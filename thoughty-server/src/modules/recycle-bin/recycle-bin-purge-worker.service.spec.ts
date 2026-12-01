@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { Logger } from '@nestjs/common';
 import { RecycleBinPurgeWorkerService } from './recycle-bin-purge-worker.service';
 
@@ -13,7 +14,7 @@ describe('RecycleBinPurgeWorkerService', () => {
 
   it('empties expired entries on start and then every hour until shut down', async () => {
     const bin = { purgeExpired: jest.fn().mockResolvedValue(0) };
-    const worker = new RecycleBinPurgeWorkerService(bin as never);
+    const worker = new RecycleBinPurgeWorkerService(bin as never, appSettingsWith());
 
     await worker.start();
     expect(bin.purgeExpired).toHaveBeenCalledTimes(1);
@@ -31,7 +32,7 @@ describe('RecycleBinPurgeWorkerService', () => {
     const bin = {
       purgeExpired: jest.fn(() => new Promise<number>((resolve) => { finish = () => resolve(1); })),
     };
-    const worker = new RecycleBinPurgeWorkerService(bin as never);
+    const worker = new RecycleBinPurgeWorkerService(bin as never, appSettingsWith());
 
     const starting = worker.start();
     await jest.advanceTimersByTimeAsync(0);
@@ -48,7 +49,7 @@ describe('RecycleBinPurgeWorkerService', () => {
   it('logs how many entries a run removed', async () => {
     const log = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     const bin = { purgeExpired: jest.fn().mockResolvedValueOnce(4).mockResolvedValue(0) };
-    const worker = new RecycleBinPurgeWorkerService(bin as never);
+    const worker = new RecycleBinPurgeWorkerService(bin as never, appSettingsWith());
 
     await worker.start();
     expect(log).toHaveBeenCalledWith('Removed 4 expired entries from recycle bins');
@@ -64,7 +65,7 @@ describe('RecycleBinPurgeWorkerService', () => {
     const bin = {
       purgeExpired: jest.fn().mockRejectedValueOnce(new Error('database down')).mockResolvedValue(0),
     };
-    const worker = new RecycleBinPurgeWorkerService(bin as never);
+    const worker = new RecycleBinPurgeWorkerService(bin as never, appSettingsWith());
 
     await worker.start();
     expect(error).toHaveBeenCalledWith('Failed to empty expired recycle bin entries', expect.stringContaining('database down'));

@@ -1,10 +1,9 @@
 import { Controller, Delete, Get, Param, ParseIntPipe, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { AuthenticatedUser, CurrentUser, RATE_LIMITS, throttleDefault } from '@/common';
+import { AuthenticatedUser, CurrentUser, RATE_LIMITS, throttleDefault, ThrottleByAppLimit } from '@/common';
 import { SuccessResponseDto } from '@/common/dto';
 import { RequireFeature } from '@/common/feature-flags';
-import { SHARED_DIARY_MEMBER_LIMIT } from '@/database/entities';
 import { DiaryMembersResponseDto, SharedDiaryDto } from './dto';
 import { DiaryMembersService } from './diary-members.service';
 
@@ -37,7 +36,7 @@ export class DiaryMembersController {
   }
 
   @Put(':diaryId/members/:userId')
-  @Throttle(throttleDefault(RATE_LIMITS.diaryInvite))
+  @ThrottleByAppLimit('diaryInvitesPerHour')
   @ApiOperation({
     summary: 'Invite a writer who follows you and whom you follow to write in your diary; they accept or decline',
   })
@@ -49,7 +48,7 @@ export class DiaryMembersController {
   })
   @ApiResponse({
     status: 409,
-    description: `Your default diary, a locked diary or your memoir's (\`SHARED_DIARY_NOT_SHAREABLE\`), a writer already in it or invited, or yourself (\`SHARED_DIARY_ALREADY_MEMBER\`), or ${SHARED_DIARY_MEMBER_LIMIT} writers already, invites included (\`SHARED_DIARY_FULL\`)`,
+    description: `Your default diary, a locked diary or your memoir's (\`SHARED_DIARY_NOT_SHAREABLE\`), a writer already in it or invited, or yourself (\`SHARED_DIARY_ALREADY_MEMBER\`), or as many writers already as the \`sharedDiaryMembers\` limit allows (20 by default), invites included (\`SHARED_DIARY_FULL\`)`,
   })
   invite(
     @CurrentUser() user: AuthenticatedUser,

@@ -4,7 +4,8 @@ import type { ConversationGroup } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import { FeedAvatar } from '../FeedPage/FeedAuthor';
-import { GROUP_MEMBER_LIMIT, GROUP_NAME_MAX_LENGTH } from './conversationTitle';
+import { useAppLimits } from '../../utils/appLimits';
+import { GROUP_NAME_MAX_LENGTH } from './conversationTitle';
 import { useGroupActions } from './useGroupConversation';
 import { useWritersToMessage } from './useWritersToMessage';
 
@@ -22,6 +23,7 @@ interface GroupDetailsProps {
  * and leaving it, once confirmed, for every member.
  */
 export default function GroupDetails({ conversationId, group, onLeft, theme, t }: GroupDetailsProps) {
+  const { groupMembers } = useAppLimits();
   const { rename, addMember, leave } = useGroupActions(conversationId);
   const writers = useWritersToMessage();
   const headingId = useId();
@@ -108,7 +110,7 @@ export default function GroupDetails({ conversationId, group, onLeft, theme, t }
         <p className="messages-note">{t('groupAddMemberNone')}</p>
       )}
       {group.isCreator && !group.canAddMembers && (
-        <p className="messages-note">{t('groupFull', { limit: GROUP_MEMBER_LIMIT })}</p>
+        <p className="messages-note">{t('groupFull', { limit: groupMembers })}</p>
       )}
       <div className="messages-group-actions">
         {group.isCreator && !renaming && (

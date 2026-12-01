@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import type { DataSource } from 'typeorm';
 import {
   createPostgresTestDatabase,
@@ -38,7 +39,7 @@ describePostgres('Conversations on PostgreSQL', () => {
     // Carol follows alice, who does not follow her back; alice asked to follow carol, still waiting
     await follow(ids.carol, ids.alice);
     await follow(ids.alice, ids.carol, 'pending');
-    conversations = new ConversationsService(dataSource);
+    conversations = new ConversationsService(dataSource, appSettingsWith());
   }, POSTGRES_SETUP_TIMEOUT_MS);
 
   afterAll(async () => {

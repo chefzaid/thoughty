@@ -1,12 +1,8 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { apiError } from '@/common/errors';
-import {
-  AI_MODEL_CACHE_TTL_MS,
-  AI_MODEL_SETTING_PREFIX,
-  aiModelSettingKey,
-  AiModelDefaultsService,
-} from '@/modules/ai/ai-model-defaults.service';
+import { APP_SETTINGS_CACHE_TTL_MS } from '@/common/app-settings';
+import { AI_MODEL_SETTING_PREFIX, aiModelSettingKey, AiModelDefaultsService } from '@/modules/ai/ai-model-defaults.service';
 import { AI_TASK_WRITER_SETTINGS, AI_TASKS, environmentModel, type AiTask } from '@/modules/ai/ai-tasks';
 import type { AiModelOverrideDto, AiTaskModelDto, AiTaskModelsResponseDto } from './dto';
 
@@ -62,7 +58,7 @@ export class AdminAiModelsService {
             : null,
         );
       }),
-      cacheSeconds: AI_MODEL_CACHE_TTL_MS / 1000,
+      cacheSeconds: APP_SETTINGS_CACHE_TTL_MS / 1000,
     };
   }
 

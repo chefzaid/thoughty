@@ -58,6 +58,8 @@ interface AuthenticatedAppLayoutProps {
   readonly notifications?: ReactNode;
   /** Unread messages, counted in the navigation. */
   readonly unreadMessages?: number;
+  /** The banners of read-only maintenance and the admin's announcement, above the page. */
+  readonly statusBanners?: ReactNode;
 }
 
 function AuthenticatedAppLayout({
@@ -90,6 +92,7 @@ function AuthenticatedAppLayout({
   quickCapture,
   notifications,
   unreadMessages,
+  statusBanners,
 }: Readonly<AuthenticatedAppLayoutProps>) {
   const mainContentRef = useRef<HTMLElement>(null);
   const appTypographyStyle = {
@@ -200,6 +203,7 @@ function AuthenticatedAppLayout({
             {contentLock.dialog}
 
             <OfflineNotice offline={offline} theme={config.theme} t={t} />
+            {statusBanners}
 
             {/* A change of the unlock draws the view again, reading entries with or without it */}
             <main key={contentLock.epoch} id="main-content" ref={mainContentRef} tabIndex={-1}>

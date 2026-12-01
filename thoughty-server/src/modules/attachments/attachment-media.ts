@@ -1,7 +1,10 @@
+import { APP_LIMITS, MEBIBYTE, type AppLimitValues } from '@/common/app-settings/app-limits';
+
 /**
  * What the attachment routes accept and how large it may be. Videos have their own, larger limit and
- * are checked by their bytes, not by the type the browser declares; every other type keeps the 5 MB
- * limit. A video's poster frame is a small JPEG the browser draws from the video.
+ * are checked by their bytes, not by the type the browser declares; every other type has its own limit
+ * (both set in Admin › Limits, 50 MB and 5 MB by default). A video's poster frame is a small JPEG the
+ * browser draws from the video.
  */
 
 export const VIDEO_MIMETYPES = ['video/mp4', 'video/webm', 'video/quicktime'] as const;
@@ -33,24 +36,34 @@ export const INLINE_MIMETYPES: ReadonlySet<string> = new Set(
   ALLOWED_MIMETYPES.filter((type) => type !== 'image/svg+xml' && type !== 'text/plain'),
 );
 
-const MIB = 1024 * 1024;
-/** Images, audio, PDF and text. */
-export const MAX_FILE_SIZE = 5 * MIB;
-/** A video, about a minute of 1080p phone video; the upload route takes no more than this. */
-export const MAX_VIDEO_SIZE = 50 * MIB;
 /** A poster frame, drawn at most 960 pixels wide by the browser, is far smaller. */
-export const MAX_POSTER_SIZE = 1 * MIB;
+export const MAX_POSTER_SIZE = 1 * MEBIBYTE;
 /** Largest width or height of a poster frame. */
 export const MAX_POSTER_DIMENSION = 4096;
 /** Bytes read from the start of a file to recognize a video. */
 export const VIDEO_SIGNATURE_BYTES = 64;
 
+/**
+ * The most the upload route reads of one file, whatever the limits say: the highest an admin may set the video limit
+ * to (Admin › Limits), which the web server's request size allows too.
+ */
+export const MAX_UPLOAD_BYTES = APP_LIMITS.uploadVideoMb.max * MEBIBYTE;
+
 export function isVideoMimetype(mimetype: string): mimetype is VideoMimeType {
   return (VIDEO_MIMETYPES as readonly string[]).includes(mimetype);
 }
 
-export function maxSizeFor(mimetype: string): number {
-  return isVideoMimetype(mimetype) ? MAX_VIDEO_SIZE : MAX_FILE_SIZE;
+/** The limit a new file of this type is held to (`uploadVideoMb` for a video, `uploadFileMb` otherwise), in bytes. */
+export function uploadLimitFor(mimetype: string, limits: Pick<AppLimitValues, 'uploadFileMb' | 'uploadVideoMb'>): number {
+  return (isVideoMimetype(mimetype) ? limits.uploadVideoMb : limits.uploadFileMb) * MEBIBYTE;
+}
+
+/**
+ * The largest stored file of this type any limit ever let in, so reading one back (an export, a book) never refuses
+ * a file that was taken before an admin lowered a limit.
+ */
+export function storedSizeCeilingFor(mimetype: string): number {
+  return uploadLimitFor(mimetype, { uploadFileMb: APP_LIMITS.uploadFileMb.max, uploadVideoMb: APP_LIMITS.uploadVideoMb.max });
 }
 
 /** ISO base media brands of MP4 video; HEIF and AVIF pictures (`heic`, `mif1`, `avif`…) and M4A audio share the format. */

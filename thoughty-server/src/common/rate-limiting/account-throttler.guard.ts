@@ -1,6 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { ThrottlerGuard, type ThrottlerRequest } from '@nestjs/throttler';
+import { Reflector } from '@nestjs/core';
+import {
+  InjectThrottlerOptions,
+  InjectThrottlerStorage,
+  ThrottlerGuard,
+  type ThrottlerModuleOptions,
+  type ThrottlerRequest,
+  type ThrottlerStorage,
+} from '@nestjs/throttler';
+import type { AppLimitKey } from '../app-settings/app-limits';
+import { AppSettingsService } from '../app-settings/app-settings.service';
 import type { AuthenticatedUser } from '../decorators';
+import { APP_LIMIT_THROTTLE_KEY } from './throttle-by-app-limit.decorator';
 import { ADDRESS_CEILING_FACTOR } from '../rate-limit.constants';
 import { countAgainst } from './throttle-key';
 
@@ -25,12 +36,33 @@ function signedInAccount(request: { user?: Partial<AuthenticatedUser> }): number
  *   A request its account's limit refuses is not counted against the address, so one writer over their own
  *   limit cannot lock out the others there.
  *
+ * A route marked `@ThrottleByAppLimit(key)` counts against the limit an admin set (Admin › Limits) rather than its
+ * default, read through the app settings cache.
+ *
  * A refused request answers `429 RATE_LIMITED` with `Retry-After` (seconds); the `X-RateLimit-*` headers of
  * an accepted one describe the account's own budget. It must run after the global JWT guard.
  */
 @Injectable()
 export class AccountThrottlerGuard extends ThrottlerGuard {
+  constructor(
+    @InjectThrottlerOptions() options: ThrottlerModuleOptions,
+    @InjectThrottlerStorage() storageService: ThrottlerStorage,
+    reflector: Reflector,
+    private readonly appSettings: AppSettingsService,
+  ) {
+    super(options, storageService, reflector);
+  }
+
   protected override async handleRequest(requestProps: ThrottlerRequest): Promise<boolean> {
+    const appLimit = this.reflector.getAllAndOverride<AppLimitKey | undefined>(APP_LIMIT_THROTTLE_KEY, [
+      requestProps.context.getHandler(),
+      requestProps.context.getClass(),
+    ]);
+    const limit = appLimit ? await this.appSettings.limit(appLimit) : requestProps.limit;
+    return this.countRequest({ ...requestProps, limit });
+  }
+
+  private async countRequest(requestProps: ThrottlerRequest): Promise<boolean> {
     const { context, limit, ttl, throttler, getTracker, generateKey } = requestProps;
     const { req } = this.getRequestResponse(context);
     const account = signedInAccount(req);

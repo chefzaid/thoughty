@@ -270,6 +270,17 @@ export const CONTRACT_SUITES = {
     'GET /api/admin/ai/access/writer',
     'PUT /api/admin/ai/access/{writerId}',
   ],
+  // The Admin area's app-wide settings (announcement, read-only maintenance, limits) and the app status writers read
+  'app-settings': [
+    'GET /api/admin/settings',
+    'PUT /api/admin/settings/announcement',
+    'POST /api/admin/settings/announcement/unpublish',
+    'PUT /api/admin/settings/maintenance',
+    'PUT /api/admin/settings/limits/{key}',
+    'POST /api/admin/settings/limits/{key}/reset',
+    'GET /api/app-status',
+    'PUT /api/app-status/announcement/dismissal',
+  ],
   conversations: [
     'GET /api/conversations',
     'GET /api/conversations/unread',

@@ -44,6 +44,7 @@ import { handleAccountActivityRoutes } from "./mockApp.account-activity";
 import { handleContactRoutes } from "./mockApp.contact";
 import { handleAudienceRoutes } from "./mockApp.routes.audiences";
 import { handleModerationRoutes } from "./mockApp.moderation";
+import { handleAppStatusRoutes, refuseDuringMaintenance } from "./mockApp.app-settings";
 import { handleSharedAiChatRoutes } from "./mockApp.routes.shared-ai-chats";
 
 async function handleAuthRoutes({
@@ -334,6 +335,9 @@ export async function registerMockAppRoutes(page: Page, state: MockAppState) {
     }
     checkWritersDaySent(context);
     readMockUnlock(context);
+    if (await refuseDuringMaintenance(context) || await handleAppStatusRoutes(context)) {
+      return;
+    }
     if (await handleContentLockRoutes(context)) {
       return;
     }

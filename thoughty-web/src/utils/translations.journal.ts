@@ -159,7 +159,7 @@ export const journalTranslations: Record<Language, Record<JournalTranslationKey,
     removeAttachmentNamed: "Remove attachment {name}",
     attachmentTypeNotAllowed:
       "This file type is not allowed. Allowed: images, audio, videos (MP4, WebM, MOV), PDF, plain text.",
-    attachmentTooLarge: "File is too large. Maximum size is 5 MB.",
+    attachmentTooLarge: "File is too large. Maximum size is {uploadFileMb} MB.",
     attachmentRejected: "{name}: {reason}",
     previewAttachment: "Preview",
     captionsUnavailable: "No captions available",
@@ -267,7 +267,7 @@ export const journalTranslations: Record<Language, Record<JournalTranslationKey,
     attachmentTypeNotAllowed:
       "Ce type de fichier n'est pas autorisé. Autorisés : images, audio, vidéos (MP4, WebM, MOV), PDF, texte brut.",
     attachmentTooLarge:
-      "Le fichier est trop volumineux. Taille maximale : 5 Mo.",
+      "Le fichier est trop volumineux. Taille maximale : {uploadFileMb} Mo.",
     attachmentRejected: "{name} : {reason}",
     previewAttachment: "Aperçu",
     captionsUnavailable: "Aucun sous-titre disponible",

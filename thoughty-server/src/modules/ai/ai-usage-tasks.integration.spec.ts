@@ -19,6 +19,7 @@ import { AiEntriesChatService } from './ai-entries-chat.service';
 import { AiJournalRetagService } from './ai-journal-retag.service';
 import { AiMemoirFollowUpsService } from './ai-memoir-follow-ups.service';
 import { AiModelDefaultsService } from './ai-model-defaults.service';
+import { AppSettingsCacheService } from '@/common/app-settings';
 import { AiPersonalityService } from './ai-personality.service';
 import { AiSemanticSearchService } from './ai-semantic-search.service';
 import { AI_TASKS, type AiTask } from './ai-tasks';
@@ -89,7 +90,7 @@ describePostgres('AI usage per task on PostgreSQL', () => {
   });
 
   it('records the task of every AI path, and the pre-check’s for no writer', async () => {
-    const modelDefaults = new AiModelDefaultsService(dataSource.getRepository(AppSetting));
+    const modelDefaults = new AiModelDefaultsService(new AppSettingsCacheService(dataSource.getRepository(AppSetting)));
     const entries = dataSource.getRepository(Entry);
     const ai = new AiService(config, entries, dataSource.getRepository(AiChatHistory), modelDefaults, usage);
     const book = new AiBookComposerService(config, modelDefaults, usage);
@@ -179,7 +180,7 @@ describePostgres('AI usage per task on PostgreSQL', () => {
       config,
       dataSource.getRepository(Entry),
       dataSource.getRepository(AiChatHistory),
-      new AiModelDefaultsService(dataSource.getRepository(AppSetting)),
+      new AiModelDefaultsService(new AppSettingsCacheService(dataSource.getRepository(AppSetting))),
       usage,
     );
     await ai.fixWriting(writer, { content: 'The sea' });

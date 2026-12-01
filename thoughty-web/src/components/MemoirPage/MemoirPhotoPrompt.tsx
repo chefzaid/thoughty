@@ -5,9 +5,9 @@ import type { TranslationFunction } from '../../types';
 import MemoirEraField from './MemoirEraField';
 import { formatAnsweredDay, localize, type MemoirLanguage } from './memoirFormat';
 import { useRecordingUpload } from './useRecordingUpload';
+import { maxAttachmentBytes } from '../../utils/attachments';
 import './MemoirPhotoPrompt.css';
 
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 /** The pictures a book can print. */
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
@@ -82,7 +82,7 @@ function MemoirPhotoPrompt({ chapters, photoAnswers, eras, answerDate, timeZone,
       setProblem('memoirPhotoNotImage');
       return;
     }
-    if (file.size > MAX_PHOTO_BYTES) {
+    if (file.size > maxAttachmentBytes(file.type)) {
       setProblem('memoirPhotoTooLarge');
       return;
     }

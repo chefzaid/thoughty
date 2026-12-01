@@ -3,10 +3,10 @@ import type { HelpArticle } from '../../types.ts';
 const article: HelpArticle = {
   id: 'for-admins',
   category: 'moderation',
-  title: 'For admins: moderation and AI',
-  summary: 'Decide on reported entries, lift a restriction, choose the AI model of each task, watch AI usage, and turn AI off for a writer.',
+  title: 'For admins: moderation, AI and app settings',
+  summary: 'Decide on reported entries, lift a restriction, choose the AI model of each task, watch AI usage, turn AI off for a writer, and post an announcement, make Thoughty read-only or change its limits.',
   route: '/admin/moderation',
-  related: ['report-an-entry', 'moderation-decisions', 'appeal-a-decision', 'ai-not-available'],
+  related: ['report-an-entry', 'moderation-decisions', 'appeal-a-decision', 'ai-not-available', 'read-only-maintenance'],
   sections: [
     {
       heading: 'The reports',
@@ -83,8 +83,35 @@ const article: HelpArticle = {
         caption: 'A writer whose AI an admin turned off.',
       },
     },
+    {
+      heading: 'Post an announcement',
+      paragraphs: [
+        '**Admin** › **App settings** holds what every writer sees and may do. Under **Announcement**, write a short message in English, in French or in both, choose **Information** or **Warning**, and an optional end. The **Preview** shows it as writers in each language see it: a writer whose language is left empty reads the other one.',
+      ],
+      steps: [
+        'Press **Publish**. Every signed-in writer sees it at the top of the app until they dismiss it, its end passes, or you press **Unpublish**.',
+        'Publishing again replaces it, and shows it again to writers who dismissed the one before.',
+      ],
+    },
+    {
+      heading: 'Make Thoughty read-only',
+      paragraphs: [
+        'During a database migration, press **Make Thoughty read-only** under **Read-only maintenance**, with an optional message such as when it should end. Writers can still sign in, read and download, but every save is refused, a banner tells them so, and the background emails and reminders wait. Press **Turn read-only off** when you are done: your own settings keep working meanwhile. Each server follows the change within half a minute.',
+      ],
+    },
+    {
+      heading: 'Change a limit',
+      paragraphs: [
+        'Under **Limits**, each limit shows the value in effect, its default and the lowest and highest value allowed: the largest file and video, the devices with the writing reminder, the writers in a group or a shared diary, and the shared diary invites and message requests a writer may send in an hour.',
+      ],
+      steps: [
+        'Type the new value and press **Save**, or press **Reset to default**.',
+        'A limit applies to new actions only: lowering one never deletes or hides what writers already have.',
+      ],
+    },
   ],
   limits: [
+    'Every change on **App settings** is logged with the admin who made it and the optional note, which only admins read.',
     'A suspension and a ban cannot be chosen together.',
     'The moderation page stays available while sharing is paused.',
     'A model a writer chose for a task in their **AI Configuration** comes before the admin’s choice for it.',

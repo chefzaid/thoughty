@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import type { DataSource } from 'typeorm';
 import { notifyConversationMembers, notifySessionsEnded } from '@/common/realtime/realtime-events';
 import {
@@ -46,7 +47,7 @@ describePostgres('Real-time notifications on PostgreSQL', () => {
       `INSERT INTO user_follows (follower_id, followed_id, status) VALUES ($1, $2, 'approved'), ($2, $1, 'approved')`,
       [ids.alice, ids.bob],
     );
-    conversations = new ConversationsService(dataSource);
+    conversations = new ConversationsService(dataSource, appSettingsWith());
 
     realtime = await startRealtimeOnPostgres(database);
     bridge = realtime.bridge;

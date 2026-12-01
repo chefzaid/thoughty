@@ -13,7 +13,7 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 import { Throttle } from '@nestjs/throttler';
 import { AuthenticatedUser, CurrentUser, RATE_LIMITS, throttleDefault } from '@/common';
 import { RequireFeature } from '@/common/feature-flags';
-import { GROUP_MEMBER_LIMIT } from '@/database/entities';
+import { APP_LIMITS } from '@/common/app-settings/app-limits';
 import { GroupConversationsService } from './group-conversations.service';
 import { ConversationSummaryDto, CreateGroupDto, RenameGroupDto, UnreadMessagesDto } from './dto';
 
@@ -35,12 +35,16 @@ export class GroupConversationsController {
   @ApiResponse({ status: 201, description: 'The group', type: ConversationSummaryDto })
   @ApiResponse({
     status: 400,
-    description: `Fewer than 2 or more than ${GROUP_MEMBER_LIMIT - 1} other writers, the same one twice, yourself (\`SOCIAL_CANNOT_MESSAGE_SELF\`), an empty message, a name longer than 80 characters, or an entry not in the feed (\`MESSAGE_ENTRY_NOT_PUBLIC\`) or not shared with every member (\`MESSAGE_ENTRY_NOT_SHARED\`)`,
+    description: `Fewer than 2 or more than ${APP_LIMITS.groupMembers.max - 1} other writers, the same one twice, yourself (\`SOCIAL_CANNOT_MESSAGE_SELF\`), an empty message, a name longer than 80 characters, or an entry not in the feed (\`MESSAGE_ENTRY_NOT_PUBLIC\`) or not shared with every member (\`MESSAGE_ENTRY_NOT_SHARED\`)`,
   })
   @ApiResponse({
     status: 404,
     description:
       'A writer who does not follow you, whom you do not follow or with a block either way (`USER_NOT_FOUND`), or no entry of yours with `entryId`',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'More writers, you included, than the `groupMembers` limit in effect allows (20 by default; `GROUP_FULL`)',
   })
   create(
     @CurrentUser() user: AuthenticatedUser,
@@ -85,7 +89,7 @@ export class GroupConversationsController {
   })
   @ApiResponse({
     status: 409,
-    description: `The group already has ${GROUP_MEMBER_LIMIT} writers (\`GROUP_FULL\`)`,
+    description: 'The group already has as many writers as the `groupMembers` limit in effect allows (20 by default; `GROUP_FULL`)',
   })
   addMember(
     @CurrentUser() user: AuthenticatedUser,

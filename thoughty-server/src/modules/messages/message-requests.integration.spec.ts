@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import type { DataSource } from 'typeorm';
 import {
   createPostgresTestDatabase,
@@ -44,7 +45,7 @@ describePostgres('Message requests on PostgreSQL', () => {
     database = await createPostgresTestDatabase();
     dataSource = database.dataSource;
     kit = groupTestKit(dataSource);
-    requests = new MessageRequestsService(dataSource, kit.conversations);
+    requests = new MessageRequestsService(dataSource, kit.conversations, appSettingsWith());
     follows = new FollowsService(
       dataSource.getRepository(UserFollow),
       dataSource.getRepository(Entry),

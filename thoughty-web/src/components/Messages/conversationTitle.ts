@@ -2,8 +2,6 @@ import type { Conversation } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 
-/** How many writers a group holds at most, its creator included, as the API allows. */
-export const GROUP_MEMBER_LIMIT = 20;
 /** How long a group's name may be, as the API takes it. */
 export const GROUP_NAME_MAX_LENGTH = 80;
 

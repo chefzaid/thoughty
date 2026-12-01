@@ -1,3 +1,4 @@
+import { AllowDuringMaintenance } from '@/common/app-settings';
 import {
   Controller,
   Get,
@@ -162,6 +163,7 @@ export class BooksController {
     this.sendBookFile(res, bookFile);
   }
 
+  @AllowDuringMaintenance()
   @Post('export')
   @HttpCode(200)
   @ApiOperation({ summary: 'Generate and download a book with an optional custom cover image' })

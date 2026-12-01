@@ -1,5 +1,5 @@
 import type { AppImportEntryRequest, AppImportService } from '../../../services/api/appImportService';
-import { isVideoAttachment, MAX_ATTACHMENT_BYTES, maxAttachmentBytes } from '../../../utils/attachments';
+import { isVideoAttachment, maxAttachmentBytes } from '../../../utils/attachments';
 import { readZipFile } from '../../../utils/zipReader';
 import { storedMediaName } from './appImportMedia';
 import { AppImportError, withRetries } from './appImportRetries';
@@ -122,8 +122,9 @@ async function prepareFile(archive: Blob, media: ImportedMedia): Promise<File | 
     return 'unreadable';
   }
 
-  if (media.convert || (isPhoto && blob.size > MAX_ATTACHMENT_BYTES)) {
-    const jpeg = await shrinkPhoto(blob, MAX_ATTACHMENT_BYTES);
+  const photoLimit = maxAttachmentBytes('image/jpeg');
+  if (media.convert || (isPhoto && blob.size > photoLimit)) {
+    const jpeg = await shrinkPhoto(blob, photoLimit);
     if (!jpeg) {
       return media.convert ? 'unreadable' : 'tooLarge';
     }

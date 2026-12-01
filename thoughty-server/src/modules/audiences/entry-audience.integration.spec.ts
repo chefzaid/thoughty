@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import type { DataSource } from 'typeorm';
 import {
   CommentLike,
@@ -121,7 +122,7 @@ describePostgres('Entries shared with selected people on PostgreSQL', () => {
     );
     notifications = new NotificationsService(dataSource.getRepository(NotificationRead));
     realtime = new RealtimeAudienceService(dataSource);
-    conversations = new ConversationsService(dataSource);
+    conversations = new ConversationsService(dataSource, appSettingsWith());
     follows = new FollowsService(
       followRepository,
       entries,

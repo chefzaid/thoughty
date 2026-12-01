@@ -136,7 +136,7 @@ describe('group conversations', () => {
     fireEvent.change(select, { target: { value: '5' } });
     fireEvent.click(within(members).getByRole('button', { name: 'Add' }));
 
-    expect(await within(members).findByRole('alert')).toHaveTextContent('already has 20 writers');
+    expect(await within(members).findByRole('alert')).toHaveTextContent('a group holds 20 at most');
     expect(services.addGroupMember).toHaveBeenCalledWith(12, 5);
   });
 

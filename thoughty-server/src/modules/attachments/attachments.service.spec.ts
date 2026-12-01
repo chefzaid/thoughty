@@ -1,3 +1,5 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
+import { AppSettingsService } from '@/common/app-settings';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
@@ -58,6 +60,7 @@ describe('AttachmentsService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AttachmentsService,
+        { provide: AppSettingsService, useValue: appSettingsWith() },
         { provide: getRepositoryToken(Attachment), useValue: attachmentRepository },
         { provide: getRepositoryToken(Entry), useValue: entryRepository },
       ],

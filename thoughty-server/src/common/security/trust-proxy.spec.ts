@@ -1,3 +1,5 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
+import { AppSettingsService } from '@/common/app-settings/app-settings.service';
 import { Controller, Get, INestApplication } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
@@ -121,7 +123,7 @@ describe('throttling behind a proxy', () => {
         }),
       ],
       controllers: [PingController],
-      providers: [{ provide: APP_GUARD, useClass: AccountThrottlerGuard }],
+      providers: [{ provide: APP_GUARD, useClass: AccountThrottlerGuard }, { provide: AppSettingsService, useValue: appSettingsWith() }],
     }).compile();
 
     app = moduleRef.createNestApplication<NestExpressApplication>();

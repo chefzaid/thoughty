@@ -1,10 +1,10 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import { GROUP_MEMBER_LIMIT } from '@/database/entities';
 import { GroupConversationsService } from './group-conversations.service';
 
 const groupRow = (overrides: Record<string, unknown> = {}) => ({
@@ -46,7 +46,7 @@ describe('GroupConversationsService', () => {
     shareableEntry: jest.fn(),
     countUnread: jest.fn().mockResolvedValue({ unreadCount: 2 }),
   };
-  const service = new GroupConversationsService(dataSource as never, conversations as never);
+  const service = new GroupConversationsService(dataSource as never, conversations as never, appSettingsWith());
   const managerSql = () => manager.query.mock.calls.map(([sql]) => sql as string);
 
   beforeEach(() => {
@@ -155,14 +155,14 @@ describe('GroupConversationsService', () => {
       expect(manager.query).toHaveBeenCalledTimes(2);
     });
 
-    it(`refuses a ${GROUP_MEMBER_LIMIT + 1}st writer`, async () => {
+    it('refuses a 21st writer at the default limit', async () => {
       dataSource.query
         .mockResolvedValueOnce([groupRow()])
         .mockResolvedValueOnce([{ allowed: true }]);
       manager.query
         .mockResolvedValueOnce([])
         .mockResolvedValueOnce([])
-        .mockResolvedValueOnce([{ count: GROUP_MEMBER_LIMIT }]);
+        .mockResolvedValueOnce([{ count: 20 }]);
 
       await expect(service.addMember(4, 12, 6)).rejects.toBeInstanceOf(ConflictException);
     });

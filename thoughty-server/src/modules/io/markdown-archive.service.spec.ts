@@ -125,7 +125,8 @@ describe('MarkdownArchiveService', () => {
     const withPhotos = await zip.file('Travel- Spain/2024/2024-03-05-2.md')!.async('string');
     expect(withPhotos).toContain('Beach.\n\n![beach.JPG](<attachments/2024-03-05-beach.jpg>)\n\n![beach.JPG](<attachments/2024-03-05-beach-2.jpg>)\n');
     await expect(zip.file('Travel- Spain/2024/attachments/2024-03-05-beach.jpg')!.async('nodebuffer')).resolves.toEqual(photo);
-    expect(attachmentsService.getFileBuffer).toHaveBeenCalledWith('uuid-1.jpg', 5 * 1024 * 1024);
+    // Up to the highest limit an admin may set, so a file taken before a limit was lowered is still read
+    expect(attachmentsService.getFileBuffer).toHaveBeenCalledWith('uuid-1.jpg', 10 * 1024 * 1024);
     await expect(zip.file('No diary/2024/2024-04-01.md')!.async('string')).resolves.not.toContain('diary:');
   });
 

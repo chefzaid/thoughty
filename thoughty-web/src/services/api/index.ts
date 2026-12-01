@@ -43,3 +43,5 @@ export * from './adminService';
 export * from './messagesService';
 export * from './audiencesService';
 export * from './sharedDiariesService';
+export * from './appStatusService';
+export * from './adminSettingsService';

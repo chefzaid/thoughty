@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { ConversationsService, MESSAGE_PAGE_SIZE } from './conversations.service';
 
@@ -50,7 +51,7 @@ describe('ConversationsService', () => {
     query: jest.fn(),
     transaction: jest.fn(async (work: (m: typeof manager) => unknown) => work(manager)),
   };
-  const service = new ConversationsService(dataSource as never);
+  const service = new ConversationsService(dataSource as never, appSettingsWith());
 
   beforeEach(() => jest.clearAllMocks());
 

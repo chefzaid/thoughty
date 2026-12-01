@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { DiaryMembersService } from './diary-members.service';
@@ -29,7 +30,7 @@ describe('DiaryMembersService', () => {
         { writer: writer(2, 'ben'), role: 'coWriter', status: 'invited', created_at: at, joined_at: null },
       ]],
     ]);
-    const service = new DiaryMembersService(dataSource as never);
+    const service = new DiaryMembersService(dataSource as never, appSettingsWith());
 
     await expect(service.list(1, 7)).resolves.toEqual({
       isOwner: true,
@@ -51,7 +52,7 @@ describe('DiaryMembersService', () => {
       ['COUNT(*)::int AS count FROM diary_members', () => [{ count: 0 }]],
       ['SELECT 1 FROM diaries', () => [{}]],
     ]);
-    const service = new DiaryMembersService(dataSource as never);
+    const service = new DiaryMembersService(dataSource as never, appSettingsWith());
 
     await service.invite(1, 7, 2);
 
@@ -76,7 +77,7 @@ describe('DiaryMembersService', () => {
       ['COUNT(*)::int AS count FROM diary_members', () => [{ count }]],
       ['SELECT 1 FROM diaries', () => [{}]],
     ]);
-    const service = new DiaryMembersService(dataSource as never);
+    const service = new DiaryMembersService(dataSource as never, appSettingsWith());
 
     await expectApiError(service.invite(1, 7, 2), NotFoundException, 'DIARY_NOT_FOUND');
     membership = [{ role: 'coWriter', status: 'active', owner_id: 5 }];
@@ -99,6 +100,13 @@ describe('DiaryMembersService', () => {
     await expect(service.invite(1, 7, 2)).resolves.toBeDefined();
     count = 20;
     await expectApiError(service.invite(1, 7, 2), ConflictException, 'SHARED_DIARY_FULL');
+
+    // An admin lowered the limit: a diary over it keeps its members and takes no new invite
+    const lowered = new DiaryMembersService(dataSource as never, appSettingsWith({ limits: { sharedDiaryMembers: 5 } }));
+    count = 4;
+    await expect(lowered.invite(1, 7, 2)).resolves.toEqual(expect.objectContaining({ limit: 5 }));
+    count = 12;
+    await expectApiError(lowered.invite(1, 7, 2), ConflictException, 'SHARED_DIARY_FULL');
   });
 
   it('removes a member or cancels an invite for the owner only, handing what they wrote to the owner', async () => {
@@ -110,7 +118,7 @@ describe('DiaryMembersService', () => {
       ['FOR UPDATE', () => [{ user_id: 1 }]],
       ['SELECT id, to_char', () => [{ id: 30, date: '2026-11-20' }]],
     ]);
-    const service = new DiaryMembersService(dataSource as never);
+    const service = new DiaryMembersService(dataSource as never, appSettingsWith());
 
     await service.remove(1, 7, 2);
     const statements = dataSource.query.mock.calls.map(([sql]) => sql);
@@ -135,7 +143,7 @@ describe('DiaryMembersService', () => {
       ['FROM diary_members m\n    JOIN diaries d', () => membership],
       ['FOR UPDATE', () => [{ user_id: 1 }]],
     ]);
-    const service = new DiaryMembersService(dataSource as never);
+    const service = new DiaryMembersService(dataSource as never, appSettingsWith());
 
     await expect(service.leave(2, 7)).resolves.toEqual({ success: true });
     membership = [{ role: 'owner', status: 'active', owner_id: 1 }];

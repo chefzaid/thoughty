@@ -7,6 +7,7 @@ import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import { FeedAvatar } from '../FeedPage/FeedAuthor';
 import { useWritersToMessage } from '../Messages/useWritersToMessage';
 import { useDiaryMembers, useSharedDiaryActions } from './useSharedDiaries';
+import { useAppLimits } from '../../utils/appLimits';
 
 /** The diary fields the panel reads. */
 interface SharedDiaryTarget {
@@ -45,7 +46,8 @@ export default function DiaryMembersPanel({ diary, theme, t }: DiaryMembersPanel
   const [pendingRemoval, setPendingRemoval] = useState<DiaryMember | null>(null);
 
   const list = members.data?.members ?? [];
-  const limit = members.data?.limit ?? 20;
+  const { sharedDiaryMembers } = useAppLimits();
+  const limit = members.data?.limit ?? sharedDiaryMembers;
   const inDiary = new Set(list.map((member) => member.writer.id));
   const candidates = (writers.data ?? []).filter((writer) => !inDiary.has(writer.id));
   const full = list.length >= limit;

@@ -1,7 +1,7 @@
 import { SharedDiariesModule } from '@/modules/shared-diaries/shared-diaries.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AiChatHistory, AiUsageEvent, AppSetting, Diary, Entry } from '@/database/entities';
+import { AiChatHistory, AiUsageEvent, Diary, Entry } from '@/database/entities';
 import { UserConfigModule } from '@/modules/config';
 import { AiController } from './ai.controller';
 import { AiBookComposerService } from './ai-book-composer.service';
@@ -20,7 +20,7 @@ import { AiDiaryGateService } from './ai-diary-gate.service';
 import { AiModelDefaultsService } from './ai-model-defaults.service';
 
 @Module({
-  imports: [UserConfigModule, SharedDiariesModule, TypeOrmModule.forFeature([Entry, Diary, AiChatHistory, AiUsageEvent, AppSetting])],
+  imports: [UserConfigModule, SharedDiariesModule, TypeOrmModule.forFeature([Entry, Diary, AiChatHistory, AiUsageEvent])],
   controllers: [AiController],
   providers: [
     AiService,

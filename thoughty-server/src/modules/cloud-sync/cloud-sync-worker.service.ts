@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
+import { AppSettingsService } from '@/common/app-settings';
 import { FeatureFlagsService } from '@/common/feature-flags';
 import { CloudSyncQueueService } from './cloud-sync-queue.service';
 
@@ -22,7 +23,13 @@ export class CloudSyncWorkerService implements OnModuleDestroy {
   constructor(
     private readonly cloudSyncQueueService: CloudSyncQueueService,
     private readonly featureFlags: FeatureFlagsService,
+    private readonly appSettings: AppSettingsService,
   ) {}
+
+  /** Cloud sync waits while it is switched off, and while read-only maintenance is on. */
+  private async paused(): Promise<boolean> {
+    return !(await this.featureFlags.isEnabled('cloudSync')) || (await this.appSettings.isReadOnly());
+  }
 
   async start(): Promise<void> {
     this.logger.log(`Starting cloud sync worker ${this.workerId}`);
@@ -69,8 +76,8 @@ export class CloudSyncWorkerService implements OnModuleDestroy {
     this.scanningSchedules = true;
 
     try {
-      // While cloud sync is switched off, due schedules wait and queued jobs stay queued until it is on
-      if (!(await this.featureFlags.isEnabled('cloudSync'))) return;
+      // While cloud sync is switched off or the app read-only, due schedules wait and queued jobs stay queued
+      if (await this.paused()) return;
       await this.cloudSyncQueueService.enqueueDueSyncJobs();
     } catch (error) {
       this.logger.error('Failed to enqueue due cloud sync jobs', error instanceof Error ? error.stack : undefined);
@@ -87,7 +94,7 @@ export class CloudSyncWorkerService implements OnModuleDestroy {
     this.processingJobs = true;
 
     try {
-      if (!(await this.featureFlags.isEnabled('cloudSync'))) return;
+      if (await this.paused()) return;
       await this.cloudSyncQueueService.recoverStaleJobs();
       await this.cloudSyncQueueService.processAvailableJobs(this.workerId, MAX_JOBS_PER_TICK);
     } catch (error) {

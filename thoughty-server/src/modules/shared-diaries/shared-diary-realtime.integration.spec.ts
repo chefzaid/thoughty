@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import type { DataSource } from 'typeorm';
 import { activityFor, notifyRealtime } from '@/common/realtime/realtime-events';
 import { Diary } from '@/database/entities';
@@ -48,7 +49,7 @@ describePostgres('Real-time shared diaries on PostgreSQL', () => {
     database = await createPostgresTestDatabase();
     dataSource = database.dataSource;
     bed = buildTimeCapsuleBed(dataSource);
-    members = new DiaryMembersService(dataSource);
+    members = new DiaryMembersService(dataSource, appSettingsWith());
     for (const name of Object.keys(ids) as (keyof typeof ids)[]) {
       [{ id: ids[name] }] = await query(
         `INSERT INTO users (username, email, auth_provider) VALUES ($1, $2, 'local') RETURNING id`,

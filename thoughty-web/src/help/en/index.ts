@@ -36,6 +36,7 @@ import entryVisibility from './articles/entry-visibility.ts';
 import errorMessages from './articles/error-messages.ts';
 import exportEntries from './articles/export-entries.ts';
 import featureTurnedOff from './articles/feature-turned-off.ts';
+import readOnlyMaintenance from './articles/read-only-maintenance.ts';
 import filters from './articles/filters.ts';
 import firstEntry from './articles/first-entry.ts';
 import focusMode from './articles/focus-mode.ts';
@@ -223,6 +224,7 @@ const content: HelpContent = {
     localModelProblems,
     liveUpdates,
     featureTurnedOff,
+    readOnlyMaintenance,
     errorMessages,
     contactSupport,
   ],

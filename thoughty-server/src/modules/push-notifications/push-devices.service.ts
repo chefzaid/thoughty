@@ -1,15 +1,13 @@
 import { BadRequestException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { AppSettingsService } from '@/common/app-settings';
 import { apiError } from '@/common/errors';
 import { PushSubscription } from '@/database/entities';
 import { currentClientSoftware } from '@/modules/auth/account-activity/client-software';
 import type { PushDevicesDto, PushSubscriptionDto } from './dto';
 import { hashEndpoint, isKnownPushService } from './push-endpoint';
 import { WebPushSender } from './web-push-sender';
-
-/** How many devices a writer can have the reminder on at once. */
-export const PUSH_DEVICE_LIMIT = 10;
 
 /**
  * The devices a writer turned "Writing reminder on this device" on for, one push subscription each. A browser
@@ -22,6 +20,7 @@ export class PushDevicesService {
     @InjectRepository(PushSubscription)
     private readonly subscriptionRepository: Repository<PushSubscription>,
     private readonly sender: WebPushSender,
+    private readonly appSettings: AppSettingsService,
   ) {}
 
   /** Whether reminders can go to devices, the key browsers subscribe with, and the writer's devices, oldest first. */
@@ -47,7 +46,8 @@ export class PushDevicesService {
 
   /**
    * Keeps this device's subscription for the writer, with the browser and system names of the request (never
-   * its user agent). Only a known push service's endpoint is taken, and at most `PUSH_DEVICE_LIMIT` devices.
+   * its user agent). Only a known push service's endpoint is taken, and at most as many devices as the `pushDevices`
+   * limit in effect (Admin › Limits, 10 by default); a lower limit keeps the devices already there.
    */
   async add(userId: number, dto: PushSubscriptionDto): Promise<PushDevicesDto> {
     if (!this.sender.vapid) {
@@ -57,8 +57,11 @@ export class PushDevicesService {
       throw apiError(BadRequestException, 'PUSH_SERVICE_UNSUPPORTED');
     }
     const existing = await this.subscriptionRepository.findOne({ where: { endpoint: dto.endpoint }, select: { id: true, userId: true } });
-    if (existing?.userId !== userId && (await this.subscriptionRepository.count({ where: { userId } })) >= PUSH_DEVICE_LIMIT) {
-      throw apiError(BadRequestException, 'PUSH_DEVICE_LIMIT_REACHED', `Reminders are on for ${PUSH_DEVICE_LIMIT} devices already; remove one first`);
+    if (existing?.userId !== userId) {
+      const limit = await this.appSettings.limit('pushDevices');
+      if ((await this.subscriptionRepository.count({ where: { userId } })) >= limit) {
+        throw apiError(BadRequestException, 'PUSH_DEVICE_LIMIT_REACHED', `Reminders are on for ${limit} devices already; remove one first`);
+      }
     }
 
     const { browser, system } = currentClientSoftware();

@@ -75,6 +75,7 @@ import { socialTranslations, type SocialTranslationKey } from "./translations.so
 import { audiencesTranslations, type AudiencesTranslationKey } from "./translations.audiences";
 import { moderationTranslations, type ModerationTranslationKey } from "./translations.moderation";
 import { adminTranslations, type AdminTranslationKey } from "./translations.admin";
+import { appSettingsTranslations, type AppSettingsTranslationKey } from "./translations.appSettings";
 import { publicPagesTranslations, type PublicPagesTranslationKey } from "./translations.publicPages";
 import { searchFiltersTranslations, type SearchFiltersTranslationKey } from "./translations.searchFilters";
 import { savedSearchesTranslations, type SavedSearchesTranslationKey } from "./translations.savedSearches";
@@ -113,6 +114,7 @@ import { cloudSyncTranslations, type CloudSyncTranslationKey } from "./translati
 import { journalTranslations, type JournalTranslationKey } from "./translations.journal";
 import { commonTranslations, type CommonTranslationKey } from "./translations.common";
 import { fillTranslationParams } from "./translationParams";
+import { currentAppLimits } from "./appLimits";
 
 /** Every key, merged from the feature files beside this one (translations.<feature>.ts). */
 export type TranslationKey =
@@ -194,6 +196,7 @@ export type TranslationKey =
   | AudiencesTranslationKey
   | ModerationTranslationKey
   | AdminTranslationKey
+  | AppSettingsTranslationKey
   | PublicPagesTranslationKey
   | SearchFiltersTranslationKey
   | SavedSearchesTranslationKey
@@ -317,6 +320,7 @@ export const translations: Translations = {
     ...audiencesTranslations.en,
     ...moderationTranslations.en,
     ...adminTranslations.en,
+    ...appSettingsTranslations.en,
     ...publicPagesTranslations.en,
     ...searchFiltersTranslations.en,
     ...savedSearchesTranslations.en,
@@ -433,6 +437,7 @@ export const translations: Translations = {
     ...audiencesTranslations.fr,
     ...moderationTranslations.fr,
     ...adminTranslations.fr,
+    ...appSettingsTranslations.fr,
     ...publicPagesTranslations.fr,
     ...searchFiltersTranslations.fr,
     ...savedSearchesTranslations.fr,
@@ -479,8 +484,9 @@ export const getTranslation = (
 ): string => {
   const language = translations[lang as Language] || translations["en"];
   const text = language[key as TranslationKey] || key;
-  // A key read from data can be missing at run time (a diary without a visibility); it comes back as it was.
-  return typeof text === "string" ? fillTranslationParams(text, params) : text;
+  // A key read from data can be missing at run time (a diary without a visibility); it comes back as it was. Every
+  // text may name a limit in effect ({uploadFileMb}, {groupMembers}…), as the API last said it.
+  return typeof text === "string" ? fillTranslationParams(text, { ...currentAppLimits(), ...params }) : text;
 };
 
 export type TranslationFunction = (

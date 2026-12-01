@@ -1,0 +1,93 @@
+/* The announcement and read-only maintenance banners at the top of the signed-in app */
+.app-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid;
+  border-left-width: 4px;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.app-banner > .codicon {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+.app-banner-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-banner-label {
+  font-weight: 600;
+}
+
+.app-banner-message {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.app-banner-dismiss {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -0.4rem -0.5rem -0.4rem 0;
+  border-radius: 0.375rem;
+  color: inherit;
+  background: transparent;
+}
+
+.app-banner-dismiss:hover {
+  background: rgb(127 127 127 / 0.18);
+}
+
+.app-banner-dismiss:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Dark theme */
+.app-banner.info {
+  border-color: #38bdf8;
+  background: #082f49;
+  color: #f0f9ff;
+}
+
+.app-banner.warning {
+  border-color: #f59e0b;
+  background: #3b2604;
+  color: #fffbeb;
+}
+
+/* Light theme */
+.app-banner.light.info {
+  border-color: #0284c7;
+  background: #f0f9ff;
+  color: #0c4a6e;
+}
+
+.app-banner.light.warning {
+  border-color: #b45309;
+  background: #fffbeb;
+  color: #451a03;
+}
+
+/* High contrast: plain black and white, with a yellow edge */
+body.high-contrast-mode .app-banner {
+  border-color: #ffff00;
+  background: #000;
+  color: #fff;
+}
+
+body.high-contrast-mode.light-mode .app-banner {
+  border-color: #000;
+  background: #fff;
+  color: #000;
+}

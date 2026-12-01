@@ -6,6 +6,7 @@ import {
   OnModuleInit,
   Optional,
 } from '@nestjs/common';
+import { AppSettingsService } from '@/common/app-settings';
 import { apiError } from '@/common/errors';
 import { FeatureFlagsService } from '@/common/feature-flags';
 import { sharedEntrySql } from '@/common/shared-diaries';
@@ -34,8 +35,8 @@ import {
   type StoredAttachmentFile,
   detectVideoType,
   isVideoMimetype,
-  maxSizeFor,
   storedKeysOf,
+  uploadLimitFor,
 } from './attachment-media';
 import { assertEntryUnlocked } from '@/common/content-lock';
 import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
@@ -75,6 +76,7 @@ export class AttachmentsService implements OnModuleInit {
     private readonly attachmentRepository: Repository<Attachment>,
     @InjectRepository(Entry)
     private readonly entryRepository: Repository<Entry>,
+    private readonly appSettings: AppSettingsService,
     @Optional() private readonly featureFlags?: FeatureFlagsService,
     @Optional() private readonly sharedDiaries?: SharedDiaryAccessService,
   ) {
@@ -107,8 +109,11 @@ export class AttachmentsService implements OnModuleInit {
     }
   }
 
-  /** Rejects a missing file, a type outside the allowlist, or a file over its type's size limit (50 MB for videos, 5 MB otherwise). */
-  assertUploadable(file: Express.Multer.File | undefined): asserts file is Express.Multer.File {
+  /**
+   * Rejects a missing file, a type outside the allowlist, or a file over its type's size limit in effect (Admin ›
+   * Limits: `uploadVideoMb` for videos, `uploadFileMb` otherwise; 50 MB and 5 MB by default).
+   */
+  async assertUploadable(file: Express.Multer.File | undefined): Promise<Express.Multer.File> {
     if (!file) {
       throw apiError(BadRequestException, 'ATTACHMENT_FILE_MISSING');
     }
@@ -121,7 +126,7 @@ export class AttachmentsService implements OnModuleInit {
       );
     }
 
-    const maxSize = maxSizeFor(file.mimetype);
+    const maxSize = uploadLimitFor(file.mimetype, await this.appSettings.limits());
     if (file.size > maxSize) {
       throw apiError(
         BadRequestException,
@@ -129,6 +134,7 @@ export class AttachmentsService implements OnModuleInit {
         `File size exceeds maximum of ${maxSize / 1024 / 1024}MB`,
       );
     }
+    return file;
   }
 
   /**
@@ -175,8 +181,8 @@ export class AttachmentsService implements OnModuleInit {
    * Stores a file, on an entry when `entryId` is given. A file added to another member's entry is that entry's, as
    * its text is: it belongs to the entry's writer (`user_id`), counts as theirs, and goes wherever the entry goes.
    */
-  async upload(userId: number, file: Express.Multer.File, entryId?: number): Promise<Attachment> {
-    this.assertUploadable(file);
+  async upload(userId: number, file: Express.Multer.File | undefined, entryId?: number): Promise<Attachment> {
+    file = await this.assertUploadable(file);
     const mimetype = await this.storedTypeOf(file);
 
     let ownerId = userId;

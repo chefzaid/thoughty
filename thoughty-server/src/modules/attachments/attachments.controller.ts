@@ -34,7 +34,7 @@ import { AttachmentsService, OwnedAttachmentFile } from './attachments.service';
 import { VideoPosterService } from './video-poster.service';
 import { TempUploadCleanupInterceptor } from './temp-upload-cleanup.interceptor';
 import { sendAttachmentFile } from './attachment-file-response';
-import { MAX_POSTER_SIZE, MAX_VIDEO_SIZE } from './attachment-media';
+import { MAX_POSTER_SIZE, MAX_UPLOAD_BYTES } from './attachment-media';
 import {
   LinkAttachmentDto,
   TranscribeAttachmentDto,
@@ -70,7 +70,7 @@ export class AttachmentsController {
   @ApiOperation({
     summary: 'Upload a file attachment',
     description:
-      'Images, audio, PDF and text up to 5 MB; MP4, WebM and QuickTime videos up to 50 MB, recognized by their bytes. ' +
+      'Images, audio, PDF and text up to 5 MB, and MP4, WebM and QuickTime videos up to 50 MB, recognized by their bytes (by default: the limits in effect are set in Admin › Limits and listed by `GET /api/app-status`). ' +
       'The file is written to a temporary file as it arrives (the size limit stops it there) and streamed to storage.',
   })
   @ApiConsumes('multipart/form-data')
@@ -80,7 +80,7 @@ export class AttachmentsController {
       storage: diskStorage({ destination: tmpdir() }),
       limits: {
         ...MULTIPART_FIELD_LIMITS,
-        fileSize: MAX_VIDEO_SIZE,
+        fileSize: MAX_UPLOAD_BYTES,
       },
     }),
     TempUploadCleanupInterceptor,

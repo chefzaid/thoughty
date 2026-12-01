@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
@@ -12,6 +13,7 @@ import {
 import { AiDiaryGateService } from '@/modules/ai/ai-diary-gate.service';
 import { AiJournalRetagService } from '@/modules/ai/ai-journal-retag.service';
 import { AiModelDefaultsService } from '@/modules/ai/ai-model-defaults.service';
+import { AppSettingsCacheService } from '@/common/app-settings';
 import { AiService } from '@/modules/ai/ai.service';
 import { ConfigService } from '@/modules/config/config.service';
 import { EntryTaggingService } from '@/modules/entries/entry-tagging.service';
@@ -53,7 +55,7 @@ describePostgres('PostgreSQL AI on shared diaries’ entries', () => {
       ids.ben,
     ]);
     family = (await dataSource.getRepository(Diary).save({ userId: ids.ana, name: 'Family', position: 1 })).id;
-    const members = new DiaryMembersService(dataSource);
+    const members = new DiaryMembersService(dataSource, appSettingsWith());
     await members.invite(ids.ana, family, ids.ben);
     await new DiaryInvitesService(dataSource, members).accept(ids.ben, family);
 
@@ -74,7 +76,7 @@ describePostgres('PostgreSQL AI on shared diaries’ entries', () => {
     );
 
     config = new ConfigService(dataSource.getRepository(Setting));
-    modelDefaults = new AiModelDefaultsService(dataSource.getRepository(AppSetting));
+    modelDefaults = new AiModelDefaultsService(new AppSettingsCacheService(dataSource.getRepository(AppSetting)));
     ai = new AiService(config, dataSource.getRepository(Entry), dataSource.getRepository(AiChatHistory), modelDefaults);
   }, POSTGRES_SETUP_TIMEOUT_MS);
 

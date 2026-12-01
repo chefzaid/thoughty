@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { translations, type TranslationKey } from './translations';
+import { DEFAULT_APP_LIMITS, setAppLimits } from './appLimits';
+import { getTranslation, translations, type TranslationKey } from './translations';
 import {
   ALLOWED_ATTACHMENT_TYPES,
   attachmentRejectionReason,
-  MAX_ATTACHMENT_BYTES,
-  MAX_VIDEO_BYTES,
   maxAttachmentBytes,
   isVideoAttachment,
   getAttachmentKindLabel,
@@ -14,6 +13,8 @@ import {
   isPdfAttachment,
   isTextAttachment,
 } from './attachments';
+
+const MIB = 1024 * 1024;
 
 describe('attachment utils', () => {
   it('detects supported preview attachment kinds', () => {
@@ -39,17 +40,29 @@ describe('attachment utils', () => {
     expect(isVideoAttachment('video/quicktime')).toBe(true);
     expect(isVideoAttachment('audio/mp4')).toBe(false);
     expect(hasInlineAttachmentPreview('video/webm')).toBe(true);
-    expect(maxAttachmentBytes('video/mp4')).toBe(MAX_VIDEO_BYTES);
-    expect(MAX_VIDEO_BYTES).toBe(50 * 1024 * 1024);
-    expect(maxAttachmentBytes('image/png')).toBe(MAX_ATTACHMENT_BYTES);
+    expect(maxAttachmentBytes('video/mp4')).toBe(50 * MIB);
+    expect(maxAttachmentBytes('image/png')).toBe(5 * MIB);
     expect(ALLOWED_ATTACHMENT_TYPES).toEqual(expect.arrayContaining(['video/mp4', 'video/webm', 'video/quicktime']));
   });
 
   it('says why a file cannot be attached: its type, or its size for its kind', () => {
     expect(attachmentRejectionReason({ type: 'application/x-msdownload', size: 2 })).toBe('attachmentTypeNotAllowed');
-    expect(attachmentRejectionReason({ type: 'image/png', size: MAX_ATTACHMENT_BYTES })).toBeNull();
-    expect(attachmentRejectionReason({ type: 'image/png', size: MAX_ATTACHMENT_BYTES + 1 })).toBe('attachmentTooLarge');
-    expect(attachmentRejectionReason({ type: 'video/mp4', size: MAX_ATTACHMENT_BYTES + 1 })).toBeNull();
-    expect(attachmentRejectionReason({ type: 'video/mp4', size: MAX_VIDEO_BYTES + 1 })).toBe('attachmentVideoTooLarge');
+    expect(attachmentRejectionReason({ type: 'image/png', size: 5 * MIB })).toBeNull();
+    expect(attachmentRejectionReason({ type: 'image/png', size: 5 * MIB + 1 })).toBe('attachmentTooLarge');
+    expect(attachmentRejectionReason({ type: 'video/mp4', size: 5 * MIB + 1 })).toBeNull();
+    expect(attachmentRejectionReason({ type: 'video/mp4', size: 50 * MIB + 1 })).toBe('attachmentVideoTooLarge');
+  });
+
+  it('follows the limits in effect, and names them in its messages', () => {
+    setAppLimits({ ...DEFAULT_APP_LIMITS, uploadFileMb: 2, uploadVideoMb: 10 });
+    try {
+      expect(maxAttachmentBytes('image/png')).toBe(2 * MIB);
+      expect(attachmentRejectionReason({ type: 'image/png', size: 2 * MIB + 1 })).toBe('attachmentTooLarge');
+      expect(attachmentRejectionReason({ type: 'video/mp4', size: 10 * MIB + 1 })).toBe('attachmentVideoTooLarge');
+      expect(getTranslation('en', 'attachmentTooLarge')).toBe('File is too large. Maximum size is 2 MB.');
+      expect(getTranslation('fr', 'attachmentVideoTooLarge')).toBe('La vidéo est trop volumineuse. Taille maximale : 10 Mo.');
+    } finally {
+      setAppLimits(DEFAULT_APP_LIMITS);
+    }
   });
 });

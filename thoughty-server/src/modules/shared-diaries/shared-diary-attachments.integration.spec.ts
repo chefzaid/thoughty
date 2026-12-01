@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { NotFoundException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
@@ -37,6 +38,7 @@ describePostgres('PostgreSQL files on another member’s entry', () => {
     const attachments = new AttachmentsService(
       dataSource.getRepository(Attachment),
       dataSource.getRepository(Entry),
+      appSettingsWith(),
       featureFlagsWith(flags),
       sharedDiaryAccessOn(dataSource, flags),
     );
@@ -62,7 +64,7 @@ describePostgres('PostgreSQL files on another member’s entry', () => {
       [ids.ana, ids.ben],
     );
     family = (await dataSource.getRepository(Diary).save({ userId: ids.ana, name: 'Family', position: 1 })).id;
-    const members = new DiaryMembersService(dataSource);
+    const members = new DiaryMembersService(dataSource, appSettingsWith());
     await members.invite(ids.ana, family, ids.ben);
     await new DiaryInvitesService(dataSource, members).accept(ids.ben, family);
     [{ id: anaEntry }, { id: lockedEntry }] = await query(

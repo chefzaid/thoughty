@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import type { DataSource } from 'typeorm';
 import {
   createPostgresTestDatabase,
@@ -52,7 +53,7 @@ describePostgres('PostgreSQL writing reminder on devices', () => {
       },
     };
     const subscriptions = dataSource.getRepository(PushSubscription);
-    devices = new PushDevicesService(subscriptions, sender as never);
+    devices = new PushDevicesService(subscriptions, sender as never, appSettingsWith());
     const channel = new WritingReminderPushChannel(new PushDeliveryService(subscriptions, sender as never), devices);
     const emailService = {
       isConfigured: () => true,

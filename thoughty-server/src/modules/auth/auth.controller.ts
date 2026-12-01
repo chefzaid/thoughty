@@ -1,3 +1,4 @@
+import { SessionRoute } from './session-route.decorator';
 import {
   Controller,
   Post,
@@ -87,7 +88,7 @@ export class AuthController {
     private readonly twoFactorService: TwoFactorService,
   ) {}
 
-  @Public()
+  @SessionRoute()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @Throttle(throttleDefault(RATE_LIMITS.authAttempt))
@@ -111,7 +112,7 @@ export class AuthController {
     return 'refreshToken' in result ? startSession(res, result) : result;
   }
 
-  @Public()
+  @SessionRoute()
   @Post('two-factor/verify')
   @HttpCode(HttpStatus.OK)
   @Throttle(throttleDefault(RATE_LIMITS.authAttempt))
@@ -129,7 +130,7 @@ export class AuthController {
     return startSession(res, await this.authService.verifyTwoFactorLogin(dto));
   }
 
-  @Public()
+  @SessionRoute()
   @Post('two-factor/resend')
   @HttpCode(HttpStatus.OK)
   @Throttle(throttleDefault(RATE_LIMITS.authAttempt))
@@ -203,7 +204,7 @@ export class AuthController {
     return this.twoFactorService.disable(user.userId, dto.password);
   }
 
-  @Public()
+  @SessionRoute()
   @Post('oauth')
   @HttpCode(HttpStatus.OK)
   @Throttle(throttleDefault(RATE_LIMITS.authAttempt))
@@ -248,7 +249,7 @@ export class AuthController {
     return startSession(res, await this.authService.keycloakLogin(accessToken, preferences));
   }
 
-  @Public()
+  @SessionRoute()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @Throttle(throttleDefault(RATE_LIMITS.tokenRefreshAddress))
@@ -291,7 +292,7 @@ export class AuthController {
     }
   }
 
-  @Public()
+  @SessionRoute()
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   @ApiCookieAuth(REFRESH_TOKEN_COOKIE)

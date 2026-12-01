@@ -55,7 +55,7 @@ describe('HelpCentrePage', () => {
     expect(topics[0]).toHaveTextContent('Getting started');
     expect(topics[0]).toHaveTextContent('3 articles');
     expect(topics[14]).toHaveTextContent('Troubleshooting and questions');
-    expect(topics[14]).toHaveTextContent('11 articles');
+    expect(topics[14]).toHaveTextContent('12 articles');
     expect(screen.getByRole('link', { name: 'Writing and the journal' })).toHaveAttribute('href', '/help/writing');
     expect(screen.getByRole('link', { name: 'Sign In' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: 'Français' })).toHaveAttribute('href', '/fr/help');

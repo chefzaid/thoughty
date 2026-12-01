@@ -1677,7 +1677,7 @@ export interface paths {
         put?: never;
         /**
          * Upload a file attachment
-         * @description Images, audio, PDF and text up to 5 MB; MP4, WebM and QuickTime videos up to 50 MB, recognized by their bytes. The file is written to a temporary file as it arrives (the size limit stops it there) and streamed to storage.
+         * @description Images, audio, PDF and text up to 5 MB, and MP4, WebM and QuickTime videos up to 50 MB, recognized by their bytes (by default: the limits in effect are set in Admin › Limits and listed by `GET /api/app-status`). The file is written to a temporary file as it arrives (the size limit stops it there) and streamed to storage.
          */
         post: operations["AttachmentsController_upload"];
         delete?: never;
@@ -2849,6 +2849,163 @@ export interface paths {
          * @description Applies at once to every AI request of the writer (refused with `403 AI_ACCESS_DISABLED`) and to auto-tagging on save. Logged with the admin and the note; the writer is told in their notifications, never by whom or why.
          */
         put: operations["AdminAiController_setAccess"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The announcement, read-only maintenance and every limit with its default and bounds (admins only) */
+        get: operations["AdminSettingsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings/announcement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Publish an announcement to every signed-in writer (admins only)
+         * @description Plain text in English and French (one may be empty), info or warning, with an optional end. It replaces the one before and shows again to writers who dismissed that one. Logged with the admin, the values before and after, and the optional note; every server applies it within the cache time (30 seconds).
+         */
+        put: operations["AdminSettingsController_publishAnnouncement"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings/announcement/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take the announcement down (admins only)
+         * @description Logged with the admin, the values before and after, and the optional note; every server applies it within the cache time (30 seconds).
+         */
+        post: operations["AdminSettingsController_unpublishAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings/maintenance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Turn read-only maintenance on or off (admins only)
+         * @description While on, every write but sign-in, sign-out, token refresh, unlocking, book downloads, the Contact page and these settings answers `503 MAINTENANCE_READ_ONLY`, reads go on, and the worker pauses. Turning it on again changes the message. Logged with the admin, the values before and after, and the optional note; every server applies it within the cache time (30 seconds).
+         */
+        put: operations["AdminSettingsController_setMaintenance"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings/limits/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set a limit within its bounds (admins only)
+         * @description Applies to new actions only: lowering a limit never deletes or hides what is already there. Logged with the admin, the values before and after, and the optional note; every server applies it within the cache time (30 seconds).
+         */
+        put: operations["AdminSettingsController_setLimit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings/limits/{key}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put a limit back to its default (admins only)
+         * @description Logged with the admin, the values before and after, and the optional note; every server applies it within the cache time (30 seconds).
+         */
+        post: operations["AdminSettingsController_resetLimit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The announcement, read-only maintenance and the limits in effect
+         * @description Read through a 30-second cache on each server, so an admin’s change shows within it.
+         */
+        get: operations["AppStatusController_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/app-status/announcement/dismissal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Dismiss the announcement shown
+         * @description It stays dismissed for this writer, on every device, until an admin publishes a new one.
+         */
+        put: operations["AppStatusController_dismiss"];
         post?: never;
         delete?: never;
         options?: never;
@@ -7814,7 +7971,7 @@ export interface components {
              */
             isOwner: boolean;
             /**
-             * @description The most writers the diary holds, its owner and pending invites included
+             * @description The most writers the diary holds, its owner and pending invites included (the `sharedDiaryMembers` limit in effect)
              * @example 20
              */
             limit: number;
@@ -12834,6 +12991,427 @@ export interface components {
         };
         /**
          * @example {
+         *       "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
+         *       "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
+         *       "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+         *       "severity": "info",
+         *       "endsAt": null,
+         *       "publishedAt": "2026-12-01T09:00:00.000Z",
+         *       "showing": true,
+         *       "updatedBy": "owner"
+         *     }
+         */
+        AdminAnnouncementDto: {
+            /**
+             * @description New with each publication; what a writer’s dismissal names
+             * @example 6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60
+             */
+            id: string;
+            /** @example Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC. */
+            en: string;
+            /** @example Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC. */
+            fr: string;
+            /**
+             * @example info
+             * @enum {string}
+             */
+            severity: "info" | "warning";
+            /** @example null */
+            endsAt: string | null;
+            /** @example 2026-12-01T09:00:00.000Z */
+            publishedAt: string;
+            /**
+             * @description false once its end has passed: writers no longer see it
+             * @example true
+             */
+            showing: boolean;
+            /**
+             * @description The admin who changed it last; null once their account is gone
+             * @example owner
+             */
+            updatedBy: string | null;
+        };
+        /**
+         * @example {
+         *       "readOnly": false,
+         *       "message": null,
+         *       "since": null,
+         *       "updatedBy": "owner"
+         *     }
+         */
+        AdminMaintenanceDto: {
+            /**
+             * @description Whether the API refuses writes now
+             * @example false
+             */
+            readOnly: boolean;
+            /** @example null */
+            message: string | null;
+            /**
+             * @description When it was turned on; null while off
+             * @example null
+             */
+            since: string | null;
+            /**
+             * @description The admin who turned it on; null while off or once their account is gone
+             * @example owner
+             */
+            updatedBy: string | null;
+        };
+        /**
+         * @example {
+         *       "key": "pushDevices",
+         *       "unit": "count",
+         *       "value": 10,
+         *       "default": 10,
+         *       "min": 1,
+         *       "max": 20,
+         *       "overridden": false,
+         *       "updatedAt": null,
+         *       "updatedBy": "owner"
+         *     }
+         */
+        AdminLimitDto: {
+            /**
+             * @example pushDevices
+             * @enum {string}
+             */
+            key: "uploadFileMb" | "uploadVideoMb" | "pushDevices" | "groupMembers" | "sharedDiaryMembers" | "diaryInvitesPerHour" | "messageRequestsPerHour";
+            /**
+             * @description megabytes of one file, a number of writers or devices, or actions per hour per account
+             * @example count
+             * @enum {string}
+             */
+            unit: "megabytes" | "count" | "perHour";
+            /**
+             * @description In effect now
+             * @example 10
+             */
+            value: number;
+            /** @example 10 */
+            default: number;
+            /** @example 1 */
+            min: number;
+            /** @example 20 */
+            max: number;
+            /**
+             * @description Whether an admin set it; false at its default
+             * @example false
+             */
+            overridden: boolean;
+            /** @example null */
+            updatedAt: string | null;
+            /**
+             * @description The admin who changed it last; null once their account is gone
+             * @example owner
+             */
+            updatedBy: string | null;
+        };
+        /**
+         * @example {
+         *       "announcement": {
+         *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
+         *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
+         *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+         *         "severity": "info",
+         *         "endsAt": null,
+         *         "publishedAt": "2026-12-01T09:00:00.000Z",
+         *         "showing": true,
+         *         "updatedBy": "owner"
+         *       },
+         *       "maintenance": {
+         *         "readOnly": false,
+         *         "message": null,
+         *         "since": null,
+         *         "updatedBy": "owner"
+         *       },
+         *       "limits": [
+         *         {
+         *           "key": "pushDevices",
+         *           "unit": "count",
+         *           "value": 10,
+         *           "default": 10,
+         *           "min": 1,
+         *           "max": 20,
+         *           "overridden": false,
+         *           "updatedAt": null,
+         *           "updatedBy": "owner"
+         *         }
+         *       ],
+         *       "cacheSeconds": 30
+         *     }
+         */
+        AdminSettingsResponseDto: {
+            announcement: components["schemas"]["AdminAnnouncementDto"] | null;
+            maintenance: components["schemas"]["AdminMaintenanceDto"];
+            limits: components["schemas"]["AdminLimitDto"][];
+            /**
+             * @description How long a server keeps the settings it read: a change applies everywhere within it
+             * @example 30
+             */
+            cacheSeconds: number;
+        };
+        /**
+         * @example {
+         *       "note": "Database upgrade",
+         *       "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
+         *       "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+         *       "severity": "warning",
+         *       "endsAt": "2026-12-06T10:00:00.000Z"
+         *     }
+         */
+        PublishAnnouncementDto: {
+            /**
+             * @description Why, for admins alone: kept in the admin log with the change, never shown to writers
+             * @example Database upgrade
+             */
+            note?: string | null;
+            /**
+             * @description Plain text in English; may be empty when the French is not
+             * @example Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.
+             */
+            en: string;
+            /**
+             * @description Plain text in French; may be empty when the English is not
+             * @example Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.
+             */
+            fr: string;
+            /**
+             * @default info
+             * @example warning
+             * @enum {string}
+             */
+            severity: "info" | "warning";
+            /**
+             * @description When it stops showing, in the future; none to show it until unpublished
+             * @example 2026-12-06T10:00:00.000Z
+             */
+            endsAt?: string | null;
+        };
+        /**
+         * @example {
+         *       "note": "Database upgrade"
+         *     }
+         */
+        AdminSettingNoteDto: {
+            /**
+             * @description Why, for admins alone: kept in the admin log with the change, never shown to writers
+             * @example Database upgrade
+             */
+            note?: string | null;
+        };
+        /**
+         * @example {
+         *       "note": "Database upgrade",
+         *       "readOnly": true,
+         *       "message": "Back by 10:00 UTC."
+         *     }
+         */
+        SetMaintenanceDto: {
+            /**
+             * @description Why, for admins alone: kept in the admin log with the change, never shown to writers
+             * @example Database upgrade
+             */
+            note?: string | null;
+            /**
+             * @description true makes the API read-only, false opens it again
+             * @example true
+             */
+            readOnly: boolean;
+            /**
+             * @description Shown to writers as written, beside the app’s own words; ignored when turning it off
+             * @example Back by 10:00 UTC.
+             */
+            message?: string | null;
+        };
+        /**
+         * @example {
+         *       "note": "Database upgrade",
+         *       "value": 5
+         *     }
+         */
+        SetAppLimitDto: {
+            /**
+             * @description Why, for admins alone: kept in the admin log with the change, never shown to writers
+             * @example Database upgrade
+             */
+            note?: string | null;
+            /**
+             * @description A whole number between the limit’s minimum and maximum
+             * @example 5
+             */
+            value: number;
+        };
+        /**
+         * @example {
+         *       "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
+         *       "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
+         *       "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+         *       "severity": "info",
+         *       "endsAt": null,
+         *       "publishedAt": "2026-12-01T09:00:00.000Z",
+         *       "dismissed": false
+         *     }
+         */
+        AnnouncementDto: {
+            /**
+             * @description New with each publication
+             * @example 6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60
+             */
+            id: string;
+            /**
+             * @description Plain text, possibly empty; show the other language then
+             * @example Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.
+             */
+            en: string;
+            /**
+             * @description Plain text, possibly empty; show the other language then
+             * @example Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.
+             */
+            fr: string;
+            /**
+             * @example info
+             * @enum {string}
+             */
+            severity: "info" | "warning";
+            /** @example null */
+            endsAt: string | null;
+            /** @example 2026-12-01T09:00:00.000Z */
+            publishedAt: string;
+            /**
+             * @description Whether this writer dismissed this announcement
+             * @example false
+             */
+            dismissed: boolean;
+        };
+        /**
+         * @example {
+         *       "readOnly": false,
+         *       "message": null,
+         *       "since": null
+         *     }
+         */
+        MaintenanceStatusDto: {
+            /**
+             * @description Whether the API refuses writes now (`503 MAINTENANCE_READ_ONLY`)
+             * @example false
+             */
+            readOnly: boolean;
+            /**
+             * @description The admin’s message, plain text; null for the app’s own words
+             * @example null
+             */
+            message: string | null;
+            /** @example null */
+            since: string | null;
+        };
+        /**
+         * @example {
+         *       "uploadFileMb": 5,
+         *       "uploadVideoMb": 50,
+         *       "pushDevices": 10,
+         *       "groupMembers": 20,
+         *       "sharedDiaryMembers": 20,
+         *       "diaryInvitesPerHour": 20,
+         *       "messageRequestsPerHour": 10
+         *     }
+         */
+        AppLimitsDto: {
+            /**
+             * @description Largest new image, audio, PDF or text file, in megabytes
+             * @example 5
+             */
+            uploadFileMb: number;
+            /**
+             * @description Largest new video, in megabytes
+             * @example 50
+             */
+            uploadVideoMb: number;
+            /**
+             * @description Devices with the writing reminder on, per writer
+             * @example 10
+             */
+            pushDevices: number;
+            /**
+             * @description Writers in a group conversation, its creator included
+             * @example 20
+             */
+            groupMembers: number;
+            /**
+             * @description Writers in a shared diary, its owner and pending invites included
+             * @example 20
+             */
+            sharedDiaryMembers: number;
+            /**
+             * @description Invites to shared diaries a writer may send per hour
+             * @example 20
+             */
+            diaryInvitesPerHour: number;
+            /**
+             * @description Message requests a writer may send per hour
+             * @example 10
+             */
+            messageRequestsPerHour: number;
+        };
+        /**
+         * @example {
+         *       "announcement": {
+         *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
+         *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
+         *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+         *         "severity": "info",
+         *         "endsAt": null,
+         *         "publishedAt": "2026-12-01T09:00:00.000Z",
+         *         "dismissed": false
+         *       },
+         *       "maintenance": {
+         *         "readOnly": false,
+         *         "message": null,
+         *         "since": null
+         *       },
+         *       "limits": {
+         *         "uploadFileMb": 5,
+         *         "uploadVideoMb": 50,
+         *         "pushDevices": 10,
+         *         "groupMembers": 20,
+         *         "sharedDiaryMembers": 20,
+         *         "diaryInvitesPerHour": 20,
+         *         "messageRequestsPerHour": 10
+         *       }
+         *     }
+         */
+        AppStatusDto: {
+            /** @description Null while none is published or its end has passed */
+            announcement: components["schemas"]["AnnouncementDto"] | null;
+            maintenance: components["schemas"]["MaintenanceStatusDto"];
+            limits: components["schemas"]["AppLimitsDto"];
+        };
+        /**
+         * @example {
+         *       "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60"
+         *     }
+         */
+        DismissAnnouncementDto: {
+            /**
+             * @description The id of the announcement shown
+             * @example 6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60
+             */
+            id: string;
+        };
+        /**
+         * @example {
+         *       "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
+         *       "dismissed": true
+         *     }
+         */
+        AnnouncementDismissedDto: {
+            /** @example 6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60 */
+            id: string;
+            /** @example true */
+            dismissed: boolean;
+        };
+        /**
+         * @example {
          *       "entryId": 42,
          *       "sharedAt": "2026-12-01T09:30:00.000Z",
          *       "messageCount": 4,
@@ -13007,7 +13585,7 @@ export interface components {
             creatorId: number | null;
             /** @description The current user made the group, so they may add members and rename it */
             isCreator: boolean;
-            /** @description The current user may add a member now: they made the group and it holds fewer than 20 writers */
+            /** @description The current user may add a member now: they made the group and it holds fewer writers than the `groupMembers` limit in effect */
             canAddMembers: boolean;
             /** @description The other members, by name, leaving out writers the current user blocked or who blocked them and deleted accounts */
             members: components["schemas"]["ConversationWriterDto"][];
@@ -13343,7 +13921,7 @@ export interface components {
              */
             entryId?: number;
             /**
-             * @description The writers to put in the group with you, each following you and followed by you: 2 to 19
+             * @description The writers to put in the group with you, each following you and followed by you: 2 to one fewer than the `groupMembers` limit in effect (19 by default, 49 at most)
              * @example [
              *       2,
              *       4
@@ -16450,7 +17028,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE";
         /**
          * @example {
          *       "statusCode": 401,
@@ -22214,7 +22792,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description Your default diary, a locked diary or your memoir's (`SHARED_DIARY_NOT_SHAREABLE`), a writer already in it or invited, or yourself (`SHARED_DIARY_ALREADY_MEMBER`), or 20 writers already, invites included (`SHARED_DIARY_FULL`) */
+            /** @description Your default diary, a locked diary or your memoir's (`SHARED_DIARY_NOT_SHAREABLE`), a writer already in it or invited, or yourself (`SHARED_DIARY_ALREADY_MEMBER`), or as many writers already as the `sharedDiaryMembers` limit allows (20 by default), invites included (`SHARED_DIARY_FULL`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -22223,7 +22801,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 409,
-                     *       "message": "Your default diary, a locked diary or your memoir's (`SHARED_DIARY_NOT_SHAREABLE`), a writer already in it or invited, or yourself (`SHARED_DIARY_ALREADY_MEMBER`), or 20 writers already, invites included (`SHARED_DIARY_FULL`)",
+                     *       "message": "Your default diary, a locked diary or your memoir's (`SHARED_DIARY_NOT_SHAREABLE`), a writer already in it or invited, or yourself (`SHARED_DIARY_ALREADY_MEMBER`), or as many writers already as the `sharedDiaryMembers` limit allows (20 by default), invites included (`SHARED_DIARY_FULL`)",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
                      *     }
@@ -30351,6 +30929,723 @@ export interface operations {
             };
         };
     };
+    AdminSettingsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every app-wide setting */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "announcement": {
+                     *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
+                     *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
+                     *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "severity": "info",
+                     *         "endsAt": null,
+                     *         "publishedAt": "2026-12-01T09:00:00.000Z",
+                     *         "showing": true,
+                     *         "updatedBy": "owner"
+                     *       },
+                     *       "maintenance": {
+                     *         "readOnly": false,
+                     *         "message": null,
+                     *         "since": null,
+                     *         "updatedBy": "owner"
+                     *       },
+                     *       "limits": [
+                     *         {
+                     *           "key": "pushDevices",
+                     *           "unit": "count",
+                     *           "value": 10,
+                     *           "default": 10,
+                     *           "min": 1,
+                     *           "max": 20,
+                     *           "overridden": false,
+                     *           "updatedAt": null,
+                     *           "updatedBy": "owner"
+                     *         }
+                     *       ],
+                     *       "cacheSeconds": 30
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminSettingsResponseDto"];
+                };
+            };
+            /** @description Only an admin can do this (`ADMIN_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminSettingsController_publishAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "note": "Database upgrade",
+                 *       "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
+                 *       "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                 *       "severity": "warning",
+                 *       "endsAt": "2026-12-06T10:00:00.000Z"
+                 *     }
+                 */
+                "application/json": components["schemas"]["PublishAnnouncementDto"];
+            };
+        };
+        responses: {
+            /** @description Every app-wide setting after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "announcement": {
+                     *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
+                     *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
+                     *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "severity": "info",
+                     *         "endsAt": null,
+                     *         "publishedAt": "2026-12-01T09:00:00.000Z",
+                     *         "showing": true,
+                     *         "updatedBy": "owner"
+                     *       },
+                     *       "maintenance": {
+                     *         "readOnly": false,
+                     *         "message": null,
+                     *         "since": null,
+                     *         "updatedBy": "owner"
+                     *       },
+                     *       "limits": [
+                     *         {
+                     *           "key": "pushDevices",
+                     *           "unit": "count",
+                     *           "value": 10,
+                     *           "default": 10,
+                     *           "min": 1,
+                     *           "max": 20,
+                     *           "overridden": false,
+                     *           "updatedAt": null,
+                     *           "updatedBy": "owner"
+                     *         }
+                     *       ],
+                     *       "cacheSeconds": 30
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminSettingsResponseDto"];
+                };
+            };
+            /** @description No text in either language, text over 500 characters, or an end in the past (`VALIDATION_FAILED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "No text in either language, text over 500 characters, or an end in the past (`VALIDATION_FAILED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Only an admin can do this (`ADMIN_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminSettingsController_unpublishAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "note": "Database upgrade"
+                 *     }
+                 */
+                "application/json": components["schemas"]["AdminSettingNoteDto"];
+            };
+        };
+        responses: {
+            /** @description Every app-wide setting after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "announcement": {
+                     *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
+                     *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
+                     *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "severity": "info",
+                     *         "endsAt": null,
+                     *         "publishedAt": "2026-12-01T09:00:00.000Z",
+                     *         "showing": true,
+                     *         "updatedBy": "owner"
+                     *       },
+                     *       "maintenance": {
+                     *         "readOnly": false,
+                     *         "message": null,
+                     *         "since": null,
+                     *         "updatedBy": "owner"
+                     *       },
+                     *       "limits": [
+                     *         {
+                     *           "key": "pushDevices",
+                     *           "unit": "count",
+                     *           "value": 10,
+                     *           "default": 10,
+                     *           "min": 1,
+                     *           "max": 20,
+                     *           "overridden": false,
+                     *           "updatedAt": null,
+                     *           "updatedBy": "owner"
+                     *         }
+                     *       ],
+                     *       "cacheSeconds": 30
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminSettingsResponseDto"];
+                };
+            };
+            /** @description Only an admin can do this (`ADMIN_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description No announcement is published (`ADMIN_ANNOUNCEMENT_NONE`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "No announcement is published (`ADMIN_ANNOUNCEMENT_NONE`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminSettingsController_setMaintenance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "note": "Database upgrade",
+                 *       "readOnly": true,
+                 *       "message": "Back by 10:00 UTC."
+                 *     }
+                 */
+                "application/json": components["schemas"]["SetMaintenanceDto"];
+            };
+        };
+        responses: {
+            /** @description Every app-wide setting after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "announcement": {
+                     *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
+                     *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
+                     *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "severity": "info",
+                     *         "endsAt": null,
+                     *         "publishedAt": "2026-12-01T09:00:00.000Z",
+                     *         "showing": true,
+                     *         "updatedBy": "owner"
+                     *       },
+                     *       "maintenance": {
+                     *         "readOnly": false,
+                     *         "message": null,
+                     *         "since": null,
+                     *         "updatedBy": "owner"
+                     *       },
+                     *       "limits": [
+                     *         {
+                     *           "key": "pushDevices",
+                     *           "unit": "count",
+                     *           "value": 10,
+                     *           "default": 10,
+                     *           "min": 1,
+                     *           "max": 20,
+                     *           "overridden": false,
+                     *           "updatedAt": null,
+                     *           "updatedBy": "owner"
+                     *         }
+                     *       ],
+                     *       "cacheSeconds": 30
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminSettingsResponseDto"];
+                };
+            };
+            /** @description A message over 500 characters (`VALIDATION_FAILED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A message over 500 characters (`VALIDATION_FAILED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Only an admin can do this (`ADMIN_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Turning it off while it is off (`ADMIN_MAINTENANCE_UNCHANGED`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "Turning it off while it is off (`ADMIN_MAINTENANCE_UNCHANGED`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminSettingsController_setLimit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: "uploadFileMb" | "uploadVideoMb" | "pushDevices" | "groupMembers" | "sharedDiaryMembers" | "diaryInvitesPerHour" | "messageRequestsPerHour";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "note": "Database upgrade",
+                 *       "value": 5
+                 *     }
+                 */
+                "application/json": components["schemas"]["SetAppLimitDto"];
+            };
+        };
+        responses: {
+            /** @description Every app-wide setting after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "announcement": {
+                     *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
+                     *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
+                     *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "severity": "info",
+                     *         "endsAt": null,
+                     *         "publishedAt": "2026-12-01T09:00:00.000Z",
+                     *         "showing": true,
+                     *         "updatedBy": "owner"
+                     *       },
+                     *       "maintenance": {
+                     *         "readOnly": false,
+                     *         "message": null,
+                     *         "since": null,
+                     *         "updatedBy": "owner"
+                     *       },
+                     *       "limits": [
+                     *         {
+                     *           "key": "pushDevices",
+                     *           "unit": "count",
+                     *           "value": 10,
+                     *           "default": 10,
+                     *           "min": 1,
+                     *           "max": 20,
+                     *           "overridden": false,
+                     *           "updatedAt": null,
+                     *           "updatedBy": "owner"
+                     *         }
+                     *       ],
+                     *       "cacheSeconds": 30
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminSettingsResponseDto"];
+                };
+            };
+            /** @description No such limit (`VALIDATION_FAILED`), or a value outside its bounds (`ADMIN_LIMIT_OUT_OF_RANGE`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "No such limit (`VALIDATION_FAILED`), or a value outside its bounds (`ADMIN_LIMIT_OUT_OF_RANGE`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Only an admin can do this (`ADMIN_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AdminSettingsController_resetLimit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: "uploadFileMb" | "uploadVideoMb" | "pushDevices" | "groupMembers" | "sharedDiaryMembers" | "diaryInvitesPerHour" | "messageRequestsPerHour";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "note": "Database upgrade"
+                 *     }
+                 */
+                "application/json": components["schemas"]["AdminSettingNoteDto"];
+            };
+        };
+        responses: {
+            /** @description Every app-wide setting after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "announcement": {
+                     *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
+                     *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
+                     *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "severity": "info",
+                     *         "endsAt": null,
+                     *         "publishedAt": "2026-12-01T09:00:00.000Z",
+                     *         "showing": true,
+                     *         "updatedBy": "owner"
+                     *       },
+                     *       "maintenance": {
+                     *         "readOnly": false,
+                     *         "message": null,
+                     *         "since": null,
+                     *         "updatedBy": "owner"
+                     *       },
+                     *       "limits": [
+                     *         {
+                     *           "key": "pushDevices",
+                     *           "unit": "count",
+                     *           "value": 10,
+                     *           "default": 10,
+                     *           "min": 1,
+                     *           "max": 20,
+                     *           "overridden": false,
+                     *           "updatedAt": null,
+                     *           "updatedBy": "owner"
+                     *         }
+                     *       ],
+                     *       "cacheSeconds": 30
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminSettingsResponseDto"];
+                };
+            };
+            /** @description No such limit (`VALIDATION_FAILED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "No such limit (`VALIDATION_FAILED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Only an admin can do this (`ADMIN_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Only an admin can do this (`ADMIN_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The limit is at its default (`ADMIN_LIMIT_NOT_OVERRIDDEN`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The limit is at its default (`ADMIN_LIMIT_NOT_OVERRIDDEN`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AppStatusController_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The app status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "announcement": {
+                     *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
+                     *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
+                     *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "severity": "info",
+                     *         "endsAt": null,
+                     *         "publishedAt": "2026-12-01T09:00:00.000Z",
+                     *         "dismissed": false
+                     *       },
+                     *       "maintenance": {
+                     *         "readOnly": false,
+                     *         "message": null,
+                     *         "since": null
+                     *       },
+                     *       "limits": {
+                     *         "uploadFileMb": 5,
+                     *         "uploadVideoMb": 50,
+                     *         "pushDevices": 10,
+                     *         "groupMembers": 20,
+                     *         "sharedDiaryMembers": 20,
+                     *         "diaryInvitesPerHour": 20,
+                     *         "messageRequestsPerHour": 10
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AppStatusDto"];
+                };
+            };
+        };
+    };
+    AppStatusController_dismiss: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60"
+                 *     }
+                 */
+                "application/json": components["schemas"]["DismissAnnouncementDto"];
+            };
+        };
+        responses: {
+            /** @description Dismissed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
+                     *       "dismissed": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AnnouncementDismissedDto"];
+                };
+            };
+            /** @description Not an announcement id (`VALIDATION_FAILED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "Not an announcement id (`VALIDATION_FAILED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The announcement is no longer published (`ANNOUNCEMENT_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "The announcement is no longer published (`ANNOUNCEMENT_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     SharedAiChatsController_state: {
         parameters: {
             query?: never;
@@ -32532,7 +33827,7 @@ export interface operations {
                     "application/json": components["schemas"]["ConversationSummaryDto"];
                 };
             };
-            /** @description Fewer than 2 or more than 19 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with every member (`MESSAGE_ENTRY_NOT_SHARED`) */
+            /** @description Fewer than 2 or more than 49 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with every member (`MESSAGE_ENTRY_NOT_SHARED`) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -32541,7 +33836,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 400,
-                     *       "message": "Fewer than 2 or more than 19 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with every member (`MESSAGE_ENTRY_NOT_SHARED`)",
+                     *       "message": "Fewer than 2 or more than 49 other writers, the same one twice, yourself (`SOCIAL_CANNOT_MESSAGE_SELF`), an empty message, a name longer than 80 characters, or an entry not in the feed (`MESSAGE_ENTRY_NOT_PUBLIC`) or not shared with every member (`MESSAGE_ENTRY_NOT_SHARED`)",
                      *       "error": "Bad Request",
                      *       "code": "VALIDATION_FAILED"
                      *     }
@@ -32561,6 +33856,23 @@ export interface operations {
                      *       "message": "A writer who does not follow you, whom you do not follow or with a block either way (`USER_NOT_FOUND`), or no entry of yours with `entryId`",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description More writers, you included, than the `groupMembers` limit in effect allows (20 by default; `GROUP_FULL`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "More writers, you included, than the `groupMembers` limit in effect allows (20 by default; `GROUP_FULL`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
                      *     }
                      */
                     "application/json": components["schemas"]["ApiErrorResponse"];
@@ -32705,7 +34017,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description The group already has 20 writers (`GROUP_FULL`) */
+            /** @description The group already has as many writers as the `groupMembers` limit in effect allows (20 by default; `GROUP_FULL`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -32714,7 +34026,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 409,
-                     *       "message": "The group already has 20 writers (`GROUP_FULL`)",
+                     *       "message": "The group already has as many writers as the `groupMembers` limit in effect allows (20 by default; `GROUP_FULL`)",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
                      *     }

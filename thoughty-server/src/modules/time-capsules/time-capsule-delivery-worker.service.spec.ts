@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { Logger } from '@nestjs/common';
 import { TimeCapsuleDeliveryWorkerService } from './time-capsule-delivery-worker.service';
 
@@ -13,7 +14,7 @@ describe('TimeCapsuleDeliveryWorkerService', () => {
     const log = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     const error = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const delivery = { deliverDue: jest.fn().mockResolvedValueOnce(2).mockRejectedValueOnce(new Error('database down')) };
-    const worker = new TimeCapsuleDeliveryWorkerService(delivery as never);
+    const worker = new TimeCapsuleDeliveryWorkerService(delivery as never, appSettingsWith());
 
     await worker.start();
     expect(log).toHaveBeenCalledWith('Starting time capsule email delivery');

@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { BadRequestException } from '@nestjs/common';
 import { MessageRequestsService } from './message-requests.service';
 import { REQUEST_RECEIVED, WRITE_TARGET_SQL } from './message-requests.sql';
@@ -50,7 +51,7 @@ describe('MessageRequestsService', () => {
     markRead: jest.fn(),
     shareableEntry: jest.fn(),
   };
-  const service = new MessageRequestsService(dataSource as never, conversations as never);
+  const service = new MessageRequestsService(dataSource as never, conversations as never, appSettingsWith());
   const code = (promise: Promise<unknown>) =>
     promise.then(
       () => 'allowed',

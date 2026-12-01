@@ -42,6 +42,7 @@ import { CurrentUser, AuthenticatedUser } from '@/common/decorators';
 import { writersDayOr } from '@/common/utils';
 import { MULTIPART_FIELD_LIMITS } from '@/common/multipart-limits';
 import { RATE_LIMITS, throttleDefault } from '@/common/rate-limit.constants';
+import { APP_LIMITS, MEBIBYTE } from '@/common/app-settings/app-limits';
 
 @ApiTags('Import/Export')
 @ApiBearerAuth()
@@ -162,7 +163,8 @@ export class IoController {
         ...MULTIPART_FIELD_LIMITS,
         files: MAX_IMPORT_FILES,
         parts: MAX_IMPORT_FILES + 1,
-        fileSize: 5 * 1024 * 1024,
+        // The most an admin may set `uploadFileMb` to; the limit in effect is checked per file
+        fileSize: APP_LIMITS.uploadFileMb.max * MEBIBYTE,
       },
     }),
   )

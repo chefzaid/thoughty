@@ -1,3 +1,4 @@
+import { AllowDuringMaintenance } from '@/common/app-settings';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Post, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiExtraModels, ApiOperation, ApiResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -116,6 +117,7 @@ export class ContentLockController {
     return { success: true };
   }
 
+  @AllowDuringMaintenance()
   @Post('unlock')
   @HttpCode(HttpStatus.OK)
   @Throttle(throttleDefault(RATE_LIMITS.contentPin))
@@ -137,6 +139,7 @@ export class ContentLockController {
     return this.unlocks.create(user.userId);
   }
 
+  @AllowDuringMaintenance()
   @Delete('unlock')
   @ApiOperation({ summary: 'Lock again: end the unlock this request carries' })
   @ApiResponse({ status: 200, description: 'Locked again', type: SuccessResponseDto })

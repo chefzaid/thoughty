@@ -2,7 +2,8 @@ import { BadRequestException, NotFoundException, ServiceUnavailableException } f
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { runWithClientSoftware } from '@/modules/auth/account-activity/client-software';
 import { hashEndpoint } from './push-endpoint';
-import { PUSH_DEVICE_LIMIT, PushDevicesService } from './push-devices.service';
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
+import { PushDevicesService } from './push-devices.service';
 
 const ENDPOINT = 'https://fcm.googleapis.com/fcm/send/c1KrmpTuRm0:APA91bG';
 const subscription = (endpoint = ENDPOINT) => ({ endpoint, keys: { p256dh: 'BNcRdreALRFX', auth: 'tBHItJI5svbpez7KI4CCXg' } });
@@ -24,7 +25,7 @@ describe('PushDevicesService', () => {
       delete: jest.fn().mockResolvedValue({ affected: 1 }),
     };
     sender = { vapid };
-    service = new PushDevicesService(repository as never, sender as never);
+    service = new PushDevicesService(repository as never, sender as never, appSettingsWith());
   });
 
   it('lists the writer’s devices oldest first, with the key to subscribe with and never their address', async () => {
@@ -60,7 +61,7 @@ describe('PushDevicesService', () => {
   });
 
   it('refuses a new device past the limit, but takes one the writer already has', async () => {
-    repository.count.mockResolvedValue(PUSH_DEVICE_LIMIT);
+    repository.count.mockResolvedValue(10);
     await expectApiError(service.add(3, subscription()), BadRequestException, 'PUSH_DEVICE_LIMIT_REACHED');
     expect(repository.count).toHaveBeenCalledWith({ where: { userId: 3 } });
 
@@ -71,6 +72,19 @@ describe('PushDevicesService', () => {
     // Another writer's device moving to this one counts as new
     repository.findOne.mockResolvedValue({ id: 2, userId: 4 });
     await expectApiError(service.add(3, subscription()), BadRequestException, 'PUSH_DEVICE_LIMIT_REACHED');
+  });
+
+  it('holds new devices to the limit in effect, keeping the devices already over a lowered one', async () => {
+    service = new PushDevicesService(repository as never, sender as never, appSettingsWith({ limits: { pushDevices: 2 } }));
+    repository.count.mockResolvedValue(2);
+    await expectApiError(service.add(3, subscription()), BadRequestException, 'PUSH_DEVICE_LIMIT_REACHED');
+
+    // A device already there is turned on again without counting, even with five over a limit of two
+    repository.count.mockResolvedValue(5);
+    repository.findOne.mockResolvedValue({ id: 2, userId: 3 });
+    await service.add(3, subscription());
+    expect(repository.query).toHaveBeenCalledTimes(1);
+    expect(repository.delete).not.toHaveBeenCalled();
   });
 
   it('removes only the writer’s own device', async () => {

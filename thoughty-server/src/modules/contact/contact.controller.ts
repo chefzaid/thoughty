@@ -1,3 +1,4 @@
+import { AllowDuringMaintenance } from '@/common/app-settings';
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -11,6 +12,7 @@ export class ContactController {
   constructor(private readonly contactService: ContactService) {}
 
   @Public()
+  @AllowDuringMaintenance()
   @Post()
   @HttpCode(HttpStatus.ACCEPTED)
   @Throttle(throttleDefault(RATE_LIMITS.contactMessage))

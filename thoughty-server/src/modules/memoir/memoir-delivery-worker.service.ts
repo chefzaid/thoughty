@@ -1,9 +1,10 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { AppSettingsService } from '@/common/app-settings';
 import { MemoirDeliveryService } from './memoir-delivery.service';
 
 const DELIVERY_SCAN_INTERVAL_MS = 60_000;
 
-/** Runs weekly memoir deliveries inside the background worker process, never in API replicas. */
+/** Runs weekly memoir deliveries inside the background worker process, never in API replicas, nor during maintenance. */
 @Injectable()
 export class MemoirDeliveryWorkerService implements OnModuleDestroy {
   private readonly logger = new Logger(MemoirDeliveryWorkerService.name);
@@ -11,7 +12,10 @@ export class MemoirDeliveryWorkerService implements OnModuleDestroy {
   private running: Promise<void> | null = null;
   private stopping = false;
 
-  constructor(private readonly memoirDeliveryService: MemoirDeliveryService) {}
+  constructor(
+    private readonly memoirDeliveryService: MemoirDeliveryService,
+    private readonly appSettings: AppSettingsService,
+  ) {}
 
   async start(): Promise<void> {
     this.logger.log('Starting weekly memoir delivery');
@@ -36,8 +40,8 @@ export class MemoirDeliveryWorkerService implements OnModuleDestroy {
       return this.running ?? Promise.resolve();
     }
 
-    this.running = this.memoirDeliveryService
-      .deliverDueQuestions()
+    this.running = this.appSettings
+      .whileWritable(() => this.memoirDeliveryService.deliverDueQuestions())
       .then(() => undefined)
       .catch((error: unknown) => {
         this.logger.error('Failed to deliver weekly memoir questions', error instanceof Error ? error.stack : undefined);

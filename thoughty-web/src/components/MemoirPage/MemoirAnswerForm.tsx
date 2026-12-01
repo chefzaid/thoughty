@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEv
 
 import type { AnswerMemoirRequest, LifeEra } from '../../services/api';
 import type { TranslationFunction } from '../../types';
-import { EMPTY_CAPTIONS_TRACK_URL } from '../../utils/attachments';
+import { EMPTY_CAPTIONS_TRACK_URL, maxAttachmentBytes } from '../../utils/attachments';
 import type { Language } from '../../utils/translations';
 import MemoirEraField from './MemoirEraField';
 import MemoirFollowUps from './MemoirFollowUps';
@@ -17,7 +17,6 @@ import { deviceTranscriber } from '../../services/speech/deviceTranscriber';
 import { speechLanguage, type DeviceSpeechProblem } from '../../services/speech/speechProtocol';
 import DeviceSpeechProgress, { type DeviceSpeechStep } from '../DeviceSpeech/DeviceSpeechProgress';
 
-const MAX_RECORDING_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_AUDIO = 'audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,audio/webm';
 
 const PROBLEM_MESSAGES = {
@@ -81,7 +80,7 @@ function MemoirAnswerForm({ questionId, questionText, onSubmit, onCancel, eras =
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    if (file.size > MAX_RECORDING_BYTES) {
+    if (file.size > maxAttachmentBytes(file.type)) {
       setProblem(PROBLEM_MESSAGES.tooLarge);
       return;
     }

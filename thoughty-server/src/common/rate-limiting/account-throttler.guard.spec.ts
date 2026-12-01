@@ -1,8 +1,10 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { HttpStatus, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { SkipThrottle, Throttle, ThrottlerException, ThrottlerStorageService } from '@nestjs/throttler';
 import { ADDRESS_CEILING_FACTOR } from '../rate-limit.constants';
 import { AccountThrottlerGuard } from './account-throttler.guard';
+import { ThrottleByAppLimit } from './throttle-by-app-limit.decorator';
 
 const LIMIT = 4;
 const CEILING = LIMIT * ADDRESS_CEILING_FACTOR;
@@ -40,7 +42,7 @@ describe('AccountThrottlerGuard', () => {
 
   beforeEach(async () => {
     storage = new ThrottlerStorageService();
-    guard = new AccountThrottlerGuard({ throttlers: [{ name: 'default', limit: LIMIT, ttl: TTL }] }, storage, new Reflector());
+    guard = new AccountThrottlerGuard({ throttlers: [{ name: 'default', limit: LIMIT, ttl: TTL }] }, storage, new Reflector(), appSettingsWith());
     await guard.onModuleInit();
   });
 
@@ -149,5 +151,39 @@ describe('AccountThrottlerGuard', () => {
       await guard.canActivate(asClaimed().context);
     }
     await expect(guard.canActivate(asClaimed().context)).rejects.toBeInstanceOf(ThrottlerException);
+  });
+});
+
+describe('AccountThrottlerGuard with a limit an admin may change', () => {
+  class InvitesController {
+    @ThrottleByAppLimit('diaryInvitesPerHour')
+    invite() {}
+  }
+
+  const inviteFrom = (userId: number) =>
+    ({
+      getClass: () => InvitesController,
+      getHandler: () => InvitesController.prototype.invite,
+      switchToHttp: () => ({ getRequest: () => ({ ip: '203.0.113.7', user: writer(userId), headers: {} }), getResponse: () => ({ header: jest.fn() }) }),
+    }) as unknown as ExecutionContext;
+
+  async function guardWith(limits: Parameters<typeof appSettingsWith>[0]) {
+    const storage = new ThrottlerStorageService();
+    const guard = new AccountThrottlerGuard({ throttlers: [{ name: 'default', limit: 100, ttl: TTL }] }, storage, new Reflector(), appSettingsWith(limits));
+    await guard.onModuleInit();
+    return { guard, storage };
+  }
+
+  it('counts against the limit in effect, its default until an admin sets one', async () => {
+    const lowered = await guardWith({ limits: { diaryInvitesPerHour: 2 } });
+    await lowered.guard.canActivate(inviteFrom(1));
+    await lowered.guard.canActivate(inviteFrom(1));
+    await expect(lowered.guard.canActivate(inviteFrom(1))).rejects.toBeInstanceOf(ThrottlerException);
+    lowered.storage.onApplicationShutdown();
+
+    const byDefault = await guardWith({});
+    for (let sent = 0; sent < 20; sent += 1) await byDefault.guard.canActivate(inviteFrom(1));
+    await expect(byDefault.guard.canActivate(inviteFrom(1))).rejects.toBeInstanceOf(ThrottlerException);
+    byDefault.storage.onApplicationShutdown();
   });
 });

@@ -10,8 +10,6 @@ import {
 } from 'typeorm';
 import { User } from './user.entity';
 
-/** How many writers a group may hold, its creator included. */
-export const GROUP_MEMBER_LIMIT = 20;
 /** How long a group's name may be, in characters. */
 export const GROUP_NAME_MAX_LENGTH = 80;
 /**

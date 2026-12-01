@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { ConfigService } from './config.service';
+import { ConfigService, isExportableSettingKey } from './config.service';
 import { Setting } from '@/database/entities';
 
 describe('ConfigService', () => {
@@ -294,5 +294,11 @@ describe('ConfigService', () => {
 
       await expect(service.getDecryptedConfig(1, 'openRouterApiKey')).resolves.toBe('');
     });
+  });
+
+  it('exports the announcement a writer dismissed, but no internal setting', () => {
+    expect(isExportableSettingKey('announcementDismissedId')).toBe(true);
+    expect(isExportableSettingKey('aiAccessDisabledAt')).toBe(false);
+    expect(isExportableSettingKey('openRouterApiKey')).toBe(false);
   });
 });

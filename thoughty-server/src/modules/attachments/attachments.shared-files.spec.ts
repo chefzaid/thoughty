@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { NotFoundException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { featureFlagsWith } from '@/common/feature-flags/feature-flags.test-helpers';
@@ -20,7 +21,7 @@ describe('AttachmentsService with shared diaries', () => {
   });
 
   it('serves a picture of another member’s entry to the diary’s members', async () => {
-    const service = new AttachmentsService(attachments as never, {} as never, featureFlagsWith());
+    const service = new AttachmentsService(attachments as never, {} as never, appSettingsWith(), featureFlagsWith());
 
     await expect(service.findOwnedFile(1, 'kite.png')).resolves.toMatchObject({ key: 'kite.png', contentType: 'image/png' });
     expect(qb.where).toHaveBeenCalledWith('(a.stored_filename = :key OR a.poster_filename = :key)', { key: 'kite.png' });
@@ -30,8 +31,8 @@ describe('AttachmentsService with shared diaries', () => {
 
   it('serves none while shared diaries are off, or without the flags', async () => {
     for (const service of [
-      new AttachmentsService(attachments as never, {} as never, featureFlagsWith({ sharedDiaries: false })),
-      new AttachmentsService(attachments as never, {} as never),
+      new AttachmentsService(attachments as never, {} as never, appSettingsWith(), featureFlagsWith({ sharedDiaries: false })),
+      new AttachmentsService(attachments as never, {} as never, appSettingsWith()),
     ]) {
       await expectApiError(service.findOwnedFile(1, 'kite.png'), NotFoundException, 'ATTACHMENT_FILE_NOT_FOUND');
     }

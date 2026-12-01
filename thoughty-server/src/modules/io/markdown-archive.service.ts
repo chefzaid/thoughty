@@ -17,7 +17,7 @@ import {
   type ArchiveOmittedFile,
   type ZipSink,
 } from '@/common/utils';
-import { AttachmentsService, isVideoMimetype, maxSizeFor } from '@/modules/attachments';
+import { AttachmentsService, isVideoMimetype, storedSizeCeilingFor } from '@/modules/attachments';
 import { ConfigService } from '@/modules/config';
 import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.service';
 import { readableEntrySql } from '@/common/content-lock';
@@ -166,8 +166,9 @@ export class MarkdownArchiveService {
         }
         let data: Buffer;
         try {
-          // Each upload is within its type's limit; the check guards against objects replaced in storage
-          data = await this.attachmentsService.getFileBuffer(attachment.storedFilename, maxSizeFor(attachment.mimetype));
+          // Each upload was within its type's limit at the time (never above the highest an admin may set); the check
+          // guards against objects replaced in storage
+          data = await this.attachmentsService.getFileBuffer(attachment.storedFilename, storedSizeCeilingFor(attachment.mimetype));
         } catch (error) {
           this.logger.warn(`Leaving attachment ${attachment.id} out of the archive: ${(error as Error).message}`);
           continue;

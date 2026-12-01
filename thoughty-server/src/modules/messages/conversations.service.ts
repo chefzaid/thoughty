@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
+import { AppSettingsService } from '@/common/app-settings';
 import { apiError } from '@/common/errors';
 import {
   deleteForReader,
@@ -59,7 +60,10 @@ interface ShareableEntryRow {
  */
 @Injectable()
 export class ConversationsService {
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly appSettings: AppSettingsService,
+  ) {}
 
   /**
    * The conversations with at least one message the reader still has, the most recent first by that message, so
@@ -67,6 +71,7 @@ export class ConversationsService {
    * reader wait in their Requests instead (see MessageRequestsService).
    */
   async list(userId: number): Promise<ConversationListDto> {
+    const groupMemberLimit = await this.groupMemberLimit();
     const rows = (await this.dataSource.query(
       `${CONVERSATION_SUMMARY_SQL}
          AND ${requestToReader('c')} IS NOT TRUE
@@ -75,7 +80,7 @@ export class ConversationsService {
        LIMIT ${CONVERSATION_LIST_LIMIT}`,
       [userId],
     )) as SummaryRow[];
-    return { conversations: rows.map((row) => toSummary(row, userId)) };
+    return { conversations: rows.map((row) => toSummary(row, userId, groupMemberLimit)) };
   }
 
   /** Unread messages across every conversation the reader sees. */
@@ -264,7 +269,12 @@ export class ConversationsService {
   }
 
   /** One conversation the reader is in and may see; any other answers as missing. */
-  private summary(userId: number, conversationId: number): Promise<ConversationSummaryDto> {
-    return findSummary(this.dataSource, userId, conversationId);
+  private async summary(userId: number, conversationId: number): Promise<ConversationSummaryDto> {
+    return findSummary(this.dataSource, userId, conversationId, await this.groupMemberLimit());
+  }
+
+  /** The `groupMembers` limit in effect (Admin › Limits), which a conversation's summary says. */
+  private groupMemberLimit(): Promise<number> {
+    return this.appSettings.limit('groupMembers');
   }
 }

@@ -17,7 +17,7 @@ const article: HelpArticle = {
         'The writer is told in their notifications and in **Manage Diaries**, and chooses **Accept** or **Decline**. Until then they show as **Invited**.',
       ],
       paragraphs: [
-        'A diary holds 20 writers at most, you and the invites waiting included.',
+        'A diary holds 20 writers at most, you and the invites waiting included, unless your server’s admins set another number.',
       ],
       screenshot: {
         id: 'shared-diary-members',

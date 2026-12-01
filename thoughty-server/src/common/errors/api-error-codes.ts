@@ -266,7 +266,7 @@ export const API_ERROR_MESSAGES = {
   // Group conversations: only their creator adds members or renames them, up to 20 writers.
   CONVERSATION_NOT_GROUP: 'This conversation is not a group',
   GROUP_CREATOR_ONLY: 'Only the writer who made this group can do this',
-  GROUP_FULL: 'This group already has 20 writers',
+  GROUP_FULL: 'This group already has as many writers as it can hold',
   // An entry's AI chat shared under it (`/api/ai/chat/:entryId/share`, `/api/entries/:entryId/ai-chat`).
   AI_CHAT_NOT_FOUND: 'This entry has no AI chat to share',
   AI_CHAT_ENTRY_PRIVATE: 'Only the AI chat of a public entry, or of one shared with selected people, can be shared',
@@ -286,6 +286,15 @@ export const API_ERROR_MESSAGES = {
   ADMIN_WRITER_NOT_FOUND: 'No such writer',
   ADMIN_AI_ACCESS_UNCHANGED: 'AI is already in that state for this writer',
   ADMIN_AI_MODEL_NOT_OVERRIDDEN: 'This task has no admin override to clear',
+  // The Admin area's app-wide settings (`/api/admin/settings/...`).
+  ADMIN_ANNOUNCEMENT_NONE: 'No announcement is published',
+  ADMIN_MAINTENANCE_UNCHANGED: 'Read-only maintenance is already off',
+  ADMIN_LIMIT_OUT_OF_RANGE: 'This value is outside the limit’s bounds',
+  ADMIN_LIMIT_NOT_OVERRIDDEN: 'This limit is already at its default',
+  // Read-only maintenance (`PUT /api/admin/settings/maintenance`): every write but a few is refused; 503.
+  MAINTENANCE_READ_ONLY: 'Thoughty is read-only for maintenance right now; try again later',
+  // The announcement a writer dismisses is no longer the one published.
+  ANNOUNCEMENT_NOT_FOUND: 'This announcement is no longer published',
 
   // The public Contact page form (`POST /api/contact`).
   CONTACT_INVALID_REQUEST: 'This message could not be accepted',
@@ -299,7 +308,7 @@ export const API_ERROR_MESSAGES = {
   PUSH_DEVICE_NOT_FOUND: 'Device not found',
 
   // Shared diaries (`/api/diaries/:diaryId/members`, `/api/diary-invites`), ADR 0026.
-  SHARED_DIARY_FULL: 'This diary already has 20 writers, invites included',
+  SHARED_DIARY_FULL: 'This diary already has as many writers as it can hold, invites included',
   SHARED_DIARY_OWNER_ONLY: 'Only the owner of this diary can do this',
   SHARED_DIARY_NOT_SHAREABLE: 'Your default diary, a locked diary and your memoir diary cannot be shared',
   SHARED_DIARY_ALREADY_MEMBER: 'This writer is already in this diary or invited to it',

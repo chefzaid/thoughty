@@ -1,3 +1,4 @@
+import { appSettingsWith, type AppSettingsFixture } from '@/common/app-settings/app-settings.test-helpers';
 import type { DataSource } from 'typeorm';
 import { NotificationRead } from '@/database/entities';
 import { NotificationsService } from '../social/notifications.service';
@@ -5,10 +6,11 @@ import { ConversationsService } from './conversations.service';
 import { GroupConversationsService } from './group-conversations.service';
 
 /** The services and shortcuts the group conversation specs share, on a PostgreSQL test database. */
-export function groupTestKit(dataSource: DataSource) {
+export function groupTestKit(dataSource: DataSource, limits: AppSettingsFixture['limits'] = {}) {
   const query = (sql: string, parameters: unknown[] = []) => dataSource.query(sql, parameters);
-  const conversations = new ConversationsService(dataSource);
-  const groups = new GroupConversationsService(dataSource, conversations);
+  const settings = appSettingsWith({ limits });
+  const conversations = new ConversationsService(dataSource, settings);
+  const groups = new GroupConversationsService(dataSource, conversations, settings);
   const notifications = new NotificationsService(dataSource.getRepository(NotificationRead));
   return {
     query,

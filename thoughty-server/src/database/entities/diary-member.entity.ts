@@ -19,9 +19,6 @@ export type DiaryMemberRole = (typeof DIARY_MEMBER_ROLES)[number];
 export const DIARY_MEMBER_STATUSES = ['invited', 'active'] as const;
 export type DiaryMemberStatus = (typeof DIARY_MEMBER_STATUSES)[number];
 
-/** The most writers a shared diary holds, its owner and pending invites included, as a group conversation does. */
-export const SHARED_DIARY_MEMBER_LIMIT = 20;
-
 /**
  * A writer in a shared diary (ADR 0026). Every active member writes, edits, deletes and restores any entry in it;
  * each entry keeps its writer as `entries.user_id`.

@@ -1,10 +1,11 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { AppSettingsService } from '@/common/app-settings';
 import { ModerationQueueService } from './moderation-queue.service';
 
 /** How often the worker pre-checks new reports and hides entries whose deadline passed. */
 export const MODERATION_SCAN_INTERVAL_MS = 60 * 1000;
 
-/** Runs the moderation queue inside the background worker process, never in API replicas. */
+/** Runs the moderation queue inside the background worker process, never in API replicas, nor during maintenance. */
 @Injectable()
 export class ModerationWorkerService implements OnModuleDestroy {
   private readonly logger = new Logger(ModerationWorkerService.name);
@@ -12,7 +13,10 @@ export class ModerationWorkerService implements OnModuleDestroy {
   private running: Promise<void> | null = null;
   private stopping = false;
 
-  constructor(private readonly queue: ModerationQueueService) {}
+  constructor(
+    private readonly queue: ModerationQueueService,
+    private readonly appSettings: AppSettingsService,
+  ) {}
 
   async start(): Promise<void> {
     this.logger.log('Starting the moderation queue');
@@ -36,7 +40,9 @@ export class ModerationWorkerService implements OnModuleDestroy {
     if (this.stopping || this.running) {
       return this.running ?? Promise.resolve();
     }
-    this.running = this.run()
+    this.running = this.appSettings
+      .whileWritable(() => this.run())
+      .then(() => undefined)
       .catch((error: unknown) => {
         this.logger.error('Moderation queue run failed', error instanceof Error ? error.stack : undefined);
       })

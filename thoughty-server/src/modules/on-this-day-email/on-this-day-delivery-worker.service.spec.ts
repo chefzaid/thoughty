@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { Logger } from '@nestjs/common';
 import { OnThisDayDeliveryWorkerService } from './on-this-day-delivery-worker.service';
 
@@ -14,7 +15,7 @@ describe('OnThisDayDeliveryWorkerService', () => {
   it('delivers on start and then every minute until shut down, counting what went out', async () => {
     const log = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     const delivery = { deliverDue: jest.fn().mockResolvedValueOnce(0).mockResolvedValue(2) };
-    const worker = new OnThisDayDeliveryWorkerService(delivery as never);
+    const worker = new OnThisDayDeliveryWorkerService(delivery as never, appSettingsWith());
 
     await worker.start();
     expect(delivery.deliverDue).toHaveBeenCalledTimes(1);
@@ -32,7 +33,7 @@ describe('OnThisDayDeliveryWorkerService', () => {
   it('never overlaps runs and waits for the current one when shutting down', async () => {
     let finish: () => void = () => undefined;
     const delivery = { deliverDue: jest.fn(() => new Promise<number>((resolve) => { finish = () => resolve(0); })) };
-    const worker = new OnThisDayDeliveryWorkerService(delivery as never);
+    const worker = new OnThisDayDeliveryWorkerService(delivery as never, appSettingsWith());
 
     const starting = worker.start();
     await jest.advanceTimersByTimeAsync(0);
@@ -47,7 +48,7 @@ describe('OnThisDayDeliveryWorkerService', () => {
   it('logs a failed run and tries again on the next tick', async () => {
     const error = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const delivery = { deliverDue: jest.fn().mockRejectedValueOnce(new Error('database down')).mockResolvedValue(0) };
-    const worker = new OnThisDayDeliveryWorkerService(delivery as never);
+    const worker = new OnThisDayDeliveryWorkerService(delivery as never, appSettingsWith());
 
     await worker.start();
     expect(error).toHaveBeenCalledWith('Failed to deliver On this day emails', expect.stringContaining('database down'));

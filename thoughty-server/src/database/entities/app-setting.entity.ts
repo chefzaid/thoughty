@@ -2,9 +2,11 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn, UpdateDateColumn 
 import { User } from './user.entity';
 
 /**
- * Settings of the whole deployment that admins change from the Admin area (the AI model of a task, `ai.model.<task>`),
- * one row per key. The API reads them through a short cache (`AiModelDefaultsService`), so a change reaches every
- * replica within its time to live. `updated_by` is the admin who last changed it (null once their account is purged).
+ * Settings of the whole deployment that admins change from the Admin area, one row per key: the AI model of a task
+ * (`ai.model.<task>`), the announcement (`announcement`, JSON), read-only maintenance (`maintenance`, JSON, present
+ * while on) and each limit's override (`limit.<key>`). The API and the worker read them through a short cache
+ * (`AppSettingsCacheService`), so a change reaches every replica within its time to live. `updated_by` is the admin
+ * who last changed it (null once their account is purged).
  */
 @Entity('app_settings')
 export class AppSetting {

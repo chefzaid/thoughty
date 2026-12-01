@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import type { DataSource } from 'typeorm';
 import {
   createPostgresTestDatabase,
@@ -51,7 +52,7 @@ describePostgres('Deleting messages and conversations for oneself on PostgreSQL'
        VALUES ($1, $2, 'approved'), ($2, $1, 'approved'), ($1, $3, 'approved'), ($3, $1, 'approved')`,
       [ids.alice, ids.bob, ids.carol],
     );
-    conversations = new ConversationsService(dataSource);
+    conversations = new ConversationsService(dataSource, appSettingsWith());
     notifications = new NotificationsService(dataSource.getRepository(NotificationRead));
   }, POSTGRES_SETUP_TIMEOUT_MS);
 

@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { Logger } from '@nestjs/common';
 import { AccountPurgeWorkerService } from './account-purge-worker.service';
 
@@ -17,7 +18,7 @@ describe('AccountPurgeWorkerService', () => {
 
   it('purges expired accounts on start and then every hour until shut down', async () => {
     const purge = { purgeAfterDays: 30, purgeExpiredSignUps: jest.fn().mockResolvedValue(0), purgeExpired: jest.fn().mockResolvedValue(none) };
-    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never);
+    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never, appSettingsWith());
 
     await worker.start();
     expect(purge.purgeExpired).toHaveBeenCalledTimes(1);
@@ -36,7 +37,7 @@ describe('AccountPurgeWorkerService', () => {
       purgeAfterDays: 30, purgeExpiredSignUps: jest.fn().mockResolvedValue(0),
       purgeExpired: jest.fn(() => new Promise((resolve) => { finish = () => resolve(none); })),
     };
-    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never);
+    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never, appSettingsWith());
 
     const starting = worker.start();
     await jest.advanceTimersByTimeAsync(0);
@@ -59,7 +60,7 @@ describe('AccountPurgeWorkerService', () => {
         .mockResolvedValueOnce({ purgedUserIds: [3, 8], failedUserIds: [5] })
         .mockResolvedValue(none),
     };
-    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never);
+    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never, appSettingsWith());
 
     await worker.start();
     expect(log).toHaveBeenCalledWith('Starting deleted account purge after 30 days');
@@ -78,7 +79,7 @@ describe('AccountPurgeWorkerService', () => {
       purgeAfterDays: 30, purgeExpiredSignUps: jest.fn().mockResolvedValue(0),
       purgeExpired: jest.fn().mockRejectedValueOnce(new Error('database down')).mockResolvedValue(none),
     };
-    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never);
+    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never, appSettingsWith());
 
     await worker.start();
     expect(error).toHaveBeenCalledWith('Failed to purge deleted accounts', expect.stringContaining('database down'));
@@ -95,7 +96,7 @@ describe('AccountPurgeWorkerService', () => {
       purgeExpiredSignUps: jest.fn().mockResolvedValueOnce(4).mockResolvedValue(0),
       purgeExpired: jest.fn().mockResolvedValue(none),
     };
-    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never);
+    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never, appSettingsWith());
 
     await worker.start();
     expect(log).toHaveBeenCalledWith('Removed 4 expired sign-up requests');
@@ -113,7 +114,7 @@ describe('AccountPurgeWorkerService', () => {
       purgeExpiredSignUps: jest.fn().mockRejectedValue(new Error('database down')),
       purgeExpired: jest.fn().mockResolvedValue(none),
     };
-    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never);
+    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never, appSettingsWith());
 
     await worker.start();
     expect(error).toHaveBeenCalledWith('Failed to remove expired sign-up requests', expect.stringContaining('database down'));
@@ -128,7 +129,7 @@ describe('AccountPurgeWorkerService', () => {
       purgeExpiredSignUps: jest.fn().mockRejectedValue('down'),
       purgeExpired: jest.fn().mockResolvedValue(none),
     };
-    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never);
+    const worker = new AccountPurgeWorkerService(purge as never, noActivity() as never, appSettingsWith());
 
     await worker.start();
     expect(error).toHaveBeenCalledWith('Failed to remove expired sign-up requests', undefined);
@@ -139,7 +140,7 @@ describe('AccountPurgeWorkerService', () => {
     const log = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     const purge = { purgeAfterDays: 30, purgeExpiredSignUps: jest.fn().mockResolvedValue(0), purgeExpired: jest.fn().mockResolvedValue(none) };
     const activity = { purgeExpired: jest.fn().mockResolvedValueOnce(12).mockResolvedValue(0) };
-    const worker = new AccountPurgeWorkerService(purge as never, activity as never);
+    const worker = new AccountPurgeWorkerService(purge as never, activity as never, appSettingsWith());
 
     await worker.start();
     expect(log).toHaveBeenCalledWith('Removed 12 account activity events older than a year');
@@ -152,7 +153,7 @@ describe('AccountPurgeWorkerService', () => {
     const error = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const purge = { purgeAfterDays: 30, purgeExpiredSignUps: jest.fn().mockResolvedValue(0), purgeExpired: jest.fn().mockResolvedValue(none) };
     const activity = { purgeExpired: jest.fn().mockRejectedValue(new Error('database down')) };
-    const worker = new AccountPurgeWorkerService(purge as never, activity as never);
+    const worker = new AccountPurgeWorkerService(purge as never, activity as never, appSettingsWith());
 
     await worker.start();
     expect(error).toHaveBeenCalledWith(

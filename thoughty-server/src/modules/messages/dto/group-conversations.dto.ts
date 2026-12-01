@@ -12,7 +12,8 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { StrictInt } from '@/common/validation';
-import { GROUP_MEMBER_LIMIT, GROUP_NAME_MAX_LENGTH } from '@/database/entities';
+import { APP_LIMITS } from '@/common/app-settings/app-limits';
+import { GROUP_NAME_MAX_LENGTH } from '@/database/entities';
 import { SendMessageDto } from './conversations.dto';
 
 /** How many other writers a new group starts with at least, so it is more than a one-to-one conversation. */
@@ -28,14 +29,14 @@ const toGroupName = ({ value }: TransformFnParams): unknown => {
 export class CreateGroupDto extends SendMessageDto {
   @ApiProperty({
     type: [Number],
-    description: `The writers to put in the group with you, each following you and followed by you: ${GROUP_MIN_OTHER_MEMBERS} to ${GROUP_MEMBER_LIMIT - 1}`,
+    description: `The writers to put in the group with you, each following you and followed by you: ${GROUP_MIN_OTHER_MEMBERS} to one fewer than the \`groupMembers\` limit in effect (19 by default, ${APP_LIMITS.groupMembers.max - 1} at most)`,
     example: [2, 4],
     minItems: GROUP_MIN_OTHER_MEMBERS,
-    maxItems: GROUP_MEMBER_LIMIT - 1,
+    maxItems: APP_LIMITS.groupMembers.max - 1,
   })
   @IsArray()
   @ArrayMinSize(GROUP_MIN_OTHER_MEMBERS)
-  @ArrayMaxSize(GROUP_MEMBER_LIMIT - 1)
+  @ArrayMaxSize(APP_LIMITS.groupMembers.max - 1)
   @ArrayUnique()
   @StrictInt({ each: true })
   @Min(1, { each: true })

@@ -1,4 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { AppSettingsService } from '@/common/app-settings';
 import { AccountActivityService } from '@/modules/auth/account-activity/account-activity.service';
 import { AccountPurgeService } from './account-purge.service';
 
@@ -6,7 +7,8 @@ const PURGE_SCAN_INTERVAL_MS = 60 * 60 * 1000;
 
 /**
  * Purges deleted accounts past their grace period, sign-up requests whose link expired, and account
- * activity older than a year, inside the background worker process, never in API replicas.
+ * activity older than a year, inside the background worker process, never in API replicas, nor while read-only
+ * maintenance is on.
  */
 @Injectable()
 export class AccountPurgeWorkerService implements OnModuleDestroy {
@@ -18,6 +20,7 @@ export class AccountPurgeWorkerService implements OnModuleDestroy {
   constructor(
     private readonly accountPurgeService: AccountPurgeService,
     private readonly accountActivity: AccountActivityService,
+    private readonly appSettings: AppSettingsService,
   ) {}
 
   async start(): Promise<void> {
@@ -56,17 +59,9 @@ export class AccountPurgeWorkerService implements OnModuleDestroy {
       return this.running ?? Promise.resolve();
     }
 
-    this.running = this.removeExpired('expired sign-up requests', () => this.accountPurgeService.purgeExpiredSignUps())
-      .then(() => this.removeExpired('account activity events older than a year', () => this.accountActivity.purgeExpired()))
-      .then(() => this.accountPurgeService.purgeExpired())
-      .then(({ purgedUserIds, failedUserIds }) => {
-        if (purgedUserIds.length > 0) {
-          this.logger.log(`Purged ${purgedUserIds.length} deleted accounts: ${purgedUserIds.join(', ')}`);
-        }
-        if (failedUserIds.length > 0) {
-          this.logger.warn(`Could not purge ${failedUserIds.length} deleted accounts: ${failedUserIds.join(', ')}`);
-        }
-      })
+    this.running = this.appSettings
+      .whileWritable(() => this.purge())
+      .then(() => undefined)
       .catch((error: unknown) => {
         this.logger.error('Failed to purge deleted accounts', error instanceof Error ? error.stack : undefined);
       })
@@ -74,5 +69,17 @@ export class AccountPurgeWorkerService implements OnModuleDestroy {
         this.running = null;
       });
     return this.running;
+  }
+
+  private async purge(): Promise<void> {
+    await this.removeExpired('expired sign-up requests', () => this.accountPurgeService.purgeExpiredSignUps());
+    await this.removeExpired('account activity events older than a year', () => this.accountActivity.purgeExpired());
+    const { purgedUserIds, failedUserIds } = await this.accountPurgeService.purgeExpired();
+    if (purgedUserIds.length > 0) {
+      this.logger.log(`Purged ${purgedUserIds.length} deleted accounts: ${purgedUserIds.join(', ')}`);
+    }
+    if (failedUserIds.length > 0) {
+      this.logger.warn(`Could not purge ${failedUserIds.length} deleted accounts: ${failedUserIds.join(', ')}`);
+    }
   }
 }

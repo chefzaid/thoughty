@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { Logger } from '@nestjs/common';
 import { MemoirDeliveryWorkerService } from './memoir-delivery-worker.service';
 
@@ -13,7 +14,7 @@ describe('MemoirDeliveryWorkerService', () => {
 
   it('delivers on start and then every minute until shut down', async () => {
     const delivery = { deliverDueQuestions: jest.fn().mockResolvedValue(0) };
-    const worker = new MemoirDeliveryWorkerService(delivery as never);
+    const worker = new MemoirDeliveryWorkerService(delivery as never, appSettingsWith());
 
     await worker.start();
     expect(delivery.deliverDueQuestions).toHaveBeenCalledTimes(1);
@@ -31,7 +32,7 @@ describe('MemoirDeliveryWorkerService', () => {
     const delivery = {
       deliverDueQuestions: jest.fn(() => new Promise<number>((resolve) => { finish = () => resolve(1); })),
     };
-    const worker = new MemoirDeliveryWorkerService(delivery as never);
+    const worker = new MemoirDeliveryWorkerService(delivery as never, appSettingsWith());
 
     const starting = worker.start();
     await jest.advanceTimersByTimeAsync(0);
@@ -50,7 +51,7 @@ describe('MemoirDeliveryWorkerService', () => {
     const delivery = {
       deliverDueQuestions: jest.fn().mockRejectedValueOnce(new Error('database down')).mockResolvedValue(0),
     };
-    const worker = new MemoirDeliveryWorkerService(delivery as never);
+    const worker = new MemoirDeliveryWorkerService(delivery as never, appSettingsWith());
 
     await worker.start();
     expect(error).toHaveBeenCalledWith('Failed to deliver weekly memoir questions', expect.stringContaining('database down'));

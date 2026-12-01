@@ -12,7 +12,7 @@ const article: HelpArticle = {
       heading: 'Les quatre groupes',
       paragraphs: [
         'Chaque groupe est un bouton. Appuyez dessus pour ouvrir une courte liste de pages, puis choisissez-en une. Le groupe de la page où vous êtes est mis en évidence.',
-        'Les administrateurs de votre serveur ont un cinquième groupe, **Administration**, avec les pages de modération et d’IA.',
+        'Les administrateurs de votre serveur ont un cinquième groupe, **Administration**, avec les pages de modération, d’IA et de réglages de l’app.',
       ],
       steps: [
         '**Écriture** : **Journal**, **Mémoires** et **Tâches** (les tâches à faire de vos entrées).',

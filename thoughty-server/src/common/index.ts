@@ -15,3 +15,4 @@ export * from './diary-ai';
 export * from './realtime';
 export * from './entry-audience';
 export * from './shared-diaries';
+export * from './app-settings';

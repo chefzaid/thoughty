@@ -1,3 +1,5 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
+import { AppSettingsService } from '@/common/app-settings';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Test } from '@nestjs/testing';
@@ -11,7 +13,7 @@ import { Attachment, Entry } from '@/database/entities';
 import { AttachmentsService } from './attachments.service';
 import { VideoPosterService } from './video-poster.service';
 import { TempUploadCleanupInterceptor } from './temp-upload-cleanup.interceptor';
-import { detectVideoType, maxSizeFor, MAX_FILE_SIZE, MAX_VIDEO_SIZE, storedKeysOf } from './attachment-media';
+import { detectVideoType, MAX_UPLOAD_BYTES, storedKeysOf, storedSizeCeilingFor, uploadLimitFor } from './attachment-media';
 import { jpegOf, VIDEO_HEADS } from './video-fixtures.test-helpers';
 
 const mockSend = jest.fn();
@@ -54,6 +56,7 @@ describe('video attachments', () => {
     const module = await Test.createTestingModule({
       providers: [
         AttachmentsService,
+        { provide: AppSettingsService, useValue: appSettingsWith() },
         VideoPosterService,
         { provide: getRepositoryToken(Attachment), useValue: attachmentRepository },
         { provide: getRepositoryToken(Entry), useValue: { findOne: jest.fn() } },
@@ -85,9 +88,13 @@ describe('video attachments', () => {
     });
   });
 
-  it('gives videos their own size limit and lists every storage key', () => {
-    expect(maxSizeFor('video/webm')).toBe(MAX_VIDEO_SIZE);
-    expect(maxSizeFor('image/png')).toBe(MAX_FILE_SIZE);
+  it('gives videos their own size limit, reads stored files up to the highest limit, and lists every storage key', () => {
+    const MIB = 1024 * 1024;
+    expect(uploadLimitFor('video/webm', { uploadFileMb: 5, uploadVideoMb: 30 })).toBe(30 * MIB);
+    expect(uploadLimitFor('image/png', { uploadFileMb: 2, uploadVideoMb: 30 })).toBe(2 * MIB);
+    expect(storedSizeCeilingFor('video/mp4')).toBe(50 * MIB);
+    expect(storedSizeCeilingFor('image/png')).toBe(10 * MIB);
+    expect(MAX_UPLOAD_BYTES).toBe(50 * MIB);
     expect(storedKeysOf([{ storedFilename: 'a.png' }, { storedFilename: 'b.mp4', posterFilename: 'b.jpg' }])).toEqual([
       'a.png',
       'b.mp4',
@@ -145,10 +152,10 @@ describe('video attachments', () => {
       expect(mockSend).not.toHaveBeenCalled();
     });
 
-    it('keeps the 5 MB limit for other types and 50 MB for videos', async () => {
-      const big = { originalname: 'scan.png', mimetype: 'image/png', size: MAX_FILE_SIZE + 1, buffer: Buffer.alloc(1) };
+    it('keeps the 5 MB limit for other types and 50 MB for videos by default', async () => {
+      const big = { originalname: 'scan.png', mimetype: 'image/png', size: 5 * 1024 * 1024 + 1, buffer: Buffer.alloc(1) };
       await expectApiError(attachments.upload(1, big as Express.Multer.File), BadRequestException, 'ATTACHMENT_TOO_LARGE');
-      const huge = { ...big, originalname: 'long.mp4', mimetype: 'video/mp4', size: MAX_VIDEO_SIZE + 1 };
+      const huge = { ...big, originalname: 'long.mp4', mimetype: 'video/mp4', size: 50 * 1024 * 1024 + 1 };
       await expectApiError(attachments.upload(1, huge as Express.Multer.File), BadRequestException, 'ATTACHMENT_TOO_LARGE');
     });
   });

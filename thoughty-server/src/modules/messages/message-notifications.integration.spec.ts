@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import type { DataSource } from 'typeorm';
 import {
   createPostgresTestDatabase,
@@ -55,7 +56,7 @@ describePostgres('Message notifications and shared entries on PostgreSQL', () =>
     entries.bobs = await entry(ids.bob, 'public', null);
     await followEachOther(ids.alice, ids.bob);
     await followEachOther(ids.alice, ids.carol);
-    conversations = new ConversationsService(dataSource);
+    conversations = new ConversationsService(dataSource, appSettingsWith());
     notifications = new NotificationsService(dataSource.getRepository(NotificationRead));
     // The follows above are not news any more, so only messages count
     await notifications.markRead(ids.alice);

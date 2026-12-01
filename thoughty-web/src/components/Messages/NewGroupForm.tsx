@@ -2,7 +2,8 @@ import { useId, useState, type FormEvent } from 'react';
 
 import type { FollowedUser } from '../../services/api';
 import type { TranslationFunction } from '../../types';
-import { GROUP_MEMBER_LIMIT, GROUP_NAME_MAX_LENGTH } from './conversationTitle';
+import { useAppLimits } from '../../utils/appLimits';
+import { GROUP_NAME_MAX_LENGTH } from './conversationTitle';
 import { MESSAGE_MAX_LENGTH } from './MessageComposer';
 import { useCreateGroup } from './useGroupConversation';
 
@@ -19,6 +20,7 @@ interface NewGroupFormProps {
 
 /** Makes a group: its members among the reader's mutual followers, an optional name, and its first message. */
 export default function NewGroupForm({ writers, onCreated, onCancel, t }: NewGroupFormProps) {
+  const { groupMembers } = useAppLimits();
   const createGroup = useCreateGroup();
   const hintId = useId();
   const nameId = useId();
@@ -39,7 +41,7 @@ export default function NewGroupForm({ writers, onCreated, onCancel, t }: NewGro
   /** Why the group cannot be made yet, as a translated sentence; null when it can. */
   const problem = (): string | null => {
     if (chosen.length < MIN_OTHER_MEMBERS) return t('groupCreateChooseMore');
-    if (chosen.length > GROUP_MEMBER_LIMIT - 1) return t('groupCreateTooMany', { limit: GROUP_MEMBER_LIMIT });
+    if (chosen.length > groupMembers - 1) return t('groupCreateTooMany', { limit: groupMembers });
     return body.trim() ? null : t('groupCreateWriteMessage');
   };
 
@@ -62,7 +64,7 @@ export default function NewGroupForm({ writers, onCreated, onCancel, t }: NewGro
 
   return (
     <form className="messages-new-group" aria-label={t('groupCreateTitle')} aria-describedby={hintId} onSubmit={(event) => void submit(event)} noValidate>
-      <p id={hintId} className="messages-note">{t('groupCreateHint', { limit: GROUP_MEMBER_LIMIT })}</p>
+      <p id={hintId} className="messages-note">{t('groupCreateHint', { limit: groupMembers })}</p>
       <fieldset aria-describedby={error ? errorId : undefined}>
         <legend>{t('groupCreateMembers')}</legend>
         {writers.map((writer) => (

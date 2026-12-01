@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsOptional, IsString, Length, Min } from 'class-validator';
 import { StrictInt } from '@/common/validation';
-import { GROUP_MEMBER_LIMIT, MESSAGE_MAX_LENGTH } from '@/database/entities';
+import { MESSAGE_MAX_LENGTH } from '@/database/entities';
 
 export class SendMessageDto {
   @ApiProperty({
@@ -128,7 +128,7 @@ export class ConversationGroupDto {
   isCreator!: boolean;
 
   @ApiProperty({
-    description: `The current user may add a member now: they made the group and it holds fewer than ${GROUP_MEMBER_LIMIT} writers`,
+    description: `The current user may add a member now: they made the group and it holds fewer writers than the \`groupMembers\` limit in effect`,
   })
   canAddMembers!: boolean;
 

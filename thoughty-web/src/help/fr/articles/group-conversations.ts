@@ -46,7 +46,7 @@ const article: HelpArticle = {
     },
   ],
   limits: [
-    'Un groupe compte 20 auteurs au plus, vous compris.',
+    'Un groupe compte 20 auteurs au plus, vous compris, sauf si les administrateurs de votre serveur fixent un autre nombre ; un groupe pour lequel ils l’ont baissé garde ses membres.',
     'Un auteur bloqué par le créateur du groupe, ou qui l’a bloqué, ne peut pas y être ajouté. Deux membres bloqués dans un sens ou dans l’autre restent dans le groupe, et aucun ne voit les messages de l’autre.',
   ],
 };

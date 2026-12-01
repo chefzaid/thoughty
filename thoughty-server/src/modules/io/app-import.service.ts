@@ -173,7 +173,7 @@ export class AppImportService {
       throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
     }
     for (const file of files) {
-      this.attachmentsService.assertUploadable(file);
+      await this.attachmentsService.assertUploadable(file);
     }
 
     const attachments: ImportAttachmentsResponseDto['attachments'] = [];

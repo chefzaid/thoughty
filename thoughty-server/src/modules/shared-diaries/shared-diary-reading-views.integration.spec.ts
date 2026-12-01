@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import type { DataSource } from 'typeorm';
 import { Diary, Entry } from '@/database/entities';
 import {
@@ -42,7 +43,7 @@ describePostgres('PostgreSQL reading views across shared diaries', () => {
     database = await createPostgresTestDatabase();
     dataSource = database.dataSource;
     bed = buildTimeCapsuleBed(dataSource);
-    const members = new DiaryMembersService(dataSource);
+    const members = new DiaryMembersService(dataSource, appSettingsWith());
     const invites = new DiaryInvitesService(dataSource, members);
     for (const name of Object.keys(ids) as (keyof typeof ids)[]) {
       [{ id: ids[name] }] = await query(

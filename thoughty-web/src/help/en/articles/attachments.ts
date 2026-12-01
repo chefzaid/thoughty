@@ -27,8 +27,8 @@ const article: HelpArticle = {
     {
       heading: 'What you can attach',
       steps: [
-        'Pictures, audio recordings, PDFs and plain text files, up to 5 MB each.',
-        'Videos in MP4, WebM or QuickTime (`.mov`), up to 50 MB each.',
+        'Pictures, audio recordings, PDFs and plain text files, up to 5 MB each (your server’s admins may set another size: Thoughty names the one in effect when it turns a file away).',
+        'Videos in MP4, WebM or QuickTime (`.mov`), up to 50 MB each, or the size your server’s admins set.',
       ],
       paragraphs: [
         'A file of another type, or one that is too large, is not attached. The form says which file and why, next to the button.',

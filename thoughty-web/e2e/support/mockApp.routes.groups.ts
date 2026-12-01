@@ -1,6 +1,10 @@
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
-import { GROUP_MEMBER_LIMIT, toSummary, unreadCount, writerToMessage, type MockConversation } from './mockApp.routes.messages';
+import { toSummary, unreadCount, writerToMessage, type MockConversation } from './mockApp.routes.messages';
+import { mockLimit } from './mockApp.app-settings';
 import type { MockAppState } from './mockApp.shared';
+
+/** The most other writers a new group's request may name (`CreateGroupDto`: the highest limit, less its creator). */
+const MAX_OTHER_MEMBERS = 49;
 
 /** The reader's group `id`, or null when it is not one of theirs or not a group. */
 const groupOf = (state: MockAppState, id: number) =>
@@ -11,8 +15,12 @@ async function createGroup({ route, request, state }: RouteContext) {
   const posted = request.postDataJSON() as { memberIds?: number[]; name?: string | null; body?: unknown };
   const memberIds = posted.memberIds ?? [];
   const body = String(posted.body ?? '').trim();
-  if (memberIds.length < 2 || memberIds.length > GROUP_MEMBER_LIMIT - 1 || new Set(memberIds).size !== memberIds.length || !body) {
+  if (memberIds.length < 2 || memberIds.length > MAX_OTHER_MEMBERS || new Set(memberIds).size !== memberIds.length || !body) {
     await fulfillApiError(route, 400, 'VALIDATION_FAILED', ['memberIds must contain at least 2 elements']);
+    return;
+  }
+  if (memberIds.length + 1 > mockLimit(state, 'groupMembers')) {
+    await fulfillApiError(route, 409, 'GROUP_FULL', 'This group already has as many writers as it can hold');
     return;
   }
   const members = memberIds.map((id) => writerToMessage(state, id));
@@ -78,8 +86,8 @@ export async function handleGroupRoutes(context: RouteContext): Promise<boolean>
       return true;
     }
     if (!group.members.some((member) => member.id === writer.id)) {
-      if (group.members.length + 1 >= GROUP_MEMBER_LIMIT) {
-        await fulfillApiError(route, 409, 'GROUP_FULL', 'This group already has 20 writers');
+      if (group.members.length + 1 >= mockLimit(state, 'groupMembers')) {
+        await fulfillApiError(route, 409, 'GROUP_FULL', 'This group already has as many writers as it can hold');
         return true;
       }
       group.members = [...group.members, writer].sort((left, right) => left.username.localeCompare(right.username));

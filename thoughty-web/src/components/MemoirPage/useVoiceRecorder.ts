@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** Recordings stop on their own before they outgrow the 5 MB attachment limit (about 20 minutes at 32 kbit/s). */
+/** Recordings stop on their own before they outgrow the default 5 MB file limit (about 20 minutes at 32 kbit/s). */
 export const MAX_RECORDING_SECONDS = 15 * 60;
 const AUDIO_BITS_PER_SECOND = 32_000;
 const PREFERRED_TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];

@@ -1,3 +1,4 @@
+import { APP_LIMITS, APP_LIMIT_THROTTLE_KEY, ONE_HOUR_MS } from '@/common';
 import { RATE_LIMITS } from '@/common';
 import { REQUIRED_FEATURE_KEY } from '@/common/feature-flags/require-feature.decorator';
 import { MessageRequestsController } from './message-requests.controller';
@@ -41,11 +42,12 @@ describe('MessageRequestsController', () => {
 
   it('closes with public sharing, and limits requests more strictly than messages', () => {
     expect(Reflect.getMetadata(REQUIRED_FEATURE_KEY, MessageRequestsController)).toBe('publicSharing');
-    expect(RATE_LIMITS.messageRequest.limit).toBeLessThan(RATE_LIMITS.messageWrite.limit);
-    expect(RATE_LIMITS.messageRequest.ttl).toBeGreaterThan(RATE_LIMITS.messageWrite.ttl);
-    expect(Reflect.getMetadata('THROTTLER:LIMITdefault', controller.writeTo)).toBe(
-      RATE_LIMITS.messageRequest.limit,
-    );
+    expect(APP_LIMITS.messageRequestsPerHour.default).toBeLessThan(RATE_LIMITS.messageWrite.limit);
+    expect(ONE_HOUR_MS).toBeGreaterThan(RATE_LIMITS.messageWrite.ttl);
+    // The hourly limit an admin may change (Admin › Limits), its default until then
+    expect(Reflect.getMetadata('THROTTLER:LIMITdefault', controller.writeTo)).toBe(APP_LIMITS.messageRequestsPerHour.default);
+    expect(Reflect.getMetadata('THROTTLER:TTLdefault', controller.writeTo)).toBe(ONE_HOUR_MS);
+    expect(Reflect.getMetadata(APP_LIMIT_THROTTLE_KEY, controller.writeTo)).toBe('messageRequestsPerHour');
     for (const handler of [controller.list, controller.getSetting]) {
       expect(Reflect.getMetadata('THROTTLER:LIMITdefault', handler)).toBe(RATE_LIMITS.messagesRead.limit);
     }

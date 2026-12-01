@@ -1,12 +1,12 @@
 import type { components } from '../../src/generated/openapi';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import type { MockAppState, MockEntry, MockEntryRevision } from './mockApp.shared';
+import { mockLimit } from './mockApp.app-settings';
 
 type Schemas = components['schemas'];
 type Writer = Schemas['DiaryWriterDto'];
 
 /** The most writers a shared diary holds, its owner and pending invites included (`SHARED_DIARY_MEMBER_LIMIT`). */
-export const MOCK_SHARED_DIARY_LIMIT = 20;
 
 /**
  * Shared diaries in the mock API (ADR 0026): the diaries other writers shared with the reader, the members of each
@@ -109,7 +109,7 @@ const writerById = (state: MockAppState, id: number): Writer | null => {
 };
 
 function membersResponse(state: MockAppState, diaryId: number, isOwner: boolean): Schemas['DiaryMembersResponseDto'] {
-  return { members: state.sharedDiaries.members[diaryId] ?? [], isOwner, limit: MOCK_SHARED_DIARY_LIMIT };
+  return { members: state.sharedDiaries.members[diaryId] ?? [], isOwner, limit: mockLimit(state, 'sharedDiaryMembers') };
 }
 
 /** `PUT`, `DELETE /api/diaries/{diaryId}/members/{userId}`: the owner invites a mutual follower, or removes a member. */

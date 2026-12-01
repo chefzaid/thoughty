@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { Logger } from '@nestjs/common';
 import { MonthlyRecapDeliveryWorkerService } from './monthly-recap-delivery-worker.service';
 
@@ -13,7 +14,7 @@ describe('MonthlyRecapDeliveryWorkerService', () => {
     const log = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     const error = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const delivery = { deliverDue: jest.fn().mockResolvedValueOnce(1).mockRejectedValueOnce(new Error('database down')) };
-    const worker = new MonthlyRecapDeliveryWorkerService(delivery as never);
+    const worker = new MonthlyRecapDeliveryWorkerService(delivery as never, appSettingsWith());
 
     await worker.start();
     expect(log).toHaveBeenCalledWith('Starting monthly recap email delivery');

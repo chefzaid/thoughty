@@ -3,10 +3,10 @@ import type { HelpArticle } from '../../types.ts';
 const article: HelpArticle = {
   id: 'for-admins',
   category: 'moderation',
-  title: 'Pour les administrateurs : modération et IA',
-  summary: 'Décidez pour les entrées signalées, levez une restriction, choisissez le modèle d’IA de chaque tâche, suivez l’utilisation de l’IA et désactivez l’IA pour un auteur.',
+  title: 'Pour les administrateurs : modération, IA et réglages de l’app',
+  summary: 'Décidez pour les entrées signalées, levez une restriction, choisissez le modèle d’IA de chaque tâche, suivez l’utilisation de l’IA, désactivez l’IA pour un auteur, et publiez une annonce, passez Thoughty en lecture seule ou changez ses limites.',
   route: '/admin/moderation',
-  related: ['report-an-entry', 'moderation-decisions', 'appeal-a-decision', 'ai-not-available'],
+  related: ['report-an-entry', 'moderation-decisions', 'appeal-a-decision', 'ai-not-available', 'read-only-maintenance'],
   sections: [
     {
       heading: 'Les signalements',
@@ -83,8 +83,35 @@ const article: HelpArticle = {
         caption: 'Un auteur dont un administrateur a désactivé l’IA.',
       },
     },
+    {
+      heading: 'Publier une annonce',
+      paragraphs: [
+        '**Administration** › **Réglages de l’app** réunit ce que chaque auteur voit et peut faire. Sous **Annonce**, écrivez un court message en anglais, en français ou dans les deux, choisissez **Information** ou **Avertissement**, et une fin facultative. L’**Aperçu** la montre telle que la voient les auteurs de chaque langue : un auteur dont la langue est laissée vide lit l’autre.',
+      ],
+      steps: [
+        'Appuyez sur **Publier**. Chaque auteur connecté la voit en haut de l’app jusqu’à ce qu’il la masque, que sa fin passe ou que vous appuyiez sur **Retirer**.',
+        'Publier de nouveau la remplace, et la montre de nouveau aux auteurs qui avaient masqué la précédente.',
+      ],
+    },
+    {
+      heading: 'Passer Thoughty en lecture seule',
+      paragraphs: [
+        'Pendant une migration de la base de données, appuyez sur **Passer Thoughty en lecture seule** sous **Maintenance en lecture seule**, avec un message facultatif comme l’heure de fin prévue. Les auteurs peuvent toujours se connecter, lire et télécharger, mais chaque enregistrement est refusé, une bannière le leur dit, et les e-mails et rappels en arrière-plan attendent. Appuyez sur **Désactiver la lecture seule** une fois terminé : vos propres réglages continuent de fonctionner entre-temps. Chaque serveur suit le changement en une demi-minute au plus.',
+      ],
+    },
+    {
+      heading: 'Changer une limite',
+      paragraphs: [
+        'Sous **Limites**, chaque limite indique la valeur en vigueur, sa valeur par défaut et les valeurs permises : le fichier et la vidéo les plus lourds, les appareils avec le rappel d’écriture, les auteurs d’un groupe ou d’un journal partagé, et les invitations à un journal partagé et demandes de message qu’un auteur peut envoyer en une heure.',
+      ],
+      steps: [
+        'Saisissez la nouvelle valeur et appuyez sur **Enregistrer**, ou sur **Revenir à la valeur par défaut**.',
+        'Une limite s’applique aux nouvelles actions seulement : en baisser une ne supprime ni ne cache rien de ce que les auteurs ont déjà.',
+      ],
+    },
   ],
   limits: [
+    'Chaque changement dans **Réglages de l’app** est consigné avec l’administrateur qui l’a fait et la note facultative, que seuls les administrateurs lisent.',
     'Une suspension et une exclusion ne peuvent pas être choisies ensemble.',
     'La page de modération reste disponible pendant que le partage est en pause.',
     'Le modèle qu’un auteur a choisi pour une tâche dans sa **Configuration IA** passe avant le choix de l’administrateur.',

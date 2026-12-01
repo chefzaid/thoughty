@@ -1,6 +1,7 @@
 // Base API utilities for making authenticated requests
 
 import { apiErrorsTranslations, type ApiErrorTranslationKey } from '../../utils/translations.apiErrors';
+import { requestAppStatusCheck } from '../../utils/appStatusCheck';
 import { CONTENT_UNLOCK_HEADER, getContentUnlockToken } from './contentUnlockToken';
 
 export type AuthFetchFunction = (url: string, options?: RequestInit) => Promise<Response>;
@@ -165,6 +166,12 @@ export const buildAuthHeaders = (options: RequestInit, token: string | null): Re
   return headers;
 };
 
+/** A `503` may mean an admin just made Thoughty read-only: the app asks for its status again. */
+const noticeUnavailable = (response: Response): Response => {
+  if (response.status === 503) requestAppStatusCheck();
+  return response;
+};
+
 /**
  * Creates an authenticated fetch helper using the provided auth functions
  */
@@ -176,12 +183,12 @@ export const createAuthFetch = (
     if (typeof authFetch === 'function') {
       const maybeResponse = await authFetch(url, options);
       if (maybeResponse && typeof maybeResponse.ok === 'boolean') {
-        return maybeResponse;
+        return noticeUnavailable(maybeResponse);
       }
     }
 
     const token = typeof getAccessToken === 'function' ? getAccessToken() : null;
-    return fetch(url, { ...options, headers: buildAuthHeaders(options, token) });
+    return noticeUnavailable(await fetch(url, { ...options, headers: buildAuthHeaders(options, token) }));
   };
 };
 

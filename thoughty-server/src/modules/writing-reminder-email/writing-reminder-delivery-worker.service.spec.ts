@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { Logger } from '@nestjs/common';
 import { WritingReminderDeliveryWorkerService } from './writing-reminder-delivery-worker.service';
 
@@ -14,7 +15,7 @@ describe('WritingReminderDeliveryWorkerService', () => {
     const error = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const delivery = { deliverDue: jest.fn().mockResolvedValueOnce(2).mockRejectedValueOnce(new Error('database down')) };
     const diaryDelivery = { deliverDue: jest.fn().mockResolvedValue(1) };
-    const worker = new WritingReminderDeliveryWorkerService(delivery as never, diaryDelivery as never);
+    const worker = new WritingReminderDeliveryWorkerService(delivery as never, diaryDelivery as never, appSettingsWith());
 
     await worker.start();
     expect(log).toHaveBeenCalledWith('Starting writing reminder email delivery');

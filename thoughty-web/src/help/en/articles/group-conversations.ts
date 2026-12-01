@@ -46,7 +46,7 @@ const article: HelpArticle = {
     },
   ],
   limits: [
-    'A group holds 20 writers at most, you included.',
+    'A group holds 20 writers at most, you included, unless your server’s admins set another number; a group they lowered it for keeps its members.',
     'A writer blocked by the group’s maker, or who blocked them, cannot be added. Two members blocked either way stay in the group, and neither sees the other’s messages there.',
   ],
 };

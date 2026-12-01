@@ -69,6 +69,7 @@ describe('signed-in paths', () => {
     expect(getPathForView('moderation')).toBe('/admin/moderation');
     expect(getViewForPath('/admin/ai-models')).toBe('adminAiModels');
     expect(getViewForPath('/admin/ai-access/')).toBe('adminAiAccess');
+    expect(getViewForPath('/admin/settings')).toBe('adminSettings');
     expect(getViewForPath('/moderation')).toBe('moderation');
     expect(getViewForPath('/moderation/')).toBe('moderation');
     expect(getViewForPath('/admin')).toBeNull();

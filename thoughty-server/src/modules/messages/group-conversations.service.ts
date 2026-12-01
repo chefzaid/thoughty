@@ -7,9 +7,9 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource, EntityManager } from 'typeorm';
+import { AppSettingsService } from '@/common/app-settings';
 import { apiError } from '@/common/errors';
 import { notifyConversationMembers } from '@/common/realtime/realtime-events';
-import { GROUP_MEMBER_LIMIT } from '@/database/entities';
 import { findSummary, insertMessage, lockConversation } from './conversation-rows';
 import {
   CAN_WRITE_TO_SQL,
@@ -25,7 +25,8 @@ const LAST_MESSAGE_ID = 2_147_483_647;
 
 /**
  * Group conversations. Their creator makes them with writers who follow them and whom they follow, and alone adds
- * more such writers (up to {@link GROUP_MEMBER_LIMIT} in all) or renames the group; the members need not follow
+ * more such writers (up to the `groupMembers` limit in all; a group over a lowered limit keeps its members but takes
+ * no new one) or renames the group; the members need not follow
  * each other, and every member may write. A member who leaves gets nothing more from the group, and the messages
  * they wrote stay with the others; once the creator has left, no one can add members or rename it. Within a
  * group, each of two members blocked either way is not shown the other's messages (see `shownToReader`).
@@ -35,7 +36,13 @@ export class GroupConversationsService {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly conversations: ConversationsService,
+    private readonly appSettings: AppSettingsService,
   ) {}
+
+  /** The `groupMembers` limit in effect (Admin › Limits, 20 by default), its creator included. */
+  private groupMemberLimit(): Promise<number> {
+    return this.appSettings.limit('groupMembers');
+  }
 
   /** Makes a group with its first message, which every member then has; answers it as the creator sees it. */
   async create(
@@ -44,6 +51,10 @@ export class GroupConversationsService {
   ): Promise<ConversationSummaryDto> {
     if (memberIds.includes(userId)) {
       throw apiError(BadRequestException, 'SOCIAL_CANNOT_MESSAGE_SELF');
+    }
+    const limit = await this.groupMemberLimit();
+    if (memberIds.length + 1 > limit) {
+      throw apiError(ConflictException, 'GROUP_FULL', `A group holds at most ${limit} writers, you included`);
     }
     const allowed = (await this.dataSource.query(GROUP_CANDIDATES_SQL, [userId, memberIds])) as {
       id: number;
@@ -67,7 +78,7 @@ export class GroupConversationsService {
       await insertMessage(manager, group.id, userId, body, entry?.id ?? null);
       return group.id;
     });
-    return findSummary(this.dataSource, userId, conversationId);
+    return findSummary(this.dataSource, userId, conversationId, await this.groupMemberLimit());
   }
 
   /**
@@ -89,6 +100,7 @@ export class GroupConversationsService {
     if (!target?.allowed) {
       throw apiError(NotFoundException, 'USER_NOT_FOUND');
     }
+    const limit = await this.groupMemberLimit();
     await this.dataSource.transaction(async (manager) => {
       await lockConversation(manager, conversationId);
       const [member] = (await manager.query(
@@ -99,7 +111,7 @@ export class GroupConversationsService {
       const [{ count }] = (await manager.query(GROUP_MEMBER_COUNT_SQL, [conversationId])) as {
         count: number;
       }[];
-      if (Number(count) >= GROUP_MEMBER_LIMIT) {
+      if (Number(count) >= limit) {
         throw apiError(ConflictException, 'GROUP_FULL');
       }
       // The messages sent before they joined are not theirs: they start as read and deleted for them
@@ -111,7 +123,7 @@ export class GroupConversationsService {
       );
       await notifyConversationMembers(manager, conversationId);
     });
-    return findSummary(this.dataSource, userId, conversationId);
+    return findSummary(this.dataSource, userId, conversationId, await this.groupMemberLimit());
   }
 
   /** The creator names the group, or takes its name away (null) so its members' names show. */
@@ -126,7 +138,7 @@ export class GroupConversationsService {
       name,
     ]);
     await notifyConversationMembers(this.dataSource, conversationId);
-    return findSummary(this.dataSource, userId, conversationId);
+    return findSummary(this.dataSource, userId, conversationId, await this.groupMemberLimit());
   }
 
   /**
@@ -135,7 +147,7 @@ export class GroupConversationsService {
    * are deleted for good. Answers what is left unread.
    */
   async leave(userId: number, conversationId: number): Promise<UnreadMessagesDto> {
-    const conversation = await findSummary(this.dataSource, userId, conversationId);
+    const conversation = await findSummary(this.dataSource, userId, conversationId, await this.groupMemberLimit());
     if (!conversation.group) {
       throw apiError(BadRequestException, 'CONVERSATION_NOT_GROUP');
     }
@@ -159,7 +171,7 @@ export class GroupConversationsService {
 
   /** The group the reader made and is still in; a one-to-one conversation or another member's group is refused. */
   private async requireCreator(userId: number, conversationId: number): Promise<void> {
-    const { group } = await findSummary(this.dataSource, userId, conversationId);
+    const { group } = await findSummary(this.dataSource, userId, conversationId, await this.groupMemberLimit());
     if (!group) {
       throw apiError(BadRequestException, 'CONVERSATION_NOT_GROUP');
     }

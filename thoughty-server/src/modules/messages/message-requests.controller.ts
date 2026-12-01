@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { AuthenticatedUser, CurrentUser, RATE_LIMITS, throttleDefault } from '@/common';
+import { AuthenticatedUser, CurrentUser, RATE_LIMITS, throttleDefault, ThrottleByAppLimit } from '@/common';
 import { RequireFeature } from '@/common/feature-flags';
 import { MessageRequestsService } from './message-requests.service';
 import {
@@ -70,7 +70,7 @@ export class MessageRequestsController {
   }
 
   @Post('with/:userId/messages')
-  @Throttle(throttleDefault(RATE_LIMITS.messageRequest))
+  @ThrottleByAppLimit('messageRequestsPerHour')
   @ApiOperation({
     summary:
       'Write to a writer: in your conversation while you follow each other, otherwise as a message request when they accept them',

@@ -1,6 +1,6 @@
 // Navigation and view types
 
-export type ViewType = 'welcome' | 'journal' | 'feed' | 'messages' | 'memoir' | 'memoirSimple' | 'tags' | 'people' | 'tasks' | 'profile' | 'diaries' | 'stats' | 'review' | 'importExport' | 'recycleBin' | 'moderation' | 'adminAiModels' | 'adminAiUsage' | 'adminAiAccess';
+export type ViewType = 'welcome' | 'journal' | 'feed' | 'messages' | 'memoir' | 'memoirSimple' | 'tags' | 'people' | 'tasks' | 'profile' | 'diaries' | 'stats' | 'review' | 'importExport' | 'recycleBin' | 'moderation' | 'adminAiModels' | 'adminAiUsage' | 'adminAiAccess' | 'adminSettings';
 export type PublicViewType = 'intro' | 'login' | 'register' | 'completeSignUp' | 'resetPassword' | 'verifyEmail' | 'unsubscribe' | 'about' | 'privacy' | 'terms' | 'contact' | 'feedback' | 'blog' | 'memoirQuestions' | 'journalTemplates' | 'help';
 export type DiaryScopedViewType = 'journal' | 'diaries' | 'tasks' | 'stats' | 'importExport';
 export type DiaryReturnViewType = Exclude<DiaryScopedViewType, 'diaries'>;
@@ -47,10 +47,11 @@ export const VIEW_PATHS: Record<ViewType, string> = {
   adminAiModels: '/admin/ai-models',
   adminAiUsage: '/admin/ai-usage',
   adminAiAccess: '/admin/ai-access',
+  adminSettings: '/admin/settings',
 };
 
 /** The Admin area's pages, which the navigation offers an admin alone (the API refuses anyone else). */
-export const ADMIN_VIEWS = ['moderation', 'adminAiModels', 'adminAiUsage', 'adminAiAccess'] as const satisfies readonly ViewType[];
+export const ADMIN_VIEWS = ['moderation', 'adminAiModels', 'adminAiUsage', 'adminAiAccess', 'adminSettings'] as const satisfies readonly ViewType[];
 
 /** Addresses a page had before it moved, each still opening it (the moderation page was under Social). */
 export const MOVED_VIEW_PATHS: Readonly<Record<string, ViewType>> = { '/moderation': 'moderation' };

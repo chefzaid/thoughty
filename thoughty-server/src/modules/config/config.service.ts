@@ -19,15 +19,27 @@ export const SENSITIVE_CONFIG_KEYS = new Set([OPENROUTER_API_KEY_SETTING]);
 export const AI_ACCESS_DISABLED_SETTING = 'aiAccessDisabledAt';
 
 /**
+ * The id of the last announcement the writer dismissed (Admin › App settings publishes them). A new publication has a
+ * new id, so it shows again. Only `PUT /api/app-status/announcement/dismissal` writes it: `POST /api/config` refuses
+ * it and `GET /api/config` leaves it out, like every key `USER_CONFIG_KEYS` does not list; the data download has it.
+ */
+export const ANNOUNCEMENT_DISMISSED_SETTING = 'announcementDismissedId';
+
+/**
  * Cloud sync settings a personal data export may list: whether and when a provider was connected
  * and how syncing is set up. Its tokens, token expiry, and last content hash never leave the server.
  */
 const EXPORTABLE_CLOUD_SETTING =
   /^cloud_(google_drive|onedrive|dropbox)_(connected_at|sync_enabled|sync_frequency|sync_format|sync_diary_id|sync_include_visibility|sync_time_zone|last_sync_at)$/;
 
-/** Settings a personal data export includes: preferences, export format, and cloud sync setup. */
+/** Settings a personal data export includes: preferences, export format, cloud sync setup, the dismissed announcement. */
 export function isExportableSettingKey(key: string): boolean {
-  return USER_CONFIG_KEYS.has(key) || key.startsWith('io_') || EXPORTABLE_CLOUD_SETTING.test(key);
+  return (
+    USER_CONFIG_KEYS.has(key) ||
+    key.startsWith('io_') ||
+    EXPORTABLE_CLOUD_SETTING.test(key) ||
+    key === ANNOUNCEMENT_DISMISSED_SETTING
+  );
 }
 
 const ENCRYPTION_ALGORITHM = 'aes-256-gcm';

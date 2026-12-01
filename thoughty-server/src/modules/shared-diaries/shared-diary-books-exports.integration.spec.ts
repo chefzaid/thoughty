@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import JSZip from 'jszip';
 import type { DataSource } from 'typeorm';
@@ -68,7 +69,7 @@ describePostgres('PostgreSQL books, exports and stats of a shared diary', () => 
   beforeAll(async () => {
     database = await createPostgresTestDatabase();
     dataSource = database.dataSource;
-    const members = new DiaryMembersService(dataSource);
+    const members = new DiaryMembersService(dataSource, appSettingsWith());
     const invites = new DiaryInvitesService(dataSource, members);
     const defaults: Record<string, number> = {};
     for (const name of Object.keys(ids) as (keyof typeof ids)[]) {

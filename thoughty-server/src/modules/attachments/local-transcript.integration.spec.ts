@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import {
@@ -50,7 +51,7 @@ describePostgres('PostgreSQL transcripts made by the writer’s own model', () =
     stranger = await insert(`INSERT INTO users (username, email, auth_provider) VALUES ('other', 'other@example.com', 'local')`, []);
     localDiary = await diary('Letters', 'local');
     service = new LocalTranscriptService(
-      new AttachmentsService(dataSource.getRepository(Attachment), dataSource.getRepository(Entry)),
+      new AttachmentsService(dataSource.getRepository(Attachment), dataSource.getRepository(Entry), appSettingsWith()),
     );
   }, POSTGRES_SETUP_TIMEOUT_MS);
 

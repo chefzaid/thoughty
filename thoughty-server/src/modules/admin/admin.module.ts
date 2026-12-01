@@ -7,11 +7,16 @@ import { AdminAiAccessService } from './admin-ai-access.service';
 import { AdminAiController } from './admin-ai.controller';
 import { AdminAiModelsService } from './admin-ai-models.service';
 import { AdminAiUsageService } from './admin-ai-usage.service';
+import { AdminAppSettingsService } from './admin-app-settings.service';
+import { AdminSettingsController } from './admin-settings.controller';
 
-/** The Admin area besides moderation: each AI task's model, AI usage, and AI access per writer. */
+/**
+ * The Admin area besides moderation: each AI task's model, AI usage, and AI access per writer; and the app-wide
+ * settings (the announcement, read-only maintenance and the limits).
+ */
 @Module({
   imports: [TypeOrmModule.forFeature([User]), AiModule],
-  controllers: [AdminAiController],
-  providers: [AdminGuard, AdminAiModelsService, AdminAiUsageService, AdminAiAccessService],
+  controllers: [AdminAiController, AdminSettingsController],
+  providers: [AdminGuard, AdminAiModelsService, AdminAiUsageService, AdminAiAccessService, AdminAppSettingsService],
 })
 export class AdminModule {}

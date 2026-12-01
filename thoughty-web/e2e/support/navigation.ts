@@ -21,6 +21,7 @@ export const NAV_GROUP_OF_PAGE = {
   'AI models': 'Admin',
   'AI usage': 'Admin',
   'AI access': 'Admin',
+  'App settings': 'Admin',
 } as const;
 
 export const NAV_GROUP_OF_PAGE_FR = {
@@ -40,6 +41,7 @@ export const NAV_GROUP_OF_PAGE_FR = {
   'Modèles d’IA': 'Administration',
   'Utilisation de l’IA': 'Administration',
   'Accès à l’IA': 'Administration',
+  'Réglages de l’app': 'Administration',
 } as const;
 
 export type NavPage = keyof typeof NAV_GROUP_OF_PAGE;

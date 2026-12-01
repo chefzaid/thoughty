@@ -1,9 +1,10 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { featureFlagsWith } from '@/common/feature-flags/feature-flags.test-helpers';
 import { CloudSyncWorkerService } from './cloud-sync-worker.service';
 
-/** Lets the timer's work run past its feature flag check. */
+/** Lets the timer's work run past its feature flag and maintenance checks. */
 async function flushMicrotasks(): Promise<void> {
-  for (let tick = 0; tick < 10; tick++) await Promise.resolve();
+  for (let tick = 0; tick < 30; tick++) await Promise.resolve();
 }
 
 describe('CloudSyncWorkerService', () => {
@@ -24,7 +25,7 @@ describe('CloudSyncWorkerService', () => {
       stop: jest.fn(),
     };
 
-    service = new CloudSyncWorkerService(cloudSyncQueueService as never, featureFlagsWith());
+    service = new CloudSyncWorkerService(cloudSyncQueueService as never, featureFlagsWith(), appSettingsWith());
   });
 
   afterEach(() => {
@@ -144,7 +145,7 @@ describe('CloudSyncWorkerService', () => {
   });
 
   it('leaves due schedules and queued jobs alone while cloud sync is switched off', async () => {
-    service = new CloudSyncWorkerService(cloudSyncQueueService as never, featureFlagsWith({ cloudSync: false }));
+    service = new CloudSyncWorkerService(cloudSyncQueueService as never, featureFlagsWith({ cloudSync: false }), appSettingsWith());
 
     await (service as any).scanSchedules();
     await (service as any).processJobs();

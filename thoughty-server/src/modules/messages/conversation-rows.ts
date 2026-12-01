@@ -2,7 +2,6 @@ import { NotFoundException } from '@nestjs/common';
 import type { DataSource, EntityManager } from 'typeorm';
 import { apiError } from '@/common/errors';
 import { notifyConversationMembers } from '@/common/realtime/realtime-events';
-import { GROUP_MEMBER_LIMIT } from '@/database/entities';
 import { CONVERSATION_SUMMARY_SQL, PURGE_UNKEPT_MESSAGES_SQL } from './conversations.sql';
 import type { ConversationSummaryDto, ConversationWriterDto, MessageDto } from './dto';
 
@@ -56,6 +55,7 @@ export async function findSummary(
   dataSource: DataSource,
   userId: number,
   conversationId: number,
+  groupMemberLimit: number,
 ): Promise<ConversationSummaryDto> {
   const [row] = (await dataSource.query(`${CONVERSATION_SUMMARY_SQL} AND c.id = $2`, [
     userId,
@@ -64,7 +64,7 @@ export async function findSummary(
   if (!row) {
     throw apiError(NotFoundException, 'CONVERSATION_NOT_FOUND');
   }
-  return toSummary(row, userId);
+  return toSummary(row, userId, groupMemberLimit);
 }
 
 /**
@@ -191,7 +191,11 @@ function toLastMessage(row: SummaryRow, userId: number): MessageDto | null {
   );
 }
 
-export function toSummary(row: SummaryRow, userId: number): ConversationSummaryDto {
+/**
+ * A conversation as the reader sees it. `groupMemberLimit` is the `groupMembers` limit in effect: a group at or over
+ * it (after an admin lowered it) takes no new member, and keeps the ones it has.
+ */
+export function toSummary(row: SummaryRow, userId: number, groupMemberLimit: number): ConversationSummaryDto {
   const creatorId = row.creator_id === null ? null : Number(row.creator_id);
   return {
     id: Number(row.id),
@@ -204,7 +208,7 @@ export function toSummary(row: SummaryRow, userId: number): ConversationSummaryD
           name: row.group_name,
           creatorId,
           isCreator: creatorId === userId,
-          canAddMembers: creatorId === userId && Number(row.member_count) < GROUP_MEMBER_LIMIT,
+          canAddMembers: creatorId === userId && Number(row.member_count) < groupMemberLimit,
           members: (row.members ?? []).map((member) => ({
             id: Number(member.id),
             username: member.username,

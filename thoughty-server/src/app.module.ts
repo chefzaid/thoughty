@@ -41,11 +41,14 @@ import { ContentLockModule } from './modules/content-lock';
 import { AccessTokensModule } from './modules/access-tokens';
 import { ModerationModule } from './modules/moderation';
 import { AdminModule } from './modules/admin';
+import { AppStatusModule } from './modules/app-status';
 import { SharedAiChatsModule } from './modules/shared-ai-chats';
 import { SharedDiariesModule } from './modules/shared-diaries';
 import { HealthController } from './health.controller';
 import {
   AccountThrottlerGuard,
+  AppSettingsModule,
+  MaintenanceGuard,
   createThrottlerModuleOptions,
   ApiErrorCodeFilter,
   DatabaseInputExceptionFilter,
@@ -73,6 +76,9 @@ import {
     // Runtime feature flags, read by the guard below and by the services that check one
     FeatureFlagsModule,
 
+    // The app-wide settings admins change (limits, read-only maintenance, the announcement), behind one cache
+    AppSettingsModule,
+
     // Feature modules
     AuthModule,
     EntriesModule,
@@ -90,6 +96,7 @@ import {
     SocialModule,
     ModerationModule,
     AdminModule,
+    AppStatusModule,
     SharedAiChatsModule,
     MessagesModule,
     RealtimeModule,
@@ -120,6 +127,11 @@ import {
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    // While read-only maintenance is on, every write but the exempt ones is refused (after auth, before rate limits)
+    {
+      provide: APP_GUARD,
+      useClass: MaintenanceGuard,
     },
     // Global rate limits: per account once the JWT guard (above) verified one, per address otherwise
     {

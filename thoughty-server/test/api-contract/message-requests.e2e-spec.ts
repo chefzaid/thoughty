@@ -1,6 +1,6 @@
 import { describeContract, registerWriter } from './contract-suite';
 import { createEntry } from './contract-fixtures';
-import { RATE_LIMITS } from '../../src/common/rate-limit.constants';
+import { APP_LIMITS } from '../../src/common/app-settings/app-limits';
 
 interface Summary {
   id: number;
@@ -136,7 +136,7 @@ describeContract('message-requests', (context) => {
     const { alice } = context;
     const dan = await registerWriter(context.client, 'dan_message_requests');
     await call('PUT /api/conversations/requests/setting', { as: alice, json: { enabled: false }, status: 200 });
-    for (let sent = 0; sent < RATE_LIMITS.messageRequest.limit; sent += 1) {
+    for (let sent = 0; sent < APP_LIMITS.messageRequestsPerHour.default; sent += 1) {
       await writeTo(dan, alice, 'Hello', 404, 'USER_NOT_FOUND');
     }
     await writeTo(dan, alice, 'Hello', 429, 'RATE_LIMITED');

@@ -3,7 +3,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource, EntityManager } from 'typeorm';
 import { apiError } from '@/common/errors';
 import { activityFor, notifyRealtime } from '@/common/realtime/realtime-events';
-import { SHARED_DIARY_MEMBER_LIMIT, type DiaryMemberRole, type DiaryMemberStatus } from '@/database/entities';
+import { AppSettingsService } from '@/common/app-settings';
+import { type DiaryMemberRole, type DiaryMemberStatus } from '@/database/entities';
 import { CAN_WRITE_TO_SQL } from '@/modules/messages/conversations.sql';
 import type { DiaryMembersResponseDto, DiaryWriterDto, SharedDiaryDto } from './dto';
 import { leaveSharedDiary } from './shared-diary-departure';
@@ -79,13 +80,17 @@ function toSharedDiary(row: SharedDiaryRow): SharedDiaryDto {
 
 /**
  * A shared diary's members (ADR 0026). Its owner invites writers who follow them and whom they follow (no block
- * either way), up to {@link SHARED_DIARY_MEMBER_LIMIT} writers with the pending invites; each invitee accepts or
+ * either way), up to the `sharedDiaryMembers` limit in effect (Admin › Limits, 20 by default) with the pending
+ * invites; a lower limit keeps the members already there. Each invitee accepts or
  * declines (`DiaryInvitesService`). The owner cancels an invite or removes a co-writer, and a co-writer leaves:
  * what they wrote stays in the diary, as the owner's.
  */
 @Injectable()
 export class DiaryMembersService {
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly appSettings: AppSettingsService,
+  ) {}
 
   /** The members of a diary the reader owns or is an active member of; any other diary answers as missing. */
   async list(userId: number, diaryId: number): Promise<DiaryMembersResponseDto> {
@@ -104,7 +109,7 @@ export class DiaryMembersService {
         joinedAt: iso(row.joined_at),
       })),
       isOwner,
-      limit: SHARED_DIARY_MEMBER_LIMIT,
+      limit: await this.appSettings.limit('sharedDiaryMembers'),
     };
   }
 
@@ -130,6 +135,7 @@ export class DiaryMembersService {
       throw apiError(NotFoundException, 'USER_NOT_FOUND');
     }
 
+    const limit = await this.appSettings.limit('sharedDiaryMembers');
     await this.dataSource.transaction(async (manager) => {
       await manager.query('SELECT id FROM diaries WHERE id = $1 FOR UPDATE', [diaryId]);
       if (await this.membership(manager, writerId, diaryId)) {
@@ -138,7 +144,7 @@ export class DiaryMembersService {
       const [{ count }] = (await manager.query(MEMBER_COUNT_SQL, [diaryId])) as { count: number }[];
       const ownerJoined = Number(count) > 0;
       // The owner's own row counts as one of the writers, before it exists too
-      if (Number(count) + (ownerJoined ? 0 : 1) >= SHARED_DIARY_MEMBER_LIMIT) {
+      if (Number(count) + (ownerJoined ? 0 : 1) >= limit) {
         throw apiError(ConflictException, 'SHARED_DIARY_FULL');
       }
       if (!ownerJoined) {

@@ -15,7 +15,8 @@ import { AiDuplicateService } from '@/modules/ai/ai-duplicate.service';
 import { AiEntriesChatService } from '@/modules/ai/ai-entries-chat.service';
 import { AiJournalRetagService } from '@/modules/ai/ai-journal-retag.service';
 import { AiMemoirFollowUpsService } from '@/modules/ai/ai-memoir-follow-ups.service';
-import { AI_MODEL_CACHE_TTL_MS, AiModelDefaultsService } from '@/modules/ai/ai-model-defaults.service';
+import { AiModelDefaultsService } from '@/modules/ai/ai-model-defaults.service';
+import { APP_SETTINGS_CACHE_TTL_MS, AppSettingsCacheService } from '@/common/app-settings';
 import { resolveAiModel } from '@/modules/ai/ai-model.util';
 import { AiPersonalityService } from '@/modules/ai/ai-personality.service';
 import { AiSemanticSearchService } from '@/modules/ai/ai-semantic-search.service';
@@ -78,7 +79,7 @@ describePostgres('Admin console on PostgreSQL', () => {
       );
     }
     config = new ConfigService(dataSource.getRepository(Setting));
-    replica = new AiModelDefaultsService(dataSource.getRepository(AppSetting));
+    replica = new AiModelDefaultsService(new AppSettingsCacheService(dataSource.getRepository(AppSetting)));
     models = new AdminAiModelsService(dataSource, replica);
     access = new AdminAiAccessService(dataSource);
   }, POSTGRES_SETUP_TIMEOUT_MS);
@@ -150,14 +151,14 @@ describePostgres('Admin console on PostgreSQL', () => {
   it('reaches another replica once its copy of the overrides expires, the admin’s at once', async () => {
     let now = Date.now();
     jest.spyOn(Date, 'now').mockImplementation(() => now);
-    const other = new AiModelDefaultsService(dataSource.getRepository(AppSetting));
+    const other = new AiModelDefaultsService(new AppSettingsCacheService(dataSource.getRepository(AppSetting)));
     await expect(other.modelFor('tone')).resolves.toBe('env/text');
     await expect(replica.modelFor('tone')).resolves.toBe('env/text');
 
     await models.set(ids.owner, 'tone', 'admin/tone');
 
     await expect(replica.modelFor('tone')).resolves.toBe('admin/tone');
-    now += AI_MODEL_CACHE_TTL_MS - 1_000;
+    now += APP_SETTINGS_CACHE_TTL_MS - 1_000;
     await expect(other.modelFor('tone')).resolves.toBe('env/text');
     now += 1_000;
     await expect(other.modelFor('tone')).resolves.toBe('admin/tone');

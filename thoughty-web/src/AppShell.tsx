@@ -7,6 +7,8 @@ import { AiConsentContext } from './components/DiaryAi/aiConsentContext';
 import NotificationsMenu from './components/Notifications/NotificationsMenu';
 import { useUnreadMessages } from './components/Messages/useMessages';
 import RealtimeProvider from './components/Realtime/RealtimeProvider';
+import AppStatusBanners from './components/AppStatus/AppStatusBanners';
+import { useAppStatus } from './components/AppStatus/useAppStatus';
 import { useSharedDiaryRealtime } from './components/SharedDiaries/useSharedDiaryRealtime';
 import IntroPage from './components/IntroPage/IntroPage';
 import { DisplayLanguageContext } from './contexts/displayLanguage';
@@ -47,17 +49,21 @@ interface SignedInLayoutProps {
 }
 
 /**
- * The signed-in layout, with the notifications bell and the count of unread messages in its navigation; a change
- * pushed for a diary shared with the writer reads the journal again.
+ * The signed-in layout, with the notifications bell and the count of unread messages in its navigation, and the
+ * banners of read-only maintenance and the admin's announcement; a change pushed for a diary shared with the writer
+ * reads the journal again.
  */
 function SignedInLayoutContent({ layoutProps, children }: Readonly<SignedInLayoutProps>) {
   const unreadMessages = useUnreadMessages();
+  const appStatus = useAppStatus();
   useSharedDiaryRealtime();
+  const { config, t } = layoutProps;
   return (
     <AuthenticatedAppLayout
       {...layoutProps}
-      notifications={<NotificationsMenu language={layoutProps.config.language} t={layoutProps.t} />}
+      notifications={<NotificationsMenu language={config.language} t={t} />}
       unreadMessages={unreadMessages}
+      statusBanners={<AppStatusBanners {...appStatus} language={config.language} theme={config.theme === 'light' ? 'light' : 'dark'} t={t} />}
     >
       {children}
     </AuthenticatedAppLayout>

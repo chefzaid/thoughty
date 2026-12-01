@@ -11,6 +11,7 @@ import ModerationPage from '../components/Moderation/ModerationPage';
 import AdminAiAccessPage from '../components/Admin/AdminAiAccessPage';
 import AdminAiModelsPage from '../components/Admin/AdminAiModelsPage';
 import AdminAiUsagePage from '../components/Admin/AdminAiUsagePage';
+import AdminSettingsPage from '../components/Admin/AdminSettingsPage';
 import MessagesRoute from './MessagesRoute';
 import PeopleRoute from './PeopleRoute';
 import ProfileRoute from './ProfileRoute';
@@ -73,6 +74,7 @@ function AuthenticatedRoutes({
       <Route path={getPathForView('adminAiModels')} element={<AdminAiModelsPage {...adminRouteProps} />} />
       <Route path={getPathForView('adminAiUsage')} element={<AdminAiUsagePage {...adminRouteProps} />} />
       <Route path={getPathForView('adminAiAccess')} element={<AdminAiAccessPage {...adminRouteProps} />} />
+      <Route path={getPathForView('adminSettings')} element={<AdminSettingsPage {...adminRouteProps} />} />
       {Object.entries(MOVED_VIEW_PATHS).map(([path, view]) => (
         <Route key={path} path={path} element={<Redirect to={getPathForView(view)} replace />} />
       ))}

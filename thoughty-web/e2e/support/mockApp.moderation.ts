@@ -2,6 +2,7 @@ import type { components } from "../../src/generated/openapi";
 import { fulfillApiError, fulfillJson, type RouteContext } from "./mockApp.route-utils";
 import { authorId, feedEligibleEntries } from "./mockApp.social-shared";
 import { createMockAdminAiState, handleAdminAiRoutes, type MockAdminAiOptions, type MockAdminAiState } from "./mockApp.admin";
+import { createMockAppSettingsState, handleAdminSettingsRoutes, type MockAppSettingsOptions, type MockAppSettingsState } from "./mockApp.app-settings";
 import { sharedAiChats } from "./mockApp.routes.shared-ai-chats";
 
 type ModerationCase = components["schemas"]["ModerationCaseDto"];
@@ -19,6 +20,8 @@ export interface MockModerationOptions {
   restrictedWriters?: RestrictedWriter[];
   /** The Admin area's AI pages, and whether an admin turned AI off for the signed-in writer. */
   ai?: MockAdminAiOptions;
+  /** The app-wide settings an admin changes (announcement, read-only maintenance, limits), which every writer reads. */
+  appSettings?: MockAppSettingsOptions;
 }
 
 /** Reports sent from the feed, the admin's queue, and the decisions taken on it. */
@@ -30,6 +33,7 @@ export interface MockModerationState {
   restrictedWriters: RestrictedWriter[];
   lifts: (LiftRestriction & { writerId: number })[];
   ai: MockAdminAiState;
+  appSettings: MockAppSettingsState;
 }
 
 export function createMockModerationState(options: MockModerationOptions = {}): MockModerationState {
@@ -41,6 +45,7 @@ export function createMockModerationState(options: MockModerationOptions = {}): 
     restrictedWriters: options.restrictedWriters ?? [],
     lifts: [],
     ai: createMockAdminAiState(options.ai),
+    appSettings: createMockAppSettingsState(options.appSettings),
   };
 }
 
@@ -119,7 +124,7 @@ export async function handleModerationRoutes(context: RouteContext): Promise<boo
     await fulfillApiError(route, 403, "ADMIN_ONLY", "Only an admin can do this");
     return true;
   }
-  if (await handleAdminAiRoutes(context)) return true;
+  if (await handleAdminAiRoutes(context) || await handleAdminSettingsRoutes(context)) return true;
   if (pathname === "/api/admin/moderation/reports" && request.method() === "GET") {
     await fulfillJson(route, { cases: state.moderation.cases });
     return true;

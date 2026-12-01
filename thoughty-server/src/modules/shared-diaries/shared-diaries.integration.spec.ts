@@ -1,3 +1,4 @@
+import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers';
 import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import {
@@ -62,7 +63,7 @@ describePostgres('PostgreSQL shared diaries', () => {
     database = await createPostgresTestDatabase();
     dataSource = database.dataSource;
     bed = buildTimeCapsuleBed(dataSource);
-    members = new DiaryMembersService(dataSource);
+    members = new DiaryMembersService(dataSource, appSettingsWith());
     invites = new DiaryInvitesService(dataSource, members);
     notifications = new NotificationsService(dataSource.getRepository(NotificationRead));
   }, POSTGRES_SETUP_TIMEOUT_MS);
@@ -221,7 +222,7 @@ describePostgres('PostgreSQL shared diaries', () => {
       userId: ben, entryId: benEntry, originalFilename: 'kite.png', storedFilename: 'kite.png', mimetype: 'image/png', size: 3,
     });
     const files = (flags = {}) =>
-      new AttachmentsService(dataSource.getRepository(Attachment), dataSource.getRepository(Entry), featureFlagsWith(flags));
+      new AttachmentsService(dataSource.getRepository(Attachment), dataSource.getRepository(Entry), appSettingsWith(), featureFlagsWith(flags));
 
     await expect(files().findOwnedFile(ana, 'kite.png')).resolves.toMatchObject({ key: 'kite.png' });
     await expectApiError(files().findOwnedFile(cy, 'kite.png'), NotFoundException, 'ATTACHMENT_FILE_NOT_FOUND');

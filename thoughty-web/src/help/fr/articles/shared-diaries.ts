@@ -17,7 +17,7 @@ const article: HelpArticle = {
         'L’auteur est prévenu dans ses notifications et dans **Gérer les journaux**, et choisit **Accepter** ou **Refuser**. D’ici là, il apparaît comme **Invitation envoyée**.',
       ],
       paragraphs: [
-        'Un journal accueille 20 auteurs au plus, vous et les invitations en attente compris.',
+        'Un journal accueille 20 auteurs au plus, vous et les invitations en attente compris, sauf si les administrateurs de votre serveur fixent un autre nombre.',
       ],
       screenshot: {
         id: 'shared-diary-members',

@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
+import { AppSettingsService } from '@/common/app-settings';
 import { apiError } from '@/common/errors';
 import { notifyConversationMembers } from '@/common/realtime/realtime-events';
 import type { MessageRequestStatus } from '@/database/entities';
@@ -42,10 +43,17 @@ export class MessageRequestsService {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly conversations: ConversationsService,
+    private readonly appSettings: AppSettingsService,
   ) {}
+
+  /** The `groupMembers` limit in effect (Admin › Limits), which a conversation's summary says. */
+  private groupMemberLimit(): Promise<number> {
+    return this.appSettings.limit('groupMembers');
+  }
 
   /** The message requests waiting for the reader, the most recent first. */
   async list(userId: number): Promise<ConversationListDto> {
+    const groupMemberLimit = await this.groupMemberLimit();
     const rows = (await this.dataSource.query(
       `${CONVERSATION_SUMMARY_SQL}
          AND ${REQUEST_RECEIVED}
@@ -54,7 +62,7 @@ export class MessageRequestsService {
        LIMIT ${CONVERSATION_LIST_LIMIT}`,
       [userId],
     )) as SummaryRow[];
-    return { conversations: rows.map((row) => toSummary(row, userId)) };
+    return { conversations: rows.map((row) => toSummary(row, userId, groupMemberLimit)) };
   }
 
   async getSetting(userId: number): Promise<MessageRequestSettingDto> {
@@ -104,7 +112,7 @@ export class MessageRequestsService {
         throw apiError(NotFoundException, 'USER_NOT_FOUND');
       }
       conversationId = await this.sendRequest(userId, writerId, body, entryId);
-      return findSummary(this.dataSource, userId, conversationId);
+      return findSummary(this.dataSource, userId, conversationId, await this.groupMemberLimit());
     }
 
     if (target.request_status === 'pending' || target.request_status === 'declined') {
@@ -115,7 +123,7 @@ export class MessageRequestsService {
     }
     // An ordinary conversation they no longer follow each other in answers `CONVERSATION_READ_ONLY`
     await this.conversations.send(userId, conversationId, body, entryId);
-    return findSummary(this.dataSource, userId, conversationId);
+    return findSummary(this.dataSource, userId, conversationId, await this.groupMemberLimit());
   }
 
   /** Accepts a message request sent to the reader: both writers may then write, and its message is read. */
@@ -123,7 +131,7 @@ export class MessageRequestsService {
     await this.receivedRequest(userId, conversationId);
     await this.markAccepted(conversationId);
     await this.conversations.markRead(userId, conversationId);
-    return findSummary(this.dataSource, userId, conversationId);
+    return findSummary(this.dataSource, userId, conversationId, await this.groupMemberLimit());
   }
 
   /**

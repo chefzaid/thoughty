@@ -27,8 +27,8 @@ const article: HelpArticle = {
     {
       heading: 'Ce que vous pouvez joindre',
       steps: [
-        'Des images, des enregistrements audio, des PDF et des fichiers texte, jusqu’à 5 Mo chacun.',
-        'Des vidéos MP4, WebM ou QuickTime (`.mov`), jusqu’à 50 Mo chacune.',
+        'Des images, des enregistrements audio, des PDF et des fichiers texte, jusqu’à 5 Mo chacun (les administrateurs de votre serveur peuvent fixer une autre taille : Thoughty indique celle en vigueur quand il refuse un fichier).',
+        'Des vidéos MP4, WebM ou QuickTime (`.mov`), jusqu’à 50 Mo chacune, ou la taille fixée par les administrateurs de votre serveur.',
       ],
       paragraphs: [
         'Un fichier d’un autre type, ou trop lourd, n’est pas joint. Le formulaire indique lequel et pourquoi, à côté du bouton.',

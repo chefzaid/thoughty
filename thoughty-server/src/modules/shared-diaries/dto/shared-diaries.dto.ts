@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { DIARY_MEMBER_ROLES, DIARY_MEMBER_STATUSES, SHARED_DIARY_MEMBER_LIMIT } from '@/database/entities';
+import { APP_LIMITS } from '@/common/app-settings/app-limits';
+import { DIARY_MEMBER_ROLES, DIARY_MEMBER_STATUSES } from '@/database/entities';
 import type { DiaryMemberRole, DiaryMemberStatus } from '@/database/entities';
 import { DiaryResponseDto } from '@/modules/diaries/dto';
 
@@ -43,7 +44,7 @@ export class DiaryMembersResponseDto {
   @ApiProperty({ example: true, description: 'Whether you own the diary, and so may invite and remove writers' })
   isOwner!: boolean;
 
-  @ApiProperty({ example: SHARED_DIARY_MEMBER_LIMIT, description: 'The most writers the diary holds, its owner and pending invites included' })
+  @ApiProperty({ example: APP_LIMITS.sharedDiaryMembers.default, description: 'The most writers the diary holds, its owner and pending invites included (the `sharedDiaryMembers` limit in effect)' })
   limit!: number;
 }
 

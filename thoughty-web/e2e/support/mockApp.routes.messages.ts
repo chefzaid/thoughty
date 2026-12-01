@@ -4,6 +4,7 @@ import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route
 import { entryReaderIds } from './mockApp.routes.audiences';
 import type { MockAppState } from './mockApp.shared';
 import { ownEntry } from './mockApp.social-shared';
+import { mockLimit } from './mockApp.app-settings';
 
 type ConversationWriter = components['schemas']['ConversationWriterDto'];
 
@@ -77,7 +78,6 @@ export const waitsForReader = (conversation: MockConversation) =>
 
 const PAGE_SIZE = 50;
 /** How many writers a group holds, its creator included, as the API allows. */
-export const GROUP_MEMBER_LIMIT = 20;
 
 /** The writers the reader follows who follow them back, as `GET /api/follows` lists them. */
 export function writerToMessage(state: MockAppState, id: number): ConversationWriter | null {
@@ -133,7 +133,7 @@ export function toSummary(state: MockAppState, conversation: MockConversation) {
           name: group.name,
           creatorId: group.creatorId,
           isCreator: group.creatorId === state.user.id,
-          canAddMembers: group.creatorId === state.user.id && group.members.length + 1 < GROUP_MEMBER_LIMIT,
+          canAddMembers: group.creatorId === state.user.id && group.members.length + 1 < mockLimit(state, 'groupMembers'),
           members: group.members,
         }
       : null,

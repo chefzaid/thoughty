@@ -59,8 +59,8 @@ const importExportIcon = (
 
 /**
  * The main navigation's groups, in order: writing, other people, looking back, what organizes, moves or holds
- * the data itself (the diaries, the tags, import and export, the recycle bin), and the Admin area (moderation and
- * the AI pages). The views in `hiddenViews` (a feature switched off, or the Admin area for anyone but an admin) are
+ * the data itself (the diaries, the tags, import and export, the recycle bin), and the Admin area (moderation,
+ * the AI pages and the app settings). The views in `hiddenViews` (a feature switched off, or the Admin area for anyone but an admin) are
  * left out, a group left with none is not shown, and a view in `badges` shows what waits on it.
  */
 export function buildNavGroups(
@@ -118,6 +118,7 @@ export function buildNavGroups(
                 { view: 'adminAiModels', label: t('adminAiModels'), icon: codicon('settings') },
                 { view: 'adminAiUsage', label: t('adminAiUsage'), icon: codicon('pulse') },
                 { view: 'adminAiAccess', label: t('adminAiAccess'), icon: codicon('person') },
+                { view: 'adminSettings', label: t('adminAppSettings'), icon: codicon('tools') },
             ],
         },
     ];

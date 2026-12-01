@@ -1,3 +1,5 @@
+import { currentAppLimits } from './appLimits';
+
 export const ALLOWED_ATTACHMENT_TYPES = [
   'image/jpeg',
   'image/png',
@@ -22,12 +24,14 @@ export const ALLOWED_ATTACHMENT_TYPES = [
 ] as const;
 
 const MIB = 1024 * 1024;
-/** The API's limits: 50 MB for a video, 5 MB for any other file. */
-export const MAX_ATTACHMENT_BYTES = 5 * MIB;
-export const MAX_VIDEO_BYTES = 50 * MIB;
 
+/**
+ * The largest new file of this type the API takes: the limits in effect (`uploadVideoMb` for a video, `uploadFileMb`
+ * otherwise; 50 MB and 5 MB unless an admin changed them in Admin › App settings).
+ */
 export function maxAttachmentBytes(mimetype: string): number {
-  return isVideoAttachment(mimetype) ? MAX_VIDEO_BYTES : MAX_ATTACHMENT_BYTES;
+  const limits = currentAppLimits();
+  return (isVideoAttachment(mimetype) ? limits.uploadVideoMb : limits.uploadFileMb) * MIB;
 }
 
 /** Why a file cannot be attached, as a translation key, or null when it can. */

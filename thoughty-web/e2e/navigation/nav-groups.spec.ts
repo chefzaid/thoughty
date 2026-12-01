@@ -22,6 +22,7 @@ const PATH_OF_PAGE: Record<NavPage, string> = {
   'AI models': '/admin/ai-models',
   'AI usage': '/admin/ai-usage',
   'AI access': '/admin/ai-access',
+  'App settings': '/admin/settings',
 };
 
 const GROUPS = ['Journaling', 'Social', 'Insights', 'Data', 'Admin'] as const;

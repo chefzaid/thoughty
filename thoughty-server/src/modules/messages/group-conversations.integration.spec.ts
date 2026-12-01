@@ -5,10 +5,11 @@ import {
   POSTGRES_SETUP_TIMEOUT_MS,
   type PostgresTestDatabase,
 } from '@/database/postgres-test-database.test-helpers';
-import { GROUP_MEMBER_LIMIT } from '@/database/entities';
 import { GroupConversations1791072000000 } from '@/database/migrations/1791072000000-group-conversations';
 import { LEAVE_GROUPS_SQL } from './conversations.sql';
 import { groupTestKit } from './group-conversations.test-helpers';
+
+const GROUP_MEMBER_LIMIT = 20;
 
 describePostgres('Group conversations on PostgreSQL', () => {
   let database: PostgresTestDatabase;
@@ -130,7 +131,7 @@ describePostgres('Group conversations on PostgreSQL', () => {
     ).rejects.toMatchObject({ response: { code: 'CONVERSATION_NOT_GROUP' } });
   });
 
-  it(`holds ${GROUP_MEMBER_LIMIT} writers at most, the creator included`, async () => {
+  it(`holds ${GROUP_MEMBER_LIMIT} writers at most by default, the creator included`, async () => {
     const others: number[] = [];
     for (let index = 0; index < GROUP_MEMBER_LIMIT; index += 1) {
       const id = await kit.writer(`many${index}`);
@@ -147,6 +148,26 @@ describePostgres('Group conversations on PostgreSQL', () => {
     await expect(
       kit.groups.addMember(ids.alice, group.id, others[GROUP_MEMBER_LIMIT - 1]),
     ).rejects.toMatchObject({ status: 409, response: { code: 'GROUP_FULL' } });
+  });
+
+  it('applies a lowered limit to new members only, keeping every member a group already has', async () => {
+    const group = await kit.groups.create(ids.alice, { memberIds: [ids.bob, ids.carol, ids.dan], body: 'Four of us' });
+    const lowered = groupTestKit(dataSource, { groupMembers: 3 });
+    const newcomer = await kit.writer('newcomer');
+    await kit.followEachOther(ids.alice, newcomer);
+
+    const kept = await lowered.conversations.thread(ids.alice, group.id);
+    expect(kept.conversation.group?.members).toHaveLength(3);
+    expect(kept.conversation.group?.canAddMembers).toBe(false);
+    await expect(lowered.groups.addMember(ids.alice, group.id, newcomer)).rejects.toMatchObject({
+      status: 409,
+      response: { code: 'GROUP_FULL' },
+    });
+    await expect(
+      lowered.groups.create(ids.alice, { memberIds: [ids.bob, ids.carol, ids.dan], body: 'Again' }),
+    ).rejects.toMatchObject({ status: 409, response: { code: 'GROUP_FULL' } });
+    // Everyone in it still writes
+    await expect(lowered.conversations.send(ids.dan, group.id, 'Still here')).resolves.toBeDefined();
   });
 
   it('keeps the messages of a member who leaves for the others, and gives them nothing more', async () => {
