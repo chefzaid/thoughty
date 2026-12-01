@@ -5,6 +5,7 @@ import { longDaySpan } from '../../utils/calendarNames';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { Language } from '../../utils/translations';
 import { CLOUD_PROVIDER_NAMES } from '../CloudProviderIcons';
+import LocalDay from '../LocalDay/LocalDay';
 import './ImportExportBookSection.css';
 import {
     BOOK_CHAPTER_MODE_OPTIONS,
@@ -344,7 +345,7 @@ export function BookSection({
                                     <strong>{t('bookVersionNumber', { version: version.versionNumber })}</strong>
                                     <span>{version.title}</span>
                                     <span className="book-version-item__meta">
-                                        {version.format.toUpperCase()} · {version.createdAt.slice(0, 10)} · {' '}
+                                        {version.format.toUpperCase()} · <LocalDay instant={version.createdAt} language={language} /> · {' '}
                                         {t('bookVersionCounts', {
                                             chapters: pluralPhrase(t, 'bookVersionChapters', version.chapterCount, language),
                                             entries: pluralPhrase(t, 'bookVersionEntries', version.entryCount, language),

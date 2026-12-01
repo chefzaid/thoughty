@@ -5,6 +5,11 @@ import { getTranslation, type Language } from '../../utils/translations';
 import { DEFAULT_BOOK_OPTIONS, type BookVersionData } from './ImportExport.types';
 import { BookSection } from './ImportExportBookSection';
 
+vi.mock('../../utils/timeZone', async (importOriginal) => ({
+    ...await importOriginal<typeof import('../../utils/timeZone')>(),
+    browserTimeZone: () => 'Europe/Paris',
+}));
+
 const version = (
     chapterCount: number,
     entryCount: number,
@@ -136,5 +141,16 @@ describe('BookSection versions', () => {
         expect(screen.getByText(family)).toBeInTheDocument();
         expect(screen.getByText(garden)).toBeInTheDocument();
         expect(screen.queryByText(/2024-05-02/)).not.toBeInTheDocument();
+    });
+
+    it.each([
+        ['en', 'July 20, 2026'],
+        ['fr', '20 juillet 2026'],
+    ] as const)('dates a version saved at 00:30 in Paris on the writer’s own day, in %s', (language, written) => {
+        // 22:30 on 19 July on the UTC clock
+        renderSection(language, [{ ...version(1, 1, 0, []), createdAt: '2026-07-19T22:30:00.000Z' }]);
+
+        expect(screen.getByText(written)).toHaveAttribute('dateTime', '2026-07-20');
+        expect(screen.queryByText(/2026-07-19/)).not.toBeInTheDocument();
     });
 });

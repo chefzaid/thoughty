@@ -1,4 +1,6 @@
 import type { EntryComment, FeedService } from '../../services/api';
+import { translationLanguage } from '../../utils/language';
+import LocalDay from '../LocalDay/LocalDay';
 import { FeedAvatar } from './FeedAuthor';
 import LikeButton from './LikeButton';
 
@@ -34,7 +36,7 @@ function CommentItem({ entryId, comment, currentUserId, canModerate, feedService
       <div className="feed-comment-body">
         <p className="feed-comment-meta">
           <strong>{username}</strong>
-          <time dateTime={comment.createdAt}>{comment.createdAt.slice(0, 10)}</time>
+          <LocalDay instant={comment.createdAt} language={translationLanguage(t)} />
           {comment.pinned && (
             <span className="feed-comment-flag">
               <span className="codicon codicon-pinned" aria-hidden="true" />

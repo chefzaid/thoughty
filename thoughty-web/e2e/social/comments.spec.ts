@@ -70,6 +70,28 @@ test.describe('comments on public entries', () => {
     await expect.poll(() => state.comments).toEqual([]);
   });
 
+  test.describe('in Paris', () => {
+    test.use({ timezoneId: 'Europe/Paris' });
+
+    test('dates a comment written at 00:30 on the reader’s own day, in French', async ({ page }) => {
+      await setupMockApp(page, {
+        startAuthenticated: true,
+        config: { language: 'fr' },
+        initialEntries: [publicEntry(1, 2, 'Maya', 'Maya writes about mornings')],
+        // 00:30 on 20 July in Paris, still 19 July on the UTC clock
+        comments: [{ ...mayaComment, entryId: 1, createdAt: '2026-07-19T22:30:00.000Z' }],
+      });
+
+      await page.goto('/feed');
+      const card = page.locator('.feed-entry', { hasText: 'Maya writes about mornings' });
+      await card.getByRole('button', { name: 'Commentaires (1)' }).click();
+
+      const comment = card.locator('.feed-comment', { hasText: 'Lovely morning note' });
+      await expect(comment.locator('time')).toHaveText('20 juillet 2026');
+      await expect(comment.locator('time')).toHaveAttribute('datetime', '2026-07-20');
+    });
+  });
+
   for (const theme of ['dark', 'light'] as const) {
     test(`keeps an open thread accessible in the ${theme} theme`, async ({ page }) => {
       await setupMockApp(page, {

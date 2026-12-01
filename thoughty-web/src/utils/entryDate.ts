@@ -1,3 +1,5 @@
+import { browserTimeZone } from './timeZone';
+
 /** A journal date such as 2026-10-21, written out for the reader's language ("October 21, 2026"). */
 export function formatJournalDate(date: string, language: string): string {
   const [year = 1970, month = 1, day = 1] = date.slice(0, 10).split('-').map(Number);
@@ -25,3 +27,9 @@ export const writersToday = (now: Date = new Date(), timeZone?: string): string 
   const part = (type: Intl.DateTimeFormatPartTypes): string => parts.find((item) => item.type === type)?.value ?? '';
   return `${part('year')}-${part('month')}-${part('day')}`;
 };
+
+/**
+ * The writer's own day (`YYYY-MM-DD`) of a moment such as a comment's `createdAt`: the day on their clock, in the
+ * browser's time zone by default, never the UTC day its timestamp starts with (00:30 in Paris is 22:30 UTC the day before).
+ */
+export const writersDayOf = (instant: string, timeZone: string = browserTimeZone()): string => writersToday(new Date(instant), timeZone);

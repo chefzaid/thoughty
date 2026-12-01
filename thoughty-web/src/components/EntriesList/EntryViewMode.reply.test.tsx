@@ -1,14 +1,18 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import EntryViewMode from './EntryViewMode';
-import { createEntryViewModeProps, formatDate, mockEntries } from './EntriesList.test-utils';
+import { createEntryViewModeProps, mockEntries } from './EntriesList.test-utils';
 import { getTranslation } from '../../utils/translations';
 
 const en = (key: string, params?: Record<string, string | number>) => getTranslation('en', key, params);
 const fr = (key: string, params?: Record<string, string | number>) => getTranslation('fr', key, params);
 
 describe('EntryViewMode reply', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it('offers Write a reply on an older entry, named by its date, and hands the entry over', async () => {
         const user = userEvent.setup();
         const onReply = vi.fn();
@@ -27,7 +31,9 @@ describe('EntryViewMode reply', () => {
     });
 
     it('leaves it out on an entry of today, and without a composer to reply in', () => {
-        const today = { ...mockEntries[0], date: formatDate(new Date()) };
+        // A second before midnight on a stopped clock, so the entry is still on the writer's day when it renders
+        vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 10, 30, 23, 59, 59) });
+        const today = { ...mockEntries[0], date: '2026-11-30' };
         const { rerender } = render(<EntryViewMode {...createEntryViewModeProps({ entry: today, onReply: vi.fn(), t: en })} />);
         expect(screen.queryByRole('button', { name: /Write a reply/ })).not.toBeInTheDocument();
 

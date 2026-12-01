@@ -4,7 +4,9 @@ import { expect, test, type Page } from '../support/test';
 import { setupMockApp } from '../support/mockApp';
 import type { MockEntry, SetupMockAppOptions } from '../support/mockApp.shared';
 
-const nextYear = new Date().getFullYear() + 1;
+// The writer's day in the composer tests below, fixed so a new year on the runner's clock changes nothing
+const TODAY = new Date('2026-06-15T12:00:00');
+const nextYear = TODAY.getFullYear() + 1;
 const sealedLetter: MockEntry = {
   id: 701,
   date: '2026-01-05',
@@ -29,7 +31,7 @@ async function openHighlightsWithCapsule(page: Page, config: SetupMockAppOptions
       { id: 703, date: '2025-06-15', index: 1, content: 'Earlier highlight memory', tags: [], visibility: 'private', diaryId: 1 },
     ],
   });
-  await page.clock.setFixedTime(new Date('2026-06-15T12:00:00'));
+  await page.clock.setFixedTime(TODAY);
   await page.goto('/journal?diary=all');
   await page.getByRole('button', { name: 'Highlights' }).click();
   return page.locator('.opened-capsules');
@@ -38,13 +40,14 @@ async function openHighlightsWithCapsule(page: Page, config: SetupMockAppOptions
 test.describe('Time capsules', () => {
   test('seals a letter to the future self from its template, keeping it private and hidden', async ({ page }) => {
     const { state } = await setupMockApp(page, { startAuthenticated: true, initialEntries: [] });
+    await page.clock.setFixedTime(TODAY);
     await page.goto('/journal');
 
     const form = page.locator('form').first();
     await form.getByLabel('Entry template').selectOption({ label: 'Letter to my future self' });
     const seal = form.getByRole('checkbox', { name: 'Seal as a time capsule' });
     await expect(seal).toBeChecked();
-    await expect(form.getByLabel('Opens on', { exact: true })).toHaveValue(new RegExp(`^${new Date().getFullYear() + 1}-`));
+    await expect(form.getByLabel('Opens on', { exact: true })).toHaveValue(`${nextYear}-06-15`);
     await expect(form.getByTitle('A time capsule stays private while it is sealed')).toBeDisabled();
     await form.getByLabel('Opens on', { exact: true }).fill(`${nextYear}-06-01`);
     await form.getByLabel('Opens at', { exact: true }).selectOption('18');

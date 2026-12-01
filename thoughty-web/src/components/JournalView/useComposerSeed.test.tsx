@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Entry } from '../../types';
@@ -103,6 +103,15 @@ const beachPhoto = new File(['jpeg'], 'beach.jpg', { type: 'image/jpeg' });
 const state = () => JSON.parse(screen.getByTestId('state').textContent ?? '{}');
 
 describe('useComposerSeed', () => {
+    // The writer's clock a second before midnight: the day the hook writes on is known, whatever the real clock says
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 10, 30, 23, 59, 59) });
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it('fills an empty form with the text, tags and format, the default visibility, and focuses it', async () => {
         const user = userEvent.setup();
         const scrollIntoView = vi.fn();
@@ -197,7 +206,7 @@ describe('useComposerSeed', () => {
         expect(field).toHaveValue(reply);
         expect(field).toHaveFocus();
         expect(field.selectionStart).toBe(reply.length);
-        expect(screen.getByTestId('date')).toHaveTextContent(formatEntryDate(new Date()));
+        expect(screen.getByTestId('date')).toHaveTextContent('2026-11-30');
         expect(state()).toEqual({ title: '', timeOfDay: '', mood: null, tags: [], visibility: 'public', format: 'plain', timeCapsule: null });
     });
 
@@ -242,7 +251,7 @@ describe('useComposerSeed', () => {
         const field = screen.getByLabelText<HTMLTextAreaElement>('Writing');
         expect(field).toHaveValue('> Rain on the pier.\n\n— maya\n\n');
         expect(field).toHaveFocus();
-        expect(screen.getByTestId('date')).toHaveTextContent(formatEntryDate(new Date()));
+        expect(screen.getByTestId('date')).toHaveTextContent('2026-11-30');
         expect(state()).toEqual({ title: '', timeOfDay: '', mood: null, tags: [], visibility: 'private', format: 'markdown', timeCapsule: null });
     });
 
@@ -258,7 +267,7 @@ describe('useComposerSeed', () => {
         const field = screen.getByLabelText<HTMLTextAreaElement>('Writing');
         expect(field).toHaveValue('High tide at 6\nhttps://example.org/tides');
         expect(field).toHaveFocus();
-        expect(screen.getByTestId('date')).toHaveTextContent(formatEntryDate(new Date()));
+        expect(screen.getByTestId('date')).toHaveTextContent('2026-11-30');
         expect(state()).toEqual({ title: 'Tide tables', timeOfDay: '', mood: null, tags: [], visibility: 'private', format: 'plain', timeCapsule: null });
     });
 
@@ -295,7 +304,7 @@ describe('useComposerSeed', () => {
         render(<Harness defaultVisibility="public" />);
         await user.click(screen.getByRole('button', { name: 'Share photo' }));
         expect(screen.getByTestId('files')).toHaveTextContent('beach.jpg');
-        expect(screen.getByTestId('date')).toHaveTextContent(formatEntryDate(new Date()));
+        expect(screen.getByTestId('date')).toHaveTextContent('2026-11-30');
         expect(state()).toMatchObject({ visibility: 'private', format: 'plain' });
     });
 });

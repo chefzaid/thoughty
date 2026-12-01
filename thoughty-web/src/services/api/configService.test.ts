@@ -1,5 +1,4 @@
-import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
-import { writersToday } from '../../utils/entryDate';
+import { describe, it, expect, vi, beforeEach, afterEach, Mock } from 'vitest';
 import { createConfigService } from './configService';
 import type { Config } from '../../types';
 
@@ -16,8 +15,14 @@ describe('configService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    // The writer's clock a second before the new year, so the day and year the service reads are known
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 31, 23, 59, 59) });
     mockAuthFetch = vi.fn();
     service = createConfigService(mockAuthFetch);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   describe('fetchConfig', () => {
@@ -156,11 +161,10 @@ describe('configService', () => {
         uniqueTags: 3,
         firstEntryYear: 2022,
       });
-      expect(mockAuthFetch).toHaveBeenCalledWith(`/api/stats?today=${writersToday()}`);
+      expect(mockAuthFetch).toHaveBeenCalledWith('/api/stats?today=2026-12-31');
     });
 
     it('handles empty years - uses current year', async () => {
-      const currentYear = new Date().getFullYear();
       mockAuthFetch.mockResolvedValue({
         ok: true,
         json: () => Promise.resolve({
@@ -175,12 +179,11 @@ describe('configService', () => {
       expect(result).toEqual({
         totalEntries: 0,
         uniqueTags: 0,
-        firstEntryYear: currentYear,
+        firstEntryYear: 2026,
       });
     });
 
     it('handles missing data in response', async () => {
-      const currentYear = new Date().getFullYear();
       mockAuthFetch.mockResolvedValue({
         ok: true,
         json: () => Promise.resolve({}),
@@ -191,7 +194,7 @@ describe('configService', () => {
       expect(result).toEqual({
         totalEntries: 0,
         uniqueTags: 0,
-        firstEntryYear: currentYear,
+        firstEntryYear: 2026,
       });
     });
 
@@ -247,7 +250,7 @@ describe('configService', () => {
 
       expect(result).toBe(true);
       // The file is named after the writer's own day
-      expect(mockAuthFetch).toHaveBeenCalledWith(`/api/config/download-data?today=${writersToday()}`);
+      expect(mockAuthFetch).toHaveBeenCalledWith('/api/config/download-data?today=2026-12-31');
       expect(mockAnchor.download).toBe('thoughty_data_2024-01-01.json');
       expect(mockAnchor.click).toHaveBeenCalled();
       expect(mockAnchor.isConnected).toBe(false);

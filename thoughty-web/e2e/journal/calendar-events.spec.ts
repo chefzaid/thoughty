@@ -149,6 +149,8 @@ test.describe('Imported calendar', () => {
 
   test('says why a file is refused and removes every imported event once confirmed, in French and the light theme', async ({ page }) => {
     const { state } = await setupMockApp(page, { startAuthenticated: true, calendarEvents: [TRIP], config: { language: 'fr', theme: 'light' } });
+    // The calendar was imported on the page's fixed day, not the runner's real one
+    state.calendarImportedAt = '2026-11-22T08:00:00.000Z';
     await page.goto('/journal');
     const events = page.getByRole('region', { name: 'Dans votre agenda' });
     await expect(events.getByRole('listitem')).toHaveText([/^Toute la journée\s*Trip to Lyon\s*En parler$/]);
@@ -156,7 +158,7 @@ test.describe('Imported calendar', () => {
 
     await goToView(page, 'Import/Export', 'fr');
     const panel = page.getByRole('region', { name: 'Agenda', exact: true });
-    await expect(panel.getByText(/^1 événement importé, dernier import le \d+ novembre 2026\.$/)).toBeVisible();
+    await expect(panel.getByText('1 événement importé, dernier import le 22 novembre 2026.', { exact: true })).toBeVisible();
     await panel.getByLabel('Choisir un fichier d’agenda (.ics)').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
     await expect(panel.getByRole('alert')).toHaveText('Ce fichier n’est pas un calendrier. Choisissez un fichier .ics exporté depuis votre application d’agenda.');
     await expectNoAxeViolations(page, 'section[aria-labelledby="calendar-import-title"]');

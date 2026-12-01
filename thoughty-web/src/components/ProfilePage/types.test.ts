@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import {
   getDefaultBirthday,
   mergeUserProfileDefaults,
@@ -14,19 +14,22 @@ describe('ProfilePage types utilities', () => {
   const t = (key: string) => key;
 
   describe('getDefaultBirthday', () => {
+    // A second before the new year, so the years counted back are known whatever the real clock says
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 31, 23, 59, 59) });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     it('returns a date string 18 years ago by default', () => {
-      const result = getDefaultBirthday();
-      const date = new Date(result);
-      const now = new Date();
-      const diff = now.getFullYear() - date.getFullYear();
-      expect(diff).toBe(DEFAULT_BIRTHDAY_YEARS_AGO);
+      expect(DEFAULT_BIRTHDAY_YEARS_AGO).toBe(18);
+      expect(getDefaultBirthday()).toBe('2008-12-31');
     });
 
     it('returns a date string N years ago when specified', () => {
-      const result = getDefaultBirthday(25);
-      const date = new Date(result);
-      const now = new Date();
-      expect(now.getFullYear() - date.getFullYear()).toBe(25);
+      expect(getDefaultBirthday(25)).toBe('2001-12-31');
     });
 
     it('returns ISO date format (YYYY-MM-DD)', () => {

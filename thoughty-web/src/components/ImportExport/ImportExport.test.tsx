@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vite
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ImportExport from './ImportExport';
 import { cloudOk, cloudRefused } from '../../services/api/cloudSyncService.test-helpers';
-import { writersToday } from '../../utils/entryDate';
 
 vi.mock('../../contexts/AuthContext', () => {
     const authFetch = (...args: Parameters<typeof fetch>) => {
@@ -57,6 +56,7 @@ describe('ImportExport', () => {
 
     afterEach(() => {
         vi.restoreAllMocks();
+        vi.useRealTimers();
     });
 
     it('renders sections after loading', async () => {
@@ -157,6 +157,7 @@ describe('ImportExport', () => {
     });
 
     it('exports entries with the selected parameters', async () => {
+        vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 31, 23, 59, 59) });
         const mockBlob = new Blob(['{}'], { type: 'application/json' });
         (globalThis.fetch as Mock)
             .mockResolvedValueOnce({ ok: true, json: async () => mockFormatConfig })
@@ -179,10 +180,9 @@ describe('ImportExport', () => {
         await waitFor(() => {
             const exportCall = (globalThis.fetch as Mock).mock.calls.find((call: unknown[]) => (call[0] as string).includes('/api/io/export'));
             expect(exportCall).toBeTruthy();
-            expect((exportCall as [string])[0]).toContain('format=json');
-            expect((exportCall as [string])[0]).toContain('includeVisibility=true');
-            // The file is named after the writer's own day
-            expect((exportCall as [string])[0]).toContain(`today=${writersToday()}`);
+            // The file is named after the writer's own day, on the clock stopped a second before midnight
+            const query = new URLSearchParams((exportCall as [string])[0].split('?')[1]);
+            expect([query.get('format'), query.get('includeVisibility'), query.get('today')]).toEqual(['json', 'true', '2026-12-31']);
         });
     });
 
