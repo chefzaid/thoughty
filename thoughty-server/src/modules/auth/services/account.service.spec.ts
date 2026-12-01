@@ -91,6 +91,8 @@ describe('AccountService', () => {
       ]);
       expect(accessTokenRepository.delete).toHaveBeenCalledWith({ userId: 1 });
       expect(userRepository.query).toHaveBeenCalledWith(LEAVE_GROUPS_SQL, [1]);
+      // The writing reminder stops on the writer's devices at once
+      expect(userRepository.query).toHaveBeenCalledWith('DELETE FROM push_subscriptions WHERE user_id = $1', [1]);
       expect(emailService.sendAccountDeletionEmail).toHaveBeenCalledWith('test@example.com', undefined);
     });
 

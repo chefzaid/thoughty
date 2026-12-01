@@ -56,6 +56,15 @@ spec:
           export SMTP_USER="{{ .Data.data.SMTP_USER }}"
           export SMTP_PASS="{{ .Data.data.SMTP_PASS }}"
           export SMTP_FROM="{{ .Data.data.SMTP_FROM }}"
+          {{- with .Data.data.WEB_PUSH_VAPID_PUBLIC_KEY }}
+          export WEB_PUSH_VAPID_PUBLIC_KEY="{{ . }}"
+          {{- end }}
+          {{- with .Data.data.WEB_PUSH_VAPID_PRIVATE_KEY }}
+          export WEB_PUSH_VAPID_PRIVATE_KEY="{{ . }}"
+          {{- end }}
+          {{- with .Data.data.WEB_PUSH_SUBJECT }}
+          export WEB_PUSH_SUBJECT="{{ . }}"
+          {{- end }}
           {{- end }}
     spec:
       serviceAccountName: thoughty-server

@@ -290,6 +290,8 @@ export const CONTRACT_SUITES = {
   featureFlags: ['GET /api/config/feature-flags'],
   // The flags read from an Unleash client API instead of FEATURE_FLAGS; its route is listed above
   'feature-flag-provider': [],
+  // The writing reminder on the writer's devices (web push), with the push services stubbed
+  'push-subscriptions': ['GET /api/push-subscriptions', 'POST /api/push-subscriptions', 'DELETE /api/push-subscriptions/{id}'],
   account: [
     'GET /api/health',
     'GET /api/metrics',

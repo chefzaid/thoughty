@@ -4,9 +4,9 @@ const article: HelpArticle = {
   id: 'install-thoughty',
   category: 'notifications-and-emails',
   title: 'Installer Thoughty sur votre téléphone ou votre ordinateur',
-  summary: 'Ajoutez Thoughty à votre écran d’accueil comme une application, partagez-y depuis d’autres applications, et sachez ce qu’il ne fait pas encore.',
+  summary: 'Ajoutez Thoughty à votre écran d’accueil comme une application, partagez-y depuis d’autres applications, recevez le rappel d’écriture en notification, et sachez ce qu’il ne fait pas encore.',
   route: '/journal',
-  related: ['offline', 'attachments', 'email-choices', 'the-bell'],
+  related: ['writing-reminder-email', 'offline', 'attachments', 'email-choices', 'the-bell'],
   sections: [
     {
       heading: 'L’installer',
@@ -23,6 +23,12 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'Le rappel d’écriture en notification',
+      paragraphs: [
+        'Installé ou non, Thoughty peut afficher le rappel d’écriture en notification sur ce téléphone ou cet ordinateur : activez **Rappel d’écriture sur cet appareil** dans **Profil**. Sur iPhone et iPad, installez d’abord Thoughty et activez-le depuis l’application installée.',
+      ],
+    },
+    {
       heading: 'Sans connexion',
       paragraphs: [
         'Une fois ouvert en ligne sur un appareil, Thoughty s’ouvre aussi sans connexion, et garde votre brouillon sur l’appareil jusqu’à ce qu’il puisse être enregistré.',
@@ -30,7 +36,7 @@ const article: HelpArticle = {
     },
   ],
   limits: [
-    'Il n’y a pas encore de notifications sur téléphone : la cloche reste dans l’application, et les rappels arrivent par e-mail si vous les activez.',
+    'Le rappel d’écriture est la seule notification que Thoughty envoie à un appareil : les notifications de la cloche et les messages restent dans l’application.',
     'Safari sur iPhone ne propose pas Thoughty dans son menu de partage.',
   ],
 };

@@ -230,7 +230,7 @@ The worker runs seven loops, never in API pods:
 | "On this day" emails (at most one per writer and local day, only on days with past entries) | 60s | `On this day email for user <id> failed: <error name> <SMTP reply code>` (not retried that day); `Sent <n> On this day emails` after a run that sent some |
 | Monthly recap emails (on the 1st of each local month, at most one per writer and local month, skipped for a month with no entries and no past memory) | 60s | `Monthly recap email for user <id> failed: <error name> <SMTP reply code>` (not retried that month); `Sent <n> monthly recap emails` after a run that sent some |
 | Year in review emails (on January 1 of each local year, at most one per writer and local year, skipped for a year with no entries) | 60s | `Year in review email for user <id> failed: <error name> <SMTP reply code>` (not retried that year); `Sent <n> year in review emails` after a run that sent some |
-| Writing reminder emails (each local day at the writer's hour, at most one per writer and local day, skipped on a day that already has an entry) | 60s | `Writing reminder email for user <id> failed: <error name> <SMTP reply code>` (not retried that day); `Sent <n> writing reminder emails` after a run that sent some (the diaries' own reminders, rows of `diary_writing_reminders`, run in the same worker right after and are counted in it; their failures log `Diary writing reminder email for user <id> failed: …`) |
+| Writing reminder emails (each local day at the writer's hour, at most one per writer and local day, skipped on a day that already has an entry) | 60s | `Writing reminder email for user <id> failed: <error name> <SMTP reply code>` (not retried that day); `Sent <n> writing reminder emails` after a run that sent some (the diaries' own reminders, rows of `diary_writing_reminders`, run in the same worker right after and are counted in it; their failures log `Diary writing reminder email for user <id> failed: …`). The same run sends the notification to each device that has the reminder ([Web push](#web-push)), counted once per reminder: `Push to a device of user <id> failed: <status or error name>` (not retried that day), `Removed a device of user <id> that its push service no longer knows (404 or 410)`; `Writing reminder for user <id> failed: …` when the writer's settings could not be read (nothing is sent) |
 | Time capsules (opened at their local day and hour, emailed once to a verified address; capsules in the recycle bin wait until restored) | 60s | `Time capsule email for user <id> failed: <error name> <SMTP reply code>` (the capsule is open; the email is not retried); `Sent <n> time capsule emails` after a run that sent some |
 | Recycle-bin purge (deleted over 30 days, with files) | hourly | `Failed to empty expired recycle bin entries` |
 | Account purge (accounts deleted over `ACCOUNT_PURGE_AFTER_DAYS`, default 30), after removing expired sign-up requests and account activity older than a year | hourly | `Failed to purge deleted account <id>` (retried next run); `Failed to remove expired sign-up requests` or `Failed to remove account activity events older than a year` (the account purge still runs); `Removed <n> expired sign-up requests`, `Removed <n> account activity events older than a year` |
@@ -277,6 +277,25 @@ The API sends sign-up emails in the background, so a mail server that refuses th
 ```sql
 select email, token_hash is not null as pending, sent_count, last_sent_at, expires_at
 from sign_up_requests order by last_sent_at desc limit 20;
+```
+
+## Web push
+
+The writing reminder reaches writers' devices as a notification when the API and the worker have a VAPID key pair (RFC 8292), the identity the browsers' push services check each message against. Without it, Profile says "Reminders on devices aren’t available on this server.", `POST /api/push-subscriptions` answers `503 PUSH_NOT_CONFIGURED`, and the worker sends no push (emails go on as before). The three keys are in Vault `apps/thoughty/app` (standalone: `secret/thoughty/app`, [Standalone Vault](./standalone-vault.md)):
+
+| Key | Value |
+| --- | --- |
+| `WEB_PUSH_VAPID_PUBLIC_KEY` | the public key printed by `npx web-push generate-vapid-keys` (base64url, 87 characters); the API gives it to browsers, which subscribe with it |
+| `WEB_PUSH_VAPID_PRIVATE_KEY` | the private key printed with it (base64url, 43 characters); a secret, in Vault only |
+| `WEB_PUSH_SUBJECT` | a contact the push services can reach the operator at: `mailto:` and an address, or an `https:` URL |
+
+The owner generates the pair once, on any machine with Node.js, and stores it without printing it elsewhere: `npx web-push generate-vapid-keys --json` prints `{"publicKey":"…","privateKey":"…"}`; then `vault kv patch secret/apps/thoughty/app WEB_PUSH_VAPID_PUBLIC_KEY=<publicKey> WEB_PUSH_VAPID_PRIVATE_KEY=<privateKey> WEB_PUSH_SUBJECT=mailto:<address>` (`patch` keeps the other keys). The `thoughty-app` External Secret copies them within its hour, and the API and the worker read them at start, so restart both once the secret has them (`kubectl rollout restart deployment/thoughty-server deployment/thoughty-cloud-sync-worker -n apps`). Keep the pair: a new one stops every device until each writer turns **Writing reminder on this device** on there again (their browsers hold subscriptions for the old public key, which the push services then refuse). Agents cannot set or deploy them.
+
+Messages go from the worker to the browser vendors' push services over HTTPS (Firebase Cloud Messaging `fcm.googleapis.com`, Mozilla `updates.push.services.mozilla.com`, Windows `*.notify.windows.com`, Apple `*.push.apple.com`); the cluster's egress must allow them. None can be checked from a developer container: once deployed, turn the reminder on in a browser, set its hour to the next hour with no entry that day, and wait for it; the worker logs a failure per device (`Push to a device of user <id> failed: <status>`), and a device whose subscription the push service dropped is removed with its own line. The writers' devices:
+
+```sql
+select user_id, browser, system, split_part(endpoint, '/', 3) as push_service, created_at
+from push_subscriptions order by created_at desc limit 20;
 ```
 
 ## Backup and Recovery

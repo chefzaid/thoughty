@@ -46,6 +46,7 @@ import { AccountActivityService } from '@/modules/auth/account-activity/account-
 import { collectAudiences, CONVERSATIONS_DOWNLOAD_SQL, type ConversationDownloadRow, exportConversations, exportOptInEmail } from './user-data-export.helpers';
 import { collectModerationForDownload } from '@/modules/moderation/moderation-download';
 import { collectAiAccessForDownload } from '@/modules/admin/ai-access-download';
+import { collectPushDevicesForDownload } from '@/modules/push-notifications/push-download';
 
 @Injectable()
 export class UserDataExportService {
@@ -126,7 +127,7 @@ export class UserDataExportService {
     if (!isContentUnlocked(userId) && (await holdsLockedContent(this.entryRepository, userId))) {
       throw apiError(ContentLockedException, 'CONTENT_LOCKED');
     }
-    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail, audiences, aiAccess] = await Promise.all([
+    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail, audiences, aiAccess, pushDevices] = await Promise.all([
       this.userRepository.findOne({ where: { id: userId } }),
       // With each diary's own writing reminder hour, when it has one
       this.diaryRepository.find({ where: { userId }, order: { position: 'ASC' }, relations: { writingReminder: true } }),
@@ -161,6 +162,7 @@ export class UserDataExportService {
       collectAudiences(this.entryRepository, userId),
       // Whether an admin turned AI off for the writer, and when it changed; never who nor why
       collectAiAccessForDownload(this.entryRepository, userId),
+      collectPushDevicesForDownload(this.writingReminderEmailRepository, userId),
     ]);
 
     const safeUser = user
@@ -306,6 +308,8 @@ export class UserDataExportService {
       onThisDayEmail: exportOptInEmail(onThisDayEmail),
       monthlyRecapEmail: exportOptInEmail(monthlyRecapEmail),
       writingReminderEmail: exportOptInEmail(writingReminderEmail),
+      // The devices the writing reminder comes to: each one's push service, browser and system, never its address or keys
+      writingReminderDevices: pushDevices,
       yearReviewEmail: exportOptInEmail(yearReviewEmail),
       // When each time capsule was sealed for and when it opened; a sealed one's text is with its entry
       timeCapsules: capsules.map((capsule) => ({

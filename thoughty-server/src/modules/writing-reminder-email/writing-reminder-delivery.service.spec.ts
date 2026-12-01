@@ -3,6 +3,7 @@ import { WritingReminderDeliveryService } from './writing-reminder-delivery.serv
 
 interface DueRow {
   user_id: number;
+  enabled: boolean;
   delivery_hour: number;
   time_zone: string;
   diary_id: number | null;
@@ -20,10 +21,12 @@ describe('WritingReminderDeliveryService', () => {
   let emailService: { isConfigured: jest.Mock; sendRenderedEmail: jest.Mock };
   let configService: { getConfig: jest.Mock };
   let diaryReminders: { exists: jest.Mock };
+  let push: { isReady: jest.Mock; send: jest.Mock };
   let service: WritingReminderDeliveryService;
 
   const row = (overrides: Partial<DueRow> = {}): DueRow => ({
     user_id: 3,
+    enabled: true,
     delivery_hour: 20,
     time_zone: 'Europe/Paris',
     diary_id: null,
@@ -53,17 +56,20 @@ describe('WritingReminderDeliveryService', () => {
       emailService as never,
       { get: jest.fn((key: string, fallback?: string) => values[key] ?? fallback) } as never,
       (diaryReminders = { exists: jest.fn().mockResolvedValue(false) }) as never,
+      (push = { isReady: jest.fn().mockResolvedValue(false), send: jest.fn().mockResolvedValue(true) }) as never,
     );
   });
 
-  it('claims only enabled, due rows of live accounts from its own table', async () => {
+  it('claims the due rows of live accounts from its own table, with the email on or a device to remind', async () => {
     withBatches([]);
 
     await expect(service.deliverDue(now)).resolves.toBe(0);
 
     const [sql] = manager.query.mock.calls[0];
     expect(sql).toContain('FROM writing_reminder_emails s');
-    expect(sql).toContain('WHERE s.enabled AND s.next_send_at <= $1 AND u.deleted_at IS NULL');
+    expect(sql).toContain(
+      'WHERE (s.enabled OR EXISTS (SELECT 1 FROM push_subscriptions p WHERE p.user_id = s.user_id)) AND s.next_send_at <= $1 AND u.deleted_at IS NULL',
+    );
   });
 
   it('reminds a writer who has not written today on their clock, with the streak, and schedules tomorrow', async () => {
@@ -131,5 +137,76 @@ describe('WritingReminderDeliveryService', () => {
 
     await expect(service.deliverDue(now)).resolves.toBe(0);
     expect(streakService.getStreak).not.toHaveBeenCalled();
+  });
+
+  describe('on the writer’s devices', () => {
+    it('reminds the devices of a writer whose email is off, in their language, and counts the day as reminded', async () => {
+      push.isReady.mockResolvedValue(true);
+      configService.getConfig.mockResolvedValue({ language: 'fr', quietMode: 'false' });
+      withBatches([row({ enabled: false, diary_id: 4 })]);
+
+      await expect(service.deliverDue(now)).resolves.toBe(1);
+
+      expect(push.isReady).toHaveBeenCalledWith(3);
+      expect(emailService.sendRenderedEmail).not.toHaveBeenCalled();
+      const [reminder, due, context] = push.send.mock.calls[0];
+      expect(reminder).toEqual({ diaryId: 4, currentStreak: 4, source: 'account' });
+      expect(due).toEqual({ userId: 3, diaryId: 4, timeZone: 'Europe/Paris', localDate: '2026-11-22' });
+      expect(context).toEqual({ language: 'fr', quietMode: false, frontendUrl: 'https://thoughty.example.com' });
+      expect(updates()[0][1]).toEqual([3, new Date('2026-11-23T19:00:00Z'), true, '2026-11-22']);
+    });
+
+    it('sends the email and the notification together when both are on, each once', async () => {
+      push.isReady.mockResolvedValue(true);
+      withBatches([row()]);
+
+      await expect(service.deliverDue(now)).resolves.toBe(1);
+
+      expect(emailService.sendRenderedEmail).toHaveBeenCalledTimes(1);
+      expect(push.send).toHaveBeenCalledTimes(1);
+    });
+
+    it('reminds the devices even when the address cannot get email', async () => {
+      push.isReady.mockResolvedValue(true);
+      emailService.isConfigured.mockReturnValue(false);
+      withBatches([row({ email_verified: false })]);
+
+      await expect(service.deliverDue(now)).resolves.toBe(1);
+      expect(push.send).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends nothing to a writer with the email off and no device, and on a day already written', async () => {
+      withBatches([row({ enabled: false })]);
+      await expect(service.deliverDue(now)).resolves.toBe(0);
+      expect(streakService.getStreak).not.toHaveBeenCalled();
+
+      push.isReady.mockResolvedValue(true);
+      streakService.getStreak.mockResolvedValue(streak(true, 2));
+      withBatches([row({ enabled: false })]);
+      await expect(service.deliverDue(now)).resolves.toBe(0);
+      expect(push.send).not.toHaveBeenCalled();
+    });
+
+    it('asks no device on a day already reminded, and counts a reminder no device accepted as not sent', async () => {
+      push.isReady.mockResolvedValue(true);
+      withBatches([row({ enabled: false, last_sent_on: '2026-11-22' })]);
+      await expect(service.deliverDue(now)).resolves.toBe(0);
+      expect(push.isReady).not.toHaveBeenCalled();
+
+      push.send.mockResolvedValue(false);
+      withBatches([row({ enabled: false })]);
+      await expect(service.deliverDue(now)).resolves.toBe(0);
+      expect(push.send).toHaveBeenCalledTimes(1);
+    });
+
+    it('logs a writer whose settings cannot be read and sends nothing', async () => {
+      push.isReady.mockResolvedValue(true);
+      configService.getConfig.mockRejectedValue(new Error('database gone'));
+      withBatches([row()]);
+
+      await expect(service.deliverDue(now)).resolves.toBe(0);
+      expect(emailService.sendRenderedEmail).not.toHaveBeenCalled();
+      expect(push.send).not.toHaveBeenCalled();
+    });
   });
 });

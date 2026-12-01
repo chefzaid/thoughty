@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'La cloche et ce qu’elle vous signale',
   summary: 'Commentaires, mentions J’aime, nouveaux abonnés, demandes d’abonnement, messages et décisions de modération, dans une seule liste du menu.',
   route: '/journal',
-  related: ['messages-notifications', 'quiet-mode', 'likes-and-comments', 'followers-by-approval', 'live-updates'],
+  related: ['messages-notifications', 'quiet-mode', 'likes-and-comments', 'followers-by-approval', 'live-updates', 'writing-reminder-email'],
   sections: [
     {
       heading: 'Ce qui arrive dans la cloche',
@@ -39,7 +39,7 @@ const article: HelpArticle = {
     'En mode calme, la cloche affiche un point au lieu du nombre.',
   ],
   limits: [
-    'Les notifications restent dans l’application : Thoughty n’envoie ni e-mail ni notification sur téléphone pour elles.',
+    'Les notifications restent dans l’application : Thoughty n’envoie ni e-mail ni notification sur téléphone pour elles. Le rappel d’écriture est la seule notification qui peut arriver sur votre téléphone ou votre ordinateur (**Rappel d’écriture sur cet appareil** dans **Profil**).',
     'Rien n’arrive d’une personne que vous avez mise en sourdine ou bloquée, ou qui vous a bloqué.',
     'La cloche n’est pas là tant que votre serveur a mis le partage en pause.',
   ],

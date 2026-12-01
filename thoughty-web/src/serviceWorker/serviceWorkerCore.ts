@@ -1,3 +1,10 @@
+import {
+  handleNotificationClick,
+  type NotificationClickEventLike,
+  type NotificationScopeLike,
+  type PushEventLike,
+  showPushNotification,
+} from './pushNotifications';
 import { answerSharedFilesRequest, isSharePost, receiveShare, SharedFilesStore, type WorkerMessageEventLike } from './shareTargetReceiver';
 
 /**
@@ -12,7 +19,9 @@ import { answerSharedFilesRequest, isSharePost, receiveShare, SharedFilesStore, 
  *   on one changes nothing on the static server, so it is ignored);
  * - nothing under `/api/`, no other method than GET, and no other origin is ever answered or stored: the
  *   writer's data stays between the page and the API. The one post it answers is a share to the app on
- *   this origin, whose files it keeps in memory only, until the page takes them.
+ *   this origin, whose files it keeps in memory only, until the page takes them;
+ * - it shows the writing reminder's push messages and opens the app where a click on one leads
+ *   (`pushNotifications.ts`).
  */
 export const CACHE_PREFIX = 'thoughty-shell-';
 export const SHELL_URL = '/index.html';
@@ -27,15 +36,17 @@ export interface FetchEventLike extends ExtendableEventLike {
 }
 
 /** What the worker needs of its global scope. */
-export interface ServiceWorkerScopeLike {
+export interface ServiceWorkerScopeLike extends NotificationScopeLike {
   readonly location: { readonly origin: string };
   readonly caches: CacheStorage;
   fetch(input: RequestInfo, init?: RequestInit): Promise<Response>;
   skipWaiting(): Promise<void>;
-  readonly clients: { claim(): Promise<void> };
+  readonly clients: NotificationScopeLike['clients'] & { claim(): Promise<void> };
   addEventListener(type: 'install' | 'activate', listener: (event: ExtendableEventLike) => void): void;
   addEventListener(type: 'fetch', listener: (event: FetchEventLike) => void): void;
   addEventListener(type: 'message', listener: (event: WorkerMessageEventLike) => void): void;
+  addEventListener(type: 'push', listener: (event: PushEventLike) => void): void;
+  addEventListener(type: 'notificationclick', listener: (event: NotificationClickEventLike) => void): void;
 }
 
 export interface ShellBuild {
@@ -107,8 +118,9 @@ export function respondTo(request: Request, scope: Pick<ServiceWorkerScopeLike, 
 
 /**
  * Wires the worker's events: install fills the cache and takes over at once, activate clears old builds,
- * a share posted to the app is received (the worker kept alive until the page takes its files), and the
- * page's request for those files is answered.
+ * a share posted to the app is received (the worker kept alive until the page takes its files), the
+ * page's request for those files is answered, a push message shows its notification, and a click on one
+ * opens the app there.
  */
 export function startServiceWorker(scope: ServiceWorkerScopeLike, build: ShellBuild): void {
   const sharedFiles = new SharedFilesStore();
@@ -130,5 +142,11 @@ export function startServiceWorker(scope: ServiceWorkerScopeLike, build: ShellBu
   });
   scope.addEventListener('message', (event) => {
     answerSharedFilesRequest(event, sharedFiles);
+  });
+  scope.addEventListener('push', (event) => {
+    showPushNotification(event, scope);
+  });
+  scope.addEventListener('notificationclick', (event) => {
+    handleNotificationClick(event, scope);
   });
 }

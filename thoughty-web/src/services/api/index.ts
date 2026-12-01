@@ -27,6 +27,7 @@ export * from './monthlyRecapEmailService';
 export * from './writingReminderEmailService';
 export * from './yearReviewEmailService';
 export * from './diaryWritingReminderService';
+export * from './pushDevicesService';
 export * from './shareLinksService';
 export * from './rereadReminderService';
 export * from './openTasksService';

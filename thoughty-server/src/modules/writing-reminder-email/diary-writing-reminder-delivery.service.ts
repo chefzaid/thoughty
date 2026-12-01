@@ -11,11 +11,13 @@ import {
 import { StatsStreakService } from '@/modules/stats/stats-streak.service';
 import { buildWritingReminderEmail, type WritingReminder } from './writing-reminder-email-content';
 import { WRITING_REMINDER_SCHEDULE } from './writing-reminder-schedule';
+import { WritingReminderPushChannel } from './writing-reminder-push';
 
 /**
  * Sends the diaries' own writing reminders that are due: at most one per diary and local day, only on a
- * day without an entry in that diary, only to the verified address of a live account. They share the
- * account reminder's unsubscribe link, which stops every writing reminder.
+ * day without an entry in that diary, to the verified address of a live account and to each device the
+ * writer turned the reminder on for. They share the account reminder's unsubscribe link, which stops every
+ * writing reminder email (a device's are turned off on it, or in Profile).
  */
 @Injectable()
 export class DiaryWritingReminderDeliveryService extends OptInEmailDeliveryService<WritingReminder> {
@@ -32,6 +34,7 @@ export class DiaryWritingReminderDeliveryService extends OptInEmailDeliveryServi
     configService: ConfigService,
     emailService: EmailService,
     nestConfigService: NestConfigService,
+    protected readonly companion: WritingReminderPushChannel,
   ) {
     super(dataSource, configService, emailService, nestConfigService);
   }

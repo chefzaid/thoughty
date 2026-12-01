@@ -1,13 +1,16 @@
 import type { SetupMockAppOptions } from '../support/mockApp.shared';
 import { expect } from '../support/test';
+import { installFakePushManager } from '../support/fakePush';
+import { mockPushDevices } from '../support/mockApp.routes.push-devices';
 import { saveHelpScreenshot } from './capture';
 import { openDemo, type DemoLanguage } from './demoJournal';
 import { openSocial, ROBINS_PUBLIC_ENTRY, WRITERS } from './demoSocial';
-import { describeShots, label, type Shot } from './shots';
+import { atDemoTime, describeShots, label, type Shot } from './shots';
 
 /**
  * The help centre's screenshots for notifications, emails and troubleshooting (`npm run help:screenshots`): the
- * bell with each kind of notice, the writing reminder by email turned on, and the journal opened offline.
+ * bell with each kind of notice, the writing reminder by email turned on and on the writer's devices, and the journal
+ * opened offline.
  */
 
 type Notice = NonNullable<SetupMockAppOptions['notifications']>[number];
@@ -52,6 +55,25 @@ const SHOTS: Record<string, Shot> = {
     await page.mouse.move(0, 0);
     await saveHelpScreenshot(page, language, 'email-settings', section, { padding: 8 });
   },
+  'writing-reminder-device': (page, language) => atDemoTime(async () => {
+    // The e2e build registers no service worker: a fake Push API subscribes, with notifications allowed
+    await page.context().grantPermissions(['notifications']);
+    await installFakePushManager(page);
+    const { state } = await openDemo(page, language, '/profile', {
+      writingReminderEmail: { enabled: false, deliveryHour: 20, timeZone: 'Europe/Paris', diaryId: null, nextSendAt: null },
+    });
+    mockPushDevices(state).devices.push({
+      id: 7, endpoint: 'https://web.push.apple.com/demo-phone', browser: 'Safari', system: 'iOS', createdAt: '2026-05-02T19:12:00.000Z',
+    });
+    await page.reload();
+    const section = page.locator('#writing-reminder-device');
+    const toggle = section.getByRole('switch', { name: label(language, 'writingReminderPushEnable') });
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await expect(section.getByText(label(language, 'writingReminderPushThisDevice'), { exact: true })).toBeVisible();
+    await page.mouse.move(0, 0);
+    await saveHelpScreenshot(page, language, 'writing-reminder-device', section, { padding: 8 });
+  }),
   'offline-notice': async (page, language) => {
     await openDemo(page, language, '/journal?diary=1');
     await expect(page.locator('#entry-1')).toBeVisible();

@@ -95,7 +95,7 @@ describe('UserDataExportService', () => {
         { provide: getRepositoryToken(TimeCapsule), useValue: { find: jest.fn().mockResolvedValue([]) } },
         noTimeCapsules(),
         accountActivityProvider(),
-        ...[ShareLink, ComposerDraft, SavedEntry, TopicFollow, UserMute, UserBlock, WeeklyReflection, PersonalAccessToken, WritingReminderEmail, MemoirPhotoAnswer, CalendarEvent, YearReviewEmail].map((entity) => ({ provide: getRepositoryToken(entity), useValue: { find: jest.fn().mockResolvedValue([]), findOne: jest.fn().mockResolvedValue(null) } })),
+        ...[ShareLink, ComposerDraft, SavedEntry, TopicFollow, UserMute, UserBlock, WeeklyReflection, PersonalAccessToken, WritingReminderEmail, MemoirPhotoAnswer, CalendarEvent, YearReviewEmail].map((entity) => ({ provide: getRepositoryToken(entity), useValue: { find: jest.fn().mockResolvedValue([]), findOne: jest.fn().mockResolvedValue(null), query: jest.fn().mockResolvedValue([]) } })),
       ],
     }).compile();
 

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'The bell and what it tells you',
   summary: 'Comments, likes, new followers, follow requests, messages and moderation decisions, in one list in the menu.',
   route: '/journal',
-  related: ['messages-notifications', 'quiet-mode', 'likes-and-comments', 'followers-by-approval', 'live-updates'],
+  related: ['messages-notifications', 'quiet-mode', 'likes-and-comments', 'followers-by-approval', 'live-updates', 'writing-reminder-email'],
   sections: [
     {
       heading: 'What comes in the bell',
@@ -39,7 +39,7 @@ const article: HelpArticle = {
     'In quiet mode, the bell shows a dot instead of the number.',
   ],
   limits: [
-    'Notifications are only in the app: Thoughty sends no email or phone notification for them.',
+    'Notifications are only in the app: Thoughty sends no email or phone notification for them. The writing reminder is the one notification that can come to your phone or computer (**Writing reminder on this device** in **Profile**).',
     'Nothing comes from a writer you muted or blocked, or who blocked you.',
     'The bell is not there while your server has paused sharing.',
   ],

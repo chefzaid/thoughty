@@ -8,10 +8,12 @@ describe('DiaryWritingReminderDeliveryService', () => {
   let manager: { query: jest.Mock };
   let streakService: { getStreak: jest.Mock };
   let emailService: { isConfigured: jest.Mock; sendRenderedEmail: jest.Mock };
+  let push: { isReady: jest.Mock; send: jest.Mock };
   let service: DiaryWritingReminderDeliveryService;
 
   const dueRow = (lastSentOn: string | null = null) => ({
     user_id: 3,
+    enabled: true,
     delivery_hour: 7,
     time_zone: 'Europe/Paris',
     diary_id: 4,
@@ -38,6 +40,7 @@ describe('DiaryWritingReminderDeliveryService', () => {
       { getConfig: jest.fn().mockResolvedValue({ language: 'en' }) } as never,
       emailService as never,
       { get: jest.fn((key: string, fallback?: string) => values[key] ?? fallback) } as never,
+      (push = { isReady: jest.fn().mockResolvedValue(false), send: jest.fn().mockResolvedValue(true) }) as never,
     );
   });
 
@@ -47,6 +50,8 @@ describe('DiaryWritingReminderDeliveryService', () => {
     await expect(service.deliverDue(now)).resolves.toBe(1);
 
     expect(manager.query.mock.calls[0][0]).toContain('FROM diary_writing_reminders s');
+    // A diary's own hour is due only while it is on: devices do not widen it
+    expect(manager.query.mock.calls[0][0]).toContain('WHERE s.enabled AND s.next_send_at <= $1');
     const [sql, params] = updates()[0];
     expect(sql).toContain('WHERE diary_id = $1');
     expect(params).toEqual([4, new Date('2026-11-24T06:00:00Z'), true, '2026-11-23']);
@@ -77,5 +82,19 @@ describe('DiaryWritingReminderDeliveryService', () => {
     await expect(service.deliverDue(now)).resolves.toBe(0);
     expect(streakService.getStreak).toHaveBeenCalledTimes(1);
     expect(emailService.sendRenderedEmail).not.toHaveBeenCalled();
+  });
+
+  it('reminds the writer’s devices about the diary too, at its hour', async () => {
+    push.isReady.mockResolvedValue(true);
+    withRows(dueRow());
+
+    await expect(service.deliverDue(now)).resolves.toBe(1);
+
+    expect(emailService.sendRenderedEmail).toHaveBeenCalledTimes(1);
+    expect(push.send).toHaveBeenCalledWith(
+      { diaryId: 4, currentStreak: 2, source: 'diary' },
+      expect.objectContaining({ userId: 3, diaryId: 4 }),
+      expect.objectContaining({ language: 'en' }),
+    );
   });
 });

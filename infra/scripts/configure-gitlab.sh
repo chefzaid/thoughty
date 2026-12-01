@@ -183,7 +183,8 @@ if ! { printf '%s\n' "$vault_token"; } | \
         GOOGLE_DRIVE_CLIENT_ID="" GOOGLE_DRIVE_CLIENT_SECRET="" \
         ONEDRIVE_CLIENT_ID="" ONEDRIVE_CLIENT_SECRET="" \
         DROPBOX_CLIENT_ID="" DROPBOX_CLIENT_SECRET="" \
-        SMTP_HOST="" SMTP_PORT=587 SMTP_USER="" SMTP_PASS="" SMTP_FROM="" >/dev/null
+        SMTP_HOST="" SMTP_PORT=587 SMTP_USER="" SMTP_PASS="" SMTP_FROM="" \
+        WEB_PUSH_VAPID_PUBLIC_KEY="" WEB_PUSH_VAPID_PRIVATE_KEY="" WEB_PUSH_SUBJECT="" >/dev/null
     '
   unset jwt_secret refresh_secret two_factor_secret unsubscribe_secret config_encryption_secret
 fi

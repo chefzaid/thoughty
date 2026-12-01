@@ -70,4 +70,17 @@ describe('UserDataExportService opt-in email settings', () => {
       [5, null],
     ]);
   });
+
+  it('lists the writing reminder’s devices by push service, browser and system, never their address or keys', async () => {
+    const createdAt = new Date('2026-12-01T18:04:00Z');
+    const reminders = emptyRepository();
+    reminders.query.mockResolvedValue([{ endpoint: 'https://fcm.googleapis.com/fcm/send/abc:def', browser: 'Chrome', system: 'Android', createdAt }]);
+    const service = build(emptyRepository(), emptyRepository(), reminders);
+
+    const exported = await service.downloadData(1);
+
+    expect(exported.writingReminderDevices).toEqual([{ pushService: 'https://fcm.googleapis.com', browser: 'Chrome', system: 'Android', createdAt }]);
+    expect(JSON.stringify(exported)).not.toContain('abc:def');
+    expect(reminders.query).toHaveBeenCalledWith(expect.stringContaining('FROM push_subscriptions WHERE user_id = $1'), [1]);
+  });
 });

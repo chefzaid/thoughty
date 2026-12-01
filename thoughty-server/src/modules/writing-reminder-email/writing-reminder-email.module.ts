@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Diary, DiaryWritingReminder, User, WritingReminderEmail } from '@/database/entities';
 import { AuthModule } from '@/modules/auth';
 import { UserConfigModule } from '@/modules/config';
+import { PushNotificationsModule } from '@/modules/push-notifications';
 import { StatsModule } from '@/modules/stats';
 import { DiaryWritingReminderDeliveryService } from './diary-writing-reminder-delivery.service';
 import { DiaryWritingReminderService } from './diary-writing-reminder.service';
@@ -10,9 +11,10 @@ import { WritingReminderDeliveryWorkerService } from './writing-reminder-deliver
 import { WritingReminderDeliveryService } from './writing-reminder-delivery.service';
 import { WritingReminderEmailController } from './writing-reminder-email.controller';
 import { WritingReminderEmailService } from './writing-reminder-email.service';
+import { WritingReminderPushChannel } from './writing-reminder-push';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([WritingReminderEmail, DiaryWritingReminder, Diary, User]), AuthModule, StatsModule, UserConfigModule],
+  imports: [TypeOrmModule.forFeature([WritingReminderEmail, DiaryWritingReminder, Diary, User]), AuthModule, StatsModule, UserConfigModule, PushNotificationsModule],
   controllers: [WritingReminderEmailController],
   providers: [
     WritingReminderEmailService,
@@ -20,6 +22,7 @@ import { WritingReminderEmailService } from './writing-reminder-email.service';
     WritingReminderDeliveryService,
     DiaryWritingReminderDeliveryService,
     WritingReminderDeliveryWorkerService,
+    WritingReminderPushChannel,
   ],
   exports: [WritingReminderDeliveryWorkerService],
 })

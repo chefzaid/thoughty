@@ -5,6 +5,7 @@ import type { MonthlyRecap } from './monthly-recap.service';
 
 interface DueRow {
   user_id: number;
+  enabled: boolean;
   delivery_hour: number;
   time_zone: string;
   diary_id: number | null;
@@ -39,6 +40,7 @@ describe('MonthlyRecapDeliveryService', () => {
 
   const row = (overrides: Partial<DueRow> = {}): DueRow => ({
     user_id: 3,
+    enabled: true,
     delivery_hour: 8,
     time_zone: 'Europe/Paris',
     diary_id: null,

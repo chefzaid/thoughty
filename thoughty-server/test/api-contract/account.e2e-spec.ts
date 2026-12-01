@@ -126,6 +126,18 @@ describeContract('account', (context) => {
     expect(JSON.stringify(download.body)).not.toContain(context.bob.email);
   });
 
+  it('says reminders on devices are unavailable on a server without VAPID keys, and refuses a device', async () => {
+    const { alice } = context;
+    const devices = await call('GET /api/push-subscriptions', { as: alice, status: 200 });
+    expect(devices.body).toEqual({ available: false, publicKey: null, devices: [] });
+    await call('POST /api/push-subscriptions', {
+      as: alice,
+      json: { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'BNcRdreALRFX', auth: 'tBHItJI5svbpez7KI4CCXg' } },
+      status: 503,
+      code: 'PUSH_NOT_CONFIGURED',
+    });
+  });
+
   it('measures stats and the streak for all diaries or one, up to the writer’s day', async () => {
     const { alice, bob } = context;
     const diaryId = await defaultDiaryId(context, alice);

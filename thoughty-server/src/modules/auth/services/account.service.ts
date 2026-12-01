@@ -84,9 +84,10 @@ export class AccountService {
     // The account leaves its group conversations at once; its one-to-one conversations hide with it
     await this.userRepository.query(LEAVE_GROUPS_SQL, [userId]);
 
-    // Invalidate all refresh tokens and personal access tokens
+    // Invalidate all refresh tokens and personal access tokens, and stop the reminders on the writer's devices
     await this.refreshTokenRepository.delete({ userId });
     await this.accessTokenRepository.delete({ userId });
+    await this.userRepository.query('DELETE FROM push_subscriptions WHERE user_id = $1', [userId]);
     await notifySessionsEnded(this.refreshTokenRepository, userId);
 
     // The confirmation, in the account's language (its settings are erased with it later)

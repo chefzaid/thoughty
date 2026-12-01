@@ -5,6 +5,7 @@ import { verifyUnsubscribeToken } from './on-this-day-unsubscribe-token';
 
 interface DueRow {
   user_id: number;
+  enabled: boolean;
   delivery_hour: number;
   time_zone: string;
   diary_id: number | null;
@@ -28,6 +29,7 @@ describe('OnThisDayDeliveryService', () => {
 
   const row = (overrides: Partial<DueRow> = {}): DueRow => ({
     user_id: 3,
+    enabled: true,
     delivery_hour: 8,
     time_zone: 'Europe/Paris',
     diary_id: null,

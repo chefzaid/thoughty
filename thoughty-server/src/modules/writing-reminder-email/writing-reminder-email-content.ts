@@ -79,6 +79,18 @@ export interface WritingReminderEmailInput {
   oneClickUnsubscribeUrl: string;
 }
 
+/** The app path a writing reminder opens: the journal's composer on the reminder's diary, or on the journal for all of them. */
+export function writingReminderPath(diaryId: number | null): string {
+  return diaryId === null ? '/journal' : `/journal?diary=${encodeURIComponent(String(diaryId))}`;
+}
+
+/** The streak an entry today would carry on, in the writer's language; none in quiet mode or without a streak. */
+export function writingReminderStreakLine(language: EmailLanguage, currentStreak: number, quietMode = false): string | null {
+  return !quietMode && currentStreak > 0
+    ? COPY[language].streak(new Intl.NumberFormat(language).format(currentStreak), currentStreak)
+    : null;
+}
+
 /**
  * The writing reminder: a short nudge to write today, the streak an entry today would carry on (left out
  * in quiet mode and when there is none), a link that opens the journal's composer on the reminder's diary,
@@ -87,14 +99,8 @@ export interface WritingReminderEmailInput {
 export function buildWritingReminderEmail(input: WritingReminderEmailInput): RenderedEmail {
   const { reminder, language } = input;
   const copy = COPY[language];
-  const writeUrl = new URL('/journal', input.frontendUrl);
-  if (reminder.diaryId !== null) {
-    writeUrl.searchParams.set('diary', String(reminder.diaryId));
-  }
-  const streak =
-    !input.quietMode && reminder.currentStreak > 0
-      ? copy.streak(new Intl.NumberFormat(language).format(reminder.currentStreak), reminder.currentStreak)
-      : null;
+  const writeUrl = new URL(writingReminderPath(reminder.diaryId), input.frontendUrl);
+  const streak = writingReminderStreakLine(language, reminder.currentStreak, input.quietMode);
   const cards = copy.cards(copy.drawCard);
 
   const frame = {

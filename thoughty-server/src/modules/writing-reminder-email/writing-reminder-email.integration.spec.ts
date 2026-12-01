@@ -60,6 +60,8 @@ describePostgres('PostgreSQL writing reminder email', () => {
       emailService as never,
       nestConfig as never,
       dataSource.getRepository(DiaryWritingReminder),
+      // No device has the reminder on in these specs (writing-reminder-push.integration.spec.ts has them)
+      { isReady: async () => false } as never,
     );
     unsubscribe = new EmailUnsubscribeService(
       dataSource.getRepository(OnThisDayEmail),

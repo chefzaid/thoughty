@@ -51,7 +51,8 @@ function fakeScope(fetchImpl: (input: RequestInfo, init?: RequestInit) => Promis
     caches: storage,
     fetch: vi.fn(fetchImpl),
     skipWaiting: vi.fn(async () => undefined),
-    clients: { claim: vi.fn(async () => undefined) },
+    clients: { claim: vi.fn(async () => undefined), matchAll: vi.fn(async () => []), openWindow: vi.fn(async () => undefined) },
+    registration: { showNotification: vi.fn(async () => undefined) },
     addEventListener: (type: string, listener: (event: never) => void) => {
       listeners[type] = listener;
     },
@@ -200,5 +201,18 @@ describe('serviceWorkerCore', () => {
     await (waitUntil.mock.calls[0]?.[0] as Promise<void>);
     expect(handedOff).toBe(true);
     expect(scope.fetch).not.toHaveBeenCalled();
+  });
+
+  it('shows a push message’s notification, and opens the app where a click on it leads', async () => {
+    const { scope, listeners } = fakeScope(async () => new Response(SHELL_HTML));
+    startServiceWorker(scope, BUILD);
+    const pushed: Promise<unknown>[] = [];
+
+    listeners.push?.({ data: { json: () => ({ title: 'Time to write', body: 'Go', url: '/journal?diary=4', tag: 't' }) }, waitUntil: (p: Promise<unknown>) => pushed.push(p) } as never);
+    listeners.notificationclick?.({ notification: { data: { url: '/journal?diary=4' }, close: vi.fn() }, waitUntil: (p: Promise<unknown>) => pushed.push(p) } as never);
+    await Promise.all(pushed);
+
+    expect(scope.registration.showNotification).toHaveBeenCalledWith('Time to write', expect.objectContaining({ data: { url: '/journal?diary=4' } }));
+    expect(scope.clients.openWindow).toHaveBeenCalledWith(`${ORIGIN}/journal?diary=4`);
   });
 });

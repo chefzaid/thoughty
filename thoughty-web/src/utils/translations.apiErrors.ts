@@ -222,6 +222,10 @@ export const apiErrorsTranslations: Record<Language, Record<ApiErrorTranslationK
     apiError_CONTACT_INVALID_REQUEST: 'This message could not be accepted.',
     apiError_CONTACT_NOT_CONFIGURED: 'Messages cannot be sent from this page right now. Share ideas on the community board instead.',
     apiError_CONTACT_NOT_SENT: 'Your message could not be sent. Try again in a few minutes.',
+    apiError_PUSH_NOT_CONFIGURED: 'Reminders on devices aren’t available on this server.',
+    apiError_PUSH_SERVICE_UNSUPPORTED: 'This browser’s notification service isn’t supported. Try Chrome, Edge, Firefox or Safari.',
+    apiError_PUSH_DEVICE_LIMIT_REACHED: 'The reminder is on for 10 devices already. Remove one, then try again.',
+    apiError_PUSH_DEVICE_NOT_FOUND: 'This device no longer has the reminder.',
   },
   fr: {
     apiError_VALIDATION_FAILED: 'Certaines informations envoyées sont manquantes ou invalides.',
@@ -436,5 +440,9 @@ export const apiErrorsTranslations: Record<Language, Record<ApiErrorTranslationK
     apiError_CONTACT_INVALID_REQUEST: 'Ce message n’a pas pu être accepté.',
     apiError_CONTACT_NOT_CONFIGURED: 'Les messages ne peuvent pas être envoyés depuis cette page pour le moment. Partagez plutôt vos idées sur le tableau de la communauté.',
     apiError_CONTACT_NOT_SENT: 'Votre message n’a pas pu être envoyé. Réessayez dans quelques minutes.',
+    apiError_PUSH_NOT_CONFIGURED: 'Les rappels sur les appareils ne sont pas disponibles sur ce serveur.',
+    apiError_PUSH_SERVICE_UNSUPPORTED: 'Le service de notifications de ce navigateur n’est pas pris en charge. Essayez Chrome, Edge, Firefox ou Safari.',
+    apiError_PUSH_DEVICE_LIMIT_REACHED: 'Le rappel est déjà activé sur 10 appareils. Retirez-en un, puis réessayez.',
+    apiError_PUSH_DEVICE_NOT_FOUND: 'Cet appareil n’a plus le rappel.',
   },
 };

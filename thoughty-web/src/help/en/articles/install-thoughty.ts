@@ -4,9 +4,9 @@ const article: HelpArticle = {
   id: 'install-thoughty',
   category: 'notifications-and-emails',
   title: 'Install Thoughty on your phone or computer',
-  summary: 'Add Thoughty to your home screen like an app, share into it from other apps, and know what it does not do yet.',
+  summary: 'Add Thoughty to your home screen like an app, share into it from other apps, get the writing reminder as a notification, and know what it does not do yet.',
   route: '/journal',
-  related: ['offline', 'attachments', 'email-choices', 'the-bell'],
+  related: ['writing-reminder-email', 'offline', 'attachments', 'email-choices', 'the-bell'],
   sections: [
     {
       heading: 'Install it',
@@ -23,6 +23,12 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'The writing reminder as a notification',
+      paragraphs: [
+        'Installed or not, Thoughty can show the writing reminder as a notification on this phone or computer: turn on **Writing reminder on this device** in **Profile**. On iPhone and iPad, install Thoughty first and turn it on from the installed app.',
+      ],
+    },
+    {
       heading: 'Without a connection',
       paragraphs: [
         'Once opened online on a device, Thoughty opens without a connection too, and keeps your draft on the device until it can be saved.',
@@ -30,7 +36,7 @@ const article: HelpArticle = {
     },
   ],
   limits: [
-    'There are no phone notifications yet: the bell is only in the app, and reminders come by email if you turn them on.',
+    'The writing reminder is the only notification Thoughty sends to a device: the bell’s notices and messages stay in the app.',
     'Safari on iPhone does not offer Thoughty in its share sheet.',
   ],
 };

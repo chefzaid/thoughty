@@ -41,14 +41,17 @@ vault kv put secret/thoughty/app \
   SMTP_PORT="587" \
   SMTP_USER="" \
   SMTP_PASS="" \
-  SMTP_FROM=""
+  SMTP_FROM="" \
+  WEB_PUSH_VAPID_PUBLIC_KEY="" \
+  WEB_PUSH_VAPID_PRIVATE_KEY="" \
+  WEB_PUSH_SUBJECT=""
 
 vault kv put secret/thoughty/backup \
   POSTGRES_BACKUP_ACCESS_KEY="<backup-bucket-access-key>" \
   POSTGRES_BACKUP_SECRET_KEY="<backup-bucket-secret-key>"
 ```
 
-The API and worker do not start without `CONFIG_ENCRYPTION_SECRET`. The JWT, refresh, and 2FA secrets fall back to insecure defaults, so always set them. Scope S3 and backup credentials to their own buckets.
+The API and worker do not start without `CONFIG_ENCRYPTION_SECRET`. The JWT, refresh, and 2FA secrets fall back to insecure defaults, so always set them. Scope S3 and backup credentials to their own buckets. The three `WEB_PUSH_*` values turn on the writing reminder on writers' devices; leave them empty to keep it off, or set them from `npx web-push generate-vapid-keys` ([Operations › Web push](operations.md#web-push)).
 
 ## 3. Create policies
 

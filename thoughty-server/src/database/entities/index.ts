@@ -55,3 +55,4 @@ export * from './entry-report.entity';
 export * from './moderation-action.entity';
 export * from './app-setting.entity';
 export * from './admin-action.entity';
+export * from './push-subscription.entity';

@@ -166,6 +166,15 @@
         },
         "SMTP_PORT": {
           "value": "587"
+        },
+        "WEB_PUSH_VAPID_PUBLIC_KEY": {
+          "value": ""
+        },
+        "WEB_PUSH_VAPID_PRIVATE_KEY": {
+          "value": ""
+        },
+        "WEB_PUSH_SUBJECT": {
+          "value": ""
         }
       }
     },

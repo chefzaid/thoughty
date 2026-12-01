@@ -286,6 +286,12 @@ export const API_ERROR_MESSAGES = {
   CONTACT_INVALID_REQUEST: 'This message could not be accepted',
   CONTACT_NOT_CONFIGURED: 'Messages cannot be sent from the Contact page on this server',
   CONTACT_NOT_SENT: 'The message could not be sent. Try again later',
+
+  // Reminders on the writer's devices (`/api/push-subscriptions`).
+  PUSH_NOT_CONFIGURED: 'Reminders on devices are not available on this server',
+  PUSH_SERVICE_UNSUPPORTED: 'This browser’s push service is not supported',
+  PUSH_DEVICE_LIMIT_REACHED: 'Too many devices have reminders on; remove one first',
+  PUSH_DEVICE_NOT_FOUND: 'Device not found',
 } as const;
 
 export type ApiErrorCode = keyof typeof API_ERROR_MESSAGES;

@@ -80,6 +80,7 @@ import { lifeErasTranslations, type LifeErasTranslationKey } from "./translation
 import { onThisDayEmailTranslations, type OnThisDayEmailTranslationKey } from "./translations.onThisDayEmail";
 import { monthlyRecapEmailTranslations, type MonthlyRecapEmailTranslationKey } from "./translations.monthlyRecapEmail";
 import { writingReminderEmailTranslations, type WritingReminderEmailTranslationKey } from "./translations.writingReminderEmail";
+import { writingReminderPushTranslations, type WritingReminderPushTranslationKey } from "./translations.writingReminderPush";
 import { yearReviewEmailTranslations, type YearReviewEmailTranslationKey } from "./translations.yearReviewEmail";
 import { optInEmailTranslations, type OptInEmailTranslationKey } from "./translations.optInEmail";
 import { timeCapsuleTranslations, type TimeCapsuleTranslationKey } from "./translations.timeCapsule";
@@ -196,6 +197,7 @@ export type TranslationKey =
   | OnThisDayEmailTranslationKey
   | MonthlyRecapEmailTranslationKey
   | WritingReminderEmailTranslationKey
+  | WritingReminderPushTranslationKey
   | YearReviewEmailTranslationKey
   | OptInEmailTranslationKey
   | TimeCapsuleTranslationKey
@@ -316,6 +318,7 @@ export const translations: Translations = {
     ...onThisDayEmailTranslations.en,
     ...monthlyRecapEmailTranslations.en,
     ...writingReminderEmailTranslations.en,
+    ...writingReminderPushTranslations.en,
     ...yearReviewEmailTranslations.en,
     ...optInEmailTranslations.en,
     ...timeCapsuleTranslations.en,
@@ -429,6 +432,7 @@ export const translations: Translations = {
     ...onThisDayEmailTranslations.fr,
     ...monthlyRecapEmailTranslations.fr,
     ...writingReminderEmailTranslations.fr,
+    ...writingReminderPushTranslations.fr,
     ...yearReviewEmailTranslations.fr,
     ...optInEmailTranslations.fr,
     ...timeCapsuleTranslations.fr,

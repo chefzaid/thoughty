@@ -29,6 +29,7 @@ import { PeopleModule } from './modules/people';
 import { OnThisDayEmailModule } from './modules/on-this-day-email';
 import { MonthlyRecapEmailModule } from './modules/monthly-recap-email';
 import { WritingReminderEmailModule } from './modules/writing-reminder-email';
+import { PushNotificationsModule } from './modules/push-notifications';
 import { YearReviewEmailModule } from './modules/year-review-email';
 import { OptInEmailModule } from './modules/opt-in-email';
 import { AccountPurgeModule } from './modules/account-purge';
@@ -99,6 +100,7 @@ import {
     OnThisDayEmailModule,
     MonthlyRecapEmailModule,
     WritingReminderEmailModule,
+    PushNotificationsModule,
     YearReviewEmailModule,
     OptInEmailModule,
     AccountPurgeModule,

@@ -59,7 +59,9 @@ describePostgres('PostgreSQL diary writing reminders', () => {
       emailService as never,
       diaryReminders,
     );
-    diaryDelivery = new DiaryWritingReminderDeliveryService(dataSource, streaks, config, emailService as never, nestConfig as never);
+    // No device has the reminder on in these specs (writing-reminder-push.integration.spec.ts has them)
+    const noDevices = { isReady: async () => false };
+    diaryDelivery = new DiaryWritingReminderDeliveryService(dataSource, streaks, config, emailService as never, nestConfig as never, noDevices as never);
     accountDelivery = new WritingReminderDeliveryService(
       dataSource,
       streaks,
@@ -67,6 +69,7 @@ describePostgres('PostgreSQL diary writing reminders', () => {
       emailService as never,
       nestConfig as never,
       dataSource.getRepository(DiaryWritingReminder),
+      noDevices as never,
     );
     unsubscribe = new EmailUnsubscribeService(
       dataSource.getRepository(OnThisDayEmail),

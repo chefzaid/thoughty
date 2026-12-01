@@ -13,7 +13,7 @@ export const CONTRACT_BUCKET = 'thoughty-contract';
 /**
  * Settings that would reach a real outside service. They are set to empty strings, which the API
  * reads as unset and which a developer's `.env` cannot override: the contract specs never call
- * OpenRouter, an SMTP server, Google, Keycloak, a cloud drive, a flag provider or Redis.
+ * OpenRouter, an SMTP server, Google, Keycloak, a cloud drive, a flag provider, a push service or Redis.
  */
 const EXTERNAL_SERVICE_SETTINGS = [
   'OPENROUTER_API_KEY',
@@ -35,6 +35,9 @@ const EXTERNAL_SERVICE_SETTINGS = [
   'REDIS_HOST',
   'POSTGRES_READ_REPLICA_HOSTS',
   'TRUST_PROXY',
+  'WEB_PUSH_VAPID_PUBLIC_KEY',
+  'WEB_PUSH_VAPID_PRIVATE_KEY',
+  'WEB_PUSH_SUBJECT',
 ] as const;
 
 /** A JSON logger that keeps its lines, so a failed request can show what the API logged for it. */

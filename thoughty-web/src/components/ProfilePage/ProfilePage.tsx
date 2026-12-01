@@ -22,6 +22,7 @@ import LifeErasSection from '../LifeEras/LifeErasSection';
 import OnThisDayEmailSection from '../OnThisDayEmail/OnThisDayEmailSection';
 import MonthlyRecapEmailSection from '../MonthlyRecapEmail/MonthlyRecapEmailSection';
 import WritingReminderEmailSection from '../WritingReminderEmail/WritingReminderEmailSection';
+import WritingReminderDeviceSection from '../WritingReminderEmail/WritingReminderDeviceSection';
 import YearReviewEmailSection from '../YearReviewEmail/YearReviewEmailSection';
 import type { Diary } from '../../types';
 import { resolveLanguage } from '../../utils/language';
@@ -297,6 +298,8 @@ function ProfilePage({ config, onUpdateConfig, onDownloadData, onBack, t, stats,
       <YearReviewEmailSection diaries={diaries} isDark={isDark} language={resolveLanguage(config.language)} t={t} />
 
       <WritingReminderEmailSection diaries={diaries} isDark={isDark} language={resolveLanguage(config.language)} t={t} />
+
+      <WritingReminderDeviceSection isDark={isDark} language={resolveLanguage(config.language)} t={t} />
 
       <AppearanceSection
         localConfig={localConfig}

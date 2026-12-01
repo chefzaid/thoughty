@@ -13,12 +13,14 @@ import {
 import { StatsStreakService } from '@/modules/stats/stats-streak.service';
 import { buildWritingReminderEmail, type WritingReminder } from './writing-reminder-email-content';
 import { WRITING_REMINDER_SCHEDULE } from './writing-reminder-schedule';
+import { HAS_PUSH_DEVICE_SQL, WritingReminderPushChannel } from './writing-reminder-push';
 
 /**
  * Sends the opt-in writing reminders that are due: at most one per writer and local day, only on a day
- * they have not written yet (no entry dated that day in the chosen diary, or in any diary), only to the
- * verified address of a live account. A chosen diary with its own hour (Manage Diaries) is reminded at
- * that hour instead, by `DiaryWritingReminderDeliveryService`.
+ * they have not written yet (no entry dated that day in the chosen diary, or in any diary), by email to the
+ * verified address of a live account when the email is on, and as a notification to each device the writer
+ * turned the reminder on for (`WritingReminderPushChannel`), each on its own. A chosen diary with its own hour
+ * (Manage Diaries) is reminded at that hour instead, by `DiaryWritingReminderDeliveryService`.
  */
 @Injectable()
 export class WritingReminderDeliveryService extends OptInEmailDeliveryService<WritingReminder> {
@@ -27,6 +29,7 @@ export class WritingReminderDeliveryService extends OptInEmailDeliveryService<Wr
   protected readonly schedule = WRITING_REMINDER_SCHEDULE;
   protected readonly label = 'Writing reminder';
   protected readonly oneClickPath = '/api/email-unsubscribe';
+  protected readonly companionDue = HAS_PUSH_DEVICE_SQL;
 
   constructor(
     dataSource: DataSource,
@@ -36,6 +39,7 @@ export class WritingReminderDeliveryService extends OptInEmailDeliveryService<Wr
     nestConfigService: NestConfigService,
     @InjectRepository(DiaryWritingReminder)
     private readonly diaryReminderRepository: Repository<DiaryWritingReminder>,
+    protected readonly companion: WritingReminderPushChannel,
   ) {
     super(dataSource, configService, emailService, nestConfigService);
   }

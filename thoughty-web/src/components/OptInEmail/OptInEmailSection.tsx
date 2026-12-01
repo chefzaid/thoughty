@@ -36,6 +36,11 @@ export interface OptInEmailSectionProps {
   readonly isDark: boolean;
   readonly language: Language;
   readonly t: TranslationFunction;
+  /**
+   * Shown with the hour, zone and diary when something else follows them too (the writing reminder's devices),
+   * which then stay on screen with the email off.
+   */
+  readonly scheduleNote?: string | null;
 }
 
 function formatNextSend(iso: string, timeZone: string, language: Language): string {
@@ -56,7 +61,7 @@ function toChanges(setting: OptInEmailSettings): OptInEmailChanges {
  * A profile section for one opt-in email: on or off, the local hour and zone it arrives in, and the
  * diary it reads. Each change is saved at once, apart from the profile's own settings.
  */
-function OptInEmailSection({ sectionId, switchName, queryKey, createService, copy, diaries, isDark, language, t }: OptInEmailSectionProps) {
+function OptInEmailSection({ sectionId, switchName, queryKey, createService, copy, diaries, isDark, language, t, scheduleNote = null }: OptInEmailSectionProps) {
   const { setting, save } = useOptInEmail(queryKey, createService, copy.loadFailed);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
@@ -109,8 +114,9 @@ function OptInEmailSection({ sectionId, switchName, queryKey, createService, cop
               <p className="opt-in-email-notice">{t('optInEmailUnavailable')}</p>
             )}
 
-            {current.enabled && (
+            {(current.enabled || scheduleNote) && (
               <div className="opt-in-email-fields">
+                {scheduleNote && <p className="opt-in-email-muted">{scheduleNote}</p>}
                 <div className="setting-row">
                   <label className="setting-label" htmlFor={`${sectionId}-hour`}>{t('optInEmailHour')}</label>
                   <select

@@ -21839,6 +21839,199 @@
         ]
       }
     },
+    "/api/push-subscriptions": {
+      "get": {
+        "operationId": "PushDevicesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Whether reminders can go to devices, the VAPID public key, and the devices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushDevicesDto"
+                },
+                "example": {
+                  "available": true,
+                  "publicKey": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
+                  "devices": [
+                    {
+                      "id": 4,
+                      "browser": "Firefox",
+                      "system": "Android",
+                      "createdAt": "2026-12-01T18:04:00.000Z",
+                      "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the writer’s devices with the writing reminder on, and the key a browser subscribes with",
+        "tags": [
+          "Push notifications"
+        ]
+      },
+      "post": {
+        "description": "Keeps the browser’s push subscription. The reminder then comes to it as a notification on the writing reminder’s schedule (Profile › Writing reminder), whether or not its email is on. Sending it again refreshes its keys.",
+        "operationId": "PushDevicesController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscriptionDto"
+              },
+              "example": {
+                "endpoint": "https://fcm.googleapis.com/fcm/send/c1KrmpTuRm0:APA91bG",
+                "keys": {
+                  "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+                  "auth": "tBHItJI5svbpez7KI4CCXg"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The devices, this one included",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushDevicesDto"
+                },
+                "example": {
+                  "available": true,
+                  "publicKey": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
+                  "devices": [
+                    {
+                      "id": 4,
+                      "browser": "Firefox",
+                      "system": "Android",
+                      "createdAt": "2026-12-01T18:04:00.000Z",
+                      "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "PUSH_SERVICE_UNSUPPORTED, PUSH_DEVICE_LIMIT_REACHED, or an invalid subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "PUSH_SERVICE_UNSUPPORTED, PUSH_DEVICE_LIMIT_REACHED, or an invalid subscription",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PUSH_NOT_CONFIGURED: this server has no VAPID keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "PUSH_NOT_CONFIGURED: this server has no VAPID keys",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn the writing reminder on for this device",
+        "tags": [
+          "Push notifications"
+        ]
+      }
+    },
+    "/api/push-subscriptions/{id}": {
+      "delete": {
+        "operationId": "PushDevicesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The devices left",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushDevicesDto"
+                },
+                "example": {
+                  "available": true,
+                  "publicKey": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
+                  "devices": [
+                    {
+                      "id": 4,
+                      "browser": "Firefox",
+                      "system": "Android",
+                      "createdAt": "2026-12-01T18:04:00.000Z",
+                      "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PUSH_DEVICE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "PUSH_DEVICE_NOT_FOUND",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn the writing reminder off for one of the writer’s devices, which removes it",
+        "tags": [
+          "Push notifications"
+        ]
+      }
+    },
     "/api/year-review-email": {
       "get": {
         "operationId": "YearReviewEmailController_get",
@@ -40383,6 +40576,141 @@
           "timeZone": "Europe/Paris"
         }
       },
+      "PushDeviceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 4
+          },
+          "browser": {
+            "type": "string",
+            "nullable": true,
+            "example": "Firefox",
+            "description": "The browser’s name, null when unknown"
+          },
+          "system": {
+            "type": "string",
+            "nullable": true,
+            "example": "Android",
+            "description": "The system’s name, null when unknown"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-01T18:04:00.000Z",
+            "description": "When the reminder was turned on there"
+          },
+          "endpointHash": {
+            "type": "string",
+            "example": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+            "description": "SHA-256 (hex) of the device’s endpoint, so the browser that holds it can tell itself in the list"
+          }
+        },
+        "required": [
+          "id",
+          "browser",
+          "system",
+          "createdAt",
+          "endpointHash"
+        ],
+        "example": {
+          "id": 4,
+          "browser": "Firefox",
+          "system": "Android",
+          "createdAt": "2026-12-01T18:04:00.000Z",
+          "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
+        }
+      },
+      "PushDevicesDto": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "False when the server has no VAPID keys: devices can then only be removed"
+          },
+          "publicKey": {
+            "type": "string",
+            "nullable": true,
+            "description": "The server’s VAPID public key (base64url), the applicationServerKey a browser subscribes with; null when unavailable",
+            "example": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U"
+          },
+          "devices": {
+            "description": "Oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PushDeviceDto"
+            }
+          }
+        },
+        "required": [
+          "available",
+          "publicKey",
+          "devices"
+        ],
+        "example": {
+          "available": true,
+          "publicKey": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
+          "devices": [
+            {
+              "id": 4,
+              "browser": "Firefox",
+              "system": "Android",
+              "createdAt": "2026-12-01T18:04:00.000Z",
+              "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
+            }
+          ]
+        }
+      },
+      "PushSubscriptionKeysDto": {
+        "type": "object",
+        "properties": {
+          "p256dh": {
+            "type": "string",
+            "description": "The browser’s P-256 public key, base64url (65 bytes)",
+            "example": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+            "maxLength": 128
+          },
+          "auth": {
+            "type": "string",
+            "description": "The browser’s authentication secret, base64url (16 bytes)",
+            "example": "tBHItJI5svbpez7KI4CCXg",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "p256dh",
+          "auth"
+        ],
+        "example": {
+          "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+          "auth": "tBHItJI5svbpez7KI4CCXg"
+        }
+      },
+      "PushSubscriptionDto": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "description": "The address on the browser vendor’s push service (https only; the known services only)",
+            "example": "https://fcm.googleapis.com/fcm/send/c1KrmpTuRm0:APA91bG",
+            "maxLength": 2048
+          },
+          "keys": {
+            "$ref": "#/components/schemas/PushSubscriptionKeysDto"
+          }
+        },
+        "required": [
+          "endpoint",
+          "keys"
+        ],
+        "example": {
+          "endpoint": "https://fcm.googleapis.com/fcm/send/c1KrmpTuRm0:APA91bG",
+          "keys": {
+            "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+            "auth": "tBHItJI5svbpez7KI4CCXg"
+          }
+        }
+      },
       "EmailUnsubscribeResultDto": {
         "type": "object",
         "properties": {
@@ -42233,7 +42561,11 @@
           "ADMIN_AI_MODEL_NOT_OVERRIDDEN",
           "CONTACT_INVALID_REQUEST",
           "CONTACT_NOT_CONFIGURED",
-          "CONTACT_NOT_SENT"
+          "CONTACT_NOT_SENT",
+          "PUSH_NOT_CONFIGURED",
+          "PUSH_SERVICE_UNSUPPORTED",
+          "PUSH_DEVICE_LIMIT_REACHED",
+          "PUSH_DEVICE_NOT_FOUND"
         ],
         "description": "Stable machine-readable code (docs/architecture.md, \"API error codes\"). Every error the API raises carries one; only an unexpected server failure (500) may come without it.",
         "example": "VALIDATION_FAILED"

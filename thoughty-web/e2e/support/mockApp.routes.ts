@@ -30,6 +30,7 @@ import { handleRereadReminderRoutes } from "./mockApp.routes.reread-reminders";
 import { handleAttachmentRoutes } from "./mockApp.routes.attachments";
 import { handleShareLinkRoutes } from "./mockApp.routes.share-links";
 import { handleAccessTokenRoutes } from "./mockApp.routes.access-tokens";
+import { handlePushDeviceRoutes } from "./mockApp.routes.push-devices";
 import { handleComposerDraftRoutes } from "./mockApp.routes.composer-draft";
 import { refuseInvalidJsonBody, refuseInvalidQueryParameters, refuseMislabelledUpload } from "./mockApp.routes.multipart";
 import { checkWritersDaySent } from "./mockApp.writers-day";
@@ -427,7 +428,7 @@ export async function registerMockAppRoutes(page: Page, state: MockAppState) {
     if (await handleAttachmentRoutes(context)) {
       return;
     }
-    if (await handleShareLinkRoutes(context) || await handleAccessTokenRoutes(context)) {
+    if (await handleShareLinkRoutes(context) || await handleAccessTokenRoutes(context) || await handlePushDeviceRoutes(context)) {
       return;
     }
     if (await handleComposerDraftRoutes(context)) {

@@ -40,6 +40,8 @@ export const RATE_LIMITS = {
   entryReport: { limit: 10, ttl: ONE_HOUR_MS },
   // What admins change in the Admin area (an AI model, a writer's AI access): each is logged, and rarely many at once.
   adminWrite: { limit: 30, ttl: FIFTEEN_MINUTES_MS },
+  // Turning the writing reminder on or off on a device, and removing a device: a few each time, never many.
+  pushDeviceWrite: { limit: 20, ttl: FIFTEEN_MINUTES_MS },
   // PIN tries and changes; the per-account lockout in the database is what protects the PIN itself.
   contentPin: { limit: 20, ttl: FIFTEEN_MINUTES_MS },
 } as const;

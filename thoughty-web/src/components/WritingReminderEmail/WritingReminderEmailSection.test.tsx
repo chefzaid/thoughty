@@ -8,7 +8,8 @@ import { createTestQueryClient } from '../../test/queryClient';
 import { getTranslation, type Language } from '../../utils/translations';
 import WritingReminderEmailSection from './WritingReminderEmailSection';
 
-const service = vi.hoisted(() => ({ get: vi.fn(), save: vi.fn() }));
+// One mock for both services the section uses: the email setting's and the devices' (`list`)
+const service = vi.hoisted(() => ({ get: vi.fn(), save: vi.fn(), list: vi.fn() }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service }));
 vi.mock('../../utils/timeZone', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../utils/timeZone')>()),
@@ -43,6 +44,7 @@ describe('WritingReminderEmailSection', () => {
       data: settings({ ...changes, nextSendAt: changes.enabled ? '2026-11-22T11:00:00.000Z' : null }),
       error: null,
     }));
+    service.list.mockResolvedValue({ data: { available: true, publicKey: 'BKey', devices: [] }, error: null });
   });
 
   afterEach(() => vi.clearAllMocks());
@@ -80,5 +82,19 @@ describe('WritingReminderEmailSection', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Le réglage du rappel d’écriture n’a pas pu être chargé.');
     expect(screen.getByRole('region', { name: 'Rappel d’écriture par e-mail' })).toBeInTheDocument();
+  });
+
+  it('keeps the hour, zone and diary on screen with the email off while a device has the reminder', async () => {
+    service.get.mockResolvedValue({ data: settings({ timeZone: 'Europe/Paris' }), error: null });
+    service.list.mockResolvedValue({
+      data: { available: true, publicKey: 'BKey', devices: [{ id: 1, browser: 'Chrome', system: 'Android', createdAt: '2026-12-01T18:04:00.000Z', endpointHash: 'h' }] },
+      error: null,
+    });
+    renderSection();
+
+    expect(await screen.findByText('This hour, time zone and diary are also those of the reminder on your devices.')).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Remind me to write by email' })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByLabelText('Delivery time')).toHaveValue('20');
+    expect(screen.queryByText(/^Next possible reminder/)).not.toBeInTheDocument();
   });
 });
