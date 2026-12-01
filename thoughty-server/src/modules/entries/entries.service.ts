@@ -39,6 +39,7 @@ import { EntryRandomService } from './entry-random.service';
 import { EntryComfortReadsService } from './entry-comfort-reads.service';
 import { EntryReaderService } from './entry-reader.service';
 import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.service';
+import { withEntryAuthor } from './entry-author';
 import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 
 @Injectable()
@@ -60,15 +61,17 @@ export class EntriesService {
   ) {}
 
   /**
-   * A page of the journal list, from the cache while the writer's entries are unchanged. A shared diary's list
-   * changes with every member's writing, which the writer's version does not follow, so it is read each time.
+   * A page of the journal list, from the cache while the writer's entries are unchanged. A list that holds other
+   * members' entries (a shared diary's, or All diaries while one is shared with the writer) changes with their
+   * writing, which the writer's version does not follow, so it is read each time.
    */
   async getEntries(userId: number, query: GetEntriesQueryDto): Promise<EntriesListResponseDto> {
-    if (query.diaryId && (await this.sharedDiaries.isSharedWith(userId, query.diaryId))) {
-      return this.entryListService.getEntries(userId, query);
+    const scope = await this.sharedDiaries.readScope(userId, query.diaryId);
+    if (scope.sharedDiaryIds.length > 0) {
+      return this.entryListService.getEntries(userId, query, scope);
     }
     return this.entryListCacheService.getOrLoad(userId, query, () =>
-      this.entryListService.getEntries(userId, query),
+      this.entryListService.getEntries(userId, query, scope),
     );
   }
 
@@ -108,8 +111,9 @@ export class EntriesService {
     userId: number,
     query: GetEntryByDateQueryDto,
   ): Promise<EntryLookupResponseDto> {
-    const { entry, ...result } = await this.entryLookupService.getEntryByDate(userId, query);
-    return entry ? { ...result, entry: toEntryResponse(entry) } : result;
+    const { entry, shared = false, ...result } = await this.entryLookupService.getEntryByDate(userId, query);
+    // An entry of a diary shared with the writer says who wrote it, which tells the journal to open it in that diary
+    return entry ? { ...result, entry: withEntryAuthor(toEntryResponse(entry), entry, userId, shared) } : result;
   }
 
   async getBacklinks(userId: number, entryId: number): Promise<EntryBacklinksResponseDto> {

@@ -3,7 +3,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource, EntityManager } from 'typeorm';
 import { Entry } from '@/database/entities';
 import { FeatureFlagsService } from '@/common/feature-flags';
-import { entryAccessSql, sharedEntrySql } from '@/common/shared-diaries';
+import { entryAccessSql, sharedDiaryIdsSql, sharedEntrySql, sharedListScopeSql } from '@/common/shared-diaries';
 
 export interface FindEntryOptions {
   /** Look in the recycle bin too. */
@@ -12,6 +12,25 @@ export interface FindEntryOptions {
   readonly lock?: boolean;
   /** Read with this transaction's manager instead of the data source. */
   readonly manager?: EntityManager;
+}
+
+/** What a journal-wide read (the list, search, the calendar, links) holds for a writer. */
+export interface EntryReadScope {
+  /** SQL on the entries `e`, reading the bound parameters `:userId` and `:sharedDiaryIds`. */
+  readonly where: string;
+  readonly parameters: { readonly userId: number; readonly sharedDiaryIds: number[] };
+  /** The diaries shared with the writer whose other members' entries the read holds (none: their own only). */
+  readonly sharedDiaryIds: readonly number[];
+}
+
+/** The read scope of `SharedDiaryAccessService.readScope`, from the diaries already known to be shared with the writer. */
+export function entryReadScope(userId: number, shared: readonly number[], diaryId?: number | null): EntryReadScope {
+  const sharedDiaryIds = diaryId ? shared.filter((id) => id === diaryId) : [...shared];
+  return {
+    where: sharedDiaryIds.length > 0 ? sharedListScopeSql('e', ':userId', ':sharedDiaryIds') : 'e.user_id = :userId',
+    parameters: { userId, sharedDiaryIds },
+    sharedDiaryIds,
+  };
 }
 
 /**
@@ -67,21 +86,29 @@ export class SharedDiaryAccessService {
   }
 
   /**
-   * Whether the diary is shared with the writer: they are an active member and so is at least one other writer.
-   * Its journal view then lists every member's entries.
+   * The diaries shared with the writer: they are an active member, and so is at least one other writer. Their journal
+   * views list every member's entries; none while shared diaries are off.
    */
+  async sharedDiaryIds(userId: number): Promise<number[]> {
+    if (!(await this.enabled())) return [];
+    const rows = (await this.dataSource.query(`${sharedDiaryIdsSql('$1')} ORDER BY me.diary_id`, [userId])) as {
+      diary_id: number;
+    }[];
+    return rows.map((row) => Number(row.diary_id));
+  }
+
+  /** Whether the diary is shared with the writer (see `sharedDiaryIds`). */
   async isSharedWith(userId: number, diaryId: number): Promise<boolean> {
-    if (!(await this.enabled())) return false;
-    const [row] = (await this.dataSource.query(
-      `SELECT EXISTS (
-         SELECT 1 FROM diary_members me
-          WHERE me.diary_id = $2 AND me.user_id = $1 AND me.status = 'active'
-            AND EXISTS (SELECT 1 FROM diary_members other
-                         WHERE other.diary_id = me.diary_id AND other.user_id <> $1 AND other.status = 'active')
-       ) AS shared`,
-      [userId, diaryId],
-    )) as { shared: boolean }[];
-    return row?.shared === true;
+    return (await this.sharedDiaryIds(userId)).includes(diaryId);
+  }
+
+  /**
+   * What a journal-wide read holds for the writer (ADR 0026): their own entries, and the other members' entries they
+   * may reach in the diaries shared with them, all of them, or only `diaryId`'s when the read is about one diary.
+   * Another member's sealed or locked entry, a blocked writer's and a diary the writer left are never in it.
+   */
+  async readScope(userId: number, diaryId?: number | null): Promise<EntryReadScope> {
+    return entryReadScope(userId, await this.sharedDiaryIds(userId), diaryId);
   }
 
   /** Whether the writer may put entries in the diary: their own, or one they are an active co-writer of. */

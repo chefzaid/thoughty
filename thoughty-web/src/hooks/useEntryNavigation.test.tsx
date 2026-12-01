@@ -197,7 +197,7 @@ describe('useEntryNavigation', () => {
       search: '?diary=all',
     }, { replace: true });
     expect(setSourceEntry).toHaveBeenCalledWith({ id: 5, date: '2024-01-14', index: 1 });
-    expect(navigateByDate).toHaveBeenCalledWith('2024-01-16', 1);
+    expect(navigateByDate).toHaveBeenCalledWith('2024-01-16', 1, undefined);
     expect(params.openListAt).toHaveBeenCalledWith(11);
     expect(params.setTargetEntryId).toHaveBeenCalledWith(11);
     expect(params.setActiveTargetId).toHaveBeenCalledWith(11);
@@ -288,8 +288,98 @@ describe('useEntryNavigation', () => {
     expect(setFilterPersonId).toHaveBeenCalledWith(null);
     expect(setCurrentDiaryId).toHaveBeenCalledWith(null);
     expect(navigate).toHaveBeenCalledWith({ pathname: '/journal', search: '?diary=all' }, { replace: true });
-    expect(navigateByDate).toHaveBeenCalledWith('2024-02-01', 2);
+    expect(navigateByDate).toHaveBeenCalledWith('2024-02-01', 2, undefined);
     expect(params.openListAt).toHaveBeenCalledWith(13);
+  });
+
+  it('opens a link to an entry of a shared diary in that diary, naming its writer', async () => {
+    const setCurrentDiaryId = createSetterSpy<number | null>();
+    const navigate = vi.fn();
+    const navigateByDate = vi.fn().mockResolvedValue({ found: true, entryId: 31, entry: { id: 31, diary_id: 7, author: { username: 'maya', you: false } } });
+    const params = createParams({
+      entriesService: { navigateByDate } as unknown as UseEntryNavigationParams['entriesService'],
+      navigate,
+      setCurrentDiaryId,
+    });
+    const { result } = renderHook(() => useNavigation(params));
+
+    // A link in maya's entry names her entries; one with a writer, that writer's; null, the reader's own
+    await act(async () => {
+      await result.current.handleNavigateToEntry('2024-03-04', 2, { id: 5, date: '2024-03-05', index: 1, author: 'maya' });
+    });
+    expect(navigateByDate).toHaveBeenLastCalledWith('2024-03-04', 2, 'maya');
+    expect(setCurrentDiaryId).toHaveBeenCalledWith(7);
+    expect(navigate).toHaveBeenCalledWith({ pathname: '/journal', search: '?diary=7' }, { replace: true });
+    expect(params.openListAt).toHaveBeenCalledWith(31);
+
+    await act(async () => {
+      await result.current.handleNavigateToEntry('2024-03-04', 2, { id: 5, date: '2024-03-05', index: 1, author: 'maya' }, 'lena');
+    });
+    expect(navigateByDate).toHaveBeenLastCalledWith('2024-03-04', 2, 'lena');
+    await act(async () => {
+      await result.current.handleNavigateToEntry('2024-03-04', 2, { id: 5, date: '2024-03-05', index: 1, author: 'maya' }, null);
+    });
+    expect(navigateByDate).toHaveBeenLastCalledWith('2024-03-04', 2, null);
+  });
+
+  it('holds a permalink until the diaries are read, and looks nothing up without a shared diary', () => {
+    const findEntry = vi.fn();
+    const params = createParams({
+      entriesService: { findEntry } as unknown as UseEntryNavigationParams['entriesService'],
+      routeEntryId: 7,
+      searchParams: new URLSearchParams('entry=7&diary=all'),
+      sharesADiary: null,
+    });
+    const { rerender } = renderHook((props: UseEntryNavigationParams) => useNavigation(props), { initialProps: params });
+    expect(params.openListAt).not.toHaveBeenCalled();
+
+    rerender({ ...params, sharesADiary: false });
+    expect(params.openListAt).toHaveBeenCalledWith(7);
+    expect(findEntry).not.toHaveBeenCalled();
+  });
+
+  it('looks a permalink up first while a diary is shared with the writer, and opens one of a shared diary in its view', async () => {
+    const findEntry = vi.fn().mockResolvedValue({ found: true, entryId: 7, entry: { id: 7, diary_id: 4, author: { username: 'maya', you: false } } });
+    const setCurrentDiaryId = createSetterSpy<number | null>();
+    const setFiltersResetting = vi.fn();
+    const params = createParams({
+      entriesService: { findEntry } as unknown as UseEntryNavigationParams['entriesService'],
+      routeEntryId: 7,
+      searchParams: new URLSearchParams('entry=7&diary=all'),
+      setCurrentDiaryId,
+      setFiltersResetting,
+      sharesADiary: true,
+    });
+    const { rerender } = renderHook((props: UseEntryNavigationParams) => useNavigation(props), { initialProps: params });
+    expect(params.openListAt).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(findEntry).toHaveBeenCalledWith(7);
+    expect(setCurrentDiaryId).toHaveBeenCalledWith(4);
+    expect(setFiltersResetting).toHaveBeenCalledWith(true);
+
+    rerender({ ...params, currentDiaryId: 4, searchParams: new URLSearchParams('entry=7&diary=4') });
+    expect(setFiltersResetting).toHaveBeenLastCalledWith(false);
+    expect(params.openListAt).toHaveBeenCalledWith(7);
+  });
+
+  it('opens a permalink of the writer’s own entry among all entries after looking it up', async () => {
+    const findEntry = vi.fn().mockResolvedValue({ found: true, entryId: 8, entry: { id: 8, diary_id: 2 } });
+    const params = createParams({
+      entriesService: { findEntry } as unknown as UseEntryNavigationParams['entriesService'],
+      routeEntryId: 8,
+      searchParams: new URLSearchParams('entry=8&diary=all'),
+      sharesADiary: true,
+    });
+    renderHook((props: UseEntryNavigationParams) => useNavigation(props), { initialProps: params });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(params.setCurrentDiaryId).not.toHaveBeenCalled();
+    expect(params.openListAt).toHaveBeenCalledWith(8);
   });
 
   it('opens the list back at the source entry', () => {

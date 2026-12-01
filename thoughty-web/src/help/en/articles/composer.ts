@@ -48,7 +48,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'Write `[[2026-05-12]]` to link to the entries of another day, and `@name` to mention someone.',
+    'Write `[[2026-05-12]]` to link to the entries of another day, `[[2026-05-12#1@maya]]` for a co-writer’s entry in a shared diary, and `@name` to mention someone.',
     '**Seal as a time capsule** hides the entry until a day you choose, then emails it to you.',
   ],
   limits: [

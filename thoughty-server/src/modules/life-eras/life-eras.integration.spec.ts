@@ -1,3 +1,4 @@
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
@@ -47,7 +48,7 @@ describePostgres('PostgreSQL life eras', () => {
     const entries = dataSource.getRepository(Entry);
     const search = new EntrySearchService(entries);
     service = new LifeErasService(dataSource.getRepository(LifeEra));
-    calendar = new EntryCalendarService(entries, search);
+    calendar = new EntryCalendarService(entries, search, sharedDiaryAccessOn(dataSource));
     savedSearches = new SavedSearchesService(dataSource.getRepository(SavedSearch), dataSource.getRepository(BookVersion));
     const source = new BookEntrySourceService(entries, dataSource.getRepository(Diary), savedSearches, search);
     const noAi = { isConfigured: jest.fn().mockResolvedValue(false) };

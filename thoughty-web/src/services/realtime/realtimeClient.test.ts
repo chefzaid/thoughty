@@ -266,6 +266,8 @@ describe('realtime client', () => {
     expect(parseRealtimeEvent('{"type":"feed","authorId":2}')).toEqual({ type: 'feed' });
     expect(parseRealtimeEvent('{"type":"entry","entryId":8}')).toEqual({ type: 'entry', entryId: 8 });
     expect(parseRealtimeEvent('{"type":"entry"}')).toBeNull();
+    expect(parseRealtimeEvent('{"type":"diary","diaryId":7}')).toEqual({ type: 'diary', diaryId: 7 });
+    expect(parseRealtimeEvent('{"type":"diary","diaryId":"7"}')).toBeNull();
     expect(parseRealtimeEvent('{"type":"other"}')).toBeNull();
     expect(parseRealtimeEvent('not json')).toBeNull();
     expect(parseRealtimeEvent('null')).toBeNull();

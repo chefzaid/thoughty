@@ -38,10 +38,35 @@ describe('RealtimeAudienceService', () => {
     expect(sql).toContain('ea_r.reader_id = sc.user_id');
   });
 
+  it("finds a shared diary's active members among the connected writers, but those blocked with the entry's writer", async () => {
+    dataSource.query.mockResolvedValue([{ id: '4' }]);
+
+    await expect(service.diaryEntriesAudience(7, 2, [4, 5])).resolves.toEqual([4]);
+
+    const [sql, parameters] = dataSource.query.mock.calls[0];
+    expect(parameters).toEqual([7, 2, [4, 5]]);
+    expect(sql).toContain("m.status = 'active'");
+    expect(sql).toContain('m.user_id = ANY($3::int[])');
+    expect(sql).toContain('user_blocks');
+  });
+
+  it("finds the writer whose membership changed and the diary's active members among the connected writers", async () => {
+    dataSource.query.mockResolvedValue([{ id: 4 }, { id: '6' }]);
+
+    await expect(service.diaryMembersAudience(7, 6, [4, 6])).resolves.toEqual([4, 6]);
+
+    const [sql, parameters] = dataSource.query.mock.calls[0];
+    expect(parameters).toEqual([7, 6, [4, 6]]);
+    expect(sql).toContain('$2::int = ANY($3::int[])');
+    expect(sql).toContain("m.diary_id = $1 AND m.status = 'active'");
+  });
+
   it('asks nothing for no connected writer', async () => {
     await expect(service.followersOf(2, [9], [])).resolves.toEqual([]);
     await expect(service.followersOf(2, [], [4])).resolves.toEqual([]);
     await expect(service.entryAudience(8, [])).resolves.toEqual([]);
+    await expect(service.diaryEntriesAudience(7, 2, [])).resolves.toEqual([]);
+    await expect(service.diaryMembersAudience(7, 2, [])).resolves.toEqual([]);
     expect(dataSource.query).not.toHaveBeenCalled();
   });
 });

@@ -216,22 +216,38 @@ export const createEntriesService = (authFetch: (url: string, options?: RequestI
   };
 
   /**
-   * The entry a cross-reference names, by its date and same-day index
+   * The entry a cross-reference names, by its date and same-day index, among the entries of `author` (another member
+   * of a diary shared with the writer, `[[date#n@username]]`) or the writer's own
    */
   const navigateByDate = async (
     date: string,
     index: number,
+    author?: string | null,
   ): Promise<NavigateByDateResponse | null> => {
     try {
       const params = new URLSearchParams({
         date,
         index: index.toString(),
       });
+      if (author) {
+        params.set('author', author);
+      }
 
       const response = await authFetch(`/api/entries/by-date?${params}`);
       return safeJsonParse<NavigateByDateResponse>(response);
     } catch (error) {
       console.error('Error navigating to entry:', error);
+      return null;
+    }
+  };
+
+  /** The entry a permalink names, which says who wrote it when it is in a diary shared with the writer. */
+  const findEntry = async (id: number): Promise<NavigateByDateResponse | null> => {
+    try {
+      const response = await authFetch(`/api/entries/by-date?${new URLSearchParams({ id: String(id) })}`);
+      return safeJsonParse<NavigateByDateResponse>(response);
+    } catch (error) {
+      console.error('Error finding entry:', error);
       return null;
     }
   };
@@ -463,6 +479,7 @@ export const createEntriesService = (authFetch: (url: string, options?: RequestI
     deleteTag,
     navigateToFirst,
     navigateByDate,
+    findEntry,
     fetchYearsMonths,
     fetchEntryHistory,
     fetchEntryBacklinks,

@@ -1,3 +1,4 @@
+import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { NotFoundException } from '@nestjs/common';
 import { EntriesQueryService } from './entries-query.service';
 import { createQueryBuilder } from './entries-query.test-helpers';
@@ -9,7 +10,7 @@ describe('EntriesQueryService', () => {
   let timeCapsules: Record<string, jest.Mock>;
   let rereadReminders: Record<string, jest.Mock>;
   let personDates: Record<string, jest.Mock>;
-  let sharedDiaries: { findMemberEntry: jest.Mock };
+  let sharedDiaries: ReturnType<typeof sharedDiaryAccessStub>;
   let revisions: ReturnType<typeof createQueryBuilder>;
 
   beforeEach(() => {
@@ -24,7 +25,7 @@ describe('EntriesQueryService', () => {
       find: jest.fn(),
       createQueryBuilder: jest.fn(() => revisions),
     };
-    sharedDiaries = { findMemberEntry: jest.fn().mockResolvedValue(null) };
+    sharedDiaries = sharedDiaryAccessStub();
 
     timeCapsules = { findRecentlyOpened: jest.fn().mockResolvedValue([]) };
     rereadReminders = { findDue: jest.fn().mockResolvedValue([]) };
@@ -51,6 +52,12 @@ describe('EntriesQueryService', () => {
 
     await expect(service.getDates(2)).resolves.toEqual({ dates: ['2024-01-15', '2024-01-10'] });
     expect(qb.select).toHaveBeenCalledWith("DISTINCT TO_CHAR(e.date, 'YYYY-MM-DD')", 'date');
+    expect(qb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 2, sharedDiaryIds: [] });
+
+    // With the days of the diaries shared with the writer
+    sharedDiaries.shared.push(7);
+    await service.getDates(2);
+    expect(qb.where).toHaveBeenLastCalledWith(expect.stringContaining('ANY(CAST(:sharedDiaryIds'), { userId: 2, sharedDiaryIds: [7] });
   });
 
   it('returns random and on-this-day highlights grouped by years ago', async () => {

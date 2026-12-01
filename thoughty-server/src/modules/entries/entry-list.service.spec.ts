@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { EntryListService } from './entry-list.service';
+import { entryReadScope } from '@/modules/shared-diaries/shared-diary-access.service';
 import { createQueryBuilder } from './entries-query.test-helpers';
 import { formatEntryListCursor, parseEntryListCursor } from './entry-list-cursor';
 
@@ -31,7 +32,8 @@ describe('EntryListService', () => {
   let counts: Record<string, number>;
   let loaded: Array<Record<string, unknown>>;
   let entrySearch: { prepare: jest.Mock; findMatches: jest.Mock };
-  let sharedDiaries: { isSharedWith: jest.Mock };
+  let sharedDiaries: { readScope: jest.Mock };
+  let shared: number[];
   let service: EntryListService;
 
   beforeEach(() => {
@@ -55,7 +57,8 @@ describe('EntryListService', () => {
       }),
     };
     entrySearch = { prepare: jest.fn(), findMatches: jest.fn().mockResolvedValue(new Map([[3, ['Work']]])) };
-    sharedDiaries = { isSharedWith: jest.fn().mockResolvedValue(false) };
+    shared = [];
+    sharedDiaries = { readScope: jest.fn(async (userId: number, diaryId?: number) => entryReadScope(userId, shared, diaryId)) };
     service = new EntryListService(entryRepository as never, entrySearch as never, sharedDiaries as never);
   });
 
@@ -68,7 +71,7 @@ describe('EntryListService', () => {
     const result = await service.getEntries(4, { tags: 'work', diaryId: 8, date: '2024-01-15', limit: 2 });
 
     const listedQb = builders.find((qb) => qb.select!.mock.calls[0]?.[0] === 'e.id')!;
-    expect(listedQb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 4 });
+    expect(listedQb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 4, sharedDiaryIds: [] });
     expect(listedQb.andWhere).toHaveBeenCalledWith('e.tags @> :tagList', { tagList: ['work'] });
     expect(listedQb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 8 });
     expect(listedQb.andWhere).toHaveBeenCalledWith('e.date = :date', { date: '2024-01-15' });
@@ -89,27 +92,44 @@ describe('EntryListService', () => {
 
   it('lists every member’s entries of a shared diary, each with who wrote it, and leaves out another’s place', async () => {
     rows.start = [row(3, '2024-01-15'), row(2, '2024-01-14')];
-    sharedDiaries.isSharedWith.mockResolvedValueOnce(true);
+    shared = [8];
     loaded = [
-      { ...entity(3), userId: 4, user: { id: 4, username: 'ana', avatarUrl: null }, locationName: 'Home', latitude: null, longitude: null },
-      { ...entity(2), userId: 6, user: { id: 6, username: 'ben', avatarUrl: '/b.png' }, locationName: 'Café', latitude: null, longitude: null, rereadOn: '2024-02-01' },
+      { ...entity(3), userId: 4, diaryId: 8, user: { id: 4, username: 'ana', avatarUrl: null }, locationName: 'Home', latitude: null, longitude: null },
+      { ...entity(2), userId: 6, diaryId: 8, user: { id: 6, username: 'ben', avatarUrl: '/b.png' }, locationName: 'Café', latitude: null, longitude: null, rereadOn: '2024-02-01' },
     ];
 
     const result = await service.getEntries(4, { diaryId: 8 });
 
-    expect(sharedDiaries.isSharedWith).toHaveBeenCalledWith(4, 8);
+    expect(sharedDiaries.readScope).toHaveBeenCalledWith(4, 8);
     const listedQb = builders.find((qb) => qb.select!.mock.calls[0]?.[0] === 'e.id')!;
-    expect(listedQb.where).toHaveBeenCalledWith(expect.stringContaining('e.user_id = :userId OR (e.diary_id IN'), { userId: 4 });
+    expect(listedQb.where).toHaveBeenCalledWith(expect.stringContaining('e.user_id = :userId OR (e.diary_id = ANY('), { userId: 4, sharedDiaryIds: [8] });
     expect(listedQb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 8 });
     const loadQb = builders.find((qb) => qb.leftJoin!.mock.calls.length > 0)!;
     expect(loadQb.leftJoin).toHaveBeenCalledWith('e.user', 'au');
     expect(loadQb.addSelect).toHaveBeenCalledWith(['au.id', 'au.username', 'au.avatarUrl', 'fa.id', 'fa.username', 'fa.avatarUrl']);
     const tagsQb = builders.find((qb) => qb.select!.mock.calls[0]?.[0] === 'DISTINCT UNNEST(e.tags)')!;
-    expect(tagsQb.where).toHaveBeenCalledWith(expect.stringContaining('e.diary_id = :sharedDiaryId'), { userId: 4, sharedDiaryId: 8 });
+    expect(tagsQb.where).toHaveBeenCalledWith(expect.stringContaining('CAST(:sharedDiaryIds AS integer[])'), { userId: 4, sharedDiaryIds: [8] });
     expect(result.entries.map((entry) => [entry.id, entry.author, entry.location?.name ?? null, entry.reread_on])).toEqual([
       [3, { id: 4, username: 'ana', avatarUrl: null, you: true, formerMember: false }, 'Home', null],
       [2, { id: 6, username: 'ben', avatarUrl: '/b.png', you: false, formerMember: false }, null, null],
     ]);
+  });
+
+  it('lists All diaries with the diaries shared with the writer, naming who wrote their entries only', async () => {
+    rows.start = [row(3, '2024-01-15'), row(2, '2024-01-14')];
+    shared = [8, 9];
+    loaded = [
+      { ...entity(3), userId: 6, diaryId: 9, user: { id: 6, username: 'ben', avatarUrl: null } },
+      { ...entity(2), userId: 4, diaryId: 1, user: { id: 4, username: 'ana', avatarUrl: null } },
+    ];
+    const scope = entryReadScope(4, shared);
+
+    const result = await service.getEntries(4, {}, scope);
+
+    expect(sharedDiaries.readScope).not.toHaveBeenCalled();
+    const listedQb = builders.find((qb) => qb.select!.mock.calls[0]?.[0] === 'e.id')!;
+    expect(listedQb.where).toHaveBeenCalledWith(scope.where, { userId: 4, sharedDiaryIds: [8, 9] });
+    expect(result.entries.map((entry) => [entry.id, entry.author?.username ?? null])).toEqual([[3, 'ben'], [2, null]]);
   });
 
   it('says who wrote an entry a co-writer left behind, and nothing of the writer’s own entries', async () => {

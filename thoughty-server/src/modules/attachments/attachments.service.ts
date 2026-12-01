@@ -38,6 +38,7 @@ import {
   storedKeysOf,
 } from './attachment-media';
 import { assertEntryUnlocked } from '@/common/content-lock';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 
 /** A stored file its owner may read: an attachment's file or a video's poster frame. */
 export type OwnedAttachmentFile = StoredAttachmentFile;
@@ -75,6 +76,7 @@ export class AttachmentsService implements OnModuleInit {
     @InjectRepository(Entry)
     private readonly entryRepository: Repository<Entry>,
     @Optional() private readonly featureFlags?: FeatureFlagsService,
+    @Optional() private readonly sharedDiaries?: SharedDiaryAccessService,
   ) {
     this.bucket = process.env.S3_BUCKET || 'thoughty-attachments';
     this.s3 = new S3Client({
@@ -157,17 +159,33 @@ export class AttachmentsService implements OnModuleInit {
     );
   }
 
+  /**
+   * An entry the writer may add files to and take them off: their own, or another member's in a diary shared with
+   * them (ADR 0026, where every co-writer edits everything). Null otherwise.
+   */
+  private async findWorkableEntry(userId: number, entryId: number): Promise<Entry | null> {
+    return (
+      (await this.entryRepository.findOne({ where: { id: entryId, userId } })) ??
+      (await this.sharedDiaries?.findMemberEntry(userId, entryId)) ??
+      null
+    );
+  }
+
+  /**
+   * Stores a file, on an entry when `entryId` is given. A file added to another member's entry is that entry's, as
+   * its text is: it belongs to the entry's writer (`user_id`), counts as theirs, and goes wherever the entry goes.
+   */
   async upload(userId: number, file: Express.Multer.File, entryId?: number): Promise<Attachment> {
     this.assertUploadable(file);
     const mimetype = await this.storedTypeOf(file);
 
+    let ownerId = userId;
     if (entryId) {
-      const entry = await this.entryRepository.findOne({
-        where: { id: entryId, userId },
-      });
+      const entry = await this.findWorkableEntry(userId, entryId);
       if (!entry) {
         throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
       }
+      ownerId = entry.userId;
     }
 
     const ext = extname(file.originalname).toLowerCase();
@@ -176,7 +194,7 @@ export class AttachmentsService implements OnModuleInit {
     await this.putObject(storedFilename, file, mimetype);
 
     const attachment = this.attachmentRepository.create({
-      userId,
+      userId: ownerId,
       entryId: entryId || null,
       originalFilename: file.originalname,
       storedFilename,
@@ -195,14 +213,14 @@ export class AttachmentsService implements OnModuleInit {
       throw apiError(NotFoundException, 'ATTACHMENT_NOT_FOUND');
     }
 
-    const entry = await this.entryRepository.findOne({
-      where: { id: entryId, userId },
-    });
+    const entry = await this.findWorkableEntry(userId, entryId);
     if (!entry) {
       throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
     }
 
+    // On another member's entry the file becomes that entry's writer's, as one uploaded there does
     attachment.entryId = entryId;
+    attachment.userId = entry.userId;
     return this.attachmentRepository.save(attachment);
   }
 
@@ -324,10 +342,32 @@ export class AttachmentsService implements OnModuleInit {
     return Buffer.concat(chunks, totalBytes);
   }
 
+  /**
+   * One of the writer's attachments, or a file of another member's entry in a diary shared with them (ADR 0026),
+   * which every member may take off or give a poster frame; a sealed or locked entry's never.
+   */
+  async getWorkableAttachment(userId: number, attachmentId: number): Promise<Attachment> {
+    const member = await this.findMemberAttachment(userId, attachmentId);
+    return member ?? this.getOwnedAttachment(userId, attachmentId);
+  }
+
+  private async findMemberAttachment(userId: number, attachmentId: number): Promise<Attachment | null> {
+    if (!this.sharedDiaries || !(await this.sharedDiaries.enabled())) {
+      return null;
+    }
+    return this.attachmentRepository
+      .createQueryBuilder('a')
+      .innerJoinAndSelect('a.entry', 'e')
+      .where('a.id = :attachmentId', { attachmentId })
+      .andWhere('e.user_id <> :userId')
+      .andWhere(sharedEntrySql('e', ':userId'), { userId })
+      .getOne();
+  }
+
   async delete(userId: number, attachmentId: number): Promise<{ success: boolean }> {
-    const attachment = await this.attachmentRepository.findOne({
-      where: { id: attachmentId, userId },
-    });
+    const attachment =
+      (await this.attachmentRepository.findOne({ where: { id: attachmentId, userId } })) ??
+      (await this.findMemberAttachment(userId, attachmentId));
     if (!attachment) {
       throw apiError(NotFoundException, 'ATTACHMENT_NOT_FOUND');
     }

@@ -6,6 +6,7 @@ export type MockRealtimeEvent =
   | { type: 'activity' }
   | { type: 'entry'; entryId: number }
   | { type: 'feed' }
+  | { type: 'diary'; diaryId: number }
   | { type: 'resync' };
 
 /**

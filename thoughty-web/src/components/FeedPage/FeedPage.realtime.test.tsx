@@ -58,7 +58,7 @@ const comments = (...list: ReturnType<typeof comment>[]) => ({
 });
 
 const changes = (changed: Partial<RealtimeChanges>): RealtimeChanges => ({
-  resync: false, conversations: new Set(), activity: false, entries: new Set(), feed: false, ...changed,
+  resync: false, conversations: new Set(), activity: false, entries: new Set(), feed: false, diaries: new Set(), ...changed,
 });
 
 describe('FeedPage in real time', () => {

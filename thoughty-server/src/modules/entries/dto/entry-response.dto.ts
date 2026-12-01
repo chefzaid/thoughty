@@ -324,6 +324,12 @@ export class EntryBacklinkDto {
 
   @ApiPropertyOptional()
   diary_color?: string;
+
+  @ApiPropertyOptional({
+    type: EntryAuthorDto,
+    description: 'Who wrote it, for an entry of a diary shared with you (ADR 0026); its links are read as theirs',
+  })
+  author?: EntryAuthorDto;
 }
 
 export class EntryBacklinksResponseDto {

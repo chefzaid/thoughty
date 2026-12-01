@@ -1,3 +1,5 @@
+import { isOtherMembersEntry } from '../SharedDiaries/sharedEntries';
+import EntryAuthorChip from '../SharedDiaries/EntryAuthorChip';
 import type { ReactNode } from 'react';
 import EntryContentRenderer from '../EntryContentRenderer/EntryContentRenderer';
 import HighlightedText from '../EntryContentRenderer/HighlightedText';
@@ -268,7 +270,7 @@ export function EntryBodySection({
     /** The writer's line and letter spacing for the entry's text. */
     spacing: EntrySpacing;
     language: Language;
-    onNavigateToEntry: (date: string, index: number, sourceEntry?: SourceEntryInfo | null) => void;
+    onNavigateToEntry: (date: string, index: number, sourceEntry?: SourceEntryInfo | null, author?: string | null) => void;
     onToggleTask?: (line: number, checked: boolean) => void;
     searchTerm?: string;
     backlinks: EntryBacklink[];
@@ -315,6 +317,7 @@ export function EntryBodySection({
                         id: entry.id,
                         date: extractDate(entry.date),
                         index: entry.index || 1,
+                        author: isOtherMembersEntry(entry) ? entry.author?.username : null,
                     }}
                     searchTerm={searchTerm}
                     searchMatches={entry.search_matches}
@@ -380,7 +383,7 @@ export function EntryBacklinksSection({
     backlinks: EntryBacklink[];
     isDark: boolean;
     language: Language;
-    onNavigateToEntry: (date: string, index: number, sourceEntry?: SourceEntryInfo | null) => void;
+    onNavigateToEntry: (date: string, index: number, sourceEntry?: SourceEntryInfo | null, author?: string | null) => void;
     tagMetadata: TagMetadataMap;
     t: TranslationFn;
 }>) {
@@ -414,7 +417,8 @@ export function EntryBacklinksSection({
                             type="button"
                             onClick={(event) => {
                                 event.stopPropagation();
-                                onNavigateToEntry(backlinkDate, backlinkIndex, sourceEntry);
+                                // Another member's entry is found among theirs, the reader's own among the reader's
+                                onNavigateToEntry(backlinkDate, backlinkIndex, sourceEntry, backlink.author && !backlink.author.you ? backlink.author.username : null);
                             }}
                             className={`w-full rounded-md border px-3 py-2 text-left transition-colors ${isDark ? 'border-gray-700 bg-gray-950/30 hover:border-blue-500/60 hover:bg-blue-500/10' : 'border-gray-200 bg-white hover:border-blue-300 hover:bg-blue-50'}`}
                         >
@@ -422,6 +426,7 @@ export function EntryBacklinksSection({
                                 <span className={`text-xs font-mono font-semibold ${isDark ? 'text-blue-300' : 'text-blue-700'}`}>
                                     {backlinkDate}{backlinkIndex > 1 ? ` #${backlinkIndex}` : ''}{backlink.time_of_day ? ` ${backlink.time_of_day}` : ''}
                                 </span>
+                                <EntryAuthorChip entry={backlink} t={t} />
                                 {backlink.title && (
                                     <span className={`text-xs font-semibold ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>{backlink.title}</span>
                                 )}

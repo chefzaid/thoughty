@@ -32,6 +32,7 @@ vi.mock("../services/api", () => ({
     bulkOperation: vi.fn(),
     navigateToFirst: vi.fn(),
     navigateByDate: vi.fn(),
+    findEntry: vi.fn(),
     navigateById: vi.fn(),
     toggleFavorite: vi.fn(),
     toggleArchived: vi.fn(),

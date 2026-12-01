@@ -177,7 +177,7 @@ interface EditFormProps {
     onRemoveEditAttachment?: (id: number) => void;
     onSaveEdit: () => void;
     onCancelEdit: () => void;
-    /** Another member's entry of a shared diary: its place, diary, files and readers stay its writer's to change. */
+    /** Another member's entry of a shared diary: its place, diary and readers stay its writer's to change; its pictures and recordings anyone's. */
     othersEntry?: boolean;
     t: TranslationFn;
 }
@@ -397,7 +397,7 @@ export function EditForm({
                     t={t}
                 />
                 {dictation.button}
-                {onAddEditFile && !othersEntry && (
+                {onAddEditFile && (
                     <AttachmentUpload
                         pendingFiles={editPendingFiles || []}
                         uploadedAttachments={editExistingAttachments || []}

@@ -13,6 +13,7 @@ import { EntryReaderService } from './entry-reader.service';
 import { EntryOpenTasksService } from './entry-open-tasks.service';
 import type { Entry } from '@/database/entities';
 import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.service';
+import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 
 /** A saved entry as TypeORM returns it, without the relations a mutation does not load. */
@@ -52,10 +53,10 @@ describe('EntriesService', () => {
   let entryComfortReadsService: Record<string, jest.Mock>;
   let entryReaderService: Record<string, jest.Mock>;
   let entryOpenTasksService: Record<string, jest.Mock>;
-  let sharedDiaries: { isSharedWith: jest.Mock };
+  let sharedDiaries: ReturnType<typeof sharedDiaryAccessStub>;
 
   beforeEach(async () => {
-    sharedDiaries = { isSharedWith: jest.fn().mockResolvedValue(false) };
+    sharedDiaries = sharedDiaryAccessStub();
     entryListService = { getEntries: jest.fn() };
     entriesQueryService = {
       getDates: jest.fn(),
@@ -143,16 +144,22 @@ describe('EntriesService', () => {
     jest.clearAllMocks();
   });
 
-  it('reads a shared diary’s list fresh each time, as its other members write in it', async () => {
+  it('reads a list holding other members’ entries fresh each time, as they write in it', async () => {
     entryListService.getEntries.mockResolvedValue({ entries: [] });
-    sharedDiaries.isSharedWith.mockResolvedValueOnce(true);
+    sharedDiaries.shared.push(7);
 
+    // The shared diary, and All diaries while one is shared with the writer
     await service.getEntries(1, { diaryId: 7 });
-    expect(sharedDiaries.isSharedWith).toHaveBeenCalledWith(1, 7);
+    await service.getEntries(1, {});
+    expect(sharedDiaries.readScope).toHaveBeenCalledWith(1, 7);
+    expect(entryListService.getEntries).toHaveBeenCalledWith(1, { diaryId: 7 }, expect.objectContaining({ sharedDiaryIds: [7] }));
     expect(entryListCacheService.getOrLoad).not.toHaveBeenCalled();
 
     await service.getEntries(1, { diaryId: 8 });
     expect(entryListCacheService.getOrLoad).toHaveBeenCalledTimes(1);
+    sharedDiaries.shared.length = 0;
+    await service.getEntries(1, {});
+    expect(entryListCacheService.getOrLoad).toHaveBeenCalledTimes(2);
   });
 
   it('reads the list through the cache, which loads it from EntryListService when stale', async () => {
@@ -162,7 +169,7 @@ describe('EntriesService', () => {
     const result = await service.getEntries(1, { after: '1_2024-01-15__1_4', limit: 10 });
 
     expect(entryListCacheService.getOrLoad).toHaveBeenCalledWith(1, { after: '1_2024-01-15__1_4', limit: 10 }, expect.any(Function));
-    expect(entryListService.getEntries).toHaveBeenCalledWith(1, { after: '1_2024-01-15__1_4', limit: 10 });
+    expect(entryListService.getEntries).toHaveBeenCalledWith(1, { after: '1_2024-01-15__1_4', limit: 10 }, expect.objectContaining({ sharedDiaryIds: [] }));
     expect(result).toBe(expected);
   });
 
@@ -249,6 +256,17 @@ describe('EntriesService', () => {
 
     expect(result).toEqual({ found: true, entryId: 1, entry: expect.objectContaining({ id: 1, diary_id: 2, is_favorite: false }) });
     expect(result.entry).not.toHaveProperty('isFavorite');
+    expect(result.entry).not.toHaveProperty('author');
+  });
+
+  it('says who wrote an entry found in a diary shared with the writer', async () => {
+    const entry = { ...savedEntry(), userId: 6, user: { id: 6, username: 'ben', avatarUrl: null } };
+    entryLookupService.getEntryByDate.mockResolvedValue({ found: true, entry, entryId: 1, shared: true });
+
+    const result = await service.getEntryByDate(1, { id: 1 });
+
+    expect(result.entry?.author).toEqual({ id: 6, username: 'ben', avatarUrl: null, you: false, formerMember: false });
+    expect(result).not.toHaveProperty('shared');
   });
 
   it('delegates getBacklinks to EntryLookupService', async () => {

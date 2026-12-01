@@ -56,6 +56,13 @@ describe('entryReplyDraft', () => {
   it('links to entry #1 when the entry has no number', () => {
     expect(entryReference({ date: '2024-03-04' })).toBe('[[2024-03-04#1]]');
   });
+
+  it('names the writer of another member’s entry of a shared diary, whose numbering the link uses', () => {
+    const author = { id: 2, username: 'maya', avatarUrl: null, you: false, formerMember: false };
+    expect(entryReference({ date: '2024-03-04', index: 2, author })).toBe('[[2024-03-04#2@maya]]');
+    expect(entryReference({ date: '2024-03-04', index: 2, author: { ...author, you: true } })).toBe('[[2024-03-04#2]]');
+    expect(entryReplyDraft({ ...entry, author }, 'en')?.text).toContain('[[2024-03-04#2@maya]]');
+  });
 });
 
 describe('feedEntryDraft', () => {

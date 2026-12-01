@@ -42,7 +42,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'Les entrées de la corbeille et les capsules temporelles scellées ne sont jamais trouvées.',
-    'La recherche reste rapide sur les très grands journaux, mais elle ne porte que sur vos propres entrées.',
+    'La recherche reste rapide sur les très grands journaux. Elle porte sur vos propres entrées et sur celles des journaux partagés avec vous, chacune avec son auteur.',
   ],
 };
 

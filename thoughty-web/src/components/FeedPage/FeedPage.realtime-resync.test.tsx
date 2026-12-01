@@ -63,7 +63,7 @@ function serve(pages: { shown: ReturnType<typeof entry>[]; newest: ReturnType<ty
 }
 
 const changes = (changed: Partial<RealtimeChanges>): RealtimeChanges => ({
-  resync: false, conversations: new Set(), activity: false, entries: new Set(), feed: false, ...changed,
+  resync: false, conversations: new Set(), activity: false, entries: new Set(), feed: false, diaries: new Set(), ...changed,
 });
 
 const checks = () => fetchPublicFeed.mock.calls.filter(([scope, , limit]) => scope === 'following' && limit === 1);

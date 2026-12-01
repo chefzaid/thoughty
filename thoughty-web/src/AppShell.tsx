@@ -7,6 +7,7 @@ import { AiConsentContext } from './components/DiaryAi/aiConsentContext';
 import NotificationsMenu from './components/Notifications/NotificationsMenu';
 import { useUnreadMessages } from './components/Messages/useMessages';
 import RealtimeProvider from './components/Realtime/RealtimeProvider';
+import { useSharedDiaryRealtime } from './components/SharedDiaries/useSharedDiaryRealtime';
 import IntroPage from './components/IntroPage/IntroPage';
 import { DisplayLanguageContext } from './contexts/displayLanguage';
 import { useAppShellModel, type AppShellModel } from './hooks/useAppShellModel';
@@ -45,9 +46,13 @@ interface SignedInLayoutProps {
   children: ReactNode;
 }
 
-/** The signed-in layout, with the notifications bell and the count of unread messages in its navigation. */
+/**
+ * The signed-in layout, with the notifications bell and the count of unread messages in its navigation; a change
+ * pushed for a diary shared with the writer reads the journal again.
+ */
 function SignedInLayoutContent({ layoutProps, children }: Readonly<SignedInLayoutProps>) {
   const unreadMessages = useUnreadMessages();
+  useSharedDiaryRealtime();
   return (
     <AuthenticatedAppLayout
       {...layoutProps}

@@ -28,6 +28,7 @@ const article: HelpArticle = {
     'La recherche par sens utilise l’IA. **Sens** n’apparaît que si l’IA est activée sur le serveur et pour le journal où vous êtes.',
     'Avec **Tous les journaux**, les journaux dont l’IA est désactivée sont laissés de côté, et le résultat le dit.',
     'Seules vos 100 entrées les plus récentes sont lues. Le résultat le dit quand des entrées ont été laissées de côté.',
+    'Dans un journal partagé avec vous, les entrées des autres membres sont aussi cherchées, mais seulement avec la clé d’IA de Thoughty : avec votre propre clé OpenRouter, seules les vôtres le sont.',
   ],
 };
 

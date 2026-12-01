@@ -42,7 +42,7 @@ const chat = (overrides: Partial<SharedAiChat> = {}): SharedAiChat => ({
 });
 
 const changes = (changed: Partial<RealtimeChanges>): RealtimeChanges => ({
-  resync: false, conversations: new Set(), activity: false, entries: new Set(), feed: false, ...changed,
+  resync: false, conversations: new Set(), activity: false, entries: new Set(), feed: false, diaries: new Set(), ...changed,
 });
 
 describe('A shared AI chat', () => {

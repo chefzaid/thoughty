@@ -9,11 +9,13 @@ import { GetFirstEntryQueryDto, GetEntryByDateQueryDto, EntryBacklinksResponseDt
 import { entryContentReferencesTarget } from './entry-references.util';
 import { applyEntryListFilters, applyEntryMonthFilter } from './entry-list-filters';
 import { EntrySearchService } from './entry-search.service';
-import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { SharedDiaryAccessService, entryReadScope } from '@/modules/shared-diaries/shared-diary-access.service';
+import { ENTRY_AUTHOR_COLUMNS, entryAuthorOf } from './entry-author';
 
 /**
  * Finding one entry in the journal: the first entry of a year or month, an entry by its date and
- * same-day index (or id), and the entries that refer to it. The list opens around the entry found.
+ * same-day index (or id), and the entries that refer to it. The list opens around the entry found. Each reads the
+ * writer's entries and those of the diaries shared with them, as the list does (ADR 0026).
  */
 @Injectable()
 export class EntryLookupService {
@@ -38,18 +40,22 @@ export class EntryLookupService {
     months: string[];
   }> {
     const { year, month } = query;
+    // Like the list: the writer's entries, and those of the diaries shared with them (ADR 0026)
+    const shared = await this.sharedDiaries.sharedDiaryIds(userId);
+    const everywhere = entryReadScope(userId, shared);
+    const listed = entryReadScope(userId, shared, query.diaryId);
 
     const [yearsResult, monthsResult] = await Promise.all([
       this.entryRepository
         .createQueryBuilder('e')
         .select('DISTINCT EXTRACT(YEAR FROM e.date)', 'year')
-        .where('e.user_id = :userId', { userId })
+        .where(everywhere.where, everywhere.parameters)
         .orderBy('year', 'DESC')
         .getRawMany(),
       this.entryRepository
         .createQueryBuilder('e')
         .select("DISTINCT TO_CHAR(e.date, 'YYYY-MM')", 'month')
-        .where('e.user_id = :userId', { userId })
+        .where(everywhere.where, everywhere.parameters)
         .orderBy('month', 'DESC')
         .getRawMany(),
     ]);
@@ -64,7 +70,7 @@ export class EntryLookupService {
       this.entryRepository
         .createQueryBuilder('e')
         .select('e.id')
-        .where('e.user_id = :userId', { userId })
+        .where(listed.where, listed.parameters)
         .orderBy('e.date', 'ASC'),
       'e',
     ).limit(1);
@@ -80,6 +86,11 @@ export class EntryLookupService {
     return firstEntryId ? { found: true, entryId: firstEntryId, years, months } : { found: false, years, months };
   }
 
+  /**
+   * An entry by its id, or by its day and number: the writer's own, or with `author` another member's in a diary shared
+   * with them (ADR 0026), whose entries are numbered apart; another writer's that the writer may not reach is not
+   * found. `shared` says whether it is in a diary shared with the writer, whose view then opens it.
+   */
   async getEntryByDate(
     userId: number,
     query: GetEntryByDateQueryDto,
@@ -88,57 +99,85 @@ export class EntryLookupService {
     entry?: Entry;
     entryId?: number;
     error?: string;
+    shared?: boolean;
   }> {
-    const { date, index = 1, id } = query;
-
-    let entry: Entry | null;
-
-    if (id) {
-      // An entry by its id may be another member's in a diary shared with the writer (ADR 0026)
-      entry =
-        (await this.entryRepository.findOne({ where: { userId, id } })) ?? (await this.sharedDiaries.findMemberEntry(userId, id));
-    } else {
-      if (!date) {
-        return { found: false, error: 'Date is required' };
-      }
-      entry = await this.entryRepository.findOne({
-        where: { userId, date, index },
-      });
+    const { date, index = 1, id, author } = query;
+    if (!id && !date) {
+      return { found: false, error: 'Date is required' };
     }
+
+    const shared = await this.sharedDiaries.sharedDiaryIds(userId);
+    const scope = entryReadScope(userId, shared);
+    const qb = this.entryRepository
+      .createQueryBuilder('e')
+      .leftJoin('e.user', 'au')
+      .leftJoin('e.formerAuthor', 'fa')
+      .addSelect(ENTRY_AUTHOR_COLUMNS)
+      .where(scope.where, scope.parameters);
+    if (id) {
+      qb.andWhere('e.id = :id', { id });
+    } else {
+      // Each writer numbers their own entries: the date and number name the given writer's, else the reader's
+      qb.andWhere('e.date = :date AND e.index = :index', { date, index });
+      if (author) {
+        qb.andWhere('au.username = :author', { author });
+      } else {
+        qb.andWhere('e.user_id = :userId');
+      }
+    }
+    const entry = await qb.getOne();
 
     if (!entry) {
       return { found: false, error: 'Entry not found' };
     }
 
-    return { found: true, entry, entryId: entry.id };
+    return { found: true, entry, entryId: entry.id, shared: entry.diaryId !== null && shared.includes(entry.diaryId) };
   }
 
+  /**
+   * The entries that link to the given one: among the writer's own, and in a diary shared with them every member's
+   * entry they may reach (ADR 0026). A link without a writer's name names its own writer's entry; one with
+   * `@username` that writer's.
+   */
   async getBacklinks(userId: number, entryId: number): Promise<EntryBacklinksResponseDto> {
-    const targetEntry = await this.entryRepository.findOne({
-      where: { id: entryId, userId },
-    });
+    const targetEntry = await this.entryRepository
+      .createQueryBuilder('e')
+      .leftJoin('e.user', 'au')
+      .addSelect(['au.id', 'au.username'])
+      .where('e.id = :entryId', { entryId })
+      .andWhere(await this.sharedDiaries.entryScope('e', ':userId'), { userId })
+      .getOne();
 
     if (!targetEntry) {
       throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
     }
     assertEntryUnlocked(targetEntry);
 
-    const targetDate = this.normalizeEntryDate(targetEntry.date);
-    const targetIndex = targetEntry.index || 1;
-
+    const target = {
+      date: this.normalizeEntryDate(targetEntry.date),
+      index: targetEntry.index || 1,
+      authorUsername: targetEntry.user?.username ?? null,
+    };
+    const shared = await this.sharedDiaries.sharedDiaryIds(userId);
+    const scope = entryReadScope(userId, shared);
     const candidates = this.entryRepository
       .createQueryBuilder('e')
       .leftJoinAndSelect('e.diary', 'd')
-      .where('e.user_id = :userId', { userId })
+      .leftJoin('e.user', 'au')
+      .leftJoin('e.formerAuthor', 'fa')
+      .addSelect(ENTRY_AUTHOR_COLUMNS)
+      .where(scope.where, scope.parameters)
       .andWhere('e.id != :entryId', { entryId })
-      .andWhere('e.content ILIKE :targetDate', { targetDate: `%${targetDate}%` })
+      .andWhere('e.content ILIKE :targetDate', { targetDate: `%${target.date}%` })
       .orderBy('e.date', 'DESC');
     addSameDayOrder(candidates, 'e');
     hideLockedEntries(candidates, userId);
 
     return {
       backlinks: (await candidates.getMany())
-        .filter((entry) => entryContentReferencesTarget(entry.content, targetDate, targetIndex))
+        .filter((entry) =>
+          entryContentReferencesTarget(entry.content, { ...target, sameAuthor: entry.userId === targetEntry.userId }),
+        )
         .map((entry) => ({
           id: entry.id,
           date: entry.date,
@@ -155,6 +194,7 @@ export class EntryLookupService {
           diary_name: entry.diary?.name,
           diary_icon: entry.diary?.icon,
           diary_color: entry.diary?.color ?? undefined,
+          ...(entry.diaryId !== null && shared.includes(entry.diaryId) ? { author: entryAuthorOf(entry, userId) } : {}),
         })),
     };
   }

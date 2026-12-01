@@ -73,11 +73,13 @@ export class EntriesQueryService {
     return { tags: rows.map(({ tag, count }) => ({ tag, count: Number(count) })) };
   }
 
+  /** The days that hold an entry the journal lists: the writer's, and those of the diaries shared with them. */
   async getDates(userId: number): Promise<{ dates: string[] }> {
+    const scope = await this.sharedDiaries.readScope(userId);
     const result = await this.entryRepository
       .createQueryBuilder('e')
       .select("DISTINCT TO_CHAR(e.date, 'YYYY-MM-DD')", 'date')
-      .where('e.user_id = :userId', { userId })
+      .where(scope.where, scope.parameters)
       .orderBy('date', 'DESC')
       .getRawMany();
 

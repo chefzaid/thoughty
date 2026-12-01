@@ -81,7 +81,7 @@ interface EntriesListProps extends EntryCardActions {
     onAddEditFile?: (file: File) => void;
     onRemoveEditPendingFile?: (index: number) => void;
     onRemoveEditAttachment?: (id: number) => void;
-    onNavigateToEntry: (date: string, index: number, sourceEntry?: SourceEntryInfo | null) => void;
+    onNavigateToEntry: (date: string, index: number, sourceEntry?: SourceEntryInfo | null, author?: string | null) => void;
     sourceEntry: SourceEntryInfo | null;
     targetEntryId: number | null;
     activeTargetId: number | null;

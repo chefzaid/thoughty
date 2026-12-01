@@ -146,7 +146,7 @@ describe('useNotifications', () => {
       return () => undefined;
     });
     const changes = (changed: Partial<RealtimeChanges>): RealtimeChanges => ({
-      resync: false, conversations: new Set(), activity: false, entries: new Set(), feed: false, ...changed,
+      resync: false, conversations: new Set(), activity: false, entries: new Set(), feed: false, diaries: new Set(), ...changed,
     });
     const wrapper = ({ children }: { children: ReactNode }) =>
       createElement(RealtimeContext, { value: { connected: true, subscribe } }, children);

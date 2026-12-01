@@ -1,3 +1,4 @@
+import { isOtherMembersEntry } from '../SharedDiaries/sharedEntries';
 import type { Entry, TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 import { formatJournalDate, writersToday } from '../../utils/entryDate';
@@ -46,9 +47,13 @@ export function replyQuote(content: string, format: 'plain' | 'markdown' = 'plai
   return cutOnWord(sentence, REPLY_QUOTE_LENGTH);
 }
 
-/** The `[[date#n]]` link to an entry, which its backlinks are found by. */
-export function entryReference(entry: Pick<Entry, 'date' | 'index'>): string {
-  return `[[${extractDate(entry.date)}#${entry.index ?? 1}]]`;
+/**
+ * The `[[date#n]]` link to an entry, which its backlinks are found by; `[[date#n@username]]` for another member's entry
+ * of a shared diary (ADR 0026), as each writer numbers their own entries.
+ */
+export function entryReference(entry: Pick<Entry, 'date' | 'index'> & Partial<Pick<Entry, 'author'>>): string {
+  const writer = isOtherMembersEntry(entry) && entry.author?.username ? `@${entry.author.username}` : '';
+  return `[[${extractDate(entry.date)}#${entry.index ?? 1}${writer}]]`;
 }
 
 /**
@@ -74,7 +79,7 @@ export function replyLabel(entry: Pick<Entry, 'date' | 'index'>, language: Langu
  * A sealed time capsule gives nothing.
  */
 export function entryReplyDraft(
-  entry: Pick<Entry, 'content' | 'date' | 'index' | 'format' | 'sealed_until'>,
+  entry: Pick<Entry, 'content' | 'date' | 'index' | 'format' | 'sealed_until'> & Partial<Pick<Entry, 'author'>>,
   language: Language,
 ): EntryReplyDraft | null {
   if (entry.sealed_until) {

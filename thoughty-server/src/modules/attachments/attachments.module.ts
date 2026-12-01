@@ -1,3 +1,4 @@
+import { SharedDiariesModule } from '@/modules/shared-diaries/shared-diaries.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Attachment, Entry } from '@/database/entities';
@@ -10,7 +11,7 @@ import { AiModule } from '@/modules/ai/ai.module';
 import { UserConfigModule } from '@/modules/config';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Attachment, Entry]), AiModule, UserConfigModule],
+  imports: [TypeOrmModule.forFeature([Attachment, Entry]), AiModule, UserConfigModule, SharedDiariesModule],
   controllers: [AttachmentsController],
   providers: [AttachmentsService, AudioTranscriptionService, LocalTranscriptService, VideoPosterService],
   exports: [AttachmentsService],

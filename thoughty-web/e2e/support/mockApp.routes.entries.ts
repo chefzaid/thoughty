@@ -1,4 +1,4 @@
-import { isMemberEntry, isSharedWithReader, revisionBefore } from './mockApp.routes.shared-diaries';
+import { isMemberEntry, readableEntries, revisionBefore } from './mockApp.routes.shared-diaries';
 import {
   moveToTrash,
   sortEntries,
@@ -43,11 +43,8 @@ export function getFilteredEntries(
   state: MockAppState,
   searchParams: URLSearchParams,
 ): { filtered: MockEntry[]; searchResults: Map<number, MockSearchResult> | null; leadOf: (entry: MockEntry) => number } {
-  // Like `EntryListService`, only the writer's own entries, and in a diary shared with them every member's
-  const sharedDiaryId = Number(searchParams.get('diaryId'));
-  let filtered = sortEntries(isSharedWithReader(state, sharedDiaryId)
-    ? state.entries.filter((entry) => isOwnEntry(entry, state) || (entry.diaryId === sharedDiaryId && isMemberEntry(state, entry)))
-    : ownEntries(state));
+  // Like `EntryListService`, the writer's own entries, and those of the diaries shared with them (or the one read)
+  let filtered = sortEntries(readableEntries(state, Number(searchParams.get('diaryId')) || null));
   const search = (searchParams.get('search') || '').trim();
   const sort = searchParams.get('sort') || 'relevance';
   const tags = (searchParams.get('tags') || '').split(',').filter(Boolean);

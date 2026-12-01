@@ -123,7 +123,7 @@ export const journalTranslations: Record<Language, Record<JournalTranslationKey,
     entryNotFoundMessage:
       "This entry may have been deleted, or the link is no longer valid.",
     entryReferenceHint:
-      'Tip: Reference other entries by writing "[[yyyy-mm-dd]]" or "[[yyyy-mm-dd#X]]" where X is the index of the entry for that day, and mention someone with "@name"',
+      'Tip: Reference other entries by writing "[[yyyy-mm-dd]]" or "[[yyyy-mm-dd#X]]" where X is the index of the entry for that day ("[[yyyy-mm-dd#X@writer]]" for a co-writer\'s entry in a shared diary), and mention someone with "@name"',
     highlightsTitle: "Highlights",
     randomThought: "Random Thought",
     onThisDay: "On This Day",
@@ -230,7 +230,7 @@ export const journalTranslations: Record<Language, Record<JournalTranslationKey,
     entryNotFoundMessage:
       "Cette entrée a peut-être été supprimée, ou le lien n'est plus valide.",
     entryReferenceHint:
-      'Astuce : Référencez d\'autres entrées en écrivant "[[yyyy-mm-dd]]" ou "[[yyyy-mm-dd#X]]" où X est l\'index de l\'entrée pour ce jour, et mentionnez quelqu\'un avec « @nom »',
+      'Astuce : Référencez d\'autres entrées en écrivant "[[yyyy-mm-dd]]" ou "[[yyyy-mm-dd#X]]" où X est l\'index de l\'entrée pour ce jour (« [[yyyy-mm-dd#X@auteur]] » pour l\'entrée d\'un coauteur dans un journal partagé), et mentionnez quelqu\'un avec « @nom »',
     highlightsTitle: "Moments forts",
     randomThought: "Pensée aléatoire",
     onThisDay: "Ce jour-là",

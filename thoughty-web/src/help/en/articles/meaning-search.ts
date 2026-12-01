@@ -28,6 +28,7 @@ const article: HelpArticle = {
     'Meaning search uses AI. **Meaning** only shows while AI is on for the server and for the diary you are in.',
     'With **All Diaries**, diaries whose AI is off are left out, and the result says so.',
     'Only your 100 newest entries are read. The result says when entries were left out.',
+    'In a diary shared with you, the other members’ entries are searched too, but only with Thoughty’s own AI key: with an OpenRouter key of your own, only your entries are.',
   ],
 };
 

@@ -3209,6 +3209,17 @@
             "schema": {
               "type": "number"
             }
+          },
+          {
+            "name": "author",
+            "required": false,
+            "in": "query",
+            "description": "The username of the writer whose entry the date and index name (`[[date#n@username]]`, or a link in their entry): another member of a diary shared with you, whose entries are numbered apart from yours (ADR 0026). Left out: yours",
+            "schema": {
+              "maxLength": 50,
+              "example": "maya",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -3745,7 +3756,14 @@
                       "is_pinned": true,
                       "diary_name": "Daily Journal",
                       "diary_icon": "journal",
-                      "diary_color": "#2A9D8F"
+                      "diary_color": "#2A9D8F",
+                      "author": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null,
+                        "you": false,
+                        "formerMember": false
+                      }
                     }
                   ]
                 }
@@ -6632,6 +6650,720 @@
         ]
       }
     },
+    "/api/diary-invites": {
+      "get": {
+        "operationId": "DiaryInvitesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The invites, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaryInvitesResponseDto"
+                },
+                "example": {
+                  "invites": [
+                    {
+                      "diary": {
+                        "id": 12,
+                        "name": "Our family",
+                        "icon": "📓",
+                        "color": "#2A9D8F"
+                      },
+                      "owner": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      },
+                      "invitedAt": "2026-12-01T09:30:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the invites to write in other writers’ diaries waiting for your answer",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
+    "/api/diary-invites/{diaryId}/accept": {
+      "post": {
+        "operationId": "DiaryInvitesController_accept",
+        "parameters": [
+          {
+            "name": "diaryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The diary you joined",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedDiaryDto"
+                },
+                "example": {
+                  "id": 1,
+                  "userId": 1,
+                  "name": "Daily Journal",
+                  "icon": "journal",
+                  "color": "#2A9D8F",
+                  "visibility": "private",
+                  "isDefault": true,
+                  "position": 1,
+                  "goalType": "entries_per_week",
+                  "goalTarget": 3,
+                  "defaultTemplateId": "builtin-gratitude",
+                  "isLocked": false,
+                  "aiMode": "on",
+                  "createdAt": "2026-06-24T10:00:00.000Z",
+                  "coWriterCount": 0,
+                  "owner": {
+                    "id": 2,
+                    "username": "maya",
+                    "avatarUrl": null
+                  },
+                  "joinedAt": "2026-12-01T10:00:00.000Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No invite to this diary is waiting for you (`SHARED_DIARY_INVITE_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No invite to this diary is waiting for you (`SHARED_DIARY_INVITE_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept an invite: the diary joins your diaries, and you write in it with its members",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
+    "/api/diary-invites/{diaryId}": {
+      "delete": {
+        "operationId": "DiaryInvitesController_decline",
+        "parameters": [
+          {
+            "name": "diaryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The invite is gone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No invite to this diary is waiting for you (`SHARED_DIARY_INVITE_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No invite to this diary is waiting for you (`SHARED_DIARY_INVITE_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Decline an invite",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
+    "/api/diaries/shared": {
+      "get": {
+        "operationId": "DiaryMembersController_sharedWithMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The diaries, in the order you joined them",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SharedDiaryDto"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "userId": 1,
+                    "name": "Daily Journal",
+                    "icon": "journal",
+                    "color": "#2A9D8F",
+                    "visibility": "private",
+                    "isDefault": true,
+                    "position": 1,
+                    "goalType": "entries_per_week",
+                    "goalTarget": 3,
+                    "defaultTemplateId": "builtin-gratitude",
+                    "isLocked": false,
+                    "aiMode": "on",
+                    "createdAt": "2026-06-24T10:00:00.000Z",
+                    "coWriterCount": 0,
+                    "owner": {
+                      "id": 2,
+                      "username": "maya",
+                      "avatarUrl": null
+                    },
+                    "joinedAt": "2026-12-01T10:00:00.000Z"
+                  }
+                ]
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the diaries other writers shared with you, which you write in as a co-writer",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
+    "/api/diaries/{diaryId}/members": {
+      "get": {
+        "operationId": "DiaryMembersController_list",
+        "parameters": [
+          {
+            "name": "diaryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The members",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaryMembersResponseDto"
+                },
+                "example": {
+                  "members": [
+                    {
+                      "writer": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      },
+                      "role": "coWriter",
+                      "status": "active",
+                      "invitedAt": "2026-12-01T09:30:00.000Z",
+                      "joinedAt": "2026-12-01T10:00:00.000Z"
+                    }
+                  ],
+                  "isOwner": true,
+                  "limit": 20
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the writers of a diary you own or write in, and the pending invites",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
+    "/api/diaries/{diaryId}/members/{userId}": {
+      "put": {
+        "operationId": "DiaryMembersController_invite",
+        "parameters": [
+          {
+            "name": "diaryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The members, the invite included",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaryMembersResponseDto"
+                },
+                "example": {
+                  "members": [
+                    {
+                      "writer": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      },
+                      "role": "coWriter",
+                      "status": "active",
+                      "invitedAt": "2026-12-01T09:30:00.000Z",
+                      "joinedAt": "2026-12-01T10:00:00.000Z"
+                    }
+                  ],
+                  "isOwner": true,
+                  "limit": 20
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You write in this diary as a co-writer: only its owner does this (`SHARED_DIARY_OWNER_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "You write in this diary as a co-writer: only its owner does this (`SHARED_DIARY_OWNER_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`), or a writer who does not follow you, whom you do not follow or with a block either way (`USER_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`), or a writer who does not follow you, whom you do not follow or with a block either way (`USER_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Your default diary, a locked diary or your memoir's (`SHARED_DIARY_NOT_SHAREABLE`), a writer already in it or invited, or yourself (`SHARED_DIARY_ALREADY_MEMBER`), or 20 writers already, invites included (`SHARED_DIARY_FULL`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "Your default diary, a locked diary or your memoir's (`SHARED_DIARY_NOT_SHAREABLE`), a writer already in it or invited, or yourself (`SHARED_DIARY_ALREADY_MEMBER`), or 20 writers already, invites included (`SHARED_DIARY_FULL`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Invite a writer who follows you and whom you follow to write in your diary; they accept or decline",
+        "tags": [
+          "Shared diaries"
+        ]
+      },
+      "delete": {
+        "operationId": "DiaryMembersController_remove",
+        "parameters": [
+          {
+            "name": "diaryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The members left",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaryMembersResponseDto"
+                },
+                "example": {
+                  "members": [
+                    {
+                      "writer": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      },
+                      "role": "coWriter",
+                      "status": "active",
+                      "invitedAt": "2026-12-01T09:30:00.000Z",
+                      "joinedAt": "2026-12-01T10:00:00.000Z"
+                    }
+                  ],
+                  "isOwner": true,
+                  "limit": 20
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Yourself: the owner stays in their diary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Yourself: the owner stays in their diary",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You write in this diary as a co-writer: only its owner does this (`SHARED_DIARY_OWNER_ONLY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "You write in this diary as a co-writer: only its owner does this (`SHARED_DIARY_OWNER_ONLY`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`), or no such member or invite (`USER_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`), or no such member or invite (`USER_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel an invite to your diary, or remove a co-writer: the entries they wrote stay in it, as yours",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
+    "/api/diaries/{diaryId}/membership": {
+      "delete": {
+        "operationId": "DiaryMembersController_leave",
+        "parameters": [
+          {
+            "name": "diaryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "You left the diary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Your own diary: the owner stays in it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Your own diary: the owner stays in it",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "You are not in this diary (`DIARY_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "You are not in this diary (`DIARY_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave a diary shared with you: the entries you wrote in it stay there, as its owner’s",
+        "tags": [
+          "Shared diaries"
+        ]
+      }
+    },
     "/api/entries/{id}/reread-reminder": {
       "put": {
         "description": "Sets the entry’s reread reminder, or replaces the one it has: from that day (on the writer’s clock) Highlights shows the entry with \"You asked to reread this\" until it is marked done.",
@@ -7355,720 +8087,6 @@
         "summary": "Who the current user’s entry is shared with (empty unless it is shared with selected people)",
         "tags": [
           "Entries"
-        ]
-      }
-    },
-    "/api/diary-invites": {
-      "get": {
-        "operationId": "DiaryInvitesController_list",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The invites, newest first",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DiaryInvitesResponseDto"
-                },
-                "example": {
-                  "invites": [
-                    {
-                      "diary": {
-                        "id": 12,
-                        "name": "Our family",
-                        "icon": "📓",
-                        "color": "#2A9D8F"
-                      },
-                      "owner": {
-                        "id": 2,
-                        "username": "maya",
-                        "avatarUrl": null
-                      },
-                      "invitedAt": "2026-12-01T09:30:00.000Z"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 503,
-                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-                  "error": "Service Unavailable",
-                  "code": "SERVICE_UNAVAILABLE"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List the invites to write in other writers’ diaries waiting for your answer",
-        "tags": [
-          "Shared diaries"
-        ]
-      }
-    },
-    "/api/diary-invites/{diaryId}/accept": {
-      "post": {
-        "operationId": "DiaryInvitesController_accept",
-        "parameters": [
-          {
-            "name": "diaryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The diary you joined",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SharedDiaryDto"
-                },
-                "example": {
-                  "id": 1,
-                  "userId": 1,
-                  "name": "Daily Journal",
-                  "icon": "journal",
-                  "color": "#2A9D8F",
-                  "visibility": "private",
-                  "isDefault": true,
-                  "position": 1,
-                  "goalType": "entries_per_week",
-                  "goalTarget": 3,
-                  "defaultTemplateId": "builtin-gratitude",
-                  "isLocked": false,
-                  "aiMode": "on",
-                  "createdAt": "2026-06-24T10:00:00.000Z",
-                  "coWriterCount": 0,
-                  "owner": {
-                    "id": 2,
-                    "username": "maya",
-                    "avatarUrl": null
-                  },
-                  "joinedAt": "2026-12-01T10:00:00.000Z"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No invite to this diary is waiting for you (`SHARED_DIARY_INVITE_NOT_FOUND`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "No invite to this diary is waiting for you (`SHARED_DIARY_INVITE_NOT_FOUND`)",
-                  "error": "Not Found",
-                  "code": "NOT_FOUND"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 503,
-                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-                  "error": "Service Unavailable",
-                  "code": "SERVICE_UNAVAILABLE"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Accept an invite: the diary joins your diaries, and you write in it with its members",
-        "tags": [
-          "Shared diaries"
-        ]
-      }
-    },
-    "/api/diary-invites/{diaryId}": {
-      "delete": {
-        "operationId": "DiaryInvitesController_decline",
-        "parameters": [
-          {
-            "name": "diaryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The invite is gone",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto"
-                },
-                "example": {
-                  "success": true
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No invite to this diary is waiting for you (`SHARED_DIARY_INVITE_NOT_FOUND`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "No invite to this diary is waiting for you (`SHARED_DIARY_INVITE_NOT_FOUND`)",
-                  "error": "Not Found",
-                  "code": "NOT_FOUND"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 503,
-                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-                  "error": "Service Unavailable",
-                  "code": "SERVICE_UNAVAILABLE"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Decline an invite",
-        "tags": [
-          "Shared diaries"
-        ]
-      }
-    },
-    "/api/diaries/shared": {
-      "get": {
-        "operationId": "DiaryMembersController_sharedWithMe",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The diaries, in the order you joined them",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SharedDiaryDto"
-                  }
-                },
-                "example": [
-                  {
-                    "id": 1,
-                    "userId": 1,
-                    "name": "Daily Journal",
-                    "icon": "journal",
-                    "color": "#2A9D8F",
-                    "visibility": "private",
-                    "isDefault": true,
-                    "position": 1,
-                    "goalType": "entries_per_week",
-                    "goalTarget": 3,
-                    "defaultTemplateId": "builtin-gratitude",
-                    "isLocked": false,
-                    "aiMode": "on",
-                    "createdAt": "2026-06-24T10:00:00.000Z",
-                    "coWriterCount": 0,
-                    "owner": {
-                      "id": 2,
-                      "username": "maya",
-                      "avatarUrl": null
-                    },
-                    "joinedAt": "2026-12-01T10:00:00.000Z"
-                  }
-                ]
-              }
-            }
-          },
-          "503": {
-            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 503,
-                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-                  "error": "Service Unavailable",
-                  "code": "SERVICE_UNAVAILABLE"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List the diaries other writers shared with you, which you write in as a co-writer",
-        "tags": [
-          "Shared diaries"
-        ]
-      }
-    },
-    "/api/diaries/{diaryId}/members": {
-      "get": {
-        "operationId": "DiaryMembersController_list",
-        "parameters": [
-          {
-            "name": "diaryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The members",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DiaryMembersResponseDto"
-                },
-                "example": {
-                  "members": [
-                    {
-                      "writer": {
-                        "id": 2,
-                        "username": "maya",
-                        "avatarUrl": null
-                      },
-                      "role": "coWriter",
-                      "status": "active",
-                      "invitedAt": "2026-12-01T09:30:00.000Z",
-                      "joinedAt": "2026-12-01T10:00:00.000Z"
-                    }
-                  ],
-                  "isOwner": true,
-                  "limit": 20
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`)",
-                  "error": "Not Found",
-                  "code": "NOT_FOUND"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 503,
-                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-                  "error": "Service Unavailable",
-                  "code": "SERVICE_UNAVAILABLE"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List the writers of a diary you own or write in, and the pending invites",
-        "tags": [
-          "Shared diaries"
-        ]
-      }
-    },
-    "/api/diaries/{diaryId}/members/{userId}": {
-      "put": {
-        "operationId": "DiaryMembersController_invite",
-        "parameters": [
-          {
-            "name": "diaryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "userId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The members, the invite included",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DiaryMembersResponseDto"
-                },
-                "example": {
-                  "members": [
-                    {
-                      "writer": {
-                        "id": 2,
-                        "username": "maya",
-                        "avatarUrl": null
-                      },
-                      "role": "coWriter",
-                      "status": "active",
-                      "invitedAt": "2026-12-01T09:30:00.000Z",
-                      "joinedAt": "2026-12-01T10:00:00.000Z"
-                    }
-                  ],
-                  "isOwner": true,
-                  "limit": 20
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "You write in this diary as a co-writer: only its owner does this (`SHARED_DIARY_OWNER_ONLY`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 403,
-                  "message": "You write in this diary as a co-writer: only its owner does this (`SHARED_DIARY_OWNER_ONLY`)",
-                  "error": "Forbidden",
-                  "code": "FORBIDDEN"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`), or a writer who does not follow you, whom you do not follow or with a block either way (`USER_NOT_FOUND`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`), or a writer who does not follow you, whom you do not follow or with a block either way (`USER_NOT_FOUND`)",
-                  "error": "Not Found",
-                  "code": "NOT_FOUND"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Your default diary, a locked diary or your memoir's (`SHARED_DIARY_NOT_SHAREABLE`), a writer already in it or invited, or yourself (`SHARED_DIARY_ALREADY_MEMBER`), or 20 writers already, invites included (`SHARED_DIARY_FULL`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 409,
-                  "message": "Your default diary, a locked diary or your memoir's (`SHARED_DIARY_NOT_SHAREABLE`), a writer already in it or invited, or yourself (`SHARED_DIARY_ALREADY_MEMBER`), or 20 writers already, invites included (`SHARED_DIARY_FULL`)",
-                  "error": "Conflict",
-                  "code": "CONFLICT"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 503,
-                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-                  "error": "Service Unavailable",
-                  "code": "SERVICE_UNAVAILABLE"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Invite a writer who follows you and whom you follow to write in your diary; they accept or decline",
-        "tags": [
-          "Shared diaries"
-        ]
-      },
-      "delete": {
-        "operationId": "DiaryMembersController_remove",
-        "parameters": [
-          {
-            "name": "diaryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "userId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The members left",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DiaryMembersResponseDto"
-                },
-                "example": {
-                  "members": [
-                    {
-                      "writer": {
-                        "id": 2,
-                        "username": "maya",
-                        "avatarUrl": null
-                      },
-                      "role": "coWriter",
-                      "status": "active",
-                      "invitedAt": "2026-12-01T09:30:00.000Z",
-                      "joinedAt": "2026-12-01T10:00:00.000Z"
-                    }
-                  ],
-                  "isOwner": true,
-                  "limit": 20
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Yourself: the owner stays in their diary",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 400,
-                  "message": "Yourself: the owner stays in their diary",
-                  "error": "Bad Request",
-                  "code": "VALIDATION_FAILED"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "You write in this diary as a co-writer: only its owner does this (`SHARED_DIARY_OWNER_ONLY`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 403,
-                  "message": "You write in this diary as a co-writer: only its owner does this (`SHARED_DIARY_OWNER_ONLY`)",
-                  "error": "Forbidden",
-                  "code": "FORBIDDEN"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`), or no such member or invite (`USER_NOT_FOUND`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "No diary of yours, or shared with you, with this id (`DIARY_NOT_FOUND`), or no such member or invite (`USER_NOT_FOUND`)",
-                  "error": "Not Found",
-                  "code": "NOT_FOUND"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 503,
-                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-                  "error": "Service Unavailable",
-                  "code": "SERVICE_UNAVAILABLE"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Cancel an invite to your diary, or remove a co-writer: the entries they wrote stay in it, as yours",
-        "tags": [
-          "Shared diaries"
-        ]
-      }
-    },
-    "/api/diaries/{diaryId}/membership": {
-      "delete": {
-        "operationId": "DiaryMembersController_leave",
-        "parameters": [
-          {
-            "name": "diaryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "You left the diary",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto"
-                },
-                "example": {
-                  "success": true
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Your own diary: the owner stays in it",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 400,
-                  "message": "Your own diary: the owner stays in it",
-                  "error": "Bad Request",
-                  "code": "VALIDATION_FAILED"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "You are not in this diary (`DIARY_NOT_FOUND`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "You are not in this diary (`DIARY_NOT_FOUND`)",
-                  "error": "Not Found",
-                  "code": "NOT_FOUND"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 503,
-                  "message": "FEATURE_DISABLED: the `sharedDiaries` feature is turned off on this server",
-                  "error": "Service Unavailable",
-                  "code": "SERVICE_UNAVAILABLE"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Leave a diary shared with you: the entries you wrote in it stay there, as its owner’s",
-        "tags": [
-          "Shared diaries"
         ]
       }
     },
@@ -28611,6 +28629,14 @@
           },
           "diary_color": {
             "type": "string"
+          },
+          "author": {
+            "description": "Who wrote it, for an entry of a diary shared with you (ADR 0026); its links are read as theirs",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryAuthorDto"
+              }
+            ]
           }
         },
         "required": [
@@ -28644,7 +28670,14 @@
           "is_pinned": true,
           "diary_name": "Daily Journal",
           "diary_icon": "journal",
-          "diary_color": "#2A9D8F"
+          "diary_color": "#2A9D8F",
+          "author": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null,
+            "you": false,
+            "formerMember": false
+          }
         }
       },
       "EntryBacklinksResponseDto": {
@@ -28679,7 +28712,14 @@
               "is_pinned": true,
               "diary_name": "Daily Journal",
               "diary_icon": "journal",
-              "diary_color": "#2A9D8F"
+              "diary_color": "#2A9D8F",
+              "author": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null,
+                "you": false,
+                "formerMember": false
+              }
             }
           ]
         }
@@ -31384,251 +31424,6 @@
           ]
         }
       },
-      "SetRereadReminderDto": {
-        "type": "object",
-        "properties": {
-          "rereadOn": {
-            "type": "string",
-            "example": "2026-11-07",
-            "format": "date",
-            "description": "The writer’s day to reread the entry on (YYYY-MM-DD), from tomorrow up to 50 years after `today`"
-          },
-          "today": {
-            "type": "string",
-            "example": "2026-10-31",
-            "format": "date",
-            "description": "The writer’s own day (YYYY-MM-DD), which must be the UTC day or the one before or after it"
-          }
-        },
-        "required": [
-          "rereadOn",
-          "today"
-        ],
-        "example": {
-          "rereadOn": "2026-11-07",
-          "today": "2026-10-31"
-        }
-      },
-      "AudienceWriterDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "example": 7
-          },
-          "username": {
-            "type": "string",
-            "example": "maya"
-          },
-          "avatarUrl": {
-            "type": "string",
-            "nullable": true,
-            "example": null
-          }
-        },
-        "required": [
-          "id",
-          "username",
-          "avatarUrl"
-        ],
-        "example": {
-          "id": 7,
-          "username": "maya",
-          "avatarUrl": null
-        }
-      },
-      "ReaderListDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "example": 3
-          },
-          "name": {
-            "type": "string",
-            "example": "Family"
-          },
-          "members": {
-            "description": "Its members, by name; accounts deleted are left out",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AudienceWriterDto"
-            }
-          },
-          "entryCount": {
-            "type": "number",
-            "example": 2,
-            "description": "How many entries (outside the recycle bin) are shared with it: they lose its members if it is deleted"
-          },
-          "createdAt": {
-            "type": "string",
-            "example": "2026-11-29T08:30:00.000Z"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "members",
-          "entryCount",
-          "createdAt"
-        ],
-        "example": {
-          "id": 3,
-          "name": "Family",
-          "members": [
-            {
-              "id": 7,
-              "username": "maya",
-              "avatarUrl": null
-            }
-          ],
-          "entryCount": 2,
-          "createdAt": "2026-11-29T08:30:00.000Z"
-        }
-      },
-      "ReaderListsResponseDto": {
-        "type": "object",
-        "properties": {
-          "lists": {
-            "description": "The current user’s lists, by name",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReaderListDto"
-            }
-          }
-        },
-        "required": [
-          "lists"
-        ],
-        "example": {
-          "lists": [
-            {
-              "id": 3,
-              "name": "Family",
-              "members": [
-                {
-                  "id": 7,
-                  "username": "maya",
-                  "avatarUrl": null
-                }
-              ],
-              "entryCount": 2,
-              "createdAt": "2026-11-29T08:30:00.000Z"
-            }
-          ]
-        }
-      },
-      "SaveReaderListDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "Family",
-            "minLength": 1,
-            "maxLength": 60,
-            "description": "Trimmed; unique among the current user’s lists whatever its case"
-          },
-          "memberIds": {
-            "example": [
-              7,
-              12
-            ],
-            "description": "Its members: approved followers of the current user (at most 500)",
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          }
-        },
-        "required": [
-          "name",
-          "memberIds"
-        ],
-        "example": {
-          "name": "Family",
-          "memberIds": [
-            7,
-            12
-          ]
-        }
-      },
-      "AudienceListRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "example": 3
-          },
-          "name": {
-            "type": "string",
-            "example": "Family"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ],
-        "example": {
-          "id": 3,
-          "name": "Family"
-        }
-      },
-      "EntryAudienceDto": {
-        "type": "object",
-        "properties": {
-          "readers": {
-            "description": "The writers chosen one by one, by name",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AudienceWriterDto"
-            }
-          },
-          "lists": {
-            "description": "The lists chosen",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AudienceListRefDto"
-            }
-          },
-          "readerIds": {
-            "example": [
-              7,
-              12,
-              15
-            ],
-            "description": "Everyone who can read it now: the chosen writers and the lists’ members who still follow the writer (approved), with no block either way and accounts not deleted",
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          }
-        },
-        "required": [
-          "readers",
-          "lists",
-          "readerIds"
-        ],
-        "example": {
-          "readers": [
-            {
-              "id": 7,
-              "username": "maya",
-              "avatarUrl": null
-            }
-          ],
-          "lists": [
-            {
-              "id": 3,
-              "name": "Family"
-            }
-          ],
-          "readerIds": [
-            7,
-            12,
-            15
-          ]
-        }
-      },
       "InvitedDiaryDto": {
         "type": "object",
         "properties": {
@@ -31995,6 +31790,251 @@
           ],
           "isOwner": true,
           "limit": 20
+        }
+      },
+      "SetRereadReminderDto": {
+        "type": "object",
+        "properties": {
+          "rereadOn": {
+            "type": "string",
+            "example": "2026-11-07",
+            "format": "date",
+            "description": "The writer’s day to reread the entry on (YYYY-MM-DD), from tomorrow up to 50 years after `today`"
+          },
+          "today": {
+            "type": "string",
+            "example": "2026-10-31",
+            "format": "date",
+            "description": "The writer’s own day (YYYY-MM-DD), which must be the UTC day or the one before or after it"
+          }
+        },
+        "required": [
+          "rereadOn",
+          "today"
+        ],
+        "example": {
+          "rereadOn": "2026-11-07",
+          "today": "2026-10-31"
+        }
+      },
+      "AudienceWriterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 7
+          },
+          "username": {
+            "type": "string",
+            "example": "maya"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "avatarUrl"
+        ],
+        "example": {
+          "id": 7,
+          "username": "maya",
+          "avatarUrl": null
+        }
+      },
+      "ReaderListDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 3
+          },
+          "name": {
+            "type": "string",
+            "example": "Family"
+          },
+          "members": {
+            "description": "Its members, by name; accounts deleted are left out",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AudienceWriterDto"
+            }
+          },
+          "entryCount": {
+            "type": "number",
+            "example": 2,
+            "description": "How many entries (outside the recycle bin) are shared with it: they lose its members if it is deleted"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-29T08:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "members",
+          "entryCount",
+          "createdAt"
+        ],
+        "example": {
+          "id": 3,
+          "name": "Family",
+          "members": [
+            {
+              "id": 7,
+              "username": "maya",
+              "avatarUrl": null
+            }
+          ],
+          "entryCount": 2,
+          "createdAt": "2026-11-29T08:30:00.000Z"
+        }
+      },
+      "ReaderListsResponseDto": {
+        "type": "object",
+        "properties": {
+          "lists": {
+            "description": "The current user’s lists, by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReaderListDto"
+            }
+          }
+        },
+        "required": [
+          "lists"
+        ],
+        "example": {
+          "lists": [
+            {
+              "id": 3,
+              "name": "Family",
+              "members": [
+                {
+                  "id": 7,
+                  "username": "maya",
+                  "avatarUrl": null
+                }
+              ],
+              "entryCount": 2,
+              "createdAt": "2026-11-29T08:30:00.000Z"
+            }
+          ]
+        }
+      },
+      "SaveReaderListDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Family",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Trimmed; unique among the current user’s lists whatever its case"
+          },
+          "memberIds": {
+            "example": [
+              7,
+              12
+            ],
+            "description": "Its members: approved followers of the current user (at most 500)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "memberIds"
+        ],
+        "example": {
+          "name": "Family",
+          "memberIds": [
+            7,
+            12
+          ]
+        }
+      },
+      "AudienceListRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 3
+          },
+          "name": {
+            "type": "string",
+            "example": "Family"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "example": {
+          "id": 3,
+          "name": "Family"
+        }
+      },
+      "EntryAudienceDto": {
+        "type": "object",
+        "properties": {
+          "readers": {
+            "description": "The writers chosen one by one, by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AudienceWriterDto"
+            }
+          },
+          "lists": {
+            "description": "The lists chosen",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AudienceListRefDto"
+            }
+          },
+          "readerIds": {
+            "example": [
+              7,
+              12,
+              15
+            ],
+            "description": "Everyone who can read it now: the chosen writers and the lists’ members who still follow the writer (approved), with no block either way and accounts not deleted",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "readers",
+          "lists",
+          "readerIds"
+        ],
+        "example": {
+          "readers": [
+            {
+              "id": 7,
+              "username": "maya",
+              "avatarUrl": null
+            }
+          ],
+          "lists": [
+            {
+              "id": 3,
+              "name": "Family"
+            }
+          ],
+          "readerIds": [
+            7,
+            12,
+            15
+          ]
         }
       },
       "DiaryResponseDto": {

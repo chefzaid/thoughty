@@ -8,6 +8,7 @@ import type { EntryCalendarResponseDto, GetEntryCalendarQueryDto } from './dto';
 import { applyEntryListFilters, applyEntryMonthFilter } from './entry-list-filters';
 import { EntrySearchService } from './entry-search.service';
 import { isContentUnlocked, isEntryLocked } from '@/common/content-lock';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 
 /** Characters of the text read for a snippet, and the length of the snippet itself. */
 const SNIPPET_SOURCE_LENGTH = 400;
@@ -17,7 +18,8 @@ const SNIPPET_LENGTH = 100;
  * The journal calendar: a month's entries that match the journal filters, as short summaries (title,
  * the start of the text, time and mood) rather than whole entries, so a month grid loads in one light
  * request. Entries in the recycle bin are left out. A locked entry, unless the request is unlocked, keeps its
- * title, as the privacy blur does, and shows no text or mood.
+ * title, as the privacy blur does, and shows no text or mood. Like the list, it holds the other members' entries of
+ * the diaries shared with the writer (ADR 0026), never their sealed or locked ones.
  */
 @Injectable()
 export class EntryCalendarService {
@@ -25,16 +27,18 @@ export class EntryCalendarService {
     @InjectRepository(Entry)
     private readonly entryRepository: Repository<Entry>,
     private readonly entrySearch: EntrySearchService,
+    private readonly sharedDiaries: SharedDiaryAccessService,
   ) {}
 
   async getMonth(userId: number, query: GetEntryCalendarQueryDto): Promise<EntryCalendarResponseDto> {
     const { month, search } = query;
+    const scope = await this.sharedDiaries.readScope(userId, query.diaryId);
     const qb = this.entryRepository
       .createQueryBuilder('e')
       .select(['e.id', 'e.diaryId', 'e.date', 'e.index', 'e.timeOfDay', 'e.title', 'e.mood', 'e.sealedUntil', 'e.isLocked', 'e.diaryLocked'])
       .addSelect('LEFT(e.content, :snippetSource)', 'content_start')
       .setParameter('snippetSource', SNIPPET_SOURCE_LENGTH)
-      .where('e.user_id = :userId', { userId });
+      .where(scope.where, scope.parameters);
     applyEntryMonthFilter(qb, month);
 
     const prepared = search ? await this.entrySearch.prepare(search) : null;

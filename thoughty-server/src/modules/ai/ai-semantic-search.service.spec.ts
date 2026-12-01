@@ -6,21 +6,27 @@ import { ConfigService } from '@/modules/config';
 import { AiModelDefaultsService } from './ai-model-defaults.service';
 import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 import { AiSemanticSearchService } from './ai-semantic-search.service';
-import { LOCKED_OUT_WHERE } from '@/common/content-lock/content-lock.test-helpers';
+import { LOCKED_OUT_SQL } from '@/common/content-lock/content-lock.test-helpers';
+import { createQueryBuilder } from '@/modules/entries/entries-query.test-helpers';
+import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 
 describe('AiSemanticSearchService', () => {
-  const entryRepository = { findAndCount: jest.fn() };
+  const qb = createQueryBuilder();
+  const entryRepository = { createQueryBuilder: jest.fn(() => qb), findAndCount: qb.getManyAndCount };
   const fetchMock = jest.fn();
+  let sharedDiaries: ReturnType<typeof sharedDiaryAccessStub>;
 
-  async function createService(apiKey = 'sk-test', model = 'embedding/model') {
+  async function createService(apiKey = 'sk-test', model = 'embedding/model', personalKey = '') {
     process.env.OPENROUTER_API_KEY = apiKey;
     process.env.OPENROUTER_EMBEDDING_MODEL = model;
     const module = await Test.createTestingModule({
       providers: [
         AiSemanticSearchService,
         { provide: getRepositoryToken(Entry), useValue: entryRepository },
-        { provide: ConfigService, useValue: { getDecryptedConfig: jest.fn().mockResolvedValue('') } },
+        { provide: ConfigService, useValue: { getDecryptedConfig: jest.fn(async (_userId: number, key: string) => (key === 'openRouterApiKey' ? personalKey : '')) } },
         { provide: AiModelDefaultsService, useValue: modelDefaultsWith() },
+        { provide: SharedDiaryAccessService, useValue: sharedDiaries },
       ],
     }).compile();
     return module.get(AiSemanticSearchService);
@@ -28,6 +34,7 @@ describe('AiSemanticSearchService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    sharedDiaries = sharedDiaryAccessStub([9]);
     globalThis.fetch = fetchMock as never;
   });
 
@@ -77,10 +84,11 @@ describe('AiSemanticSearchService', () => {
 
     const result = await service.search(7, { query: 'changing careers', diaryId: 4 });
 
-    expect(entryRepository.findAndCount).toHaveBeenCalledWith(expect.objectContaining({
-      where: { userId: 7, ...LOCKED_OUT_WHERE, diaryAiOff: false, diaryAiAsk: false, diaryId: 4 },
-      take: 100,
-    }));
+    expect(qb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7, sharedDiaryIds: [] });
+    expect(qb.andWhere).toHaveBeenCalledWith('(NOT e.diary_ai_off AND NOT e.diary_ai_ask)');
+    expect(qb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 4 });
+    expect(qb.andWhere).toHaveBeenCalledWith(LOCKED_OUT_SQL);
+    expect(qb.take).toHaveBeenCalledWith(100);
     const requestBody = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
     expect(requestBody.model).toBe('embedding/model');
     expect(requestBody.input[0]).toBe('changing careers');
@@ -94,5 +102,16 @@ describe('AiSemanticSearchService', () => {
         { entryId: 12, score: 0 },
       ],
     });
+  });
+
+  it('reads the diaries shared with the writer under Thoughty’s key, never under the writer’s own', async () => {
+    entryRepository.findAndCount.mockResolvedValue([[], 0]);
+
+    await (await createService()).search(7, { query: 'the kite' });
+    expect(qb.where).toHaveBeenLastCalledWith(expect.stringContaining('ANY(CAST(:sharedDiaryIds'), { userId: 7, sharedDiaryIds: [9] });
+
+    await (await createService('sk-test', 'embedding/model', 'sk-or-v1-own')).search(7, { query: 'the kite' });
+    expect(qb.where).toHaveBeenLastCalledWith('e.user_id = :userId', { userId: 7, sharedDiaryIds: [] });
+    expect(sharedDiaries.sharedDiaryIds).toHaveBeenCalledTimes(1);
   });
 });

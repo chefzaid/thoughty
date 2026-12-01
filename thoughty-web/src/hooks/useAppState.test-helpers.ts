@@ -45,6 +45,7 @@ export const apiModuleMock = () => ({
     bulkOperation: vi.fn(),
     navigateToFirst: vi.fn(),
     navigateByDate: vi.fn(),
+    findEntry: vi.fn(),
     fetchEntryHistory: vi.fn(),
     fetchEntryBacklinks: vi.fn(),
     deleteRevision: vi.fn(),

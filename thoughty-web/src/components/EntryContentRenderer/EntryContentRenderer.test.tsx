@@ -84,7 +84,16 @@ describe('EntryContentRenderer', () => {
 
             await user.click(screen.getByRole('button'));
 
-            expect(mockOnNavigateToEntry).toHaveBeenCalledWith('2026-01-10', 1, undefined);
+            expect(mockOnNavigateToEntry).toHaveBeenCalledWith('2026-01-10', 1, undefined, undefined);
+        });
+
+        it('names the writer a link gives, whose entries it numbers in a shared diary', async () => {
+            const user = userEvent.setup();
+            render(<EntryContentRenderer {...defaultProps} content="As [[2026-01-10#2@maya]] said" />);
+
+            await user.click(screen.getByRole('button', { name: '[[2026-01-10#2@maya]]' }));
+
+            expect(mockOnNavigateToEntry).toHaveBeenCalledWith('2026-01-10', 2, undefined, 'maya');
         });
 
         it('calls onNavigateToEntry with date and index on click', async () => {
@@ -93,7 +102,7 @@ describe('EntryContentRenderer', () => {
 
             await user.click(screen.getByRole('button'));
 
-            expect(mockOnNavigateToEntry).toHaveBeenCalledWith('2026-01-10', 5, undefined);
+            expect(mockOnNavigateToEntry).toHaveBeenCalledWith('2026-01-10', 5, undefined, undefined);
         });
 
         it('handles Enter key for accessibility', async () => {

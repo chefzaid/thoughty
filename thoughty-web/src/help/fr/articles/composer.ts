@@ -48,7 +48,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'Écrivez `[[2026-05-12]]` pour renvoyer aux entrées d’un autre jour, et `@nom` pour mentionner quelqu’un.',
+    'Écrivez `[[2026-05-12]]` pour renvoyer aux entrées d’un autre jour, `[[2026-05-12#1@maya]]` pour l’entrée d’un coauteur dans un journal partagé, et `@nom` pour mentionner quelqu’un.',
     '**Sceller comme capsule temporelle** cache l’entrée jusqu’au jour choisi, puis vous l’envoie par e-mail.',
   ],
   limits: [

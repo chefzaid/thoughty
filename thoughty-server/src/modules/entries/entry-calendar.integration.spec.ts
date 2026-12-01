@@ -1,3 +1,4 @@
+import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { DataSource, type Repository } from 'typeorm';
 import {
   createPostgresTestDatabase,
@@ -22,7 +23,7 @@ describePostgres('PostgreSQL journal calendar', () => {
     database = await createPostgresTestDatabase();
     dataSource = database.dataSource;
     entries = dataSource.getRepository(Entry);
-    calendar = new EntryCalendarService(entries, new EntrySearchService(entries));
+    calendar = new EntryCalendarService(entries, new EntrySearchService(entries), sharedDiaryAccessOn(dataSource));
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });
 

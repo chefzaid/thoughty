@@ -1,7 +1,7 @@
 /**
  * The browser's end of the API's real-time socket (`/api/realtime`, docs/architecture.md › Real-time updates).
  * The server only says that something changed (a conversation, the writer's notifications, the comments or likes
- * of a public entry they wrote or commented on, the entries of the writers they follow), or to read everything
+ * of a public entry they wrote or commented on, the entries of the writers they follow, a diary shared with them), or to read everything
  * again; the app then reads it through the REST routes. The socket reconnects with a growing, jittered wait, and sends nothing but
  * `ping`, to notice a connection that died without a word.
  */
@@ -14,6 +14,8 @@ export type RealtimeEvent =
   | { type: 'entry'; entryId: number }
   /** A writer the reader follows published a public entry. */
   | { type: 'feed' }
+  /** An entry or a member of this diary shared with the reader changed (ADR 0026). */
+  | { type: 'diary'; diaryId: number }
   /** Read everything again: the socket (re)opened, or the server missed events. */
   | { type: 'resync' };
 
@@ -69,7 +71,7 @@ export function parseRealtimeEvent(data: unknown): RealtimeEvent | null {
   } catch {
     return null;
   }
-  const event = value as Partial<{ type: unknown; conversationId: unknown; entryId: unknown }> | null;
+  const event = value as Partial<{ type: unknown; conversationId: unknown; entryId: unknown; diaryId: unknown }> | null;
   switch (event?.type) {
     case 'resync':
     case 'activity':
@@ -79,6 +81,8 @@ export function parseRealtimeEvent(data: unknown): RealtimeEvent | null {
       return Number.isInteger(event.conversationId) ? { type: 'conversation', conversationId: event.conversationId as number } : null;
     case 'entry':
       return Number.isInteger(event.entryId) ? { type: 'entry', entryId: event.entryId as number } : null;
+    case 'diary':
+      return Number.isInteger(event.diaryId) ? { type: 'diary', diaryId: event.diaryId as number } : null;
     default:
       return null;
   }

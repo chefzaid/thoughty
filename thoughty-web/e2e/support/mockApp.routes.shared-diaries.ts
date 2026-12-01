@@ -37,6 +37,20 @@ export function isMemberEntry(state: MockAppState, entry: MockEntry): boolean {
   return writerOf(entry, state) !== state.user.id && isSharedWithReader(state, entry.diaryId) && !entry.isLocked && !entry.capsule;
 }
 
+/**
+ * The entries a journal-wide read holds for the reader, as `SharedDiaryAccessService.readScope` answers it: their own,
+ * and the other members' entries they may reach in the diaries shared with them (all of them, or only `diaryId`'s).
+ */
+export function readableEntries(state: MockAppState, diaryId?: number | null): MockEntry[] {
+  return state.entries.filter((entry) =>
+    writerOf(entry, state) === state.user.id || (isMemberEntry(state, entry) && (!diaryId || entry.diaryId === diaryId)));
+}
+
+/** The entry's writer, when it is in a diary shared with the reader: lists, links and backlinks name them there. */
+export function sharedAuthorOf(state: MockAppState, entry: MockEntry): { author?: Schemas['EntryAuthorDto'] } {
+  return isSharedWithReader(state, entry.diaryId) ? { author: mockEntryAuthor(state, entry) } : {};
+}
+
 /** The entry as it was, kept in its history before the reader changes it, with them as its editor. */
 export function revisionBefore(state: MockAppState, entry: MockEntry): MockEntryRevision {
   return {

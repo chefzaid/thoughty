@@ -214,11 +214,12 @@ describe('EntryViewMode', () => {
         await user.click(screen.getByText('This links back to [[2024-01-15]].'));
 
         expect(onFetchBacklinks).toHaveBeenCalledWith(1);
+        // The reader's own entry, found among the reader's
         expect(onNavigateToEntry).toHaveBeenCalledWith('2024-01-10', 2, {
             id: 1,
             date: '2024-01-15',
             index: 1,
-        });
+        }, null);
     });
 
     it.each([

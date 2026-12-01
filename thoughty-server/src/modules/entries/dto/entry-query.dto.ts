@@ -216,6 +216,19 @@ export class GetEntryByDateQueryDto {
   @IsOptional()
   @StrictInt()
   id?: number;
+
+  @ApiPropertyOptional({
+    example: 'maya',
+    maxLength: 50,
+    description:
+      'The username of the writer whose entry the date and index name (`[[date#n@username]]`, or a link in their entry): ' +
+      'another member of a diary shared with you, whose entries are numbered apart from yours (ADR 0026). Left out: yours',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  @Matches(/^[a-zA-Z0-9_-]+$/)
+  author?: string;
 }
 
 export class GetHighlightsQueryDto {

@@ -65,7 +65,7 @@ describePostgres('PostgreSQL people', () => {
       sharedDiaryAccessOn(dataSource),
     );
     const search = new EntrySearchService(entries);
-    calendar = new EntryCalendarService(entries, search);
+    calendar = new EntryCalendarService(entries, search, sharedDiaryAccessOn(dataSource));
     bin = new RecycleBinService(
       dataSource,
       entries,

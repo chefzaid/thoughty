@@ -6,6 +6,7 @@ export function createQueryBuilder(overrides: Record<string, unknown> = {}) {
     andWhere: jest.fn(() => qb),
     getCount: jest.fn(),
     getMany: jest.fn(),
+    getManyAndCount: jest.fn(),
     getOne: jest.fn(),
     getRawAndEntities: jest.fn(),
     getRawMany: jest.fn(),

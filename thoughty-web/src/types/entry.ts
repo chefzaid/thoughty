@@ -80,6 +80,11 @@ export interface SourceEntryInfo {
   id: number;
   date: string;
   index: number;
+  /**
+   * The writer of another member's entry of a shared diary (ADR 0026): its links without a writer name number that
+   * writer's entries. Left out for the reader's own entries.
+   */
+  author?: string | null;
 }
 
 /** A batch of the journal list, with the cursors to the batches beside it (null at either end). */
@@ -113,4 +118,6 @@ export interface EntryBacklink {
   diary_name?: string;
   diary_icon?: string;
   diary_color?: string | null;
+  /** Who wrote it, for an entry of a diary shared with the reader (ADR 0026). */
+  author?: EntryAuthor;
 }

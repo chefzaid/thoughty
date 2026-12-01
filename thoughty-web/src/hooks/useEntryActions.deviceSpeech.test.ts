@@ -87,4 +87,20 @@ describe('recordings saved in a diary on the writer’s own model', () => {
     await edit(2);
     expect(transcribe).not.toHaveBeenCalled();
   });
+
+  it('are uploaded to another member’s entry of a shared diary, and left to its writer to transcribe', async () => {
+    await createEntriesServiceMock({ updateEntry: vi.fn().mockResolvedValue(true) });
+    const { result } = renderHook(() => useEntryEdit({}, vi.fn(), notifier, undefined, diaries));
+    act(() => result.current.handleEdit({
+      id: 6, content: 'Maya’s entry', tags: ['lake'], date: '2026-11-20', visibility: 'private', diary_id: 2, index: 1,
+      author: { id: 2, username: 'maya', avatarUrl: null, you: false, formerMember: false },
+    }));
+    act(() => result.current.addEditPendingFile(voice));
+    await act(async () => {
+      await result.current.handleSaveEdit();
+    });
+
+    expect(attachments.uploadAttachment).toHaveBeenCalledWith(voice, 6);
+    expect(transcribe).not.toHaveBeenCalled();
+  });
 });

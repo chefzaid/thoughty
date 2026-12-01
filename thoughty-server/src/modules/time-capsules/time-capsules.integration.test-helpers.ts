@@ -61,7 +61,7 @@ export function buildTimeCapsuleBed(dataSource: DataSource) {
     new EntryListService(entries, search, sharedDiaryAccessOn(dataSource)),
     new EntryTaskListService(dataSource, sharedDiaryAccessOn(dataSource)),
     new EntryOpenTasksService(entries),
-    new EntryCalendarService(entries, search),
+    new EntryCalendarService(entries, search, sharedDiaryAccessOn(dataSource)),
     new EntryRandomService(entries, search),
     new EntryComfortReadsService(entries),
     new EntryReaderService(entries, search),

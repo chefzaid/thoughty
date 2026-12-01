@@ -37,6 +37,7 @@ const article: HelpArticle = {
   limits: [
     'On a phone, days show dots instead of titles.',
     'Entries in the recycle bin never appear. A sealed time capsule shows only as a lock.',
+    'The entries other members write in a diary shared with you appear too, but never their locked entries or sealed time capsules.',
   ],
 };
 

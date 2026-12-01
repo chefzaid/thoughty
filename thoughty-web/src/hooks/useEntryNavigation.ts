@@ -1,9 +1,9 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
 
 import type { Entry, SourceEntryInfo, ViewType } from '../types';
 import type { useEntries } from './useAppState';
-import { getPathForView } from '../types';
+import { formatDiarySearchParam, getPathForView } from '../types';
 import type { TransientMessage } from './useTransientMessage';
 import { buildEntryPermalink, ENTRY_PERMALINK_PARAM, toSearchString } from '../utils/appRouting';
 
@@ -49,7 +49,18 @@ interface UseEntryNavigationParams {
   setSourceEntry: EntriesState['setSourceEntry'];
   setTargetEntryId: EntriesState['setTargetEntryId'];
   sourceEntry: EntriesState['sourceEntry'];
+  /**
+   * Whether a diary is shared with the writer (ADR 0026), null until the diaries are read: a permalink then waits, and
+   * with one it is looked up first, so one to an entry of a diary shared with the writer opens in that diary's view.
+   */
+  sharesADiary?: boolean | null;
   t: (key: string) => string;
+}
+
+/** The diary a permalink opens in: its shared diary, or All diaries (null). */
+interface PermalinkTarget {
+  entryId: number;
+  diaryId: number | null;
 }
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -98,11 +109,15 @@ export function useEntryNavigation({
   setSourceEntry,
   setTargetEntryId,
   sourceEntry,
+  sharesADiary = false,
   t,
 }: Readonly<UseEntryNavigationParams>) {
   const showEntryNotFoundToast = entryToast.show;
+  // The diary a jump resets the journal to: All diaries, or the shared diary of the entry it opens
+  const resetTargetRef = useRef<number | null>(null);
+  const [permalinkTarget, setPermalinkTarget] = useState<PermalinkTarget | null>(null);
 
-  const needsJournalResetForPermalink = useCallback((): boolean => {
+  const needsJournalResetForPermalink = useCallback((targetDiaryId: number | null = resetTargetRef.current): boolean => {
     if (search !== '') {
       return true;
     }
@@ -135,11 +150,11 @@ export function useEntryNavigation({
       return true;
     }
 
-    if (currentDiaryId !== null) {
+    if (currentDiaryId !== targetDiaryId) {
       return true;
     }
 
-    return currentView === 'journal' && searchParams.get('diary') !== 'all';
+    return currentView === 'journal' && searchParams.get('diary') !== formatDiarySearchParam(targetDiaryId);
   }, [
     currentDiaryId,
     currentView,
@@ -155,8 +170,9 @@ export function useEntryNavigation({
     searchParams,
   ]);
 
-  const resetJournalFiltersForPermalink = useCallback((): void => {
-    if (!needsJournalResetForPermalink()) {
+  const resetJournalFiltersForPermalink = useCallback((targetDiaryId: number | null = null): void => {
+    resetTargetRef.current = targetDiaryId;
+    if (!needsJournalResetForPermalink(targetDiaryId)) {
       return;
     }
     // The diary follows the address a render later, so the list waits for every filter to be reset
@@ -198,15 +214,16 @@ export function useEntryNavigation({
       setFilterArchiveStatus('all');
     }
 
-    if (currentDiaryId !== null) {
-      setCurrentDiaryId(null);
+    if (currentDiaryId !== targetDiaryId) {
+      setCurrentDiaryId(targetDiaryId);
     }
 
     if (currentView === 'journal') {
       const nextSearchParams = new URLSearchParams(searchParams);
+      const diaryParam = formatDiarySearchParam(targetDiaryId);
 
-      if (nextSearchParams.get('diary') !== 'all') {
-        nextSearchParams.set('diary', 'all');
+      if (nextSearchParams.get('diary') !== diaryParam) {
+        nextSearchParams.set('diary', diaryParam);
         navigate({
           pathname: getPathForView('journal'),
           search: toSearchString(nextSearchParams),
@@ -266,19 +283,28 @@ export function useEntryNavigation({
     setActiveTargetId(entryId);
   }, [openListAt, setActiveTargetId, setTargetEntryId]);
 
+  /**
+   * Finds the entry a link names and opens the journal around it: in its diary's view when it is in a diary shared
+   * with the writer, among all entries otherwise. `author` names the writer whose numbering the link uses.
+   */
   const executeEntryNavigation = useCallback(async (
     date: string,
     index: number,
+    author?: string | null,
   ) => {
-    const data = await entriesService.navigateByDate(date, index);
+    const data = await entriesService.navigateByDate(date, index, author);
     if (data?.found && data.entryId) {
+      const targetDiaryId = data.entry?.author ? data.entry.diary_id ?? null : null;
+      if (needsJournalResetForPermalink(targetDiaryId)) {
+        resetJournalFiltersForPermalink(targetDiaryId);
+      }
       openEntry(data.entryId);
     } else {
       showEntryNotFoundToast();
       setSourceEntry(null);
       setActiveTargetId(null);
     }
-  }, [entriesService, openEntry, setActiveTargetId, setSourceEntry, showEntryNotFoundToast]);
+  }, [entriesService, needsJournalResetForPermalink, openEntry, resetJournalFiltersForPermalink, setActiveTargetId, setSourceEntry, showEntryNotFoundToast]);
 
   const handleBackToSource = useCallback(() => {
     if (!sourceEntry) {
@@ -318,10 +344,15 @@ export function useEntryNavigation({
     }
   }, [t]);
 
+  /**
+   * Follows a `[[date#n]]` link or a backlink. `author` is the writer whose entries the link numbers: `undefined` for
+   * the source entry's own writer, `null` for the reader, or a username (`[[date#n@username]]`).
+   */
   const handleNavigateToEntry = useCallback(async (
     date: string,
     index: number = 1,
     sourceEntryInfo: SourceEntryInfo | null = null,
+    author?: string | null,
   ) => {
     clearJournalPermalink();
 
@@ -333,12 +364,8 @@ export function useEntryNavigation({
       });
     }
 
-    if (needsJournalResetForPermalink()) {
-      resetJournalFiltersForPermalink();
-    }
-
-    await executeEntryNavigation(date, index);
-  }, [clearJournalPermalink, executeEntryNavigation, needsJournalResetForPermalink, resetJournalFiltersForPermalink, setSourceEntry]);
+    await executeEntryNavigation(date, index, author === undefined ? sourceEntryInfo?.author : author);
+  }, [clearJournalPermalink, executeEntryNavigation, setSourceEntry]);
 
   /**
    * Opens the list around an entry as it is filtered now (the random entry), leaving the filters, the diary
@@ -364,15 +391,32 @@ export function useEntryNavigation({
       return;
     }
 
-    if (needsJournalResetForPermalink()) {
-      resetJournalFiltersForPermalink();
+    // With a diary shared with the writer, the entry is looked up first: one of a shared diary opens in its view
+    if (sharesADiary === null) {
+      return;
+    }
+    if (sharesADiary && permalinkTarget?.entryId !== routeEntryId) {
+      let current = true;
+      void entriesService.findEntry(routeEntryId).then((data) => {
+        if (current) {
+          setPermalinkTarget({ entryId: routeEntryId, diaryId: data?.entry?.author ? data.entry.diary_id ?? null : null });
+        }
+      });
+      return () => {
+        current = false;
+      };
+    }
+    const targetDiaryId = permalinkTarget?.entryId === routeEntryId ? permalinkTarget.diaryId : null;
+
+    if (needsJournalResetForPermalink(targetDiaryId)) {
+      resetJournalFiltersForPermalink(targetDiaryId);
       return;
     }
 
     // The list opens around the entry; one the API cannot find leaves the list at its start, with a toast
     openEntry(routeEntryId);
     setHandledPermalinkEntryId(routeEntryId);
-  }, [handledPermalinkEntryId, isAuthenticated, needsJournalResetForPermalink, openEntry, resetJournalFiltersForPermalink, routeEntryId, setHandledPermalinkEntryId]);
+  }, [entriesService, handledPermalinkEntryId, isAuthenticated, needsJournalResetForPermalink, openEntry, permalinkTarget, resetJournalFiltersForPermalink, routeEntryId, setHandledPermalinkEntryId, sharesADiary]);
 
   return {
     handleBackToSource,

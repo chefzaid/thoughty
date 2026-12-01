@@ -79,4 +79,39 @@ export class RealtimeAudienceService {
     )) as { id: number }[];
     return rows.map((row) => Number(row.id));
   }
+
+  /**
+   * Those of `connected` who are active members of the shared diary (ADR 0026) and have no block with `authorId`,
+   * the writer of the entry that changed: whoever left, was removed or was only invited is not told, and neither is
+   * a member who no longer reads that writer's entries.
+   */
+  async diaryEntriesAudience(diaryId: number, authorId: number, connected: readonly number[]): Promise<number[]> {
+    if (connected.length === 0) return [];
+    const rows = (await this.dataSource.query(
+      `SELECT m.user_id AS id
+         FROM diary_members m
+        WHERE m.diary_id = $1
+          AND m.status = 'active'
+          AND m.user_id = ANY($3::int[])
+          AND (m.user_id = $2 OR ${notBlockedWith('m.user_id', '$2')})`,
+      [diaryId, authorId, connected],
+    )) as { id: number }[];
+    return rows.map((row) => Number(row.id));
+  }
+
+  /**
+   * Those of `connected` a change of `userId`'s membership of the diary concerns: that writer (who joined, left or
+   * was removed), and the diary's active members.
+   */
+  async diaryMembersAudience(diaryId: number, userId: number, connected: readonly number[]): Promise<number[]> {
+    if (connected.length === 0) return [];
+    const rows = (await this.dataSource.query(
+      `SELECT $2::int AS id WHERE $2::int = ANY($3::int[])
+       UNION
+       SELECT m.user_id FROM diary_members m
+        WHERE m.diary_id = $1 AND m.status = 'active' AND m.user_id = ANY($3::int[])`,
+      [diaryId, userId, connected],
+    )) as { id: number }[];
+    return rows.map((row) => Number(row.id));
+  }
 }

@@ -16,8 +16,11 @@ const NO_SHARED_DIARIES: SharedDiary[] = [];
 /** Resolves to null once done, or to the translation key of why it was not. */
 type Outcome = Promise<string | null>;
 
-/** The diaries other writers shared with the reader, while shared diaries are on; none otherwise. */
-export function useSharedWithMe(isAuthenticated: boolean): SharedDiary[] {
+/**
+ * The diaries other writers shared with the reader, while shared diaries are on (none otherwise), and whether they
+ * have been read (always, while shared diaries are off).
+ */
+export function useSharedWithMeQuery(isAuthenticated: boolean): { diaries: SharedDiary[]; loaded: boolean } {
   const service = useAuthenticatedService(createSharedDiariesService);
   const sharedOn = useFeatureFlag('sharedDiaries');
   const query = useQuery({
@@ -25,7 +28,14 @@ export function useSharedWithMe(isAuthenticated: boolean): SharedDiary[] {
     queryFn: async () => (await service.sharedWithMe()).data ?? NO_SHARED_DIARIES,
     enabled: isAuthenticated && sharedOn,
   });
-  return sharedOn ? query.data ?? NO_SHARED_DIARIES : NO_SHARED_DIARIES;
+  return sharedOn
+    ? { diaries: query.data ?? NO_SHARED_DIARIES, loaded: query.isFetched }
+    : { diaries: NO_SHARED_DIARIES, loaded: true };
+}
+
+/** The diaries other writers shared with the reader, while shared diaries are on; none otherwise. */
+export function useSharedWithMe(isAuthenticated: boolean): SharedDiary[] {
+  return useSharedWithMeQuery(isAuthenticated).diaries;
 }
 
 /** The invites waiting for the reader's answer. */

@@ -58,12 +58,37 @@ export interface EntryPublishedEvent {
  */
 export const PUBLISHED_ENTRY_IDS_LIMIT = 200;
 
+/**
+ * An entry of the shared diary `diaryId` that `authorId` wrote was written, changed, moved, deleted or restored, or
+ * its files changed (ADR 0026). Sent by the database itself (migration `1791936000000-shared-diary-realtime`), never
+ * for a sealed or locked entry. Each replica tells those of its writers who are active members of the diary and have
+ * no block with the author.
+ */
+export interface DiaryEntriesEvent {
+  type: 'diaryEntries';
+  diaryId: number;
+  authorId: number;
+}
+
+/**
+ * The active membership of `userId` in the diary `diaryId` started, ended or changed: they joined, left, were
+ * removed or blocked, or the diary was deleted. Sent by the database; each replica tells that writer and the
+ * diary's active members.
+ */
+export interface DiaryMembersEvent {
+  type: 'diaryMembers';
+  diaryId: number;
+  userId: number;
+}
+
 export type RealtimeEvent =
   | ConversationChangedEvent
   | SessionsEndedEvent
   | ActivityEvent
   | EntryChangedEvent
-  | EntryPublishedEvent;
+  | EntryPublishedEvent
+  | DiaryEntriesEvent
+  | DiaryMembersEvent;
 
 
 /** A `DataSource`, an `EntityManager` (inside a transaction) or a repository: anything that runs a query. */
@@ -155,6 +180,12 @@ export function parseRealtimeEvent(payload: string | undefined): RealtimeEvent |
   if (event.type === 'entry' && isId(event.entryId)) return entryChanged(event.entryId);
   if (event.type === 'published' && isId(event.authorId) && Array.isArray(event.entryIds)) {
     return entryPublished(event.authorId, event.entryIds.filter(isId));
+  }
+  if (event.type === 'diaryEntries' && isId(event.diaryId) && isId(event.authorId)) {
+    return { type: 'diaryEntries', diaryId: event.diaryId, authorId: event.authorId };
+  }
+  if (event.type === 'diaryMembers' && isId(event.diaryId) && isId(event.userId)) {
+    return { type: 'diaryMembers', diaryId: event.diaryId, userId: event.userId };
   }
   return null;
 }

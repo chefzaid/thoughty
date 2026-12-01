@@ -32,3 +32,22 @@ export function entryAccessSql(alias: string, reader: string): string {
 export function diaryIsSharedSql(diary: string): string {
   return `EXISTS (SELECT 1 FROM diary_members sds WHERE sds.diary_id = ${diary} AND sds.role = 'coWriter')`;
 }
+
+/**
+ * The entries a journal-wide read holds for the reader (ADR 0026, slice 2): their own, and other members' entries
+ * of the diaries in `diaryIds` (a bound `integer[]`, the diaries shared with the reader) they may reach.
+ */
+export function sharedListScopeSql(alias: string, reader: string, diaryIds: string): string {
+  return `(${alias}.user_id = ${reader} OR (${alias}.diary_id = ANY(CAST(${diaryIds} AS integer[])) AND ${sharedEntrySql(alias, reader)}))`;
+}
+
+/**
+ * The diaries shared with the reader `reader`: they are an active member, and so is at least one other writer. A
+ * diary they left, were removed from or were only invited to is not one.
+ */
+export function sharedDiaryIdsSql(reader: string): string {
+  return `SELECT me.diary_id FROM diary_members me
+   WHERE me.user_id = ${reader} AND me.status = 'active'
+     AND EXISTS (SELECT 1 FROM diary_members other
+                  WHERE other.diary_id = me.diary_id AND other.user_id <> ${reader} AND other.status = 'active')`;
+}

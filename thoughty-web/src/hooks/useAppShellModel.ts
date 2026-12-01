@@ -162,7 +162,6 @@ export function useAppShellModel(): AppShellModel {
     void refreshEntryQueries();
   }, [refreshBacklinks, refreshEntryQueries]);
 
-
   // An undone delete brings the entries back to every view measured from them
   const offerDeleteUndo = useDeleteUndo(refreshEntryViews, notifier);
 
@@ -230,6 +229,7 @@ export function useAppShellModel(): AppShellModel {
     setSourceEntry: entriesState.setSourceEntry,
     setTargetEntryId: entriesState.setTargetEntryId,
     sourceEntry: entriesState.sourceEntry,
+    sharesADiary: diariesState.sharesADiary,
     t,
   });
 

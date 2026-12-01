@@ -10,13 +10,15 @@ import type { TranslationFunction } from '../../types';
 import { InlineImageContext, type InlineImageAttachment, type InlineImageScope } from '../InlineImages/inlineImageContext';
 import type { MarkdownTaskList } from './MarkdownRenderer';
 
-const BRACKET_REFERENCE_PATTERN = /\[\[(\d{4}-\d{2}-\d{2})(?:#(\d+))?\]\]/i;
+/** `[[YYYY-MM-DD]]`, `[[YYYY-MM-DD#n]]`, and `[[YYYY-MM-DD#n@username]]` for another member's entry (ADR 0026). */
+const BRACKET_REFERENCE_PATTERN = /\[\[(\d{4}-\d{2}-\d{2})(?:#(\d+))?(?:@([a-z0-9_-]+))?\]\]/i;
 const LEGACY_REFERENCE_PATTERN = /entry\s*\((\d{4}-\d{2}-\d{2})(?:--(\d+))?\)/i;
 
 interface SourceEntryInfo {
     id: number;
     date: string;
     index: number;
+    author?: string | null;
 }
 
 interface TextContentPart {
@@ -31,6 +33,8 @@ interface ReferenceContentPart {
     type: 'reference';
     date: string;
     index: number;
+    /** The writer the link names (`@username`), whose entries it numbers; else the source entry's writer. */
+    author?: string;
     displayText: string;
     key: string;
 }
@@ -41,6 +45,7 @@ interface ReferenceMatch {
     matchText: string;
     date: string;
     index: number;
+    author?: string;
     startIndex: number;
     endIndex: number;
 }
@@ -48,7 +53,7 @@ interface ReferenceMatch {
 interface EntryContentRendererProps {
     readonly content: string;
     readonly format?: 'plain' | 'markdown';
-    readonly onNavigateToEntry?: (date: string, index: number, sourceEntry?: SourceEntryInfo) => void;
+    readonly onNavigateToEntry?: (date: string, index: number, sourceEntry?: SourceEntryInfo, author?: string | null) => void;
     readonly sourceEntry?: SourceEntryInfo;
     readonly maxLength?: number;
     readonly searchTerm?: string;
@@ -114,11 +119,13 @@ function findNextReference(content: string, startIndex: number): ReferenceMatch 
     if (!date) {
         return null;
     }
+    const author = match === bracketMatch ? match[3] : undefined;
 
     return {
         matchText: match[0],
         date,
         index: rawIndex ? Number.parseInt(rawIndex, 10) : 1,
+        ...(author ? { author } : {}),
         startIndex: startIndex + match.index,
         endIndex: startIndex + match.index + match[0].length,
     };
@@ -215,6 +222,7 @@ function parseContentParts(content: string): ContentPart[] | null {
             type: 'reference',
             date: nextReference.date,
             index: nextReference.index,
+            ...(nextReference.author ? { author: nextReference.author } : {}),
             displayText: nextReference.matchText,
             key: `ref-${nextReference.date}-${nextReference.index}-${partIndex++}`
         });
@@ -239,6 +247,7 @@ function parseContentParts(content: string): ContentPart[] | null {
  * Patterns supported:
  * - "[[yyyy-mm-dd]]" - Links to the first entry on that date
  * - "[[yyyy-mm-dd#X]]" - Links to entry #X on that date
+ * - "[[yyyy-mm-dd#X@username]]" - Links to entry #X of that day by another member of a shared diary
  * - "entry (yyyy-mm-dd)" - Legacy compatibility for links created this week
  * - "entry (yyyy-mm-dd--X)" - Legacy compatibility for indexed links created this week
  */
@@ -309,7 +318,8 @@ function EntryContentRenderer({
                 className="entry-reference-link"
                 onClick={(e) => {
                     e.stopPropagation();
-                    onNavigateToEntry(part.date, part.index, sourceEntry);
+                    // A link naming no writer numbers the source entry's writer's entries
+                    onNavigateToEntry(part.date, part.index, sourceEntry, part.author);
                 }}
                 title={t?.('navigateToEntryOn', { date: part.date, index: indexSuffix })}
             >

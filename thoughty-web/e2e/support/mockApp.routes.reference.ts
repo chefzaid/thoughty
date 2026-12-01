@@ -13,6 +13,7 @@ import { buildMockGoals } from './mockApp.goals';
 import { buildMockStreak } from './mockApp.streak';
 import { getFilteredEntries } from './mockApp.routes.entries';
 import { isOwnEntry, ownEntries, ownEntry } from './mockApp.social-shared';
+import { mockEntryAuthor, readableEntries, sharedAuthorOf } from './mockApp.routes.shared-diaries';
 
 function getAiFixPrefix(mode?: string): string {
   if (mode === 'rewrite') {
@@ -232,16 +233,16 @@ async function handleStatsAndAiRoutes(context: RouteContext): Promise<boolean> {
 
 async function handleEntryReferenceRoutes({ route, pathname, searchParams, state }: RouteContext): Promise<boolean> {
   if (pathname === '/api/entries/dates') {
-    await fulfillJson(route, { dates: sortStrings(unique(ownEntries(state).map((entry) => entry.date))) });
+    await fulfillJson(route, { dates: sortStrings(unique(readableEntries(state).map((entry) => entry.date))) });
     return true;
   }
 
   if (pathname === '/api/entries/first') {
-    const years = unique(ownEntries(state).map((entry) => Number(entry.date.slice(0, 4)))).sort(
+    const years = unique(readableEntries(state).map((entry) => Number(entry.date.slice(0, 4)))).sort(
       (left, right) => left - right,
     );
     // Each month with entries as YYYY-MM, newest first, as the API lists them
-    const months = sortStrings(unique(ownEntries(state).map((entry) => entry.date.slice(0, 7)))).reverse();
+    const months = sortStrings(unique(readableEntries(state).map((entry) => entry.date.slice(0, 7)))).reverse();
 
     // The first entry, oldest first, of the year and month asked for among the journal filters
     const year = searchParams.get('year');
@@ -259,18 +260,25 @@ async function handleEntryReferenceRoutes({ route, pathname, searchParams, state
     const entryId = Number(searchParams.get('id') || '0');
     const date = searchParams.get('date');
     const entryIndex = Number(searchParams.get('index') || '0');
-    const sortedEntries = sortEntries(ownEntries(state));
+    // Each writer numbers their own entries: the date and number name `author`'s (another member's), else the reader's
+    const author = searchParams.get('author');
+    const sortedEntries = sortEntries(readableEntries(state));
     const matchedEntry =
       entryId > 0
         ? sortedEntries.find((entry) => entry.id === entryId)
-        : sortedEntries.find((entry) => entry.date === date && entry.index === entryIndex);
+        : sortedEntries.find((entry) => entry.date === date && entry.index === entryIndex
+          && (author ? mockEntryAuthor(state, entry).username === author : isOwnEntry(entry, state)));
 
     if (!matchedEntry) {
       await fulfillJson(route, { found: false, error: 'Entry not found' });
       return true;
     }
 
-    await fulfillJson(route, { found: true, entry: toEntryResponse(matchedEntry, state), entryId: matchedEntry.id });
+    await fulfillJson(route, {
+      found: true,
+      entry: { ...toEntryResponse(matchedEntry, state), ...sharedAuthorOf(state, matchedEntry) },
+      entryId: matchedEntry.id,
+    });
     return true;
   }
 

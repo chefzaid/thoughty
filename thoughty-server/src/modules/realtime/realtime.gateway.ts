@@ -51,7 +51,8 @@ export const SHUTDOWN_CLOSE_MS = 1_000;
  * conversations changed, `{"type":"conversation","conversationId":N}`, when their notifications did,
  * `{"type":"activity"}`, when the comments or likes of an entry in their feed they wrote or commented on did,
  * `{"type":"entry","entryId":N}`, when a writer they follow published an entry the feed shows them (public, or
- * shared with them), `{"type":"feed"}`, or to
+ * shared with them), `{"type":"feed"}`, when an entry or a member of a diary shared with them changed (ADR 0026),
+ * `{"type":"diary","diaryId":N}`, or to
  * read everything again after this replica missed events, `{"type":"resync"}`. It carries no message, name,
  * entry or count; the browser reads those through the REST routes. Events reach every replica through PostgreSQL (`RealtimeNotifyBridge`).
  *
@@ -248,12 +249,31 @@ export class RealtimeGateway implements OnApplicationBootstrap, BeforeApplicatio
           { type: 'entry', entryId: event.entryId },
         );
         return;
-      default:
+      case 'published':
         void this.sendToAudience(
           (connected) => this.audience.followersOf(event.authorId, event.entryIds, connected),
           { type: 'feed' },
         );
+        return;
+      case 'diaryEntries':
+        void this.sendToDiary(event.diaryId, (connected) =>
+          this.audience.diaryEntriesAudience(event.diaryId, event.authorId, connected),
+        );
+        return;
+      default:
+        void this.sendToDiary(event.diaryId, (connected) =>
+          this.audience.diaryMembersAudience(event.diaryId, event.userId, connected),
+        );
     }
+  }
+
+  /**
+   * Tells the writers a change in a shared diary concerns, `{"type":"diary","diaryId":N}`, while shared diaries are
+   * on; they read its entries and members again through the REST routes.
+   */
+  private async sendToDiary(diaryId: number, find: (connected: number[]) => Promise<number[]>): Promise<void> {
+    if (this.byUser.size === 0 || !(await this.featureFlags.isEnabled('sharedDiaries'))) return;
+    await this.sendToAudience(find, { type: 'diary', diaryId });
   }
 
   private sendTo(userIds: readonly number[], payload: object): void {

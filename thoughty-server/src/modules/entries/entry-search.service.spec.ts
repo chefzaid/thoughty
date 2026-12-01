@@ -58,7 +58,8 @@ describe('EntrySearchService', () => {
 
     expect(matches).toEqual(new Map([[4, ['quick brown', 'running', 'run']], [5, []]]));
     const [sql, params] = query.mock.calls[0] as [string, unknown[]];
-    expect(sql).toContain('e.user_id = $2 AND e.deleted_at IS NULL');
+    expect(sql).toContain('(e.user_id = $2 OR (e.diary_id IN (SELECT sdm.diary_id FROM diary_members sdm WHERE sdm.user_id = $2');
+    expect(sql).toContain('e.deleted_at IS NULL');
     expect(sql).toContain('unnest(ARRAY[e.title, e.content]) AS field(text)');
     expect(sql).toContain('ts_headline(terms.config, field.text, terms.query, $6)');
     expect(sql).toContain('to_tsvector(terms.config, run.text) @@ terms.query');

@@ -167,6 +167,7 @@ describe('RealtimeProvider', () => {
       socket(0).onmessage?.({ data: '{"type":"entry","entryId":8}' });
       socket(0).onmessage?.({ data: '{"type":"entry","entryId":9}' });
       socket(0).onmessage?.({ data: '{"type":"feed"}' });
+      socket(0).onmessage?.({ data: '{"type":"diary","diaryId":7}' });
       await vi.advanceTimersByTimeAsync(REALTIME_COALESCE_MS);
     });
 
@@ -177,6 +178,7 @@ describe('RealtimeProvider', () => {
       activity: true,
       entries: new Set([8, 9]),
       feed: true,
+      diaries: new Set([7]),
     });
     expect(invalidate).not.toHaveBeenCalled();
   });

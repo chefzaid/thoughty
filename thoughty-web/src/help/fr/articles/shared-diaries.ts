@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Écrire un journal à plusieurs',
   summary: 'Partagez un journal avec des auteurs qui vous suivent et que vous suivez : chacun y écrit, et chaque entrée garde qui l’a écrite.',
   route: '/diaries',
-  related: ['diaries', 'editing-and-history', 'recycle-bin', 'mute-and-block', 'download-your-data', 'delete-account'],
+  related: ['diaries', 'editing-and-history', 'search-entries', 'meaning-search', 'calendar-view', 'recycle-bin', 'mute-and-block', 'download-your-data', 'delete-account'],
   sections: [
     {
       heading: 'Partager un de vos journaux',
@@ -29,14 +29,24 @@ const article: HelpArticle = {
       heading: 'Écrire ensemble',
       paragraphs: [
         'Un journal partagé apparaît dans les onglets de journaux de chaque membre, marqué de deux personnes. Ses entrées sont celles de tous les membres, chacune avec son auteur.',
-        'Chaque membre peut écrire, modifier, supprimer et restaurer n’importe quelle entrée du journal. Chaque entrée garde qui l’a écrite, et son **Historique** montre qui a fait chaque changement.',
-        'Seul l’auteur d’une entrée décide qui la lit : la modification d’un autre membre la laisse privée, publique ou partagée avec les mêmes personnes. Le lieu où elle a été écrite, son rappel, ses liens et l’IA sur elle restent aussi à son auteur.',
+        'Chaque membre peut écrire, modifier, supprimer et restaurer n’importe quelle entrée du journal, et y ajouter ou en retirer des photos et des enregistrements. Chaque entrée garde qui l’a écrite, et son **Historique** montre qui a fait chaque changement.',
+        'Une photo ou un enregistrement que vous ajoutez à l’entrée d’un autre membre fait partie de cette entrée : il appartient à son auteur, comme les mots que vous y ajoutez, et reste avec l’entrée.',
+        'Tant que votre journal est ouvert, les entrées que les autres membres écrivent, modifient ou suppriment apparaissent aussitôt, sans recharger la page.',
+        'Seul l’auteur d’une entrée décide qui la lit : la modification d’un autre membre la laisse privée, publique ou partagée avec les mêmes personnes. Le lieu où elle a été écrite, son rappel, ses liens de partage et l’IA sur elle restent aussi à son auteur.',
       ],
       screenshot: {
         id: 'shared-diary-journal',
         alt: 'Deux entrées du journal partagé Jardin dans le journal, l’une écrite par maya et l’autre par vous, chacune avec la photo et le nom de son auteur.',
         caption: 'Chaque entrée d’un journal partagé montre qui l’a écrite.',
       },
+    },
+    {
+      heading: 'Retrouver et lier les entrées partagées',
+      paragraphs: [
+        '**Tous les journaux**, la recherche par mots, la recherche par **Sens** et le calendrier contiennent les entrées des journaux partagés avec vous, chacune avec son auteur.',
+        'Un lien vers une entrée d’un journal partagé l’ouvre dans ce journal.',
+        'Chaque auteur numérote ses propres entrées d’une journée. Pour renvoyer à l’entrée d’un autre membre, ajoutez son nom : `[[2026-11-21#1@maya]]`. **Écrire une réponse** sur son entrée l’écrit pour vous, et les **Rétroliens** de l’entrée listent les entrées des membres qui y renvoient.',
+      ],
     },
     {
       heading: 'Retirer un auteur ou quitter un journal',
@@ -47,12 +57,14 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'Vos autres journaux et **Tous les journaux** ne montrent que ce que vous avez écrit, comme votre recherche, vos statistiques, votre série et vos exports.',
+    'Vos autres journaux ne montrent que ce que vous avez écrit, comme vos Moments forts, l’entrée au hasard, les tâches ouvertes, vos statistiques, votre série et vos exports.',
+    'Les entrées verrouillées et les capsules temporelles scellées d’un autre membre ne vous apparaissent jamais, pas plus que les entrées d’un auteur que l’un de vous a bloqué.',
     'Une entrée supprimée d’un journal partagé attend dans la corbeille de chaque membre, qui peut la restaurer.',
   ],
   limits: [
     'Votre journal par défaut, un journal verrouillé et le journal de vos mémoires ne peuvent pas être partagés, et un journal partagé ne peut être ni verrouillé ni devenir votre journal par défaut.',
     'Bloquer un auteur le retire de vos journaux, et vous des siens.',
+    'La recherche par **Sens** n’envoie les entrées d’un autre membre à l’IA qu’avec la clé de Thoughty, jamais avec votre propre clé OpenRouter.',
     'Quand le propriétaire supprime le journal ou son compte, les entrées de chaque coauteur vont dans le journal par défaut de ce coauteur.',
   ],
 };

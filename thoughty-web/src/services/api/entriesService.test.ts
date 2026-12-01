@@ -294,6 +294,29 @@ describe('entriesService', () => {
       expect(result).toBeNull();
       consoleSpy.mockRestore();
     });
+
+    it('names the writer whose entries the date and number count, for another member of a shared diary', async () => {
+      mockAuthFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve({ found: true, entryId: 16 }) });
+
+      await service.navigateByDate('2024-01-15', 2, 'maya');
+
+      expect(mockAuthFetch).toHaveBeenCalledWith('/api/entries/by-date?date=2024-01-15&index=2&author=maya');
+    });
+  });
+
+  describe('findEntry', () => {
+    it('looks an entry up by its id, and answers null when the request fails', async () => {
+      const found = { found: true, entryId: 7, entry: { id: 7, diary_id: 4 } };
+      mockAuthFetch.mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(found) });
+
+      await expect(service.findEntry(7)).resolves.toEqual(found);
+      expect(mockAuthFetch).toHaveBeenCalledWith('/api/entries/by-date?id=7');
+
+      mockAuthFetch.mockRejectedValueOnce(new Error('Network error'));
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      await expect(service.findEntry(7)).resolves.toBeNull();
+      consoleSpy.mockRestore();
+    });
   });
 
   describe('fetchYearsMonths', () => {

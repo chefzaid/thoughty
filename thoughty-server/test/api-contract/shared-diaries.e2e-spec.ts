@@ -1,6 +1,8 @@
+import type { AddressInfo } from 'node:net';
 import { describeContract, registerWriter } from './contract-suite';
 import type { ContractUser } from './contract-client';
-import { createEntry, todayIso } from './contract-fixtures';
+import { createEntry, PNG_PIXEL, todayIso } from './contract-fixtures';
+import { open, type OpenedSocket } from '../../src/modules/realtime/realtime.test-helpers';
 
 interface Member {
   writer: { id: number; username: string };
@@ -97,9 +99,72 @@ describeContract('shared-diaries', (context) => {
     const bin = await call('GET /api/recycle-bin', { as: alice, status: 200 });
     expect((bin.body as { entries: { id: number }[] }).entries.map((entry) => entry.id)).toContain(aliceEntry);
     await call('POST /api/recycle-bin/restore', { as: bob, json: { ids: [aliceEntry] }, status: 200 });
-    // Nothing of bob's shows in alice's own search
-    const search = await call('GET /api/entries', { as: alice, query: { search: 'kite' }, status: 200 });
+    // carol's search finds nothing of the diary
+    const search = await call('GET /api/entries', { as: carol, query: { search: 'kite' }, status: 200 });
     expect((search.body as { entries: unknown[] }).entries).toEqual([]);
+  });
+
+  it('reads the shared entries in All diaries, the search, the calendar, links and backlinks, with their writers', async () => {
+    const { alice, bob } = context;
+    const day = todayIso();
+    const bobEntry = (await familyEntries(bob)).find((entry) => entry.user_id === bob.id)!.id;
+    const bobIndex = ((await call('GET /api/entries/by-date', { as: bob, query: { id: String(bobEntry) }, status: 200 })).body as {
+      entry: { index: number };
+    }).entry.index;
+    const reply = await createEntry(context, alice, { text: `Replying to [[${day}#${bobIndex}@${bob.username}]]`, diaryId: family });
+    const locked = await createEntry(context, bob, { text: 'A kite only for me', diaryId: family });
+    await call('PUT /api/content-lock/pin', { as: bob, json: { pin: '2468' }, status: 200 });
+    await call('PATCH /api/entries/{id}/lock', { as: bob, params: { id: locked }, json: { locked: true }, status: 200 });
+
+    const all = (await call('GET /api/entries', { as: alice, query: { search: 'kite', limit: '50' }, status: 200 })).body as { entries: ListedEntry[] };
+    expect(all.entries.map((entry) => [entry.id, entry.author?.username])).toEqual([[bobEntry, bob.username]]);
+    const calendar = (await call('GET /api/entries/calendar', { as: alice, query: { month: day.slice(0, 7) }, status: 200 })).body as {
+      entries: { id: number }[];
+    };
+    expect(calendar.entries.map((entry) => entry.id)).toEqual(expect.arrayContaining([bobEntry, reply]));
+    expect(calendar.entries.map((entry) => entry.id)).not.toContain(locked);
+
+    // A permalink and a link to bob's entry open it in the shared diary, saying who wrote it
+    const lookups: Record<string, string>[] = [{ id: String(bobEntry) }, { date: day, index: String(bobIndex), author: bob.username }];
+    for (const query of lookups) {
+      const found = (await call('GET /api/entries/by-date', { as: alice, query, status: 200 })).body;
+      expect(found).toMatchObject({ found: true, entryId: bobEntry, entry: { diary_id: family, author: { username: bob.username } } });
+      expect((await call('GET /api/entries/by-date', { as: carol, query, status: 200 })).body).toMatchObject({ found: false });
+    }
+    expect((await call('GET /api/entries/by-date', { as: alice, query: { id: String(locked) }, status: 200 })).body).toMatchObject({ found: false });
+    const backlinks = (await call('GET /api/entries/{id}/backlinks', { as: bob, params: { id: bobEntry }, status: 200 })).body as {
+      backlinks: { id: number; author?: { username: string } }[];
+    };
+    expect(backlinks.backlinks).toEqual([expect.objectContaining({ id: reply, author: expect.objectContaining({ username: alice.username }) })]);
+    await call('GET /api/entries/{id}/backlinks', { as: carol, params: { id: bobEntry }, status: 404, code: 'ENTRY_NOT_FOUND' });
+  });
+
+  it('adds and takes off a picture on another member’s entry, as that writer’s, and pushes the change to the members', async () => {
+    const { alice, bob } = context;
+    const { http } = context.api;
+    if (!http.listening) await new Promise<void>((resolve) => http.listen(0, '127.0.0.1', resolve));
+    const baseUrl = `http://127.0.0.1:${(http.address() as AddressInfo).port}`;
+    const bobSocket: OpenedSocket = await open(baseUrl, { token: bob.accessToken });
+    const carolSocket: OpenedSocket = await open(baseUrl, { token: carol.accessToken });
+    const bobEntry = (await familyEntries(bob)).find((entry) => entry.user_id === bob.id)!.id;
+
+    const picture = { field: 'file', buffer: PNG_PIXEL, filename: 'kite.png', contentType: 'image/png' };
+    await call('POST /api/attachments/upload', {
+      as: carol, multipart: { fields: { entryId: String(bobEntry) }, files: [picture] }, status: 404, code: 'ENTRY_NOT_FOUND',
+    });
+    const uploaded = (await call('POST /api/attachments/upload', {
+      as: alice, multipart: { fields: { entryId: String(bobEntry) }, files: [picture] }, status: 201,
+    })).body as { id: number; entry_id: number };
+    expect(uploaded).toMatchObject({ entry_id: bobEntry });
+    // Only which diary changed
+    expect(JSON.parse(await bobSocket.next())).toEqual({ type: 'diary', diaryId: family });
+
+    await call('DELETE /api/attachments/{id}', { as: carol, params: { id: uploaded.id }, status: 404, code: 'ATTACHMENT_NOT_FOUND' });
+    await call('DELETE /api/attachments/{id}', { as: alice, params: { id: uploaded.id }, status: 200 });
+    expect(JSON.parse(await bobSocket.next())).toEqual({ type: 'diary', diaryId: family });
+    expect(carolSocket.messages).toEqual([]);
+    bobSocket.socket.close();
+    carolSocket.socket.close();
   });
 
   it('removes a member at once, keeping what they wrote with the owner, and lets an invitee decline', async () => {

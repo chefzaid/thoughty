@@ -25,7 +25,7 @@ describe('RealtimeGateway', () => {
     stop: jest.fn().mockResolvedValue(undefined),
   };
   const flags = { isEnabled: jest.fn() };
-  const audience = { entryAudience: jest.fn(), followersOf: jest.fn() };
+  const audience = { entryAudience: jest.fn(), followersOf: jest.fn(), diaryEntriesAudience: jest.fn(), diaryMembersAudience: jest.fn() };
   let storage: ThrottlerStorageService;
   let auth: RealtimeAuthService;
   let gateway: RealtimeGateway;
@@ -102,6 +102,32 @@ describe('RealtimeGateway', () => {
     expect(JSON.parse(await bob.next())).toEqual({ type: 'feed' });
     expect(audience.followersOf).toHaveBeenCalledWith(5, [9], [2, 3]);
     expect(bob.messages).toHaveLength(2);
+    expect(carol.messages).toHaveLength(1);
+  });
+
+  it('tells the members a shared diary’s change concerns which diary changed, while shared diaries are on', async () => {
+    listener?.onEvent({ type: 'diaryEntries', diaryId: 7, authorId: 5 });
+    expect(audience.diaryEntriesAudience).not.toHaveBeenCalled();
+    const bob = await open(http.baseUrl, { token: token(2) });
+    const carol = await open(http.baseUrl, { token: token(3) });
+
+    audience.diaryEntriesAudience.mockResolvedValueOnce([2]);
+    listener?.onEvent({ type: 'diaryEntries', diaryId: 7, authorId: 5 });
+    // Not who wrote, nor which entry
+    expect(JSON.parse(await bob.next())).toEqual({ type: 'diary', diaryId: 7 });
+    expect(audience.diaryEntriesAudience).toHaveBeenCalledWith(7, 5, [2, 3]);
+
+    audience.diaryMembersAudience.mockResolvedValueOnce([3]);
+    listener?.onEvent({ type: 'diaryMembers', diaryId: 7, userId: 3 });
+    expect(JSON.parse(await carol.next())).toEqual({ type: 'diary', diaryId: 7 });
+    expect(audience.diaryMembersAudience).toHaveBeenCalledWith(7, 3, [2, 3]);
+
+    flags.isEnabled.mockImplementation(async (flag: string) => flag !== 'sharedDiaries');
+    listener?.onEvent({ type: 'diaryEntries', diaryId: 7, authorId: 5 });
+    await waitFor(() => flags.isEnabled.mock.calls.some(([flag]) => flag === 'sharedDiaries'));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(audience.diaryEntriesAudience).toHaveBeenCalledTimes(1);
+    expect(bob.messages).toHaveLength(1);
     expect(carol.messages).toHaveLength(1);
   });
 

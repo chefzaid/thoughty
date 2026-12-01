@@ -19,6 +19,7 @@ export const REALTIME_COALESCE_MS = 250;
 interface PendingChanges extends RealtimeChanges {
   readonly conversations: Set<number>;
   readonly entries: Set<number>;
+  readonly diaries: Set<number>;
 }
 
 const noChanges = (): PendingChanges => ({
@@ -27,6 +28,7 @@ const noChanges = (): PendingChanges => ({
   activity: false,
   entries: new Set(),
   feed: false,
+  diaries: new Set(),
 });
 
 /** Adds one push to the burst being gathered. */
@@ -37,6 +39,9 @@ function addChange(changes: PendingChanges, event: RealtimeEvent): PendingChange
       return changes;
     case 'entry':
       changes.entries.add(event.entryId);
+      return changes;
+    case 'diary':
+      changes.diaries.add(event.diaryId);
       return changes;
     default:
       return { ...changes, [event.type]: true };

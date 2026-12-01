@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Write a diary together',
   summary: 'Share a diary with writers you follow and who follow you: everyone writes in it, and each entry keeps who wrote it.',
   route: '/diaries',
-  related: ['diaries', 'editing-and-history', 'recycle-bin', 'mute-and-block', 'download-your-data', 'delete-account'],
+  related: ['diaries', 'editing-and-history', 'search-entries', 'meaning-search', 'calendar-view', 'recycle-bin', 'mute-and-block', 'download-your-data', 'delete-account'],
   sections: [
     {
       heading: 'Share one of your diaries',
@@ -29,14 +29,24 @@ const article: HelpArticle = {
       heading: 'Write together',
       paragraphs: [
         'A shared diary shows in every member’s diary tabs, marked with two people. Its entries are those of every member, each showing who wrote it.',
-        'Every member can write, edit, delete and restore any entry of the diary. Each entry keeps who wrote it, and its **History** shows who made each change.',
-        'Only the writer of an entry decides who reads it: another member’s edit keeps it private, public or shared with the same people. The place it was written, its reminder, its links and the AI on it stay its writer’s too.',
+        'Every member can write, edit, delete and restore any entry of the diary, and add or remove its pictures and recordings. Each entry keeps who wrote it, and its **History** shows who made each change.',
+        'A picture or recording you add to another member’s entry becomes part of that entry: it belongs to its writer, like the words you add, and stays with the entry.',
+        'While your journal is open, the entries other members write, change or delete show at once, without reloading the page.',
+        'Only the writer of an entry decides who reads it: another member’s edit keeps it private, public or shared with the same people. The place it was written, its reminder, its share links and the AI on it stay its writer’s too.',
       ],
       screenshot: {
         id: 'shared-diary-journal',
         alt: 'Two entries of the shared Garden diary in the journal, one written by maya and one written by you, each with its writer’s picture and name.',
         caption: 'Each entry of a shared diary shows who wrote it.',
       },
+    },
+    {
+      heading: 'Find and link the shared entries',
+      paragraphs: [
+        '**All Diaries**, the word search, the **Meaning** search and the calendar hold the entries of the diaries shared with you, each showing who wrote it.',
+        'A link to an entry of a shared diary opens it in that diary.',
+        'Each writer numbers their own entries of a day. To link to another member’s entry, add their name: `[[2026-11-21#1@maya]]`. **Write a reply** on their entry writes it for you, and the entry’s **Backlinks** list the members’ entries that link to it.',
+      ],
     },
     {
       heading: 'Remove a writer or leave a diary',
@@ -47,12 +57,14 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'Your other diaries and **All Diaries** show only what you wrote, and so do your search, stats, streak and exports.',
+    'Your other diaries show only what you wrote, and so do your Highlights, random entry, open tasks, stats, streak and exports.',
+    'Another member’s locked entries and sealed time capsules never show to you, nor do the entries of a writer either of you blocked.',
     'A deleted entry of a shared diary waits in the recycle bin of every member, who can restore it.',
   ],
   limits: [
     'Your default diary, a locked diary and your memoir’s diary cannot be shared, and a shared diary cannot be locked or made your default.',
     'Blocking a writer takes them out of your diaries and you out of theirs.',
+    'The **Meaning** search sends another member’s entries to the AI only with Thoughty’s own key, never with an OpenRouter key of your own.',
     'When the owner deletes the diary or their account, each co-writer’s entries go to that co-writer’s default diary.',
   ],
 };

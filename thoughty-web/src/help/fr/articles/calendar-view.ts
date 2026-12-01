@@ -37,6 +37,7 @@ const article: HelpArticle = {
   limits: [
     'Sur un téléphone, les jours montrent des points au lieu des titres.',
     'Les entrées de la corbeille n’apparaissent jamais. Une capsule temporelle scellée n’apparaît que sous forme de cadenas.',
+    'Les entrées que les autres membres écrivent dans un journal partagé avec vous apparaissent aussi, mais jamais leurs entrées verrouillées ni leurs capsules temporelles scellées.',
   ],
 };
 

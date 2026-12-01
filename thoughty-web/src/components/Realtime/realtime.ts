@@ -14,6 +14,8 @@ export interface RealtimeChanges {
   readonly entries: ReadonlySet<number>;
   /** A writer the reader follows published a public entry. */
   readonly feed: boolean;
+  /** Diaries shared with the reader whose entries or members changed. */
+  readonly diaries: ReadonlySet<number>;
 }
 
 export interface RealtimeState {

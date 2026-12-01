@@ -43,6 +43,20 @@ describe('EntryViewMode in a shared diary', () => {
     expect(screen.getByTitle('Delete')).toBeInTheDocument();
   });
 
+  it('links to another member’s entry by their name, and follows a backlink by its writer among theirs', async () => {
+    const user = userEvent.setup();
+    const onNavigateToEntry = vi.fn();
+    const onFetchBacklinks = vi.fn().mockResolvedValue([
+      { id: 45, date: '2024-01-11', index: 1, content: 'Lena links [[2024-01-15@maya]].', tags: [], format: 'plain', author: { ...byMaya.author, id: 3, username: 'lena' } },
+    ]);
+    render(<EntryViewMode {...createEntryViewModeProps({ entry: byMaya, t: en, onNavigateToEntry, onFetchBacklinks })} />);
+
+    expect(screen.getByTitle(/Link to this entry with \[\[2024-01-15#1@maya\]\]/)).toBeInTheDocument();
+    expect(await screen.findByText('Written by lena')).toBeInTheDocument();
+    await user.click(screen.getByText('Lena links [[2024-01-15@maya]].'));
+    expect(onNavigateToEntry).toHaveBeenCalledWith('2024-01-11', 1, expect.objectContaining({ id: byMaya.id }), 'lena');
+  });
+
   it('keeps every action on the reader’s own entry of a shared diary, and says they wrote it', async () => {
     const user = userEvent.setup();
     const onToggleVisibility = vi.fn();
@@ -86,7 +100,7 @@ describe('EntryViewMode in a shared diary', () => {
 });
 
 describe('EditForm for another member’s entry', () => {
-  it('leaves out its place, diary, files and who reads it', () => {
+  it('leaves out its place, diary and who reads it, and offers to add pictures and recordings', () => {
     render(
       <EditForm
         config={{ theme: 'dark', language: 'en', entryLocation: true } as never}
@@ -118,6 +132,7 @@ describe('EditForm for another member’s entry', () => {
     expect(screen.queryByDisplayValue('Home')).toBeNull();
     expect(screen.queryByRole('combobox', { name: /Diary/ })).toBeNull();
     expect(screen.queryByTitle('Private')).toBeNull();
-    expect(screen.queryByText(/Attach/)).toBeNull();
+    // Every co-writer edits everything, files included (ADR 0026)
+    expect(screen.getByTitle('Attach files')).toBeInTheDocument();
   });
 });

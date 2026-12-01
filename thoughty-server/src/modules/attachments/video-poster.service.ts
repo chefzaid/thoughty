@@ -19,7 +19,7 @@ export class VideoPosterService {
     if (!file) {
       throw apiError(BadRequestException, 'ATTACHMENT_FILE_MISSING');
     }
-    const attachment = await this.attachmentsService.getOwnedAttachment(userId, attachmentId);
+    const attachment = await this.attachmentsService.getWorkableAttachment(userId, attachmentId);
     if (!isVideoMimetype(attachment.mimetype)) {
       throw apiError(BadRequestException, 'ATTACHMENT_NOT_VIDEO');
     }

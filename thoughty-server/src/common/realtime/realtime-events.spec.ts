@@ -72,6 +72,12 @@ describe('realtime events', () => {
       conversationId: 7,
       userIds: [1, 3],
     });
+    expect(parseRealtimeEvent('{"type":"diaryEntries","diaryId":7,"authorId":2,"extra":1}')).toEqual({
+      type: 'diaryEntries',
+      diaryId: 7,
+      authorId: 2,
+    });
+    expect(parseRealtimeEvent('{"type":"diaryMembers","diaryId":7,"userId":3}')).toEqual({ type: 'diaryMembers', diaryId: 7, userId: 3 });
     expect(parseRealtimeEvent('{"type":"sessions","userId":4,"at":1790000000}')).toEqual({
       type: 'sessions',
       userId: 4,
@@ -89,6 +95,8 @@ describe('realtime events', () => {
       '{"type":"activity","userId":-1}',
       '{"type":"entry","entryId":"8"}',
       '{"type":"published"}',
+      '{"type":"diaryEntries","diaryId":7}',
+      '{"type":"diaryMembers","diaryId":"7","userId":3}',
     ]) {
       expect(parseRealtimeEvent(payload)).toBeNull();
     }

@@ -128,9 +128,10 @@ describePostgres('PostgreSQL shared diaries', () => {
         ]),
       );
     }
-    // Shared entries show in the shared diary's view; every other list holds the writer's own
-    expect((await listed(ana)).map((entry) => entry.id)).toEqual([anaEntry]);
-    expect((await listed(ben)).map((entry) => entry.id)).toEqual([benEntry]);
+    // Shared entries show in the shared diary's view and in All diaries; another diary's list holds the writer's own
+    expect((await listed(ana)).map((entry) => entry.id).sort()).toEqual([anaEntry, benEntry].sort());
+    expect((await listed(ben)).map((entry) => entry.id).sort()).toEqual([anaEntry, benEntry].sort());
+    expect(await listed(ben, { diaryId: benJournal.id })).toEqual([]);
 
     const edited = await bed.journal.update(ben, anaEntry, { text: 'Sunday lunch at grandma, with pie', tags: ['family'], date: '2026-11-20', visibility: 'private' });
     expect(edited.entry).toMatchObject({ user_id: ana, content: 'Sunday lunch at grandma, with pie' });
@@ -149,7 +150,7 @@ describePostgres('PostgreSQL shared diaries', () => {
     const benBin = await bed.bin.list(ben);
     expect(benBin.entries).toEqual([expect.objectContaining({ id: anaEntry, author: expect.objectContaining({ username: 'ana', you: false }) })]);
     await bed.bin.restore(ben, [anaEntry]);
-    expect((await listed(ana)).map((entry) => entry.id)).toEqual([anaEntry]);
+    expect((await listed(ana, { diaryId: family.id })).map((entry) => entry.id).sort()).toEqual([anaEntry, benEntry].sort());
   });
 
   it('answers every entry route as missing to a writer who is not a member', async () => {
@@ -170,7 +171,7 @@ describePostgres('PostgreSQL shared diaries', () => {
     await expectApiError(bed.bin.restore(cy, [anaEntry]), NotFoundException, 'RECYCLE_BIN_ENTRIES_NOT_FOUND');
   });
 
-  it('keeps another member’s sealed and locked entries, and its writer’s search and stats, to that writer', async () => {
+  it('keeps another member’s sealed and locked entries, and its writer’s stats, to that writer', async () => {
     await share();
     await write(ben, 'The secret recipe for lemon tart', family.id);
     const locked = await write(ben, 'Locked away', family.id);
@@ -178,9 +179,12 @@ describePostgres('PostgreSQL shared diaries', () => {
 
     expect((await listed(ana, { diaryId: family.id })).map((entry) => entry.content)).toEqual(['The secret recipe for lemon tart']);
     await expect(bed.journal.getEntryByDate(ana, { id: locked })).resolves.toMatchObject({ found: false });
-    // Ana's word search, without the shared diary's view, finds nothing of ben's
-    expect(await listed(ana, { search: 'lemon' })).toEqual([]);
-    expect((await listed(ana, { search: 'lemon', diaryId: family.id })).map((entry) => entry.author?.username)).toEqual(['ben']);
+    // Ana's word search finds ben's entry in the shared diary and in All diaries, and never his locked one
+    expect(await listed(ana, { search: 'lemon', diaryId: anaJournal.id })).toEqual([]);
+    for (const diaryId of [undefined, family.id]) {
+      expect((await listed(ana, { search: 'lemon', diaryId })).map((entry) => entry.author?.username)).toEqual(['ben']);
+    }
+    expect(await listed(ana, { search: 'locked' })).toEqual([]);
     const [{ count }] = (await dataSource.query('SELECT COUNT(*)::int AS count FROM entries WHERE user_id = $1', [ana])) as { count: number }[];
     expect(count).toBe(0);
   });

@@ -31,7 +31,7 @@ import AuthenticatedShareLinkDialog from '../ShareLinks/AuthenticatedShareLinkDi
 import PrintEntriesDialog from '../PrintSheet/PrintEntriesDialog';
 import RereadReminderDialog from '../RereadReminder/RereadReminderDialog';
 import RereadReminderBadge from '../RereadReminder/RereadReminderBadge';
-import { canReplyToEntry, replyLabel } from './entryReply';
+import { canReplyToEntry, entryReference, replyLabel } from './entryReply';
 import MoveToDiaryDialog from './MoveToDiaryDialog';
 import EntryAudienceDialog from '../Audience/EntryAudienceDialog';
 import EntryAuthorChip from '../SharedDiaries/EntryAuthorChip';
@@ -60,7 +60,7 @@ interface EntryViewModeProps {
     onUnseal?: (entry: Entry) => void;
     onEdit: (entry: Entry) => void;
     onDelete: (id: number) => void;
-    onNavigateToEntry: (date: string, index: number, sourceEntry?: SourceEntryInfo | null) => void;
+    onNavigateToEntry: (date: string, index: number, sourceEntry?: SourceEntryInfo | null, author?: string | null) => void;
     onShareEntry?: (entry: Entry) => Promise<boolean>;
     getEntryPermalink?: (entryId: number) => string;
     onBackToSource: () => void;
@@ -247,7 +247,7 @@ function OpenEntryViewMode({
                     />
                     <span
                         className={`text-xs font-mono ${mutedTextClass(isDark)}`}
-                        title={t('entryLinkNumberHint', { reference: `[[${extractDate(entry.date)}#${entry.index ?? 1}]]` })}
+                        title={t('entryLinkNumberHint', { reference: entryReference(entry) })}
                     >
                         #{entry.index}
                     </span>

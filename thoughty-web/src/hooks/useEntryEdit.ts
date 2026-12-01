@@ -11,6 +11,7 @@ import type { MoveToDiary } from './useMoveToDiary';
 import { useFeatureFlag } from '../components/FeatureFlags/featureFlags';
 import { useLeaveWarning } from '../components/ComposerDraft/useLeaveWarning';
 import { autoTagWithLocalModel } from '../services/localModel/localAutoTag';
+import { isOtherMembersEntry } from '../components/SharedDiaries/sharedEntries';
 import { diaryAiMode } from '../utils/diaryAi';
 import { recordingTranscriptions } from '../services/speech/recordingTranscriptions';
 import { speechLanguage } from '../services/speech/speechProtocol';
@@ -162,8 +163,9 @@ export const useEntryEdit = (
         notify(t('entrySavedNotMoved'));
       }
     }
-    // The recordings added to an entry of a diary on the writer's own model are transcribed on this device
-    if (aiFeature && diaryAiMode(diaries, diaryId) === 'local') {
+    // The recordings added to an entry of a diary on the writer's own model are transcribed on this device; another
+    // member's entry is left to its writer, as every AI action on it is
+    if (aiFeature && diaryAiMode(diaries, diaryId) === 'local' && !isOtherMembersEntry(editingEntry)) {
       recordingTranscriptions.transcribe({ attachments: added, attachmentsService, language: speechLanguage(config.language) });
     }
 

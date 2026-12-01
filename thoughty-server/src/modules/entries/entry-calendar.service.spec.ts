@@ -1,3 +1,4 @@
+import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { EntryCalendarService } from './entry-calendar.service';
 import { createQueryBuilder } from './entries-query.test-helpers';
 import { asUnlocked } from '@/common/content-lock/content-lock.test-helpers';
@@ -19,7 +20,7 @@ describe('EntryCalendarService', () => {
         terms: [{ text: 'harbor', prefix: true }],
       }),
     };
-    service = new EntryCalendarService(entryRepository as never, entrySearch as never);
+    service = new EntryCalendarService(entryRepository as never, entrySearch as never, sharedDiaryAccessStub([5]) as never);
   });
 
   it('shows a sealed time capsule on its day without its title, text or mood', async () => {
@@ -47,7 +48,7 @@ describe('EntryCalendarService', () => {
 
     const result = await service.getMonth(4, { month: '2026-10' });
 
-    expect(qb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 4 });
+    expect(qb.where).toHaveBeenCalledWith(expect.stringContaining('e.user_id = :userId OR'), { userId: 4, sharedDiaryIds: [5] });
     expect(qb.andWhere).toHaveBeenCalledWith('e.date >= :monthStart AND e.date < :nextMonthStart', {
       monthStart: '2026-10-01',
       nextMonthStart: '2026-11-01',

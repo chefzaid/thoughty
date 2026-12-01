@@ -1,5 +1,5 @@
 import { featureFlagsWith } from '@/common/feature-flags/feature-flags.test-helpers';
-import { SharedDiaryAccessService } from './shared-diary-access.service';
+import { SharedDiaryAccessService, entryReadScope } from './shared-diary-access.service';
 
 function queryBuilder(entry: unknown) {
   const qb: Record<string, jest.Mock> = {};
@@ -48,11 +48,13 @@ describe('SharedDiaryAccessService', () => {
     await expect(access({ sharedDiaries: false }).findMemberEntry(1, 4)).resolves.toBeNull();
   });
 
-  it('tells a diary shared with the writer, and where they may write', async () => {
-    dataSource.query.mockResolvedValueOnce([{ shared: true }]).mockResolvedValueOnce([]);
-    await expect(access().isSharedWith(1, 7)).resolves.toBe(true);
+  it('tells the diaries shared with the writer, a diary shared with them, and where they may write', async () => {
+    dataSource.query.mockResolvedValueOnce([{ diary_id: 7 }, { diary_id: '9' }]).mockResolvedValueOnce([]);
+    await expect(access().sharedDiaryIds(1)).resolves.toEqual([7, 9]);
+    expect(dataSource.query.mock.calls[0][0]).toContain("other.user_id <> $1 AND other.status = 'active'");
+    expect(dataSource.query.mock.calls[0][1]).toEqual([1]);
     await expect(access().isSharedWith(1, 7)).resolves.toBe(false);
-    expect(dataSource.query.mock.calls[0][1]).toEqual([1, 7]);
+    await expect(access({ sharedDiaries: false }).sharedDiaryIds(1)).resolves.toEqual([]);
     await expect(access({ sharedDiaries: false }).isSharedWith(1, 7)).resolves.toBe(false);
     expect(dataSource.query).toHaveBeenCalledTimes(2);
 
@@ -61,5 +63,22 @@ describe('SharedDiaryAccessService', () => {
     await expect(access({ sharedDiaries: false }).canWriteIn(1, 7)).resolves.toBe(false);
     expect(dataSource.query.mock.calls[2][1]).toEqual([1, 7, true]);
     expect(dataSource.query.mock.calls[3][1]).toEqual([1, 7, false]);
+  });
+
+  it('reads the writer’s own entries and those of the diaries shared with them, or of the one diary read', async () => {
+    dataSource.query.mockResolvedValue([{ diary_id: 7 }, { diary_id: 9 }]);
+
+    const everywhere = await access().readScope(1);
+    expect(everywhere.sharedDiaryIds).toEqual([7, 9]);
+    expect(everywhere.parameters).toEqual({ userId: 1, sharedDiaryIds: [7, 9] });
+    expect(everywhere.where).toContain('e.user_id = :userId OR (e.diary_id = ANY(CAST(:sharedDiaryIds AS integer[]))');
+    expect(everywhere.where).toContain('e.sealed_until IS NULL');
+    expect(everywhere.where).toContain('user_blocks sdb');
+
+    await expect(access().readScope(1, 9)).resolves.toMatchObject({ sharedDiaryIds: [9], parameters: { sharedDiaryIds: [9] } });
+    // Another diary, or nothing shared: the writer's own entries only
+    for (const scope of [entryReadScope(1, [7, 9], 3), entryReadScope(1, [])]) {
+      expect(scope).toEqual({ where: 'e.user_id = :userId', parameters: { userId: 1, sharedDiaryIds: [] }, sharedDiaryIds: [] });
+    }
   });
 });

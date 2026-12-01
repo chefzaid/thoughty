@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Diary, DiaryFormData, DiaryUpdateData } from '../types';
 import { useApiServices } from './useApiServices';
-import { useSharedWithMe } from '../components/SharedDiaries/useSharedDiaries';
+import { useSharedWithMeQuery } from '../components/SharedDiaries/useSharedDiaries';
 
 const DIARIES_QUERY_KEY = ['app', 'diaries'] as const;
 const EMPTY_DIARIES: Diary[] = [];
@@ -26,11 +26,15 @@ export const useDiaries = (isAuthenticated: boolean, suppressDefaultDiarySelecti
 
   const diaries = diariesQuery.data ?? EMPTY_DIARIES;
   // The diaries other writers shared with the writer, which the journal shows after their own
-  const sharedDiaries = useSharedWithMe(isAuthenticated);
+  const { diaries: sharedDiaries, loaded: sharedDiariesLoaded } = useSharedWithMeQuery(isAuthenticated);
   const journalDiaries = useMemo<Diary[]>(
     () => (sharedDiaries.length > 0 ? [...diaries, ...sharedDiaries] : diaries),
     [diaries, sharedDiaries],
   );
+  // Whether a diary is shared with the writer, theirs with a co-writer or another's; null until both lists are read
+  const sharesADiary = diariesQuery.isFetched && sharedDiariesLoaded
+    ? journalDiaries.some((diary) => (diary.coWriterCount ?? 0) > 0)
+    : null;
 
   // The same between renders (the query's refetch is), so the AI actions that reload the diaries keep theirs
   const { refetch: refetchDiaries } = diariesQuery;
@@ -110,6 +114,7 @@ export const useDiaries = (isAuthenticated: boolean, suppressDefaultDiarySelecti
     diaries,
     /** The writer's diaries, then those shared with them: the journal's diary tabs, composer and entries read these. */
     journalDiaries,
+    sharesADiary,
     currentDiaryId,
     setCurrentDiaryId,
     /** False until the default diary has been picked (or there is none to pick), unless the route sets the diary. */

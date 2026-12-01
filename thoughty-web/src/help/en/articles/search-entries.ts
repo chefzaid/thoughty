@@ -42,7 +42,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'Entries in the recycle bin and sealed time capsules are never found.',
-    'Search stays fast on very large journals, but it only looks in your own entries.',
+    'Search stays fast on very large journals. It looks in your own entries and in those of the diaries shared with you, each showing who wrote it.',
   ],
 };
 
