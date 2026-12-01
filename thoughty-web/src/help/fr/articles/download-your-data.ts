@@ -18,7 +18,7 @@ const article: HelpArticle = {
     {
       heading: 'Ce qu’il contient',
       paragraphs: [
-        'Vos entrées, y compris celles de la corbeille et les capsules temporelles scellées, leurs versions précédentes, les informations sur vos fichiers, vos réglages, vos journaux et vos tags, vos mémoires, vos personnes, vos périodes de vie, vos recherches enregistrées, les événements d’agenda importés, votre brouillon, les liens privés que vous avez créés, vos données sociales et l’activité du compte de l’année passée.',
+        'Vos entrées, y compris celles de la corbeille et les capsules temporelles scellées, leurs versions précédentes, les informations sur vos fichiers, vos réglages, vos journaux et vos tags, vos mémoires, vos personnes, vos périodes de vie, vos recherches enregistrées, les événements d’agenda importés, votre brouillon, les liens privés que vous avez créés, vos données sociales (dont les discussions IA partagées sous vos entrées) et l’activité du compte de l’année passée.',
       ],
     },
     {

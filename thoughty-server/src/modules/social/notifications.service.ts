@@ -18,7 +18,8 @@ export const NOTIFICATION_EXCERPT_LENGTH = 140;
 
 /**
  * What a writer is told about, read straight from where it is kept, with the reader as `$1`: comments on their
- * entries and likes on them, likes on their comments, new followers, requests to follow them still waiting
+ * entries and likes on them, likes and comments on the AI chats they shared under their entries (gone with the chat
+ * when it is unshared), likes on their comments, new followers, requests to follow them still waiting
  * for their approval (which become a new follower once approved, and go once declined or withdrawn), and the
  * messages they have not read, one notification per conversation (one-to-one or group) dated by its newest unread
  * message, so a burst of messages is one notification and reading the conversation takes it away (as does
@@ -80,6 +81,16 @@ const ACTIVITY_CTE = `
          ORDER BY m.conversation_id, m.id DESC
       ) um
     UNION ALL
+    SELECT 'aiChatLike', sl.created_at, sl.user_id, sch.entry_id, NULL, NULL, NULL, NULL, NULL, NULL
+      FROM shared_ai_chat_likes sl
+      JOIN shared_ai_chats sch ON sch.id = sl.shared_chat_id
+     WHERE sch.user_id = $1
+    UNION ALL
+    SELECT 'aiChatComment', sco.created_at, sco.user_id, scc.entry_id, sco.id, NULL, NULL, NULL, NULL, NULL
+      FROM shared_ai_chat_comments sco
+      JOIN shared_ai_chats scc ON scc.id = sco.shared_chat_id
+     WHERE scc.user_id = $1
+    UNION ALL
     SELECT 'moderation', ma.created_at, NULL, ma.entry_id, NULL, NULL, NULL, NULL, ma.id, NULL
       FROM moderation_actions ma
      WHERE ma.writer_id = $1 AND ma.action <> 'dismiss'
@@ -92,7 +103,7 @@ const ACTIVITY_CTE = `
 
 /**
  * The notifications found by {@link ACTIVITY_CTE}, as `a`, with who did it (`u`), the entry (`e`), the comment
- * (`c`), the newest unread message (`nm`) and the conversation it is in (`gc`). A message's writer deleted or blocked either way takes it away as
+ * (`c`, or `ac` on a shared AI chat), the newest unread message (`nm`) and the conversation it is in (`gc`). A message's writer deleted or blocked either way takes it away as
  * the conversation leaves the Messages page. A moderation notice (`ma`: a request to make an entry private, the entry
  * hidden or removed, a suspension or a ban, or sharing restored) has no actor and stays whatever became of the entry
  * it is about (a lift is about none); so has an AI access notice (`aa`: an admin turned AI off for the reader, or
@@ -103,7 +114,8 @@ const ACTIVITY_FROM = `
   LEFT JOIN users u ON u.id = a.actor_id AND u.deleted_at IS NULL
   LEFT JOIN entries e ON e.id = a.entry_id
   LEFT JOIN users eu ON eu.id = e.user_id
-  LEFT JOIN entry_comments c ON c.id = a.comment_id
+  LEFT JOIN entry_comments c ON c.id = a.comment_id AND a.type <> 'aiChatComment'
+  LEFT JOIN shared_ai_chat_comments ac ON ac.id = a.comment_id AND a.type = 'aiChatComment'
   LEFT JOIN messages nm ON nm.id = a.message_id
   LEFT JOIN conversations gc ON gc.id = a.conversation_id
   LEFT JOIN moderation_actions ma ON ma.id = a.moderation_id
@@ -169,7 +181,7 @@ export class NotificationsService {
          SELECT a.type, a.created_at, ${UNREAD_SQL} AS unread,
                 a.actor_id, u.username, u.avatar_url,
                 a.entry_id, to_char(e.date, 'YYYY-MM-DD') AS entry_date, e.index AS entry_index, e.title AS entry_title,
-                a.comment_id, left(c.content, ${NOTIFICATION_EXCERPT_LENGTH}) AS comment_excerpt,
+                a.comment_id, left(COALESCE(c.content, ac.content), ${NOTIFICATION_EXCERPT_LENGTH}) AS comment_excerpt,
                 a.conversation_id, a.message_count, left(nm.body, ${NOTIFICATION_EXCERPT_LENGTH}) AS message_excerpt,
                 gc.is_group, gc.name AS group_name, ${groupMembersJson('gc', `'username', gu.username`)} AS group_members,
                 a.moderation_id, ma.action AS moderation_action, ma.reason AS moderation_reason,
@@ -225,6 +237,10 @@ function notificationKey(row: NotificationRow): string {
       return `moderation:${row.moderation_id}`;
     case 'aiAccess':
       return `aiAccess:${row.admin_action_id}`;
+    case 'aiChatLike':
+      return `aiChatLike:${row.entry_id}:${row.actor_id}`;
+    case 'aiChatComment':
+      return `aiChatComment:${row.comment_id}`;
     default:
       return `commentLike:${row.comment_id}:${row.actor_id}`;
   }

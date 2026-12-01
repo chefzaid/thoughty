@@ -267,6 +267,11 @@ export const API_ERROR_MESSAGES = {
   CONVERSATION_NOT_GROUP: 'This conversation is not a group',
   GROUP_CREATOR_ONLY: 'Only the writer who made this group can do this',
   GROUP_FULL: 'This group already has 20 writers',
+  // An entry's AI chat shared under it (`/api/ai/chat/:entryId/share`, `/api/entries/:entryId/ai-chat`).
+  AI_CHAT_NOT_FOUND: 'This entry has no AI chat to share',
+  AI_CHAT_ENTRY_PRIVATE: 'Only the AI chat of a public entry, or of one shared with selected people, can be shared',
+  AI_CHAT_NOT_SHARED: 'This AI chat is not shared',
+  SOCIAL_CANNOT_LIKE_OWN_AI_CHAT: 'You cannot like your own AI chat',
   // Reporting shared entries, and moderating them.
   SHARING_RESTRICTED: 'Moderation has paused sharing on your account for now; you can still write privately',
   REPORT_OWN_ENTRY: 'You cannot report your own entry',

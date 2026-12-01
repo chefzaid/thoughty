@@ -223,8 +223,8 @@ describePostgres('Reporting and moderating shared entries on PostgreSQL', () => 
     expect(first.entry.writer).toEqual({ id: ids.alice, username: 'alice', sharingSuspendedUntil: null, sharingBanned: false });
     expect(first.aiResults).toEqual(
       expect.arrayContaining([
-        { reason: 'violence', status: 'checked', severity: 'high', rationale: 'A call to violence at a named place.' },
-        { reason: 'violence', status: 'not_checked', severity: null, rationale: null },
+        { reason: 'violence', subject: 'entry', status: 'checked', severity: 'high', rationale: 'A call to violence at a named place.' },
+        { reason: 'violence', subject: 'entry', status: 'not_checked', severity: null, rationale: null },
       ]),
     );
     expect(JSON.stringify(cases)).not.toMatch(/"(bob|carol|dave)"/);

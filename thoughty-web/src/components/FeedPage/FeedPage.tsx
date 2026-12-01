@@ -21,6 +21,7 @@ import NewEntriesBanner from './NewEntriesBanner';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import WriteToWriterDialog from '../Messages/WriteToWriterDialog';
 import ReportEntryDialog from '../Moderation/ReportEntryDialog';
+import SharedAiChatButton from '../SharedAiChat/SharedAiChatButton';
 import WriterMenu from './WriterMenu';
 import { useEntryLikesRefresh, useNewEntriesOffer } from './useFeedRealtime';
 import { useFeedSpeech } from './useFeedSpeech';
@@ -370,6 +371,16 @@ function FeedPage({
                       onChange={(like) => feedService.setEntryLike(entry.id, like)}
                       t={t}
                     />
+                    {entry.aiChatShared && (
+                      <SharedAiChatButton
+                        entryId={entry.id}
+                        username={entry.author.username}
+                        currentUserId={currentUserId}
+                        theme={theme}
+                        initiallyOpen={entryId !== undefined && filters.aiChat === true}
+                        t={t}
+                      />
+                    )}
                     {speech.supported && (
                       <ListenButton
                         entryId={entry.id}

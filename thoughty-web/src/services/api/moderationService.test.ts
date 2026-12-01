@@ -18,10 +18,12 @@ describe('moderationService', () => {
     });
     await expect(service.listCases()).resolves.toEqual({ data: { cases: [] }, error: null });
     await service.decide(4, { outcome: 'uphold', hide: 'hidden' });
+    await service.report(4, { reason: 'hate' }, 'aiChat');
     expect(authFetch.mock.calls.map(([url, options]) => [url, options?.method, options?.body])).toEqual([
       ['/api/entries/4/report', 'POST', JSON.stringify({ reason: 'spam', note: 'Links' })],
       ['/api/admin/moderation/reports', undefined, undefined],
       ['/api/admin/moderation/entries/4/decision', 'POST', JSON.stringify({ outcome: 'uphold', hide: 'hidden' })],
+      ['/api/entries/4/ai-chat/report', 'POST', JSON.stringify({ reason: 'hate' })],
     ]);
   });
 

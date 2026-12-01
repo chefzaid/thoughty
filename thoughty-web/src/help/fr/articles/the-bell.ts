@@ -11,7 +11,7 @@ const article: HelpArticle = {
     {
       heading: 'Ce qui arrive dans la cloche',
       paragraphs: [
-        'La cloche à côté de la capture rapide, dans le menu, vous prévient quand quelqu’un commente une de vos entrées publiques, l’aime ou aime votre commentaire, commence à vous suivre, ou demande à vous suivre quand **Abonnés sur approbation** est activé. Les messages non lus y arrivent aussi, une ligne par conversation, tout comme une décision de modération sur une de vos entrées, avec **Contester cette décision**.',
+        'La cloche à côté de la capture rapide, dans le menu, vous prévient quand quelqu’un commente une de vos entrées publiques, l’aime ou aime votre commentaire, aime ou commente une discussion IA que vous avez partagée sous une entrée, commence à vous suivre, ou demande à vous suivre quand **Abonnés sur approbation** est activé. Les messages non lus y arrivent aussi, une ligne par conversation, tout comme une décision de modération sur une de vos entrées, avec **Contester cette décision**.',
         'Le nombre sur la cloche compte ce qui est arrivé depuis votre dernière ouverture (99+ au-delà de 99).',
       ],
       screenshot: {

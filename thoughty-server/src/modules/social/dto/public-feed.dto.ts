@@ -126,6 +126,12 @@ export class PublicFeedEntryDto {
   saved: boolean;
 
   @ApiProperty({
+    description:
+      'Its writer shared the entry’s AI chat under it (read it at `GET /api/entries/{entryId}/ai-chat`); false in a teaser',
+  })
+  aiChatShared: boolean;
+
+  @ApiProperty({
     enum: ['public', 'selected'],
     description:
       'Who reads it: the feed (`public`), or only the people its writer chose (`selected`): shown as "Shared with ' +

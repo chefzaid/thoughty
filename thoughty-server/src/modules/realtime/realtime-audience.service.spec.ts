@@ -33,6 +33,9 @@ describe('RealtimeAudienceService', () => {
     expect(sql).toContain("e.visibility = 'public'");
     expect(sql).toContain('ea_r.reader_id = c.user_id');
     expect(sql).toContain('user_blocks');
+    // The writers who commented on the AI chat shared under it, on the same rule
+    expect(sql).toContain('FROM shared_ai_chat_comments sc');
+    expect(sql).toContain('ea_r.reader_id = sc.user_id');
   });
 
   it('asks nothing for no connected writer', async () => {

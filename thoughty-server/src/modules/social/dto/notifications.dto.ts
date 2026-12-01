@@ -4,7 +4,8 @@ import { REPORT_REASONS, type ReportReason } from '@/database/entities';
 /**
  * What happened: a comment on your entry, a like on your entry or comment, a new follower, a request to follow
  * you waiting for your approval (Followers by approval), messages you have not read in a conversation, a
- * moderation decision about your entry or your sharing, or an admin turning AI off for you or back on.
+ * moderation decision about your entry or your sharing, an admin turning AI off for you or back on, or a like or
+ * a comment on the AI chat you shared under an entry.
  */
 export const notificationTypes = [
   'comment',
@@ -15,12 +16,14 @@ export const notificationTypes = [
   'message',
   'moderation',
   'aiAccess',
+  'aiChatLike',
+  'aiChatComment',
 ] as const;
 export type NotificationType = (typeof notificationTypes)[number];
 
 /**
  * The moderation decisions a writer is told of (a dismissed report is not: they never knew of it), and an admin
- * lifting their suspension or ban (`lift`).
+ * lifting their suspension or ban (`lift`), and removing the AI chat they shared under an entry (`remove_ai_chat`).
  */
 export const moderationNoticeActions = [
   'request_private',
@@ -30,6 +33,7 @@ export const moderationNoticeActions = [
   'ban',
   'auto_hide',
   'lift',
+  'remove_ai_chat',
 ] as const;
 export type ModerationNoticeAction = (typeof moderationNoticeActions)[number];
 
@@ -163,7 +167,9 @@ export class NotificationDto {
   @ApiProperty({
     type: NotificationCommentDto,
     nullable: true,
-    description: 'The comment written (`comment`) or liked (`commentLike`); null otherwise',
+    description:
+      'The comment written on your entry (`comment`) or on the AI chat you shared under it (`aiChatComment`), or ' +
+      'liked (`commentLike`); null otherwise',
   })
   comment!: NotificationCommentDto | null;
 

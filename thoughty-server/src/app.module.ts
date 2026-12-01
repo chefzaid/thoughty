@@ -41,6 +41,7 @@ import { ContentLockModule } from './modules/content-lock';
 import { AccessTokensModule } from './modules/access-tokens';
 import { ModerationModule } from './modules/moderation';
 import { AdminModule } from './modules/admin';
+import { SharedAiChatsModule } from './modules/shared-ai-chats';
 import { HealthController } from './health.controller';
 import {
   AccountThrottlerGuard,
@@ -88,6 +89,7 @@ import {
     SocialModule,
     ModerationModule,
     AdminModule,
+    SharedAiChatsModule,
     MessagesModule,
     RealtimeModule,
     MemoirModule,

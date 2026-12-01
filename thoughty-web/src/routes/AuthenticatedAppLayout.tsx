@@ -192,6 +192,7 @@ function AuthenticatedAppLayout({
                 onLoadHistory={onLoadChatHistory}
                 onSend={onSendChat}
                 theme={config.theme}
+                shareable
                 t={t}
               />
             )}

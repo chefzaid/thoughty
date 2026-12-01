@@ -43,6 +43,7 @@ import { handleAccountActivityRoutes } from "./mockApp.account-activity";
 import { handleContactRoutes } from "./mockApp.contact";
 import { handleAudienceRoutes } from "./mockApp.routes.audiences";
 import { handleModerationRoutes } from "./mockApp.moderation";
+import { handleSharedAiChatRoutes } from "./mockApp.routes.shared-ai-chats";
 
 async function handleAuthRoutes({
   route,
@@ -351,6 +352,9 @@ export async function registerMockAppRoutes(page: Page, state: MockAppState) {
       return;
     }
     if (await handleFeatureRequestRoutes(context) || await handleContactRoutes(context) || await handleModerationRoutes(context)) {
+      return;
+    }
+    if (await handleSharedAiChatRoutes(context)) {
       return;
     }
     if (await handleDiaryRoutes(context)) {

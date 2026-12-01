@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 import { apiError } from '@/common/errors';
-import type { ModerationActionKind, ReportReason, ReportSeverity } from '@/database/entities';
+import type { ModerationActionKind, ReportReason, ReportSeverity, ReportSubject } from '@/database/entities';
 import type {
   ModerationCaseDto,
   ModerationCasesResponseDto,
@@ -39,12 +39,21 @@ function toCase(row: OpenCaseRow): ModerationCaseDto {
     severity: row.checked_rank === null ? null : SEVERITY_BY_RANK[Number(row.checked_rank)],
     aiResults: row.ai_results.map((result) => ({
       reason: result.reason as ReportReason,
+      subject: result.subject as ReportSubject,
       status: result.status as 'pending' | 'checked' | 'not_checked',
       severity: result.severity as ReportSeverity | null,
       rationale: result.rationale,
     })),
     notes: row.notes,
     firstReportedAt: new Date(row.first_reported_at).toISOString(),
+    aiChat:
+      Number(row.ai_chat_report_count) > 0
+        ? {
+            reportCount: Number(row.ai_chat_report_count),
+            messages: row.ai_chat_messages?.map(({ role, content }) => ({ role, content })) ?? null,
+            sharedAt: toIso(row.ai_chat_shared_at),
+          }
+        : null,
   };
 }
 
@@ -71,6 +80,7 @@ export function planActions(dto: ModerationDecisionDto, now: Date): PlannedActio
   const actions: PlannedAction[] = [];
   if (dto.privateBy !== undefined) actions.push({ action: 'request_private', deadline: futureDate(dto.privateBy, now) });
   if (dto.hide !== undefined) actions.push({ action: dto.hide === 'removed' ? 'remove_entry' : 'hide_entry' });
+  if (dto.removeAiChat === true) actions.push({ action: 'remove_ai_chat' });
   if (dto.suspendUntil !== undefined) actions.push({ action: 'suspend', until: futureDate(dto.suspendUntil, now) });
   if (dto.ban === true) actions.push({ action: 'ban' });
   const suspendsAndBans = dto.suspendUntil !== undefined && dto.ban === true;
@@ -156,6 +166,9 @@ async function applyAction(
       entryId,
       action === 'remove_entry' ? 'removed' : 'hidden',
     ]);
+  } else if (action === 'remove_ai_chat') {
+    // Its likes and comments go with it; the writer may share the chat again
+    await manager.query(`DELETE FROM shared_ai_chats WHERE entry_id = $1`, [entryId]);
   } else if (action === 'suspend') {
     await manager.query(`UPDATE users SET sharing_suspended_until = $2 WHERE id = $1`, [writerId, until]);
   } else if (action === 'ban') {

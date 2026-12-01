@@ -4,9 +4,9 @@ const article: HelpArticle = {
   id: 'ai-chat',
   category: 'ai',
   title: 'Parler de vos entrées avec l’IA',
-  summary: 'Discutez d’une entrée avec l’IA et reprenez la discussion plus tard, ou interrogez-la sur plusieurs entrées à la fois.',
+  summary: 'Discutez d’une entrée avec l’IA et reprenez la discussion plus tard, partagez cette discussion sous l’entrée, ou interrogez l’IA sur plusieurs entrées à la fois.',
   route: '/journal',
-  related: ['entry-summary', 'meaning-search', 'filters', 'diary-ai-choice'],
+  related: ['entry-summary', 'meaning-search', 'filters', 'diary-ai-choice', 'entry-visibility', 'likes-and-comments'],
   sections: [
     {
       heading: 'Discuter d’une entrée',
@@ -22,6 +22,24 @@ const article: HelpArticle = {
       },
       paragraphs: [
         '**Exporter le chat** télécharge l’entrée et toute la conversation dans un fichier texte, dans votre langue.',
+      ],
+    },
+    {
+      heading: 'Partager une discussion sous son entrée',
+      steps: [
+        'Rendez l’entrée publique, ou partagez-la avec des personnes choisies.',
+        'Ouvrez sa discussion et appuyez sur **Partager sous l’entrée**, sous l’entrée en haut de la discussion.',
+        'Les lecteurs de l’entrée voient désormais **Discussion IA partagée** sous elle dans leur fil. Ce bouton ouvre une copie de la discussion, en lecture seule, qu’ils peuvent aimer et commenter.',
+      ],
+      screenshot: {
+        id: 'ai-chat-shared',
+        alt: 'La fenêtre Discussion IA partagée par maya : une note disant qu’il s’agit d’une copie en lecture seule partagée le 14 mai 2026, la question de maya sur la marchande de cerises, la réponse de l’IA sur les petits rituels, 3 J’aime, le bouton Signaler cette discussion IA, et un commentaire de sam au-dessus du champ Écrire un commentaire.',
+        caption: 'Une discussion que maya a partagée sous son entrée, telle que ses lecteurs la voient.',
+      },
+      paragraphs: [
+        'Les lecteurs voient la discussion telle qu’elle était au moment du partage. Ce que vous envoyez ensuite à l’IA reste pour vous jusqu’à ce que vous appuyiez sur **Mettre à jour la copie partagée** ; les J’aime et les commentaires restent.',
+        'La discussion partagée a exactement les lecteurs de l’entrée. Dès que l’entrée redevient privée, part à la corbeille ou est masquée par la modération, la discussion disparaît aussitôt pour tous les autres ; elle revient si vous partagez à nouveau l’entrée.',
+        '**Ne plus partager** la retire définitivement, avec ses J’aime et ses commentaires, après confirmation. Ses J’aime et ses commentaires vous sont signalés par la cloche.',
       ],
     },
     {
@@ -43,6 +61,7 @@ const article: HelpArticle = {
   limits: [
     'La discussion sur une entrée envoie l’entrée et la conversation jusque-là. **Discuter** envoie au plus vos 50 entrées correspondantes les plus récentes, chacune coupée à 1 500 caractères.',
     'Les capsules temporelles scellées, la corbeille et les entrées verrouillées (sauf déverrouillées) ne sont jamais lues.',
+    'Une discussion dans un journal réglé sur **Mon propre modèle uniquement** reste dans votre navigateur : elle ne peut pas être partagée.',
     'Aucune des deux n’est proposée pour un journal dont l’**IA** est **Désactivée**. **Discuter** laisse aussi de côté les journaux sur **Demander à chaque fois** ou **Mon propre modèle uniquement**, et une discussion dans un journal qui demande montre chaque message avant son envoi.',
   ],
 };

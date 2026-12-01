@@ -19,6 +19,10 @@ describe('moderation controllers', () => {
     expect(service.report).toHaveBeenCalledWith(4, 9, { reason: 'spam' });
     expect(Reflect.getMetadata('THROTTLER:LIMITdefault', controller.report)).toBe(RATE_LIMITS.entryReport.limit);
     expect(RATE_LIMITS.entryReport).toEqual({ limit: 10, ttl: 60 * 60 * 1000 });
+
+    await controller.reportAiChat(user as never, 9, { reason: 'hate' });
+    expect(service.report).toHaveBeenLastCalledWith(4, 9, { reason: 'hate' }, 'ai_chat');
+    expect(Reflect.getMetadata('THROTTLER:LIMITdefault', controller.reportAiChat)).toBe(RATE_LIMITS.entryReport.limit);
   });
 
   it('guards every admin route with AdminGuard, and decides as the admin signed in', async () => {

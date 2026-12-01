@@ -48,7 +48,7 @@ describe('ReportEntryDialog', () => {
     await user.type(note, '  A place and a day  ');
     await user.click(screen.getByRole('button', { name: 'Send report' }));
 
-    expect(services.report).toHaveBeenCalledWith(42, { reason: 'violence', note: 'A place and a day' });
+    expect(services.report).toHaveBeenCalledWith(42, { reason: 'violence', note: 'A place and a day' }, 'entry');
     expect(await screen.findByRole('heading', { name: 'Report sent' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Thank you. An admin will look at this entry.');
     expect(screen.queryByTestId('report-support-resources')).not.toBeInTheDocument();
@@ -67,7 +67,7 @@ describe('ReportEntryDialog', () => {
     const support = await screen.findByTestId('report-support-resources');
     expect(support).toHaveTextContent('vous pouvez parler à quelqu’un dès maintenant');
     expect(within(support).getByRole('link', { name: '3114' })).toHaveAttribute('href', 'tel:3114');
-    expect(services.report).toHaveBeenCalledWith(42, { reason: 'self_harm', note: null });
+    expect(services.report).toHaveBeenCalledWith(42, { reason: 'self_harm', note: null }, 'entry');
   });
 
   it('says why a report was refused and lets the reader cancel', async () => {

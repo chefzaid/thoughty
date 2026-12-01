@@ -7,8 +7,8 @@ describe('ModerationQueueService', () => {
   const originalFetch = globalThis.fetch;
   const dataSource = { query: jest.fn() };
   const pending = [
-    { id: 1, reason: 'violence', title: null, content: 'Threat', ai_readable: true },
-    { id: 2, reason: 'spam', title: 'Ad', content: 'Buy', ai_readable: false },
+    { id: 1, reason: 'violence', subject: 'entry', title: null, content: 'Threat', ai_readable: true },
+    { id: 2, reason: 'spam', subject: 'entry', title: 'Ad', content: 'Buy', ai_readable: false },
   ];
   const updates = () =>
     dataSource.query.mock.calls.filter(([sql]) => String(sql).includes('UPDATE entry_reports')).map(([, parameters]) => parameters);
@@ -38,6 +38,29 @@ describe('ModerationQueueService', () => {
       [2, 'not_checked', null, null, null],
     ]);
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('checks a reported AI chat by its messages, and leaves one unshared meanwhile unchecked', async () => {
+    dataSource.query
+      .mockResolvedValueOnce([
+        { id: 3, reason: 'harassment', subject: 'ai_chat', title: null, content: 'Writer: hi\n\nAI: hello', ai_readable: true },
+        { id: 4, reason: 'spam', subject: 'ai_chat', title: null, content: null, ai_readable: true },
+      ])
+      .mockResolvedValue([]);
+
+    await new ModerationQueueService(dataSource as never, featureFlagsWith(), modelDefaultsWith()).precheckPending();
+
+    const sql = dataSource.query.mock.calls[0][0] as string;
+    expect(sql).toContain("CASE WHEN r.subject = 'entry' THEN e.content ELSE");
+    expect(sql).toContain('jsonb_array_elements(sc.messages) WITH ORDINALITY');
+    expect(updates()).toEqual([
+      [3, 'checked', 'high', 'A threat.', 'openai/gpt-4o-mini'],
+      [4, 'not_checked', null, null, null],
+    ]);
+    const body = JSON.parse(((globalThis.fetch as jest.Mock).mock.calls[0][1] as { body: string }).body) as {
+      messages: { content: string }[];
+    };
+    expect(body.messages[1].content).toContain('<conversation>\nWriter: hi');
   });
 
   it('records each answer’s usage for the moderation task on the deployment’s key, for no writer', async () => {

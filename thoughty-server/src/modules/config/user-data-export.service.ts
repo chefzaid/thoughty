@@ -45,6 +45,7 @@ import { entryLocationOf } from '@/common/utils/entry-location.util';
 import { AccountActivityService } from '@/modules/auth/account-activity/account-activity.service';
 import { collectAudiences, CONVERSATIONS_DOWNLOAD_SQL, type ConversationDownloadRow, exportConversations, exportOptInEmail } from './user-data-export.helpers';
 import { collectModerationForDownload } from '@/modules/moderation/moderation-download';
+import { collectSharedAiChatsForDownload } from '@/modules/shared-ai-chats/shared-ai-chats-download';
 import { collectAiAccessForDownload } from '@/modules/admin/ai-access-download';
 import { collectPushDevicesForDownload } from '@/modules/push-notifications/push-download';
 
@@ -435,7 +436,7 @@ export class UserDataExportService {
 
   private async collectSocialData(userId: number) {
     const order = { createdAt: 'ASC' } as const;
-    const [follows, topics, comments, entryLikes, commentLikes, savedEntries, mutes, blocks, conversations, moderation] = await Promise.all([
+    const [follows, topics, comments, entryLikes, commentLikes, savedEntries, mutes, blocks, conversations, moderation, sharedAiChats] = await Promise.all([
       this.followRepository.find({
         where: { followerId: userId },
         relations: { followed: true },
@@ -450,6 +451,7 @@ export class UserDataExportService {
       this.blockRepository.find({ where: { blockerId: userId }, relations: { blocked: true }, order }),
       this.followRepository.query(CONVERSATIONS_DOWNLOAD_SQL, [userId]) as Promise<ConversationDownloadRow[]>,
       collectModerationForDownload(this.followRepository, userId),
+      collectSharedAiChatsForDownload(this.followRepository, userId),
     ]);
 
     return {
@@ -485,16 +487,14 @@ export class UserDataExportService {
       })),
       likes: {
         entries: entryLikes.map((like) => ({ entryId: like.entryId, likedAt: like.createdAt })),
-        comments: commentLikes.map((like) => ({
-          commentId: like.commentId,
-          likedAt: like.createdAt,
-        })),
+        comments: commentLikes.map((like) => ({ commentId: like.commentId, likedAt: like.createdAt })),
       },
       savedEntries: savedEntries.map((saved) => ({ entryId: saved.entryId, savedAt: saved.createdAt })),
       // Messages with other writers, both ways
       conversations: exportConversations(conversations, userId),
       // Reports about the writer's entries and moderation decisions, never who reported; and the reports they sent
       moderation,
+      sharedAiChats, // The AI chats the writer shared under their entries, and their likes and comments on others'
     };
   }
 }

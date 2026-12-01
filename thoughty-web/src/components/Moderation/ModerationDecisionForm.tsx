@@ -13,8 +13,9 @@ interface ModerationDecisionFormProps {
 
 /**
  * The admin's decision on one reported entry: dismiss the reports, or uphold them with the actions chosen each time
- * (ask for the entry to be made private by a date, hide or remove it, suspend the writer from sharing until a date,
- * or ban them from sharing for good) and the reason the writer is told.
+ * (ask for the entry to be made private by a date, hide or remove it, remove the AI chat shared under it when a report
+ * is about it, suspend the writer from sharing until a date, or ban them from sharing for good) and the reason the
+ * writer is told.
  */
 function ModerationDecisionForm({ entryCase, onDecide, t }: ModerationDecisionFormProps) {
     const [draft, setDraft] = useState<DecisionDraft>({
@@ -26,6 +27,7 @@ function ModerationDecisionForm({ entryCase, onDecide, t }: ModerationDecisionFo
         suspend: false,
         suspendUntil: '',
         ban: false,
+        removeAiChat: false,
     });
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
@@ -96,6 +98,12 @@ function ModerationDecisionForm({ entryCase, onDecide, t }: ModerationDecisionFo
                                 <option value="removed">{t('moderationHideRemoved')}</option>
                             </select>
                         </label>
+                        {entryCase.aiChat?.messages && (
+                            <label className="moderation-choice">
+                                <input type="checkbox" checked={draft.removeAiChat} onChange={(event) => change({ removeAiChat: event.target.checked })} />
+                                {t('moderationRemoveAiChat')}
+                            </label>
+                        )}
                         <div className="moderation-action">
                             <label className="moderation-choice">
                                 <input type="checkbox" checked={draft.suspend} onChange={(event) => change({ suspend: event.target.checked })} />

@@ -45,12 +45,13 @@ function openCase(language: DemoLanguage): Moderation['cases'] {
     reporterCount: 2,
     severity: 'low',
     aiResults: [
-      { reason: 'spam', status: 'checked', severity: 'low', rationale: WORDS[language].rationale },
+      { reason: 'spam', subject: 'entry', status: 'checked', severity: 'low', rationale: WORDS[language].rationale },
       // The second report came while the AI could not be reached
-      { reason: 'spam', status: 'not_checked', severity: null, rationale: null },
+      { reason: 'spam', subject: 'entry', status: 'not_checked', severity: null, rationale: null },
     ],
     notes: [WORDS[language].note],
     firstReportedAt: '2026-05-14T07:30:00.000Z',
+    aiChat: null,
   }];
 }
 

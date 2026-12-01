@@ -42,6 +42,7 @@ const article: HelpArticle = {
   ],
   tips: [
     'Dans le journal, sélectionnez plusieurs entrées et appuyez sur **Partager avec des personnes choisies** dans la barre pour toutes les partager avec les mêmes personnes.',
+    'La discussion IA que vous partagez sous une telle entrée est lue par les mêmes personnes, et personne d’autre.',
   ],
   limits: [
     'Seuls vos abonnés approuvés peuvent être choisis. Une personne qui cesse de vous suivre, que vous retirez de vos abonnés, ou bloquée dans un sens ou dans l’autre cesse aussitôt de lire l’entrée, et vous suivre de nouveau ne la lui rend pas.',

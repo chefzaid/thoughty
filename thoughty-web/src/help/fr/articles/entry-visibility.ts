@@ -34,6 +34,7 @@ const article: HelpArticle = {
   ],
   tips: [
     'Un nouveau journal, ou **Profil** › **Visibilité par défaut**, peut faire commencer les nouvelles entrées en public. Le choix fait sur chaque entrée l’emporte toujours.',
+    'Une discussion IA que vous avez partagée sous une entrée a les mêmes lecteurs que l’entrée : rendre l’entrée privée masque aussitôt la discussion, et partager à nouveau l’entrée la fait revenir.',
   ],
   limits: [
     'Une capsule temporelle et une entrée verrouillée par votre code PIN restent privées.',

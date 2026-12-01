@@ -12890,6 +12890,7 @@
                       "likeCount": 3,
                       "liked": true,
                       "saved": true,
+                      "aiChatShared": true,
                       "visibility": "public",
                       "locked": true,
                       "author": {
@@ -15638,6 +15639,158 @@
         ]
       }
     },
+    "/api/entries/{entryId}/ai-chat/report": {
+      "post": {
+        "description": "One report per reader and chat, beside any report of the entry itself. Its writer is never told who reported it. The chat’s messages alone, with the reason, may go to the AI pre-check; the reporter and their note never do.",
+        "operationId": "ReportsController_reportAiChat",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportEntryDto"
+              },
+              "example": {
+                "reason": "violence",
+                "note": "It names a place and a day."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The report is queued for an admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryReportResponseDto"
+                },
+                "example": {
+                  "entryId": 42,
+                  "reason": "violence",
+                  "reportedAt": "2026-11-29T09:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An unknown reason, a note over 500 characters, or your own chat (`REPORT_OWN_ENTRY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "An unknown reason, a note over 500 characters, or your own chat (`REPORT_OWN_ENTRY`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the followers its writer approved can read this entry (`FOLLOW_APPROVAL_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only the followers its writer approved can read this entry (`FOLLOW_APPROVAL_REQUIRED`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The entry is not visible to you in the feed (`ENTRY_NOT_FOUND`), or has no shared AI chat (`AI_CHAT_NOT_SHARED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The entry is not visible to you in the feed (`ENTRY_NOT_FOUND`), or has no shared AI chat (`AI_CHAT_NOT_SHARED`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "You already reported this chat (`REPORT_ALREADY_SENT`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "You already reported this chat (`REPORT_ALREADY_SENT`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many reports in the last hour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 429,
+                  "message": "Too many reports in the last hour",
+                  "error": "Too Many Requests",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Report the AI chat another writer shared under an entry you can read",
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
     "/api/admin/moderation/reports": {
       "get": {
         "description": "Each entry with its text, its writer, the reasons given, how many readers reported it, the AI pre-check and the reporters’ notes; never who reported.",
@@ -15680,6 +15833,7 @@
                       "aiResults": [
                         {
                           "reason": "violence",
+                          "subject": "entry",
                           "status": "checked",
                           "severity": "high",
                           "rationale": "A direct threat against a named group."
@@ -15688,7 +15842,17 @@
                       "notes": [
                         "example"
                       ],
-                      "firstReportedAt": "2026-11-28T09:00:00.000Z"
+                      "firstReportedAt": "2026-11-28T09:00:00.000Z",
+                      "aiChat": {
+                        "reportCount": 1,
+                        "messages": [
+                          {
+                            "role": "user",
+                            "content": "Today I wrote a thoughtful journal entry about focus and calm."
+                          }
+                        ],
+                        "sharedAt": "2026-11-28T08:00:00.000Z"
+                      }
                     }
                   ]
                 }
@@ -15750,7 +15914,8 @@
                 "privateBy": "2026-12-02T23:59:59.000Z",
                 "hide": "hidden",
                 "suspendUntil": "2026-12-29T23:59:59.000Z",
-                "ban": false
+                "ban": false,
+                "removeAiChat": false
               }
             }
           }
@@ -16688,6 +16853,755 @@
         "summary": "Turn AI off for a writer, or back on, with a note (admins only)",
         "tags": [
           "Admin"
+        ]
+      }
+    },
+    "/api/ai/chat/{entryId}/share": {
+      "get": {
+        "operationId": "SharedAiChatsController_state",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The share state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedAiChatStateDto"
+                },
+                "example": {
+                  "entryId": 42,
+                  "sharedAt": "2026-12-01T09:30:00.000Z",
+                  "messageCount": 4,
+                  "upToDate": true,
+                  "entryShared": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such entry of yours (`ENTRY_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No such entry of yours (`ENTRY_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether the entry’s AI chat is shared under it, and whether the shared copy is up to date",
+        "tags": [
+          "AI"
+        ]
+      },
+      "put": {
+        "description": "Readers of the entry (its audience: public, or the selected people) see a read-only copy of the messages as they are now; later messages show only once the chat is shared again. Likes and comments stay when the copy is replaced.",
+        "operationId": "SharedAiChatsController_share",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The share state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedAiChatStateDto"
+                },
+                "example": {
+                  "entryId": 42,
+                  "sharedAt": "2026-12-01T09:30:00.000Z",
+                  "messageCount": 4,
+                  "upToDate": true,
+                  "entryShared": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The entry is private (`AI_CHAT_ENTRY_PRIVATE`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "The entry is private (`AI_CHAT_ENTRY_PRIVATE`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Moderation has paused sharing on your account (`SHARING_RESTRICTED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Moderation has paused sharing on your account (`SHARING_RESTRICTED`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such entry of yours (`ENTRY_NOT_FOUND`), or it has no AI chat on the server (`AI_CHAT_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No such entry of yours (`ENTRY_NOT_FOUND`), or it has no AI chat on the server (`AI_CHAT_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Share the entry’s AI chat under the entry, or replace the shared copy with the chat as it is now",
+        "tags": [
+          "AI"
+        ]
+      },
+      "delete": {
+        "operationId": "SharedAiChatsController_unshare",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The share state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedAiChatStateDto"
+                },
+                "example": {
+                  "entryId": 42,
+                  "sharedAt": "2026-12-01T09:30:00.000Z",
+                  "messageCount": 4,
+                  "upToDate": true,
+                  "entryShared": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such entry of yours (`ENTRY_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No such entry of yours (`ENTRY_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unshare the entry’s AI chat: its shared copy, likes and comments are removed for good",
+        "tags": [
+          "AI"
+        ]
+      }
+    },
+    "/api/entries/{entryId}/ai-chat": {
+      "get": {
+        "operationId": "SharedAiChatSocialController_read",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The shared copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedAiChatDto"
+                },
+                "example": {
+                  "entryId": 42,
+                  "sharedAt": "2026-12-01T09:30:00.000Z",
+                  "messages": [
+                    {
+                      "role": "user",
+                      "content": "Today I wrote a thoughtful journal entry about focus and calm."
+                    }
+                  ],
+                  "author": {
+                    "id": 2,
+                    "username": "maya",
+                    "avatarUrl": null
+                  },
+                  "likeCount": 3,
+                  "liked": true,
+                  "comments": [
+                    {
+                      "id": 12,
+                      "content": "The second question is the one I keep asking myself.",
+                      "createdAt": "2026-12-01T10:00:00.000Z",
+                      "author": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null
+                      },
+                      "canDelete": true
+                    }
+                  ],
+                  "commentTotal": 2,
+                  "commentPolicy": "everyone",
+                  "canComment": true
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the followers its writer approved can read this entry (`FOLLOW_APPROVAL_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only the followers its writer approved can read this entry (`FOLLOW_APPROVAL_REQUIRED`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The entry is not visible to you in the feed (`ENTRY_NOT_FOUND`), or has no shared AI chat (`AI_CHAT_NOT_SHARED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The entry is not visible to you in the feed (`ENTRY_NOT_FOUND`), or has no shared AI chat (`AI_CHAT_NOT_SHARED`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the AI chat shared under an entry you can read, with its likes and comments",
+        "tags": [
+          "Social"
+        ]
+      }
+    },
+    "/api/entries/{entryId}/ai-chat/like": {
+      "put": {
+        "operationId": "SharedAiChatSocialController_like",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Like state and count of the chat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LikeStateDto"
+                },
+                "example": {
+                  "liked": true,
+                  "likeCount": 4
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Your own chat (`SOCIAL_CANNOT_LIKE_OWN_AI_CHAT`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Your own chat (`SOCIAL_CANNOT_LIKE_OWN_AI_CHAT`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the followers its writer approved can read this entry (`FOLLOW_APPROVAL_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Only the followers its writer approved can read this entry (`FOLLOW_APPROVAL_REQUIRED`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The entry is not visible to you in the feed (`ENTRY_NOT_FOUND`), or has no shared AI chat (`AI_CHAT_NOT_SHARED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The entry is not visible to you in the feed (`ENTRY_NOT_FOUND`), or has no shared AI chat (`AI_CHAT_NOT_SHARED`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Like the AI chat another writer shared under their entry",
+        "tags": [
+          "Social"
+        ]
+      },
+      "delete": {
+        "operationId": "SharedAiChatSocialController_unlike",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Like state and count of the chat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LikeStateDto"
+                },
+                "example": {
+                  "liked": true,
+                  "likeCount": 4
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The entry is not visible to you in the feed (`ENTRY_NOT_FOUND`), or has no shared AI chat (`AI_CHAT_NOT_SHARED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The entry is not visible to you in the feed (`ENTRY_NOT_FOUND`), or has no shared AI chat (`AI_CHAT_NOT_SHARED`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove your like from a shared AI chat",
+        "tags": [
+          "Social"
+        ]
+      }
+    },
+    "/api/entries/{entryId}/ai-chat/comments": {
+      "post": {
+        "operationId": "SharedAiChatSocialController_comment",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEntryCommentDto"
+              },
+              "example": {
+                "content": "This one stayed with me all day."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The comment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedAiChatCommentDto"
+                },
+                "example": {
+                  "id": 12,
+                  "content": "The second question is the one I keep asking myself.",
+                  "createdAt": "2026-12-01T10:00:00.000Z",
+                  "author": {
+                    "id": 2,
+                    "username": "maya",
+                    "avatarUrl": null
+                  },
+                  "canDelete": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An empty comment or one over 1,000 characters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "An empty comment or one over 1,000 characters",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Comments are closed (`COMMENTS_CLOSED`) or for the writer’s followers (`COMMENTS_FOLLOWERS_ONLY`), sharing is paused on your account (`SHARING_RESTRICTED`), or Only the followers its writer approved can read this entry (`FOLLOW_APPROVAL_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "Comments are closed (`COMMENTS_CLOSED`) or for the writer’s followers (`COMMENTS_FOLLOWERS_ONLY`), sharing is paused on your account (`SHARING_RESTRICTED`), or Only the followers its writer approved can read this entry (`FOLLOW_APPROVAL_REQUIRED`)",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The entry is not visible to you in the feed (`ENTRY_NOT_FOUND`), or has no shared AI chat (`AI_CHAT_NOT_SHARED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The entry is not visible to you in the feed (`ENTRY_NOT_FOUND`), or has no shared AI chat (`AI_CHAT_NOT_SHARED`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Comment on a shared AI chat, under the entry’s comment policy",
+        "tags": [
+          "Social"
+        ]
+      }
+    },
+    "/api/entries/{entryId}/ai-chat/comments/{commentId}": {
+      "delete": {
+        "operationId": "SharedAiChatSocialController_removeComment",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "commentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The comment is deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedAiChatCommentDeletedDto"
+                },
+                "example": {
+                  "id": 12,
+                  "deleted": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No comment of yours, or on your chat, with this id (`COMMENT_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "No comment of yours, or on your chat, with this id (`COMMENT_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete your comment on a shared AI chat, or any comment on the chat you shared",
+        "tags": [
+          "Social"
         ]
       }
     },
@@ -34079,6 +34993,10 @@
             "type": "boolean",
             "description": "Whether the entry is in the current user’s Saved list"
           },
+          "aiChatShared": {
+            "type": "boolean",
+            "description": "Its writer shared the entry’s AI chat under it (read it at `GET /api/entries/{entryId}/ai-chat`); false in a teaser"
+          },
           "visibility": {
             "type": "string",
             "enum": [
@@ -34109,6 +35027,7 @@
           "likeCount",
           "liked",
           "saved",
+          "aiChatShared",
           "visibility",
           "locked",
           "author"
@@ -34129,6 +35048,7 @@
           "likeCount": 3,
           "liked": true,
           "saved": true,
+          "aiChatShared": true,
           "visibility": "public",
           "locked": true,
           "author": {
@@ -34188,6 +35108,7 @@
               "likeCount": 3,
               "liked": true,
               "saved": true,
+              "aiChatShared": true,
               "visibility": "public",
               "locked": true,
               "author": {
@@ -35351,7 +36272,8 @@
               "suspend",
               "ban",
               "auto_hide",
-              "lift"
+              "lift",
+              "remove_ai_chat"
             ],
             "example": "request_private",
             "description": "Make the entry private by `deadline`; the entry was hidden or removed (`auto_hide`: the deadline passed with it still shared); sharing suspended until `until`; banned from sharing; sharing restored (`lift`, about no entry: entries hidden by moderation stay hidden)"
@@ -35428,7 +36350,9 @@
               "followRequest",
               "message",
               "moderation",
-              "aiAccess"
+              "aiAccess",
+              "aiChatLike",
+              "aiChatComment"
             ],
             "example": "comment"
           },
@@ -35463,7 +36387,7 @@
           },
           "comment": {
             "nullable": true,
-            "description": "The comment written (`comment`) or liked (`commentLike`); null otherwise",
+            "description": "The comment written on your entry (`comment`) or on the AI chat you shared under it (`aiChatComment`), or liked (`commentLike`); null otherwise",
             "type": "object",
             "allOf": [
               {
@@ -35867,6 +36791,15 @@
             ],
             "example": "violence"
           },
+          "subject": {
+            "type": "string",
+            "enum": [
+              "entry",
+              "ai_chat"
+            ],
+            "example": "entry",
+            "description": "The entry, or the AI chat shared under it"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -35895,15 +36828,55 @@
         },
         "required": [
           "reason",
+          "subject",
           "status",
           "severity",
           "rationale"
         ],
         "example": {
           "reason": "violence",
+          "subject": "entry",
           "status": "checked",
           "severity": "high",
           "rationale": "A direct threat against a named group."
+        }
+      },
+      "ModerationAiChatDto": {
+        "type": "object",
+        "properties": {
+          "reportCount": {
+            "type": "number",
+            "example": 1,
+            "description": "How many of the open reports are about the chat"
+          },
+          "messages": {
+            "nullable": true,
+            "description": "The shared copy’s messages, oldest first; null once its writer unshared it",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatMessageDto"
+            }
+          },
+          "sharedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11-28T08:00:00.000Z"
+          }
+        },
+        "required": [
+          "reportCount",
+          "messages",
+          "sharedAt"
+        ],
+        "example": {
+          "reportCount": 1,
+          "messages": [
+            {
+              "role": "user",
+              "content": "Today I wrote a thoughtful journal entry about focus and calm."
+            }
+          ],
+          "sharedAt": "2026-11-28T08:00:00.000Z"
         }
       },
       "ModerationCaseDto": {
@@ -35952,6 +36925,16 @@
           "firstReportedAt": {
             "type": "string",
             "example": "2026-11-28T09:00:00.000Z"
+          },
+          "aiChat": {
+            "nullable": true,
+            "description": "The reports of the AI chat shared under the entry; null when none is about it",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModerationAiChatDto"
+              }
+            ]
           }
         },
         "required": [
@@ -35961,7 +36944,8 @@
           "severity",
           "aiResults",
           "notes",
-          "firstReportedAt"
+          "firstReportedAt",
+          "aiChat"
         ],
         "example": {
           "entry": {
@@ -35990,6 +36974,7 @@
           "aiResults": [
             {
               "reason": "violence",
+              "subject": "entry",
               "status": "checked",
               "severity": "high",
               "rationale": "A direct threat against a named group."
@@ -35998,7 +36983,17 @@
           "notes": [
             "example"
           ],
-          "firstReportedAt": "2026-11-28T09:00:00.000Z"
+          "firstReportedAt": "2026-11-28T09:00:00.000Z",
+          "aiChat": {
+            "reportCount": 1,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Today I wrote a thoughtful journal entry about focus and calm."
+              }
+            ],
+            "sharedAt": "2026-11-28T08:00:00.000Z"
+          }
         }
       },
       "ModerationCasesResponseDto": {
@@ -36044,6 +37039,7 @@
               "aiResults": [
                 {
                   "reason": "violence",
+                  "subject": "entry",
                   "status": "checked",
                   "severity": "high",
                   "rationale": "A direct threat against a named group."
@@ -36052,7 +37048,17 @@
               "notes": [
                 "example"
               ],
-              "firstReportedAt": "2026-11-28T09:00:00.000Z"
+              "firstReportedAt": "2026-11-28T09:00:00.000Z",
+              "aiChat": {
+                "reportCount": 1,
+                "messages": [
+                  {
+                    "role": "user",
+                    "content": "Today I wrote a thoughtful journal entry about focus and calm."
+                  }
+                ],
+                "sharedAt": "2026-11-28T08:00:00.000Z"
+              }
             }
           ]
         }
@@ -36105,6 +37111,11 @@
             "type": "boolean",
             "example": false,
             "description": "Ban the writer from sharing for good"
+          },
+          "removeAiChat": {
+            "type": "boolean",
+            "example": false,
+            "description": "Remove the AI chat shared under the entry, with its likes and comments (the writer may share it again)"
           }
         },
         "required": [
@@ -36116,7 +37127,8 @@
           "privateBy": "2026-12-02T23:59:59.000Z",
           "hide": "hidden",
           "suspendUntil": "2026-12-29T23:59:59.000Z",
-          "ban": false
+          "ban": false,
+          "removeAiChat": false
         }
       },
       "ModerationDecisionResponseDto": {
@@ -37082,6 +38094,219 @@
           "username": "maya",
           "enabled": false,
           "changedAt": "2026-11-30T09:00:00.000Z"
+        }
+      },
+      "SharedAiChatStateDto": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "number",
+            "example": 42
+          },
+          "sharedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-01T09:30:00.000Z",
+            "description": "When the copy readers see was taken (shared or last updated); null when the chat is not shared"
+          },
+          "messageCount": {
+            "type": "number",
+            "example": 4,
+            "description": "How many messages the shared copy holds; 0 when not shared"
+          },
+          "upToDate": {
+            "type": "boolean",
+            "description": "The shared copy holds the chat as it is now; false when not shared or the chat went on"
+          },
+          "entryShared": {
+            "type": "boolean",
+            "description": "The entry is shared (public or with selected people), so the chat can be shared and readers see it"
+          }
+        },
+        "required": [
+          "entryId",
+          "sharedAt",
+          "messageCount",
+          "upToDate",
+          "entryShared"
+        ],
+        "example": {
+          "entryId": 42,
+          "sharedAt": "2026-12-01T09:30:00.000Z",
+          "messageCount": 4,
+          "upToDate": true,
+          "entryShared": true
+        }
+      },
+      "SharedAiChatCommentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 12
+          },
+          "content": {
+            "type": "string",
+            "example": "The second question is the one I keep asking myself."
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-01T10:00:00.000Z"
+          },
+          "author": {
+            "$ref": "#/components/schemas/EntryCommentAuthorDto"
+          },
+          "canDelete": {
+            "type": "boolean",
+            "description": "The current user wrote the comment or shared the chat"
+          }
+        },
+        "required": [
+          "id",
+          "content",
+          "createdAt",
+          "author",
+          "canDelete"
+        ],
+        "example": {
+          "id": 12,
+          "content": "The second question is the one I keep asking myself.",
+          "createdAt": "2026-12-01T10:00:00.000Z",
+          "author": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null
+          },
+          "canDelete": true
+        }
+      },
+      "SharedAiChatDto": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "number",
+            "example": 42
+          },
+          "sharedAt": {
+            "type": "string",
+            "example": "2026-12-01T09:30:00.000Z",
+            "description": "When the copy was taken (shared or last updated)"
+          },
+          "messages": {
+            "description": "The messages as they were when shared, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatMessageDto"
+            }
+          },
+          "author": {
+            "description": "The writer who shared it (the entry’s writer)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryCommentAuthorDto"
+              }
+            ]
+          },
+          "likeCount": {
+            "type": "number",
+            "example": 3,
+            "description": "Likes by active users"
+          },
+          "liked": {
+            "type": "boolean",
+            "description": "Whether the current user likes it"
+          },
+          "comments": {
+            "description": "The newest 100 comments, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedAiChatCommentDto"
+            }
+          },
+          "commentTotal": {
+            "type": "number",
+            "example": 2,
+            "description": "All its comments the current user may see"
+          },
+          "commentPolicy": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "followers",
+              "closed"
+            ],
+            "description": "Who may comment: the entry’s own choice"
+          },
+          "canComment": {
+            "type": "boolean",
+            "description": "Whether the current user may comment under that policy"
+          }
+        },
+        "required": [
+          "entryId",
+          "sharedAt",
+          "messages",
+          "author",
+          "likeCount",
+          "liked",
+          "comments",
+          "commentTotal",
+          "commentPolicy",
+          "canComment"
+        ],
+        "example": {
+          "entryId": 42,
+          "sharedAt": "2026-12-01T09:30:00.000Z",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Today I wrote a thoughtful journal entry about focus and calm."
+            }
+          ],
+          "author": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null
+          },
+          "likeCount": 3,
+          "liked": true,
+          "comments": [
+            {
+              "id": 12,
+              "content": "The second question is the one I keep asking myself.",
+              "createdAt": "2026-12-01T10:00:00.000Z",
+              "author": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null
+              },
+              "canDelete": true
+            }
+          ],
+          "commentTotal": 2,
+          "commentPolicy": "everyone",
+          "canComment": true
+        }
+      },
+      "SharedAiChatCommentDeletedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 12
+          },
+          "deleted": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "id",
+          "deleted"
+        ],
+        "example": {
+          "id": 12,
+          "deleted": true
         }
       },
       "ConversationWriterDto": {
@@ -42547,6 +43772,10 @@
           "CONVERSATION_NOT_GROUP",
           "GROUP_CREATOR_ONLY",
           "GROUP_FULL",
+          "AI_CHAT_NOT_FOUND",
+          "AI_CHAT_ENTRY_PRIVATE",
+          "AI_CHAT_NOT_SHARED",
+          "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT",
           "SHARING_RESTRICTED",
           "REPORT_OWN_ENTRY",
           "REPORT_ALREADY_SENT",

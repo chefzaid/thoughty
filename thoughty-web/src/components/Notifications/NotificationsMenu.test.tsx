@@ -134,6 +134,34 @@ describe('NotificationsMenu', () => {
     expect(screen.getByRole('region', { hidden: true })).not.toBeVisible();
   });
 
+  it('opens the AI chat shared under the entry for a like or a comment on it', async () => {
+    const chatComment: AppNotification = {
+      ...commentNotification, id: 'aiChatComment:12', type: 'aiChatComment', comment: { id: 12, excerpt: 'Good question' },
+    };
+    const chatLike: AppNotification = {
+      ...commentNotification, id: 'aiChatLike:43:3', type: 'aiChatLike', comment: null,
+      actor: { id: 3, username: 'sam', avatarUrl: null }, entry: { id: 43, date: '2026-11-20', index: 2, title: null },
+    };
+    service.list.mockResolvedValue({ data: { notifications: [chatComment, chatLike], unreadCount: 2 }, error: null });
+    renderMenu();
+    fireEvent.click(await screen.findByRole('button', { name: 'Notifications, 3 new' }));
+
+    expect(await screen.findByRole('button', { name: /maya commented on the AI chat you shared under “Morning walk”/ })).toBeInTheDocument();
+    expect(notificationMessage(chatLike, 'en', en)).toBe('sam liked the AI chat you shared under your entry of November 20, 2026');
+    expect(notificationMessage(chatLike, 'fr', fr)).toMatch(/^sam a aimé la discussion IA que vous avez partagée sous/);
+    expect(notificationIcon(chatLike)).toBe('heart');
+    expect(notificationIcon(chatComment)).toBe('comment');
+    fireEvent.click(screen.getByRole('button', { name: /sam liked the AI chat/ }));
+    expect(screen.getByTestId('location')).toHaveTextContent('/feed?entry=43&aiChat=1');
+  });
+
+  it('tells the writer an admin removed the AI chat they shared', () => {
+    const removed = { ...moderationNotification, moderation: { action: 'remove_ai_chat' as const, reason: 'spam' as const, deadline: null, until: null } };
+    expect(notificationMessage(removed, 'en', en)).toBe(
+      'An admin removed the AI chat you shared under your entry, with its likes and comments. Reason: Spam.',
+    );
+  });
+
   it('closes on Escape, giving the focus back to the bell, and when the focus leaves', async () => {
     renderMenu();
     const bell = await screen.findByRole('button', { name: 'Notifications, 3 new' });

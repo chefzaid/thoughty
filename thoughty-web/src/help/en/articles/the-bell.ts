@@ -11,7 +11,7 @@ const article: HelpArticle = {
     {
       heading: 'What comes in the bell',
       paragraphs: [
-        'The bell beside quick capture in the menu tells you when someone comments on one of your public entries, likes it or likes your comment, starts following you, or asks to follow you while **Followers by approval** is on. Unread messages come in it too, one line per conversation, and so does a moderation decision about one of your entries, with **Appeal this decision**.',
+        'The bell beside quick capture in the menu tells you when someone comments on one of your public entries, likes it or likes your comment, likes or comments on an AI chat you shared under an entry, starts following you, or asks to follow you while **Followers by approval** is on. Unread messages come in it too, one line per conversation, and so does a moderation decision about one of your entries, with **Appeal this decision**.',
         'The number on the bell counts what came since you last opened it (99+ past 99).',
       ],
       screenshot: {

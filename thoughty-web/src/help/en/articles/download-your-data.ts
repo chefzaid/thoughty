@@ -18,7 +18,7 @@ const article: HelpArticle = {
     {
       heading: 'What it holds',
       paragraphs: [
-        'Your entries, including those in the recycle bin and sealed time capsules, their earlier versions, the details of your files, your settings, your diaries and tags, your memoir, people, life eras, saved searches, imported calendar events, your composer draft, the private links you made, your social data and the past year of account activity.',
+        'Your entries, including those in the recycle bin and sealed time capsules, their earlier versions, the details of your files, your settings, your diaries and tags, your memoir, people, life eras, saved searches, imported calendar events, your composer draft, the private links you made, your social data (the AI chats you shared under your entries among it) and the past year of account activity.',
       ],
     },
     {

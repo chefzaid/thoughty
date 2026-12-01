@@ -14,12 +14,17 @@ export type ReportSeverity = (typeof REPORT_SEVERITIES)[number];
 export type ReportAiStatus = 'pending' | 'checked' | 'not_checked';
 export type ReportStatus = 'open' | 'dismissed' | 'upheld';
 
+/** What a report is about: the entry, or the AI chat its writer shared under it. */
+export const REPORT_SUBJECTS = ['entry', 'ai_chat'] as const;
+export type ReportSubject = (typeof REPORT_SUBJECTS)[number];
+
 /**
- * A reader's report of an entry shared with them (public or with selected people), one per reader and entry. The
+ * A reader's report of an entry shared with them (public or with selected people), or of the AI chat shared under
+ * it, one of each per reader and entry. The
  * entry's writer is never told who sent it; once the reporter's account is purged the report stays, without them.
  */
 @Entity('entry_reports')
-@Unique('uq_entry_reports_entry_reporter', ['entryId', 'reporterId'])
+@Unique('uq_entry_reports_entry_reporter_subject', ['entryId', 'reporterId', 'subject'])
 export class EntryReport {
   @PrimaryGeneratedColumn()
   id: number;
@@ -29,6 +34,9 @@ export class EntryReport {
 
   @Column({ name: 'reporter_id', type: 'integer', nullable: true })
   reporterId: number | null;
+
+  @Column({ type: 'varchar', length: 8, default: 'entry' })
+  subject: ReportSubject;
 
   @Column({ type: 'varchar', length: 20 })
   reason: ReportReason;

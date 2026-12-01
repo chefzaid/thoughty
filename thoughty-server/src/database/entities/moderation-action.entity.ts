@@ -6,7 +6,8 @@ import { User } from './user.entity';
 /**
  * What a moderation decision did: dismissing the reports, asking the writer to make the entry private by a
  * deadline, hiding or removing it, suspending or banning the writer from sharing, the entry hidden by itself
- * when the deadline passed with it still shared (`auto_hide`), and an admin lifting a suspension or a ban (`lift`).
+ * when the deadline passed with it still shared (`auto_hide`), an admin lifting a suspension or a ban (`lift`), and
+ * removing the AI chat shared under the entry (`remove_ai_chat`).
  */
 export const MODERATION_ACTIONS = [
   'dismiss',
@@ -17,6 +18,7 @@ export const MODERATION_ACTIONS = [
   'ban',
   'auto_hide',
   'lift',
+  'remove_ai_chat',
 ] as const;
 export type ModerationActionKind = (typeof MODERATION_ACTIONS)[number];
 

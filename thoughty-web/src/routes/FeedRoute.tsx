@@ -68,6 +68,7 @@ function FeedRoute({ language, readDates, ttsVoiceUri, ...props }: Readonly<Feed
         tag: searchParams.get('tag')?.trim() || undefined,
         search: searchParams.get('search')?.trim() || undefined,
         entry: entryParam(searchParams.get('entry')),
+        aiChat: searchParams.get('aiChat') === '1' || undefined,
       }}
       onFiltersChange={(filters) => setSearchParams(feedFilterParams(filters))}
       onOpenLeaderboard={quiet ? undefined : () => setSearchParams({ view: 'leaderboard' })}

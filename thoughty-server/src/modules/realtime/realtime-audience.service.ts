@@ -49,9 +49,10 @@ export class RealtimeAudienceService {
   }
 
   /**
-   * Those of `connected` the entry concerns: its writer, and the writers who commented on it while the feed shows it
-   * to them (public, or shared with them; visible, unarchived, outside the recycle bin) and they have no block with
-   * its writer. A commenter no longer chosen, or who stopped following, is no longer told.
+   * Those of `connected` the entry concerns: its writer, and the writers who commented on it or on the AI chat shared
+   * under it while the feed shows it to them (public, or shared with them; visible, unarchived, outside the recycle
+   * bin) and they have no block with its writer. A commenter no longer chosen, or who stopped following, is no
+   * longer told.
    */
   async entryAudience(entryId: number, connected: readonly number[]): Promise<number[]> {
     if (connected.length === 0) return [];
@@ -64,7 +65,16 @@ export class RealtimeAudienceService {
         WHERE c.entry_id = $1
           AND c.user_id = ANY($2::int[])
           AND ${inFeedFor('e', 'c.user_id')}
-          AND ${notBlockedWith('c.user_id', 'e.user_id')}`,
+          AND ${notBlockedWith('c.user_id', 'e.user_id')}
+       UNION
+       SELECT DISTINCT sc.user_id
+         FROM shared_ai_chat_comments sc
+         JOIN shared_ai_chats ch ON ch.id = sc.shared_chat_id
+         JOIN entries e ON e.id = ch.entry_id
+        WHERE ch.entry_id = $1
+          AND sc.user_id = ANY($2::int[])
+          AND ${inFeedFor('e', 'sc.user_id')}
+          AND ${notBlockedWith('sc.user_id', 'e.user_id')}`,
       [entryId, connected],
     )) as { id: number }[];
     return rows.map((row) => Number(row.id));

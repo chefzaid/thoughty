@@ -36,11 +36,12 @@ const reportedCase = (id: number, content: string, severity: ModerationCase['sev
   reporterCount: 2,
   severity,
   aiResults: [
-    { reason: 'violence', status: 'checked', severity, rationale: 'A call to violence at a named place.' },
-    { reason: 'violence', status: 'not_checked', severity: null, rationale: null },
+    { reason: 'violence', subject: 'entry', status: 'checked', severity, rationale: 'A call to violence at a named place.' },
+    { reason: 'violence', subject: 'entry', status: 'not_checked', severity: null, rationale: null },
   ],
   notes: ['It names a place'],
   firstReportedAt: '2026-11-28T09:00:00.000Z',
+  aiChat: null,
 });
 
 const NOTICES: NonNullable<SetupMockAppOptions['notifications']> = [

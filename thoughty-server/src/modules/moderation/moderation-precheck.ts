@@ -1,4 +1,4 @@
-import { REPORT_SEVERITIES, type ReportReason, type ReportSeverity } from '@/database/entities';
+import { REPORT_SEVERITIES, type ReportReason, type ReportSeverity, type ReportSubject } from '@/database/entities';
 import { requestOpenRouterCompletion } from '@/modules/ai/openrouter-chat';
 import type { OpenRouterUsageReporter } from '@/modules/ai/ai-usage.service';
 import { UNTRUSTED_CONTENT_INSTRUCTION, untrustedBlock } from '@/modules/ai/untrusted-content';
@@ -37,18 +37,27 @@ const SYSTEM_PROMPT = [
   UNTRUSTED_CONTENT_INSTRUCTION,
 ].join(' ');
 
+/** What a report sends the pre-check: the entry's title and text, or (`subject` `ai_chat`) the shared chat as text. */
+export interface PrecheckContent {
+  title: string | null;
+  content: string;
+  subject?: ReportSubject;
+}
+
+const AI_CHAT_NOTE =
+  'What was reported is a conversation the writer had with an AI assistant about their entry and shared under it; ' +
+  'judge the whole conversation.';
+
 /**
- * The prompt for one report: the reason and the entry's title and text, nothing else. Neither the reporter (their
- * name, account or note) nor the writer's name is ever part of it.
+ * The prompt for one report: the reason and the entry's title and text (or the shared AI chat's messages), nothing
+ * else. Neither the reporter (their name, account or note) nor the writer's name is ever part of it.
  */
-export function buildPrecheckPrompt(
-  reason: ReportReason,
-  entry: { title: string | null; content: string },
-): { system: string; user: string } {
+export function buildPrecheckPrompt(reason: ReportReason, entry: PrecheckContent): { system: string; user: string } {
   const text = [entry.title?.trim(), entry.content].filter(Boolean).join('\n\n').slice(0, PRECHECK_CONTENT_LIMIT);
+  const block = entry.subject === 'ai_chat' ? `${AI_CHAT_NOTE}\n\n${untrustedBlock('conversation', text)}` : untrustedBlock('entry', text);
   return {
     system: SYSTEM_PROMPT,
-    user: `Reported for: ${REASON_LABELS[reason]}.\n\n${untrustedBlock('entry', text)}`,
+    user: `Reported for: ${REASON_LABELS[reason]}.\n\n${block}`,
   };
 }
 
@@ -81,7 +90,7 @@ export function parsePrecheckAnswer(text: string): Omit<PrecheckResult, 'model'>
  */
 export async function precheckEntry(
   reason: ReportReason,
-  entry: { title: string | null; content: string },
+  entry: PrecheckContent,
   model: string,
   onUsage?: OpenRouterUsageReporter,
 ): Promise<PrecheckResult | null> {

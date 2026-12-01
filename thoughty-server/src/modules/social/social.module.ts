@@ -82,5 +82,6 @@ import { WriterControlsService } from './writer-controls.service';
     WriterControlsService,
     NotificationsService,
   ],
+  exports: [CommentPolicyService],
 })
 export class SocialModule {}

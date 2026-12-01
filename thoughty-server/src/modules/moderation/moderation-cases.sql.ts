@@ -1,13 +1,16 @@
 /**
  * The open reports gathered by entry, for the admin's queue: each entry with its writer, its reasons and how often
- * each was given, the AI results and the reporters' notes (never who sent them), most severe first. A case ranks by
+ * each was given, the AI results and the reporters' notes (never who sent them), most severe first. Reports of the AI
+ * chat shared under the entry join its case, counted apart, with the chat as it is shared now (none once unshared);
+ * a reader who reported both counts once. A case ranks by
  * its highest AI severity: high, then medium, then one with a report the pre-check has not read (it may be either),
  * then low, then none; then the most reported, then the oldest.
  */
 export const OPEN_CASES_SQL = `
   WITH cases AS (
     SELECT r.entry_id,
-           COUNT(*)::int AS reporter_count,
+           COUNT(DISTINCT COALESCE(r.reporter_id, -r.id))::int AS reporter_count,
+           (COUNT(*) FILTER (WHERE r.subject = 'ai_chat'))::int AS ai_chat_report_count,
            MIN(r.created_at) AS first_reported_at,
            GREATEST(
              MAX(CASE r.ai_severity WHEN 'high' THEN 4 WHEN 'medium' THEN 3 WHEN 'low' THEN 1 WHEN 'none' THEN 0 END),
@@ -16,14 +19,16 @@ export const OPEN_CASES_SQL = `
            MAX(CASE r.ai_severity WHEN 'high' THEN 4 WHEN 'medium' THEN 3 WHEN 'low' THEN 1 WHEN 'none' THEN 0 END)
              AS checked_rank,
            json_agg(json_build_object(
-             'reason', r.reason, 'status', r.ai_status, 'severity', r.ai_severity, 'rationale', r.ai_rationale
+             'reason', r.reason, 'subject', r.subject, 'status', r.ai_status, 'severity', r.ai_severity,
+             'rationale', r.ai_rationale
            ) ORDER BY r.created_at, r.id) AS ai_results,
            COALESCE(json_agg(r.note ORDER BY r.created_at, r.id) FILTER (WHERE r.note IS NOT NULL), '[]'::json) AS notes
       FROM entry_reports r
      WHERE r.status = 'open'
      GROUP BY r.entry_id
   )
-  SELECT c.entry_id, c.reporter_count, c.first_reported_at, c.checked_rank, c.ai_results, c.notes,
+  SELECT c.entry_id, c.reporter_count, c.ai_chat_report_count, c.first_reported_at, c.checked_rank, c.ai_results,
+         c.notes, sc.messages AS ai_chat_messages, sc.shared_at AS ai_chat_shared_at,
          (SELECT json_agg(json_build_object('reason', x.reason, 'count', x.count) ORDER BY x.count DESC, x.reason)
             FROM (SELECT rr.reason, COUNT(*)::int AS count FROM entry_reports rr
                    WHERE rr.entry_id = c.entry_id AND rr.status = 'open' GROUP BY rr.reason) x) AS reasons,
@@ -32,6 +37,7 @@ export const OPEN_CASES_SQL = `
     FROM cases c
     JOIN entries e ON e.id = c.entry_id
     JOIN users u ON u.id = e.user_id
+    LEFT JOIN shared_ai_chats sc ON sc.entry_id = c.entry_id
    ORDER BY c.severity_rank DESC, c.reporter_count DESC, c.first_reported_at, c.entry_id
    LIMIT $1
 `;
@@ -39,9 +45,12 @@ export const OPEN_CASES_SQL = `
 export interface OpenCaseRow {
   entry_id: number;
   reporter_count: number;
+  ai_chat_report_count: number;
   first_reported_at: Date;
   checked_rank: number | null;
-  ai_results: { reason: string; status: string; severity: string | null; rationale: string | null }[];
+  ai_results: { reason: string; subject: string; status: string; severity: string | null; rationale: string | null }[];
+  ai_chat_messages: { role: 'user' | 'assistant'; content: string }[] | null;
+  ai_chat_shared_at: Date | null;
   notes: string[];
   reasons: { reason: string; count: number }[];
   entry_date: string;

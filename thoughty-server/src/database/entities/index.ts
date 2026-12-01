@@ -56,3 +56,4 @@ export * from './moderation-action.entity';
 export * from './app-setting.entity';
 export * from './admin-action.entity';
 export * from './push-subscription.entity';
+export * from './shared-ai-chat.entity';

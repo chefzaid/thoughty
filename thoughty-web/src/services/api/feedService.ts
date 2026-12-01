@@ -14,9 +14,10 @@ export type FollowedTopic = components['schemas']['FollowedTopicDto'];
 export type TopicFollowState = components['schemas']['TopicFollowStateDto'];
 /**
  * What narrows any feed tab: a topic (a tag, ignoring case) and a word search; or one entry by its id (where a
- * notification leads), shown whichever tab it would be in.
+ * notification leads), shown whichever tab it would be in, with the AI chat shared under it open (`aiChat`) for a
+ * notification about that chat.
  */
-export type PublicFeedFilters = Pick<PublicFeedQuery, 'tag' | 'search' | 'entry'>;
+export type PublicFeedFilters = Pick<PublicFeedQuery, 'tag' | 'search' | 'entry'> & { readonly aiChat?: boolean };
 export type EntryComment = components['schemas']['EntryCommentDto'];
 export type EntryCommentsResponse = components['schemas']['EntryCommentsResponseDto'];
 export type EntryCommentDeleted = components['schemas']['EntryCommentDeletedDto'];

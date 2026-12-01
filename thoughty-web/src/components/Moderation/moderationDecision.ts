@@ -12,6 +12,8 @@ export interface DecisionDraft {
     readonly suspend: boolean;
     readonly suspendUntil: string;
     readonly ban: boolean;
+    /** Remove the AI chat shared under the entry (offered when a report is about it and it is still shared). */
+    readonly removeAiChat: boolean;
 }
 
 /** The end of a day the admin picked (`YYYY-MM-DD`, their own time), as the API takes it. */
@@ -31,7 +33,7 @@ export function today(): string {
  */
 export function buildDecision(draft: DecisionDraft): ModerationDecision | string {
     if (draft.outcome === 'dismiss') return { outcome: 'dismiss' };
-    if (!draft.askPrivate && !draft.hide && !draft.suspend && !draft.ban) return 'moderationPickAction';
+    if (!draft.askPrivate && !draft.hide && !draft.suspend && !draft.ban && !draft.removeAiChat) return 'moderationPickAction';
     if ((draft.askPrivate && !draft.privateBy) || (draft.suspend && !draft.suspendUntil)) return 'moderationPickDate';
     if (draft.suspend && draft.ban) return 'moderationSuspendOrBan';
     return {
@@ -41,5 +43,6 @@ export function buildDecision(draft: DecisionDraft): ModerationDecision | string
         ...(draft.hide ? { hide: draft.hide } : {}),
         ...(draft.suspend ? { suspendUntil: endOfDay(draft.suspendUntil) } : {}),
         ...(draft.ban ? { ban: true } : {}),
+        ...(draft.removeAiChat ? { removeAiChat: true } : {}),
     };
 }

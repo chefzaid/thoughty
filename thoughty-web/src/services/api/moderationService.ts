@@ -18,11 +18,13 @@ const JSON_HEADERS = { 'Content-Type': 'application/json' };
  * ADMIN_ONLY` to anyone else). Errors are translation keys.
  */
 export const createModerationService = (authFetch: AuthFetchFunction) => ({
-  report(entryId: number, report: ReportEntryRequest): Promise<ServiceResult<EntryReport>> {
-    return requestJson(
-      authFetch(`/api/entries/${entryId}/report`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(report) }),
-      'reportError',
-    );
+  /** Reports the entry, or (`aiChat`) the AI chat its writer shared under it. */
+  report(entryId: number, report: ReportEntryRequest, subject: 'entry' | 'aiChat' = 'entry'): Promise<ServiceResult<EntryReport>> {
+    const body = JSON.stringify(report);
+    const request = subject === 'aiChat'
+      ? authFetch(`/api/entries/${entryId}/ai-chat/report`, { method: 'POST', headers: JSON_HEADERS, body })
+      : authFetch(`/api/entries/${entryId}/report`, { method: 'POST', headers: JSON_HEADERS, body });
+    return requestJson(request, 'reportError');
   },
 
   listCases(): Promise<ServiceResult<ModerationCases>> {

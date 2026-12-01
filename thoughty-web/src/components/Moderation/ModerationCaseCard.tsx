@@ -4,6 +4,7 @@ import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { Language } from '../../utils/translations';
 import EntryContentRenderer from '../EntryContentRenderer/EntryContentRenderer';
 import { formatCardDate } from '../ShareImageCard/shareCardLayout';
+import ModerationAiChat from './ModerationAiChat';
 import ModerationDecisionForm from './ModerationDecisionForm';
 import { REPORT_REASON_LABELS } from './reportReasons';
 
@@ -22,7 +23,8 @@ function aiLabel(result: ModerationCase['aiResults'][number], t: TranslationFunc
 
 /**
  * One reported entry for the admin: its text, its writer and whether they may share, the reasons given and by how
- * many readers, the AI pre-check of each report and the readers' notes (never who sent them), and the decision.
+ * many readers, the AI pre-check of each report and the readers' notes (never who sent them), the AI chat shared
+ * under it when a report is about it, and the decision.
  */
 function ModerationCaseCard({ entryCase, language, onDecide, t }: ModerationCaseCardProps) {
     const { entry, reasons, reporterCount, severity, aiResults, notes } = entryCase;
@@ -71,6 +73,7 @@ function ModerationCaseCard({ entryCase, language, onDecide, t }: ModerationCase
                         {aiResults.map((result, index) => (
                             <li key={`${index}-${result.reason}`}>
                                 <span className="moderation-ai-reason">{t(REPORT_REASON_LABELS[result.reason])}</span>
+                                {result.subject === 'ai_chat' && ` · ${t('moderationAiResultAiChat')}`}
                                 {' · '}
                                 {aiLabel(result, t)}
                                 {result.rationale && <span className="moderation-rationale">{result.rationale}</span>}
@@ -78,6 +81,9 @@ function ModerationCaseCard({ entryCase, language, onDecide, t }: ModerationCase
                         ))}
                     </ul>
                 </section>
+                {entryCase.aiChat && (
+                    <ModerationAiChat aiChat={entryCase.aiChat} writer={entry.writer.username} language={language} t={t} />
+                )}
                 {notes.length > 0 && (
                     <section>
                         <h3>{t('moderationNotesHeading')}</h3>

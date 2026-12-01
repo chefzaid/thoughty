@@ -10,6 +10,8 @@ import { scrollBehavior } from '../../utils/motion';
 import { mutedTextClass } from '../../utils/tintedText';
 import type { TranslationParams } from '../../utils/translations';
 import SupportResourcesCard from '../SupportResources/SupportResourcesCard';
+import { useFeatureFlag } from '../FeatureFlags/featureFlags';
+import AiChatShareBar from '../SharedAiChat/AiChatShareBar';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -64,15 +66,18 @@ export interface AiChatModalProps {
   /** The entry's earlier chat, from the server or, in a diary on the writer's own model, from this browser. */
   readonly onLoadHistory: (entryId: number, diaryId: number | null | undefined) => Promise<ChatMessage[]>;
   readonly theme?: 'light' | 'dark';
+  /** Offers to share the chat under the entry (the signed-in app, while public sharing is on). */
+  readonly shareable?: boolean;
   readonly t: Translate;
 }
 
 /**
  * Chats with the AI about one entry in a modal dialog: focus starts in the message field, Tab
  * stays inside, Escape closes it from anywhere, and focus goes back to where it was. In a diary on the
- * writer's own model it says that the chat goes to that model and stays in this browser.
+ * writer's own model it says that the chat goes to that model and stays in this browser; otherwise, with
+ * `shareable`, it offers to share the chat under the entry for the entry's readers.
  */
-function AiChatModal({ entry, isOpen, onClose, onSend, onLoadHistory, theme = 'dark', t }: AiChatModalProps) {
+function AiChatModal({ entry, isOpen, onClose, onSend, onLoadHistory, theme = 'dark', shareable = false, t }: AiChatModalProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -85,6 +90,8 @@ function AiChatModal({ entry, isOpen, onClose, onSend, onLoadHistory, theme = 'd
   const titleId = useId();
   const isLight = theme === 'light';
   const keptInBrowser = diaryAiMode(useContext(DiaryAiContext), entry.diary_id) === 'local';
+  // A chat kept in this browser never reached the server, so there is no copy of it to share
+  const canShare = useFeatureFlag('publicSharing') && shareable && !keptInBrowser;
 
   useDialogFocus({ isOpen, dialogRef, initialFocusRef: inputRef, onClose });
 
@@ -254,6 +261,7 @@ function AiChatModal({ entry, isOpen, onClose, onSend, onLoadHistory, theme = 'd
           )}
           <p className="privacy-text mt-1 whitespace-pre-wrap line-clamp-3">{entryPreview}</p>
           {keptInBrowser && <p className="mt-2 text-xs" role="note">{t('aiChatKeptInBrowser')}</p>}
+          {canShare && !historyLoading && <AiChatShareBar entryId={entry.id} messageCount={messages.length} theme={theme} t={t} />}
         </div>
 
         {/* Messages */}

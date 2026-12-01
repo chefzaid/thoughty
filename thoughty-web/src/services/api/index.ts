@@ -38,6 +38,7 @@ export * from './accountActivityService';
 export * from './accessTokensService';
 export * from './notificationsService';
 export * from './moderationService';
+export * from './sharedAiChatService';
 export * from './adminService';
 export * from './messagesService';
 export * from './audiencesService';

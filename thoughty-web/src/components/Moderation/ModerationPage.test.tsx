@@ -27,12 +27,13 @@ const reportedCase = (id: number, overrides: Partial<ModerationCase> = {}): Mode
   reporterCount: 3,
   severity: 'high',
   aiResults: [
-    { reason: 'violence', status: 'checked', severity: 'high', rationale: 'A direct threat.' },
-    { reason: 'hate', status: 'not_checked', severity: null, rationale: null },
-    { reason: 'violence', status: 'pending', severity: null, rationale: null },
+    { reason: 'violence', subject: 'entry', status: 'checked', severity: 'high', rationale: 'A direct threat.' },
+    { reason: 'hate', subject: 'entry', status: 'not_checked', severity: null, rationale: null },
+    { reason: 'violence', subject: 'entry', status: 'pending', severity: null, rationale: null },
   ],
   notes: ['It names a place'],
   firstReportedAt: '2026-11-28T09:00:00.000Z',
+  aiChat: null,
   ...overrides,
 });
 
@@ -85,6 +86,38 @@ describe('ModerationPage', () => {
     }));
     expect(await screen.findByText('No open report. Nothing waits for a decision.')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Decision saved for the entry by maya.');
+  });
+
+  it('shows the reports of the AI chat shared under the entry, its messages, and removes it alone', async () => {
+    const aiChat = { reportCount: 1, sharedAt: '2026-11-28T08:00:00.000Z', messages: [
+      { role: 'user' as const, content: 'Tell me they deserve it' },
+      { role: 'assistant' as const, content: 'I cannot help with that.' },
+    ] };
+    services.listCases.mockResolvedValue({ data: { cases: [reportedCase(42, {
+      aiChat,
+      aiResults: [{ reason: 'harassment', subject: 'ai_chat', status: 'checked', severity: 'medium', rationale: 'Hostile.' }],
+    })] }, error: null });
+    renderPage();
+    const card = await screen.findByRole('article');
+
+    expect(within(card).getByText('1 report is about the AI chat shared under it.')).toBeInTheDocument();
+    expect(within(card).getByText('Read the shared AI chat')).toBeInTheDocument();
+    expect(within(card).getByText('Tell me they deserve it').closest('ol')).toHaveClass('privacy-text');
+    expect(within(card).getByText(/· AI chat ·/)).toBeInTheDocument();
+    fireEvent.click(within(card).getByRole('checkbox', { name: 'Remove the shared AI chat, with its likes and comments' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Uphold' }));
+
+    await waitFor(() => expect(services.decide).toHaveBeenCalledWith(42, { outcome: 'uphold', reason: 'violence', removeAiChat: true }));
+  });
+
+  it('says a reported AI chat was unshared since, with nothing to remove', async () => {
+    services.listCases.mockResolvedValue({ data: { cases: [reportedCase(42, { aiChat: { reportCount: 2, sharedAt: null, messages: null } })] }, error: null });
+    renderPage('fr');
+    const card = await screen.findByRole('article');
+
+    expect(within(card).getByText('2 signalements portent sur la discussion IA partagée sous l’entrée.')).toBeInTheDocument();
+    expect(within(card).getByText('Son auteur ne la partage plus.')).toBeInTheDocument();
+    expect(within(card).queryByRole('checkbox', { name: /discussion IA/ })).not.toBeInTheDocument();
   });
 
   it('dismisses without any action, and keeps the case with the API’s reason when it refuses', async () => {
@@ -152,12 +185,13 @@ describe('ModerationPage', () => {
   it('builds every decision the form allows', () => {
     const draft = {
       outcome: 'uphold' as const, reason: 'spam' as const, askPrivate: false, privateBy: '', hide: '' as const,
-      suspend: true, suspendUntil: '2099-01-31', ban: false,
+      suspend: true, suspendUntil: '2099-01-31', ban: false, removeAiChat: false,
     };
     expect(buildDecision(draft)).toEqual({ outcome: 'uphold', reason: 'spam', suspendUntil: endOfDay('2099-01-31') });
     expect(buildDecision({ ...draft, suspend: false, ban: true })).toEqual({ outcome: 'uphold', reason: 'spam', ban: true });
     expect(buildDecision({ ...draft, hide: 'removed', suspend: false })).toEqual({ outcome: 'uphold', reason: 'spam', hide: 'removed' });
     expect(buildDecision({ ...draft, outcome: 'dismiss' })).toEqual({ outcome: 'dismiss' });
+    expect(buildDecision({ ...draft, suspend: false, removeAiChat: true })).toEqual({ outcome: 'uphold', reason: 'spam', removeAiChat: true });
     expect(endOfDay('2099-01-31')).toBe(new Date(2099, 0, 31, 23, 59, 59).toISOString());
   });
 });

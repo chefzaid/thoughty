@@ -7,7 +7,9 @@ import {
   POSTGRES_SETUP_TIMEOUT_MS,
   type PostgresTestDatabase,
 } from '@/database/postgres-test-database.test-helpers';
-import { Diary, User } from '@/database/entities';
+import { Diary, Setting, SharedAiChatComment, SharedAiChatLike, User, UserFollow } from '@/database/entities';
+import { SharedAiChatSocialService } from '@/modules/shared-ai-chats/shared-ai-chat-social.service';
+import { CommentPolicyService } from '@/modules/social/comment-policy.service';
 import { BookEntrySourceService } from '@/modules/books/book-entry-source.service';
 import { EntrySearchService } from '@/modules/entries/entry-search.service';
 import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
@@ -109,6 +111,19 @@ describePostgres('PostgreSQL time capsules: every entry read path', () => {
       '/api/entries/{id}/history': [() => bed.journal.getRevisions(writerId, sealedId)],
       '/api/entries/feed': [() => bed.feed.getFeed(writerId, { scope: 'all', limit: 50 } as never)],
       '/api/entries/{entryId}/comments': [() => bed.comments.list(writerId, sealedId)],
+      // A chat shared under it before it was sealed is never read while it is
+      '/api/entries/{entryId}/ai-chat': [async () => {
+        await dataSource.query(
+          `INSERT INTO shared_ai_chats (entry_id, user_id, messages) VALUES ($1, $2, $3::jsonb) ON CONFLICT DO NOTHING`,
+          [sealedId, writerId, JSON.stringify([{ role: 'user', content: 'Thalassa and marzipan' }])],
+        );
+        return new SharedAiChatSocialService(
+          bed.entries,
+          dataSource.getRepository(SharedAiChatLike),
+          dataSource.getRepository(SharedAiChatComment),
+          new CommentPolicyService(dataSource.getRepository(Setting), dataSource.getRepository(UserFollow)),
+        ).read(writerId, sealedId);
+      }],
     };
 
     expect(Object.keys(readers).sort()).toEqual(documentedEntryReadPaths());

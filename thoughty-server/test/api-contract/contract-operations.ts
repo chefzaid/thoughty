@@ -248,6 +248,18 @@ export const CONTRACT_SUITES = {
     'GET /api/admin/moderation/restricted-writers',
     'POST /api/admin/moderation/writers/{writerId}/lift',
   ],
+  // An entry's AI chat shared under it: the writer's share, readers' likes, comments and reports
+  'shared-ai-chats': [
+    'GET /api/ai/chat/{entryId}/share',
+    'PUT /api/ai/chat/{entryId}/share',
+    'DELETE /api/ai/chat/{entryId}/share',
+    'GET /api/entries/{entryId}/ai-chat',
+    'PUT /api/entries/{entryId}/ai-chat/like',
+    'DELETE /api/entries/{entryId}/ai-chat/like',
+    'POST /api/entries/{entryId}/ai-chat/comments',
+    'DELETE /api/entries/{entryId}/ai-chat/comments/{commentId}',
+    'POST /api/entries/{entryId}/ai-chat/report',
+  ],
   // The Admin area's AI pages: each task's model, AI usage, and AI access per writer
   admin: [
     'GET /api/admin/ai/models',

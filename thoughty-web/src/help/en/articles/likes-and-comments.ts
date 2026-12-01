@@ -37,6 +37,7 @@ const article: HelpArticle = {
   tips: [
     'The writer of the entry is told about your comment and your like in their bell, and you are told about theirs on your entries.',
     'While the comments of your own entry, or of one you commented on, are open, new comments and likes show within a second, without reopening it.',
+    'When a writer shared the AI chat of an entry, **AI chat shared** under it opens that chat: like it and comment on it the same way. Its writer is told in their bell, and can remove any comment on it.',
   ],
   limits: [
     'You cannot like your own entries or comments.',

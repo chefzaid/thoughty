@@ -37,6 +37,7 @@ const article: HelpArticle = {
   tips: [
     'L’auteur de l’entrée est prévenu de votre commentaire et de votre j’aime par sa cloche, et vous l’êtes des leurs sur vos entrées.',
     'Tant que les commentaires de votre entrée, ou d’une entrée que vous avez commentée, sont ouverts, les nouveaux commentaires et j’aime s’affichent en une seconde, sans les rouvrir.',
+    'Quand un auteur a partagé la discussion IA d’une entrée, **Discussion IA partagée** sous l’entrée ouvre cette discussion : aimez-la et commentez-la de la même façon. Son auteur en est prévenu par sa cloche, et peut supprimer n’importe quel commentaire dessus.',
   ],
   limits: [
     'Vous ne pouvez pas aimer vos propres entrées ni vos propres commentaires.',

@@ -125,6 +125,19 @@ describe('FeedRoute', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/^\/feed$/);
     unmount();
 
+    // A notification about the AI chat shared under the entry opens that chat too
+    const withChat = render(
+      <MemoryRouter initialEntries={['/feed?entry=42&aiChat=1']}>
+        <Routes>
+          <Route path="/feed" element={<><FeedRoute t={(key) => key} /><LocationProbe /></>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('button', { name: 'feed page' })).toHaveAttribute('data-filters', '{"entry":42,"aiChat":true}');
+    fireEvent.click(screen.getByRole('button', { name: 'clear filters' }));
+    expect(screen.getByRole('status')).toHaveTextContent(/^\/feed$/);
+    withChat.unmount();
+
     for (const id of ['0', '-3', '4.5', 'abc', '99999999999999999999']) {
       const view = render(
         <MemoryRouter initialEntries={[`/feed?entry=${id}`]}>

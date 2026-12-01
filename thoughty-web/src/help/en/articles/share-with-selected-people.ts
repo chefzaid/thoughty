@@ -42,6 +42,7 @@ const article: HelpArticle = {
   ],
   tips: [
     'In the journal, select several entries and press **Share with selected people** in the bar to share them all with the same people.',
+    'The AI chat you share under such an entry is read by the same people, and no one else.',
   ],
   limits: [
     'Only your approved followers can be chosen. Someone who stops following you, whom you remove as a follower, or who is blocked either way stops reading the entry at once, and following again does not give it back.',

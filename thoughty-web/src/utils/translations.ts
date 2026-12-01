@@ -42,6 +42,7 @@ import { contentLockTranslations, type ContentLockTranslationKey } from "./trans
 import { journalFeedTranslations, type JournalFeedTranslationKey } from "./translations.journalFeed";
 import { savedEntriesTranslations, type SavedEntriesTranslationKey } from "./translations.savedEntries";
 import { writerControlsTranslations, type WriterControlsTranslationKey } from "./translations.writerControls";
+import { sharedAiChatTranslations, type SharedAiChatTranslationKey } from "./translations.sharedAiChat";
 import { followApprovalTranslations, type FollowApprovalTranslationKey } from "./translations.followApproval";
 import { accountActivityTranslations, type AccountActivityTranslationKey } from "./translations.accountActivity";
 import { accessTokensTranslations, type AccessTokensTranslationKey } from "./translations.accessTokens";
@@ -159,6 +160,7 @@ export type TranslationKey =
   | JournalFeedTranslationKey
   | SavedEntriesTranslationKey
   | WriterControlsTranslationKey
+  | SharedAiChatTranslationKey
   | FollowApprovalTranslationKey
   | AccountActivityTranslationKey
   | AccessTokensTranslationKey
@@ -280,6 +282,7 @@ export const translations: Translations = {
     ...journalFeedTranslations.en,
     ...savedEntriesTranslations.en,
     ...writerControlsTranslations.en,
+    ...sharedAiChatTranslations.en,
     ...followApprovalTranslations.en,
     ...accountActivityTranslations.en,
     ...accessTokensTranslations.en,
@@ -394,6 +397,7 @@ export const translations: Translations = {
     ...journalFeedTranslations.fr,
     ...savedEntriesTranslations.fr,
     ...writerControlsTranslations.fr,
+    ...sharedAiChatTranslations.fr,
     ...followApprovalTranslations.fr,
     ...accountActivityTranslations.fr,
     ...accessTokensTranslations.fr,

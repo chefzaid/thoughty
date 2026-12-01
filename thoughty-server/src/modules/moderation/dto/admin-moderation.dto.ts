@@ -1,7 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsDateString, IsIn, IsOptional } from 'class-validator';
 import { StrictBoolean } from '@/common/validation';
-import { REPORT_REASONS, REPORT_SEVERITIES, type ReportReason, type ReportSeverity } from '@/database/entities';
+import {
+  REPORT_REASONS,
+  REPORT_SEVERITIES,
+  REPORT_SUBJECTS,
+  type ReportReason,
+  type ReportSeverity,
+  type ReportSubject,
+} from '@/database/entities';
+import { ChatMessageDto } from '@/modules/ai/dto/chat.dto';
 
 export const MODERATION_OUTCOMES = ['dismiss', 'uphold'] as const;
 export type ModerationOutcome = (typeof MODERATION_OUTCOMES)[number];
@@ -20,6 +28,9 @@ export class ModerationReasonCountDto {
 export class ModerationAiResultDto {
   @ApiProperty({ enum: REPORT_REASONS, example: 'violence' })
   reason!: ReportReason;
+
+  @ApiProperty({ enum: REPORT_SUBJECTS, example: 'entry', description: 'The entry, or the AI chat shared under it' })
+  subject!: ReportSubject;
 
   @ApiProperty({ enum: ['pending', 'checked', 'not_checked'], example: 'checked' })
   status!: 'pending' | 'checked' | 'not_checked';
@@ -71,7 +82,23 @@ export class ModerationEntryDto {
   writer!: ModerationWriterDto;
 }
 
-/** The open reports about one entry, gathered for one decision. */
+/** The open reports of the AI chat shared under the entry, and the chat as it is shared now. */
+export class ModerationAiChatDto {
+  @ApiProperty({ example: 1, description: 'How many of the open reports are about the chat' })
+  reportCount!: number;
+
+  @ApiProperty({
+    type: [ChatMessageDto],
+    nullable: true,
+    description: 'The shared copy’s messages, oldest first; null once its writer unshared it',
+  })
+  messages!: ChatMessageDto[] | null;
+
+  @ApiProperty({ type: String, nullable: true, example: '2026-11-28T08:00:00.000Z' })
+  sharedAt!: string | null;
+}
+
+/** The open reports about one entry (and the AI chat shared under it), gathered for one decision. */
 export class ModerationCaseDto {
   @ApiProperty({ type: ModerationEntryDto })
   entry!: ModerationEntryDto;
@@ -98,6 +125,13 @@ export class ModerationCaseDto {
 
   @ApiProperty({ example: '2026-11-28T09:00:00.000Z' })
   firstReportedAt!: string;
+
+  @ApiProperty({
+    type: ModerationAiChatDto,
+    nullable: true,
+    description: 'The reports of the AI chat shared under the entry; null when none is about it',
+  })
+  aiChat!: ModerationAiChatDto | null;
 }
 
 export class ModerationCasesResponseDto {
@@ -110,8 +144,8 @@ export class ModerationCasesResponseDto {
 
 /**
  * An admin's decision on an entry's open reports: dismiss them, or uphold them with one or more actions, chosen each
- * time (no fixed ladder): ask the writer to make the entry private by a deadline, hide or remove the entry, suspend
- * the writer from sharing until a date, or ban them from sharing for good.
+ * time (no fixed ladder): ask the writer to make the entry private by a deadline, hide or remove the entry, remove
+ * the AI chat shared under it, suspend the writer from sharing until a date, or ban them from sharing for good.
  */
 export class ModerationDecisionDto {
   @ApiProperty({ enum: MODERATION_OUTCOMES, example: 'uphold' })
@@ -146,6 +180,14 @@ export class ModerationDecisionDto {
   @IsOptional()
   @StrictBoolean()
   ban?: boolean;
+
+  @ApiPropertyOptional({
+    example: false,
+    description: 'Remove the AI chat shared under the entry, with its likes and comments (the writer may share it again)',
+  })
+  @IsOptional()
+  @StrictBoolean()
+  removeAiChat?: boolean;
 }
 
 export class ModerationDecisionResponseDto {

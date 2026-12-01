@@ -63,6 +63,9 @@ import {
   AppSetting,
   AdminAction,
   PushSubscription,
+  SharedAiChat,
+  SharedAiChatLike,
+  SharedAiChatComment,
 } from './entities';
 import { buildPostgresConnectionOptions } from './postgres-connection-options';
 import { buildPostgresPoolOptions } from './postgres-pool-options';
@@ -150,6 +153,9 @@ import { buildPostgresPoolOptions } from './postgres-pool-options';
           AppSetting,
           AdminAction,
           PushSubscription,
+          SharedAiChat,
+          SharedAiChatLike,
+          SharedAiChatComment,
         ],
         extra: buildPostgresPoolOptions({
           POSTGRES_POOL_MAX: configService.get<string>('POSTGRES_POOL_MAX'),

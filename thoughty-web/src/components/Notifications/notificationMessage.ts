@@ -12,6 +12,8 @@ const MESSAGE_KEYS: Record<Exclude<AppNotification['type'], 'message' | 'moderat
     commentLike: 'notificationCommentLike',
     follow: 'notificationFollow',
     followRequest: 'notificationFollowRequest',
+    aiChatLike: 'notificationAiChatLike',
+    aiChatComment: 'notificationAiChatComment',
 };
 
 const ICONS: Record<AppNotification['type'], string> = {
@@ -23,6 +25,8 @@ const ICONS: Record<AppNotification['type'], string> = {
     message: 'mail',
     moderation: 'shield',
     aiAccess: 'sparkle',
+    aiChatLike: 'heart',
+    aiChatComment: 'comment',
 };
 
 /**

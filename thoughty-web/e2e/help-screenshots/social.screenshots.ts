@@ -1,20 +1,39 @@
 import type { Page } from '@playwright/test';
 
 import { seedReaderLists } from '../support/mockApp.routes.audiences';
+import { seedSharedAiChat } from '../support/mockApp.routes.shared-ai-chats';
 import { mockShareLinks } from '../support/mockApp.routes.share-links';
 import type { SetupMockAppOptions } from '../support/mockApp.shared';
 import { expect } from '../support/test';
 import { saveHelpScreenshot } from './capture';
 import type { DemoLanguage } from './demoJournal';
-import { freshEntry, listName, openSocial, ROBINS_PUBLIC_ENTRY, WRITERS } from './demoSocial';
+import { freshEntry, listName, MAYA_MARKET, openSocial, ROBINS_PUBLIC_ENTRY, WRITERS } from './demoSocial';
 import { atDemoTime, describeShots, entryCard, label, type Shot } from './shots';
 
 /**
  * The help centre's screenshots for sharing, the feed and social (`npm run help:screenshots`), over the social demo
  * (`demoSocial.ts`): the feed and its tabs, the banner a live push brings (the realtime mock), the Following tab, a
  * teaser of a writer who approves followers, comments and their controls, the writer menu, choosing selected
- * people, a private link, an image card and the leaderboard.
+ * people, a private link, an image card, the AI chat a writer shared under an entry and the leaderboard.
  */
+
+/** The AI chat Maya shared under her market entry, as a model could have answered her, in each language. */
+const SHARED_CHAT = {
+  en: {
+    messages: [
+      { role: 'user' as const, content: 'Why do small things like the cherry seller make my whole morning?' },
+      { role: 'assistant' as const, content: 'They are a sign that the week has a rhythm you can count on. Seeing the seller back at the corner, and sharing what you bought, turns an errand into a small ritual. What other rituals like this one do you have?' },
+    ],
+    comment: 'The bakery on my street does this for me.',
+  },
+  fr: {
+    messages: [
+      { role: 'user' as const, content: 'Pourquoi de petites choses comme la marchande de cerises font-elles toute ma matinée ?' },
+      { role: 'assistant' as const, content: 'Elles montrent que la semaine a un rythme sur lequel vous pouvez compter. Retrouver la marchande au coin de la rue, et partager ce que vous avez acheté, change une course en petit rituel. Quels autres rituels de ce genre avez-vous ?' },
+    ],
+    comment: 'La boulangerie de ma rue me fait le même effet.',
+  },
+} as const;
 
 const feedTab = (page: Page, language: DemoLanguage, key: Parameters<typeof label>[1]) =>
   page.locator('.feed-scope').getByRole('button', { name: label(language, key), exact: true });
@@ -143,6 +162,25 @@ const SHOTS: Record<string, Shot> = {
     await page.mouse.move(0, 0);
     // Inside its rounded corners: they show the blurred page behind, which is not drawn the same from run to run
     await saveHelpScreenshot(page, language, 'share-image-dialog', dialog, { padding: -5 });
+  },
+  'ai-chat-shared': async (page, language) => {
+    const { state } = await openFeed(page, language);
+    seedSharedAiChat(state, MAYA_MARKET, {
+      sharedAt: '2026-05-14T07:00:00.000Z',
+      messages: [...SHARED_CHAT[language].messages],
+      otherLikes: 3,
+      comments: [{
+        id: 1, content: SHARED_CHAT[language].comment, createdAt: '2026-05-14T08:00:00.000Z',
+        author: { ...WRITERS.sam, avatarUrl: null }, canDelete: false,
+      }],
+    });
+    // Where a notification about the chat leads: Maya's entry, with the chat open
+    await page.goto(`/feed?entry=${MAYA_MARKET}&aiChat=1`);
+    const dialog = page.getByRole('dialog', { name: label(language, 'aiChatSharedTitle').replace('{username}', WRITERS.maya.username) });
+    await expect(dialog.getByText(SHARED_CHAT[language].comment)).toBeVisible();
+    await dialog.getByRole('button', { name: label(language, 'closeDialog') }).blur();
+    await page.mouse.move(0, 0);
+    await saveHelpScreenshot(page, language, 'ai-chat-shared', dialog, { padding: 0 });
   },
   leaderboard: async (page, language) => {
     // Narrow enough for the lists to stack, so the most active writers come right under the header

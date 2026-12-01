@@ -11,7 +11,7 @@ describe('ReportsService', () => {
     getOne: jest.fn(),
     getExists: jest.fn(),
   };
-  const entryRepository = { createQueryBuilder: jest.fn(() => entryQb) };
+  const entryRepository = { createQueryBuilder: jest.fn(() => entryQb), query: jest.fn() };
   const reportRepository = { query: jest.fn() };
   const service = (flags = featureFlagsWith()) =>
     new ReportsService(entryRepository as never, reportRepository as never, flags);
@@ -35,8 +35,9 @@ describe('ReportsService', () => {
       reportedAt: '2026-11-29T09:00:00.000Z',
     });
     const [sql, parameters] = reportRepository.query.mock.calls[0] as [string, unknown[]];
-    expect(sql).toContain('ON CONFLICT ON CONSTRAINT uq_entry_reports_entry_reporter DO NOTHING');
-    expect(parameters).toEqual([42, 7, 'violence', 'A place and a day', 'pending']);
+    expect(sql).toContain('ON CONFLICT ON CONSTRAINT uq_entry_reports_entry_reporter_subject DO NOTHING');
+    expect(parameters).toEqual([42, 7, 'violence', 'A place and a day', 'pending', 'entry']);
+    expect(entryRepository.query).not.toHaveBeenCalled();
   });
 
   it('queues it unchecked without a shared key or with the ai flag off', async () => {
@@ -45,7 +46,7 @@ describe('ReportsService', () => {
     process.env.OPENROUTER_API_KEY = 'sk-or-v1-shared';
     await service(featureFlagsWith({ ai: false })).report(7, 42, { reason: 'spam', note: null });
 
-    expect(reportRepository.query.mock.calls.map(([, parameters]) => (parameters as unknown[]).slice(3))).toEqual([
+    expect(reportRepository.query.mock.calls.map(([, parameters]) => (parameters as unknown[]).slice(3, 5))).toEqual([
       [null, 'not_checked'],
       [null, 'not_checked'],
     ]);
@@ -61,6 +62,22 @@ describe('ReportsService', () => {
     entryQb.getOne.mockResolvedValueOnce(null);
     entryQb.getExists.mockResolvedValueOnce(false);
     await expect(service().report(7, 99, { reason: 'spam' })).rejects.toEqual(code('ENTRY_NOT_FOUND'));
+    expect(reportRepository.query).toHaveBeenCalledTimes(1);
+  });
+
+  it('queues a report of the AI chat shared under an entry the reader sees, while it is shared', async () => {
+    entryRepository.query.mockResolvedValueOnce([{ id: 3, messages: [], shared_at: new Date() }]);
+    await service().report(7, 42, { reason: 'harassment' }, 'ai_chat');
+
+    expect(entryRepository.query).toHaveBeenCalledWith(expect.stringContaining('FROM shared_ai_chats'), [42]);
+    expect(reportRepository.query.mock.calls[0][1]).toEqual([42, 7, 'harassment', null, 'pending', 'ai_chat']);
+
+    entryRepository.query.mockResolvedValueOnce([]);
+    await expect(service().report(7, 42, { reason: 'spam' }, 'ai_chat')).rejects.toEqual(code('AI_CHAT_NOT_SHARED'));
+
+    entryRepository.query.mockResolvedValueOnce([{ id: 3, messages: [], shared_at: new Date() }]);
+    entryQb.getOne.mockResolvedValueOnce({ id: 42, userId: 7 });
+    await expect(service().report(7, 42, { reason: 'spam' }, 'ai_chat')).rejects.toEqual(code('REPORT_OWN_ENTRY'));
     expect(reportRepository.query).toHaveBeenCalledTimes(1);
   });
 });

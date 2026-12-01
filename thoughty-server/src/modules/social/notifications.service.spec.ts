@@ -55,7 +55,7 @@ describe('NotificationsService', () => {
     expect(repository.query.mock.calls.every(([, parameters]) => parameters[0] === 5)).toBe(true);
     expect(sql(0)).toContain(`LIMIT ${NOTIFICATION_LIST_LIMIT}`);
     expect(sql(0)).toContain('ORDER BY a.created_at DESC');
-    expect(sql(0)).toContain('left(c.content, 140)');
+    expect(sql(0)).toContain('left(COALESCE(c.content, ac.content), 140)');
     expect(sql(0)).toContain('left(nm.body, 140)');
     expect(result.unreadCount).toBe(3);
     expect(result.notifications).toEqual([
@@ -202,6 +202,34 @@ describe('NotificationsService', () => {
     // The note and the admin are never read
     expect(sql(0)).not.toContain('aa.note');
     expect(sql(0)).not.toContain('aa.admin_id');
+  });
+
+  it('tells the writer of likes and comments on the AI chat they shared, about its entry', async () => {
+    const entry = { entry_id: 42, entry_date: '2026-11-30', entry_index: 1, entry_title: 'Walk' };
+    repository.query
+      .mockResolvedValueOnce([
+        row({ type: 'aiChatComment', ...entry, comment_id: 12, comment_excerpt: 'Good question' }),
+        row({ type: 'aiChatLike', ...entry, actor_id: 3, username: 'lena' }),
+      ])
+      .mockResolvedValueOnce([{ count: 2 }]);
+
+    const { notifications } = await service.list(5);
+
+    expect(notifications).toEqual([
+      expect.objectContaining({
+        id: 'aiChatComment:12',
+        type: 'aiChatComment',
+        entry: { id: 42, date: '2026-11-30', index: 1, title: 'Walk' },
+        comment: { id: 12, excerpt: 'Good question' },
+      }),
+      expect.objectContaining({ id: 'aiChatLike:42:3', type: 'aiChatLike', comment: null }),
+    ]);
+    // From the chats the reader shared, under the same rule as the entry they are about
+    expect(sql(0)).toContain('JOIN shared_ai_chats sch ON sch.id = sl.shared_chat_id');
+    expect(sql(0)).toContain('WHERE sch.user_id = $1');
+    expect(sql(0)).toContain('WHERE scc.user_id = $1');
+    expect(sql(0)).toContain("LEFT JOIN shared_ai_chat_comments ac ON ac.id = a.comment_id AND a.type = 'aiChatComment'");
+    expect(sql(0)).toContain("LEFT JOIN entry_comments c ON c.id = a.comment_id AND a.type <> 'aiChatComment'");
   });
 
   it('counts nothing when the database answers no row', async () => {

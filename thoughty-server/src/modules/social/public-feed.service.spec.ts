@@ -19,7 +19,7 @@ function createQueryBuilder() {
 }
 
 describe('PublicFeedService', () => {
-  const repository = { createQueryBuilder: jest.fn() };
+  const repository = { createQueryBuilder: jest.fn(), query: jest.fn() };
   const followRepository = { find: jest.fn() };
   const commentQb: Record<string, jest.Mock> = {};
   const commentRepository = { createQueryBuilder: jest.fn(() => commentQb) };
@@ -37,6 +37,7 @@ describe('PublicFeedService', () => {
     followRepository.find.mockResolvedValue([]);
     likesService.summarizeEntryLikes.mockResolvedValue(new Map());
     savedEntriesService.findSavedIds.mockResolvedValue(new Set());
+    repository.query.mockResolvedValue([]);
     service = new PublicFeedService(
       repository as never,
       followRepository as never,
@@ -88,6 +89,7 @@ describe('PublicFeedService', () => {
       new Map([[8, { likeCount: 6, liked: true }]]),
     );
     savedEntriesService.findSavedIds.mockResolvedValue(new Set([8]));
+    repository.query.mockResolvedValue([{ entry_id: '8' }]);
 
     await expect(service.getFeed(7, { page: 2, limit: 5 })).resolves.toEqual({
       entries: [
@@ -106,6 +108,7 @@ describe('PublicFeedService', () => {
           likeCount: 6,
           liked: true,
           saved: true,
+          aiChatShared: true,
           visibility: 'public',
           locked: false,
           author: {
@@ -145,6 +148,8 @@ describe('PublicFeedService', () => {
     expect(qb.addOrderBy).toHaveBeenCalledWith('e.id', 'DESC');
     expect(qb.offset).toHaveBeenCalledWith(5);
     expect(qb.limit).toHaveBeenCalledWith(5);
+    // Which of the page's entries carry a shared AI chat, read in one query
+    expect(repository.query).toHaveBeenCalledWith(expect.stringContaining('FROM shared_ai_chats'), [[8]]);
     expect(qb.innerJoin).not.toHaveBeenCalled();
     expect(savedEntriesService.findSavedIds).toHaveBeenCalledWith(7, [8]);
     expect(followRepository.find).toHaveBeenCalledWith(
@@ -387,6 +392,8 @@ describe('PublicFeedService', () => {
       likeCount: 0,
       liked: false,
       saved: true,
+      // A teaser tells nothing of a chat shared under it
+      aiChatShared: false,
       visibility: 'public',
       locked: true,
       author: {

@@ -125,13 +125,14 @@ interface NotificationItemProps {
 }
 
 /**
- * Where a notification leads: its entry in the feed, or the conversation; nowhere for a new follower, nor for a
+ * Where a notification leads: its entry in the feed (with the AI chat shared under it open, for a like or a comment
+ * on that chat), or the conversation; nowhere for a new follower, nor for a
  * moderation notice (its entry may be out of the feed), which offers an appeal instead, nor for an AI access notice,
  * which links to the help centre.
  */
 function notificationTarget({ type, entry, conversation }: AppNotification): string | null {
     if (type === 'moderation' || type === 'aiAccess') return null;
-    if (entry) return `/feed?entry=${entry.id}`;
+    if (entry) return `/feed?entry=${entry.id}${type === 'aiChatLike' || type === 'aiChatComment' ? '&aiChat=1' : ''}`;
     if (conversation) return `/messages?conversation=${conversation.id}`;
     return null;
 }

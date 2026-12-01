@@ -79,7 +79,7 @@ export class PublicFeedService {
     const entries = await qb.getMany();
     const totalPages = Math.ceil(total / limit);
     const entryIds = entries.map((entry) => entry.id);
-    const [followStates, commentCounts, likes, savedIds] = await Promise.all([
+    const [followStates, commentCounts, likes, savedIds, sharedChatIds] = await Promise.all([
       this.findFollowStates(
         userId,
         entries.map((entry) => entry.user.id),
@@ -89,6 +89,7 @@ export class PublicFeedService {
       scope === 'saved' && !oneEntry
         ? Promise.resolve(new Set(entryIds))
         : this.savedEntriesService.findSavedIds(userId, entryIds),
+      this.findSharedAiChats(entryIds),
     ]);
 
     return {
@@ -121,6 +122,7 @@ export class PublicFeedService {
           likeCount: likes.get(entry.id)?.likeCount ?? 0,
           liked: likes.get(entry.id)?.liked ?? false,
           saved,
+          aiChatShared: sharedChatIds.has(entry.id),
           visibility: feedVisibility(entry),
           locked: false,
           author,
@@ -143,6 +145,16 @@ export class PublicFeedService {
       select: { followedId: true, status: true },
     });
     return new Map(follows.map((follow) => [follow.followedId, follow.status]));
+  }
+
+  /** The entries among these whose writer shared their AI chat under them (it has the entry's audience). */
+  private async findSharedAiChats(entryIds: number[]): Promise<Set<number>> {
+    if (entryIds.length === 0) return new Set();
+    const rows = (await this.entryRepository.query(
+      'SELECT entry_id FROM shared_ai_chats WHERE entry_id = ANY($1::int[])',
+      [entryIds],
+    )) as { entry_id: number }[];
+    return new Set(rows.map((row) => Number(row.entry_id)));
   }
 
   /**
@@ -206,6 +218,7 @@ function toTeaser(
     likeCount: 0,
     liked: false,
     saved,
+    aiChatShared: false,
     visibility: feedVisibility(entry),
     locked: true,
     author,

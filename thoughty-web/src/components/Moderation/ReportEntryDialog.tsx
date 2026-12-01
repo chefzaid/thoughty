@@ -15,17 +15,19 @@ export const REPORT_NOTE_MAX_LENGTH = 500;
 interface ReportEntryDialogProps {
     readonly entryId: number;
     readonly username: string;
+    /** What is reported: the entry (the default), or the AI chat its writer shared under it. */
+    readonly subject?: 'entry' | 'aiChat';
     readonly isDark: boolean;
     readonly onClose: () => void;
     readonly t: TranslationFunction;
 }
 
 /**
- * **Report this entry** from a writer's menu in the feed: a reason from the list and an optional note for the admin,
- * sent once. The writer is never told who reported. Once sent it thanks the reader, and for self-harm lists the
+ * **Report this entry** from a writer's menu in the feed (or **Report this AI chat** from the chat a writer shared
+ * under it): a reason from the list and an optional note for the admin, sent once. The writer is never told who reported. Once sent it thanks the reader, and for self-harm lists the
  * support lines.
  */
-export default function ReportEntryDialog({ entryId, username, isDark, onClose, t }: ReportEntryDialogProps) {
+export default function ReportEntryDialog({ entryId, username, subject = 'entry', isDark, onClose, t }: ReportEntryDialogProps) {
     const service = useAuthenticatedService(createModerationService);
     const [reason, setReason] = useState<ReportReason | null>(null);
     const [note, setNote] = useState('');
@@ -55,7 +57,7 @@ export default function ReportEntryDialog({ entryId, username, isDark, onClose, 
         }
         setSending(true);
         setError('');
-        const result = await service.report(entryId, { reason, note: note.trim() || null });
+        const result = await service.report(entryId, { reason, note: note.trim() || null }, subject);
         setSending(false);
         if (!result.data) {
             setError(t(result.error ?? 'reportError'));
@@ -88,7 +90,7 @@ export default function ReportEntryDialog({ entryId, username, isDark, onClose, 
             >
                 <header className={`border-b px-5 py-4 ${lineClass}`}>
                     <h3 id={titleId} className="text-lg font-semibold">
-                        {sent ? t('reportSentTitle') : t('reportEntryTitle', { username })}
+                        {sent ? t('reportSentTitle') : t(subject === 'aiChat' ? 'reportAiChatTitle' : 'reportEntryTitle', { username })}
                     </h3>
                     <p id={introId} className={`mt-2 text-sm ${mutedTextClass(isDark)}`} role={sent ? 'status' : undefined}>
                         {sent ? t('reportSent') : t('reportEntryIntro', { username })}

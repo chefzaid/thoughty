@@ -2,6 +2,7 @@ import type { components } from "../../src/generated/openapi";
 import { fulfillApiError, fulfillJson, type RouteContext } from "./mockApp.route-utils";
 import { authorId, feedEligibleEntries } from "./mockApp.social-shared";
 import { createMockAdminAiState, handleAdminAiRoutes, type MockAdminAiOptions, type MockAdminAiState } from "./mockApp.admin";
+import { sharedAiChats } from "./mockApp.routes.shared-ai-chats";
 
 type ModerationCase = components["schemas"]["ModerationCaseDto"];
 type ReportEntry = components["schemas"]["ReportEntryDto"];
@@ -24,7 +25,7 @@ export interface MockModerationOptions {
 export interface MockModerationState {
   isAdmin: boolean;
   cases: ModerationCase[];
-  reports: (ReportEntry & { entryId: number })[];
+  reports: (ReportEntry & { entryId: number; subject?: "aiChat" })[];
   decisions: (ModerationDecision & { entryId: number })[];
   restrictedWriters: RestrictedWriter[];
   lifts: (LiftRestriction & { writerId: number })[];
@@ -45,7 +46,7 @@ export function createMockModerationState(options: MockModerationOptions = {}): 
 
 /** The checks `ModerationDecisionDto` and `planActions` make, with the code the API answers. */
 function refusal(decision: ModerationDecision): { code: string; message: string } | null {
-  const actions = [decision.privateBy, decision.hide, decision.suspendUntil, decision.ban || undefined].filter(Boolean);
+  const actions = [decision.privateBy, decision.hide, decision.suspendUntil, decision.ban || undefined, decision.removeAiChat || undefined].filter(Boolean);
   if ((decision.outcome === "dismiss") !== (actions.length === 0) || (decision.suspendUntil && decision.ban)) {
     return { code: "MODERATION_ACTION_REQUIRED", message: "Choose at least one action to uphold the reports, and none to dismiss them" };
   }
@@ -83,25 +84,29 @@ async function handleRestrictedWriterRoutes({ route, request, pathname, state }:
 }
 
 /**
- * `POST /api/entries/:id/report` for an entry the feed shows the reader (not their own, once), and the Admin area:
+ * `POST /api/entries/:id/report` for an entry the feed shows the reader (not their own, once), the same for the AI chat
+ * shared under it (`/ai-chat/report`, once more, while it is shared), and the Admin area:
  * the moderation queue, decisions and restricted writers, and the AI pages (`mockApp.admin.ts`), which answer `403
  * ADMIN_ONLY` to anyone else.
  */
 export async function handleModerationRoutes(context: RouteContext): Promise<boolean> {
   const { route, request, pathname, state } = context;
-  const report = /^\/api\/entries\/(\d+)\/report$/.exec(pathname);
+  const report = /^\/api\/entries\/(\d+)\/(ai-chat\/)?report$/.exec(pathname);
   if (report && request.method() === "POST") {
     const entryId = Number(report[1]);
+    const subject = report[2] ? "aiChat" as const : undefined;
     const entry = feedEligibleEntries(state).find((candidate) => candidate.id === entryId);
     const body = request.postDataJSON() as ReportEntry;
     if (!entry) {
       await fulfillApiError(route, 404, "ENTRY_NOT_FOUND", "Entry not found");
+    } else if (subject && !sharedAiChats(state).has(entryId)) {
+      await fulfillApiError(route, 404, "AI_CHAT_NOT_SHARED", "This AI chat is not shared");
     } else if (authorId(entry, state) === state.user.id) {
       await fulfillApiError(route, 400, "REPORT_OWN_ENTRY", "You cannot report your own entry");
-    } else if (state.moderation.reports.some((sent) => sent.entryId === entryId)) {
+    } else if (state.moderation.reports.some((sent) => sent.entryId === entryId && sent.subject === subject)) {
       await fulfillApiError(route, 409, "REPORT_ALREADY_SENT", "You already reported this entry");
     } else {
-      state.moderation.reports.push({ entryId, ...body });
+      state.moderation.reports.push({ entryId, ...body, ...(subject ? { subject } : {}) });
       await fulfillJson(route, { entryId, reason: body.reason, reportedAt: new Date().toISOString() }, { status: 201 });
     }
     return true;
@@ -140,7 +145,9 @@ export async function handleModerationRoutes(context: RouteContext): Promise<boo
           ...(body.hide ? [body.hide === "removed" ? "remove_entry" : "hide_entry"] : []),
           ...(body.suspendUntil ? ["suspend"] : []),
           ...(body.ban ? ["ban"] : []),
+          ...(body.removeAiChat ? ["remove_ai_chat"] : []),
         ];
+    if (body.removeAiChat) sharedAiChats(state).delete(entryId);
     await fulfillJson(route, { entryId, outcome: body.outcome, resolvedReports: decided.reporterCount, actions });
   }
   return true;

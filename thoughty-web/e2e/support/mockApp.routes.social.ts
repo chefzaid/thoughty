@@ -7,6 +7,7 @@ import { handleNotificationRoutes } from './mockApp.routes.notifications';
 import { handleMessageRoutes } from './mockApp.routes.messages';
 import { handleMessageRequestRoutes } from './mockApp.routes.message-requests';
 import { handleGroupRoutes } from './mockApp.routes.groups';
+import { sharedAiChats } from './mockApp.routes.shared-ai-chats';
 import {
   authorFollowFields,
   followWriter,
@@ -78,6 +79,8 @@ async function handlePublicFeedRoute({ route, request, pathname, searchParams, s
       commentCount: visibleComments(state, entry).length,
       ...likeState(entry.likeCount, state.likedEntryIds, entry.id),
       saved: state.savedEntryIds.includes(entry.id),
+      // A teaser tells nothing of a chat shared under it
+      aiChatShared: !isTeaser(entry, state) && sharedAiChats(state).has(entry.id),
       visibility: entry.visibility === 'selected' ? 'selected' as const : 'public' as const,
       locked: false,
       author: {

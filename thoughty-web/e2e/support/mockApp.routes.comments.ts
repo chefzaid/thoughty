@@ -1,4 +1,4 @@
-import { fulfillJson, type RouteContext } from './mockApp.route-utils';
+import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import type { MockAppState, MockComment, MockEntry } from './mockApp.shared';
 import { authorId, feedEligibleEntries, likeState } from './mockApp.social-shared';
 
@@ -31,8 +31,9 @@ export function visibleComments(state: MockAppState, entry: MockEntry): MockComm
       || left.createdAt.localeCompare(right.createdAt) || left.id - right.id);
 }
 
-const notFound = (context: RouteContext, message: string) =>
-  fulfillJson(context.route, { message, statusCode: 404 }, { status: 404 });
+/** The API's 404 for an entry the feed does not show the reader, or a comment that is not there. */
+const notFound = (context: RouteContext, message: 'Entry not found' | 'Comment not found') =>
+  fulfillApiError(context.route, 404, message === 'Entry not found' ? 'ENTRY_NOT_FOUND' : 'COMMENT_NOT_FOUND', message);
 
 function commentResponse(state: MockAppState, entry: MockEntry, comment: MockComment) {
   return {

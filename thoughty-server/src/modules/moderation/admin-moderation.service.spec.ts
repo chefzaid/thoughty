@@ -40,14 +40,18 @@ describe('AdminModerationService', () => {
       query: jest.fn().mockResolvedValue([
         {
           entry_id: '42', reporter_count: '2', first_reported_at: new Date('2026-11-28T09:00:00Z'), checked_rank: 3,
-          ai_results: [{ reason: 'hate', status: 'checked', severity: 'medium', rationale: 'Slurs.' }], notes: ['Look'],
+          ai_chat_report_count: '0', ai_chat_messages: null, ai_chat_shared_at: null,
+          ai_results: [{ reason: 'hate', subject: 'entry', status: 'checked', severity: 'medium', rationale: 'Slurs.' }],
+          notes: ['Look'],
           reasons: [{ reason: 'hate', count: '2' }], entry_date: '2026-11-27', title: null, content: 'Text',
           format: 'plain', visibility: 'public', moderation_status: 'visible', writer_id: '5', username: 'maya',
           sharing_suspended_until: new Date('2026-12-01T00:00:00Z'), sharing_banned_at: null,
         },
         {
           entry_id: 43, reporter_count: 1, first_reported_at: new Date('2026-11-28T10:00:00Z'), checked_rank: null,
-          ai_results: [{ reason: 'spam', status: 'pending', severity: null, rationale: null }], notes: [],
+          ai_chat_report_count: 1, ai_chat_shared_at: new Date('2026-11-28T08:00:00Z'),
+          ai_chat_messages: [{ role: 'user', content: 'Buy?', extra: 'dropped' }],
+          ai_results: [{ reason: 'spam', subject: 'ai_chat', status: 'pending', severity: null, rationale: null }], notes: [],
           reasons: [{ reason: 'spam', count: 1 }], entry_date: '2026-11-27', title: 'T', content: 'Buy',
           format: 'markdown', visibility: 'selected', moderation_status: 'visible', writer_id: 6, username: 'sam',
           sharing_suspended_until: null, sharing_banned_at: new Date('2026-11-01T00:00:00Z'),
@@ -68,11 +72,19 @@ describe('AdminModerationService', () => {
       reasons: [{ reason: 'hate', count: 2 }],
       reporterCount: 2,
       severity: 'medium',
-      aiResults: [{ reason: 'hate', status: 'checked', severity: 'medium', rationale: 'Slurs.' }],
+      aiResults: [{ reason: 'hate', subject: 'entry', status: 'checked', severity: 'medium', rationale: 'Slurs.' }],
       notes: ['Look'],
       firstReportedAt: '2026-11-28T09:00:00.000Z',
+      aiChat: null,
     });
     expect(cases[1]).toEqual(expect.objectContaining({ severity: null }));
+    // A report of the AI chat shared under the entry brings the chat as it is shared now
+    expect(cases[1].aiChat).toEqual({
+      reportCount: 1,
+      messages: [{ role: 'user', content: 'Buy?' }],
+      sharedAt: '2026-11-28T08:00:00.000Z',
+    });
+    expect(cases[1].aiResults[0].subject).toBe('ai_chat');
     expect(cases[1].entry.writer).toEqual(expect.objectContaining({ sharingSuspendedUntil: null, sharingBanned: true }));
   });
 
@@ -129,6 +141,22 @@ describe('AdminModerationService', () => {
         ['UPDATE entry_reports', [[1, 2, 3], 'dismissed', now]],
         ['INSERT INTO', [9, 5, 42, 'dismiss', null, null, null, now]],
       ]);
+    });
+
+    it('removes the AI chat shared under the entry, alone or beside another action', async () => {
+      await expect(service.decide(9, 42, { outcome: 'uphold', removeAiChat: true })).resolves.toEqual(
+        expect.objectContaining({ actions: ['remove_ai_chat'] }),
+      );
+      expect(statements().slice(2)).toEqual([
+        ['DELETE FROM', [42]],
+        ['INSERT INTO', [9, 5, 42, 'remove_ai_chat', 'hate', null, null, now]],
+      ]);
+      expect(manager.query.mock.calls[2][0]).toContain('DELETE FROM shared_ai_chats WHERE entry_id = $1');
+      expect(planActions({ outcome: 'uphold', hide: 'hidden', removeAiChat: true }, now)).toEqual([
+        { action: 'hide_entry' },
+        { action: 'remove_ai_chat' },
+      ]);
+      expect(() => planActions({ outcome: 'dismiss', removeAiChat: true }, now)).toThrow();
     });
 
     it('answers MODERATION_CASE_NOT_FOUND for an entry without open reports', async () => {
