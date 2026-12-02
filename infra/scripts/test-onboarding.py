@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Local contract/rendering and publication-safety tests; no remote services."""
+import datetime
 import json
 import os
 from pathlib import Path
@@ -407,6 +408,39 @@ class OnboardingTests(unittest.TestCase):
             result = deploy(revision, **values)
             self.assertNotEqual(result.returncode, 0, revision)
             self.assertIn("synced and healthy within 15 minutes", result.stderr)
+
+    @unittest.skipIf(SWIRL_WEBSITE, "the website has no database")
+    def test_backup_job_prunes_dumps_older_than_the_retention(self):
+        def upload_script(name):
+            job = yaml.safe_load((ROOT / name).read_text())["spec"]["jobTemplate"]["spec"]["template"]["spec"]
+            return next(item for item in job["containers"] if item["name"] == "backup-upload")["args"][0]
+        base = upload_script("infra/k8s/base/postgres-backup.yaml")
+        production = upload_script("infra/k8s/overlays/swirl-cloud/postgres-backup-patch.yaml")
+        self.assertEqual(base.replace(". /vault/secrets/backup\n", ""), production, "The overlay runs the base script")
+        config = yaml.safe_load((ROOT / "infra/k8s/base/configmap.yaml").read_text())["data"]
+        self.assertEqual(config["POSTGRES_BACKUP_RETENTION_DAYS"], "35", "The Privacy Policy states 35 days")
+        now = datetime.datetime.now(datetime.timezone.utc)
+        def dump(days):
+            return "thoughty-postgres-" + (now - datetime.timedelta(days=days)).strftime("%Y%m%dT%H%M%SZ") + ".dump"
+        old, kept, today = dump(36), dump(34), dump(0)
+        listing = "".join("2026-01-01 02:15:00 100 " + name + "\n"
+                          for name in (old, old + ".sha256", kept, kept + ".sha256", today, "notes.txt"))
+        commands = self.directory / "bin"
+        commands.mkdir()
+        log = self.directory / "aws-calls"
+        (commands / "aws").write_text('#!/bin/sh\necho "$*" >> "%s"\ncase "$*" in *" s3 ls "*) printf "%%s" "$LISTING" ;; esac\n'
+                                      % log)
+        (commands / "aws").chmod(0o700)
+        temporary = self.directory / "tmp"
+        temporary.mkdir()
+        environment = {**os.environ, **{key: value for key, value in config.items() if key.startswith("POSTGRES_BACKUP_")},
+                       "PATH": str(commands) + ":" + os.environ["PATH"], "LISTING": listing}
+        result = subprocess.run(["sh", "-c", production.replace("/tmp/", str(temporary) + "/")], env=environment,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        removed = [line.split()[-2].rsplit("/", 1)[1] for line in log.read_text().splitlines() if " s3 rm " in line]
+        self.assertEqual(removed, [old, old + ".sha256"])
+        self.assertIn("s3 ls s3://thoughty-postgres-backups/base/", log.read_text())
 
 
 if __name__ == "__main__":

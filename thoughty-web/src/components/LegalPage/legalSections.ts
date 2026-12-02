@@ -29,7 +29,6 @@ export const LEGAL_SECTIONS: Record<LegalPageType, readonly LegalSection[]> = {
         'privacyProcessorGoogle',
         'privacyProcessorCloud',
         'privacyProcessorPush',
-        'privacyProcessorsNone',
       ],
     },
     {
@@ -51,7 +50,6 @@ export const LEGAL_SECTIONS: Record<LegalPageType, readonly LegalSection[]> = {
     { id: 'privacy-control', title: 'privacyControlTitle', body: 'privacyControlBody' },
     { id: 'privacy-security', title: 'privacySecurityTitle', body: 'privacySecurityBody' },
     { id: 'privacy-moderation', title: 'privacyModerationTitle', body: 'privacyModerationBody' },
-    { id: 'privacy-authorities', title: 'privacyAuthoritiesTitle', body: 'privacyAuthoritiesBody' },
   ],
   terms: [
     { title: 'termsUseTitle', body: 'termsUseBody' },

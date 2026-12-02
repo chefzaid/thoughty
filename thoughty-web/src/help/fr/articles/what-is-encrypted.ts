@@ -32,7 +32,6 @@ const article: HelpArticle = {
       policyLinks: [
         { label: 'Chaque service qui reçoit vos données, et ce qu’il reçoit', section: 'privacy-processors' },
         { label: 'Combien de temps Thoughty garde chaque type de données', section: 'privacy-retention' },
-        { label: 'Demandes des autorités', section: 'privacy-authorities' },
       ],
       paragraphs: [
         'Seulement ce que vous demandez. Le texte dont une fonction d’IA a besoin part au fournisseur d’IA quand vous l’utilisez. Les e-mails « Ce jour-là » et le bilan mensuel peuvent montrer le titre et les 200 premiers caractères d’une entrée, et un e-mail n’est pas chiffré de bout en bout. La synchronisation cloud et les exports vont là où vous les envoyez.',

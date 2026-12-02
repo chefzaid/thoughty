@@ -15,11 +15,12 @@ test.describe('Transparency in the Privacy Policy', () => {
     await expect(page).toHaveURL(/\/privacy#privacy-processors$/);
     const processors = page.locator('#privacy-processors');
     await expect(processors.getByRole('heading', { name: 'Who receives your data' })).toBeInViewport();
-    await expect(processors.getByRole('listitem')).toHaveCount(8);
+    await expect(processors.getByRole('listitem')).toHaveCount(7);
     await expect(processors).toContainText('OpenRouter');
-    await expect(page.locator('#privacy-hosting')).toContainText('swirl-cloud');
+    await expect(page.locator('#privacy-hosting')).toContainText('on a server cluster in the European Union');
     await expect(page.locator('#privacy-retention')).toContainText('30 days in the recycle bin');
-    await expect(page.locator('#privacy-authorities')).toContainText('has not published a report');
+    await expect(page.locator('#privacy-retention')).toContainText('up to 35 days');
+    await expect(page.locator('#privacy-authorities')).toHaveCount(0);
     expect(await axeViolations(page)).toEqual([]);
   });
 
@@ -31,7 +32,7 @@ test.describe('Transparency in the Privacy Policy', () => {
     await expect(page).toHaveURL(/\/fr\/privacy#privacy-retention$/);
     await expect(page.getByRole('heading', { name: 'Combien de temps nous les gardons' })).toBeInViewport();
     await expect(page.getByRole('heading', { name: 'Où vos données sont hébergées' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Demandes des autorités' })).toBeVisible();
+    await expect(page.locator('#privacy-hosting')).toContainText('dans l’Union européenne');
     expect(await axeViolations(page)).toEqual([]);
   });
 

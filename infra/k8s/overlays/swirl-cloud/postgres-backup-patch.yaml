@@ -75,6 +75,24 @@ spec:
                     --region "$POSTGRES_BACKUP_REGION" \
                     s3 cp /backup/thoughty-postgres.dump.sha256 "s3://${POSTGRES_BACKUP_BUCKET}/${POSTGRES_BACKUP_BASE_PREFIX}/thoughty-postgres-${timestamp}.dump.sha256" \
                     --only-show-errors
+                  # Keep POSTGRES_BACKUP_RETENTION_DAYS of dumps (the Privacy Policy says 35): remove older ones.
+                  cutoff="$(date -u -d "@$(( $(date -u +%s) - POSTGRES_BACKUP_RETENTION_DAYS * 86400 ))" +%Y%m%d%H%M%S)"
+                  aws --endpoint-url "$POSTGRES_BACKUP_ENDPOINT" \
+                    --region "$POSTGRES_BACKUP_REGION" \
+                    s3 ls "s3://${POSTGRES_BACKUP_BUCKET}/${POSTGRES_BACKUP_BASE_PREFIX}/" > /tmp/backups.txt
+                  while read -r _ _ _ name; do
+                    case "$name" in thoughty-postgres-*T*Z.dump | thoughty-postgres-*T*Z.dump.sha256) ;; *) continue ;; esac
+                    stamp="${name#thoughty-postgres-}"
+                    stamp="${stamp%%Z.*}"
+                    stamp="${stamp%%T*}${stamp#*T}"
+                    case "$stamp" in *[!0-9]* | '') continue ;; esac
+                    if [ "$stamp" -lt "$cutoff" ]; then
+                      aws --endpoint-url "$POSTGRES_BACKUP_ENDPOINT" \
+                        --region "$POSTGRES_BACKUP_REGION" \
+                        s3 rm "s3://${POSTGRES_BACKUP_BUCKET}/${POSTGRES_BACKUP_BASE_PREFIX}/${name}" \
+                        --only-show-errors
+                    fi
+                  done < /tmp/backups.txt
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true

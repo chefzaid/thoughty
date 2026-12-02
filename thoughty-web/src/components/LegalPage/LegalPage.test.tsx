@@ -20,27 +20,33 @@ describe('LegalPage', () => {
     expect(LEGAL_SECTIONS.privacy.map((section) => section.id)).toEqual([...PRIVACY_SECTION_IDS]);
   });
 
-  it('says where data is hosted, who receives what, how long it is kept and about requests from authorities', () => {
+  it('says where data is hosted, who receives what and how long it is kept', () => {
     renderPage('privacy');
 
     const hosting = document.getElementById('privacy-hosting') as HTMLElement;
     expect(within(hosting).getByRole('heading', { name: 'Where your data is hosted' })).toBeInTheDocument();
-    expect(hosting).toHaveTextContent('swirl-cloud');
+    expect(hosting).toHaveTextContent('on a server cluster in the European Union');
+    expect(hosting).toHaveTextContent('database backups are kept in the European Union too');
     const processors = within(document.getElementById('privacy-processors') as HTMLElement).getAllByRole('listitem');
     expect(processors.map((item) => item.textContent)).toEqual(
       expect.arrayContaining([
         expect.stringContaining('Cloudflare'),
         expect.stringContaining('OpenRouter'),
         expect.stringContaining('Google Drive, OneDrive or Dropbox'),
+        expect.stringContaining('Our email delivery provider'),
         expect.stringContaining('push service'),
-        expect.stringContaining('no payments and prints no books yet'),
       ]),
     );
     const retention = within(document.getElementById('privacy-retention') as HTMLElement).getAllByRole('listitem');
     expect(retention.map((item) => item.textContent)).toEqual(
-      expect.arrayContaining([expect.stringContaining('30 days in the recycle bin'), expect.stringContaining('erased within 30 days')]),
+      expect.arrayContaining([
+        expect.stringContaining('30 days in the recycle bin'),
+        expect.stringContaining('erased within 30 days'),
+        expect.stringContaining('a limited time'),
+        expect.stringContaining('can remain in a backup for up to 35 days'),
+      ]),
     );
-    expect(document.getElementById('privacy-authorities')).toHaveTextContent('has not published a report');
+    expect(document.getElementById('privacy-authorities')).not.toBeInTheDocument();
     expect(document.getElementById('privacy-device')).toHaveTextContent('one cookie');
   });
 
@@ -48,7 +54,8 @@ describe('LegalPage', () => {
     renderPage('privacy', 'fr');
     expect(screen.getByRole('heading', { name: 'Qui reçoit vos données' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Combien de temps nous les gardons' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Demandes des autorités' })).toBeInTheDocument();
+    expect(screen.getByText(/sur un cluster de serveurs dans l’Union européenne/)).toBeInTheDocument();
+    expect(screen.getByText(/peut rester jusqu’à 35 jours dans une sauvegarde/)).toBeInTheDocument();
   });
 
   it('opens at the section its link names', () => {

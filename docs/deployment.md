@@ -46,7 +46,7 @@ The web NGINX answers every path without a file with the app (`try_files … /in
 
 ## Configuration and Secrets
 
-Non-secret settings are in `infra/k8s/base/configmap.yaml`, overridden by `infra/k8s/overlays/swirl-cloud/configmap-patch.yaml` (hosts, `CORS_ORIGIN`, `FRONTEND_URL`, `CONTACT_EMAIL`, `KEYCLOAK_*`, and `FEATURE_FLAG_PROVIDER`/`FEATURE_FLAG_PROVIDER_URL` for Unleash). `CONTACT_EMAIL` is the inbox of the Contact page's messages ([Operations](./operations.md#email-delivery)). The S3 and backup endpoints are AWS placeholders; set them before enabling attachments or backups.
+Non-secret settings are in `infra/k8s/base/configmap.yaml`, overridden by `infra/k8s/overlays/swirl-cloud/configmap-patch.yaml` (hosts, `CORS_ORIGIN`, `FRONTEND_URL`, `CONTACT_EMAIL`, `KEYCLOAK_*`, and `FEATURE_FLAG_PROVIDER`/`FEATURE_FLAG_PROVIDER_URL` for Unleash). `CONTACT_EMAIL` is the inbox of the Contact page's messages ([Operations](./operations.md#email-delivery)). The S3 and backup endpoints are AWS placeholders; set them, to buckets in the European Union as the Privacy Policy says, before enabling attachments or backups.
 
 | Vault KV path | Contents |
 |---|---|

@@ -340,9 +340,9 @@ from push_subscriptions order by created_at desc limit 20;
 | Retention | 35 daily dumps, 7 days of WAL, 35 days of attachment versions |
 | Drills | quarterly, outside production |
 
-The `postgres-backup` CronJob runs at 02:15 UTC. It uploads `base/thoughty-postgres-<timestamp>.dump` and `.sha256` to `POSTGRES_BACKUP_BUCKET` and never prunes, so set lifecycle rules. Standalone also uploads WAL to `wal/` every minute. Production PostgreSQL point-in-time recovery belongs to the platform. Attachment buckets need versioning, encryption, and delete protection. Keep `CONFIG_ENCRYPTION_SECRET` restorable on its own.
+The `postgres-backup` CronJob runs at 02:15 UTC. It uploads `base/thoughty-postgres-<timestamp>.dump` and `.sha256` to `POSTGRES_BACKUP_BUCKET`, then deletes the dumps (and their checksums) older than `POSTGRES_BACKUP_RETENTION_DAYS`, 35 days, read from the names' timestamps. The Privacy Policy tells writers that deleted data can stay in a backup for up to 35 days and that backups and attachments are kept in the European Union, so keep both buckets there and change the retention only with the policy's text (`privacyRetentionBackups` in `thoughty-web/src/utils/translations.transparency.ts`). `infra/scripts/test-onboarding.py` runs the upload script against a stub `aws`. Standalone also uploads WAL to `wal/` every minute; the job does not prune it, so give `wal/` a 7-day lifecycle rule. Production PostgreSQL point-in-time recovery belongs to the platform. Attachment buckets need versioning, encryption, and delete protection. Keep `CONFIG_ENCRYPTION_SECRET` restorable on its own.
 
-Enable production backups: fill `apps/thoughty/backup`, set `POSTGRES_BACKUP_*` in `configmap-patch.yaml`, remove `suspend: true` from `postgres-backup-patch.yaml`, commit, then test with `kubectl create job --from=cronjob/postgres-backup backup-test -n apps`.
+Enable production backups: fill `apps/thoughty/backup`, set `POSTGRES_BACKUP_ENDPOINT`, `POSTGRES_BACKUP_BUCKET` and `POSTGRES_BACKUP_REGION` in `configmap-patch.yaml` to a bucket in the European Union, remove `suspend: true` from `postgres-backup-patch.yaml`, commit, then test with `kubectl create job --from=cronjob/postgres-backup backup-test -n apps`.
 
 Restore:
 

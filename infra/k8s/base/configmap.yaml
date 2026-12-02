@@ -21,17 +21,20 @@ data:
   # Access token lifetime (consumed by @nestjs/jwt sign options).
   JWT_EXPIRES_IN: "15m"
   # Object storage (non-secret parts). Credentials are injected via Vault.
-  # Replace with your real S3-compatible endpoint (there is no in-cluster object store).
+  # Replace with your real S3-compatible endpoint (there is no in-cluster object store),
+  # in the European Union: the Privacy Policy says attachments are kept there.
   S3_ENDPOINT: "https://s3.us-east-1.amazonaws.com"
   S3_BUCKET: "thoughty-attachments"
   S3_REGION: "us-east-1"
-  # PostgreSQL backup object storage. Use a dedicated bucket or prefix with
-  # lifecycle rules for the retention targets in docs/operations.md.
+  # PostgreSQL backup object storage, in the European Union like the attachments. The
+  # backup CronJob prunes its dumps itself; see docs/operations.md.
   POSTGRES_BACKUP_ENDPOINT: "https://s3.us-east-1.amazonaws.com"
   POSTGRES_BACKUP_BUCKET: "thoughty-postgres-backups"
   POSTGRES_BACKUP_REGION: "us-east-1"
   POSTGRES_BACKUP_BASE_PREFIX: "base"
   POSTGRES_BACKUP_WAL_PREFIX: "wal"
+  # Days the backup CronJob keeps a dump before deleting it; the Privacy Policy states 35.
+  POSTGRES_BACKUP_RETENTION_DAYS: "35"
   # Proxies whose X-Forwarded-For the API trusts, so rate limits key on the client IP
   # (Express "trust proxy" syntax). Traefik replaces X-Forwarded-For from untrusted peers,
   # and pods only receive traffic from in-cluster (private-network) proxies.

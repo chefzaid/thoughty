@@ -12,7 +12,6 @@ export const PRIVACY_SECTION_IDS = [
   'privacy-control',
   'privacy-security',
   'privacy-moderation',
-  'privacy-authorities',
 ] as const;
 
 export type PrivacySectionId = (typeof PRIVACY_SECTION_IDS)[number];

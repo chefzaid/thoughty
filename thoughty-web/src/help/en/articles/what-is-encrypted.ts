@@ -32,7 +32,6 @@ const article: HelpArticle = {
       policyLinks: [
         { label: 'Every service that receives your data, and what it receives', section: 'privacy-processors' },
         { label: 'How long Thoughty keeps each kind of data', section: 'privacy-retention' },
-        { label: 'Requests from authorities', section: 'privacy-authorities' },
       ],
       paragraphs: [
         'Only what you ask for. The text an AI feature needs goes to the AI provider when you use it. The “On this day” and monthly recap emails can show the title and first 200 characters of an entry, and email is not encrypted end to end. Cloud sync and exports go where you send them.',
