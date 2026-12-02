@@ -85,11 +85,12 @@ describe('AppShell navigation flows', () => {
 
     renderAppShell();
 
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: '[[2024-01-16]]' })).toBeInTheDocument();
-    });
+    // Waited for by its text: waitFor runs its query on each change of the page, and a role query with a name works out
+    // the name of every button in the shell each time (the test took 6 to 9 s, past this 10 s wait on loaded runs)
+    const reference = await screen.findByText('[[2024-01-16]]', { selector: 'button' });
+    expect(reference).toHaveAccessibleName('[[2024-01-16]]');
 
-    await user.click(screen.getByRole('button', { name: '[[2024-01-16]]' }));
+    await user.click(reference);
 
     await waitFor(() => {
       expect(mockFetch.mock.calls.some((call) => call[0] === '/api/entries/by-date?date=2024-01-16&index=1')).toBe(true);

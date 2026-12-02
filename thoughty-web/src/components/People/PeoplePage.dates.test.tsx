@@ -148,7 +148,8 @@ describe('PeoplePage important dates', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(peopleHook.update).toHaveBeenLastCalledWith(14, { name: 'Paul', dates: [wedding] }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit Paul' }));
+    // The editor closes once the save resolves
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Paul' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove date 2' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove date 1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));

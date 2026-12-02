@@ -44,6 +44,10 @@ function renderPage(theme: 'light' | 'dark' = 'dark', language = 'en') {
 describe('PeoplePage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Answers a failed test left queued would otherwise go to the next test's saves
+    peopleHook.update.mockReset();
+    peopleHook.merge.mockReset();
+    peopleHook.remove.mockReset();
     peopleHook.state = { people: [marie, marieC, paul], isLoading: false, isError: false, isSuccess: true };
   });
 
@@ -124,8 +128,9 @@ describe('PeoplePage', () => {
     fireEvent.change(notes, { target: { value: '  Met at the gym.\nLoves novels.\n' } });
     expect(screen.getByText('29 of 2,000 characters')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(peopleHook.update).toHaveBeenCalledWith(12, { name: 'Marie', notes: 'Met at the gym.\nLoves novels.' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Saved for Marie.');
+    // The status shows once the save resolves, which React may render after the call is seen
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved for Marie.'));
+    expect(peopleHook.update).toHaveBeenCalledWith(12, { name: 'Marie', notes: 'Met at the gym.\nLoves novels.' });
 
     peopleHook.state = { ...peopleHook.state, people: [{ ...marie, notes: 'Met at the gym.\nLoves novels.' }] };
     rerender(<MemoryRouter><PeoplePage theme="light" language="en" t={t} /></MemoryRouter>);
@@ -139,7 +144,7 @@ describe('PeoplePage', () => {
     peopleHook.update.mockResolvedValueOnce({ data: { ...marie, name: 'Marie C' }, error: null });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(peopleHook.update).toHaveBeenLastCalledWith(12, { name: 'Marie C' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Edit Marie' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Marie' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Notes' }), { target: { value: '  ' } });
     peopleHook.update.mockResolvedValueOnce({ data: marie, error: null });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -199,7 +204,8 @@ describe('PeoplePage', () => {
 
     fireEvent.change(field, { target: { value: ' Marie Curie ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('This person no longer exists.');
+    // The alert for the empty name stays until the refusal replaces it
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('This person no longer exists.'));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(screen.queryByRole('textbox', { name: /Name shown/ })).not.toBeInTheDocument());

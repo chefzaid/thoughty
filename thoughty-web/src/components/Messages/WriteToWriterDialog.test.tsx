@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -64,9 +64,10 @@ describe('WriteToWriterDialog', () => {
     await userEvent.type(field, '  Your river walk moved me  ');
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
 
+    // The conversation opens once the send resolves, which React may render after the click returns
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/messages?conversation=7'));
     expect(services.writeTo).toHaveBeenCalledWith(2, 'Your river walk moved me');
     expect(onClose).toHaveBeenCalled();
-    expect(screen.getByTestId('location')).toHaveTextContent('/messages?conversation=7');
   });
 
   it('answers a writer who cannot get it the same whatever the reason, in French, and passes other reasons on', async () => {
