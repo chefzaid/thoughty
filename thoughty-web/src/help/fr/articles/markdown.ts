@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Mettre en forme avec Markdown',
   summary: 'Activez Markdown pour des titres, des listes, des liens, des cases à cocher et des images dans votre texte.',
   route: '/journal',
-  related: ['composer', 'attachments', 'editing-and-history'],
+  related: ['composer', 'attachments', 'editing-and-history', 'open-tasks'],
   sections: [
     {
       heading: 'L’activer',

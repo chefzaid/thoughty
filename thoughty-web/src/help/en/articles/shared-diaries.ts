@@ -21,7 +21,7 @@ const article: HelpArticle = {
       ],
       screenshot: {
         id: 'shared-diary-members',
-        alt: 'Manage Diaries with the Garden diary’s writers open: robin (you) as Owner, maya as Co-writer and sam as Invited, with the Remove and Cancel invite buttons and the Writer to invite list.',
+        alt: 'Manage Diaries with the Garden diary’s writers open, under a link to how shared diaries work: robin (you) as Owner, maya as Co-writer and sam as Invited, with the Remove and Cancel invite buttons and the Writer to invite list.',
         caption: 'A diary’s writers, and the invite waiting for an answer.',
       },
     },

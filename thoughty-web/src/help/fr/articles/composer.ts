@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'L’éditeur, champ par champ',
   summary: 'Tout ce que peut contenir la zone d’écriture en haut du journal, et ce que fait chaque bouton.',
   route: '/journal',
-  related: ['first-entry', 'markdown', 'attachments', 'focus-mode', 'moods', 'time-capsules', 'get-inspired', 'offline'],
+  related: ['first-entry', 'markdown', 'attachments', 'focus-mode', 'moods', 'time-capsules', 'get-inspired', 'offline', 'templates', 'quick-capture', 'places', 'link-entries'],
   sections: [
     {
       heading: 'Les champs',
@@ -34,7 +34,9 @@ const article: HelpArticle = {
         '**Écrire en mode concentration** ouvre un éditeur en plein écran.',
         '**Dicter** écrit ce que vous dites, dans les navigateurs qui le permettent.',
         '**Joindre des fichiers** ajoute des images, des enregistrements, des vidéos, des PDF et des fichiers texte.',
+        '**Aussi dans…** affiche aussi la nouvelle entrée dans d’autres journaux, en plus de celui où vous écrivez.',
         'Le bouton cadenas choisit qui peut lire l’entrée : **Privé**, ou **Public** quand le partage public est activé.',
+        'Le bouton aux deux personnes, **Partager avec des personnes choisies**, ne la fait lire qu’aux abonnés approuvés que vous choisissez.',
         '**Tirer une carte** donne une question écrite à la main sur laquelle écrire. Sans IA.',
         '**Enregistrer** ajoute l’entrée à votre journal.',
       ],
@@ -50,6 +52,7 @@ const article: HelpArticle = {
   tips: [
     'Écrivez `[[2026-05-12]]` pour renvoyer aux entrées d’un autre jour, `[[2026-05-12#1@maya]]` pour l’entrée d’un coauteur dans un journal partagé, et `@nom` pour mentionner quelqu’un.',
     '**Sceller comme capsule temporelle** cache l’entrée jusqu’au jour choisi, puis vous l’envoie par e-mail.',
+    'Avec **Lieux des entrées** activé dans **Profil** › **Apparence**, un champ **Lieu** s’ajoute à l’éditeur.',
   ],
   limits: [
     '**Auto Tag**, **Reformuler** et **S\'inspirer** utilisent l’IA. Ils n’apparaissent que si l’IA est activée sur le serveur et pour le journal où vous écrivez.',

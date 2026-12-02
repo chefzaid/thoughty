@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Supprimer, annuler et restaurer des entrées',
   summary: 'Les entrées supprimées attendent 30 jours dans la corbeille, d’où vous pouvez les récupérer.',
   route: '/recycle-bin',
-  related: ['editing-and-history', 'diaries', 'the-menu', 'download-your-data'],
+  related: ['editing-and-history', 'diaries', 'the-menu', 'download-your-data', 'select-entries'],
   sections: [
     {
       heading: 'Supprimer une entrée',
@@ -31,6 +31,17 @@ const article: HelpArticle = {
         alt: 'La corbeille avec une entrée supprimée, sa date, son titre et son texte, les jours restants avant sa suppression, et les boutons Restaurer et Supprimer définitivement.',
         caption: 'La corbeille. Chaque entrée indique le journal où elle retournera.',
       },
+    },
+    {
+      heading: 'Supprimer toutes les entrées d’un coup',
+      steps: [
+        'Dans le journal, choisissez un journal dans les onglets, ou **Tous les journaux** pour tout.',
+        'Ouvrez **Données** › **Import/Export** et descendez jusqu’à la **Zone de danger**.',
+        'Appuyez sur **Supprimer toutes les entrées**, puis sur **Oui, tout supprimer** pour confirmer.',
+      ],
+      paragraphs: [
+        'Toutes les entrées de ce journal, ou de tout votre journal, vont à la corbeille, où **Tout restaurer** les récupère pendant 30 jours. Ici, pas de message avec **Annuler**.',
+      ],
     },
     {
       heading: 'Supprimer pour de bon',

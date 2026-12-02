@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Delete, undo and restore entries',
   summary: 'Deleted entries wait 30 days in the recycle bin, where you can bring them back.',
   route: '/recycle-bin',
-  related: ['editing-and-history', 'diaries', 'the-menu', 'download-your-data'],
+  related: ['editing-and-history', 'diaries', 'the-menu', 'download-your-data', 'select-entries'],
   sections: [
     {
       heading: 'Delete an entry',
@@ -31,6 +31,17 @@ const article: HelpArticle = {
         alt: 'The recycle bin with one deleted entry, its date, title and text, the days left before it is removed, and the Restore and Delete forever buttons.',
         caption: 'The recycle bin. Each entry says which diary it returns to.',
       },
+    },
+    {
+      heading: 'Delete every entry at once',
+      steps: [
+        'In the journal, pick a diary in the tabs, or **All Diaries** for everything.',
+        'Open **Data** › **Import/Export** and go down to the **Danger Zone**.',
+        'Press **Delete All Entries**, then **Yes, Delete Everything** to confirm.',
+      ],
+      paragraphs: [
+        'Every entry of that diary, or of your whole journal, goes to the recycle bin, where **Restore all** brings them back for 30 days. There is no **Undo** message for this one.',
+      ],
     },
     {
       heading: 'Delete for good',

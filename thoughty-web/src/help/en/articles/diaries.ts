@@ -36,7 +36,7 @@ const article: HelpArticle = {
         '**Edit** (the pencil) changes its name, emoji, color and settings.',
         '**Set as Default** (the star) makes it your default diary.',
         'Drag a diary by its handle to change the order of the tabs.',
-        '**Delete** (the bin) asks first, then moves its entries to your default diary.',
+        '**Delete** (the bin) asks what becomes of its entries: move them to your default diary, or send them to the recycle bin. Entries also shown in other diaries can stay there. See Show an entry in several diaries.',
       ],
     },
   ],

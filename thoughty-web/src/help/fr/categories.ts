@@ -12,10 +12,11 @@ const categories: Record<HelpCategoryId, HelpCategory> = {
   },
   writing: {
     title: 'Écrire et le journal',
-    summary: 'L’éditeur, Markdown, les fichiers, la dictée, le mode concentration, la modification et la corbeille.',
+    summary: 'L’éditeur et ses modèles, les notes rapides, Markdown et les tâches, les fichiers, les lieux, les liens entre entrées, la modification et la corbeille.',
     intro: [
       'Vous écrivez dans l’éditeur en haut de **Écriture** › **Journal**, et vos entrées sont listées en dessous, les plus récentes d’abord.',
       'Chaque entrée a une date, un texte et au moins un tag, et peut avoir un titre, une heure, une humeur, des ressentis et des fichiers.',
+      'Les boutons de chaque entrée la mettent en favori, l’épinglent, l’archivent ou la lisent à voix haute, et **Sélectionner** au-dessus de la liste agit sur plusieurs entrées à la fois.',
     ],
   },
   'diaries-and-tags': {

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Choose the language and theme',
   summary: 'Pick English or French and a light or dark look, before you sign in and in your profile.',
   route: '/profile',
-  related: ['create-account', 'sign-in', 'quiet-mode', 'email-choices'],
+  related: ['create-account', 'sign-in', 'quiet-mode', 'email-choices', 'reading-comfort'],
   sections: [
     {
       heading: 'Before you sign in',

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Un import a échoué ou a trouvé des doublons',
   summary: 'Ce que veut dire le message d’un import, comment reprendre un import interrompu, et comment les doublons sont trouvés et laissés de côté.',
   route: '/import-export?section=import',
-  related: ['import-files', 'import-day-one', 'import-daily-notes', 'import-google-keep'],
+  related: ['import-files', 'import-day-one', 'import-daily-notes', 'import-google-keep', 'find-duplicates'],
   sections: [
     {
       heading: 'Un fichier est refusé',

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Your stats at a glance',
   summary: 'How much and when you write, your activity day by day, your tags and the links between them.',
   route: '/stats',
-  related: ['writing-goals', 'moods', 'records-and-habits', 'diaries', 'shared-diaries'],
+  related: ['writing-goals', 'moods', 'records-and-habits', 'diaries', 'shared-diaries', 'ai-readings'],
   sections: [
     {
       heading: 'Open your stats',

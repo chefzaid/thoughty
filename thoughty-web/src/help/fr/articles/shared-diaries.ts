@@ -21,7 +21,7 @@ const article: HelpArticle = {
       ],
       screenshot: {
         id: 'shared-diary-members',
-        alt: 'Gérer les journaux avec les auteurs du journal Jardin ouverts : robin (vous) en Propriétaire, maya en Coauteur et sam en Invitation envoyée, avec les boutons Retirer et Annuler l’invitation et la liste Auteur à inviter.',
+        alt: 'Gérer les journaux avec les auteurs du journal Jardin ouverts, sous un lien vers le fonctionnement des journaux partagés : robin (vous) en Propriétaire, maya en Coauteur et sam en Invitation envoyée, avec les boutons Retirer et Annuler l’invitation et la liste Auteur à inviter.',
         caption: 'Les auteurs d’un journal, et l’invitation qui attend une réponse.',
       },
     },

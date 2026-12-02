@@ -21,7 +21,7 @@ const article: HelpArticle = {
       ],
       screenshot: {
         id: 'also-in-dialog',
-        alt: 'La fenêtre Montrer aussi cette entrée dans : l’entrée a été écrite dans Voyages, Jardin est coché et marqué Partagé, et une note dit que tous les membres de Jardin verront l’entrée.',
+        alt: 'La fenêtre Montrer aussi cette entrée dans : l’entrée a été écrite dans Voyages, avec un lien vers le fonctionnement d’une entrée dans plusieurs journaux, Jardin est coché et marqué Partagé, et une note dit que tous les membres de Jardin verront l’entrée.',
         caption: 'Cochez les journaux ; un journal partagé dit d’abord qui verra l’entrée.',
       },
     },

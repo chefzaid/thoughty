@@ -36,7 +36,7 @@ const article: HelpArticle = {
         '**Modifier** (le crayon) change son nom, son emoji, sa couleur et ses réglages.',
         '**Définir par défaut** (l’étoile) en fait votre journal par défaut.',
         'Faites glisser un journal par sa poignée pour changer l’ordre des onglets.',
-        '**Supprimer** (la corbeille) demande d’abord confirmation, puis déplace ses entrées vers votre journal par défaut.',
+        '**Supprimer** (la corbeille) demande ce que deviennent ses entrées : les déplacer vers votre journal par défaut, ou les envoyer à la corbeille. Les entrées affichées aussi dans d’autres journaux peuvent y rester. Voir Montrer une entrée dans plusieurs journaux.',
       ],
     },
   ],

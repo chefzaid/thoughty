@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'An import failed or found duplicates',
   summary: 'What an import’s message means, how to continue one that stopped, and how duplicates are found and left out.',
   route: '/import-export?section=import',
-  related: ['import-files', 'import-day-one', 'import-daily-notes', 'import-google-keep'],
+  related: ['import-files', 'import-day-one', 'import-daily-notes', 'import-google-keep', 'find-duplicates'],
   sections: [
     {
       heading: 'A file is refused',

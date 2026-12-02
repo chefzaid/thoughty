@@ -33,7 +33,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'A new diary, or **Profile** › **Default Visibility**, can make new entries start public. The choice on each entry always wins.',
+    'A diary’s **Default Visibility**, in **Manage Diaries**, can make its new entries start public. The choice on each entry always wins.',
     'An AI chat you shared under an entry has the same readers as the entry: making the entry private hides the chat at once, and sharing the entry again brings it back.',
   ],
   limits: [

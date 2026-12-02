@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Format with Markdown',
   summary: 'Turn on Markdown for headings, lists, links, task lists and pictures in your text.',
   route: '/journal',
-  related: ['composer', 'attachments', 'editing-and-history'],
+  related: ['composer', 'attachments', 'editing-and-history', 'open-tasks'],
   sections: [
     {
       heading: 'Turn it on',

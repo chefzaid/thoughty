@@ -47,7 +47,7 @@ const article: HelpArticle = {
   limits: [
     'Seuls vos abonnés approuvés peuvent être choisis. Une personne qui cesse de vous suivre, que vous retirez de vos abonnés, ou bloquée dans un sens ou dans l’autre cesse aussitôt de lire l’entrée, et vous suivre de nouveau ne la lui rend pas.',
     'Une entrée partagée ainsi ne compte jamais au classement et n’est jamais montrée à une personne non connectée.',
-    'Le choix par défaut d’un journal et la **Visibilité par défaut** ne proposent que privé ou public : on partage avec des personnes choisies une entrée à la fois.',
+    'La **Visibilité par défaut** d’un journal ne propose que privé ou public : vous choisissez des personnes entrée par entrée, ou pour plusieurs à la fois depuis **Sélectionner**.',
     'Tant que le partage est en pause, rien ne peut être nouvellement partagé ainsi et les listes sont masquées. Les entrées déjà partagées gardent leurs lecteurs.',
   ],
 };

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Ce que fait l’IA, et ce qu’elle envoie',
   summary: 'Toutes les fonctions d’IA au même endroit, ce que chacune envoie, et où.',
   route: '/profile',
-  related: ['ai-key-and-models', 'diary-ai-choice', 'own-model', 'meaning-search', 'ai-not-available', 'what-is-encrypted'],
+  related: ['ai-key-and-models', 'diary-ai-choice', 'own-model', 'meaning-search', 'ai-not-available', 'what-is-encrypted', 'ai-readings', 'find-duplicates'],
   sections: [
     {
       heading: 'Où l’IA vous aide',

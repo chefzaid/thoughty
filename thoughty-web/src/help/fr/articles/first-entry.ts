@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Écrire votre première entrée',
   summary: 'Écrivez quelques lignes dans le journal, ajoutez un tag et enregistrez.',
   route: '/journal',
-  related: ['composer', 'diaries', 'tags'],
+  related: ['composer', 'diaries', 'tags', 'templates'],
   sections: [
     {
       heading: 'Écrire et enregistrer',

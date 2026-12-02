@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Choisir la langue et le thème',
   summary: 'Choisissez le français ou l’anglais et un affichage clair ou sombre, avant de vous connecter et dans votre profil.',
   route: '/profile',
-  related: ['create-account', 'sign-in', 'quiet-mode', 'email-choices'],
+  related: ['create-account', 'sign-in', 'quiet-mode', 'email-choices', 'reading-comfort'],
   sections: [
     {
       heading: 'Avant de vous connecter',

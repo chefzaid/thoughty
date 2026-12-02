@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'The composer, field by field',
   summary: 'Everything the writing box at the top of the journal can hold, and what each button does.',
   route: '/journal',
-  related: ['first-entry', 'markdown', 'attachments', 'focus-mode', 'moods', 'time-capsules', 'get-inspired', 'offline'],
+  related: ['first-entry', 'markdown', 'attachments', 'focus-mode', 'moods', 'time-capsules', 'get-inspired', 'offline', 'templates', 'quick-capture', 'places', 'link-entries'],
   sections: [
     {
       heading: 'The fields',
@@ -34,7 +34,9 @@ const article: HelpArticle = {
         '**Write in focus mode** opens a full-screen editor.',
         '**Dictate** writes what you say, in browsers that support it.',
         '**Attach files** adds pictures, recordings, videos, PDFs and text files.',
+        '**Also in…** shows the new entry in other diaries too, beside the one you write in.',
         'The lock button sets who can read the entry: **Private**, or **Public** when public sharing is on.',
+        'The button with two people, **Share with selected people**, lets only the approved followers you choose read it.',
         '**Draw a card** deals a hand-written question to write about. It needs no AI.',
         '**Save** adds the entry to your journal.',
       ],
@@ -50,6 +52,7 @@ const article: HelpArticle = {
   tips: [
     'Write `[[2026-05-12]]` to link to the entries of another day, `[[2026-05-12#1@maya]]` for a co-writer’s entry in a shared diary, and `@name` to mention someone.',
     '**Seal as a time capsule** hides the entry until a day you choose, then emails it to you.',
+    'With **Places on entries** on in **Profile** › **Appearance**, a **Place** field joins the composer.',
   ],
   limits: [
     '**Auto Tag**, **Rephrase** and **Get Inspired** use AI. They only appear while AI is on for the server and for the diary you write in.',

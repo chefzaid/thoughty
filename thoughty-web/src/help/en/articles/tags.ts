@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Organize with tags',
   summary: 'Tag entries as you write, then rename, color, group or delete tags in one place.',
   route: '/tags',
-  related: ['diaries', 'first-entry', 'composer', 'filters', 'auto-tag'],
+  related: ['diaries', 'first-entry', 'composer', 'filters', 'auto-tag', 'find-duplicates'],
   sections: [
     {
       heading: 'Tag an entry',

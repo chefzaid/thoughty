@@ -174,6 +174,40 @@ test.describe('Help center', () => {
     await expect(page.getByRole('img', { name: /L’avis Vous êtes hors ligne/ })).toHaveAttribute('src', '/help-screenshots/fr/offline-notice.webp');
   });
 
+  test('finds the journal tools, AI readings and profile articles, with their screenshots, in both languages', async ({ page }) => {
+    await setupMockApp(page);
+    await page.goto('/help?q=quick capture');
+    await page.getByRole('region', { name: 'Search results' }).getByRole('link', { name: 'Jot down a quick note from any page' }).click();
+    await expect(page).toHaveURL(/\/help\/writing\/quick-capture$/);
+    await expectScreenshotsLoaded(page);
+    await expect(page.getByRole('img', { name: /The Quick capture box/ })).toHaveAttribute('src', '/help-screenshots/en/quick-capture.webp');
+
+    await page.goto('/help/writing');
+    for (const title of ['Start from a template or a prompt card', 'Keep track of your tasks', 'Add a place to an entry', 'Link entries, and reply to your past self', 'Star, pin, archive or listen to an entry', 'Work on many entries at once']) {
+      await expect(page.getByRole('region', { name: 'Articles' }).getByRole('link', { name: title })).toBeVisible();
+    }
+    await page.getByRole('region', { name: 'Articles' }).getByRole('link', { name: 'Keep track of your tasks' }).click();
+    await expectScreenshotsLoaded(page);
+    await expect(page.getByRole('link', { name: 'Sign in to open this in Thoughty' })).toBeVisible();
+
+    await page.goto('/fr/help?q=doublons');
+    await page.getByRole('region', { name: 'Résultats de la recherche' }).getByRole('link', { name: 'Trouver les doublons et ranger vos tags avec l’IA' }).click();
+    await expect(page).toHaveURL(/\/fr\/help\/ai\/find-duplicates$/);
+    await expect(page.getByRole('img', { name: /La fenêtre Entrées similaires/ })).toHaveAttribute('src', '/help-screenshots/fr/duplicates-dialog.webp');
+    await page.goto('/fr/help/privacy-and-account/reading-comfort');
+    await expectScreenshotsLoaded(page);
+    await page.getByRole('region', { name: 'Articles liés' }).getByRole('link', { name: 'Votre nom, votre photo et votre profil' }).click();
+    await expect(page.getByRole('img', { name: /Le haut de la page Profil/ })).toHaveAttribute('src', '/help-screenshots/fr/profile-personal.webp');
+  });
+
+  test('a writer goes from the public feed setting to its article', async ({ page }) => {
+    await setupMockApp(page, { startAuthenticated: true, config: { theme: 'light' } });
+    await page.goto('/profile');
+    await page.getByRole('link', { name: 'What leaving the public feed changes' }).click();
+    await expect(page).toHaveURL(/\/help\/sharing-and-social\/the-feed$/);
+    await expect(page.getByRole('heading', { level: 2, name: 'Stay out of the feed' })).toBeVisible();
+  });
+
   for (const language of ['en', 'fr'] as const) {
     test(`reads well at phone width in ${language === 'en' ? 'English' : 'French'}, in the dark and light themes`, async ({ page }) => {
       const prefix = language === 'fr' ? '/fr' : '';

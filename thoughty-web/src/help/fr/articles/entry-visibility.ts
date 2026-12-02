@@ -33,7 +33,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'Un nouveau journal, ou **Profil** › **Visibilité par défaut**, peut faire commencer les nouvelles entrées en public. Le choix fait sur chaque entrée l’emporte toujours.',
+    'La **Visibilité par défaut** d’un journal, dans **Gérer les journaux**, peut faire commencer ses nouvelles entrées en public. Le choix fait sur chaque entrée l’emporte toujours.',
     'Une discussion IA que vous avez partagée sous une entrée a les mêmes lecteurs que l’entrée : rendre l’entrée privée masque aussitôt la discussion, et partager à nouveau l’entrée la fait revenir.',
   ],
   limits: [

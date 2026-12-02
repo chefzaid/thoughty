@@ -47,7 +47,7 @@ const article: HelpArticle = {
   limits: [
     'Only your approved followers can be chosen. Someone who stops following you, whom you remove as a follower, or who is blocked either way stops reading the entry at once, and following again does not give it back.',
     'An entry shared this way never counts on the leaderboard and is never shown to anyone who is not signed in.',
-    'A diary’s default and **Default Visibility** offer private or public only: you share with selected people one entry at a time.',
+    'A diary’s **Default Visibility** offers private or public only: you choose selected people entry by entry, or for several at once from **Select**.',
     'While sharing is paused, nothing can be newly shared this way and the lists are hidden. Entries already shared keep their readers.',
   ],
 };

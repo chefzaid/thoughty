@@ -19,7 +19,7 @@ const article: HelpArticle = {
       ],
       screenshot: {
         id: 'import-preview',
-        alt: 'The Import section for the Personal diary with the files it takes and its Choose File button, and a Preview Summary of 6 entries found and 2 duplicates found, Skip duplicate entries ticked and the Import Entries button.',
+        alt: 'The Import section for the Personal diary with the files it takes, a link to what each import brings back and its Choose File button, and a Preview Summary of 6 entries found and 2 duplicates found, Skip duplicate entries ticked and the Import Entries button.',
         caption: 'Nothing is saved until you press Import Entries.',
       },
     },

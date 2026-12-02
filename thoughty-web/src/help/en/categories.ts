@@ -12,10 +12,11 @@ const categories: Record<HelpCategoryId, HelpCategory> = {
   },
   writing: {
     title: 'Writing and the journal',
-    summary: 'The composer, Markdown, files, dictation, focus mode, editing and the recycle bin.',
+    summary: 'The composer and its templates, quick notes, Markdown and tasks, files, places, links between entries, editing and the recycle bin.',
     intro: [
       'You write in the composer at the top of **Journaling** › **Journal**, and your entries are listed below it, newest first.',
       'Each entry has a date, a text and at least one tag, and can have a title, a time, a mood, feelings and files.',
+      'Each entry’s buttons star, pin, archive or read it aloud, and **Select** above the list works on many entries at once.',
     ],
   },
   'diaries-and-tags': {

@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'also-in-other-diaries',
   category: 'diaries-and-tags',
   title: 'Show an entry in several diaries',
-  summary: 'Keep one entry in Travel and in Family at once, without copying it.',
+  summary: 'Keep one entry in Travel and in Family at once with Also in…, without copying it.',
   route: '/journal',
   related: ['diaries', 'move-to-diary', 'shared-diaries'],
   sections: [
@@ -21,7 +21,7 @@ const article: HelpArticle = {
       ],
       screenshot: {
         id: 'also-in-dialog',
-        alt: 'The Also show this entry in dialog: the entry was written in Travel, Garden is ticked and marked Shared, and a note says everyone in Garden will see the entry.',
+        alt: 'The Also show this entry in dialog: the entry was written in Travel, with a link to how an entry in several diaries works, Garden is ticked and marked Shared, and a note says everyone in Garden will see the entry.',
         caption: 'Tick the diaries; a shared one says first who will see the entry.',
       },
     },

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Vos statistiques en un coup d’œil',
   summary: 'Combien et quand vous écrivez, votre activité jour après jour, vos tags et les liens entre eux.',
   route: '/stats',
-  related: ['writing-goals', 'moods', 'records-and-habits', 'diaries', 'shared-diaries'],
+  related: ['writing-goals', 'moods', 'records-and-habits', 'diaries', 'shared-diaries', 'ai-readings'],
   sections: [
     {
       heading: 'Ouvrir vos statistiques',

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Organiser avec les tags',
   summary: 'Taguez vos entrées en écrivant, puis renommez, colorez, classez ou supprimez les tags au même endroit.',
   route: '/tags',
-  related: ['diaries', 'first-entry', 'composer', 'filters', 'auto-tag'],
+  related: ['diaries', 'first-entry', 'composer', 'filters', 'auto-tag', 'find-duplicates'],
   sections: [
     {
       heading: 'Taguer une entrée',

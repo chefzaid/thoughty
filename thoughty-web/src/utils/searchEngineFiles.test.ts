@@ -24,8 +24,8 @@ describe('search engine files', () => {
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 
     expect(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">')).toBe(true);
-    // Ten pages, then the help center's 15 topics and 112 articles, each in English and French
-    expect(locs).toHaveLength(274);
+    // Ten pages, then the help center's 15 topics and 123 articles, each in English and French
+    expect(locs).toHaveLength(296);
     expect(locs).toEqual(expect.arrayContaining([
       `${ORIGIN}/`, `${ORIGIN}/fr/`, `${ORIGIN}/about`, `${ORIGIN}/fr/about`, `${ORIGIN}/fr/memoir-questions`,
       `${ORIGIN}/fr/journal-templates`, `${ORIGIN}/fr/blog`, `${ORIGIN}/fr/contact`, `${ORIGIN}/fr/privacy`, `${ORIGIN}/fr/terms`,

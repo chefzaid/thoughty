@@ -102,7 +102,7 @@ describe('HelpCentrePage', () => {
     const trail = screen.getByRole('navigation', { name: 'You are here' });
     expect(within(trail).getByRole('link', { name: 'Help center' })).toHaveAttribute('href', '/help');
     expect(within(trail).getByText('Writing and the journal')).toHaveAttribute('aria-current', 'page');
-    expect(within(screen.getByRole('region', { name: 'Articles' })).getAllByRole('link')).toHaveLength(7);
+    expect(within(screen.getByRole('region', { name: 'Articles' })).getAllByRole('link')).toHaveLength(14);
     await waitFor(() => expect(document.title).toBe('Writing and the journal · Help center · Thoughty'));
   });
 

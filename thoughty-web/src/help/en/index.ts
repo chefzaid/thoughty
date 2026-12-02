@@ -111,6 +111,17 @@ import whatIsEncrypted from './articles/what-is-encrypted.ts';
 import writingGoals from './articles/writing-goals.ts';
 import writingReminderEmail from './articles/writing-reminder-email.ts';
 import yearInReview from './articles/year-in-review.ts';
+import templates from './articles/templates.ts';
+import quickCapture from './articles/quick-capture.ts';
+import entryActions from './articles/entry-actions.ts';
+import selectEntries from './articles/select-entries.ts';
+import linkEntries from './articles/link-entries.ts';
+import openTasks from './articles/open-tasks.ts';
+import places from './articles/places.ts';
+import aiReadings from './articles/ai-readings.ts';
+import findDuplicates from './articles/find-duplicates.ts';
+import yourProfile from './articles/your-profile.ts';
+import readingComfort from './articles/reading-comfort.ts';
 import categories from './categories.ts';
 
 /** The help centre in English: its topics, and its articles in the order each topic lists them. */
@@ -121,10 +132,17 @@ const content: HelpContent = {
     theMenu,
     firstEntry,
     composer,
+    templates,
+    quickCapture,
     markdown,
+    openTasks,
     attachments,
+    places,
     dictation,
     focusMode,
+    linkEntries,
+    entryActions,
+    selectEntries,
     editingAndHistory,
     recycleBin,
     diaries,
@@ -157,6 +175,8 @@ const content: HelpContent = {
     getInspired,
     entrySummary,
     aiChat,
+    aiReadings,
+    findDuplicates,
     diaryAiChoice,
     ownModel,
     aiKeyAndModels,
@@ -195,6 +215,7 @@ const content: HelpContent = {
     shareInAMessage,
     deleteMessages,
     messagesNotifications,
+    yourProfile,
     signIn,
     verifyEmail,
     changePassword,
@@ -204,6 +225,7 @@ const content: HelpContent = {
     pinLock,
     privacyBlur,
     languageAndTheme,
+    readingComfort,
     accessTokens,
     deleteAccount,
     whatIsEncrypted,

@@ -19,7 +19,7 @@ const article: HelpArticle = {
       ],
       screenshot: {
         id: 'import-preview',
-        alt: 'La section Importer du journal Personnel avec les fichiers qu’elle prend et son bouton Choisir un fichier, et un aperçu de 6 entrées trouvées et 2 doublons trouvés, Ignorer les entrées en double coché et le bouton Importer les entrées.',
+        alt: 'La section Importer du journal Personnel avec les fichiers qu’elle prend, un lien vers ce que ramène chaque import et son bouton Choisir un fichier, et un aperçu de 6 entrées trouvées et 2 doublons trouvés, Ignorer les entrées en double coché et le bouton Importer les entrées.',
         caption: 'Rien n’est enregistré avant Importer les entrées.',
       },
     },
