@@ -134,5 +134,5 @@ describePostgres('PostgreSQL entry moods', () => {
     await dataSource.runMigrations({ transaction: 'all' });
     await write({ mood: 2 });
     expect(await entries.count({ where: { userId } })).toBe(2);
-  });
+  }, POSTGRES_SETUP_TIMEOUT_MS);
 });

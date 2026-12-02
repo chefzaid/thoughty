@@ -261,5 +261,5 @@ describePostgres('PostgreSQL entry list cache', () => {
     await dataSource.runMigrations({ transaction: 'all' });
     await insertEntry('Versioned again');
     expect(await version()).toBe('1');
-  });
+  }, POSTGRES_SETUP_TIMEOUT_MS);
 });

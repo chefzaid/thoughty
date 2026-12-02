@@ -243,5 +243,5 @@ describePostgres('PostgreSQL people', () => {
     const [{ links }] = await dataSource.query('SELECT COUNT(*)::int AS links FROM entry_people');
     expect(links).toBe(3);
     expect(await summary(otherId)).toEqual([['Bo', ['bo'], 1, '2026-01-03']]);
-  });
+  }, POSTGRES_SETUP_TIMEOUT_MS);
 });

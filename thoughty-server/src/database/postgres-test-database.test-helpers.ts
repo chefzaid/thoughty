@@ -20,7 +20,7 @@ if (postgresTestUrl) {
 
 export const describePostgres = postgresTestUrl ? describe : describe.skip;
 
-/** Creating a database and running every migration can take a while on a busy machine. */
+/** Creating a database and running every migration, or undoing and applying them again, can take a while on a busy machine. */
 export const POSTGRES_SETUP_TIMEOUT_MS = 60_000;
 
 export interface PostgresTestDatabase {

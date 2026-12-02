@@ -110,5 +110,5 @@ describePostgres('PostgreSQL entry titles and times of day', () => {
     await entries.update({ userId }, { title: 'Lighthouse' });
     const { entries: found } = await entryListOn(entries).getEntries(userId, { search: 'lighthouse', limit: 10 });
     expect(found).toHaveLength(1);
-  });
+  }, POSTGRES_SETUP_TIMEOUT_MS);
 });
