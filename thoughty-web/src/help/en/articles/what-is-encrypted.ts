@@ -15,6 +15,7 @@ const article: HelpArticle = {
     },
     {
       heading: 'On the server',
+      policyLinks: [{ label: 'Where your data is hosted', section: 'privacy-hosting' }],
       paragraphs: [
         'Your entries, titles, drafts and files are stored as you wrote them: Thoughty does not encrypt them itself, and they are not end-to-end encrypted. The people who run your server’s database could technically read them. Only you can read them through Thoughty, unless you share them.',
         'Your personal AI key and your cloud storage connections are encrypted. Your password and your PIN are never stored, only a one-way hash of each, and your sessions and access tokens are kept only as hashes too.',
@@ -28,6 +29,11 @@ const article: HelpArticle = {
     },
     {
       heading: 'What leaves Thoughty',
+      policyLinks: [
+        { label: 'Every service that receives your data, and what it receives', section: 'privacy-processors' },
+        { label: 'How long Thoughty keeps each kind of data', section: 'privacy-retention' },
+        { label: 'Requests from authorities', section: 'privacy-authorities' },
+      ],
       paragraphs: [
         'Only what you ask for. The text an AI feature needs goes to the AI provider when you use it. The “On this day” and monthly recap emails can show the title and first 200 characters of an entry, and email is not encrypted end to end. Cloud sync and exports go where you send them.',
       ],

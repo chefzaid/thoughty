@@ -17,6 +17,10 @@ const article: HelpArticle = {
     },
     {
       heading: 'Ce qu’il contient',
+      policyLinks: [
+        { label: 'Ce que Thoughty stocke', section: 'privacy-data' },
+        { label: 'Ce qui reste dans votre navigateur', section: 'privacy-device' },
+      ],
       paragraphs: [
         'Vos entrées, y compris celles de la corbeille et les capsules temporelles scellées, leurs versions précédentes, les informations sur vos fichiers, vos réglages, vos journaux et vos tags, vos mémoires, vos personnes, vos périodes de vie, vos recherches enregistrées, les événements d’agenda importés, votre brouillon, les liens privés que vous avez créés, vos discussions avec l’IA sur vos entrées, vos données sociales (dont les discussions IA partagées sous vos entrées) et l’activité du compte de l’année passée.',
       ],

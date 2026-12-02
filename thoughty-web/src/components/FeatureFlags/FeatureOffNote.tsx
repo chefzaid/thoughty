@@ -1,7 +1,7 @@
 import type { TranslationFunction } from '../../types';
 import type { DiaryAiTranslationKey } from '../../utils/translations.diaryAi';
 import type { FeatureFlagsTranslationKey } from '../../utils/translations.featureFlags';
-import type { FeedParticipationTranslationKey } from '../../utils/translations.feedParticipation';
+import type { FollowApprovalTranslationKey } from '../../utils/translations.followApproval';
 import './FeatureOffNote.css';
 
 interface FeatureOffNoteProps {
@@ -9,7 +9,7 @@ interface FeatureOffNoteProps {
    * What the note says, such as `featureOffAi`, `diaryAiOffNotice` (`diaryAiAskNotice`) where the diary shown has AI off
    * (asks each time), or `publicFeedOffFeedNote` in the feed of a writer out of it.
    */
-  readonly message: FeatureFlagsTranslationKey | DiaryAiTranslationKey | Extract<FeedParticipationTranslationKey, 'publicFeedOffFeedNote'>;
+  readonly message: FeatureFlagsTranslationKey | DiaryAiTranslationKey | Extract<FollowApprovalTranslationKey, 'publicFeedOffFeedNote'>;
   readonly theme?: 'light' | 'dark';
   readonly className?: string;
   readonly t: TranslationFunction;

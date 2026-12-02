@@ -149,4 +149,22 @@ describe('HelpCentrePage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'This help page does not exist' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Go to the help center' })).toHaveAttribute('href', '/help');
   });
+
+  it('links a privacy article to the sections of the Privacy Policy that say more, in its language', async () => {
+    renderHelp('/help/privacy-and-account/what-is-encrypted');
+    expect(await screen.findByRole('link', { name: 'Where your data is hosted' })).toHaveAttribute('href', '/privacy#privacy-hosting');
+    expect(screen.getByRole('link', { name: 'Every service that receives your data, and what it receives' })).toHaveAttribute(
+      'href',
+      '/privacy#privacy-processors',
+    );
+  });
+
+  it('links the French article to the French Privacy Policy', async () => {
+    renderHelp('/fr/help/privacy-and-account/delete-account', { language: 'fr' });
+    expect(await screen.findByRole('link', { name: 'Combien de temps Thoughty garde chaque type de données' })).toHaveAttribute(
+      'href',
+      '/fr/privacy#privacy-retention',
+    );
+  });
 });
+

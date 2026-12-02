@@ -1,3 +1,5 @@
+import type { PrivacySectionId } from '../utils/privacySections.ts';
+
 /**
  * The help centre's content: one typed file per article and language (`src/help/<language>/articles/`),
  * gathered by each language's `index.ts`. Article text is plain sentences where `**Label**` marks a label
@@ -34,12 +36,21 @@ export interface HelpScreenshot {
   readonly caption: string;
 }
 
-/** A part of an article under its own heading: some text, numbered steps, and a screenshot. */
+/** A link from an article to a section of the Privacy Policy, in the article's language. */
+export interface HelpPolicyLink {
+  /** The words of the link. */
+  readonly label: string;
+  readonly section: PrivacySectionId;
+}
+
+/** A part of an article under its own heading: some text, numbered steps, a screenshot, and links to the policy. */
 export interface HelpSection {
   readonly heading: string;
   readonly paragraphs?: readonly string[];
   readonly steps?: readonly string[];
   readonly screenshot?: HelpScreenshot;
+  /** Sections of the Privacy Policy that say more, listed under the section. */
+  readonly policyLinks?: readonly HelpPolicyLink[];
 }
 
 export interface HelpArticle {

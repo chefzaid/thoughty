@@ -34,6 +34,7 @@ const article: HelpArticle = {
         'You are signed out at once, on every device, and you can no longer sign in. Your access tokens stop working, you leave your group conversations, and an email confirms the deletion.',
         'Within 30 days, your account and everything in it are erased for good: entries, files, diaries and settings, and also your comments, likes and follows.',
       ],
+      policyLinks: [{ label: 'How long Thoughty keeps each kind of data', section: 'privacy-retention' }],
     },
   ],
   limits: [

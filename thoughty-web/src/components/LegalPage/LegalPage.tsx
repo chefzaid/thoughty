@@ -1,7 +1,7 @@
+import { useEffect } from 'react';
 import Footer from '../Footer/Footer';
+import { LEGAL_SECTIONS, type LegalPageType } from './legalSections';
 import '../IntroPage/IntroPage.css';
-
-type LegalPageType = 'privacy' | 'terms';
 
 interface LegalPageProps {
   readonly page: LegalPageType;
@@ -10,26 +10,16 @@ interface LegalPageProps {
   readonly onBackHome: () => void;
 }
 
-const LEGAL_SECTIONS: Record<LegalPageType, readonly (readonly [string, string])[]> = {
-  privacy: [
-    ['privacyIntroTitle', 'privacyIntroBody'],
-    ['privacyDataTitle', 'privacyDataBody'],
-    ['privacyControlTitle', 'privacyControlBody'],
-    ['privacySecurityTitle', 'privacySecurityBody'],
-    ['privacyModerationTitle', 'privacyModerationBody'],
-  ],
-  terms: [
-    ['termsUseTitle', 'termsUseBody'],
-    ['termsAccountTitle', 'termsAccountBody'],
-    ['termsContentTitle', 'termsContentBody'],
-    ['termsLimitsTitle', 'termsLimitsBody'],
-  ],
-};
-
 function LegalPage({ page, theme, t, onBackHome }: Readonly<LegalPageProps>) {
   const isLight = theme === 'light';
   const titleKey = page === 'privacy' ? 'privacyTitle' : 'termsTitle';
   const subtitleKey = page === 'privacy' ? 'privacySubtitle' : 'termsSubtitle';
+
+  // A link to a section (from the help centre) opens the page there, once the sections are drawn
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, [page]);
 
   return (
     <div className={`intro-page ${isLight ? 'light' : 'dark'}`}>
@@ -44,10 +34,15 @@ function LegalPage({ page, theme, t, onBackHome }: Readonly<LegalPageProps>) {
         </section>
 
         <section className="legal-sections" aria-label={t(titleKey)}>
-          {LEGAL_SECTIONS[page].map(([sectionTitleKey, sectionBodyKey]) => (
-            <article className="legal-section" key={sectionTitleKey}>
-              <h2>{t(sectionTitleKey)}</h2>
-              <p>{t(sectionBodyKey)}</p>
+          {LEGAL_SECTIONS[page].map((section) => (
+            <article className="legal-section" key={section.title} id={section.id}>
+              <h2>{t(section.title)}</h2>
+              <p>{t(section.body)}</p>
+              {section.items && (
+                <ul>
+                  {section.items.map((item) => <li key={item}>{t(item)}</li>)}
+                </ul>
+              )}
             </article>
           ))}
         </section>

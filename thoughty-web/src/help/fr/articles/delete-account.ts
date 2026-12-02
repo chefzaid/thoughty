@@ -30,6 +30,7 @@ const article: HelpArticle = {
     },
     {
       heading: 'Ce qui se passe ensuite',
+      policyLinks: [{ label: 'Combien de temps Thoughty garde chaque type de données', section: 'privacy-retention' }],
       paragraphs: [
         'Vous êtes déconnecté aussitôt, sur tous vos appareils, et vous ne pouvez plus vous connecter. Vos jetons d’accès cessent de fonctionner, vous quittez vos conversations de groupe, et un e-mail confirme la suppression.',
         'Sous 30 jours, votre compte et tout ce qu’il contient sont effacés pour de bon : entrées, fichiers, journaux et réglages, ainsi que vos commentaires, vos mentions J’aime et vos abonnements.',

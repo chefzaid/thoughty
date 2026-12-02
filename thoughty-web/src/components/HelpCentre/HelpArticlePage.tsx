@@ -26,6 +26,15 @@ function ArticleSection({ section, index, language }: Readonly<{ section: HelpSe
           <figcaption>{section.screenshot.caption}</figcaption>
         </figure>
       )}
+      {section.policyLinks && (
+        <ul className="help-policy-links">
+          {section.policyLinks.map((link) => (
+            <li key={link.section}>
+              <a href={`${getPublicPathForView('privacy', language)}#${link.section}`}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

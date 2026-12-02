@@ -15,6 +15,7 @@ const article: HelpArticle = {
     },
     {
       heading: 'Sur le serveur',
+      policyLinks: [{ label: 'Où vos données sont hébergées', section: 'privacy-hosting' }],
       paragraphs: [
         'Vos entrées, titres, brouillons et fichiers sont enregistrés tels que vous les avez écrits : Thoughty ne les chiffre pas lui-même, et ils ne sont pas chiffrés de bout en bout. Les personnes qui gèrent la base de données de votre serveur pourraient techniquement les lire. Dans Thoughty, vous seul pouvez les lire, sauf si vous les partagez.',
         'Votre clé d’IA personnelle et vos connexions au stockage cloud sont chiffrées. Votre mot de passe et votre code de verrouillage ne sont jamais enregistrés, seulement une empreinte à sens unique de chacun, et vos sessions et jetons d’accès ne sont gardés que sous forme d’empreintes eux aussi.',
@@ -28,6 +29,11 @@ const article: HelpArticle = {
     },
     {
       heading: 'Ce qui sort de Thoughty',
+      policyLinks: [
+        { label: 'Chaque service qui reçoit vos données, et ce qu’il reçoit', section: 'privacy-processors' },
+        { label: 'Combien de temps Thoughty garde chaque type de données', section: 'privacy-retention' },
+        { label: 'Demandes des autorités', section: 'privacy-authorities' },
+      ],
       paragraphs: [
         'Seulement ce que vous demandez. Le texte dont une fonction d’IA a besoin part au fournisseur d’IA quand vous l’utilisez. Les e-mails « Ce jour-là » et le bilan mensuel peuvent montrer le titre et les 200 premiers caractères d’une entrée, et un e-mail n’est pas chiffré de bout en bout. La synchronisation cloud et les exports vont là où vous les envoyez.',
       ],

@@ -17,6 +17,10 @@ const article: HelpArticle = {
     },
     {
       heading: 'What it holds',
+      policyLinks: [
+        { label: 'What Thoughty stores', section: 'privacy-data' },
+        { label: 'What stays in your browser', section: 'privacy-device' },
+      ],
       paragraphs: [
         'Your entries, including those in the recycle bin and sealed time capsules, their earlier versions, the details of your files, your settings, your diaries and tags, your memoir, people, life eras, saved searches, imported calendar events, your composer draft, the private links you made, your chats with the AI about your entries, your social data (the AI chats you shared under your entries among it) and the past year of account activity.',
       ],

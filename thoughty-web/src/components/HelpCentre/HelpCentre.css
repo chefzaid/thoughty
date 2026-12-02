@@ -43,6 +43,7 @@
 .help-article-list a,
 .help-topics a,
 .help-contact a,
+.help-policy-links a,
 .help-page p a {
     color: var(--pub-accent);
     font-weight: 700;
@@ -243,6 +244,18 @@
 
 .help-steps li + li {
     margin-top: 0.4rem;
+}
+
+/* Sections of the Privacy Policy that say more, under an article's section */
+.help-policy-links {
+    max-width: 46rem;
+    margin: 0 0 1rem;
+    padding-left: 1.5rem;
+    list-style: disc;
+}
+
+.help-policy-links li + li {
+    margin-top: 0.25rem;
 }
 
 .help-figure {
