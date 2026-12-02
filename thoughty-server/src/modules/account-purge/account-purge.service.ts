@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, LessThanOrEqual } from 'typeorm';
-import { Attachment, SignUpRequest, User } from '@/database/entities';
+import { Attachment, RefreshToken, SignUpRequest, User } from '@/database/entities';
 import { AttachmentsService, storedKeysOf } from '@/modules/attachments';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -59,6 +59,16 @@ export class AccountPurgeService {
     const { affected } = await this.dataSource
       .getRepository(SignUpRequest)
       .delete({ expiresAt: LessThanOrEqual(now) });
+    return affected ?? 0;
+  }
+
+  /**
+   * Deletes the sessions past their expiry (`refresh_tokens`: the hash of a refresh token no request can use any
+   * more, 7 days after the session was last used); returns how many. Signing out or ending a session deletes its row
+   * at once; this removes the ones left to expire.
+   */
+  async purgeExpiredSessions(now = new Date()): Promise<number> {
+    const { affected } = await this.dataSource.getRepository(RefreshToken).delete({ expiresAt: LessThanOrEqual(now) });
     return affected ?? 0;
   }
 

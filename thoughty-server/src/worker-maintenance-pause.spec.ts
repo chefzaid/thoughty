@@ -31,7 +31,7 @@ function workers(settings: AppSettingsService) {
     new RecycleBinPurgeWorkerService({ purgeExpired: calls } as never, settings),
     new ModerationWorkerService({ precheckPending: calls, hideOverdue: jest.fn(async () => { await calls(); return { hidden: 0 }; }) } as never, settings),
     new AccountPurgeWorkerService(
-      { purgeExpiredSignUps: calls, purgeExpired: jest.fn(async () => { await calls(); return { purgedUserIds: [], failedUserIds: [] }; }), purgeAfterDays: 30 } as never,
+      { purgeExpiredSignUps: calls, purgeExpiredSessions: calls, purgeExpired: jest.fn(async () => { await calls(); return { purgedUserIds: [], failedUserIds: [] }; }), purgeAfterDays: 30 } as never,
       { purgeExpired: calls } as never,
       settings,
     ),
@@ -68,6 +68,6 @@ describe('the background worker during read-only maintenance', () => {
   it('runs every job while the app is writable', async () => {
     const calls = await runOnce(appSettingsWith());
     // Four emails and the writing reminder's two, memoir, recycle bin, moderation twice, purges thrice, cloud sync thrice
-    expect(calls).toHaveBeenCalledTimes(16);
+    expect(calls).toHaveBeenCalledTimes(17);
   });
 });

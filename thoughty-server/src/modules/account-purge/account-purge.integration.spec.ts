@@ -5,6 +5,7 @@ import {
   POSTGRES_SETUP_TIMEOUT_MS,
   type PostgresTestDatabase,
 } from '@/database/postgres-test-database.test-helpers';
+import { RefreshToken } from '@/database/entities';
 import { AccountPurgeService } from './account-purge.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -234,6 +235,24 @@ describePostgres('PostgreSQL account purge', () => {
     expect(removeStoredFiles).not.toHaveBeenCalled();
     expect((await dataSource.query('SELECT id FROM users ORDER BY id')).map((row: { id: number }) => row.id)).toEqual([liveId, recentId]);
     expect(await remainingRows(recentId)).toEqual(expect.objectContaining({ 'entries.user_id': 3, 'time_capsules.user_id': 1 }));
+  });
+
+  it('removes the sessions past their expiry, of every account, and keeps the ones still usable', async () => {
+    const writerId = await createUser('writer', null);
+    const otherId = await createUser('other', null);
+    const sessions = dataSource.getRepository(RefreshToken);
+    const session = (userId: number, hash: string, expiresAt: Date) => sessions.save({ userId, tokenHash: hash.padEnd(64, '0'), expiresAt });
+    await session(writerId, 'a', new Date(now.getTime() - DAY_MS));
+    await session(writerId, 'b', new Date(now.getTime() + 6 * DAY_MS));
+    await session(otherId, 'c', new Date(now.getTime() - 1000));
+    await session(otherId, 'd', new Date(now.getTime() + 1000));
+
+    await expect(service.purgeExpiredSessions(now)).resolves.toBe(2);
+
+    const left = await dataSource.query('SELECT user_id, token_hash FROM refresh_tokens ORDER BY token_hash');
+    expect(left.map((row: { token_hash: string }) => row.token_hash[0])).toEqual(['b', 'd']);
+    await expect(service.purgeExpiredSessions(now)).resolves.toBe(0);
+    expect((await dataSource.query('SELECT id FROM users ORDER BY id')).map((row: { id: number }) => row.id)).toEqual([writerId, otherId]);
   });
 
   it('uses the configured grace period', async () => {

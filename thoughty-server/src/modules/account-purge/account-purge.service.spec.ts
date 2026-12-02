@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import { Attachment, User } from '@/database/entities';
+import { Attachment, RefreshToken, User } from '@/database/entities';
 import {
   AccountPurgeService,
   DEFAULT_ACCOUNT_PURGE_AFTER_DAYS,
@@ -100,6 +100,16 @@ describe('AccountPurgeService', () => {
     dataSource.getRepository.mockReturnValueOnce({ delete: jest.fn().mockResolvedValue({}) });
 
     await expect(createService().purgeExpiredSignUps(now)).resolves.toBe(0);
+  });
+
+  it('deletes the sessions past their expiry and reports how many', async () => {
+    const remove = jest.fn().mockResolvedValueOnce({ affected: 5 }).mockResolvedValueOnce({});
+    dataSource.getRepository.mockReturnValue({ delete: remove });
+
+    await expect(createService().purgeExpiredSessions(now)).resolves.toBe(5);
+    expect(dataSource.getRepository).toHaveBeenCalledWith(RefreshToken);
+    expect(remove).toHaveBeenCalledWith({ expiresAt: expect.objectContaining({ _type: 'lessThanOrEqual', _value: now }) });
+    await expect(createService().purgeExpiredSessions(now)).resolves.toBe(0);
   });
 
   it('removes every stored file of an expired account before deleting its row', async () => {

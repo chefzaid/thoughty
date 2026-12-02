@@ -58,7 +58,7 @@ export const transparencyTranslations: Record<Language, Record<TransparencyTrans
     privacyRetentionAccount: 'A deleted account: erased within 30 days, with everything it owns or wrote. Reports you sent stay, without your name.',
     privacyRetentionActivity: 'Account activity (sign-ins and security changes, never your IP address): one year.',
     privacyRetentionSessions:
-      'A session works for 7 days after you last used it. Signing out, or ending it in your profile, erases it; one left to expire is kept only as an unusable fingerprint until your account is deleted.',
+      'A session works for 7 days after you last used it. Signing out, or ending it in your profile, erases it at once; one left to expire is erased within the hour.',
     privacyRetentionSignUp: 'A sign-up that was never finished: 24 hours.',
     privacyRetentionLinks: 'Private share links and access tokens: until you revoke them or they expire (expired ones are removed the next time you open their list).',
     privacyRetentionLogs:
@@ -95,7 +95,7 @@ export const transparencyTranslations: Record<Language, Record<TransparencyTrans
       'Un compte supprimé : effacé sous 30 jours, avec tout ce qu’il possède ou a écrit. Les signalements que vous avez envoyés restent, sans votre nom.',
     privacyRetentionActivity: 'L’activité du compte (connexions et changements de sécurité, jamais votre adresse IP) : un an.',
     privacyRetentionSessions:
-      'Une session fonctionne 7 jours après sa dernière utilisation. Vous déconnecter, ou y mettre fin dans votre profil, l’efface ; une session laissée expirer n’est gardée que sous forme d’empreinte inutilisable jusqu’à la suppression de votre compte.',
+      'Une session fonctionne 7 jours après sa dernière utilisation. Vous déconnecter, ou y mettre fin dans votre profil, l’efface aussitôt ; une session laissée expirer est effacée dans l’heure.',
     privacyRetentionSignUp: 'Une inscription jamais terminée : 24 heures.',
     privacyRetentionLinks: 'Les liens privés et les jetons d’accès : jusqu’à leur révocation ou leur expiration (ceux qui ont expiré sont retirés la prochaine fois que vous ouvrez leur liste).',
     privacyRetentionLogs:

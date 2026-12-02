@@ -43,6 +43,7 @@ describe('LegalPage', () => {
         expect.stringContaining('30 days in the recycle bin'),
         expect.stringContaining('erased within 30 days'),
         expect.stringContaining('a limited time'),
+        expect.stringContaining('one left to expire is erased within the hour'),
         expect.stringContaining('can remain in a backup for up to 35 days'),
       ]),
     );
