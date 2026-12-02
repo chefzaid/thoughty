@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, unstable_HistoryRouter as HistoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -63,7 +63,7 @@ describe('PublicAppLayout', () => {
   });
 
   describe('on a localized public page', () => {
-    function visitorReading(preferredLanguage: 'en' | 'fr') {
+    function visitorReading(preferredLanguage: 'en' | 'fr' | 'es') {
       return { language: preferredLanguage, preferredLanguage, theme: 'dark' as const, chooseLanguage: vi.fn(), chooseTheme: vi.fn() };
     }
 
@@ -72,7 +72,7 @@ describe('PublicAppLayout', () => {
       return <p data-testid="path">{location.pathname + location.search + location.hash}</p>;
     }
 
-    function renderAt(path: string, visitor: ReturnType<typeof visitorReading> | null, writerLanguage: 'en' | 'fr' | null = null) {
+    function renderAt(path: string, visitor: ReturnType<typeof visitorReading> | null, writerLanguage: 'en' | 'fr' | 'es' | null = null) {
       return render(
         <MemoryRouter initialEntries={[path]}>
           <PublicAppLayout t={(key) => key} visitorPreferences={visitor} preferredLanguage={visitor?.preferredLanguage ?? writerLanguage}>
@@ -94,6 +94,7 @@ describe('PublicAppLayout', () => {
         ['canonical', '', `${origin}/fr/memoir-questions`],
         ['alternate', 'en', `${origin}/memoir-questions`],
         ['alternate', 'fr', `${origin}/fr/memoir-questions`],
+        ['alternate', 'es', `${origin}/es/memoir-questions`],
         ['alternate', 'x-default', `${origin}/memoir-questions`],
       ]);
       unmount();
@@ -110,6 +111,22 @@ describe('PublicAppLayout', () => {
         ['alternate', 'fr', `${origin}/fr/help/writing/composer`],
         ['alternate', 'x-default', `${origin}/help/writing/composer`],
       ]);
+    });
+
+    it('sends a visitor who reads Spanish to the Spanish address, but keeps the help center in English', () => {
+      const { unmount } = renderAt('/privacy', visitorReading('es'));
+      expect(screen.getByTestId('path')).toHaveTextContent('/es/privacy');
+      unmount();
+
+      const origin = globalThis.location.origin;
+      renderAt('/help/writing/composer', visitorReading('es'));
+      expect(screen.getByTestId('path')).toHaveTextContent('/help/writing/composer');
+      expect(screen.getByText('Page')).toBeVisible();
+      expect(headLinks().map(([, hreflang]) => hreflang)).toEqual(['', 'en', 'fr', 'x-default']);
+      expect(headLinks()[0]).toEqual(['canonical', '', `${origin}/help/writing/composer`]);
+      // The switch offers only the languages the help center is written in
+      const group = screen.getByRole('group', { name: 'language' });
+      expect(within(group).getAllByRole('button').map((button) => button.textContent)).toEqual(['EN', 'FR']);
     });
 
     it('names no address on the other public pages', () => {

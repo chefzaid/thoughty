@@ -8,6 +8,7 @@ import {
   normalizeFontSize,
   resolveFontColor,
 } from '../../types/config';
+import { LANGUAGE_CHOICES } from '../../utils/language';
 import { getPreferredSpeechVoice, getSpeechLang, getSpeechVoicesForLanguage } from '../../utils/speechVoices';
 import AppearanceAccessibilitySettings from './AppearanceAccessibilitySettings';
 import SettingSwitch from './SettingSwitch';
@@ -111,22 +112,18 @@ function LanguageSetting({
     <div className="setting-row">
       <span className="setting-label">{t('language')}</span>
       <div className="language-selector">
-        <button
-          type="button"
-          className={`lang-btn ${language === 'en' ? 'active' : ''} ${isDark ? 'dark' : 'light'}`}
-          onClick={() => handleChange({ target: { name: 'language', value: 'en' } })}
-          title="English"
-        >
-          <img src="/flags/gb.svg" alt="" className="flag-icon" /> English
-        </button>
-        <button
-          type="button"
-          className={`lang-btn ${language === 'fr' ? 'active' : ''} ${isDark ? 'dark' : 'light'}`}
-          onClick={() => handleChange({ target: { name: 'language', value: 'fr' } })}
-          title="Français"
-        >
-          <img src="/flags/fr.svg" alt="" className="flag-icon" /> Français
-        </button>
+        {LANGUAGE_CHOICES.map(({ code, name, flag }) => (
+          <button
+            key={code}
+            type="button"
+            lang={code}
+            className={`lang-btn ${language === code ? 'active' : ''} ${isDark ? 'dark' : 'light'}`}
+            onClick={() => handleChange({ target: { name: 'language', value: code } })}
+            title={name}
+          >
+            <img src={flag} alt="" className="flag-icon" /> {name}
+          </button>
+        ))}
       </div>
     </div>
   );

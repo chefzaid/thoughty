@@ -62,7 +62,9 @@ describe('speech worker', () => {
 
   it('transcribes in the app’s language, English for any other', () => {
     expect(speechLanguage('fr')).toBe('fr');
+    expect(speechLanguage('es')).toBe('es');
     expect(speechLanguage('en')).toBe('en');
+    expect(speechLanguage('de')).toBe('en');
     expect(speechLanguage(undefined)).toBe('en');
   });
 });

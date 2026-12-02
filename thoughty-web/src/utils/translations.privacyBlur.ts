@@ -19,4 +19,10 @@ export const privacyBlurTranslations: Record<Language, Record<PrivacyBlurTransla
     privacyBlurOnAnnouncement: 'Texte des entrées flouté',
     privacyBlurOffAnnouncement: 'Texte des entrées affiché',
   },
+  es: {
+    privacyBlur: 'Desenfocar el texto de las entradas',
+    privacyBlurHint: 'Desenfocar el texto de las entradas (Ctrl+Shift+E)',
+    privacyBlurOnAnnouncement: 'Texto de las entradas desenfocado',
+    privacyBlurOffAnnouncement: 'Texto de las entradas visible',
+  },
 };

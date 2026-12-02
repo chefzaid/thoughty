@@ -4,24 +4,24 @@
 export const MOCK_MEMOIR_CHAPTERS = [
   {
     id: 'childhood',
-    title: { en: 'Childhood', fr: 'Enfance' },
+    title: { en: 'Childhood', fr: 'Enfance', es: 'Infancia' },
     questions: [
-      { id: 'childhood-home', text: { en: 'What did the home you grew up in look, sound, and smell like?', fr: 'À quoi ressemblait la maison de votre enfance ?' } },
-      { id: 'childhood-play', text: { en: 'What games did you play as a child, and who did you play them with?', fr: 'À quels jeux jouiez-vous enfant, et avec qui ?' } },
+      { id: 'childhood-home', text: { en: 'What did the home you grew up in look, sound, and smell like?', fr: 'À quoi ressemblait la maison de votre enfance ?', es: '¿Cómo era la casa donde creciste?' } },
+      { id: 'childhood-play', text: { en: 'What games did you play as a child, and who did you play them with?', fr: 'À quels jeux jouiez-vous enfant, et avec qui ?', es: '¿A qué jugabas de niño o de niña, y con quién?' } },
     ],
   },
   {
     id: 'work',
-    title: { en: 'Work', fr: 'Travail' },
+    title: { en: 'Work', fr: 'Travail', es: 'Trabajo' },
     questions: [
-      { id: 'work-path', text: { en: 'How did you come to do the work you did for most of your life?', fr: 'Comment avez-vous trouvé votre métier ?' } },
+      { id: 'work-path', text: { en: 'How did you come to do the work you did for most of your life?', fr: 'Comment avez-vous trouvé votre métier ?', es: '¿Cómo llegaste a tu oficio?' } },
     ],
   },
   {
     id: 'migration',
-    title: { en: 'Migration', fr: 'Migration' },
+    title: { en: 'Migration', fr: 'Migration', es: 'Migración' },
     questions: [
-      { id: 'migration-first-days', text: { en: 'What do you remember of your first days in the new country?', fr: 'Que vous rappelez-vous de vos premiers jours dans le nouveau pays ?' } },
+      { id: 'migration-first-days', text: { en: 'What do you remember of your first days in the new country?', fr: 'Que vous rappelez-vous de vos premiers jours dans le nouveau pays ?', es: '¿Qué recuerdas de tus primeros días en el nuevo país?' } },
     ],
   },
 ];

@@ -1,4 +1,5 @@
 import type { SignUpPreferences } from '../contexts/authTypes';
+import { LANGUAGES } from './translations';
 
 const KEYCLOAK_SSO_ATTEMPT_KEY = 'thoughty.keycloak-sso-attempt';
 const KEYCLOAK_SSO_FAILED_KEY = 'thoughty.keycloak-sso-failed';
@@ -52,7 +53,8 @@ export function takeKeycloakSsoPreferencesQuery(): string {
     // Unreadable: the account defaults apply
   }
   const query = new URLSearchParams();
-  if (preferences.language === 'en' || preferences.language === 'fr') query.set('language', preferences.language);
+  const language = LANGUAGES.find((supported) => supported === preferences.language);
+  if (language) query.set('language', language);
   if (preferences.theme === 'light' || preferences.theme === 'dark') query.set('theme', preferences.theme);
   return query.toString();
 }

@@ -5,9 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import VisitorPreferencesSwitch from './VisitorPreferencesSwitch';
 import { getTranslation, type Language } from '../../utils/translations';
 
-function renderSwitch(language: Language, theme: 'light' | 'dark') {
+function renderSwitch(language: Language, theme: 'light' | 'dark', languages?: readonly Language[]) {
   const preferences = { language, preferredLanguage: language, theme, chooseLanguage: vi.fn(), chooseTheme: vi.fn() };
-  render(<VisitorPreferencesSwitch preferences={preferences} t={(key) => getTranslation(language, key)} />);
+  render(<VisitorPreferencesSwitch preferences={preferences} languages={languages} t={(key) => getTranslation(language, key)} />);
   return preferences;
 }
 
@@ -26,6 +26,19 @@ describe('VisitorPreferencesSwitch', () => {
 
     await user.click(french);
     expect(preferences.chooseLanguage).toHaveBeenCalledWith('fr');
+
+    const spanish = within(languages).getByRole('button', { name: 'Español' });
+    expect(spanish).toHaveTextContent('ES');
+    expect(spanish).toHaveAttribute('lang', 'es');
+    await user.click(spanish);
+    expect(preferences.chooseLanguage).toHaveBeenCalledWith('es');
+  });
+
+  it('reads in Spanish, and offers only the languages a page is written in', () => {
+    renderSwitch('es', 'dark', ['en', 'fr']);
+    const languages = within(screen.getByRole('group', { name: 'Idioma y tema' })).getByRole('group', { name: 'Idioma' });
+    expect(within(languages).getAllByRole('button').map((button) => button.textContent)).toEqual(['EN', 'FR']);
+    expect(screen.getByRole('button', { name: 'Usar el tema claro' })).toBeInTheDocument();
   });
 
   it('offers the other theme, in the language in use', async () => {

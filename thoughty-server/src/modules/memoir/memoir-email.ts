@@ -1,7 +1,8 @@
 import type { MemoirQuestionEmail } from '@/modules/auth/services/email.service';
+import { resolveEmailLanguage, type EmailLanguage } from '@/modules/opt-in-email/opt-in-email-layout';
 import type { MemoirLanguage, MemoirQuestion } from './memoir-questions';
 
-const EMAIL_COPY: Record<MemoirLanguage, Omit<MemoirQuestionEmail, 'question' | 'actionUrl'>> = {
+const EMAIL_COPY: Record<EmailLanguage, Omit<MemoirQuestionEmail, 'question' | 'actionUrl'>> = {
   en: {
     subject: 'Your memoir question for this week',
     heading: 'This week’s question for your memoir',
@@ -28,9 +29,11 @@ export function buildMemoirQuestionEmail(
   const actionUrl = new URL('/memoir', frontendUrl);
   actionUrl.searchParams.set('question', question.id);
 
+  // The email, its question included, is in the language the emails are written in (English for Spanish so far)
+  const emailLanguage = resolveEmailLanguage(language);
   return {
-    ...EMAIL_COPY[language],
-    question: question.text[language],
+    ...EMAIL_COPY[emailLanguage],
+    question: question.text[emailLanguage],
     actionUrl: actionUrl.toString(),
   };
 }

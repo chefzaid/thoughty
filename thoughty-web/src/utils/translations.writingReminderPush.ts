@@ -87,4 +87,35 @@ export const writingReminderPushTranslations: Record<Language, Record<WritingRem
     writingReminderPushRemoved: '{device} ne recevra plus le rappel.',
     writingReminderScheduleShared: 'Cette heure, ce fuseau et ce journal sont aussi ceux du rappel sur vos appareils.',
   },
+  es: {
+    writingReminderPushTitle: 'Recordatorio de escritura en tus dispositivos',
+    writingReminderPushIntro:
+      'Recibe el recordatorio de escritura como notificación en este teléfono o esta computadora, a la hora, en la zona horaria y para el diario elegidos en Recordatorio de escritura por correo, con o sin el correo.',
+    writingReminderPushEnable: 'Recordatorio de escritura en este dispositivo',
+    writingReminderPushEnableDescription:
+      'Tu navegador pide permiso cuando lo activas. Un día que ya tiene una entrada no envía nada.',
+    writingReminderPushPrivacy:
+      'La notificación te invita a escribir y, fuera del modo tranquilo, muestra tu racha: nada de tu diario. Viaja cifrada para este dispositivo a través del servicio push de tu navegador (Google, Mozilla, Microsoft o Apple).',
+    writingReminderPushUnavailable: 'Los recordatorios en los dispositivos no están disponibles en este servidor.',
+    writingReminderPushUnsupported:
+      'Este navegador no puede mostrar aquí las notificaciones de Thoughty. En iPhone y iPad, añade primero Thoughty a la pantalla de inicio y ábrelo desde allí.',
+    writingReminderPushBlocked:
+      'Las notificaciones de Thoughty están bloqueadas en este navegador. Permítelas en la configuración del navegador para este sitio y vuelve a intentarlo.',
+    writingReminderPushTurnedOn: 'El recordatorio de escritura está activado en este dispositivo.',
+    writingReminderPushTurnedOff: 'El recordatorio de escritura está desactivado en este dispositivo.',
+    writingReminderPushFailed: 'No se pudo activar el recordatorio en este dispositivo.',
+    writingReminderPushLoadFailed: 'No se pudieron cargar tus dispositivos.',
+    writingReminderPushRemoveFailed: 'No se pudo quitar el dispositivo.',
+    writingReminderPushDevices: 'Dispositivos con el recordatorio',
+    writingReminderPushDevice: '{browser} en {system}',
+    writingReminderPushUnknownBrowser: 'Un navegador',
+    writingReminderPushUnknownSystem: 'un sistema desconocido',
+    writingReminderPushThisDevice: 'Este dispositivo',
+    writingReminderPushAdded: 'Añadido el {date}',
+    writingReminderPushRemove: 'Quitar',
+    writingReminderPushRemoveLabel: 'Quitar {device}, añadido el {date}',
+    writingReminderPushRemoved: '{device} ya no recibirá el recordatorio.',
+    writingReminderScheduleShared:
+      'Esta hora, esta zona horaria y este diario también son los del recordatorio en tus dispositivos.',
+  },
 };

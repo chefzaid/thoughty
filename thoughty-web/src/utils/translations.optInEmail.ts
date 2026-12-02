@@ -40,4 +40,17 @@ export const optInEmailTranslations: Record<Language, Record<OptInEmailTranslati
     emailUnsubscribeMissing: 'Ce lien de désabonnement est incomplet. Rouvrez le lien depuis l’e-mail.',
     emailUnsubscribeFailed: 'Les e-mails n’ont pas pu être désactivés. Veuillez réessayer.',
   },
+  es: {
+    optInEmailHour: 'Hora de envío',
+    optInEmailTimeZone: 'Zona horaria',
+    optInEmailDiary: 'Diario',
+    optInEmailAllDiaries: 'Todos los diarios',
+    optInEmailUnavailable:
+      'Todavía no podemos enviarte correos: tu dirección de correo debe estar verificada y este servidor debe poder enviar correos.',
+    optInEmailLoading: 'Cargando el ajuste del correo…',
+    emailUnsubscribeTitle: 'Darse de baja',
+    emailUnsubscribing: 'Desactivando estos correos…',
+    emailUnsubscribeMissing: 'Este enlace para darse de baja está incompleto. Vuelve a abrir el enlace del correo.',
+    emailUnsubscribeFailed: 'No se pudieron desactivar los correos. Vuelve a intentarlo.',
+  },
 };

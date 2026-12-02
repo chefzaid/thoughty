@@ -4,11 +4,11 @@ import { normalizeEntryLocation, type EntryLocation } from './entry-location.uti
  * The words a book writes itself (around the writer's own entries), in the writer's app language:
  * books, and the journal documents built like them, in every format.
  */
-export type BookLanguage = 'en' | 'fr';
+export type BookLanguage = 'en' | 'fr' | 'es';
 
-/** The book language for a writer's `language` setting: French for `fr`, English for anything else. */
+/** The book language for a writer's `language` setting: French for `fr`, Spanish for `es`, English for anything else. */
 export function resolveBookLanguage(language: string | undefined): BookLanguage {
-  return language === 'fr' ? 'fr' : 'en';
+  return language === 'fr' || language === 'es' ? language : 'en';
 }
 
 export interface BookCopy {
@@ -89,6 +89,30 @@ const BOOK_COPY: Record<BookLanguage, BookCopy> = {
     entriesBetween: (first, last) => `Entrées du ${first} au ${last}`,
     entryCount: (count, plural) => (plural === 'one' ? `${count} entrée` : `${count} entrées`),
     madeOn: (date) => `Fait avec Thoughty le ${date}`,
+    compass: { north: 'N', south: 'S', east: 'E', west: 'O' },
+  },
+  es: {
+    byAuthor: (author) => `por ${author}`,
+    writtenBy: (writer) => `Escrito por ${writer}`,
+    formerMember: 'un antiguo miembro',
+    coverAlt: (title) => `Portada de ${title}`,
+    titlePage: 'Portadilla',
+    dedication: 'Dedicatoria',
+    epigraph: 'Epígrafe',
+    tableOfContents: 'Índice',
+    chapterNumber: (number) => `Capítulo ${number}`,
+    chapterHeading: (number, title) => `Capítulo ${number}: ${title}`,
+    introduction: 'Introducción',
+    chapterSummary: 'Resumen del capítulo',
+    untaggedChapter: 'Pensamientos sin etiqueta',
+    outsideErasChapter: 'Otros',
+    defaultBookTitle: 'Mi libro de pensamientos',
+    defaultJournalTitle: 'Mi diario',
+    closingHeading: 'Sobre este libro',
+    entriesOn: (date) => `Entradas del ${date}`,
+    entriesBetween: (first, last) => `Entradas del ${first} al ${last}`,
+    entryCount: (count, plural) => (plural === 'one' ? `${count} entrada` : `${count} entradas`),
+    madeOn: (date) => `Hecho con Thoughty el ${date}`,
     compass: { north: 'N', south: 'S', east: 'E', west: 'O' },
   },
 };

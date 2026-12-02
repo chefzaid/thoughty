@@ -42,4 +42,18 @@ export const addEmailTranslations: Record<Language, Record<AddEmailTranslationKe
     addEmailResend: 'Renvoyer le lien',
     addEmailResent: 'Un nouveau lien est en route.',
   },
+  es: {
+    addEmailTitle: 'Añade tu dirección de correo',
+    addEmailIntro:
+      'Tu cuenta todavía no tiene dirección de correo. Añade una que puedas leer: Thoughty la usa para los códigos de inicio de sesión, los enlaces para restablecer la contraseña y los correos que elijas recibir.',
+    addEmailSubmit: 'Enviar el enlace de confirmación',
+    addEmailSaving: 'Enviando…',
+    addEmailFailed: 'No se pudo guardar tu dirección de correo. Vuelve a intentarlo.',
+    addEmailCheckInbox:
+      'Enviamos un enlace a {email}. Ábrelo para confirmar esta dirección: funciona una sola vez, durante 24 horas.',
+    addEmailOpenedLink: 'Ya abrí el enlace',
+    addEmailNotConfirmedYet: 'Esta dirección todavía no está confirmada. Abre el enlace del correo que te enviamos.',
+    addEmailResend: 'Volver a enviar el enlace',
+    addEmailResent: 'Un nuevo enlace va en camino.',
+  },
 };

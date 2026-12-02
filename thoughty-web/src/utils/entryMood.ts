@@ -1,5 +1,6 @@
 import type { TranslationFunction } from '../types';
 import { moodTranslations, type MoodTranslationKey } from './translations.mood';
+import { LANGUAGES } from './translations';
 
 /** The mood scale runs from 1 (very low) to 5 (very good). */
 export const MOOD_LEVELS = [1, 2, 3, 4, 5] as const;
@@ -67,8 +68,8 @@ function fold(value: string): string {
 }
 
 /**
- * A typed feeling, mapped back to its curated key when it is one of the listed words in English
- * or French ("Calme" and "calm" both become `calm`), accents and case aside.
+ * A typed feeling, mapped back to its curated key when it is one of the listed words in English,
+ * French or Spanish ("Calme", "Calma" and "calm" all become `calm`), accents and case aside.
  */
 export function resolveFeeling(value: string): string {
   const cleaned = normalizeFeeling(value);
@@ -78,7 +79,7 @@ export function resolveFeeling(value: string): string {
   const folded = fold(cleaned);
   const match = CURATED_FEELINGS.find((feeling) => {
     const key = curatedKey(feeling) as MoodTranslationKey;
-    return fold(feeling) === folded || fold(moodTranslations.en[key]) === folded || fold(moodTranslations.fr[key]) === folded;
+    return fold(feeling) === folded || LANGUAGES.some((language) => fold(moodTranslations[language][key]) === folded);
   });
   return match ?? cleaned;
 }

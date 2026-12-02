@@ -146,6 +146,8 @@ describe('renderArchiveReadme', () => {
     expect(renderArchiveReadme('en', 1, 1, '2026-10-19')).toContain('Exported on 2026-10-19: 1 entry in 1 diary.');
     expect(renderArchiveReadme('en', 12, 3, '2026-10-19')).toContain('12 entries in 3 diaries.');
     expect(renderArchiveReadme('fr', 12, 3, '2026-10-19')).toContain('Exporté le 2026-10-19 : 12 entrées dans 3 journaux.');
+    expect(renderArchiveReadme('es', 1, 1, '2026-10-19')).toContain('Exportado el 2026-10-19: 1 entrada en 1 diario.');
+    expect(renderArchiveReadme('es', 12, 3, '2026-10-19')).toContain('12 entradas en 3 diarios.');
   });
 
   it('lists the videos left out of the archive, in the writer’s language', () => {
@@ -158,5 +160,6 @@ describe('renderArchiveReadme', () => {
   it('names the folder for entries without a diary', () => {
     expect(archiveUnfiledFolderName('en')).toBe('No diary');
     expect(archiveUnfiledFolderName('fr')).toBe('Sans journal');
+    expect(archiveUnfiledFolderName('es')).toBe('Sin diario');
   });
 });

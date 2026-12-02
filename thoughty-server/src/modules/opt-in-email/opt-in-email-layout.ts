@@ -2,7 +2,10 @@ import { escapeHtml } from '@/common/utils';
 import { plainExcerpt } from '@/common/utils/plain-excerpt.util';
 import type { OnThisDayEntry } from '@/modules/entries';
 
-/** The languages opt-in emails are written in: the writer's app language, English for anything else. */
+/**
+ * The languages opt-in emails are written in: the writer's app language, English for anything else (Spanish
+ * included, until the emails are written in it).
+ */
 export type EmailLanguage = 'en' | 'fr';
 
 export function resolveEmailLanguage(language: string | undefined): EmailLanguage {

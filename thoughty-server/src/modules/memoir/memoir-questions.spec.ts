@@ -12,6 +12,7 @@ import {
   normalizeMemoirThemes,
   resolveMemoirLanguage,
 } from './memoir-questions';
+import { MEMOIR_CHAPTER_TITLES_ES, MEMOIR_QUESTIONS_ES } from './memoir-questions-es';
 
 describe('memoir questions', () => {
   it('offers every writer a year of weekly questions in life order', () => {
@@ -27,7 +28,7 @@ describe('memoir questions', () => {
     ]);
   });
 
-  it('keeps themed chapters at their place in the life story, each in English and French', () => {
+  it('keeps themed chapters at their place in the life story, each in English, French and Spanish', () => {
     expect(MEMOIR_THEME_IDS).toEqual(['parenthood', 'careers', 'migration', 'history', 'faith']);
     expect(MEMOIR_CHAPTERS.map((chapter) => chapter.id)).toEqual([
       'childhood',
@@ -45,17 +46,24 @@ describe('memoir questions', () => {
     ]);
     expect(MEMOIR_QUESTIONS).toHaveLength(87);
     expect(new Set(MEMOIR_QUESTIONS.map((question) => question.id)).size).toBe(87);
-    expect(new Set(MEMOIR_QUESTIONS.flatMap((question) => [question.text.en, question.text.fr])).size).toBe(174);
+    expect(new Set(MEMOIR_QUESTIONS.flatMap((question) => [question.text.en, question.text.fr, question.text.es])).size).toBe(261);
     for (const question of MEMOIR_QUESTIONS) {
       expect(question.id).toMatch(/^[a-z][a-z-]{0,63}$/);
       expect(question.text.en.trim()).not.toBe('');
       expect(question.text.fr.trim()).not.toBe('');
+      expect(question.text.es.trim()).not.toBe('');
       expect(findMemoirChapter(question.chapterId)?.questions).toContain(question);
     }
     for (const chapter of MEMOIR_CHAPTERS) {
       expect(chapter.title.en.length).toBeLessThanOrEqual(50);
       expect(chapter.title.fr.length).toBeLessThanOrEqual(50);
+      expect(chapter.title.es.length).toBeLessThanOrEqual(50);
     }
+  });
+
+  it('has Spanish text for every chapter and question, and none for one that does not exist', () => {
+    expect(Object.keys(MEMOIR_CHAPTER_TITLES_ES).sort()).toEqual(MEMOIR_CHAPTERS.map((chapter) => chapter.id).sort());
+    expect(Object.keys(MEMOIR_QUESTIONS_ES).sort()).toEqual(MEMOIR_QUESTIONS.map((question) => question.id).sort());
   });
 
   it('builds a memoir from the year and the chosen themes, in life order', () => {
@@ -83,11 +91,13 @@ describe('memoir questions', () => {
     expect(findMemoirQuestion('childhood-home')?.chapterId).toBe('childhood');
     expect(findMemoirQuestion('missing')).toBeUndefined();
     expect(findMemoirChapter('lessons')?.title.fr).toBe('Leçons de vie');
+    expect(findMemoirChapter('lessons')?.title.es).toBe('Lecciones de vida');
     expect(findMemoirChapter('missing')).toBeUndefined();
   });
 
   it('falls back to English for languages without memoir copy', () => {
     expect(resolveMemoirLanguage('fr')).toBe('fr');
+    expect(resolveMemoirLanguage('es')).toBe('es');
     expect(resolveMemoirLanguage('en')).toBe('en');
     expect(resolveMemoirLanguage('de')).toBe('en');
     expect(resolveMemoirLanguage(undefined)).toBe('en');

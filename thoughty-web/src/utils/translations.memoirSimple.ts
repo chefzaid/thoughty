@@ -65,4 +65,27 @@ export const memoirSimpleTranslations: Record<Language, Record<MemoirSimpleTrans
     memoirSimpleModeSetting: 'Ouvrir en mode simple à la connexion et depuis l’e-mail de la semaine',
     memoirSimpleModeOpen: 'Ouvrir le mode simple',
   },
+  es: {
+    memoirSimpleEyebrow: 'Tus memorias',
+    memoirSimpleListen: 'Escuchar tu respuesta',
+    memoirSimpleSave: 'Guardar mi respuesta',
+    memoirSimpleRecordAgain: 'Volver a grabar',
+    memoirSimpleWriteInstead: 'Grabar no está disponible aquí. Puedes escribir tu respuesta.',
+    memoirSimpleThanksTitle: 'Gracias',
+    memoirSimpleSaved: 'Tu respuesta está guardada en tus memorias.',
+    memoirSimpleAnswered: 'Ya respondiste la pregunta de esta semana.',
+    memoirSimpleNextOn: 'Tu próxima pregunta llega el {date}.',
+    memoirSimpleNextQuestion: 'Responder la pregunta de esta semana',
+    memoirSimpleSetAside: 'No hay ninguna pregunta por ahora. La siguiente llega el {date}.',
+    memoirSimpleComplete: 'Respondiste todas las preguntas. Gracias por contar tu historia.',
+    memoirSimpleNotStarted: 'Tus memorias todavía no han empezado. Empiézalas desde la aplicación completa.',
+    memoirSimpleNoDiary:
+      'Se eliminó el diario de tus memorias. Elige otro en la aplicación completa para seguir respondiendo.',
+    memoirSimpleFullApp: 'Abrir la aplicación completa',
+    memoirSimpleModeTitle: 'Modo sencillo',
+    memoirSimpleModeDescription:
+      'Una pregunta grande cada vez con un solo botón para grabar, y nada más de la aplicación. Para quien solo quiere responder.',
+    memoirSimpleModeSetting: 'Abrir en modo sencillo al iniciar sesión y desde el correo semanal',
+    memoirSimpleModeOpen: 'Abrir el modo sencillo',
+  },
 };

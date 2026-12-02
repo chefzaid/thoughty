@@ -102,4 +102,51 @@ export const localModelTranslations: Record<Language, Record<LocalModelTranslati
     localModelAutoTagFailed: "L'entrée est enregistrée, mais votre propre modèle n'y a ajouté aucun tag. Testez la connexion dans Profil › Configuration IA pour savoir pourquoi.",
     aiChatKeptInBrowser: "Cette discussion va à votre propre modèle et n'est gardée que dans ce navigateur, jamais sur le serveur de Thoughty. Elle est effacée à la déconnexion.",
   },
+  es: {
+    localModelTitle: 'Tu propio modelo',
+    localModelDescription:
+      'Para los diarios configurados con «Solo mi propio modelo» en Gestionar diarios: las funciones de IA (Reformular, Etiquetar automáticamente y el etiquetado al guardar, Resumir, Hablar con la IA, Inspírate, las preguntas de seguimiento de las memorias) van desde este navegador directamente a un servidor de modelos que tú gestionas (Ollama, LM Studio, llama.cpp), nunca a través de Thoughty. Estos ajustes se quedan en este navegador. Las grabaciones de estos diarios no se le envían: se transcriben en este dispositivo, automáticamente, con un modelo de reconocimiento de voz que se descarga una vez.',
+    localModelAddress: 'Dirección del servidor',
+    localModelAddressHint:
+      'Una dirección compatible con OpenAI: en este dispositivo, como http://localhost:11434/v1 para Ollama o http://localhost:1234/v1 para LM Studio, o cualquier dirección https, como un servidor en otro lugar de tu red.',
+    localModelModel: 'Modelo',
+    localModelApiKey: 'Clave de API (opcional)',
+    localModelApiKeyHint: 'Solo si tu servidor la pide. Se queda en este navegador y se olvida al cerrar sesión.',
+    localModelSave: 'Guardar el servidor de modelos',
+    localModelTest: 'Probar la conexión',
+    localModelTesting: 'Probando…',
+    localModelRemove: 'Quitar',
+    localModelSaved: 'Guardado en este navegador.',
+    localModelSaveFailed:
+      'Este navegador no pudo guardar estos ajustes. Comprueba que permite a este sitio guardar datos.',
+    localModelRemoved: 'Quitado de este navegador.',
+    localModelModelRequired: 'Escribe el nombre del modelo que quieres usar.',
+    localModelConnected: 'Conectado: {model} está listo en tu servidor.',
+    localModelAvailableModels: 'Modelos en tu servidor: {models}',
+    localModelOriginHint: 'La dirección de este sitio que debes permitir: {origin}',
+    localModelAddressInvalid:
+      'Escribe una dirección web que empiece por http:// o https://, como http://localhost:11434/v1.',
+    localModelAddressNeedsHttps:
+      'El http simple solo funciona con un servidor en este dispositivo (localhost o 127.0.0.1). Un servidor en otro lugar necesita una dirección https con un certificado en el que confíe este navegador, o un puerto redirigido a este dispositivo (un túnel SSH).',
+    localModelNotConfigured:
+      'Este diario usa solo tu propio modelo. Configura primero su dirección en Perfil › Configuración de la IA.',
+    localModelUnreachable:
+      'No se pudo conectar con tu servidor de modelos. Comprueba que está en marcha en la dirección configurada en Perfil › Configuración de la IA, que un servidor https tiene un certificado en el que confía este navegador y, si tu navegador pregunta si este sitio puede conectarse con aplicaciones de este dispositivo o de tu red, permítelo.',
+    localModelBlocked:
+      'Tu servidor de modelos respondió pero no permite este sitio. Permite en él la dirección de este sitio: en Ollama, pon OLLAMA_ORIGINS con ella y reinicia Ollama; en LM Studio, activa CORS en los ajustes del servidor.',
+    localModelUnauthorized:
+      'Tu servidor de modelos rechazó la clave de API. Revisa la clave en Perfil › Configuración de la IA.',
+    localModelModelNotFound:
+      'Tu servidor de modelos no tiene este modelo. Revisa su nombre, o descárgalo primero (en Ollama: ollama pull y su nombre).',
+    localModelNotOpenAi:
+      'Ninguna API compatible con OpenAI respondió en esta dirección. Suele terminar en /v1, como http://localhost:11434/v1.',
+    localModelTimeout: 'Tu modelo tardó demasiado en responder. Vuelve a intentarlo, o usa un modelo más pequeño.',
+    localModelUnreadable:
+      'Tu modelo respondió, pero no en la forma pedida. Vuelve a intentarlo, o usa un modelo más grande.',
+    localModelFailed: 'Tu servidor de modelos no pudo responder. Vuelve a intentarlo.',
+    localModelAutoTagFailed:
+      'La entrada se guardó, pero tu propio modelo no le añadió ninguna etiqueta. Prueba la conexión en Perfil › Configuración de la IA para ver por qué.',
+    aiChatKeptInBrowser:
+      'Este chat va a tu propio modelo y se guarda solo en este navegador, nunca en el servidor de Thoughty. Se elimina al cerrar sesión.',
+  },
 };

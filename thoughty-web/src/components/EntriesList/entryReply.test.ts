@@ -39,6 +39,7 @@ describe('entryReplyDraft', () => {
   it('quotes a plain entry in the language’s quotation marks, then links to it', () => {
     expect(entryReplyDraft(entry, 'en')).toEqual({ text: '“Started pottery.” — [[2024-03-04#2]]\n\n', format: 'plain' });
     expect(entryReplyDraft({ ...entry, format: 'plain' }, 'fr')?.text).toBe('« Started pottery. » — [[2024-03-04#2]]\n\n');
+    expect(entryReplyDraft({ ...entry, format: 'plain' }, 'es')?.text).toBe('«Started pottery.» — [[2024-03-04#2]]\n\n');
   });
 
   it('quotes a Markdown entry as a blockquote with the link below it', () => {
@@ -101,5 +102,7 @@ describe('replyLabel', () => {
     expect(replyLabel({ date: '2024-03-04', index: 2 }, 'en', en)).toBe('Write a reply to entry 2 of March 4, 2024');
     expect(replyLabel({ date: '2024-03-04' }, 'fr', fr)).toBe("Écrire une réponse à l'entrée du 4 mars 2024");
     expect(replyLabel({ date: '2024-03-04', index: 3 }, 'fr', fr)).toBe("Écrire une réponse à l'entrée 3 du 4 mars 2024");
+    const es = (key: string, params?: Record<string, string | number>) => getTranslation('es', key, params);
+    expect(replyLabel({ date: '2024-03-04' }, 'es', es)).toBe('Escribir una respuesta a la entrada del 4 de marzo de 2024');
   });
 });

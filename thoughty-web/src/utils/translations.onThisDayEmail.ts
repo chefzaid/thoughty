@@ -50,4 +50,22 @@ export const onThisDayEmailTranslations: Record<Language, Record<OnThisDayEmailT
     onThisDayUnsubscribed:
       'Vous ne recevrez plus les e-mails « Ce jour-là ». Vous pouvez les réactiver à tout moment dans votre profil.',
   },
+  es: {
+    onThisDayEmailTitle: 'Un día como hoy por correo',
+    onThisDayEmailIntro:
+      'Los días en los que escribiste en años anteriores, recibe un correo con esas entradas: el título de cada una, sus primeras líneas y un enlace para abrirla en tu diario.',
+    onThisDayEmailEnable: 'Enviarme «Un día como hoy» por correo',
+    onThisDayEmailEnableDescription:
+      'Desactivado salvo que lo actives. Los días sin entradas pasadas no se envía nada.',
+    onThisDayEmailPrivacy:
+      'El correo se envía solo a tu dirección verificada y puede incluir entradas privadas, nunca más que su título y sus primeros 200 caracteres. Las entradas de la papelera quedan fuera.',
+    onThisDayEmailNext: 'Próximo correo posible: {date}.',
+    onThisDayEmailTurnedOn: 'Los correos «Un día como hoy» están activados.',
+    onThisDayEmailTurnedOff: 'Los correos «Un día como hoy» están desactivados.',
+    onThisDayEmailSaved: 'Ajustes del correo «Un día como hoy» guardados.',
+    onThisDayEmailLoadFailed: 'No se pudo cargar el ajuste del correo «Un día como hoy».',
+    onThisDayEmailSaveFailed: 'No se pudo guardar el ajuste del correo «Un día como hoy».',
+    onThisDayUnsubscribed:
+      'Ya no recibirás los correos «Un día como hoy». Puedes volver a activarlos en tu perfil cuando quieras.',
+  },
 };

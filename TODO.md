@@ -186,6 +186,9 @@ Bugs, failing checks, security findings and code smells found while working on a
 
 Parts of tasks that cannot advance without the owner's decision or information. Only the part needing input is set aside here; the rest of the task keeps moving. Answer under the item, and the next agent run applies the answer and removes the entry.
 
+- [ ] Crisis lines for Spanish readers: the support card and the Contact page list 112, France's 3114, Samaritans (UK and Ireland) and 988 (United States and Canada), then "free helplines in your country". Should Spanish-speaking lines be added, and shown to whom? Options: (a) add Spain's 024 (línea de atención a la conducta suicida, free, 24 h) and Mexico's Línea de la Vida (800 911 2000) for everyone; (b) show them only to readers using Thoughty in Spanish; (c) keep the list as it is. The numbers need checking by the owner before they ship. *(task: Accessibility › Spanish as the third language; asked by: Coding Agent)*
+  - Answer:
+
 ## Core Journaling
 
 - [x] Create, edit, and delete entries, with a date picker that also accepts manual input and defaults to today
@@ -438,7 +441,11 @@ Parts of tasks that cannot advance without the owner's decision or information. 
 - [x] Full accessibility audit and remediation (aria-labels, screen reader support, skip-to-content links, focus management)
 - [x] High contrast mode and adjustable font sizes
 - [x] Keyboard-only navigation support for all interactive elements
-- [ ] Add other languages support (i18n) for the UI (Spanish, Italian, German, etc. — English and French are already implemented)
+- [ ] Spanish as the third language (the owner, 2026-12-02: "third language yes, spanish"), in three slices; neutral Spanish with `tú`, words kept in `docs/translation-glossary.md`:
+  - [x] 1. The language framework and every screen in Spanish (2026-12-02): `es` in `LANGUAGES` (`utils/translations.ts`, whose `TranslationKey` and merge now come from one `FEATURE_TABLES` list), every `translations.*.ts` table in Spanish (the over-long ones split: `apiErrors.journal`/`.features`/`.social`, `landing.sections`, `publicPages.contact`), the **Español** button in Profile › Appearance and **ES** in the visitor switch (`LANGUAGE_CHOICES`), `es-*` browsers detected, the saved `language` setting and sign-up preferences accepted by the API (`APP_LANGUAGES`), the public pages, sitemap, `hreflang` and robots under `/es/` (the help centre kept out with `PARTIAL_PAGE_LANGUAGES`), dates, numbers and plurals through `Intl` in Spanish, dictation and reading aloud in `es-ES`, transcription on the device in Spanish, prompt cards and built-in templates in Spanish, Spanish feelings recognized, Spanish crisis phrases, the server's memoir questions (`memoir-questions-es.ts`, `text.es` in the API), book and export words and the Markdown archive README in Spanish, and common Spanish words left out of **Words you use most**. Tests: the parity test fails on a key or table missing in any language or a dropped placeholder, the glossary test names each feature in Spanish, Playwright `accessibility/spanish.spec.ts` (the main signed-in pages in Spanish, both themes, with axe) and `profile/language-switch.spec.ts`, and the Spanish menu in `nav-groups.spec.ts` at every width.
+  - [ ] 2. Emails and server-sent text in Spanish: every email (verification, sign-up and its notice, password reset, account notices and deletion, new sign-in, On this day, monthly recap, year in review, writing reminder, time capsule, the weekly memoir question), the writing reminder push text, an admin's announcement in Spanish (a third text field), Spanish word forms in the keyword search (a `thoughty_es` search configuration and migration), and the static SEO metadata of `index.html`. Until then a Spanish writer gets these in English (`resolveEmailLanguage`).
+  - [ ] 3. The help centre in Spanish: every article (`src/help/es/`), its search, the screenshots taken in Spanish, and `/es/help` with its sitemap entries (remove `help` from `PARTIAL_PAGE_LANGUAGES` in `types/navigation.ts`).
+- [ ] Other languages (Italian, German, …), once Spanish is done, the same way.
 
 ## Future Apps
 

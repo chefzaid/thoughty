@@ -19,7 +19,7 @@ export function securityTxtExpiry(now: Date): Date {
 
 /**
  * The `security.txt` for the site at `origin`: reports go through the public Contact page, whose messages
- * reach the address the API is configured with (`CONTACT_EMAIL`), in either of the app's languages.
+ * reach the address the API is configured with (`CONTACT_EMAIL`), in any of the app's languages.
  */
 export function buildSecurityTxt(origin: string, now: Date = new Date()): string {
   return [

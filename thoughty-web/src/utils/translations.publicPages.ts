@@ -1,6 +1,6 @@
 import type { Language } from './translations';
 
-/** The public About, Privacy, Terms, Contact, Feedback and Blog pages. */
+/** The public About, Privacy Policy and Terms of Service pages. */
 export type PublicPagesTranslationKey =
   | "aboutEyebrow"
   | "aboutTitle"
@@ -45,83 +45,7 @@ export type PublicPagesTranslationKey =
   | "termsContentTitle"
   | "termsContentBody"
   | "termsLimitsTitle"
-  | "termsLimitsBody"
-  | "contactEyebrow"
-  | "contactTitle"
-  | "contactSubtitle"
-  | "contactFormTitle"
-  | "contactFormIntro"
-  | "contactNameLabel"
-  | "contactEmailLabel"
-  | "contactMessageLabel"
-  | "contactMessageHint"
-  | "contactSubmit"
-  | "contactSending"
-  | "contactSuccess"
-  | "contactSendError"
-  | "contactIdeasBody"
-  | "contactOpenFeedback"
-  | "contactGuidesKicker"
-  | "contactGuidesTitle"
-  | "contactGuideStartTitle"
-  | "contactGuideStartBody"
-  | "contactGuideImportTitle"
-  | "contactGuideImportBody"
-  | "contactGuidePrivacyTitle"
-  | "contactGuidePrivacyBody"
-  | "contactFaqKicker"
-  | "contactFaqTitle"
-  | "contactFaqDataTitle"
-  | "contactFaqDataBody"
-  | "contactFaqAiTitle"
-  | "contactFaqAiBody"
-  | "contactFaqExportTitle"
-  | "contactFaqExportBody"
-  | "feedbackEyebrow"
-  | "feedbackTitle"
-  | "feedbackSubtitle"
-  | "feedbackFormTitle"
-  | "feedbackTitleLabel"
-  | "feedbackDetailsLabel"
-  | "feedbackSubmit"
-  | "feedbackSuccess"
-  | "feedbackBoardKicker"
-  | "feedbackBoardTitle"
-  | "feedbackStatusPlanned"
-  | "feedbackStatusReviewing"
-  | "feedbackStatusOpen"
-  | "feedbackVote"
-  | "feedbackVoted"
-  | "feedbackVoteAria"
-  | "feedbackLoading"
-  | "feedbackLoadError"
-  | "feedbackEmpty"
-  | "feedbackSubmitError"
-  | "feedbackVoteError"
-  | "feedbackSignInToSubmit"
-  | "feedbackSignInToVote"
-  | "blogEyebrow"
-  | "blogTitle"
-  | "blogSubtitle"
-  | "blogIndexKicker"
-  | "blogIndexTitle"
-  | "blogCategoryUpdate"
-  | "blogCategoryTips"
-  | "blogCategoryInspiration"
-  | "blogUpdateTitle"
-  | "blogUpdateExcerpt"
-  | "blogUpdateBody"
-  | "blogUpdateDate"
-  | "blogTipsTitle"
-  | "blogTipsExcerpt"
-  | "blogTipsBody"
-  | "blogTipsDate"
-  | "blogInspirationTitle"
-  | "blogInspirationExcerpt"
-  | "blogInspirationBody"
-  | "blogInspirationDate"
-  | "blogRead"
-  | "blogReading";
+  | "termsLimitsBody";
 
 export const publicPagesTranslations: Record<Language, Record<PublicPagesTranslationKey, string>> = {
   en: {
@@ -139,14 +63,12 @@ export const publicPagesTranslations: Record<Language, Record<PublicPagesTransla
     aboutStoryBody:
       "Thoughty began as a practical journal: a place to write plainly, split life into diaries, import old notes, export everything, and find ideas again months later. The app keeps that origin close by treating portability and calm organization as core features, not add-ons.",
     aboutMissionKicker: "Mission",
-    aboutMissionTitle:
-      "Make personal writing easier to keep, revisit, and trust.",
+    aboutMissionTitle: "Make personal writing easier to keep, revisit, and trust.",
     aboutValuePrivacyTitle: "Privacy first",
     aboutValuePrivacyBody:
       "Entries are private by default, visibility is explicit, and personal data remains downloadable.",
     aboutValueOwnershipTitle: "Ownership always",
-    aboutValueOwnershipBody:
-      "Import and export paths keep journals useful outside the app, from backups to books.",
+    aboutValueOwnershipBody: "Import and export paths keep journals useful outside the app, from backups to books.",
     aboutValueCalmTitle: "Calm utility",
     aboutValueCalmBody:
       "Thoughty favors focused workflows, reusable organization, and AI only where it helps reflection.",
@@ -188,97 +110,6 @@ export const publicPagesTranslations: Record<Language, Record<PublicPagesTransla
     termsLimitsTitle: "Service changes",
     termsLimitsBody:
       "Features, limits, and subscription plans may change as the product evolves. Important user-facing changes should be reflected in the app and supporting documentation.",
-    contactEyebrow: "Support",
-    contactTitle: "Contact and support",
-    contactSubtitle:
-      "Send a question or report a problem, or start with the most common guides and questions for keeping your journal organized and portable.",
-    contactFormTitle: "Send a message",
-    contactFormIntro: "It goes by email to the Thoughty team, who reply to the address you give.",
-    contactNameLabel: "Name",
-    contactEmailLabel: "Email",
-    contactMessageLabel: "Message",
-    contactMessageHint: "10 to 5,000 characters. Leave out passwords and anything you would not put in an email.",
-    contactSubmit: "Send message",
-    contactSending: "Sending…",
-    contactSuccess: "Thank you, your message was sent. We will reply by email.",
-    contactSendError: "Your message could not be sent. Check your connection and try again.",
-    contactIdeasBody: "An idea for a feature? Share it on the community board, where others can vote for it.",
-    contactOpenFeedback: "Open the community board",
-    contactGuidesKicker: "How to",
-    contactGuidesTitle: "How to guides",
-    contactGuideStartTitle: "Start a focused journal",
-    contactGuideStartBody:
-      "Create entries with dates, tags, templates, and privacy settings so each thought stays easy to find later.",
-    contactGuideImportTitle: "Import existing notes",
-    contactGuideImportBody:
-      "Use the import preview to detect formats, skip duplicates, and place old journals into the right diary before saving.",
-    contactGuidePrivacyTitle: "Manage privacy",
-    contactGuidePrivacyBody:
-      "Keep entries private by default, make public thoughts explicit, and download or delete your data from Profile.",
-    contactFaqKicker: "FAQ",
-    contactFaqTitle: "Frequently asked questions",
-    contactFaqDataTitle: "Can I export everything?",
-    contactFaqDataBody:
-      "Yes. Thoughty supports journal exports, stats exports, and a full user-data download from Profile.",
-    contactFaqAiTitle: "Does AI read my whole journal?",
-    contactFaqAiBody:
-      "AI actions are tied to the feature you choose, such as tag suggestions, rephrasing, chat, or tone analysis.",
-    contactFaqExportTitle: "Which formats are available?",
-    contactFaqExportBody:
-      "Entries can move through TXT, JSON, Markdown, CSV, PDF, EPUB, and HTML depending on the export workflow.",
-    feedbackEyebrow: "Feedback",
-    feedbackTitle: "Shape what Thoughty becomes next.",
-    feedbackSubtitle:
-      "Share feature ideas, describe the problem behind them, and upvote requests that would make your journal more useful.",
-    feedbackFormTitle: "Submit an idea",
-    feedbackTitleLabel: "Idea title",
-    feedbackDetailsLabel: "What would this improve?",
-    feedbackSubmit: "Post idea",
-    feedbackSuccess: "Your idea has been added to the community board.",
-    feedbackBoardKicker: "Feature requests",
-    feedbackBoardTitle: "Ideas from the community",
-    feedbackStatusPlanned: "Planned",
-    feedbackStatusReviewing: "Reviewing",
-    feedbackStatusOpen: "Open",
-    feedbackVote: "Vote",
-    feedbackVoted: "Voted",
-    feedbackVoteAria: "Vote for {title}",
-    feedbackLoading: "Loading community ideas...",
-    feedbackLoadError: "The community board could not be loaded.",
-    feedbackEmpty: "No ideas yet. Be the first to submit one.",
-    feedbackSubmitError: "Your idea could not be submitted. Please try again.",
-    feedbackVoteError: "Your vote could not be recorded. Please try again.",
-    feedbackSignInToSubmit: "Sign in to post",
-    feedbackSignInToVote: "Sign in to vote for {title}",
-    blogEyebrow: "Thoughty blog",
-    blogTitle: "Updates, tips, and journaling inspiration.",
-    blogSubtitle:
-      "Read product notes, practical writing workflows, and prompts that help Thoughty stay useful after the first week.",
-    blogIndexKicker: "Latest posts",
-    blogIndexTitle: "From the journal desk",
-    blogCategoryUpdate: "Product update",
-    blogCategoryTips: "Journaling tips",
-    blogCategoryInspiration: "Inspiration",
-    blogUpdateTitle: "What changed in Thoughty this month",
-    blogUpdateExcerpt:
-      "A quick look at public pages, cleaner navigation, and the support surfaces that make the app easier to trust.",
-    blogUpdateBody:
-      "This month focuses on the public side of Thoughty: clearer About, Privacy, Terms, Contact, Feedback, and Blog pages so people can understand the product before creating an account.",
-    blogUpdateDate: "June 2026",
-    blogTipsTitle: "A simple weekly review that stays light",
-    blogTipsExcerpt:
-      "Use tags, favorites, and stats to review a week of writing without turning your journal into a reporting chore.",
-    blogTipsBody:
-      "Pick three entries from the week: one useful decision, one open question, and one moment worth remembering. Favorite them, tag the theme, then let stats show patterns only after the writing is done.",
-    blogTipsDate: "Guide",
-    blogInspirationTitle: "Prompts for writing when the day feels noisy",
-    blogInspirationExcerpt:
-      "Three quiet prompts for getting thoughts out without forcing a perfect entry or a polished conclusion.",
-    blogInspirationBody:
-      "Try starting with what still has your attention, what can wait until tomorrow, and what you want future-you to remember. A useful entry can be short, unfinished, and still worth keeping.",
-    blogInspirationDate: "Prompt set",
-    blogRead: "Read",
-    blogReading: "Reading",
   },
   fr: {
     aboutEyebrow: "À propos de Thoughty",
@@ -295,8 +126,7 @@ export const publicPagesTranslations: Record<Language, Record<PublicPagesTransla
     aboutStoryBody:
       "Thoughty a commencé comme un journal pratique : écrire simplement, séparer les sujets par journaux, importer d’anciennes notes, tout exporter et retrouver des idées plusieurs mois plus tard. L’application garde cette origine en traitant la portabilité et l’organisation calme comme des bases, pas comme des options.",
     aboutMissionKicker: "Mission",
-    aboutMissionTitle:
-      "Rendre l’écriture personnelle plus facile à garder, relire et faire confiance.",
+    aboutMissionTitle: "Rendre l’écriture personnelle plus facile à garder, relire et faire confiance.",
     aboutValuePrivacyTitle: "Confidentialité d’abord",
     aboutValuePrivacyBody:
       "Les entrées sont privées par défaut, la visibilité est explicite et les données personnelles restent téléchargeables.",
@@ -344,99 +174,69 @@ export const publicPagesTranslations: Record<Language, Record<PublicPagesTransla
     termsLimitsTitle: "Évolution du service",
     termsLimitsBody:
       "Les fonctionnalités, limites et abonnements peuvent évoluer avec le produit. Les changements importants pour les utilisateurs doivent apparaître dans l’application et la documentation.",
-    contactEyebrow: "Support",
-    contactTitle: "Contact et support",
-    contactSubtitle:
-      "Envoyez une question ou signalez un problème, ou commencez par les guides et les questions les plus courants pour garder votre journal organisé et portable.",
-    contactFormTitle: "Envoyer un message",
-    contactFormIntro: "Il part par e-mail à l’équipe Thoughty, qui vous répond à l’adresse indiquée.",
-    contactNameLabel: "Nom",
-    contactEmailLabel: "E-mail",
-    contactMessageLabel: "Message",
-    contactMessageHint: "De 10 à 5 000 caractères. N’y mettez ni mot de passe ni rien que vous n’écririez pas dans un e-mail.",
-    contactSubmit: "Envoyer le message",
-    contactSending: "Envoi…",
-    contactSuccess: "Merci, votre message a été envoyé. Nous vous répondrons par e-mail.",
-    contactSendError: "Votre message n’a pas pu être envoyé. Vérifiez votre connexion et réessayez.",
-    contactIdeasBody: "Une idée de fonctionnalité ? Partagez-la sur le tableau de la communauté, où chacun peut voter.",
-    contactOpenFeedback: "Ouvrir le tableau de la communauté",
-    contactGuidesKicker: "Guides",
-    contactGuidesTitle: "Guides pratiques",
-    contactGuideStartTitle: "Commencer un journal ciblé",
-    contactGuideStartBody:
-      "Créez des entrées avec dates, tags, modèles et confidentialité pour retrouver facilement chaque pensée plus tard.",
-    contactGuideImportTitle: "Importer des notes existantes",
-    contactGuideImportBody:
-      "Utilisez l’aperçu d’import pour détecter les formats, éviter les doublons et placer les anciens journaux au bon endroit.",
-    contactGuidePrivacyTitle: "Gérer la confidentialité",
-    contactGuidePrivacyBody:
-      "Gardez les entrées privées par défaut, rendez les pensées publiques explicitement, puis téléchargez ou supprimez vos données depuis le profil.",
-    contactFaqKicker: "FAQ",
-    contactFaqTitle: "Questions fréquentes",
-    contactFaqDataTitle: "Puis-je tout exporter ?",
-    contactFaqDataBody:
-      "Oui. Thoughty prend en charge les exports de journal, les exports de statistiques et le téléchargement complet des données utilisateur depuis le profil.",
-    contactFaqAiTitle: "L’IA lit-elle tout mon journal ?",
-    contactFaqAiBody:
-      "Les actions IA sont liées à la fonction choisie, comme les suggestions de tags, la reformulation, le chat ou l’analyse de ton.",
-    contactFaqExportTitle: "Quels formats sont disponibles ?",
-    contactFaqExportBody:
-      "Les entrées peuvent passer par TXT, JSON, Markdown, CSV, PDF, EPUB et HTML selon le parcours d’export.",
-    feedbackEyebrow: "Feedback",
-    feedbackTitle: "Aidez Thoughty à évoluer.",
-    feedbackSubtitle:
-      "Partagez vos idées, décrivez le problème à résoudre et votez pour les demandes qui rendraient votre journal plus utile.",
-    feedbackFormTitle: "Proposer une idée",
-    feedbackTitleLabel: "Titre de l’idée",
-    feedbackDetailsLabel: "Qu’est-ce que cela améliorerait ?",
-    feedbackSubmit: "Publier l’idée",
-    feedbackSuccess: "Votre idée a été ajoutée au tableau de la communauté.",
-    feedbackBoardKicker: "Demandes de fonctionnalités",
-    feedbackBoardTitle: "Idées de la communauté",
-    feedbackStatusPlanned: "Prévu",
-    feedbackStatusReviewing: "En revue",
-    feedbackStatusOpen: "Ouvert",
-    feedbackVote: "Voter",
-    feedbackVoted: "Voté",
-    feedbackVoteAria: "Voter pour {title}",
-    feedbackLoading: "Chargement des idées de la communauté...",
-    feedbackLoadError: "Le tableau de la communauté n'a pas pu être chargé.",
-    feedbackEmpty:
-      "Aucune idée pour le moment. Soyez la première personne à en proposer une.",
-    feedbackSubmitError:
-      "Votre idée n'a pas pu être envoyée. Veuillez réessayer.",
-    feedbackVoteError:
-      "Votre vote n'a pas pu être enregistré. Veuillez réessayer.",
-    feedbackSignInToSubmit: "Se connecter pour publier",
-    feedbackSignInToVote: "Se connecter pour voter pour {title}",
-    blogEyebrow: "Blog Thoughty",
-    blogTitle: "Actualités, conseils et inspiration pour écrire.",
-    blogSubtitle:
-      "Lisez des notes produit, des méthodes d’écriture pratiques et des prompts pour que Thoughty reste utile après la première semaine.",
-    blogIndexKicker: "Derniers articles",
-    blogIndexTitle: "Depuis le bureau du journal",
-    blogCategoryUpdate: "Actualité produit",
-    blogCategoryTips: "Conseils de journal",
-    blogCategoryInspiration: "Inspiration",
-    blogUpdateTitle: "Ce qui a changé dans Thoughty ce mois-ci",
-    blogUpdateExcerpt:
-      "Un aperçu des pages publiques, de la navigation plus claire et des espaces de support qui rendent l’application plus fiable.",
-    blogUpdateBody:
-      "Ce mois-ci se concentre sur la partie publique de Thoughty : des pages À propos, Confidentialité, Conditions, Contact, Feedback et Blog plus claires pour comprendre le produit avant de créer un compte.",
-    blogUpdateDate: "Juin 2026",
-    blogTipsTitle: "Une revue hebdomadaire simple et légère",
-    blogTipsExcerpt:
-      "Utilisez tags, favoris et statistiques pour relire une semaine sans transformer votre journal en rapport.",
-    blogTipsBody:
-      "Choisissez trois entrées de la semaine : une décision utile, une question ouverte et un moment à garder. Ajoutez-les aux favoris, taguez le thème, puis laissez les statistiques montrer les tendances après l’écriture.",
-    blogTipsDate: "Guide",
-    blogInspirationTitle: "Prompts pour écrire quand la journée est bruyante",
-    blogInspirationExcerpt:
-      "Trois prompts calmes pour sortir les pensées sans exiger une entrée parfaite ou une conclusion nette.",
-    blogInspirationBody:
-      "Commencez par ce qui occupe encore votre attention, ce qui peut attendre demain et ce que votre futur vous devrait retenir. Une entrée utile peut être courte, inachevée et quand même précieuse.",
-    blogInspirationDate: "Série de prompts",
-    blogRead: "Lire",
-    blogReading: "En lecture",
+  },
+  es: {
+    aboutEyebrow: "Sobre Thoughty",
+    aboutTitle: "Un hogar más tranquilo para los pensamientos que vale la pena guardar.",
+    aboutSubtitle:
+      "Thoughty existe para las personas que quieren que la reflexión siga siendo personal, fácil de buscar y portátil, sin convertirse en otro ruidoso sistema de productividad.",
+    aboutNoteLabel: "Una nota de ejemplo de Thoughty",
+    aboutNoteDate: "Nota de misión",
+    aboutNoteTitle: "Un diario útil debe respetar a quien escribe.",
+    aboutNoteBody:
+      "El producto se construye en torno a la privacidad por defecto, la propiedad clara y herramientas que ayudan después de escribir sin estorbar mientras escribes.",
+    aboutStoryKicker: "La historia",
+    aboutStoryTitle: "Nacido de la necesidad de que una vida se pueda buscar.",
+    aboutStoryBody:
+      "Thoughty empezó como un diario práctico: un lugar para escribir con sencillez, dividir la vida en diarios, importar notas antiguas, exportarlo todo y volver a encontrar ideas meses después. La aplicación mantiene ese origen tratando la portabilidad y la organización tranquila como funciones centrales, no como añadidos.",
+    aboutMissionKicker: "Misión",
+    aboutMissionTitle: "Hacer que la escritura personal sea más fácil de guardar, de releer y de confiar.",
+    aboutValuePrivacyTitle: "La privacidad primero",
+    aboutValuePrivacyBody:
+      "Las entradas son privadas por defecto, la visibilidad es explícita y los datos personales se pueden descargar.",
+    aboutValueOwnershipTitle: "Siempre tuyo",
+    aboutValueOwnershipBody:
+      "Las vías de importación y exportación hacen que los diarios sigan siendo útiles fuera de la aplicación, desde las copias de seguridad hasta los libros.",
+    aboutValueCalmTitle: "Utilidad tranquila",
+    aboutValueCalmBody:
+      "Thoughty prefiere los flujos de trabajo centrados, la organización reutilizable y la IA solo donde ayuda a reflexionar.",
+    aboutTeamKicker: "Equipo",
+    aboutTeamTitle: "Pequeño, guiado por el producto y cerca de la escritura.",
+    aboutTeamBody:
+      "Thoughty se desarrolla como un producto independiente y centrado, con un criterio sencillo: cada nueva función debe hacer el diario más fiable, más útil o más fácil de dejar con tu trabajo intacto.",
+    legalUpdatedLabel: "Última actualización: diciembre de 2026",
+    privacyTitle: "Política de privacidad",
+    privacySubtitle:
+      "Thoughty está hecho para escribir un diario privado. Esta política explica lo que la aplicación necesita para funcionar y cómo tus datos siguen bajo tu control.",
+    privacyIntroTitle: "Privado desde el diseño",
+    privacyIntroBody:
+      "Las entradas del diario son privadas por defecto, y compartir es tu decisión. La visibilidad pública es una elección explícita de cada entrada. Las entradas públicas que cumplan los requisitos pueden mostrarse a los usuarios con sesión iniciada en el feed de la comunidad, mientras que la moderación de la plataforma puede ocultar contenido público sin cambiar tu propiedad sobre él. Cualquiera que pueda ver tus entradas públicas puede seguirte; tus seguidores solo se te muestran como un número. Todas las cuentas comparten en el feed de la comunidad hasta que desactivas Compartir en el feed público en tu perfil: entonces tus entradas públicas pasan a ser privadas, ninguna puede hacerse pública y quedas fuera del feed, la clasificación y el karma, aunque aún puedes leer el feed y compartir con las personas que elijas. Cuando compartes un diario, las personas que invitaste y que aceptaron leen y cambian todas sus entradas, y ven quién escribió y cambió cada una; solo quien escribió una entrada decide quién más la lee, y su lugar y sus recordatorios siguen siendo suyos. Una persona que deja un diario compartido, o a la que su propietario quita, deja con el propietario las entradas que escribió en él. Una imagen o una grabación que un miembro añade a tu entrada pasa a formar parte de ella, y es tuya. La búsqueda por significado de un miembro envía tus entradas de ese diario al proveedor de IA solo a través de la clave de Thoughty, según lo permita el ajuste de IA del diario, nunca a través de una clave propia.",
+    privacyDataTitle: "Datos que usamos",
+    privacyDataBody:
+      "Thoughty guarda tu cuenta (nombre de usuario, dirección de correo, un hash unidireccional de tu contraseña, tu foto de perfil), tus ajustes, tus diarios, tus entradas con su historial, tus etiquetas, tus estados de ánimo, los lugares que decidiste añadir, tus adjuntos, las respuestas y grabaciones de tus memorias, las personas y fechas que anotas, tus chats con la IA sobre tus entradas, las personas a las que sigues, tus comentarios, me gusta, entradas guardadas y mensajes, la actividad de tu cuenta, tus conexiones de sincronización en la nube (cifradas) y los recuentos de tu uso de la IA (nunca su texto). Un mensaje enviado desde la página de Contacto se envía por correo al equipo con tu nombre y tu dirección, y la aplicación no guarda ninguna copia.",
+    privacyControlTitle: "Tus controles",
+    privacyControlBody:
+      "Puedes editar o eliminar entradas, descargar tus datos de usuario, incluidos tus chats con la IA sobre tus entradas, exportar diarios en formatos portátiles, cambiar la visibilidad y eliminar tu cuenta desde la aplicación. Una cuenta eliminada y todos sus datos se borran para siempre en un plazo de 30 días.",
+    privacySecurityTitle: "Seguridad y proveedores",
+    privacySecurityBody:
+      "Thoughty se sirve solo por HTTPS. Tu contraseña, tu PIN, tus sesiones y tus tokens de acceso se guardan solo como hashes unidireccionales, y tu clave de IA personal y tus conexiones en la nube están cifradas. Tus entradas y archivos no tienen cifrado de extremo a extremo: solo tú los lees a través de Thoughty salvo que los compartas. Cuando activas el recordatorio de escritura en un dispositivo, Thoughty guarda la dirección push del dispositivo y los nombres de su navegador y su sistema hasta que quitas el dispositivo o eliminas tu cuenta. Los servicios que reciben datos se indican más arriba, en Quién recibe tus datos.",
+    privacyModerationTitle: "Reportes y moderación",
+    privacyModerationBody:
+      "Los lectores con sesión iniciada pueden reportar una entrada compartida con ellos. Un reporte guarda el motivo, una nota opcional y quién lo envió, algo que solo ven los administradores de Thoughty; a quien escribió nunca se le dice quién la reportó. Antes de que un administrador lo lea, el título y el texto de la entrada (nunca quien la reportó, su nota ni el nombre de quien la escribió) pueden enviarse al proveedor de IA que usa el servicio, OpenRouter, para una primera valoración de su gravedad, salvo que el diario de la entrada mantenga sus entradas fuera de la IA. Después, un administrador desestima el reporte o toma medidas, y cada decisión queda registrada. La descarga de tus datos contiene los reportes sobre tus entradas y cada decisión sobre ti, y los reportes que enviaste.",
+    termsTitle: "Condiciones del servicio",
+    termsSubtitle:
+      "Estas condiciones establecen lo básico para usar Thoughty con respeto, mantener tu cuenta segura y conservar la propiedad de lo que escribes.",
+    termsUseTitle: "Uso de Thoughty",
+    termsUseBody:
+      "Usa Thoughty para escribir, organizar, importar, exportar y reflexionar de forma personal y lícita. Las entradas públicas pueden aparecer en el feed de la comunidad para usuarios con sesión iniciada y pueden ocultarse o retirarse cuando infrinjan las normas del servicio. No abuses de las funciones públicas, no interfieras con el servicio ni intentes acceder a otra cuenta.",
+    termsAccountTitle: "Responsabilidad de la cuenta",
+    termsAccountBody:
+      "Eres responsable de mantener seguras tus credenciales de inicio de sesión y de la actividad que se produzca a través de tu cuenta.",
+    termsContentTitle: "Tu contenido",
+    termsContentBody:
+      "Conservas la propiedad de tus entradas, tus adjuntos, tus exportaciones y el contenido de tu perfil. Thoughty trata ese contenido solo para hacer funcionar las funciones que usas.",
+    termsLimitsTitle: "Cambios en el servicio",
+    termsLimitsBody:
+      "Las funciones, los límites y los planes de suscripción pueden cambiar a medida que evoluciona el producto. Los cambios importantes para los usuarios deberían reflejarse en la aplicación y en la documentación de ayuda.",
   },
 };

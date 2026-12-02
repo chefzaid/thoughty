@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test';
 
 /**
- * Each page of the main navigation and the group it sits under, as the app labels them in English
- * and in French (the profile sits apart, beside the log out button). The Admin group is an admin's alone.
+ * Each page of the main navigation and the group it sits under, as the app labels them in English,
+ * French and Spanish (the profile sits apart, beside the log out button). The Admin group is an admin's alone.
  */
 export const NAV_GROUP_OF_PAGE = {
   Journal: 'Journaling',
@@ -44,8 +44,29 @@ export const NAV_GROUP_OF_PAGE_FR = {
   'Réglages de l’app': 'Administration',
 } as const;
 
+export const NAV_GROUP_OF_PAGE_ES = {
+  Diario: 'Escritura',
+  Memorias: 'Escritura',
+  Tareas: 'Escritura',
+  Feed: 'Social',
+  Mensajes: 'Social',
+  Personas: 'Social',
+  Estadísticas: 'Análisis',
+  'Resumen del año': 'Análisis',
+  'Gestionar diarios': 'Datos',
+  Etiquetas: 'Datos',
+  'Importar/Exportar': 'Datos',
+  Papelera: 'Datos',
+  Moderación: 'Administración',
+  'Modelos de IA': 'Administración',
+  'Uso de la IA': 'Administración',
+  'Acceso a la IA': 'Administración',
+  'Configuración de la aplicación': 'Administración',
+} as const;
+
 export type NavPage = keyof typeof NAV_GROUP_OF_PAGE;
 export type NavPageFr = keyof typeof NAV_GROUP_OF_PAGE_FR;
+export type NavPageEs = keyof typeof NAV_GROUP_OF_PAGE_ES;
 
 /** The button of a navigation group, by its label. */
 export function navGroupButton(page: Page, group: string) {
@@ -55,10 +76,10 @@ export function navGroupButton(page: Page, group: string) {
 /** Opens a page from the main navigation: its group first (unless already open), then the page. */
 export async function goToView(page: Page, label: NavPage): Promise<void>;
 export async function goToView(page: Page, label: NavPageFr, language: 'fr'): Promise<void>;
-export async function goToView(page: Page, label: NavPage | NavPageFr, language: 'en' | 'fr' = 'en'): Promise<void> {
-  const group = language === 'fr'
-    ? NAV_GROUP_OF_PAGE_FR[label as NavPageFr]
-    : NAV_GROUP_OF_PAGE[label as NavPage];
+export async function goToView(page: Page, label: NavPageEs, language: 'es'): Promise<void>;
+export async function goToView(page: Page, label: NavPage | NavPageFr | NavPageEs, language: 'en' | 'fr' | 'es' = 'en'): Promise<void> {
+  const groups: Record<string, string> = { en: NAV_GROUP_OF_PAGE, fr: NAV_GROUP_OF_PAGE_FR, es: NAV_GROUP_OF_PAGE_ES }[language];
+  const group = groups[label] as string;
   const groupButton = navGroupButton(page, group);
   if (await groupButton.getAttribute('aria-expanded') !== 'true') {
     await groupButton.click();

@@ -58,4 +58,25 @@ export const composerDraftTranslations: Record<Language, Record<ComposerDraftTra
     sessionUnreachableTitle: 'Thoughty est injoignable pour le moment',
     sessionUnreachableDetail: 'Votre session est toujours ouverte. Votre journal s’ouvre dès que Thoughty répond ; il réessaie de lui-même.',
   },
+  es: {
+    composerDraftSaving: 'Guardando…',
+    composerDraftSaved: 'Borrador guardado',
+    composerDraftOffline: 'Sin conexión: guardado en este dispositivo',
+    composerDraftLocal: 'Guardado en este dispositivo; se sincroniza cuando puede',
+    composerDraftRestore: '¿Seguir con tu borrador guardado ({time})?',
+    composerDraftContinue: 'Seguir',
+    composerDraftDiscard: 'Descartar',
+    composerDraftConflict: 'Este borrador se cambió en otro dispositivo ({time}).',
+    composerDraftUseSaved: 'Usar esa versión',
+    composerDraftKeepThis: 'Conservar esta versión',
+    composerDraftGone: 'Este borrador se publicó o se descartó en otro dispositivo.',
+    composerDraftKeepWriting: 'Seguir escribiéndolo',
+    composerDraftClear: 'Borrarlo',
+    offlineNotice: 'Estás sin conexión',
+    offlineNoticeDetail:
+      'Puedes seguir escribiendo: tu borrador se queda en este dispositivo y se guarda en cuanto se pueda volver a conectar con Thoughty.',
+    sessionUnreachableTitle: 'No se puede conectar con Thoughty en este momento',
+    sessionUnreachableDetail:
+      'Tu sesión sigue iniciada. Tu diario se abre en cuanto Thoughty responda; lo vuelve a intentar solo.',
+  },
 };

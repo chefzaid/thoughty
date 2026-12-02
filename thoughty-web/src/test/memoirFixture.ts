@@ -4,12 +4,12 @@ import type { MemoirOverview, MemoirProgram } from '../services/api';
 export const memoirChapters: MemoirOverview['chapters'] = [
   {
     id: 'childhood',
-    title: { en: 'Childhood', fr: 'Enfance' },
+    title: { en: 'Childhood', fr: 'Enfance', es: 'Infancia' },
     questions: [
-      { id: 'childhood-home', text: { en: 'What was home like?', fr: 'Comment était la maison ?' }, answer: null, snoozedUntil: null },
+      { id: 'childhood-home', text: { en: 'What was home like?', fr: 'Comment était la maison ?', es: '¿Cómo era la casa?' }, answer: null, snoozedUntil: null },
       {
         id: 'childhood-play',
-        text: { en: 'What games did you play?', fr: 'À quoi jouiez-vous ?' },
+        text: { en: 'What games did you play?', fr: 'À quoi jouiez-vous ?', es: '¿A qué jugabas?' },
         answer: { entryId: 81, answeredAt: '2026-10-12T09:00:00.000Z' },
         snoozedUntil: null,
       },
@@ -17,15 +17,15 @@ export const memoirChapters: MemoirOverview['chapters'] = [
   },
   {
     id: 'work',
-    title: { en: 'Work', fr: 'Travail' },
-    questions: [{ id: 'work-path', text: { en: 'How did you find your work?', fr: 'Comment avez-vous trouvé votre métier ?' }, answer: null, snoozedUntil: null }],
+    title: { en: 'Work', fr: 'Travail', es: 'Trabajo' },
+    questions: [{ id: 'work-path', text: { en: 'How did you find your work?', fr: 'Comment avez-vous trouvé votre métier ?', es: '¿Cómo encontraste tu oficio?' }, answer: null, snoozedUntil: null }],
   },
 ];
 
 /** Two of the themed chapters a writer can add. */
 export const memoirThemes: MemoirOverview['themes'] = [
-  { id: 'parenthood', title: { en: 'Parenthood', fr: 'Être parent' }, questionCount: 7 },
-  { id: 'migration', title: { en: 'Migration', fr: 'Migration' }, questionCount: 1 },
+  { id: 'parenthood', title: { en: 'Parenthood', fr: 'Être parent', es: 'Ser madre o padre' }, questionCount: 7 },
+  { id: 'migration', title: { en: 'Migration', fr: 'Migration', es: 'Migración' }, questionCount: 1 },
 ];
 
 /** An active memoir asking `childhood-home` this week, with Sunday deliveries in Paris. */

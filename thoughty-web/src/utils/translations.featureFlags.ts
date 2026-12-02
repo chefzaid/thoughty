@@ -23,4 +23,16 @@ export const featureFlagsTranslations: Record<Language, Record<FeatureFlagsTrans
     featureOffPublicSharing: 'Le partage est désactivé pour le moment : le fil et les liens privés sont en pause. Rien de ce que vous avez partagé n’a changé, et tout revient quand le partage est réactivé.',
     featureOffPublicVisibility: 'Le partage est désactivé pour le moment : les nouvelles entrées sont enregistrées en privé. Les entrées déjà publiques le restent.',
   },
+  es: {
+    featureOffAi:
+      'Las funciones de IA están desactivadas por ahora. Todo lo demás funciona como siempre, y tu configuración de IA se conserva.',
+    featureOffBookConverter:
+      'El conversor de libros está desactivado por ahora. Tus entradas y las versiones guardadas de tus libros se conservan.',
+    featureOffCloudSync:
+      'La sincronización en la nube está desactivada por ahora. Tus conexiones y programaciones se conservan, y la sincronización se reanuda cuando vuelva.',
+    featureOffPublicSharing:
+      'Compartir está desactivado por ahora: el feed y los enlaces privados están en pausa. Nada de lo que compartiste ha cambiado, y todo vuelve cuando se reactive.',
+    featureOffPublicVisibility:
+      'Compartir está desactivado por ahora, así que las nuevas entradas se guardan como privadas. Las entradas que ya eran públicas siguen siéndolo.',
+  },
 };

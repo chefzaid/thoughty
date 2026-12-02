@@ -134,4 +134,54 @@ export const followApprovalTranslations: Record<Language, Record<FollowApprovalT
     publicFeedOffFeedNote:
       'Vous ne partagez pas dans le fil public : aucune de vos entrées n’apparaît ici. Activez Partager dans le fil public dans votre profil pour rendre une entrée publique.',
   },
+  es: {
+    askToFollowAuthor: 'Pedir seguir',
+    followRequestedAuthor: 'Solicitado',
+    cancelFollowRequest: 'Retirar tu solicitud para seguir a {username}',
+    feedTeaserNote: 'Solo los seguidores que aprueba {username} pueden leer esta entrada. Pide seguirle para leerla.',
+    feedTeaserRequested: 'Pediste seguir a {username}. Esta entrada se abre en cuanto te apruebe.',
+    followRequestsTitle: 'Te piden seguirte',
+    followRequestsSentTitle: 'Pendientes de aprobación',
+    followRequestsCount: 'Solicitudes: {count}',
+    approveFollowRequest: 'Aprobar a {username}',
+    declineFollowRequest: 'Rechazar a {username}',
+    followRequestApproveError: 'No se pudo aprobar esta solicitud. Vuelve a intentarlo.',
+    followersByApproval: 'Seguidores con aprobación',
+    followersByApprovalDescription:
+      'Los nuevos seguidores piden primero, y solo los seguidores que apruebas leen tus entradas públicas: los demás solo ven su día y su título. Los seguidores que ya tienes se quedan. Aprueba o rechaza las solicitudes en la pestaña Siguiendo del feed; a nadie se le avisa de un rechazo.',
+    followApprovalLoadError: 'No se pudo cargar Seguidores con aprobación.',
+    followApprovalSaveError: 'No se pudo cambiar Seguidores con aprobación. Vuelve a intentarlo.',
+    followApprovalTurnedOn: 'Seguidores con aprobación está activado.',
+    followApprovalTurnedOff: 'Seguidores con aprobación está desactivado.',
+    followApprovalApproved_one: 'Seguidores con aprobación está desactivado: se aprobó {count} solicitud pendiente.',
+    followApprovalApproved_other:
+      'Seguidores con aprobación está desactivado: se aprobaron {count} solicitudes pendientes.',
+    followApprovalOffTitle: '¿Desactivar Seguidores con aprobación?',
+    followApprovalOffMessage_one:
+      'Se aprobará la {count} solicitud que sigue pendiente, y cualquiera podrá seguirte y leer tus entradas públicas.',
+    followApprovalOffMessage_other:
+      'Se aprobarán las {count} solicitudes que siguen pendientes, y cualquiera podrá seguirte y leer tus entradas públicas.',
+    followApprovalOffConfirm: 'Desactivar y aprobar',
+    notificationFollowRequest: '{username} pide seguirte. Aprueba o rechaza en la pestaña Siguiendo del feed',
+    publicFeedSetting: 'Compartir en el feed público',
+    publicFeedSettingDescription:
+      'Activado, puedes hacer pública una entrada: aparece en el feed, donde los lectores pueden seguirte, darle me gusta y comentar. Desactivado, ninguna de tus entradas puede ser pública, y quedas fuera del feed, la clasificación y el karma; aun así puedes leer el feed, seguir, dar me gusta, comentar y compartir con personas seleccionadas. Las entradas nuevas son privadas en ambos casos.',
+    publicFeedLoadError: 'No se pudo cargar Compartir en el feed público.',
+    publicFeedSaveError: 'No se pudo cambiar Compartir en el feed público. Vuelve a intentarlo.',
+    publicFeedTurnedOn:
+      'Compartir en el feed público está activado. Tus entradas siguen siendo privadas hasta que hagas pública una.',
+    publicFeedTurnedOff: 'Compartir en el feed público está desactivado.',
+    publicFeedMadePrivate_one:
+      'Compartir en el feed público está desactivado: {count} entrada pública ahora es privada.',
+    publicFeedMadePrivate_other:
+      'Compartir en el feed público está desactivado: {count} entradas públicas ahora son privadas.',
+    publicFeedOffTitle: '¿Dejar de compartir en el feed público?',
+    publicFeedOffMessage:
+      'Todas las entradas públicas pasan a ser privadas, igual que una visibilidad pública predeterminada para las entradas nuevas o para un diario. Las entradas compartidas con personas seleccionadas siguen compartidas con ellas. Volver a activarlo no hace pública ninguna entrada.',
+    publicFeedOffConfirm: 'Dejar de compartir',
+    publicFeedOffVisibility:
+      'Compartir en el feed público está desactivado en tu perfil, así que las entradas no pueden hacerse públicas.',
+    publicFeedOffFeedNote:
+      'No compartes en el feed público, así que ninguna de tus entradas aparece aquí. Activa Compartir en el feed público en tu perfil para hacer pública una entrada.',
+  },
 };

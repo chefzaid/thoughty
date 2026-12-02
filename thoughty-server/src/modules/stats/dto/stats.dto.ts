@@ -343,7 +343,7 @@ export class StatsResponseDto {
 
   @ApiProperty({
     type: StatsTopWordsDto,
-    description: 'The words used most in this month’s entries, in the writer’s month (`today`), without common English and French words',
+    description: 'The words used most in this month’s entries, in the writer’s month (`today`), without common English, French and Spanish words',
   })
   topWords!: StatsTopWordsDto;
 

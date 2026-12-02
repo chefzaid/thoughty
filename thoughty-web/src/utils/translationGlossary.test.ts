@@ -17,20 +17,20 @@ interface GlossaryTerm {
  */
 const GLOSSARY: Record<string, GlossaryTerm> = {
   highlights: {
-    name: { en: 'Highlights', fr: 'Moments forts' },
+    name: { en: 'Highlights', fr: 'Moments forts', es: 'Momentos destacados' },
     keys: ['highlights', 'highlightsTitle', 'seeHighlights', 'noHighlights', 'highlightsError', 'rereadDialogHint', 'personDatesHelp'],
-    never: { fr: ['À la une', 'mises en avant', 'temps forts'] },
+    never: { fr: ['À la une', 'mises en avant', 'temps forts'], es: ['Lo más destacado', 'Momentos clave', 'Puntos destacados'] },
   },
   onThisDay: {
-    name: { en: 'On this day', fr: 'Ce jour-là' },
+    name: { en: 'On this day', fr: 'Ce jour-là', es: 'Un día como hoy' },
     keys: ['onThisDay', 'onThisDayEmailTitle', 'onThisDayEmailEnable', 'onThisDayEmailTurnedOn', 'onThisDayEmailTurnedOff', 'onThisDayEmailSaved'],
   },
   timeCapsule: {
-    name: { en: 'time capsule', fr: 'capsule temporelle' },
+    name: { en: 'time capsule', fr: 'capsule temporelle', es: 'cápsula del tiempo' },
     keys: ['timeCapsuleSeal', 'timeCapsuleCardTitle', 'timeCapsuleOpenEarlyTitle', 'timeCapsuleOpened', 'timeCapsuleOpenFailed'],
   },
   memoirNotThisWeek: {
-    name: { en: 'Not this week', fr: 'Pas cette semaine' },
+    name: { en: 'Not this week', fr: 'Pas cette semaine', es: 'Esta semana no' },
     keys: ['memoirSnooze', 'memoirSnoozeHint'],
   },
 };

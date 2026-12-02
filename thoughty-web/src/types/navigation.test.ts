@@ -3,17 +3,22 @@ import { describe, expect, it } from 'vitest';
 import {
   getLocalizedPagePath,
   getLocalizedPublicPage,
+  getPageLanguages,
   getPublicPageAlternates,
   getPublicPathForView,
   getPublicViewForPath,
   getPathForView,
   getViewForPath,
+  pageLanguageFor,
 } from './navigation';
 
 describe('localized public paths', () => {
-  it('puts the French public pages under /fr and leaves the others at their only address', () => {
+  it('puts the French public pages under /fr, the Spanish ones under /es, and leaves the others at their only address', () => {
     expect(getPublicPathForView('about')).toBe('/about');
     expect(getPublicPathForView('about', 'fr')).toBe('/fr/about');
+    expect(getPublicPathForView('about', 'es')).toBe('/es/about');
+    expect(getPublicPathForView('intro', 'es')).toBe('/es/');
+    expect(getPublicPathForView('login', 'es')).toBe('/login');
     expect(getPublicPathForView('intro', 'fr')).toBe('/fr/');
     expect(getPublicPathForView('memoirQuestions', 'fr')).toBe('/fr/memoir-questions');
     expect(getPublicPathForView('login', 'fr')).toBe('/login');
@@ -26,6 +31,8 @@ describe('localized public paths', () => {
     expect(getLocalizedPublicPage('/fr/')).toEqual({ view: 'intro', language: 'fr' });
     expect(getLocalizedPublicPage('/fr/journal-templates/')).toEqual({ view: 'journalTemplates', language: 'fr' });
     expect(getLocalizedPublicPage('/feedback')).toEqual({ view: 'feedback', language: 'en' });
+    expect(getLocalizedPublicPage('/es/privacy')).toEqual({ view: 'privacy', language: 'es' });
+    expect(getLocalizedPublicPage('/es')).toEqual({ view: 'intro', language: 'es' });
     for (const path of ['/login', '/fr/login', '/fr/fr/about', '/french', '/journal', '/fr/journal']) {
       expect(getLocalizedPublicPage(path)).toBeNull();
     }
@@ -42,8 +49,22 @@ describe('localized public paths', () => {
     expect(getPublicPageAlternates('terms')).toEqual([
       { hreflang: 'en', path: '/terms' },
       { hreflang: 'fr', path: '/fr/terms' },
+      { hreflang: 'es', path: '/es/terms' },
       { hreflang: 'x-default', path: '/terms' },
     ]);
+  });
+
+  it('keeps the help center, written in English and French so far, at its English address for Spanish', () => {
+    expect(getPageLanguages('help')).toEqual(['en', 'fr']);
+    expect(getPageLanguages('about')).toEqual(['en', 'fr', 'es']);
+    expect(pageLanguageFor('help', 'es')).toBe('en');
+    expect(pageLanguageFor('help', 'fr')).toBe('fr');
+    expect(pageLanguageFor('privacy', 'es')).toBe('es');
+    expect(getPublicPathForView('help', 'es')).toBe('/help');
+    expect(getLocalizedPagePath({ view: 'help', subpath: '/writing' }, 'es')).toBe('/help/writing');
+    expect(getLocalizedPublicPage('/es/help')).toBeNull();
+    expect(getLocalizedPublicPage('/es/help/writing/composer')).toBeNull();
+    expect(getPublicViewForPath('/es/help')).toBeNull();
   });
 
   it('reads the pages below the help center, in either language, with their path below it', () => {

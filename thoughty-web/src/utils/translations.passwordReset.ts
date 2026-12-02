@@ -41,4 +41,19 @@ export const passwordResetTranslations: Record<Language, Record<PasswordResetTra
     resetPasswordNewLinkIntro: 'Saisissez votre e-mail pour recevoir un nouveau lien. Il fonctionne une fois, pendant une heure.',
     resetPasswordFailed: 'Votre mot de passe n’a pas pu être modifié. Réessayez.',
   },
+  es: {
+    resetPasswordTitle: 'Elige una nueva contraseña',
+    resetPasswordIntro: 'Se cerrará la sesión en todos los dispositivos conectados a tu cuenta.',
+    passwordRequirements:
+      'Al menos 8 caracteres, con una mayúscula, una minúscula, un número y uno de estos símbolos: {symbols}',
+    passwordTooWeak:
+      'Esta contraseña es demasiado débil. Usa al menos 8 caracteres, con una mayúscula, una minúscula, un número y uno de estos símbolos: {symbols}',
+    resetPasswordSubmit: 'Guardar la nueva contraseña',
+    resetPasswordDone:
+      'Tu contraseña se cambió y se cerró la sesión en todos los dispositivos. Inicia sesión con tu nueva contraseña.',
+    resetPasswordMissingToken:
+      'Este enlace para restablecer la contraseña está incompleto. Vuelve a abrir el enlace de tu correo.',
+    resetPasswordNewLinkIntro: 'Escribe tu correo para recibir un nuevo enlace. Funciona una vez, durante una hora.',
+    resetPasswordFailed: 'No se pudo cambiar tu contraseña. Vuelve a intentarlo.',
+  },
 };

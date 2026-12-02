@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { translations, type Language } from './translations';
+import { LANGUAGES, translations, type Language } from './translations';
 
 type Table = Record<Language, Record<string, string>>;
 
@@ -20,15 +20,36 @@ describe('translations', () => {
     expect(new Set(tables.map(({ file }) => file)).size).toBe(Object.keys(modules).length);
   });
 
+  it('has a table for every interface language and no other in each file', () => {
+    for (const { name, table } of tables) {
+      expect([name, Object.keys(table).sort()]).toEqual([name, [...LANGUAGES].sort()]);
+    }
+  });
+
   it.each(tables.map(({ name, table }) => [name, table] as const))(
-    '%s has the same keys in English and French, each with text',
+    '%s has the same keys in English, French and Spanish, each with text',
     (_name, table) => {
-      expect(Object.keys(table.fr).sort()).toEqual(Object.keys(table.en).sort());
-      for (const language of ['en', 'fr'] as const) {
+      for (const language of LANGUAGES) {
+        expect([language, Object.keys(table[language]).sort()]).toEqual([language, Object.keys(table.en).sort()]);
         for (const value of Object.values(table[language])) {
           expect(typeof value).toBe('string');
           expect(value.trim()).not.toBe('');
         }
+      }
+    },
+  );
+
+  it.each(tables.map(({ name, table }) => [name, table] as const))(
+    '%s keeps every placeholder of the English text in each language',
+    (_name, table) => {
+      // A singular may leave its count unsaid ("Select the loaded entry"); every other placeholder stays
+      const placeholders = (key: string, text: string) =>
+        [...new Set(text.match(/\{\w+\}/g) ?? [])].filter((name) => !(key.endsWith('_one') && name === '{count}')).sort();
+      for (const language of LANGUAGES) {
+        const missing = Object.entries(table.en)
+          .filter(([key, text]) => placeholders(key, table[language][key] ?? '').join() !== placeholders(key, text).join())
+          .map(([key]) => key);
+        expect([language, missing]).toEqual([language, []]);
       }
     },
   );
@@ -42,11 +63,12 @@ describe('translations', () => {
     expect(shared).toEqual([]);
   });
 
-  it('merges every feature table, and nothing else, in both languages', () => {
-    for (const language of ['en', 'fr'] as const) {
+  it('merges every feature table, and nothing else, in every language', () => {
+    expect(Object.keys(translations).sort()).toEqual([...LANGUAGES].sort());
+    for (const language of LANGUAGES) {
       const merged = Object.assign({}, ...tables.map(({ table }) => table[language]));
       expect(translations[language]).toEqual(merged);
+      expect(Object.keys(translations[language]).sort()).toEqual(Object.keys(translations.en).sort());
     }
-    expect(Object.keys(translations.fr).sort()).toEqual(Object.keys(translations.en).sort());
   });
 });

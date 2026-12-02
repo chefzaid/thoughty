@@ -15,6 +15,10 @@ const PUBLIC_ROUTES: Record<string, RouteContent> = {
   '/': (page) => [page.getByRole('heading', { level: 1, name: 'A private journal that becomes your life story.' })],
   // The French presentation page, read in French by this English browser
   '/fr/': (page) => [page.getByRole('heading', { level: 1, name: 'Un journal privé qui devient l’histoire de votre vie.' })],
+  // The Spanish presentation page and legal pages, read in Spanish by this English browser
+  '/es/': (page) => [page.getByRole('heading', { level: 1, name: 'Un diario privado que se convierte en la historia de tu vida.' })],
+  '/es/privacy': (page) => [page.getByRole('heading', { name: 'Seguridad y proveedores' })],
+  '/es/terms': (page) => [page.getByRole('heading', { name: 'Cambios en el servicio' })],
   '/login': (page) => [page.getByRole('textbox', { name: 'Email or Username' }), page.getByRole('button', { name: 'Sign In', exact: true })],
   '/register': (page) => [page.getByRole('textbox', { name: 'Confirm Password' })],
   '/complete-sign-up?token=sign-up-token': (page) => [page.getByRole('button', { name: 'Create my account' })],
@@ -111,7 +115,7 @@ test.describe('route accessibility', () => {
         await page.goto(path);
         for (const part of content(page)) await expect(part).toBeVisible();
         await expectPublicPageTheme(page, theme);
-        await expect(page.getByRole('group', { name: /^(Language and theme|Langue et thème)$/ })).toBeVisible();
+        await expect(page.getByRole('group', { name: /^(Language and theme|Langue et thème|Idioma y tema)$/ })).toBeVisible();
 
         await expectNoAccessibilityViolations(page);
       });

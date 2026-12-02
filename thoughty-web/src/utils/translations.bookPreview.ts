@@ -86,4 +86,33 @@ export const bookPreviewTranslations: Record<Language, Record<BookPreviewTransla
     bookPagePreviewKeyboardHint:
       "Les flèches gauche et droite ou Page précédente et Page suivante tournent les pages, Début et Fin vont à la première et à la dernière page, plus et moins zooment, et 0 ajuste la page.",
   },
+  es: {
+    bookPagePreview: "Vista previa del libro",
+    bookPagePreviewAiNotice:
+      "La escritura con IA está activada, así que la vista previa escribe el libro con tu proveedor de IA y usa tokens de IA. Descargar el PDF desde la vista previa, o con Descargar el libro mientras la configuración no cambie, reutiliza ese libro en lugar de volver a escribirlo.",
+    bookPagePreviewTitle: "Vista previa del libro",
+    bookPagePreviewGenerating: "Generando el libro...",
+    bookPagePreviewOpening: "Abriendo las páginas...",
+    bookPagePreviewOpenError: "No se pudieron mostrar las páginas. Aun así puedes descargar el PDF.",
+    bookPagePreviewFormatNotice:
+      "La vista previa muestra la edición en PDF. Descargar el PDF la guarda tal como se ve; Descargar el libro guarda la edición en {format}.",
+    bookPagePreviewControls: "Controles de página",
+    bookPagePreviewPage: "Página {page} de {count}",
+    bookPagePreviewPrevious: "Página anterior",
+    bookPagePreviewNext: "Página siguiente",
+    bookPagePreviewJump: "Ir a",
+    bookPagePreviewTitlePage: "Portadilla",
+    bookPagePreviewDedication: "Dedicatoria",
+    bookPagePreviewEpigraph: "Epígrafe",
+    bookPagePreviewContents: "Índice",
+    bookPagePreviewAbout: "Sobre este libro",
+    bookPagePreviewChapterOption: "{title} (página {page})",
+    bookPagePreviewZoomIn: "Acercar",
+    bookPagePreviewZoomOut: "Alejar",
+    bookPagePreviewZoomLevel: "{percent} %",
+    bookPagePreviewFit: "Ajustar la página",
+    bookPagePreviewDownload: "Descargar el PDF",
+    bookPagePreviewKeyboardHint:
+      "Las flechas izquierda y derecha o Re Pág y Av Pág pasan las páginas, Inicio y Fin van a la primera y la última página, más y menos acercan y alejan, y 0 ajusta la página.",
+  },
 };

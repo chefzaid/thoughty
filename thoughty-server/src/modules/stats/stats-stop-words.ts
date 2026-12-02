@@ -1,5 +1,5 @@
 /*
- * Common English and French words, left out of **Words you use most**. They are written the way the
+ * Common English, French and Spanish words, left out of **Words you use most**. They are written the way the
  * tokenizer leaves a word (`stats-words.ts`): in lower case, with accents, a straight apostrophe and
  * without French elisions, so `l’été` is checked as `été` and `don’t` as `don't`.
  *
@@ -11,7 +11,9 @@
  *   `don't` or `aujourd'hui`, and they miss many words a diary is full of (`really`, `today`,
  *   `aussi`, `comme`, `tout`);
  * - they live on the database server, so the tokenizer could not be tested without it.
- * This list starts from those two lists and adds the contractions and everyday words they miss.
+ * This list starts from those two lists and adds the contractions and everyday words they miss. The
+ * Spanish one starts from PostgreSQL's `spanish.stop`, leaving out the words that are also English words
+ * a diary means (`sin`, `era`, `solo`).
  */
 
 const ENGLISH = `
@@ -50,7 +52,22 @@ souvent soyez soyons suis sur ta tant te tellement tes toi ton toujours tous tou
 trop tu un une va vais vers via voici voilà vont vos votre vous vraiment y
 `;
 
+const SPANISH = `
+a acá ahí ahora al algo algún alguna algunas alguno algunos allí ante antes aquel aquella aquellas
+aquello aquellos aquí así aún aunque bastante bien cada casi como cómo con contra cual cuál cuales
+cuáles cualquier cuando cuándo cuanto cuánto de del demasiado desde después donde dónde durante e
+el él ella ellas ello ellos en entonces entre esa esas ese eso esos esta está estaba
+estaban estábamos estado estamos están estar estas este esto estos estoy estuve estuvo fue fueron
+fui fuimos ha había habían haber habrá hace hacer hacia han has hasta hay he hemos hice hizo hoy la
+las le les lo los luego más me mi mí mientras mis misma mismo mucha muchas mucho muchos muy nada ni
+no nos nosotras nosotros nuestra nuestras nuestro nuestros nunca o os otra otras otro otros para
+pero poco pocos por porque pues puede pueden puedo que qué quien quién quienes sea ser será si sí
+siempre sido sobre somos son soy su sus también tan tanto te tenemos tener tengo tenía ti tiene
+tienen toda todas todo todos tu tú tus un una unas uno unos vez vosotras vosotros vuestra vuestras
+vuestro vuestros y ya yo
+`;
+
 const words = (list: string): string[] => list.trim().split(/\s+/);
 
-/** The common words left out of the ranking, in both languages. */
-export const STOP_WORDS: ReadonlySet<string> = new Set([...words(ENGLISH), ...words(FRENCH)]);
+/** The common words left out of the ranking, in the three languages. */
+export const STOP_WORDS: ReadonlySet<string> = new Set([...words(ENGLISH), ...words(FRENCH), ...words(SPANISH)]);

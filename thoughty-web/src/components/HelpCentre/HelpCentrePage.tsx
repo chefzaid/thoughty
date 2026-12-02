@@ -25,7 +25,8 @@ export interface HelpCentrePageProps {
   readonly onOpenJournal: () => void;
 }
 
-const OTHER_LANGUAGE: Record<Language, Language> = { en: 'fr', fr: 'en' };
+/** The help centre's other language, for its link to the same page there (it is written in English and French). */
+const OTHER_LANGUAGE: Record<Language, Language> = { en: 'fr', fr: 'en', es: 'en' };
 
 type Loaded = { readonly language: Language; readonly content: HelpContent | null; readonly failed: boolean };
 

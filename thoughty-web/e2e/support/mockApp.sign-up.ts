@@ -10,7 +10,7 @@ interface SignUpPayload {
   password?: string;
   username?: string;
   /** The language and theme shown to the visitor, which the new account starts with. */
-  language?: "en" | "fr";
+  language?: "en" | "fr" | "es";
   theme?: "light" | "dark";
 }
 

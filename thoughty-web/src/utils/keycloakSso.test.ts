@@ -31,6 +31,7 @@ describe('Keycloak sign-in', () => {
         ['null', 'null', ''],
         ['values the app does not offer', JSON.stringify({ language: 'de', theme: 'sepia' }), ''],
         ['one value of two', JSON.stringify({ language: 'en', theme: 42 }), 'language=en'],
+        ['Spanish', JSON.stringify({ language: 'es', theme: 'dark' }), 'language=es&theme=dark'],
     ])('sends only what the app offers, with %s', (_case, stored, query) => {
         if (stored !== null) sessionStorage.setItem(PREFERENCES_KEY, stored);
 

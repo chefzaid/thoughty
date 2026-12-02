@@ -20,4 +20,11 @@ export const personNotesTranslations: Record<Language, Record<PersonNotesTransla
     personNotesLength: '{count} sur {max} caractères',
     personNotesTooLong: 'Les notes ne peuvent pas dépasser {max} caractères. Raccourcissez-les pour enregistrer.',
   },
+  es: {
+    personNotesLabel: 'Notas',
+    personNotesHelp:
+      'Todo lo que quieras recordar sobre {name}: cómo se conocieron, lo que le gusta, una idea de regalo. Solo tú ves tus notas.',
+    personNotesLength: '{count} de {max} caracteres',
+    personNotesTooLong: 'Las notas pueden tener como máximo {max} caracteres. Acórtalas para guardarlas.',
+  },
 };

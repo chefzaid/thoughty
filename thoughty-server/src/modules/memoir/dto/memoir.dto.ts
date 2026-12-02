@@ -151,6 +151,9 @@ export class LocalizedTextDto {
 
   @ApiProperty({ example: 'À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?' })
   fr!: string;
+
+  @ApiProperty({ example: '¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?' })
+  es!: string;
 }
 
 export class MemoirAnswerRefDto {

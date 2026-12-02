@@ -1,8 +1,8 @@
 /**
- * Phrases that suggest a writer may be thinking of suicide or self-harm, in English and in French. Text is
+ * Phrases that suggest a writer may be thinking of suicide or self-harm, in English, French and Spanish. Text is
  * lowercased, stripped of accents and given straight apostrophes first, so the patterns are written that way.
- * They aim at what a person says of themselves ("I want to die", "me faire du mal"), not at every dark word,
- * and the check runs in the browser only: nothing is sent anywhere because of it.
+ * They aim at what a person says of themselves ("I want to die", "me faire du mal", "quiero morir"), not at
+ * every dark word, and the check runs in the browser only: nothing is sent anywhere because of it.
  */
 const CRISIS_PATTERNS: readonly RegExp[] = [
   /\bsuicid\w*/,
@@ -25,6 +25,16 @@ const CRISIS_PATTERNS: readonly RegExp[] = [
   /\bme faire du mal\b/,
   /\bautomutil\w*/,
   /\bscarifi\w*/,
+  /\b(?:quiero|quisiera|voy a|ganas de) matarme\b/,
+  /\b(?:quitarme|acabar con|poner fin a) (?:la|mi) vida\b/,
+  /\b(?:quiero|quisiera|ganas de) morir(?:me)?\b/,
+  /\bno (?:quiero|tengo ganas de) (?:seguir )?vivir\b/,
+  /\bninguna? (?:razon|motivo) para vivir\b/,
+  /\b(?:desearia|ojala) estar muert[oa]\b/,
+  /\bestaria mejor muert[oa]\b/,
+  /\bhacerme dano\b/,
+  /\bautolesi\w*/,
+  /\bcortarme las venas\b/,
 ];
 
 function normalize(text: string): string {

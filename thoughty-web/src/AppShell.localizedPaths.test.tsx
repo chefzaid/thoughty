@@ -39,7 +39,7 @@ describe('AppShell localized public pages', () => {
     expect(await screen.findByRole('heading', { name: fr('aboutTitle') })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('fr');
     expect(new URL(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ?? '').pathname).toBe('/fr/about');
-    expect(alternates()).toEqual(['en /about', 'fr /fr/about', 'x-default /about']);
+    expect(alternates()).toEqual(['en /about', 'fr /fr/about', 'es /es/about', 'x-default /about']);
     expect(screen.getByRole('link', { name: fr('footerMemoirQuestions') })).toHaveAttribute('href', '/fr/memoir-questions');
     expect(within(screen.getByRole('group', { name: fr('visitorPreferencesLabel') })).getByRole('button', { name: 'Français' }))
       .toHaveAttribute('aria-pressed', 'true');

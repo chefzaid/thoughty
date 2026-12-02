@@ -56,4 +56,23 @@ export const supportResourcesTranslations: Record<Language, Record<SupportResour
     supportCloseHint: "Masquer ces ressources",
     contactSupportKicker: "En cas de crise",
   },
+  es: {
+    supportTitle: "No tienes que enfrentarlo a solas",
+    supportIntro:
+      "Si estás pensando en el suicidio o en hacerte daño, o estás en peligro, busca ayuda ahora. Hay alguien para escucharte, de día y de noche.",
+    supportEmergencyRegion: "Emergencias",
+    supportEmergencyDetail: "en Europa, o el número de emergencias de tu país",
+    supportFranceRegion: "Francia",
+    supportFranceDetail: "línea nacional de prevención del suicidio, gratuita, de día y de noche",
+    supportUkIrelandRegion: "Reino Unido e Irlanda",
+    supportUkIrelandDetail: "Samaritans, gratuita, de día y de noche",
+    supportUsCanadaRegion: "Estados Unidos y Canadá",
+    supportUsCanadaDetail: "llama o escribe a la Suicide and Crisis Lifeline",
+    supportElsewhereRegion: "En cualquier otro lugar",
+    supportElsewhereDetail: "líneas de ayuda gratuitas en tu país",
+    supportNotTherapy: "Thoughty y su IA no sustituyen a un médico, a un terapeuta ni a una línea de crisis.",
+    supportClose: "Cerrar",
+    supportCloseHint: "Ocultar estos recursos",
+    contactSupportKicker: "En una crisis",
+  },
 };

@@ -44,4 +44,18 @@ export const feedTopicsTranslations: Record<Language, Record<FeedTopicsTranslati
     unfollowTopic: 'Ne plus suivre le sujet {tag}',
     followedTopicsTitle: 'Sujets que vous suivez',
   },
+  es: {
+    feedSearchLabel: 'Buscar entradas públicas',
+    feedSearchPlaceholder: 'Buscar en el feed...',
+    feedSearchSubmit: 'Buscar',
+    feedSearchClear: 'Borrar la búsqueda',
+    feedOpenTopic: 'Mostrar las entradas públicas con la etiqueta {tag}',
+    feedTopicHeading: 'Tema',
+    feedCloseTopic: 'Mostrar todos los temas',
+    feedEmptyFiltered: 'Ninguna entrada pública de esta vista coincide con este tema o esta búsqueda.',
+    followTopic: 'Seguir el tema',
+    followingTopic: 'Siguiendo el tema',
+    unfollowTopic: 'Dejar de seguir el tema {tag}',
+    followedTopicsTitle: 'Temas que sigues',
+  },
 };

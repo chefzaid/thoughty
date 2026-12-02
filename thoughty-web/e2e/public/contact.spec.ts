@@ -85,7 +85,7 @@ test.describe('Contact and support page', () => {
     expect(response.headers()['content-type']).toBe('text/plain; charset=utf-8');
     const text = await response.text();
     expect(text).toContain(`Canonical: ${baseURL}/.well-known/security.txt\n`);
-    expect(text).toContain('Preferred-Languages: en, fr\n');
+    expect(text).toContain('Preferred-Languages: en, fr, es\n');
     expect(Date.parse(/^Expires: (.+)$/m.exec(text)?.[1] ?? '')).toBeGreaterThan(Date.now());
 
     const contact = /^Contact: (.+)$/m.exec(text)?.[1] ?? '';

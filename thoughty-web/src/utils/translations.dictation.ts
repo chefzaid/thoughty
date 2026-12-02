@@ -52,4 +52,25 @@ export const dictationTranslations: Record<Language, Record<DictationTranslation
     dictationErrorLanguage: 'Ce navigateur ne reconnaît pas la parole dans cette langue.',
     dictationErrorFailed: 'La dictée s’est arrêtée à cause d’une erreur. Réessayez.',
   },
+  es: {
+    dictation: 'Dictar',
+    dictationHint: 'Dictar: habla y tus palabras se escriben en el cursor. Escape lo detiene.',
+    dictationNotice:
+      'Tu navegador convierte la voz en texto; Chrome y algunos otros navegadores envían el audio al servicio de voz de su fabricante para hacerlo.',
+    dictationNoticeStart: 'Empezar a dictar',
+    dictationNoticeCancel: 'Cancelar',
+    dictationStarted: 'Dictado activado. Habla para escribir; Escape lo detiene.',
+    dictationStopped: 'Dictado desactivado.',
+    dictationListening: 'Escuchando…',
+    dictationErrorDenied:
+      'Se rechazó el acceso al micrófono. Permite el micrófono para este sitio en la configuración de tu navegador para dictar.',
+    dictationErrorService:
+      'El servicio de voz de este navegador no está disponible aquí, así que el dictado no puede empezar.',
+    dictationErrorNoMicrophone: 'No se encontró ningún micrófono.',
+    dictationErrorNoSpeech: 'No se oyó ninguna voz, así que el dictado se detuvo.',
+    dictationErrorNetwork:
+      'No se pudo conectar con el servicio de voz del navegador. Revisa la conexión y vuelve a intentarlo.',
+    dictationErrorLanguage: 'Este navegador no puede reconocer la voz en este idioma.',
+    dictationErrorFailed: 'El dictado se detuvo por un error. Vuelve a intentarlo.',
+  },
 };

@@ -24,4 +24,12 @@ export const searchTranslations: Record<Language, Record<SearchTranslationKey, s
     searchSortRelevance: 'Pertinence',
     searchSortDate: 'Plus récentes',
   },
+  es: {
+    searchEntriesLabel: 'Buscar entradas',
+    searchHelp:
+      'Encuentra otras formas de una palabra en inglés y en francés (walk encuentra walking), no tiene en cuenta los acentos y completa la última palabra. Pon «una frase exacta» entre comillas, escribe -palabra para excluir una palabra y OR entre palabras para encontrar cualquiera de ellas.',
+    searchSort: 'Orden de los resultados de búsqueda',
+    searchSortRelevance: 'Más relevantes',
+    searchSortDate: 'Más recientes primero',
+  },
 };

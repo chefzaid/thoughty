@@ -43,4 +43,21 @@ export const weeklyReflectionTranslations: Record<Language, Record<WeeklyReflect
     weeklyReflectionError: "Votre semaine n’a pas pu être lue pour le moment. Réessayez dans un instant.",
     weeklyReflectionLoadError: "Votre semaine n’a pas pu être chargée.",
   },
+  es: {
+    weeklyReflectionTitle: "Tu semana",
+    weeklyReflectionRange: "Del {start} al {end}",
+    weeklyReflectionIntro:
+      "Mira atrás a los últimos siete días con la IA: los temas que se repitieron, unas palabras sobre cómo fue la semana y una pregunta para la semana que empieza.",
+    weeklyReflectionEmpty:
+      "Todavía no escribiste nada en los últimos siete días. Cuando escribas, podrás repasar aquí tu semana.",
+    weeklyReflectionPrivacy:
+      "Envía al proveedor de IA hasta 21 entradas de estos siete días, de 1000 caracteres cada una; las entradas bloqueadas nunca se envían. La reflexión se guarda hasta que vuelvas a pedirla.",
+    weeklyReflectionAction: "Reflexionar sobre mi semana",
+    weeklyReflectionAgain: "Volver a reflexionar",
+    weeklyReflectionReading: "Leyendo tu semana…",
+    weeklyReflectionThemes: "Lo que se repitió",
+    weeklyReflectionQuestion: "Una pregunta para la semana que empieza",
+    weeklyReflectionError: "No se pudo leer tu semana en este momento. Vuelve a intentarlo en un rato.",
+    weeklyReflectionLoadError: "No se pudo cargar tu semana.",
+  },
 };

@@ -103,4 +103,47 @@ export const transparencyTranslations: Record<Language, Record<TransparencyTrans
     privacyRetentionBackups:
       'Les sauvegardes de la base de données : 35 jours. Une donnée que vous supprimez peut rester jusqu’à 35 jours dans une sauvegarde avant de disparaître.',
   },
+  es: {
+    privacyDeviceTitle: 'Cookies y tu dispositivo',
+    privacyDeviceBody:
+      'Thoughty usa una sola cookie, para mantener tu sesión iniciada hasta 7 días. Tu navegador también guarda tu tema y tu idioma, la entrada que estás escribiendo hasta que se guarda, y lo que permite que la aplicación se abra sin conexión. No hay cookies de publicidad ni de seguimiento, ni analítica externa.',
+    privacyHostingTitle: 'Dónde se alojan tus datos',
+    privacyHostingBody:
+      'Tus datos se guardan en la base de datos de Thoughty, en un clúster de servidores de la Unión Europea. Los archivos que adjuntas y las copias de seguridad de la base de datos también se guardan en la Unión Europea.',
+    privacyProcessorsTitle: 'Quién recibe tus datos',
+    privacyProcessorsBody:
+      'Solo estos servicios reciben alguno de tus datos, cada uno solo para la función que lo necesita:',
+    privacyProcessorNetwork:
+      'Cloudflare, la red que está delante de Thoughty, transporta cada solicitud entre tu navegador y Thoughty.',
+    privacyProcessorAi:
+      'OpenRouter, y el creador del modelo de IA al que pasa la solicitud (OpenAI para los modelos predeterminados), reciben el texto que necesita una función de IA, solo cuando la usas. Un diario puede mantener sus entradas lejos de la IA, o enviarlas solo a tu propio modelo.',
+    privacyProcessorEmail:
+      'Nuestro proveedor de envío de correos envía los correos de Thoughty: los de tu cuenta, los mensajes de la página de Contacto y los correos que activas, algunos de los cuales citan tus entradas.',
+    privacyProcessorFiles: 'El almacén de archivos guarda las imágenes, grabaciones, videos y documentos que adjuntas.',
+    privacyProcessorGoogle:
+      'Google, si inicias sesión con Google, confirma quién eres y le da a Thoughty tu nombre y tu dirección de correo.',
+    privacyProcessorCloud:
+      'Google Drive, OneDrive o Dropbox reciben las exportaciones que decides sincronizar allí, una vez que conectas uno.',
+    privacyProcessorPush:
+      'El servicio push de tu navegador (Google, Mozilla, Microsoft o Apple) lleva el recordatorio de escritura a un dispositivo en el que lo activaste, cifrado para que no pueda leerlo.',
+    privacyRetentionTitle: 'Cuánto tiempo los guardamos',
+    privacyRetentionBody: 'Cada tipo de datos se guarda solo durante este tiempo:',
+    privacyRetentionJournal:
+      'Tus entradas, su historial, tus archivos, tus diarios y tus ajustes: hasta que los elimines o elimines tu cuenta.',
+    privacyRetentionBin:
+      'Entradas eliminadas: 30 días en la papelera; después se borran con todo lo que tienen adjunto. Eliminar para siempre las borra de inmediato.',
+    privacyRetentionAccount:
+      'Una cuenta eliminada: se borra en un plazo de 30 días, con todo lo que posee o escribió. Los reportes que enviaste se quedan, sin tu nombre.',
+    privacyRetentionActivity:
+      'Actividad de la cuenta (inicios de sesión y cambios de seguridad, nunca tu dirección IP): un año.',
+    privacyRetentionSessions:
+      'Una sesión funciona durante 7 días después de la última vez que la usaste. Cerrar sesión, o terminarla en tu perfil, la borra de inmediato; una que se deja caducar se borra en menos de una hora.',
+    privacyRetentionSignUp: 'Un registro que nunca se terminó: 24 horas.',
+    privacyRetentionLinks:
+      'Enlaces privados para compartir y tokens de acceso: hasta que los revoques o caduquen (los caducados se quitan la próxima vez que abres su lista).',
+    privacyRetentionLogs:
+      'Registros del servidor (la dirección pedida, la respuesta, el tiempo empleado y tu número de cuenta, nunca tus entradas ni tu dirección IP): un tiempo limitado. Un mensaje de la página de Contacto se envía por correo y no se guarda.',
+    privacyRetentionBackups:
+      'Copias de seguridad de la base de datos: 35 días. Los datos que eliminas pueden permanecer en una copia de seguridad hasta 35 días antes de desaparecer.',
+  },
 };

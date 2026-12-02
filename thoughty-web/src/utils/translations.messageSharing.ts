@@ -71,4 +71,28 @@ export const messageSharingTranslations: Record<Language, Record<MessageSharingT
     messageSharedEntryOpen: 'Ouvrir dans le fil',
     messageSharedEntryGone: 'L’entrée partagée ici n’est plus publique.',
   },
+  es: {
+    notificationMessage_one: '{username} te envió un mensaje',
+    notificationMessage_other: '{username} te envió {count} mensajes',
+    notificationMessageQuiet: '{username} te escribió',
+    discussThisEntry: 'Hablar de esta entrada',
+    discussWithAi: 'Con la IA',
+    discussWithSomeone: 'Con alguien',
+    discussWithSomeoneTitle: 'Hablar con alguien',
+    discussWithSomeoneRule:
+      'Solo se puede compartir una entrada pública, con alguien a quien sigues y que te sigue o en uno de tus grupos: cada persona solo la ve mientras pueda leerla en el feed.',
+    discussWithSomeoneNotPublic: 'Esta entrada es privada. Hazla pública primero para compartirla en un mensaje.',
+    discussWithSomeoneWriters: 'Escribir a',
+    discussWithSomeoneNoWriters:
+      'Cuando tú y otra persona se sigan mutuamente, podrás compartir aquí tus entradas públicas con ella.',
+    discussWithSomeoneMessage: 'Tu mensaje',
+    discussWithSomeonePlaceholder: '¿De qué te gustaría hablar?',
+    discussWithSomeoneChooseWriter: 'Elige a quién escribir.',
+    discussWithSomeoneWriteMessage: 'Escribe un mensaje para acompañar la entrada.',
+    discussWithSomeoneSend: 'Enviar y abrir la conversación',
+    discussWithSomeoneSending: 'Enviando…',
+    messageSharedEntry: 'Entrada compartida: {entry}',
+    messageSharedEntryOpen: 'Abrir en el feed',
+    messageSharedEntryGone: 'La entrada compartida aquí ya no es pública.',
+  },
 };

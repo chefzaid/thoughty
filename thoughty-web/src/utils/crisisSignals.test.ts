@@ -19,6 +19,14 @@ describe('hasCrisisSignal', () => {
     "J’ai recommencé à me scarifier",
     "L'automutilation me revient",
     'Je voudrais me faire du mal',
+    'A veces quiero morir.',
+    'Me quiero morir',
+    'Pienso en quitarme la vida',
+    'No quiero seguir viviendo así, no quiero vivir',
+    'No hay ninguna razón para vivir',
+    'Ojalá estar muerta',
+    'Volví a hacerme daño',
+    'Las autolesiones han vuelto',
   ])('finds a sign of crisis in %j', (text) => {
     expect(hasCrisisSignal(text)).toBe(true);
   });
@@ -30,6 +38,9 @@ describe('hasCrisisSignal', () => {
     'Ce boulot va me tuer de fatigue, dit-il en riant.',
     'On a fini avec la vaisselle.',
     'Elle a envie de vivre à la mer.',
+    'Este trabajo me va a matar de cansancio.',
+    'Quiero vivir junto al mar.',
+    'Hoy fui a cortarme el pelo.',
     '',
   ])('finds none in %j', (text) => {
     expect(hasCrisisSignal(text)).toBe(false);

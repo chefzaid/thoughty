@@ -3,8 +3,9 @@ import { buildBook, buildJournalDocument } from './book-converter.util';
 import { bookClosingPageLines } from './book-pages.util';
 
 describe('book language', () => {
-  it('follows the writer’s language setting, English for anything but French', () => {
+  it('follows the writer’s language setting, English for any other than French and Spanish', () => {
     expect(resolveBookLanguage('fr')).toBe('fr');
+    expect(resolveBookLanguage('es')).toBe('es');
     expect(resolveBookLanguage('en')).toBe('en');
     expect(resolveBookLanguage('de')).toBe('en');
     expect(resolveBookLanguage(undefined)).toBe('en');
@@ -17,6 +18,17 @@ describe('book language', () => {
     expect(bookCopy('fr').chapterHeading(2, 'Voyages')).toBe('Chapitre 2 : Voyages');
     expect(bookCopy('fr').coverAlt('Mon livre')).toBe('Couverture de Mon livre');
     expect(bookCopy('fr').entriesBetween('1 mai 2024', '2 juin 2024')).toBe('Entrées du 1 mai 2024 au 2 juin 2024');
+    expect(bookCopy('es').byAuthor('Juana')).toBe('por Juana');
+    expect(bookCopy('es').chapterHeading(2, 'Viajes')).toBe('Capítulo 2: Viajes');
+    expect(bookCopy('es').tableOfContents).toBe('Índice');
+  });
+
+  it('writes Spanish days, months and counts by Spanish rules', () => {
+    expect(formatBookDate('2024-05-01', 'es')).toBe('1 de mayo de 2024');
+    expect(formatBookMonth('2024-05', 'es')).toBe('Mayo de 2024');
+    expect(formatBookEntryCount(1, 'es')).toBe('1 entrada');
+    expect(formatBookEntryCount(0, 'es')).toBe('0 entradas');
+    expect(formatBookEntryCount(12500, 'es')).toBe('12.500 entradas');
   });
 
   it('writes days with their month names and times in the book’s language', () => {

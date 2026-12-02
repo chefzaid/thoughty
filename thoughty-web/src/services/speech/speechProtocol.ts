@@ -4,7 +4,7 @@
  */
 
 /** The languages the app speaks, which the recording is transcribed in (Whisper in transformers.js detects none). */
-export type SpeechLanguage = 'en' | 'fr';
+export type SpeechLanguage = 'en' | 'fr' | 'es';
 
 /** Why a recording gave no text on this device. */
 export type DeviceSpeechProblem =
@@ -41,8 +41,8 @@ export type SpeechReply =
   | { readonly type: 'error'; readonly id: number; readonly problem: DeviceSpeechProblem };
 
 /**
- * The Whisper model, run by transformers.js: `whisper-base` (74 M parameters) understands English and French well
- * enough for a diary where `whisper-tiny` often does not in French, and stays small enough for a phone, where
+ * The Whisper model, run by transformers.js: `whisper-base` (74 M parameters) understands English, French and Spanish
+ * well enough for a diary where `whisper-tiny` often does not in French, and stays small enough for a phone, where
  * `whisper-small` would be several hundred megabytes. Its files come from Hugging Face and stay in this browser's
  * Cache API (`transformers-cache`) after the first download.
  */
@@ -53,5 +53,5 @@ export const SPEECH_SAMPLE_RATE = 16_000;
 
 /** The language to transcribe in for the app's language code (`t('languageCode')`, `config.language`). */
 export function speechLanguage(code: string | null | undefined): SpeechLanguage {
-  return code === 'fr' ? 'fr' : 'en';
+  return code === 'fr' || code === 'es' ? code : 'en';
 }

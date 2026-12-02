@@ -86,7 +86,7 @@ describe('MemoirService', () => {
       expect(overview.chapters.flatMap((chapter) => chapter.questions)).toHaveLength(52);
       expect(overview.progress).toEqual({ answered: 0, total: 52, words: 0, estimatedPages: 0 });
       expect(overview.themes.map((theme) => theme.id)).toEqual(['parenthood', 'careers', 'migration', 'history', 'faith']);
-      expect(overview.themes[2]).toEqual({ id: 'migration', title: { en: 'Migration', fr: 'Migration' }, questionCount: 7 });
+      expect(overview.themes[2]).toEqual({ id: 'migration', title: { en: 'Migration', fr: 'Migration', es: 'Migración' }, questionCount: 7 });
     });
 
     it('adds the chosen themes to the chapters and the count, and keeps words from a theme left out', async () => {

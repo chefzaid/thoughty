@@ -10,10 +10,10 @@ const t = (key: string, params?: Record<string, string | number>) => getTranslat
 
 const chapters: MemoirChapter[] = [{
   id: 'childhood',
-  title: { en: 'Childhood', fr: 'Enfance' },
+  title: { en: 'Childhood', fr: 'Enfance', es: 'Infancia' },
   questions: [
-    { id: 'home', text: { en: 'Home?', fr: 'Maison ?' }, answer: { entryId: 1, answeredAt: '2026-10-12T09:00:00.000Z' }, snoozedUntil: null },
-    { id: 'play', text: { en: 'Games?', fr: 'Jeux ?' }, answer: null, snoozedUntil: null },
+    { id: 'home', text: { en: 'Home?', fr: 'Maison ?', es: '¿Casa?' }, answer: { entryId: 1, answeredAt: '2026-10-12T09:00:00.000Z' }, snoozedUntil: null },
+    { id: 'play', text: { en: 'Games?', fr: 'Jeux ?', es: '¿Juegos?' }, answer: null, snoozedUntil: null },
   ],
 }];
 

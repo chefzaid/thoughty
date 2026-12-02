@@ -15,6 +15,7 @@ const FIRST_SENTENCE = /^.*?[.!?…]+["'’”»)\]]*(?=\s|$)/u;
 const PLAIN_QUOTE_MARKS: Record<Language, readonly [string, string]> = {
   en: ['“', '”'],
   fr: ['« ', ' »'],
+  es: ['«', '»'],
 };
 
 /** What a reply starts with in the new entry form. */

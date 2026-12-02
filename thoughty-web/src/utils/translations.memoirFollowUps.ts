@@ -44,4 +44,19 @@ export const memoirFollowUpsTranslations: Record<Language, Record<MemoirFollowUp
     memoirFollowUpsNone: 'Écrivez-en un peu plus d’abord : les questions ne partent que de ce que vous avez écrit.',
     memoirFollowUpsError: 'Les questions de relance n’ont pas pu être posées. Réessayez plus tard.',
   },
+  es: {
+    memoirFollowUpsTitle: 'Modo entrevista',
+    memoirFollowUpsHint:
+      'La IA lee esta pregunta y tu respuesta, y solo pregunta sobre lo que escribiste, para ayudarte a contar más. No se guarda nada.',
+    memoirFollowUpsNeedText: 'Escribe primero parte de tu respuesta: las preguntas solo parten de lo que escribiste.',
+    memoirFollowUpsAsk: 'Hazme preguntas de seguimiento',
+    memoirFollowUpsAskMore: 'Hazme otras preguntas',
+    memoirFollowUpsAsking: 'Pensando preguntas…',
+    memoirFollowUpsList: 'Para contar más',
+    memoirFollowUpsUse: 'Responder a esto',
+    memoirFollowUpsUseLabel: 'Responder a esto: {question}',
+    memoirFollowUpsAdded: 'Pregunta añadida al final de tu respuesta.',
+    memoirFollowUpsNone: 'Escribe un poco más primero: las preguntas solo parten de lo que escribiste.',
+    memoirFollowUpsError: 'No se pudieron hacer las preguntas de seguimiento. Vuelve a intentarlo más tarde.',
+  },
 };

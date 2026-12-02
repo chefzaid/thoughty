@@ -1,4 +1,4 @@
-import type { Language } from './translations';
+import { LANGUAGES, type Language } from './translations';
 
 export type Theme = 'light' | 'dark';
 
@@ -6,15 +6,24 @@ const LANGUAGE_STORAGE_KEY = 'thoughty.visitorLanguage';
 const THEME_STORAGE_KEY = 'thoughty.visitorTheme';
 const LIGHT_SCHEME_QUERY = '(prefers-color-scheme: light)';
 
+/** The interface language a browser language tag names (`es-MX` is Spanish), or null for another language. */
+function interfaceLanguageOf(tag: string): Language | null {
+  const base = tag.toLowerCase().split('-')[0];
+  return LANGUAGES.find((language) => language === base) ?? null;
+}
+
 /**
- * The browser's preferred interface language: the first of its languages that is English or French,
- * English when it lists neither.
+ * The browser's preferred interface language: the first of its languages that is English, French or
+ * Spanish (in any region), English when it lists none of them.
  */
 export function browserLanguage(
   languages: readonly string[] = globalThis.navigator?.languages ?? [globalThis.navigator?.language ?? ''],
 ): Language {
-  const supported = languages.find((language) => /^(en|fr)\b/i.test(language));
-  return supported?.toLowerCase().startsWith('fr') ? 'fr' : 'en';
+  for (const tag of languages) {
+    const language = interfaceLanguageOf(tag);
+    if (language) return language;
+  }
+  return 'en';
 }
 
 /** The system theme: light when the system asks for it, otherwise dark like the rest of Thoughty. */
@@ -50,7 +59,7 @@ function writeStored(key: string, value: string): void {
 /** The language a visitor picked with the switch on the public pages, or null when they never did. */
 export function storedVisitorLanguage(): Language | null {
   const stored = readStored(LANGUAGE_STORAGE_KEY);
-  return stored === 'en' || stored === 'fr' ? stored : null;
+  return LANGUAGES.find((language) => language === stored) ?? null;
 }
 
 /** The theme a visitor picked with the switch on the public pages, or null when they never did. */

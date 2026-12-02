@@ -67,4 +67,28 @@ export const timeCapsuleTranslations: Record<Language, Record<TimeCapsuleTransla
     timeCapsuleSealedOn: 'Scellée le {date}',
     timeCapsuleOpenedEarly: 'Ouverte en avance',
   },
+  es: {
+    timeCapsuleSeal: 'Sellar como cápsula del tiempo',
+    timeCapsuleOpensOn: 'Se abre el',
+    timeCapsuleOpenHour: 'Se abre a las',
+    timeCapsuleSealHint:
+      'Se abre a esa hora en tu zona horaria ({zone}). Hasta entonces sus palabras, su título, sus etiquetas, su estado de ánimo y sus archivos quedan ocultos, incluso para ti, y sigue siendo privada. Se te envía por correo cuando se abre.',
+    timeCapsuleDateRequired: 'Elige una fecha de apertura entre mañana y dentro de 50 años.',
+    timeCapsuleVisibilityLocked: 'Una cápsula del tiempo sigue siendo privada mientras está sellada',
+    timeCapsuleCardTitle: 'Cápsula del tiempo',
+    timeCapsuleSealedUntil: 'Sellada hasta el {date}',
+    timeCapsuleSealedHint:
+      'Sus palabras, su título, sus etiquetas y sus archivos quedan ocultos hasta entonces. Se te enviará por correo cuando se abra.',
+    timeCapsuleOpenEarly: 'Abrir antes de tiempo',
+    timeCapsuleOpenEarlyTitle: '¿Abrir ahora esta cápsula del tiempo?',
+    timeCapsuleOpenEarlyMessage:
+      'Estaba sellada hasta el {date}. Abrirla ahora la muestra de inmediato en tu diario y no se puede deshacer; no se envía ningún correo.',
+    timeCapsuleOpenEarlyConfirm: 'Abrir ahora',
+    timeCapsuleOpened: 'Cápsula del tiempo abierta',
+    timeCapsuleOpenFailed: 'No se pudo abrir la cápsula del tiempo. Vuelve a intentarlo.',
+    timeCapsuleSealedLabel: 'Cápsula del tiempo sellada',
+    timeCapsuleHighlightsTitle: 'Cápsulas del tiempo abiertas',
+    timeCapsuleSealedOn: 'Sellada el {date}',
+    timeCapsuleOpenedEarly: 'Abierta antes de tiempo',
+  },
 };

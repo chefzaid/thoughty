@@ -1,6 +1,6 @@
 import { replaceInlineImages } from './inline-image.util';
 
-export type ArchiveLanguage = 'en' | 'fr';
+export type ArchiveLanguage = 'en' | 'fr' | 'es';
 
 export interface ArchiveEntry {
   date: string;
@@ -185,6 +185,14 @@ const README_TEXT: Record<ArchiveLanguage, { title: string; summary: (entries: n
     omitted:
       'Une archive contient au plus 2 Go de vidéos. Ces vidéos n’y tenaient pas et ne sont pas incluses ; téléchargez-les depuis leurs entrées dans Thoughty :',
   },
+  es: {
+    title: 'Exportación de Thoughty',
+    summary: (entries, diaries, date) => `Exportado el ${date}: ${entries} ${entries === 1 ? 'entrada' : 'entradas'} en ${diaries} ${diaries === 1 ? 'diario' : 'diarios'}.`,
+    layout:
+      'Cada diario es una carpeta, con una carpeta por año. Cada entrada es un archivo Markdown con el nombre de su fecha y su título, que empieza con un encabezado YAML (título, fecha, hora, diario, also_in para los demás diarios en los que aparece, estado de ánimo de 1 para muy bajo a 5 para muy bueno, emociones, etiquetas, visibilidad, formato, favorito, archivado, sealed_until para una cápsula del tiempo aún sellada, y attachments, sus archivos con su nombre y su tipo). Las fotos, grabaciones, videos y demás adjuntos están en la carpeta `attachments` del año y enlazados desde su entrada, así que la carpeta se abre tal cual en editores Markdown como Obsidian. Thoughty vuelve a importar este archivo ZIP tal cual (Importar/Exportar › Importar), adjuntos incluidos.',
+    omitted:
+      'Un archivo contiene como máximo 2 GB de videos. Estos videos no cabían y no están incluidos; descárgalos desde sus entradas en Thoughty:',
+  },
 };
 
 export function renderArchiveReadme(
@@ -203,6 +211,8 @@ export function renderArchiveReadme(
   return `${readme}\n${text.omitted}\n\n${list}\n`;
 }
 
+const UNFILED_FOLDER_NAMES: Record<ArchiveLanguage, string> = { en: 'No diary', fr: 'Sans journal', es: 'Sin diario' };
+
 export function archiveUnfiledFolderName(language: ArchiveLanguage): string {
-  return language === 'fr' ? 'Sans journal' : 'No diary';
+  return UNFILED_FOLDER_NAMES[language];
 }

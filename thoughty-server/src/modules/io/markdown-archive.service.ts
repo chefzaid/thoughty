@@ -6,6 +6,7 @@ import { Repository } from 'typeorm';
 import { Diary, Entry } from '@/database/entities';
 import {
   bookCopy,
+  resolveBookLanguage,
   ArchivePathAllocator,
   archiveUnfiledFolderName,
   renderArchiveEntry,
@@ -117,7 +118,7 @@ export class MarkdownArchiveService {
       query.getMany().then((loaded) => this.timeCapsules.reveal(loaded)),
       this.configService.getConfig(userId),
     ]);
-    const language: ArchiveLanguage = config.language === 'fr' ? 'fr' : 'en';
+    const language: ArchiveLanguage = resolveBookLanguage(config.language);
     const label = diary ? diary.name.replaceAll(/[^a-zA-Z0-9_-]/g, '_') : 'all_diaries';
     const writers = named
       ? new Map(entries.map((entry) => [entry.id, entryWriterName(entry) ?? bookCopy(language).formerMember]))

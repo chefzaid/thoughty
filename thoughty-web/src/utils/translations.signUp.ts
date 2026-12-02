@@ -52,4 +52,21 @@ export const signUpTranslations: Record<Language, Record<SignUpTranslationKey, s
     completeSignUpFailed: 'Votre compte n’a pas pu être créé. Réessayez.',
     signUpAgain: 'Recommencer l’inscription',
   },
+  es: {
+    signUpCheckEmailTitle: 'Revisa tu correo',
+    signUpCheckEmailBody:
+      'Enviamos un correo a {email}. Abre el enlace que contiene para terminar de crear tu cuenta: funciona una vez, durante 24 horas. Si esta dirección ya tiene una cuenta, el correo te explica cómo iniciar sesión.',
+    signUpCheckEmailPassword: 'El enlace te pide la contraseña que acabas de elegir.',
+    signUpResendEmail: 'Volver a enviar el correo',
+    signUpResendIn: 'Volver a enviar el correo en {seconds} s',
+    signUpEmailResent: 'Si tocaba un correo nuevo, va en camino.',
+    signUpUseAnotherEmail: 'Usar otro correo',
+    completeSignUpTitle: 'Termina de crear tu cuenta',
+    completeSignUpIntro: 'Escribe la contraseña que elegiste al registrarte.',
+    completeSignUpUsernameTaken: 'Ese nombre de usuario ya está en uso. Elige otro para terminar.',
+    completeSignUpSubmit: 'Crear mi cuenta',
+    completeSignUpMissingToken: 'Este enlace de registro está incompleto. Vuelve a abrir el enlace de tu correo.',
+    completeSignUpFailed: 'No se pudo crear tu cuenta. Vuelve a intentarlo.',
+    signUpAgain: 'Volver a registrarse',
+  },
 };

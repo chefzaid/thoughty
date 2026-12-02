@@ -3,10 +3,10 @@ import type { StatsTopWordDto } from './dto';
 import { STOP_WORDS } from './stats-stop-words';
 
 /**
- * English and French, the app's two languages, lower and sort words the same way; naming them keeps the
- * server's own locale out (a Turkish one would lower `I` to `ı`).
+ * English, French and Spanish, the app's languages, lower and sort words the same way; naming them keeps
+ * the server's own locale out (a Turkish one would lower `I` to `ı`).
  */
-const WORD_LOCALES = ['en', 'fr'];
+const WORD_LOCALES = ['en', 'fr', 'es'];
 
 /** Parts of an entry that are not words the writer wrote, as patterns over the whole text. */
 const NOT_WORDS: readonly RegExp[] = [
@@ -59,7 +59,7 @@ function writtenText(content: string): string {
 /**
  * The words of an entry worth counting, in order, as they will be listed: in lower case with their
  * accents, without French elisions (`l’amour` is `amour`) or the English possessive, and without
- * numbers, words of one letter and common English and French words (`stats-stop-words.ts`). Words
+ * numbers, words of one letter and common English, French and Spanish words (`stats-stop-words.ts`). Words
  * joined by a hyphen count apart (`peut-être` is `peut` and `être`).
  */
 export function entryWords(content: string): string[] {

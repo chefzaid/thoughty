@@ -25,4 +25,13 @@ export const topWordsTranslations: Record<Language, Record<TopWordsTranslationKe
     statsTopWordsCount_other: "{count} fois",
     statsTopWordsOpen: "Rechercher « {word} » dans le journal",
   },
+  es: {
+    statsTopWordsTitle: "Las palabras que más usas",
+    statsTopWordsIntro:
+      "Las palabras que más usaste en {month}, sin las palabras comunes del inglés, el francés y el español. Cada una busca esa palabra en el diario.",
+    statsTopWordsEmpty: "Aquí aparecerán las palabras que uses al menos dos veces este mes.",
+    statsTopWordsCount_one: "{count} vez",
+    statsTopWordsCount_other: "{count} veces",
+    statsTopWordsOpen: "Buscar {word} en el diario",
+  },
 };

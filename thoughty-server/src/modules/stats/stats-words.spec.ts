@@ -22,6 +22,13 @@ describe('entryWords', () => {
     expect(entryWords('Aujourd’hui quelqu’un est passé ; aujourd’hui encore.')).toEqual(['passé']);
   });
 
+  it('leaves out common Spanish words, keeping the English words they look like', () => {
+    expect(entryWords('Hoy fui con mis amigos al jardín y también comimos juntos en la plaza.')).toEqual([
+      'amigos', 'jardín', 'comimos', 'juntos', 'plaza',
+    ]);
+    expect(entryWords('Una era sin solo pan.')).toEqual(['era', 'sin', 'solo', 'pan']);
+  });
+
   it('lowers the case with the accents, and counts composed and decomposed accents alike', () => {
     expect(entryWords('ÉTÉ Été été été Œuvre ÇA')).toEqual(['œuvre']);
     expect(entryWords('Rêve RÊVE rêve')).toEqual(['rêve', 'rêve', 'rêve']);

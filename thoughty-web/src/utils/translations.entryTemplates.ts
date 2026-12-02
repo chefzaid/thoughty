@@ -46,4 +46,21 @@ export const entryTemplatesTranslations: Record<Language, Record<EntryTemplatesT
     diaryDefaultTemplateSummary: 'Modèle : {name}',
     diaryTemplateStarted: 'Commencé à partir du modèle de ce journal, {name}.',
   },
+  es: {
+    templateNameDialogTitle: 'Guardar como plantilla',
+    templateNameDialogDescription:
+      'La plantilla conserva el texto, las etiquetas, la visibilidad y el formato de tu borrador.',
+    templateNameLabel: 'Nombre de la plantilla',
+    templateNameRequired: 'Escribe un nombre para la plantilla.',
+    templateNameAtLimit: 'El nombre de una plantilla puede tener hasta {max} caracteres.',
+    templateSaveFailed: 'No se pudo guardar la plantilla. Vuelve a intentarlo.',
+    templateSaving: 'Guardando...',
+    diaryDefaultTemplate: 'Plantilla predeterminada',
+    diaryDefaultTemplateNone: 'Sin plantilla',
+    diaryDefaultTemplateMissing: 'Plantilla eliminada',
+    diaryDefaultTemplateHint:
+      'Una entrada nueva en este diario empieza con esta plantilla cuando el editor está vacío.',
+    diaryDefaultTemplateSummary: 'Plantilla: {name}',
+    diaryTemplateStarted: 'Empezada con la plantilla de este diario, {name}.',
+  },
 };

@@ -144,7 +144,7 @@ describe('ConfigService', () => {
     it('falls back to defaults for stored values the preferences form would refuse', async () => {
       settingRepository.find.mockResolvedValue([
         { key: 'theme', value: 'purple' },
-        { key: 'language', value: 'es' },
+        { key: 'language', value: 'de' },
         { key: 'fontColor', value: 'red' },
         { key: 'lineSpacing', value: '3' },
         { key: 'letterSpacing', value: 'huge' },

@@ -34,4 +34,15 @@ export const messageDeletionTranslations: Record<Language, Record<MessageDeletio
       'Ses messages disparaissent de vos Messages seulement : {username} les garde. Si {username} vous écrit à nouveau, la conversation revient avec les nouveaux messages seulement.',
     conversationDeleteError: 'Cette conversation n’a pas pu être supprimée. Réessayez.',
   },
+  es: {
+    messageDelete: 'Eliminar este mensaje para ti',
+    messageDeleteTitle: '¿Eliminar este mensaje?',
+    messageDeleteConfirm: 'Solo sale de tu conversación: {username} lo sigue teniendo.',
+    messageDeleteError: 'No se pudo eliminar este mensaje. Vuelve a intentarlo.',
+    conversationDelete: 'Eliminar la conversación',
+    conversationDeleteTitle: '¿Eliminar esta conversación?',
+    conversationDeleteConfirm:
+      'Sus mensajes solo salen de tus Mensajes: {username} los sigue teniendo. Si {username} vuelve a escribir, la conversación vuelve solo con los mensajes nuevos.',
+    conversationDeleteError: 'No se pudo eliminar esta conversación. Vuelve a intentarlo.',
+  },
 };

@@ -10,7 +10,7 @@ export class StatsTopWordDto {
 
 /**
  * **Words you use most**: the words of this month's entries, in the writer's month (`today`), without
- * common English and French words, Markdown, links, addresses, @mentions and numbers.
+ * common English, French and Spanish words, Markdown, links, addresses, @mentions and numbers.
  */
 export class StatsTopWordsDto {
   @ApiProperty({ example: '2026-11', pattern: '^\\d{4}-\\d{2}$', description: 'The writer’s month (`YYYY-MM`), from `today`' })

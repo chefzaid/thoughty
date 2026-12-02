@@ -65,4 +65,27 @@ export const entryChatTranslations: Record<Language, Record<EntryChatTranslation
     entryChatOpenCited: 'Ouvrir cette entrée dans la lecture',
     entryChatFailed: 'L’IA n’a pas pu répondre. Vérifiez votre clé API OpenRouter et réessayez.',
   },
+  es: {
+    entryChatOpen: 'Conversar',
+    entryChatOpenHint:
+      'Conversa con la IA sobre las entradas de los filtros actuales; cita las entradas en las que se basa',
+    entryChatEmpty: 'Ninguna entrada coincide con estos filtros, así que no hay nada de qué hablar.',
+    entryChatTitle: 'Conversar sobre estas entradas',
+    entryChatIntro:
+      'La IA lee las entradas que muestran los filtros del diario, como máximo las {max} más recientes, y las cita por número.',
+    entryChatRange: 'Solo las entradas con fecha',
+    entryChatFrom: 'Desde',
+    entryChatTo: 'Hasta',
+    entryChatRangeLocked: 'Empieza una conversación nueva para cambiar las fechas.',
+    entryChatNotKept: 'Pregunta sobre temas, cambios o patrones en estas entradas. Esta conversación no se guarda.',
+    entryChatPlaceholder: 'Pregunta algo sobre estas entradas...',
+    entryChatNewConversation: 'Nueva conversación',
+    entryChatRead_one: 'Leyó {count} entrada',
+    entryChatRead_other: 'Leyó {count} entradas',
+    entryChatReadNewest_one: 'Leyó {count} entrada, la más reciente de {total}',
+    entryChatReadNewest_other: 'Leyó {count} entradas, las más recientes de {total}',
+    entryChatCited: 'Entradas citadas',
+    entryChatOpenCited: 'Abrir esta entrada en el lector',
+    entryChatFailed: 'La IA no pudo responder. Revisa tu clave de API de OpenRouter y vuelve a intentarlo.',
+  },
 };

@@ -110,4 +110,46 @@ export const publicLibraryTranslations: Record<Language, Record<PublicLibraryTra
     templatesPageOpen: 'Ouvrir votre journal',
     templatesPageQuestionsLink: 'Vous écrivez l’histoire d’une vie ? Voir les questions de mémoires',
   },
+  es: {
+    footerMemoirQuestions: 'Preguntas para las memorias',
+    footerJournalTemplates: 'Plantillas de diario',
+    questionsPageMetaTitle: 'Preguntas de memorias para hacer a tus padres, y a ti',
+    questionsPageMetaDescription:
+      'Todas las preguntas de las memorias guiadas de Thoughty, capítulo a capítulo desde la infancia hasta las lecciones de una vida, para hacérselas a un padre, una madre, un abuelo o una abuela, o para responderlas tú.',
+    questionsPageEyebrow: 'Memorias guiadas',
+    questionsPageTitle: 'Preguntas para hacer a tus padres, y a ti.',
+    questionsPageSubtitle:
+      'Las buenas preguntas recuperan las historias que, de otro modo, se perderían. Hazlas en la mesa o por teléfono, o respóndelas tú, una por semana.',
+    questionsPageYearTitle: 'Un año de preguntas',
+    questionsPageYearCount_one: '{count} pregunta, una por semana, en el orden de una vida.',
+    questionsPageYearCount_other: '{count} preguntas, una por semana, en el orden de una vida.',
+    questionsPageThemesTitle: 'Temas que añadir',
+    questionsPageThemesHint: 'Capítulos que una persona añade a su año cuando forman parte de su historia.',
+    questionsPageLoading: 'Cargando las preguntas...',
+    questionsPageError: 'No se pudieron cargar las preguntas. Vuelve a intentarlo en un momento.',
+    questionsPageRetry: 'Volver a intentarlo',
+    questionsPageCtaTitle: 'Convierte las respuestas en un libro',
+    questionsPageCtaBody:
+      'Thoughty trae una pregunta por semana, guarda cada respuesta en privado y convierte las respuestas en un libro para imprimir o compartir.',
+    questionsPageStart: 'Empieza tus memorias',
+    questionsPageOpen: 'Abre tus memorias',
+    questionsPageTemplatesLink: '¿Prefieres llevar un diario? Mira las plantillas de diario',
+    templatesPageMetaTitle: 'Plantillas e ideas para tu diario',
+    templatesPageMetaDescription:
+      'Plantillas de diario gratuitas de Thoughty: gratitud, reflexión del día, intenciones de la mañana, repaso semanal, notas de decisión, una carta a tu yo del futuro y más, cada una con sus preguntas.',
+    templatesPageEyebrow: 'Plantillas de diario',
+    templatesPageTitle: 'Plantillas de diario para los días en que no sabes por dónde empezar.',
+    templatesPageSubtitle:
+      'Cada plantilla abre una entrada nueva con algunas preguntas que responder, desde una breve lista de gratitud hasta una carta a tu yo del futuro.',
+    templatesPageListLabel: 'Plantillas',
+    templatesPageTagsLabel: 'Etiquetas',
+    templatesPageSeal_one: 'Ofrece sellar la entrada como cápsula del tiempo durante {count} año.',
+    templatesPageSeal_other: 'Ofrece sellar la entrada como cápsula del tiempo durante {count} años.',
+    templatesPageCtaTitle: 'Escribe con una plantilla',
+    templatesPageCtaBody:
+      'Elige una al escribir una entrada, convierte una en la predeterminada de un diario, o escribe la tuya.',
+    templatesPageStart: 'Empieza tu diario',
+    templatesPageOpen: 'Abre tu diario',
+    templatesPageQuestionsLink: '¿Escribes la historia de una vida? Mira las preguntas para las memorias',
+  },
 };

@@ -21,4 +21,11 @@ describe('buildMemoirQuestionEmail', () => {
     expect(email.question).toBe('Which journey changed the way you saw the world?');
     expect(email.actionUrl).toBe('http://localhost:5173/memoir?question=places-journey');
   });
+
+  it('writes the whole email in English for Spanish writers, whose emails are not written in Spanish yet', () => {
+    const email = buildMemoirQuestionEmail(question, 'es', 'http://localhost:5173');
+
+    expect(email.subject).toBe('Your memoir question for this week');
+    expect(email.question).toBe('Which journey changed the way you saw the world?');
+  });
 });

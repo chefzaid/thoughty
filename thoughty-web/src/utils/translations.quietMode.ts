@@ -23,4 +23,13 @@ export const quietModeTranslations: Record<Language, Record<QuietModeTranslation
     quietModeComments: 'Commentaires',
     quietModeMemoirTitle: 'Votre livre de mémoires',
   },
+  es: {
+    quietModeSetting: 'Modo tranquilo',
+    quietModeSettingDescription:
+      'Oculta en todas partes las rachas, insignias, karma, me gusta, recuentos de palabras y de entradas, y el progreso de los objetivos. Tus entradas y todo lo demás se quedan.',
+    quietModeNote:
+      'El modo tranquilo está activado, así que aquí se ocultan los recuentos y los objetivos. Puedes desactivarlo en Apariencia, en tu perfil.',
+    quietModeComments: 'Comentarios',
+    quietModeMemoirTitle: 'Tu libro de memorias',
+  },
 };

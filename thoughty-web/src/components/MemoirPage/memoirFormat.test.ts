@@ -6,9 +6,10 @@ import { browserTimeZone, formatDeliveryDate, formatMemoirDay, localize, todayIn
 describe('memoirFormat', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('uses the French copy when there is one', () => {
-    expect(localize({ en: 'Childhood', fr: 'Enfance' }, 'fr')).toBe('Enfance');
-    expect(localize({ en: 'Childhood', fr: '' }, 'fr')).toBe('Childhood');
+  it('uses the copy in the reader’s language when there is one', () => {
+    expect(localize({ en: 'Childhood', fr: 'Enfance', es: 'Infancia' }, 'fr')).toBe('Enfance');
+    expect(localize({ en: 'Childhood', fr: 'Enfance', es: 'Infancia' }, 'es')).toBe('Infancia');
+    expect(localize({ en: 'Childhood', fr: '', es: '' }, 'fr')).toBe('Childhood');
   });
 
   it('names weekdays in the interface language, Monday first', () => {

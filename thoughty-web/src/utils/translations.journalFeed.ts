@@ -38,4 +38,17 @@ export const journalFeedTranslations: Record<Language, Record<JournalFeedTransla
     selectAllLoaded_one: 'Sélectionner l’entrée chargée ({total} correspondent)',
     selectAllLoaded_other: 'Sélectionner les {count} entrées chargées ({total} correspondent)',
   },
+  es: {
+    journalFeedLabel: 'Entradas del diario',
+    loadNewerEntries: 'Mostrar entradas más recientes',
+    loadingMoreEntries: 'Cargando más entradas…',
+    journalFeedEnd: 'No hay más entradas que cargar.',
+    journalFeedLoadError: 'No se pudieron cargar las entradas.',
+    journalFeedLoaded_one: 'Se cargó {count} entrada más; se muestran {shown} de {total}.',
+    journalFeedLoaded_other: 'Se cargaron {count} entradas más; se muestran {shown} de {total}.',
+    journalFeedHint:
+      'Las flechas izquierda y derecha pasan a la entrada anterior y a la siguiente; se cargan más entradas en cada extremo.',
+    selectAllLoaded_one: 'Seleccionar la entrada cargada ({total} coinciden)',
+    selectAllLoaded_other: 'Seleccionar las {count} entradas cargadas ({total} coinciden)',
+  },
 };

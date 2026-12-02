@@ -27,7 +27,7 @@ const PATH_OF_PAGE: Record<NavPage, string> = {
 
 const GROUPS = ['Journaling', 'Social', 'Insights', 'Data', 'Admin'] as const;
 
-async function signIn(page: Page, config: { theme?: 'dark' | 'light'; language?: 'en' | 'fr' } = {}, isAdmin = true) {
+async function signIn(page: Page, config: { theme?: 'dark' | 'light'; language?: 'en' | 'fr' | 'es' } = {}, isAdmin = true) {
   const { state } = await setupMockApp(page, {
     startAuthenticated: true,
     config: { name: LONG_NAME, ...config },
@@ -240,6 +240,30 @@ test.describe('Navigation groups', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Corbeille' })).toBeVisible();
   });
 
+  test('speaks Spanish', async ({ page }) => {
+    await signIn(page, { language: 'es' });
+    await page.goto('/journal');
+    for (const group of ['Escritura', 'Social', 'Análisis', 'Datos', 'Administración']) {
+      await expect(navGroupButton(page, group)).toBeVisible();
+    }
+    await goToView(page, 'Etiquetas', 'es');
+    await expect(page).toHaveURL(/\/tags(\?|$)/);
+    await expect(navGroupButton(page, 'Datos')).toHaveClass(/\bactive\b/);
+    await page.getByRole('navigation').getByRole('button', { name: 'Thoughty, ir al diario', exact: true }).click();
+    await expect(page).toHaveURL(/\/journal(\?|$)/);
+
+    for (const [label, path] of [
+      ['Memorias', '/memoir'], ['Tareas', '/tasks'], ['Feed', '/feed'], ['Mensajes', '/messages'], ['Personas', '/people'],
+      ['Estadísticas', '/stats'], ['Resumen del año', '/review'], ['Gestionar diarios', '/diaries'],
+      ['Importar/Exportar', '/import-export'], ['Configuración de la aplicación', '/admin/settings'],
+    ] as const) {
+      await goToView(page, label, 'es');
+      await expect(page).toHaveURL(new RegExp(`${path.replaceAll('/', '\\/')}(\\?|$)`));
+    }
+    await goToView(page, 'Papelera', 'es');
+    await expect(page.getByRole('heading', { level: 1, name: 'Papelera' })).toBeVisible();
+  });
+
   for (const theme of ['dark', 'light'] as const) {
     test(`${theme} theme: no accessibility violations with a group open`, async ({ page }) => {
       await signIn(page, { theme });
@@ -255,7 +279,7 @@ test.describe('Navigation groups', () => {
     });
   }
 
-  for (const language of ['en', 'fr'] as const) {
+  for (const language of ['en', 'fr', 'es'] as const) {
     for (const width of [1280, 1440, 1470, 375]) {
       test(`${language} at ${width}px: nothing overlaps or leaves the nav`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });

@@ -120,4 +120,43 @@ export const bookSourcesTranslations: Record<Language, Record<BookSourcesTransla
     bookPersonNote:
       "Toutes les entrées qui mentionnent {name}, depuis votre recherche enregistrée « {search} » : chaque nouvelle version ajoute ce que vous avez écrit depuis. Les capsules temporelles scellées et la corbeille restent à l'écart.",
   },
+  es: {
+    bookSourceLabel: "Entradas de",
+    bookSourceJournal: "Este diario ({diaryName})",
+    bookSourceSavedSearch: "Una búsqueda guardada",
+    bookSourceEntries: "Entradas elegidas a mano",
+    bookSavedSearchLabel: "Búsqueda guardada",
+    bookSavedSearchPlaceholder: "Elige una búsqueda guardada",
+    bookSavedSearchSemantic: "{name} (búsqueda por significado, no disponible)",
+    bookSavedSearchEmpty:
+      "Todavía no tienes búsquedas guardadas. Guarda una búsqueda en el diario para crear un libro a partir de ella.",
+    bookSavedSearchHint:
+      "El libro toma las entradas que esta búsqueda encuentra cuando se crea, así que una versión nueva añade lo que la búsqueda haya encontrado desde entonces.",
+    bookPickedCount_one: "{count} entrada elegida",
+    bookPickedCount_other: "{count} entradas elegidas",
+    bookPickedEmpty: "Todavía no hay entradas elegidas. En el diario, selecciona entradas y elige Crear un libro.",
+    bookPickedHint:
+      "Quita lo que sobre. Para añadir entradas, selecciónalas en el diario y vuelve a elegir Crear un libro.",
+    bookPickedLoading: "Cargando las entradas elegidas...",
+    bookPickedLoadError: "No se pudieron cargar las entradas elegidas",
+    bookPickedRemove: "Quitar {entry} del libro",
+    bookPickedClear: "Quitar todas",
+    bookPickedMissing: "Ya no está disponible (eliminada o en la papelera)",
+    bookPickedMissingEntry: "Entrada n.º {id}",
+    bookTitlePlaceholderSavedSearch: "Por defecto, el nombre de la búsqueda guardada",
+    bookTitlePlaceholderEntries: "Ponle un título a tu libro",
+    bookChapterModeSingle: "Un solo capítulo",
+    bookVersionSourceJournal: "Del diario",
+    bookVersionSourceSavedSearch: "De la búsqueda guardada {name}",
+    bookVersionSourceEntries_one: "{count} entrada elegida a mano",
+    bookVersionSourceEntries_other: "{count} entradas elegidas a mano",
+    bookVersionUseEntries: "Usar estas entradas",
+    bookVersionUseEntriesLabel: "Usar las entradas de la versión {version}",
+    bulkMakeBook: "Crear un libro",
+    personMakeBookLabel: "Crear un libro sobre {name}",
+    personBookSearchName: "Libro sobre {name}",
+    bookPersonDedication: "Para {name}",
+    bookPersonNote:
+      "Todas las entradas que mencionan a {name}, a partir de tu búsqueda guardada «{search}», así que cada versión nueva añade lo que hayas escrito desde entonces. Las cápsulas del tiempo selladas y la papelera quedan fuera.",
+  },
 };

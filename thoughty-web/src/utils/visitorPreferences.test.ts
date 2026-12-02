@@ -18,7 +18,11 @@ describe('visitorPreferences', () => {
     localStorage.clear();
   });
 
-  it('reads the first English or French language the browser lists, English otherwise', () => {
+  it('reads the first English, French or Spanish language the browser lists, English otherwise', () => {
+    expect(browserLanguage(['es-MX', 'en'])).toBe('es');
+    expect(browserLanguage(['de-DE', 'es-419', 'fr'])).toBe('es');
+    expect(browserLanguage(['ES'])).toBe('es');
+    expect(browserLanguage(['spanish'])).toBe('en');
     expect(browserLanguage(['fr-FR', 'en'])).toBe('fr');
     expect(browserLanguage(['FR'])).toBe('fr');
     expect(browserLanguage(['de-DE', 'en-GB', 'fr'])).toBe('en');
@@ -61,6 +65,8 @@ describe('visitorPreferences', () => {
     rememberVisitorTheme('light');
     expect(storedVisitorLanguage()).toBe('fr');
     expect(storedVisitorTheme()).toBe('light');
+    rememberVisitorLanguage('es');
+    expect(storedVisitorLanguage()).toBe('es');
 
     localStorage.setItem('thoughty.visitorLanguage', 'de');
     localStorage.setItem('thoughty.visitorTheme', 'sepia');

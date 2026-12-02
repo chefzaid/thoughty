@@ -89,4 +89,42 @@ export const builtInTemplatesTranslations: Record<Language, Record<BuiltInTempla
     templateDreamLogName: 'Journal de rêves',
     templateDreamLogText: "Ce qui s'est passé dans le rêve :\n\nPersonnes, lieux et symboles :\n\nCe que j'ai ressenti au réveil :\n\nCe à quoi cela pourrait être lié dans ma vie :",
   },
+  es: {
+    templateGratitudeName: 'Diario de gratitud',
+    templateGratitudeText: 'Hoy agradezco:\n\n1. \n2. \n3. \n\nUn pequeño momento que quiero recordar:',
+    templateDailyReflectionName: 'Reflexión del día',
+    templateDailyReflectionText: '¿Qué pasó hoy?\n\n¿Qué aprendí?\n\n¿Qué quiero llevarme a mañana?',
+    templateMorningIntentionsName: 'Intenciones de la mañana',
+    templateMorningIntentionsText:
+      'Cómo me siento al empezar el día:\n\nLo único que haría de hoy un buen día:\n\nLo que podría interponerse, y cómo lo manejaré:\n\nCómo quiero estar presente para las personas que me rodean:',
+    templateWeeklyReviewName: 'Repaso semanal',
+    templateWeeklyReviewText:
+      '## Logros\n- \n\n## Lo que costó\n- \n\n## Lo que aprendí\n- \n\n## Lo que dejo ir\n- \n\n## Prioridades para la próxima semana\n1. \n2. \n3. ',
+    templateDecisionNotesName: 'Notas de decisión',
+    templateDecisionNotesText:
+      '## La decisión\n\n## Contexto\n\n## Opciones que consideré\n- \n\n## Lo que elegí y por qué\n\n## A lo que renuncio\n\n## Lo que me haría cambiar de opinión\n\n## Revisar el\n',
+    templateRantName: 'Desahógate',
+    templateRantText:
+      'Lo que me molesta (sin filtro, sin juicio):\n\n\nLo que hay realmente debajo:\n\nLo que depende de mí, y lo que no:\n\nAlgo amable que puedo hacer por mí ahora:',
+    templateWorryCheckName: 'Revisar una preocupación',
+    templateWorryCheckText:
+      'La situación:\n\nEl pensamiento que me da vueltas:\n\nCómo me hace sentir (y con qué intensidad, de 0 a 10):\n\nPruebas a favor:\n\nPruebas en contra:\n\nUna forma más equilibrada de verlo:',
+    templatePhilosophicalMusingName: 'Reflexión filosófica',
+    templatePhilosophicalMusingText:
+      'Una pregunta a la que siempre vuelvo:\n\nLo que creo ahora, y por qué:\n\nEl argumento más fuerte contra mi punto de vista:\n\nSi me equivoco, ¿qué cambia?\n\nDónde me quedo por ahora:',
+    templateLifeCheckInName: 'Balance de vida',
+    templateLifeCheckInText:
+      'Puntúa cada ámbito del 1 al 10 y añade una nota.\n\n- **Salud:** \n- **Relaciones:** \n- **Trabajo o propósito:** \n- **Dinero:** \n- **Crecimiento:** \n- **Diversión y descanso:** \n\nEl ámbito que necesita más atención:\n\nUn paso que daré este mes:',
+    templateValuesReflectionName: 'Reflexión sobre mis valores',
+    templateValuesReflectionText:
+      'Tres valores que más me importan ahora mismo:\n\n1. \n2. \n3. \n\nDónde los viví hace poco:\n\nDónde me alejé de ellos:\n\nCómo sería vivirlos más plenamente:',
+    templateLetterToFutureSelfName: 'Carta a mi yo del futuro',
+    templateLetterToFutureSelfText:
+      'Querido yo del futuro:\n\nAhora mismo, mi vida es así:\n\nLo que espero:\n\nLo que me da miedo:\n\nLo que quiero que recuerdes:\n\n',
+    templateUnsentLetterName: 'Carta sin enviar',
+    templateUnsentLetterText: 'Querido/a :\n\nLo que nunca llegué a decirte:\n\n',
+    templateDreamLogName: 'Diario de sueños',
+    templateDreamLogText:
+      'Lo que pasó en el sueño:\n\nPersonas, lugares y símbolos:\n\nCómo me sentí al despertar:\n\nCon qué podría estar relacionado en mi vida:',
+  },
 };

@@ -17,4 +17,9 @@ export const visitorPreferencesTranslations: Record<Language, Record<VisitorPref
     visitorThemeUseLight: "Utiliser le thème clair",
     visitorThemeUseDark: "Utiliser le thème sombre",
   },
+  es: {
+    visitorPreferencesLabel: "Idioma y tema",
+    visitorThemeUseLight: "Usar el tema claro",
+    visitorThemeUseDark: "Usar el tema oscuro",
+  },
 };

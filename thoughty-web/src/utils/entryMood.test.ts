@@ -49,6 +49,8 @@ describe('entryMood', () => {
   it('maps a typed curated word in either language back to its key, accents aside', () => {
     expect(resolveFeeling('Calme')).toBe('calm');
     expect(resolveFeeling('ANXIETE')).toBe('anxious');
+    expect(resolveFeeling('Ansiedad')).toBe('anxious');
+    expect(resolveFeeling('cansancio')).toBe('tired');
     expect(resolveFeeling('fierté')).toBe('proud');
     expect(resolveFeeling('Grateful')).toBe('grateful');
     expect(resolveFeeling('Nostalgic ')).toBe('nostalgic');

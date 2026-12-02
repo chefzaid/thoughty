@@ -57,6 +57,7 @@ describe('AppearanceSection', () => {
     render(<AppearanceSection {...defaultProps} />);
     expect(screen.getByTitle('English')).toBeInTheDocument();
     expect(screen.getByTitle('Français')).toBeInTheDocument();
+    expect(screen.getByTitle('Español')).toHaveAttribute('lang', 'es');
   });
 
   it('renders font customization controls and preview', () => {
@@ -120,6 +121,10 @@ describe('AppearanceSection', () => {
     await user.click(screen.getByTitle('Français'));
     expect(defaultProps.handleChange).toHaveBeenCalledWith({
       target: { name: 'language', value: 'fr' },
+    });
+    await user.click(screen.getByTitle('Español'));
+    expect(defaultProps.handleChange).toHaveBeenCalledWith({
+      target: { name: 'language', value: 'es' },
     });
   });
 

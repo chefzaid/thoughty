@@ -44,4 +44,25 @@ export const deviceSpeechTranslations: Record<Language, Record<DeviceSpeechTrans
     deviceSpeechRecordingUnavailable: "Cet enregistrement n'a pas pu être chargé depuis Thoughty pour le transcrire. Réessayez.",
     deviceSpeechFailed: "L'enregistrement n'a pas pu être transcrit sur cet appareil. Réessayez.",
   },
+  es: {
+    deviceSpeechQueued: 'Esperando para transcribirse en este dispositivo…',
+    deviceSpeechPreparing: 'Preparando el reconocimiento de voz en este dispositivo…',
+    deviceSpeechDownloading:
+      'Descargando el modelo de reconocimiento de voz en este dispositivo (solo la primera vez): {loaded} de {total} MB',
+    deviceSpeechDownloadLabel: 'Descarga del modelo de reconocimiento de voz',
+    deviceSpeechTranscribing: 'Transcribiendo en este dispositivo…',
+    deviceSpeechRetry: 'Volver a intentarlo',
+    deviceSpeechUnsupported:
+      'Este navegador no puede transcribir grabaciones en este dispositivo: necesita WebAssembly, Web Workers y Web Audio. Prueba con un navegador reciente, en una computadora si este teléfono o esta tableta no pueden.',
+    deviceSpeechDownloadFailed:
+      'No se pudo descargar el modelo de reconocimiento de voz en este dispositivo. Revisa tu conexión y vuelve a intentarlo.',
+    deviceSpeechOutOfMemory:
+      'Este dispositivo se quedó sin memoria al transcribir la grabación. Cierra otras pestañas o aplicaciones y vuelve a intentarlo, o prueba en una computadora.',
+    deviceSpeechUnreadableAudio:
+      'Este navegador no puede leer el formato de la grabación para transcribirla. Prueba con otro navegador.',
+    deviceSpeechNoWords: 'No se oyó ninguna palabra en esta grabación.',
+    deviceSpeechRecordingUnavailable:
+      'No se pudo cargar esta grabación desde Thoughty para transcribirla. Vuelve a intentarlo.',
+    deviceSpeechFailed: 'No se pudo transcribir la grabación en este dispositivo. Vuelve a intentarlo.',
+  },
 };

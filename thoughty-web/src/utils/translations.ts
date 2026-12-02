@@ -1,491 +1,280 @@
-import { apiErrorsTranslations, type ApiErrorTranslationKey } from "./translations.apiErrors";
+import { apiErrorsTranslations } from "./translations.apiErrors";
+import { journalApiErrorsTranslations } from "./translations.apiErrors.journal";
+import { featureApiErrorsTranslations } from "./translations.apiErrors.features";
+import { socialApiErrorsTranslations } from "./translations.apiErrors.social";
 import { importApiErrorsTranslations } from "./translations.apiErrors.import";
-import { appImportTranslations, type AppImportTranslationKey } from "./translations.appImport";
-import { memoirTranslations, type MemoirTranslationKey } from "./translations.memoir";
-import { memoirSimpleTranslations, type MemoirSimpleTranslationKey } from "./translations.memoirSimple";
-import { memoirPhotosTranslations, type MemoirPhotosTranslationKey } from "./translations.memoirPhotos";
-import { memoirFollowUpsTranslations, type MemoirFollowUpsTranslationKey } from "./translations.memoirFollowUps";
-import { welcomeTranslations, type WelcomeTranslationKey } from "./translations.welcome";
-import { publicLibraryTranslations, type PublicLibraryTranslationKey } from "./translations.publicLibrary";
-import { reviewTranslations, type ReviewTranslationKey } from "./translations.review";
-import { recycleBinTranslations, type RecycleBinTranslationKey } from "./translations.recycleBin";
-import { searchTranslations, type SearchTranslationKey } from "./translations.search";
-import { entryTitleTimeTranslations, type EntryTitleTimeTranslationKey } from "./translations.entryTitleTime";
-import { moodTranslations, type MoodTranslationKey } from "./translations.mood";
-import { writingTimesTranslations, type WritingTimesTranslationKey } from "./translations.writingTimes";
-import { recordsTranslations, type RecordsTranslationKey } from "./translations.records";
-import { topWordsTranslations, type TopWordsTranslationKey } from "./translations.topWords";
-import { weeklyReflectionTranslations, type WeeklyReflectionTranslationKey } from "./translations.weeklyReflection";
-import { taskListTranslations, type TaskListTranslationKey } from "./translations.taskList";
-import { openTasksTranslations, type OpenTasksTranslationKey } from "./translations.openTasks";
-import { promptCardsTranslations, type PromptCardsTranslationKey } from "./translations.promptCards";
-import { inlineImagesTranslations, type InlineImagesTranslationKey } from "./translations.inlineImages";
-import { videoAttachmentsTranslations, type VideoAttachmentsTranslationKey } from "./translations.videoAttachments";
-import { printTranslations, type PrintTranslationKey } from "./translations.print";
-import { rereadReminderTranslations, type RereadReminderTranslationKey } from "./translations.rereadReminder";
-import { moveToDiaryTranslations, type MoveToDiaryTranslationKey } from "./translations.moveToDiary";
-import { personDatesTranslations, type PersonDatesTranslationKey } from "./translations.personDates";
-import { personReachOutTranslations, type PersonReachOutTranslationKey } from "./translations.personReachOut";
-import { personNotesTranslations, type PersonNotesTranslationKey } from "./translations.personNotes";
-import { personGroupsTranslations, type PersonGroupsTranslationKey } from "./translations.personGroups";
-import { personMentionsTranslations, type PersonMentionsTranslationKey } from "./translations.personMentions";
-import { focusModeTranslations, type FocusModeTranslationKey } from "./translations.focusMode";
-import { composerDraftTranslations, type ComposerDraftTranslationKey } from "./translations.composerDraft";
-import { signUpTranslations, type SignUpTranslationKey } from "./translations.signUp";
-import { addEmailTranslations, type AddEmailTranslationKey } from "./translations.addEmail";
-import { visitorPreferencesTranslations, type VisitorPreferencesTranslationKey } from "./translations.visitorPreferences";
-import { passwordResetTranslations, type PasswordResetTranslationKey } from "./translations.passwordReset";
-import { dictationTranslations, type DictationTranslationKey } from "./translations.dictation";
-import { readerTranslations, type ReaderTranslationKey } from "./translations.reader";
-import { entryChatTranslations, type EntryChatTranslationKey } from "./translations.entryChat";
-import { privacyBlurTranslations, type PrivacyBlurTranslationKey } from "./translations.privacyBlur";
-import { contentLockTranslations, type ContentLockTranslationKey } from "./translations.contentLock";
-import { journalFeedTranslations, type JournalFeedTranslationKey } from "./translations.journalFeed";
-import { savedEntriesTranslations, type SavedEntriesTranslationKey } from "./translations.savedEntries";
-import { writerControlsTranslations, type WriterControlsTranslationKey } from "./translations.writerControls";
-import { sharedAiChatTranslations, type SharedAiChatTranslationKey } from "./translations.sharedAiChat";
-import { followApprovalTranslations, type FollowApprovalTranslationKey } from "./translations.followApproval";
-import { transparencyTranslations, type TransparencyTranslationKey } from "./translations.transparency";
-import { accountActivityTranslations, type AccountActivityTranslationKey } from "./translations.accountActivity";
-import { accessTokensTranslations, type AccessTokensTranslationKey } from "./translations.accessTokens";
-import { feedTopicsTranslations, type FeedTopicsTranslationKey } from "./translations.feedTopics";
-import { notificationsTranslations, type NotificationsTranslationKey } from "./translations.notifications";
-import { calendarEventsTranslations, type CalendarEventsTranslationKey } from "./translations.calendarEvents";
-import { messagesTranslations, type MessagesTranslationKey } from "./translations.messages";
-import { messageSharingTranslations, type MessageSharingTranslationKey } from "./translations.messageSharing";
-import { messageDeletionTranslations, type MessageDeletionTranslationKey } from "./translations.messageDeletion";
-import { groupConversationTranslations, type GroupConversationTranslationKey } from "./translations.groupConversations";
-import { sharedDiariesTranslations, type SharedDiariesTranslationKey } from "./translations.sharedDiaries";
-import { messageRequestsTranslations, type MessageRequestsTranslationKey } from "./translations.messageRequests";
-import { commentControlsTranslations, type CommentControlsTranslationKey } from "./translations.commentControls";
-import { peopleCheckTranslations, type PeopleCheckTranslationKey } from "./translations.peopleCheck";
-import { navigationTranslations, type NavigationTranslationKey } from "./translations.navigation";
-import { helpTranslations, type HelpTranslationKey } from "./translations.help";
-import { quickCaptureTranslations, type QuickCaptureTranslationKey } from "./translations.quickCapture";
-import { quietModeTranslations, type QuietModeTranslationKey } from "./translations.quietMode";
-import { featureFlagsTranslations, type FeatureFlagsTranslationKey } from "./translations.featureFlags";
-import { entryTemplatesTranslations, type EntryTemplatesTranslationKey } from "./translations.entryTemplates";
-import { diaryAiTranslations, type DiaryAiTranslationKey } from "./translations.diaryAi";
-import { localModelTranslations, type LocalModelTranslationKey } from "./translations.localModel";
-import { deviceSpeechTranslations, type DeviceSpeechTranslationKey } from "./translations.deviceSpeech";
-import { builtInTemplatesTranslations, type BuiltInTemplatesTranslationKey } from "./translations.builtInTemplates";
-import { markdownToolbarTranslations, type MarkdownToolbarTranslationKey } from "./translations.markdownToolbar";
-import { landingTranslations, type LandingTranslationKey } from "./translations.landing";
-import { aiChatTranslations, type AiChatTranslationKey } from "./translations.aiChat";
-import { entryActionsTranslations, type EntryActionsTranslationKey } from "./translations.entryActions";
-import { socialTranslations, type SocialTranslationKey } from "./translations.social";
-import { audiencesTranslations, type AudiencesTranslationKey } from "./translations.audiences";
-import { moderationTranslations, type ModerationTranslationKey } from "./translations.moderation";
-import { adminTranslations, type AdminTranslationKey } from "./translations.admin";
-import { appSettingsTranslations, type AppSettingsTranslationKey } from "./translations.appSettings";
-import { publicPagesTranslations, type PublicPagesTranslationKey } from "./translations.publicPages";
-import { searchFiltersTranslations, type SearchFiltersTranslationKey } from "./translations.searchFilters";
-import { savedSearchesTranslations, type SavedSearchesTranslationKey } from "./translations.savedSearches";
-import { lifeErasTranslations, type LifeErasTranslationKey } from "./translations.lifeEras";
-import { onThisDayEmailTranslations, type OnThisDayEmailTranslationKey } from "./translations.onThisDayEmail";
-import { monthlyRecapEmailTranslations, type MonthlyRecapEmailTranslationKey } from "./translations.monthlyRecapEmail";
-import { writingReminderEmailTranslations, type WritingReminderEmailTranslationKey } from "./translations.writingReminderEmail";
-import { writingReminderPushTranslations, type WritingReminderPushTranslationKey } from "./translations.writingReminderPush";
-import { yearReviewEmailTranslations, type YearReviewEmailTranslationKey } from "./translations.yearReviewEmail";
-import { optInEmailTranslations, type OptInEmailTranslationKey } from "./translations.optInEmail";
-import { timeCapsuleTranslations, type TimeCapsuleTranslationKey } from "./translations.timeCapsule";
-import { shareLinksTranslations, type ShareLinksTranslationKey } from "./translations.shareLinks";
-import { peopleTranslations, type PeopleTranslationKey } from "./translations.people";
-import { calendarTranslations, type CalendarTranslationKey } from "./translations.calendar";
-import { tagsTranslations, type TagsTranslationKey } from "./translations.tags";
-import { securityTranslations, type SecurityTranslationKey } from "./translations.security";
-import { settingsTranslations, type SettingsTranslationKey } from "./translations.settings";
-import { statsTranslations, type StatsTranslationKey } from "./translations.stats";
-import { importExportTranslations, type ImportExportTranslationKey } from "./translations.importExport";
-import { bookTranslations, type BookTranslationKey } from "./translations.book";
-import { bookSourcesTranslations, type BookSourcesTranslationKey } from "./translations.bookSources";
-import { bookPreviewTranslations, type BookPreviewTranslationKey } from "./translations.bookPreview";
-import { authTranslations, type AuthTranslationKey } from "./translations.auth";
-import { aiWritingTranslations, type AiWritingTranslationKey } from "./translations.aiWriting";
-import { aiSettingsTranslations, type AiSettingsTranslationKey } from "./translations.aiSettings";
-import { diariesTranslations, type DiariesTranslationKey } from "./translations.diaries";
-import { entryDiariesTranslations, type EntryDiariesTranslationKey } from "./translations.entryDiaries";
-import { writingGoalsTranslations, type WritingGoalsTranslationKey } from "./translations.writingGoals";
-import { writingStreakTranslations, type WritingStreakTranslationKey } from "./translations.writingStreak";
-import { comfortReadsTranslations, type ComfortReadsTranslationKey } from "./translations.comfortReads";
-import { entryLocationTranslations, type EntryLocationTranslationKey } from "./translations.entryLocation";
-import { readingNotesTranslations, type ReadingNotesTranslationKey } from "./translations.readingNotes";
-import { supportResourcesTranslations, type SupportResourcesTranslationKey } from "./translations.supportResources";
-import { shareImageTranslations, type ShareImageTranslationKey } from "./translations.shareImage";
-import { subscriptionTranslations, type SubscriptionTranslationKey } from "./translations.subscription";
-import { cloudSyncTranslations, type CloudSyncTranslationKey } from "./translations.cloudSync";
-import { journalTranslations, type JournalTranslationKey } from "./translations.journal";
-import { commonTranslations, type CommonTranslationKey } from "./translations.common";
+import { appImportTranslations } from "./translations.appImport";
+import { memoirTranslations } from "./translations.memoir";
+import { memoirSimpleTranslations } from "./translations.memoirSimple";
+import { memoirPhotosTranslations } from "./translations.memoirPhotos";
+import { memoirFollowUpsTranslations } from "./translations.memoirFollowUps";
+import { welcomeTranslations } from "./translations.welcome";
+import { publicLibraryTranslations } from "./translations.publicLibrary";
+import { reviewTranslations } from "./translations.review";
+import { recycleBinTranslations } from "./translations.recycleBin";
+import { searchTranslations } from "./translations.search";
+import { entryTitleTimeTranslations } from "./translations.entryTitleTime";
+import { moodTranslations } from "./translations.mood";
+import { writingTimesTranslations } from "./translations.writingTimes";
+import { recordsTranslations } from "./translations.records";
+import { topWordsTranslations } from "./translations.topWords";
+import { weeklyReflectionTranslations } from "./translations.weeklyReflection";
+import { taskListTranslations } from "./translations.taskList";
+import { openTasksTranslations } from "./translations.openTasks";
+import { promptCardsTranslations } from "./translations.promptCards";
+import { inlineImagesTranslations } from "./translations.inlineImages";
+import { videoAttachmentsTranslations } from "./translations.videoAttachments";
+import { printTranslations } from "./translations.print";
+import { rereadReminderTranslations } from "./translations.rereadReminder";
+import { moveToDiaryTranslations } from "./translations.moveToDiary";
+import { personDatesTranslations } from "./translations.personDates";
+import { personReachOutTranslations } from "./translations.personReachOut";
+import { personNotesTranslations } from "./translations.personNotes";
+import { personGroupsTranslations } from "./translations.personGroups";
+import { personMentionsTranslations } from "./translations.personMentions";
+import { focusModeTranslations } from "./translations.focusMode";
+import { composerDraftTranslations } from "./translations.composerDraft";
+import { signUpTranslations } from "./translations.signUp";
+import { addEmailTranslations } from "./translations.addEmail";
+import { visitorPreferencesTranslations } from "./translations.visitorPreferences";
+import { passwordResetTranslations } from "./translations.passwordReset";
+import { dictationTranslations } from "./translations.dictation";
+import { readerTranslations } from "./translations.reader";
+import { entryChatTranslations } from "./translations.entryChat";
+import { privacyBlurTranslations } from "./translations.privacyBlur";
+import { contentLockTranslations } from "./translations.contentLock";
+import { journalFeedTranslations } from "./translations.journalFeed";
+import { savedEntriesTranslations } from "./translations.savedEntries";
+import { writerControlsTranslations } from "./translations.writerControls";
+import { sharedAiChatTranslations } from "./translations.sharedAiChat";
+import { followApprovalTranslations } from "./translations.followApproval";
+import { transparencyTranslations } from "./translations.transparency";
+import { accountActivityTranslations } from "./translations.accountActivity";
+import { accessTokensTranslations } from "./translations.accessTokens";
+import { feedTopicsTranslations } from "./translations.feedTopics";
+import { notificationsTranslations } from "./translations.notifications";
+import { calendarEventsTranslations } from "./translations.calendarEvents";
+import { messagesTranslations } from "./translations.messages";
+import { messageSharingTranslations } from "./translations.messageSharing";
+import { messageDeletionTranslations } from "./translations.messageDeletion";
+import { groupConversationTranslations } from "./translations.groupConversations";
+import { sharedDiariesTranslations } from "./translations.sharedDiaries";
+import { messageRequestsTranslations } from "./translations.messageRequests";
+import { commentControlsTranslations } from "./translations.commentControls";
+import { peopleCheckTranslations } from "./translations.peopleCheck";
+import { navigationTranslations } from "./translations.navigation";
+import { helpTranslations } from "./translations.help";
+import { quickCaptureTranslations } from "./translations.quickCapture";
+import { quietModeTranslations } from "./translations.quietMode";
+import { featureFlagsTranslations } from "./translations.featureFlags";
+import { entryTemplatesTranslations } from "./translations.entryTemplates";
+import { diaryAiTranslations } from "./translations.diaryAi";
+import { localModelTranslations } from "./translations.localModel";
+import { deviceSpeechTranslations } from "./translations.deviceSpeech";
+import { builtInTemplatesTranslations } from "./translations.builtInTemplates";
+import { markdownToolbarTranslations } from "./translations.markdownToolbar";
+import { landingTranslations } from "./translations.landing";
+import { landingSectionsTranslations } from "./translations.landing.sections";
+import { aiChatTranslations } from "./translations.aiChat";
+import { entryActionsTranslations } from "./translations.entryActions";
+import { socialTranslations } from "./translations.social";
+import { audiencesTranslations } from "./translations.audiences";
+import { moderationTranslations } from "./translations.moderation";
+import { adminTranslations } from "./translations.admin";
+import { appSettingsTranslations } from "./translations.appSettings";
+import { publicPagesTranslations } from "./translations.publicPages";
+import { publicPagesContactTranslations } from "./translations.publicPages.contact";
+import { searchFiltersTranslations } from "./translations.searchFilters";
+import { savedSearchesTranslations } from "./translations.savedSearches";
+import { lifeErasTranslations } from "./translations.lifeEras";
+import { onThisDayEmailTranslations } from "./translations.onThisDayEmail";
+import { monthlyRecapEmailTranslations } from "./translations.monthlyRecapEmail";
+import { writingReminderEmailTranslations } from "./translations.writingReminderEmail";
+import { writingReminderPushTranslations } from "./translations.writingReminderPush";
+import { yearReviewEmailTranslations } from "./translations.yearReviewEmail";
+import { optInEmailTranslations } from "./translations.optInEmail";
+import { timeCapsuleTranslations } from "./translations.timeCapsule";
+import { shareLinksTranslations } from "./translations.shareLinks";
+import { peopleTranslations } from "./translations.people";
+import { calendarTranslations } from "./translations.calendar";
+import { tagsTranslations } from "./translations.tags";
+import { securityTranslations } from "./translations.security";
+import { settingsTranslations } from "./translations.settings";
+import { statsTranslations } from "./translations.stats";
+import { importExportTranslations } from "./translations.importExport";
+import { bookTranslations } from "./translations.book";
+import { bookSourcesTranslations } from "./translations.bookSources";
+import { bookPreviewTranslations } from "./translations.bookPreview";
+import { authTranslations } from "./translations.auth";
+import { aiWritingTranslations } from "./translations.aiWriting";
+import { aiSettingsTranslations } from "./translations.aiSettings";
+import { diariesTranslations } from "./translations.diaries";
+import { entryDiariesTranslations } from "./translations.entryDiaries";
+import { writingGoalsTranslations } from "./translations.writingGoals";
+import { writingStreakTranslations } from "./translations.writingStreak";
+import { comfortReadsTranslations } from "./translations.comfortReads";
+import { entryLocationTranslations } from "./translations.entryLocation";
+import { readingNotesTranslations } from "./translations.readingNotes";
+import { supportResourcesTranslations } from "./translations.supportResources";
+import { shareImageTranslations } from "./translations.shareImage";
+import { subscriptionTranslations } from "./translations.subscription";
+import { cloudSyncTranslations } from "./translations.cloudSync";
+import { journalTranslations } from "./translations.journal";
+import { commonTranslations } from "./translations.common";
 import { fillTranslationParams } from "./translationParams";
 import { currentAppLimits } from "./appLimits";
 
-/** Every key, merged from the feature files beside this one (translations.<feature>.ts). */
-export type TranslationKey =
-  | AddEmailTranslationKey
-  | VisitorPreferencesTranslationKey
-  | ApiErrorTranslationKey
-  | AppImportTranslationKey
-  | ReadingNotesTranslationKey
-  | MemoirTranslationKey
-  | MemoirSimpleTranslationKey
-  | MemoirPhotosTranslationKey
-  | MemoirFollowUpsTranslationKey
-  | WelcomeTranslationKey
-  | PublicLibraryTranslationKey
-  | ReviewTranslationKey
-  | RecycleBinTranslationKey
-  | SearchTranslationKey
-  | EntryTitleTimeTranslationKey
-  | MoodTranslationKey
-  | WritingTimesTranslationKey
-  | RecordsTranslationKey
-  | TopWordsTranslationKey
-  | WeeklyReflectionTranslationKey
-  | TaskListTranslationKey
-  | OpenTasksTranslationKey
-  | PromptCardsTranslationKey
-  | InlineImagesTranslationKey
-  | VideoAttachmentsTranslationKey
-  | PrintTranslationKey
-  | RereadReminderTranslationKey
-  | MoveToDiaryTranslationKey
-  | PersonDatesTranslationKey
-  | PersonReachOutTranslationKey
-  | PersonNotesTranslationKey
-  | PersonGroupsTranslationKey
-  | PersonMentionsTranslationKey
-  | FocusModeTranslationKey
-  | ComposerDraftTranslationKey
-  | SignUpTranslationKey
-  | PasswordResetTranslationKey
-  | DictationTranslationKey
-  | ReaderTranslationKey
-  | EntryChatTranslationKey
-  | PrivacyBlurTranslationKey
-  | ContentLockTranslationKey
-  | JournalFeedTranslationKey
-  | SavedEntriesTranslationKey
-  | WriterControlsTranslationKey
-  | SharedAiChatTranslationKey
-  | FollowApprovalTranslationKey
-  | TransparencyTranslationKey
-  | AccountActivityTranslationKey
-  | AccessTokensTranslationKey
-  | CommentControlsTranslationKey
-  | PeopleCheckTranslationKey
-  | FeedTopicsTranslationKey
-  | NotificationsTranslationKey
-  | CalendarEventsTranslationKey
-  | MessagesTranslationKey
-  | MessageSharingTranslationKey
-  | MessageDeletionTranslationKey
-  | GroupConversationTranslationKey
-  | SharedDiariesTranslationKey
-  | EntryDiariesTranslationKey
-  | MessageRequestsTranslationKey
-  | NavigationTranslationKey
-  | HelpTranslationKey
-  | QuickCaptureTranslationKey
-  | QuietModeTranslationKey
-  | FeatureFlagsTranslationKey
-  | EntryTemplatesTranslationKey
-  | DiaryAiTranslationKey
-  | LocalModelTranslationKey
-  | DeviceSpeechTranslationKey
-  | BuiltInTemplatesTranslationKey
-  | MarkdownToolbarTranslationKey
-  | LandingTranslationKey
-  | AiChatTranslationKey
-  | EntryActionsTranslationKey
-  | SocialTranslationKey
-  | AudiencesTranslationKey
-  | ModerationTranslationKey
-  | AdminTranslationKey
-  | AppSettingsTranslationKey
-  | PublicPagesTranslationKey
-  | SearchFiltersTranslationKey
-  | SavedSearchesTranslationKey
-  | LifeErasTranslationKey
-  | OnThisDayEmailTranslationKey
-  | MonthlyRecapEmailTranslationKey
-  | WritingReminderEmailTranslationKey
-  | WritingReminderPushTranslationKey
-  | YearReviewEmailTranslationKey
-  | OptInEmailTranslationKey
-  | TimeCapsuleTranslationKey
-  | ShareLinksTranslationKey
-  | PeopleTranslationKey
-  | CalendarTranslationKey
-  | TagsTranslationKey
-  | SecurityTranslationKey
-  | SettingsTranslationKey
-  | StatsTranslationKey
-  | ImportExportTranslationKey
-  | BookTranslationKey
-  | BookSourcesTranslationKey
-  | BookPreviewTranslationKey
-  | AuthTranslationKey
-  | AiWritingTranslationKey
-  | AiSettingsTranslationKey
-  | DiariesTranslationKey
-  | WritingGoalsTranslationKey
-  | WritingStreakTranslationKey
-  | ComfortReadsTranslationKey
-  | EntryLocationTranslationKey
-  | SupportResourcesTranslationKey
-  | ShareImageTranslationKey
-  | SubscriptionTranslationKey
-  | CloudSyncTranslationKey
-  | JournalTranslationKey
-  | CommonTranslationKey;
+/**
+ * The interface languages: English, French and Spanish. Each feature file beside this one
+ * (`translations.<feature>.ts`) holds its keys' text in every one of them.
+ */
+export const LANGUAGES = ["en", "fr", "es"] as const;
+export type Language = (typeof LANGUAGES)[number];
 
-export type Language = "en" | "fr";
+/** Every feature table, merged in this order (a key is defined in only one of them). */
+const FEATURE_TABLES = [
+  apiErrorsTranslations,
+  journalApiErrorsTranslations,
+  featureApiErrorsTranslations,
+  socialApiErrorsTranslations,
+  importApiErrorsTranslations,
+  appImportTranslations,
+  readingNotesTranslations,
+  memoirTranslations,
+  memoirSimpleTranslations,
+  memoirPhotosTranslations,
+  memoirFollowUpsTranslations,
+  welcomeTranslations,
+  publicLibraryTranslations,
+  reviewTranslations,
+  recycleBinTranslations,
+  searchTranslations,
+  entryTitleTimeTranslations,
+  moodTranslations,
+  writingTimesTranslations,
+  recordsTranslations,
+  topWordsTranslations,
+  weeklyReflectionTranslations,
+  taskListTranslations,
+  openTasksTranslations,
+  promptCardsTranslations,
+  inlineImagesTranslations,
+  videoAttachmentsTranslations,
+  printTranslations,
+  rereadReminderTranslations,
+  moveToDiaryTranslations,
+  personDatesTranslations,
+  personReachOutTranslations,
+  personNotesTranslations,
+  personGroupsTranslations,
+  personMentionsTranslations,
+  focusModeTranslations,
+  composerDraftTranslations,
+  signUpTranslations,
+  addEmailTranslations,
+  visitorPreferencesTranslations,
+  passwordResetTranslations,
+  dictationTranslations,
+  readerTranslations,
+  entryChatTranslations,
+  privacyBlurTranslations,
+  contentLockTranslations,
+  journalFeedTranslations,
+  savedEntriesTranslations,
+  writerControlsTranslations,
+  sharedAiChatTranslations,
+  followApprovalTranslations,
+  transparencyTranslations,
+  accountActivityTranslations,
+  accessTokensTranslations,
+  feedTopicsTranslations,
+  notificationsTranslations,
+  calendarEventsTranslations,
+  messagesTranslations,
+  messageSharingTranslations,
+  messageDeletionTranslations,
+  groupConversationTranslations,
+  sharedDiariesTranslations,
+  messageRequestsTranslations,
+  commentControlsTranslations,
+  peopleCheckTranslations,
+  navigationTranslations,
+  helpTranslations,
+  quickCaptureTranslations,
+  quietModeTranslations,
+  featureFlagsTranslations,
+  entryTemplatesTranslations,
+  diaryAiTranslations,
+  localModelTranslations,
+  deviceSpeechTranslations,
+  builtInTemplatesTranslations,
+  markdownToolbarTranslations,
+  landingTranslations,
+  landingSectionsTranslations,
+  aiChatTranslations,
+  entryActionsTranslations,
+  socialTranslations,
+  audiencesTranslations,
+  moderationTranslations,
+  adminTranslations,
+  appSettingsTranslations,
+  publicPagesTranslations,
+  publicPagesContactTranslations,
+  searchFiltersTranslations,
+  savedSearchesTranslations,
+  lifeErasTranslations,
+  onThisDayEmailTranslations,
+  monthlyRecapEmailTranslations,
+  writingReminderEmailTranslations,
+  writingReminderPushTranslations,
+  yearReviewEmailTranslations,
+  optInEmailTranslations,
+  timeCapsuleTranslations,
+  shareLinksTranslations,
+  peopleTranslations,
+  calendarTranslations,
+  tagsTranslations,
+  securityTranslations,
+  settingsTranslations,
+  statsTranslations,
+  importExportTranslations,
+  bookTranslations,
+  bookSourcesTranslations,
+  bookPreviewTranslations,
+  authTranslations,
+  aiWritingTranslations,
+  aiSettingsTranslations,
+  diariesTranslations,
+  entryDiariesTranslations,
+  writingGoalsTranslations,
+  writingStreakTranslations,
+  comfortReadsTranslations,
+  entryLocationTranslations,
+  supportResourcesTranslations,
+  shareImageTranslations,
+  subscriptionTranslations,
+  cloudSyncTranslations,
+  journalTranslations,
+  commonTranslations,
+] as const;
+
+type KeysOf<Table> = Table extends Record<Language, Record<infer Key, string>> ? Key : never;
+
+/** Every key, merged from the feature files beside this one (translations.<feature>.ts). */
+export type TranslationKey = KeysOf<(typeof FEATURE_TABLES)[number]>;
 
 export type TranslationParams = Record<string, string | number>;
 
 export type Translations = Record<Language, Record<TranslationKey, string>>;
 
+function mergedTable(language: Language): Record<TranslationKey, string> {
+  return Object.assign({}, ...FEATURE_TABLES.map((table) => table[language])) as Record<TranslationKey, string>;
+}
+
 export const translations: Translations = {
-  en: {
-    ...apiErrorsTranslations.en,
-    ...importApiErrorsTranslations.en,
-    ...appImportTranslations.en,
-    ...readingNotesTranslations.en,
-    ...memoirTranslations.en,
-    ...memoirSimpleTranslations.en,
-    ...memoirPhotosTranslations.en,
-    ...memoirFollowUpsTranslations.en,
-    ...welcomeTranslations.en,
-    ...publicLibraryTranslations.en,
-    ...reviewTranslations.en,
-    ...recycleBinTranslations.en,
-    ...searchTranslations.en,
-    ...entryTitleTimeTranslations.en,
-    ...moodTranslations.en,
-    ...writingTimesTranslations.en,
-    ...recordsTranslations.en,
-    ...topWordsTranslations.en,
-    ...weeklyReflectionTranslations.en,
-    ...taskListTranslations.en,
-    ...openTasksTranslations.en,
-    ...promptCardsTranslations.en,
-    ...inlineImagesTranslations.en,
-    ...videoAttachmentsTranslations.en,
-    ...printTranslations.en,
-    ...rereadReminderTranslations.en,
-    ...moveToDiaryTranslations.en,
-    ...personDatesTranslations.en,
-    ...personReachOutTranslations.en,
-    ...personNotesTranslations.en,
-    ...personGroupsTranslations.en,
-    ...personMentionsTranslations.en,
-    ...focusModeTranslations.en,
-    ...composerDraftTranslations.en,
-    ...signUpTranslations.en,
-    ...addEmailTranslations.en,
-    ...visitorPreferencesTranslations.en,
-    ...passwordResetTranslations.en,
-    ...dictationTranslations.en,
-    ...readerTranslations.en,
-    ...entryChatTranslations.en,
-    ...privacyBlurTranslations.en,
-    ...contentLockTranslations.en,
-    ...journalFeedTranslations.en,
-    ...savedEntriesTranslations.en,
-    ...writerControlsTranslations.en,
-    ...sharedAiChatTranslations.en,
-    ...followApprovalTranslations.en,
-    ...transparencyTranslations.en,
-    ...accountActivityTranslations.en,
-    ...accessTokensTranslations.en,
-    ...feedTopicsTranslations.en,
-    ...notificationsTranslations.en,
-    ...calendarEventsTranslations.en,
-    ...messagesTranslations.en,
-    ...messageSharingTranslations.en,
-    ...messageDeletionTranslations.en,
-    ...groupConversationTranslations.en,
-    ...sharedDiariesTranslations.en,
-    ...messageRequestsTranslations.en,
-    ...commentControlsTranslations.en,
-    ...peopleCheckTranslations.en,
-    ...navigationTranslations.en,
-    ...helpTranslations.en,
-    ...quickCaptureTranslations.en,
-    ...quietModeTranslations.en,
-    ...featureFlagsTranslations.en,
-    ...entryTemplatesTranslations.en,
-    ...diaryAiTranslations.en,
-    ...localModelTranslations.en,
-    ...deviceSpeechTranslations.en,
-    ...builtInTemplatesTranslations.en,
-    ...markdownToolbarTranslations.en,
-    ...landingTranslations.en,
-    ...aiChatTranslations.en,
-    ...entryActionsTranslations.en,
-    ...socialTranslations.en,
-    ...audiencesTranslations.en,
-    ...moderationTranslations.en,
-    ...adminTranslations.en,
-    ...appSettingsTranslations.en,
-    ...publicPagesTranslations.en,
-    ...searchFiltersTranslations.en,
-    ...savedSearchesTranslations.en,
-    ...lifeErasTranslations.en,
-    ...onThisDayEmailTranslations.en,
-    ...monthlyRecapEmailTranslations.en,
-    ...writingReminderEmailTranslations.en,
-    ...writingReminderPushTranslations.en,
-    ...yearReviewEmailTranslations.en,
-    ...optInEmailTranslations.en,
-    ...timeCapsuleTranslations.en,
-    ...shareLinksTranslations.en,
-    ...peopleTranslations.en,
-    ...calendarTranslations.en,
-    ...tagsTranslations.en,
-    ...securityTranslations.en,
-    ...settingsTranslations.en,
-    ...statsTranslations.en,
-    ...importExportTranslations.en,
-    ...bookTranslations.en,
-    ...bookSourcesTranslations.en,
-    ...bookPreviewTranslations.en,
-    ...authTranslations.en,
-    ...aiWritingTranslations.en,
-    ...aiSettingsTranslations.en,
-    ...diariesTranslations.en,
-    ...entryDiariesTranslations.en,
-    ...writingGoalsTranslations.en,
-    ...writingStreakTranslations.en,
-    ...comfortReadsTranslations.en,
-    ...entryLocationTranslations.en,
-    ...supportResourcesTranslations.en,
-    ...shareImageTranslations.en,
-    ...subscriptionTranslations.en,
-    ...cloudSyncTranslations.en,
-    ...journalTranslations.en,
-    ...commonTranslations.en,
-  },
-  fr: {
-    ...apiErrorsTranslations.fr,
-    ...importApiErrorsTranslations.fr,
-    ...appImportTranslations.fr,
-    ...readingNotesTranslations.fr,
-    ...memoirTranslations.fr,
-    ...memoirSimpleTranslations.fr,
-    ...memoirPhotosTranslations.fr,
-    ...memoirFollowUpsTranslations.fr,
-    ...welcomeTranslations.fr,
-    ...publicLibraryTranslations.fr,
-    ...reviewTranslations.fr,
-    ...recycleBinTranslations.fr,
-    ...searchTranslations.fr,
-    ...entryTitleTimeTranslations.fr,
-    ...moodTranslations.fr,
-    ...writingTimesTranslations.fr,
-    ...recordsTranslations.fr,
-    ...topWordsTranslations.fr,
-    ...weeklyReflectionTranslations.fr,
-    ...taskListTranslations.fr,
-    ...openTasksTranslations.fr,
-    ...promptCardsTranslations.fr,
-    ...inlineImagesTranslations.fr,
-    ...videoAttachmentsTranslations.fr,
-    ...printTranslations.fr,
-    ...rereadReminderTranslations.fr,
-    ...moveToDiaryTranslations.fr,
-    ...personDatesTranslations.fr,
-    ...personReachOutTranslations.fr,
-    ...personNotesTranslations.fr,
-    ...personGroupsTranslations.fr,
-    ...personMentionsTranslations.fr,
-    ...focusModeTranslations.fr,
-    ...composerDraftTranslations.fr,
-    ...signUpTranslations.fr,
-    ...addEmailTranslations.fr,
-    ...visitorPreferencesTranslations.fr,
-    ...passwordResetTranslations.fr,
-    ...dictationTranslations.fr,
-    ...readerTranslations.fr,
-    ...entryChatTranslations.fr,
-    ...privacyBlurTranslations.fr,
-    ...contentLockTranslations.fr,
-    ...journalFeedTranslations.fr,
-    ...savedEntriesTranslations.fr,
-    ...writerControlsTranslations.fr,
-    ...sharedAiChatTranslations.fr,
-    ...followApprovalTranslations.fr,
-    ...transparencyTranslations.fr,
-    ...accountActivityTranslations.fr,
-    ...accessTokensTranslations.fr,
-    ...feedTopicsTranslations.fr,
-    ...notificationsTranslations.fr,
-    ...calendarEventsTranslations.fr,
-    ...messagesTranslations.fr,
-    ...messageSharingTranslations.fr,
-    ...messageDeletionTranslations.fr,
-    ...groupConversationTranslations.fr,
-    ...sharedDiariesTranslations.fr,
-    ...messageRequestsTranslations.fr,
-    ...commentControlsTranslations.fr,
-    ...peopleCheckTranslations.fr,
-    ...navigationTranslations.fr,
-    ...helpTranslations.fr,
-    ...quickCaptureTranslations.fr,
-    ...quietModeTranslations.fr,
-    ...featureFlagsTranslations.fr,
-    ...entryTemplatesTranslations.fr,
-    ...diaryAiTranslations.fr,
-    ...localModelTranslations.fr,
-    ...deviceSpeechTranslations.fr,
-    ...builtInTemplatesTranslations.fr,
-    ...markdownToolbarTranslations.fr,
-    ...landingTranslations.fr,
-    ...aiChatTranslations.fr,
-    ...entryActionsTranslations.fr,
-    ...socialTranslations.fr,
-    ...audiencesTranslations.fr,
-    ...moderationTranslations.fr,
-    ...adminTranslations.fr,
-    ...appSettingsTranslations.fr,
-    ...publicPagesTranslations.fr,
-    ...searchFiltersTranslations.fr,
-    ...savedSearchesTranslations.fr,
-    ...lifeErasTranslations.fr,
-    ...onThisDayEmailTranslations.fr,
-    ...monthlyRecapEmailTranslations.fr,
-    ...writingReminderEmailTranslations.fr,
-    ...writingReminderPushTranslations.fr,
-    ...yearReviewEmailTranslations.fr,
-    ...optInEmailTranslations.fr,
-    ...timeCapsuleTranslations.fr,
-    ...shareLinksTranslations.fr,
-    ...peopleTranslations.fr,
-    ...calendarTranslations.fr,
-    ...tagsTranslations.fr,
-    ...securityTranslations.fr,
-    ...settingsTranslations.fr,
-    ...statsTranslations.fr,
-    ...importExportTranslations.fr,
-    ...bookTranslations.fr,
-    ...bookSourcesTranslations.fr,
-    ...bookPreviewTranslations.fr,
-    ...authTranslations.fr,
-    ...aiWritingTranslations.fr,
-    ...aiSettingsTranslations.fr,
-    ...diariesTranslations.fr,
-    ...entryDiariesTranslations.fr,
-    ...writingGoalsTranslations.fr,
-    ...writingStreakTranslations.fr,
-    ...comfortReadsTranslations.fr,
-    ...entryLocationTranslations.fr,
-    ...supportResourcesTranslations.fr,
-    ...shareImageTranslations.fr,
-    ...subscriptionTranslations.fr,
-    ...cloudSyncTranslations.fr,
-    ...journalTranslations.fr,
-    ...commonTranslations.fr,
-  },
+  en: mergedTable("en"),
+  fr: mergedTable("fr"),
+  es: mergedTable("es"),
 };
 
 export const getTranslation = (lang: string, key: string, params: TranslationParams = {}): string => {

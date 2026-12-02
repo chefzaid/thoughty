@@ -89,4 +89,39 @@ export const diaryAiTranslations: Record<Language, Record<DiaryAiTranslationKey,
     aiConsentTranscriptionProvider: 'Il part chez OpenRouter, pour le modèle de transcription que Thoughty utilise.',
     aiConsentSend: 'Envoyer',
   },
+  es: {
+    diaryAiMode: 'IA',
+    diaryAiModeOn: 'Activada',
+    diaryAiModeOff: 'Desactivada',
+    diaryAiModeAsk: 'Preguntar cada vez',
+    diaryAiModeLocal: 'Solo mi propio modelo',
+    diaryAiModeHint:
+      'Con la IA desactivada, ninguna función de IA lee este diario: sus entradas, sus etiquetas y sus archivos quedan fuera de toda acción, chat, resumen y análisis de IA. Preguntar cada vez muestra exactamente lo que enviaría una acción de IA sobre una entrada, y no envía nada hasta que lo confirmas; las funciones que leen todo el diario dejan fuera este diario. Solo mi propio modelo envía Reformular, Etiquetar automáticamente y Resumir desde este navegador al servidor de modelos que tú gestionas (configúralo en Perfil › Configuración de la IA); la IA de Thoughty nunca lee el diario.',
+    diaryAiOffSummary: 'IA desactivada: ninguna función de IA lee este diario',
+    diaryAiAskSummary: 'La IA pregunta primero: cada solicitud muestra lo que envía',
+    diaryAiLocalSummary: 'Solo tu propio modelo: la IA de Thoughty nunca lee este diario',
+    diaryAiOffNotice: 'La IA está desactivada en este diario: ninguna función de IA lee sus entradas.',
+    diaryAiAskNotice:
+      'Este diario pregunta antes de cada solicitud a la IA, así que las funciones de IA que leen muchas entradas a la vez lo dejan fuera.',
+    diaryAiLocalNotice:
+      'Este diario usa solo tu propio modelo de IA, así que las funciones de IA de Thoughty que leen muchas entradas a la vez lo dejan fuera.',
+    diaryAiOffLeftOut:
+      'Se dejan fuera los diarios con la IA desactivada, que preguntan cada vez o que usan tu propio modelo.',
+    aiConsentTitle: '¿Enviar esto a la IA?',
+    aiConsentIntro:
+      'Este diario pregunta antes de cada solicitud a la IA. Esto es exactamente lo que se enviará, con las instrucciones de Thoughty para la tarea:',
+    aiConsentProvider: 'Va a OpenRouter, para el modelo {model}.',
+    aiConsentProviderDefault: 'Va a OpenRouter, para el modelo que Thoughty usa por defecto.',
+    aiConsentTags: 'Etiquetas que ya tiene',
+    aiConsentQuestion: 'La pregunta',
+    aiConsentAskedBefore: 'Preguntas ya propuestas',
+    aiConsentConversation: 'La conversación, con tu nuevo mensaje al final',
+    aiConsentYou: 'Tú:',
+    aiConsentAssistant: 'IA:',
+    aiConsentRecordingIntro:
+      'Este diario pregunta antes de cada solicitud a la IA. Esta grabación se enviará para convertirla en texto:',
+    aiConsentRecordingLength: '{name} ({length})',
+    aiConsentTranscriptionProvider: 'Va a OpenRouter, para el modelo de voz a texto que usa Thoughty.',
+    aiConsentSend: 'Enviar',
+  },
 };

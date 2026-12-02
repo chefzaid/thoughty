@@ -59,4 +59,25 @@ export const peopleCheckTranslations: Record<Language, Record<PeopleCheckTransla
     peopleCheckReplaced_other: 'Noms remplacés dans {count} entrées. Relisez-les avant de les partager.',
     peopleCheckReplaceFailed: 'Les noms n\'ont pas pu être remplacés dans toutes les entrées. Veuillez réessayer.',
   },
+  es: {
+    peopleCheckTitle: 'Personas en lo que compartes',
+    peopleCheckIntro: 'Al compartir, una mención es solo las palabras que escribiste: quien la lea verá estos nombres.',
+    peopleCheckMentions_one: '{count} mención',
+    peopleCheckMentions_other: '{count} menciones',
+    peopleCheckReplaceWith: 'Reemplazar {name} por',
+    peopleCheckInitials: 'Iniciales ({initials})',
+    peopleCheckWordFeminine: 'una amiga',
+    peopleCheckWordMasculine: 'un amigo',
+    peopleCheckKeep: 'Dejar como está',
+    peopleCheckReplace: 'Reemplazar',
+    peopleCheckShareAnyway: 'Compartir de todos modos',
+    peopleCheckNoteEditor:
+      'Reemplazar cambia el texto en el editor, sin compartirlo, para que puedas volver a leerlo antes.',
+    peopleCheckNoteSaved:
+      'Reemplazar guarda la entrada con las nuevas palabras, sin compartirla, para que puedas volver a leerla antes. Su texto anterior se queda en su historial, y una mención reemplazada ya no la vincula con la persona.',
+    peopleCheckNoteCard: 'Reemplazar solo cambia el texto de la tarjeta, no la entrada.',
+    peopleCheckReplaced_one: 'Nombres reemplazados en {count} entrada. Vuelve a leerla antes de compartirla.',
+    peopleCheckReplaced_other: 'Nombres reemplazados en {count} entradas. Vuelve a leerlas antes de compartirlas.',
+    peopleCheckReplaceFailed: 'No se pudieron reemplazar los nombres en todas las entradas. Vuelve a intentarlo.',
+  },
 };

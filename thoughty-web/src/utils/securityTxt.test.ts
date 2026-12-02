@@ -13,7 +13,7 @@ function fields(text: string): [string, string][] {
 }
 
 describe('security.txt', () => {
-  it('points reports to the Contact page, in English or French, and names its own address', () => {
+  it('points reports to the Contact page, in English, French or Spanish, and names its own address', () => {
     const text = buildSecurityTxt(ORIGIN, new Date('2026-11-26T15:30:00Z'));
 
     expect(SECURITY_TXT_PATH).toBe('/.well-known/security.txt');
@@ -22,7 +22,7 @@ describe('security.txt', () => {
     expect(fields(text)).toEqual([
       ['Contact', `${ORIGIN}/contact`],
       ['Expires', '2027-11-25T00:00:00.000Z'],
-      ['Preferred-Languages', 'en, fr'],
+      ['Preferred-Languages', 'en, fr, es'],
       ['Canonical', `${ORIGIN}/.well-known/security.txt`],
     ]);
   });

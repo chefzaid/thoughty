@@ -9,7 +9,7 @@ import {
 } from './speechRecognition';
 
 interface DictationOptions {
-    /** The app language (`en` or `fr`); speech is recognized as `en-US` or `fr-FR`. */
+    /** The app language (`en`, `fr` or `es`); speech is recognized as `en-US`, `fr-FR` or `es-ES`. */
     readonly language: string;
     /** Receives each phrase once the browser settles on it. */
     readonly onFinal: (transcript: string) => void;

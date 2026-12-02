@@ -192,7 +192,7 @@ export interface MockAppState {
   user: components["schemas"]["AuthUserDto"];
   config: {
     theme: "light" | "dark";
-    language: "en" | "fr";
+    language: "en" | "fr" | "es";
     autoTagMaxTags?: string | number;
     name?: string;
     bio?: string;

@@ -48,4 +48,21 @@ export const quickCaptureTranslations: Record<Language, Record<QuickCaptureTrans
     shareTargetFilesLost: 'Les fichiers partagés avec Thoughty n’ont pas pu être reçus. Partagez-les à nouveau.',
     shareTargetNotReceived: 'Thoughty n’a pas pu recevoir ce que vous avez partagé. Ouvrez Thoughty une fois, puis partagez-le à nouveau.',
   },
+  es: {
+    quickCapture: 'Captura rápida',
+    quickCaptureHint: 'Captura rápida (Ctrl+Shift+Espacio)',
+    quickCaptureDescription: 'Tu nota se guarda como una entrada privada de hoy en tu diario predeterminado.',
+    quickCaptureKeysHint: 'Intro añade una línea · Ctrl+Intro guarda',
+    quickCaptureOpenInFull: 'Abrir completo',
+    quickCaptureSaving: 'Guardando...',
+    quickCaptureSaved: 'Guardada como entrada privada de hoy.',
+    quickCaptureViewEntry: 'Ver la entrada',
+    shareTargetReplaceMessage:
+      'El formulario de nueva entrada ya contiene un borrador. Lo que compartiste con Thoughty reemplaza su texto, su título, sus etiquetas, su hora y su estado de ánimo, en una entrada privada con fecha de hoy.',
+    shareTargetFilesReplaceMessage:
+      'El formulario de nueva entrada ya contiene un borrador. Lo que compartiste con Thoughty reemplaza su texto, su título, sus etiquetas, su hora y su estado de ánimo, en una entrada privada con fecha de hoy, y los archivos que compartiste se le adjuntan.',
+    shareTargetFilesLost: 'No se pudieron recibir los archivos que compartiste con Thoughty. Vuelve a compartirlos.',
+    shareTargetNotReceived:
+      'Thoughty no pudo recibir lo que compartiste. Abre Thoughty una vez y vuelve a compartirlo.',
+  },
 };

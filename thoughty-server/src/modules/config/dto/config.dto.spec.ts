@@ -107,7 +107,7 @@ describe('UpdateConfigDto', () => {
 
   it.each([
     ['theme', 'purple'],
-    ['language', 'es'],
+    ['language', 'de'],
     ['defaultCommentPolicy', 'friends'],
     ['subscriptionPlan', 'enterprise'],
     ['highContrast', 'yes'],

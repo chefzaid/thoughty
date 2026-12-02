@@ -53,4 +53,22 @@ export const writingStreakTranslations: Record<Language, Record<WritingStreakTra
     streakCardSetting: "Carte de série d'écriture",
     streakCardSettingDescription: "Afficher vos jours d'affilée au-dessus du journal, et une invitation à reprendre là où vous en étiez après une pause",
   },
+  es: {
+    writingStreakRegion: "Racha de escritura",
+    writingStreakDays_one: "{count} día seguido",
+    writingStreakDays_other: "{count} días seguidos",
+    writingStreakWrittenToday: "La página de hoy ya está escrita. Qué bueno verte por aquí.",
+    writingStreakOpenToday: "La página de hoy está abierta para cuando te apetezca escribir.",
+    writingStreakResumeTitle: "Retoma donde lo dejaste",
+    writingStreakResumeIntro: "Qué bueno verte de nuevo. Tu última entrada es del {date}.",
+    writingStreakUntitled: "Entrada sin título",
+    writingStreakWriteNow: "Escribir ahora",
+    writingStreakReread: "Volver a leerla",
+    writingStreakDismiss: "Ocultar hasta mañana",
+    writingStreakDismissHint: "Oculta esta tarjeta hasta mañana. Puedes desactivarla en el Perfil.",
+    writingStreakLoadFailed: "No se pudo cargar tu racha de escritura.",
+    streakCardSetting: "Tarjeta de racha de escritura",
+    streakCardSettingDescription:
+      "Muestra tus días seguidos encima del diario, y te propone retomar donde lo dejaste después de una pausa",
+  },
 };

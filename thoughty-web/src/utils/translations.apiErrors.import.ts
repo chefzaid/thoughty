@@ -31,4 +31,22 @@ export const importApiErrorsTranslations: Record<Language, Record<ImportApiError
     apiError_IMPORT_ARCHIVE_TOO_LARGE: 'Ce fichier ZIP contient trop de fichiers ou se décompresse en trop de données pour un seul import. Exportez un journal à la fois.',
     apiError_APP_IMPORT_IN_PROGRESS: 'Ces entrées sont déjà en cours d’import.',
   },
+  es: {
+    apiError_IMPORT_CONTENT_REQUIRED: 'El archivo que quieres importar está vacío.',
+    apiError_IMPORT_FILE_TOO_LARGE: 'Este archivo supera el límite de importación.',
+    apiError_IMPORT_TOO_MANY_ENTRIES:
+      'Este archivo tiene más entradas de las que permite una importación. Divídelo y vuelve a intentarlo.',
+    apiError_IMPORT_CSV_NOT_THOUGHTY:
+      'Este archivo CSV no es una exportación de Thoughty: su primera línea no es el encabezado que escribe Thoughty. Solo se puede importar la exportación CSV de Thoughty.',
+    apiError_IMPORT_CSV_INVALID:
+      'Este archivo CSV está dañado: un campo entre comillas nunca se cierra. Vuelve a exportarlo desde Thoughty.',
+    apiError_IMPORT_ARCHIVE_INVALID:
+      'Este archivo no es un ZIP que Thoughty pueda leer: puede estar dañado, cifrado o comprimido de otra forma.',
+    apiError_IMPORT_ARCHIVE_NOT_THOUGHTY:
+      'Este archivo ZIP no contiene ninguna entrada de Thoughty. Elige el archivo Markdown (ZIP) que exportó Thoughty.',
+    apiError_IMPORT_ARCHIVE_UNSAFE: 'Este archivo ZIP contiene una ruta que sale de su carpeta, así que no se abrió.',
+    apiError_IMPORT_ARCHIVE_TOO_LARGE:
+      'Este archivo ZIP contiene demasiados archivos o descomprimido ocupa demasiado para una importación. Exporta un diario cada vez.',
+    apiError_APP_IMPORT_IN_PROGRESS: 'Estas entradas ya se están importando.',
+  },
 };

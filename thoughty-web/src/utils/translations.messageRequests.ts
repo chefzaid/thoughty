@@ -121,4 +121,46 @@ export const messageRequestsTranslations: Record<Language, Record<MessageRequest
     writeToWriterEmpty: 'Écrivez d’abord un message.',
     writeToWriterUnavailable: 'Vous ne pouvez pas écrire à {username} pour l’instant.',
   },
+  es: {
+    messageRequestsSetting: 'Aceptar solicitudes de mensaje de personas a las que no sigo',
+    messageRequestsSettingDescription:
+      'Una persona con la que no se siguen mutuamente y que puede ver tus entradas públicas puede enviarte un primer mensaje. Espera en Mensajes › Solicitudes, sin notificación, hasta que lo aceptes, lo rechaces o la bloquees. A nadie se le avisa de un rechazo, y no se envía ningún correo.',
+    messageRequestsSettingLoadError: 'No se pudieron cargar las solicitudes de mensaje.',
+    messageRequestsSettingSaveError: 'No se pudieron cambiar las solicitudes de mensaje. Vuelve a intentarlo.',
+    messageRequestsTurnedOn: 'Las solicitudes de mensaje están activadas.',
+    messageRequestsTurnedOff:
+      'Las solicitudes de mensaje están desactivadas. Las solicitudes que ya esperan se quedan en Solicitudes.',
+    messageRequestsTabs: 'Conversaciones y solicitudes de mensaje',
+    messageRequestsTab: 'Solicitudes',
+    messageRequestsTabCount_one: 'Solicitudes ({count})',
+    messageRequestsTabCount_other: 'Solicitudes ({count})',
+    messageRequestsEmpty:
+      'No hay solicitudes de mensaje. Actívalas en tu Perfil para que las personas a las que no sigues puedan escribirte primero.',
+    messageRequestsLoadError: 'No se pudieron cargar tus solicitudes de mensaje. Vuelve a intentarlo más tarde.',
+    messageRequestReceived:
+      '{username} no te sigue y te envió una solicitud de mensaje. Acéptala para responder; a nadie se le avisa si la rechazas.',
+    messageRequestSent:
+      'Tu solicitud de mensaje espera a que {username} la acepte. Podrás volver a escribir cuando lo haga.',
+    messageRequestAccept: 'Aceptar',
+    messageRequestDecline: 'Rechazar',
+    messageRequestBlock: 'Bloquear a {username}',
+    messageRequestDeclineTitle: '¿Rechazar esta solicitud?',
+    messageRequestDeclineMessage:
+      'La solicitud sale de tus Mensajes. A {username} no se le avisa, y no puede volver a escribirte hasta que se sigan mutuamente.',
+    messageRequestBlockTitle: '¿Bloquear a {username}?',
+    messageRequestBlockMessage:
+      'La solicitud se rechaza, y tú y {username} dejan de ver las entradas, los comentarios y los mensajes del otro. Puedes desbloquear a esta persona en tu Perfil.',
+    messageRequestActionError: 'No se pudo responder a esta solicitud. Vuelve a intentarlo.',
+    messageRequestListLabel: 'Solicitudes de mensaje',
+    writeToWriter: 'Escribir a {username}',
+    writeToWriterTitle: 'Escribir a {username}',
+    writeToWriterRule:
+      'Si no se siguen mutuamente, esto se envía como solicitud de mensaje: {username} solo lo lee si acepta solicitudes, y podrás volver a escribir cuando la acepte.',
+    writeToWriterMessage: 'Tu mensaje',
+    writeToWriterPlaceholder: 'Cuenta por qué escribes',
+    writeToWriterSend: 'Enviar',
+    writeToWriterSending: 'Enviando…',
+    writeToWriterEmpty: 'Escribe primero un mensaje.',
+    writeToWriterUnavailable: 'Por ahora no puedes escribir a {username}.',
+  },
 };

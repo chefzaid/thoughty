@@ -61,4 +61,26 @@ export const openTasksTranslations: Record<Language, Record<OpenTasksTranslation
     openTasksPrevious: 'Précédente',
     openTasksNext: 'Suivante',
   },
+  es: {
+    openTasksNav: 'Tareas',
+    openTasksTitle: 'Tareas pendientes',
+    openTasksIntro:
+      'Todas las tareas que quedan por hacer en tus entradas Markdown, las más recientes primero. Marca una aquí y también se marca en su entrada.',
+    openTasksLoading: 'Cargando tus tareas pendientes…',
+    openTasksLoadError: 'No se pudieron cargar tus tareas pendientes.',
+    openTasksRetry: 'Volver a intentarlo',
+    openTasksEmpty: 'No queda nada por hacer. Escribe «- [ ] algo que hacer» en una entrada Markdown y aparecerá aquí.',
+    openTasksEmptyDiary:
+      'No queda nada por hacer en este diario. Escribe «- [ ] algo que hacer» en una entrada Markdown y aparecerá aquí.',
+    openTasksCount_one: '{count} tarea pendiente',
+    openTasksCount_other: '{count} tareas pendientes',
+    openTasksOpenEntry: 'Abrir la entrada',
+    openTasksOpenEntryOf: 'Abrir la entrada del {date}',
+    openTasksTicked: 'Marcada: {task}',
+    openTasksUnticked: 'De nuevo en la lista: {task}',
+    openTasksPagination: 'Páginas de tareas pendientes',
+    openTasksPage: 'Página {page} de {total}',
+    openTasksPrevious: 'Anterior',
+    openTasksNext: 'Siguiente',
+  },
 };

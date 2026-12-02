@@ -11,6 +11,10 @@ describe('number formatting in the interface language', () => {
     expect(formatNumber(1500, 'en')).toBe('1,500');
     expect(formatNumber(1500, 'fr')).toBe(`1${NNBSP}500`);
     expect(formatNumber(2.5, 'fr')).toBe('2,5');
+    // Spanish groups from five digits, with a dot
+    expect(formatNumber(1500, 'es')).toBe('1500');
+    expect(formatNumber(12500, 'es')).toBe('12.500');
+    expect(formatNumber(2.5, 'es')).toBe('2,5');
   });
 
   it('writes AI costs in US dollars with two to four decimals', () => {
@@ -20,12 +24,14 @@ describe('number formatting in the interface language', () => {
     expect(formatUsd(1234.5, 'en')).toBe('$1,234.50');
     expect(formatUsd(0.05, 'fr')).toBe(`0,05${NBSP}$US`);
     expect(formatUsd(1234.5, 'fr')).toBe(`1${NNBSP}234,50${NBSP}$US`);
+    expect(formatUsd(0.05, 'es')).toBe(`0,05${NBSP}US$`);
   });
 
   it('writes a whole percentage with the language’s spacing', () => {
     expect(formatPercent(45, 'en')).toBe('45%');
     expect(formatPercent(45, 'fr')).toBe(`45${NBSP}%`);
     expect(formatPercent(150, 'en')).toBe('150%');
+    expect(formatPercent(45, 'es')).toBe(`45${NBSP}%`);
   });
 
   it('writes file sizes in the language’s units, with one decimal past a kilobyte', () => {
@@ -35,6 +41,9 @@ describe('number formatting in the interface language', () => {
     expect(formatFileSize(512, 'fr')).toBe('512 o');
     expect(formatFileSize(1536, 'fr')).toBe('1,5 Ko');
     expect(formatFileSize(2 * 1024 * 1024, 'fr')).toBe('2,0 Mo');
+    expect(formatFileSize(512, 'es')).toBe('512 B');
+    expect(formatFileSize(1536, 'es')).toBe('1,5 KB');
+    expect(formatFileSize(2 * 1024 * 1024, 'es')).toBe('2,0 MB');
   });
 
   it('keeps one formatter per language, so English and French never mix', () => {

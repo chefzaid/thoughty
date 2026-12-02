@@ -20,6 +20,7 @@ test.describe('Public pages in French under /fr/', () => {
       'canonical - /fr/about',
       'alternate en /about',
       'alternate fr /fr/about',
+      'alternate es /es/about',
       'alternate x-default /about',
     ]);
 
@@ -71,12 +72,16 @@ test.describe('Public pages in French under /fr/', () => {
     const xml = await sitemap.text();
     expect(xml).toContain(`<loc>${baseURL}/fr/about</loc>`);
     expect(xml).toContain(`<xhtml:link rel="alternate" hreflang="fr" href="${baseURL}/fr/memoir-questions"/>`);
+    expect(xml).toContain(`<loc>${baseURL}/es/about</loc>`);
+    expect(xml).toContain(`<xhtml:link rel="alternate" hreflang="es" href="${baseURL}/es/memoir-questions"/>`);
+    expect(xml).not.toContain('/es/help');
     expect(xml).not.toContain('/login');
 
     const robots = await page.request.get('/robots.txt');
     expect(robots.ok()).toBe(true);
     const text = await robots.text();
     expect(text).toContain('Allow: /fr/about');
+    expect(text).toContain('Allow: /es/about');
     expect(text).toContain('Disallow: /api/');
     expect(text).toContain('Disallow: /journal');
     expect(text).toContain(`Sitemap: ${baseURL}/sitemap.xml`);

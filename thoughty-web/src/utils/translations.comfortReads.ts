@@ -29,4 +29,14 @@ export const comfortReadsTranslations: Record<Language, Record<ComfortReadsTrans
     comfortReadsSetting: "Relectures douces les jours difficiles",
     comfortReadsSettingDescription: "Après une humeur très basse, vous proposer de relire quelques entrées favorites ou de gratitude, au plus une fois par jour",
   },
+  es: {
+    comfortReadsTitle: "Algunas páginas que guardaste con cariño",
+    comfortReadsIntro: "Si te apetece, aquí tienes entradas que marcaste como favoritas o que escribiste con gratitud.",
+    comfortReadsUntitled: "Entrada sin título",
+    comfortReadsNotNow: "Ahora no",
+    comfortReadsNotNowHint: "Guardarlas para otro día",
+    comfortReadsSetting: "Relecturas amables en los días difíciles",
+    comfortReadsSettingDescription:
+      "Cuando anotas un estado de ánimo muy bajo, te ofrece releer algunas de tus entradas favoritas o de gratitud, como mucho una vez al día",
+  },
 };

@@ -53,4 +53,22 @@ export const printTranslations: Record<Language, Record<PrintTranslationKey, str
     printAttached: 'Pièce jointe : {name}',
     printVideoFrame: 'Vidéo : {name}',
   },
+  es: {
+    printEntry: 'Imprimir',
+    printDay: 'Imprimir este día',
+    printDayOf: 'Imprimir este día, {date}',
+    printEntryTitle: 'Imprimir esta entrada',
+    printDayTitle: 'Imprimir este día',
+    printDayCount_one: '{count} entrada',
+    printDayCount_other: '{count} entradas',
+    printInclude: 'Imprimir también',
+    printIncludeMood: 'Estado de ánimo y emociones',
+    printIncludeTags: 'Etiquetas',
+    printHint:
+      'La fecha, el título, el texto y las imágenes se imprimen en una página blanca, sin la aplicación alrededor. Las cápsulas del tiempo selladas nunca se imprimen.',
+    printConfirm: 'Imprimir',
+    printPreparing: 'Preparando las páginas…',
+    printAttached: 'Adjunto: {name}',
+    printVideoFrame: 'Video: {name}',
+  },
 };

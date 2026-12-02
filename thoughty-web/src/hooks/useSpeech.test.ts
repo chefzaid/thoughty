@@ -116,6 +116,19 @@ describe('useSpeech', () => {
     expect(utterance.lang).toBe('fr-FR');
   });
 
+  it('speakEntry sets correct language for Spanish', () => {
+    const { result } = renderHook(() =>
+      useSpeech({ language: 'es', readDates: false })
+    );
+
+    act(() => {
+      result.current.speakEntry({ id: 1, content: 'Hola', date: '2024-01-15' });
+    });
+
+    const utterance = speakMock.mock.calls[0]![0];
+    expect(utterance.lang).toBe('es-ES');
+  });
+
   it('speakEntry sets correct language for English', () => {
     const { result } = renderHook(() =>
       useSpeech({ language: 'en', readDates: false })

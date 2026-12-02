@@ -15,7 +15,7 @@ export const MIN_WORD_USES = 2;
 
 /**
  * **Words you use most**: the words the writer used most this month, in one diary or all of them,
- * without common English and French words (`stats-words.ts`). Only this month's entries are read, from
+ * without common English, French and Spanish words (`stats-words.ts`). Only this month's entries are read, from
  * the first of the writer's month up to their day, so entries dated later wait for their day. The
  * recycle bin is left out, and so are sealed time capsules: their text waits in `time_capsules`, and
  * they are skipped by name too, so their words cannot show before they open.

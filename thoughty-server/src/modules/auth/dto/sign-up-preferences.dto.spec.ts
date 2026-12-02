@@ -7,7 +7,7 @@ const REGISTER = { email: 'writer@example.com', password: 'Password123!', userna
 
 describe('SignUpPreferencesDto', () => {
   it('takes each language and theme the app offers, and neither', async () => {
-    for (const language of ['en', 'fr']) {
+    for (const language of ['en', 'fr', 'es']) {
       for (const theme of ['light', 'dark']) {
         await expect(invalidPropertiesLikeApi(SignUpPreferencesDto, { language, theme })).resolves.toEqual([]);
       }
@@ -38,7 +38,7 @@ describe('SignUpPreferencesDto', () => {
     await expect(invalidPropertiesLikeApi(RegisterDto, { ...REGISTER, language: 'fr', theme: 'light' })).resolves.toEqual([]);
     await expect(invalidPropertiesLikeApi(RegisterDto, { ...REGISTER, theme: 'blue' })).resolves.toEqual(['theme']);
     await expect(
-      invalidPropertiesLikeApi(OAuthDto, { provider: 'google', credential: 'token', language: 'es' }),
+      invalidPropertiesLikeApi(OAuthDto, { provider: 'google', credential: 'token', language: 'de' }),
     ).resolves.toEqual(['language']);
   });
 });

@@ -29,4 +29,13 @@ export const navigationTranslations: Record<Language, Record<NavigationTranslati
     navYearInReview: 'Bilan de l’année',
     navBrandHome: 'Thoughty, aller au journal',
   },
+  es: {
+    navGroupJournaling: 'Escritura',
+    navGroupSocial: 'Social',
+    navGroupInsights: 'Análisis',
+    navGroupData: 'Datos',
+    navGroupAdmin: 'Administración',
+    navYearInReview: 'Resumen del año',
+    navBrandHome: 'Thoughty, ir al diario',
+  },
 };

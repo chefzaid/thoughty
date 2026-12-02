@@ -69,4 +69,29 @@ export const writingTimesTranslations: Record<Language, Record<WritingTimesTrans
     statsWritingTimesUntimedImportsQuiet:
       "Les entrées importées sans heure sont laissées de côté : elles ont été enregistrées à l’import, pas quand vous les avez écrites.",
   },
+  es: {
+    statsWritingTimesTitle: "Cuándo escribes",
+    statsWritingTimesIntro:
+      "A partir de la hora que diste a cada entrada, o la hora en que la escribiste si no tiene, en tu zona horaria ({zone}).",
+    statsWritingTimesEmpty:
+      "Cuando hayas escrito algunas entradas, aquí verás las horas y los días en que más escribes.",
+    statsWritingTimesSummary: "Escribes más a menudo hacia las {hour} h, y sobre todo el {weekday}.",
+    statsWritingTimesByHour: "Por hora del día",
+    statsWritingTimesByWeekday: "Por día de la semana",
+    statsWritingTimesHoursChart: "Entradas por hora del día: {hours}",
+    statsWritingTimesHour: "Hora",
+    statsWritingTimesWeekday: "Día",
+    statsWritingTimesHowOften: "Con qué frecuencia",
+    statsWritingTimesLevelValue: "{label}: {level}",
+    statsWritingTimesLevelMost: "muy a menudo",
+    statsWritingTimesLevelOften: "a menudo",
+    statsWritingTimesLevelSometimes: "de vez en cuando",
+    statsWritingTimesLevelNone: "todavía no",
+    statsWritingTimesUntimedImports_one:
+      "{count} entrada importada no tiene hora del día, así que se deja fuera: se guardó cuando la importaste, no cuando la escribiste.",
+    statsWritingTimesUntimedImports_other:
+      "{count} entradas importadas no tienen hora del día, así que se dejan fuera: se guardaron cuando las importaste, no cuando las escribiste.",
+    statsWritingTimesUntimedImportsQuiet:
+      "Las entradas importadas sin hora del día se dejan fuera: se guardaron cuando las importaste, no cuando las escribiste.",
+  },
 };

@@ -75,4 +75,29 @@ export const writingReminderEmailTranslations: Record<Language, Record<WritingRe
     diaryReminderLoadFailed: 'Les rappels d’écriture des journaux n’ont pas pu être chargés.',
     diaryReminderSaveFailed: 'Le rappel d’écriture du journal n’a pas pu être enregistré.',
   },
+  es: {
+    writingReminderEmailTitle: 'Recordatorio de escritura por correo',
+    writingReminderEmailIntro:
+      'Recibe un correo breve a la hora que elijas cada día en que todavía no hayas escrito, con la racha que una entrada mantendría y un enlace que abre el editor en el diario que elijas.',
+    writingReminderEmailEnable: 'Recordarme escribir por correo',
+    writingReminderEmailEnableDescription:
+      'Desactivado salvo que lo actives. Un día que ya tiene una entrada (en el diario que elijas, o en cualquier diario) no envía nada.',
+    writingReminderEmailPrivacy:
+      'El correo se envía solo a tu dirección verificada y no contiene nada de tu diario: ni títulos ni texto. El modo tranquilo deja fuera el recuento de la racha. Las entradas de la papelera no cuentan como escritura.',
+    writingReminderEmailNext: 'Próximo recordatorio posible: {date}.',
+    writingReminderEmailTurnedOn: 'Los correos de recordatorio de escritura están activados.',
+    writingReminderEmailTurnedOff: 'Los correos de recordatorio de escritura están desactivados.',
+    writingReminderEmailSaved: 'Ajustes del recordatorio de escritura guardados.',
+    writingReminderEmailLoadFailed: 'No se pudo cargar el ajuste del recordatorio de escritura.',
+    writingReminderEmailSaveFailed: 'No se pudo guardar el ajuste del recordatorio de escritura.',
+    writingReminderUnsubscribed:
+      'Ya no recibirás correos de recordatorio de escritura, ni desde tu perfil ni desde tus diarios. Puedes volver a activarlos cuando quieras en tu perfil o en Gestionar diarios.',
+    diaryReminder: 'Recordatorio de escritura',
+    diaryReminderProfile: 'Como en el Perfil',
+    diaryReminderHint:
+      'Elige una hora para recibir un correo de recordatorio solo para este diario, cada día sin una entrada en él, que abre el editor en él. Reemplaza el recordatorio del Perfil para este diario y usa su zona horaria.',
+    diaryReminderSummary: 'Recordatorio de escritura a las {time}',
+    diaryReminderLoadFailed: 'No se pudieron cargar los recordatorios de escritura de los diarios.',
+    diaryReminderSaveFailed: 'No se pudo guardar el recordatorio de escritura del diario.',
+  },
 };

@@ -9,6 +9,7 @@ import {
   DEFAULT_PAGE_LANGUAGE,
   getLocalizedPagePath,
   getLocalizedPublicPage,
+  getPageLanguages,
   type TranslationFunction,
 } from '../types';
 import type { Language } from '../utils/translations';
@@ -31,9 +32,11 @@ function PublicAppLayout({ children, t, visitorPreferences, preferredLanguage = 
   const navigate = useNavigate();
   const contentRef = useRef<HTMLDivElement>(null);
   // A localized public page is read in its path's language, and its English address is also every
-  // other language's: a reader who reads another is sent to their own
+  // other language's: a reader who reads another the page is written in is sent to their own
   const page = getLocalizedPublicPage(location.pathname);
+  const pageLanguages = page ? getPageLanguages(page.view) : [];
   const redirectTo = page?.language === DEFAULT_PAGE_LANGUAGE && preferredLanguage && preferredLanguage !== DEFAULT_PAGE_LANGUAGE
+    && pageLanguages.includes(preferredLanguage)
     ? getLocalizedPagePath(page, preferredLanguage)
     : null;
 
@@ -45,7 +48,8 @@ function PublicAppLayout({ children, t, visitorPreferences, preferredLanguage = 
     return <Redirect to={{ pathname: redirectTo, search: location.search, hash: location.hash }} replace />;
   }
 
-  // On a localized page the switch shows the path's language and opens the page's address in the other
+  // On a localized page the switch shows the path's language and the others the page is written in, and opens
+  // the page's address in the one picked
   const switchPreferences = visitorPreferences && page
     ? {
       ...visitorPreferences,
@@ -68,7 +72,7 @@ function PublicAppLayout({ children, t, visitorPreferences, preferredLanguage = 
       >
         {t('skipToContent')}
       </a>
-      {switchPreferences && <VisitorPreferencesSwitch preferences={switchPreferences} t={t} />}
+      {switchPreferences && <VisitorPreferencesSwitch preferences={switchPreferences} languages={page ? pageLanguages : undefined} t={t} />}
       <div id="public-page-content" ref={contentRef} tabIndex={-1}>
         {children}
       </div>

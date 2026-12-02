@@ -4598,7 +4598,7 @@ export interface components {
              * @description The language the visitor reads the pages in: a new account starts in it, and the sign-up email is written in it
              * @enum {string}
              */
-            language?: "en" | "fr";
+            language?: "en" | "fr" | "es";
             /**
              * @description The color theme the visitor sees: a new account starts in it
              * @enum {string}
@@ -4779,7 +4779,7 @@ export interface components {
              * @description The language the visitor reads the pages in: a new account starts in it, and the sign-up email is written in it
              * @enum {string}
              */
-            language?: "en" | "fr";
+            language?: "en" | "fr" | "es";
             /**
              * @description The color theme the visitor sees: a new account starts in it
              * @enum {string}
@@ -7167,7 +7167,7 @@ export interface components {
              * @description Interface language
              * @enum {string}
              */
-            language?: "en" | "fr";
+            language?: "en" | "fr" | "es";
             /**
              * @description Who may comment on public entries that have no choice of their own: everyone, followers only, or no one
              * @enum {string}
@@ -7336,7 +7336,7 @@ export interface components {
              * @description Interface language
              * @enum {string}
              */
-            language?: "en" | "fr";
+            language?: "en" | "fr" | "es";
             /** @description Maximum pinned entries */
             maxPinnedEntries?: string | number;
             /**
@@ -9639,7 +9639,7 @@ export interface components {
             writingTimes: components["schemas"]["StatsWritingTimesDto"];
             /** @description Personal records, each linking to its entry or day; the times are read in the writer’s time zone (`timeZone`) */
             records: components["schemas"]["StatsRecordsDto"];
-            /** @description The words used most in this month’s entries, in the writer’s month (`today`), without common English and French words */
+            /** @description The words used most in this month’s entries, in the writer’s month (`today`), without common English, French and Spanish words */
             topWords: components["schemas"]["StatsTopWordsDto"];
             /** @description Only for a shared diary picked (`diaryId`), whose stats count every member’s entries the reader may reach (never another member’s sealed or locked entry): each writer, most entries first. Goals, streaks and the AI analyses read the reader’s own entries only */
             writers?: components["schemas"]["StatsWriterDto"][];
@@ -14471,7 +14471,8 @@ export interface components {
         /**
          * @example {
          *       "en": "What did the home you grew up in look, sound, and smell like?",
-         *       "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+         *       "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+         *       "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
          *     }
          */
         LocalizedTextDto: {
@@ -14479,6 +14480,8 @@ export interface components {
             en: string;
             /** @example À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ? */
             fr: string;
+            /** @example ¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores? */
+            es: string;
         };
         /**
          * @example {
@@ -14497,7 +14500,8 @@ export interface components {
          *       "id": "childhood-home",
          *       "text": {
          *         "en": "What did the home you grew up in look, sound, and smell like?",
-         *         "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+         *         "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+         *         "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
          *       },
          *       "answer": {
          *         "entryId": 812,
@@ -14522,14 +14526,16 @@ export interface components {
          *       "id": "childhood",
          *       "title": {
          *         "en": "What did the home you grew up in look, sound, and smell like?",
-         *         "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+         *         "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+         *         "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
          *       },
          *       "questions": [
          *         {
          *           "id": "childhood-home",
          *           "text": {
          *             "en": "What did the home you grew up in look, sound, and smell like?",
-         *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+         *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+         *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
          *           },
          *           "answer": {
          *             "entryId": 812,
@@ -14551,7 +14557,8 @@ export interface components {
          *       "id": "migration",
          *       "title": {
          *         "en": "What did the home you grew up in look, sound, and smell like?",
-         *         "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+         *         "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+         *         "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
          *       },
          *       "questionCount": 7
          *     }
@@ -14615,14 +14622,16 @@ export interface components {
          *           "id": "childhood",
          *           "title": {
          *             "en": "What did the home you grew up in look, sound, and smell like?",
-         *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+         *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+         *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
          *           },
          *           "questions": [
          *             {
          *               "id": "childhood-home",
          *               "text": {
          *                 "en": "What did the home you grew up in look, sound, and smell like?",
-         *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+         *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+         *                 "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
          *               },
          *               "answer": {
          *                 "entryId": 812,
@@ -14638,7 +14647,8 @@ export interface components {
          *           "id": "migration",
          *           "title": {
          *             "en": "What did the home you grew up in look, sound, and smell like?",
-         *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+         *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+         *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
          *           },
          *           "questionCount": 7
          *         }
@@ -14903,7 +14913,8 @@ export interface components {
          *       "id": "childhood-home",
          *       "text": {
          *         "en": "What did the home you grew up in look, sound, and smell like?",
-         *         "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+         *         "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+         *         "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
          *       }
          *     }
          */
@@ -14917,7 +14928,8 @@ export interface components {
          *       "id": "childhood",
          *       "title": {
          *         "en": "What did the home you grew up in look, sound, and smell like?",
-         *         "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+         *         "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+         *         "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
          *       },
          *       "theme": false,
          *       "questions": [
@@ -14925,7 +14937,8 @@ export interface components {
          *           "id": "childhood-home",
          *           "text": {
          *             "en": "What did the home you grew up in look, sound, and smell like?",
-         *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+         *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+         *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
          *           }
          *         }
          *       ]
@@ -14949,7 +14962,8 @@ export interface components {
          *           "id": "childhood",
          *           "title": {
          *             "en": "What did the home you grew up in look, sound, and smell like?",
-         *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+         *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+         *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
          *           },
          *           "theme": false,
          *           "questions": [
@@ -14957,7 +14971,8 @@ export interface components {
          *               "id": "childhood-home",
          *               "text": {
          *                 "en": "What did the home you grew up in look, sound, and smell like?",
-         *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+         *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+         *                 "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
          *               }
          *             }
          *           ]
@@ -18011,7 +18026,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description The language the visitor reads the pages in: a new account starts in it, and the sign-up email is written in it */
-                language?: "en" | "fr";
+                language?: "en" | "fr" | "es";
                 /** @description The color theme the visitor sees: a new account starts in it */
                 theme?: "light" | "dark";
             };
@@ -35335,14 +35350,16 @@ export interface operations {
                      *           "id": "childhood",
                      *           "title": {
                      *             "en": "What did the home you grew up in look, sound, and smell like?",
-                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *           },
                      *           "questions": [
                      *             {
                      *               "id": "childhood-home",
                      *               "text": {
                      *                 "en": "What did the home you grew up in look, sound, and smell like?",
-                     *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *                 "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *               },
                      *               "answer": {
                      *                 "entryId": 812,
@@ -35358,7 +35375,8 @@ export interface operations {
                      *           "id": "migration",
                      *           "title": {
                      *             "en": "What did the home you grew up in look, sound, and smell like?",
-                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *           },
                      *           "questionCount": 7
                      *         }
@@ -35434,14 +35452,16 @@ export interface operations {
                      *           "id": "childhood",
                      *           "title": {
                      *             "en": "What did the home you grew up in look, sound, and smell like?",
-                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *           },
                      *           "questions": [
                      *             {
                      *               "id": "childhood-home",
                      *               "text": {
                      *                 "en": "What did the home you grew up in look, sound, and smell like?",
-                     *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *                 "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *               },
                      *               "answer": {
                      *                 "entryId": 812,
@@ -35457,7 +35477,8 @@ export interface operations {
                      *           "id": "migration",
                      *           "title": {
                      *             "en": "What did the home you grew up in look, sound, and smell like?",
-                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *           },
                      *           "questionCount": 7
                      *         }
@@ -35593,14 +35614,16 @@ export interface operations {
                      *           "id": "childhood",
                      *           "title": {
                      *             "en": "What did the home you grew up in look, sound, and smell like?",
-                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *           },
                      *           "questions": [
                      *             {
                      *               "id": "childhood-home",
                      *               "text": {
                      *                 "en": "What did the home you grew up in look, sound, and smell like?",
-                     *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *                 "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *               },
                      *               "answer": {
                      *                 "entryId": 812,
@@ -35616,7 +35639,8 @@ export interface operations {
                      *           "id": "migration",
                      *           "title": {
                      *             "en": "What did the home you grew up in look, sound, and smell like?",
-                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *           },
                      *           "questionCount": 7
                      *         }
@@ -35710,14 +35734,16 @@ export interface operations {
                      *           "id": "childhood",
                      *           "title": {
                      *             "en": "What did the home you grew up in look, sound, and smell like?",
-                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *           },
                      *           "questions": [
                      *             {
                      *               "id": "childhood-home",
                      *               "text": {
                      *                 "en": "What did the home you grew up in look, sound, and smell like?",
-                     *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *                 "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *               },
                      *               "answer": {
                      *                 "entryId": 812,
@@ -35733,7 +35759,8 @@ export interface operations {
                      *           "id": "migration",
                      *           "title": {
                      *             "en": "What did the home you grew up in look, sound, and smell like?",
-                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *           },
                      *           "questionCount": 7
                      *         }
@@ -35810,14 +35837,16 @@ export interface operations {
                      *           "id": "childhood",
                      *           "title": {
                      *             "en": "What did the home you grew up in look, sound, and smell like?",
-                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *           },
                      *           "questions": [
                      *             {
                      *               "id": "childhood-home",
                      *               "text": {
                      *                 "en": "What did the home you grew up in look, sound, and smell like?",
-                     *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *                 "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *               },
                      *               "answer": {
                      *                 "entryId": 812,
@@ -35833,7 +35862,8 @@ export interface operations {
                      *           "id": "migration",
                      *           "title": {
                      *             "en": "What did the home you grew up in look, sound, and smell like?",
-                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *           },
                      *           "questionCount": 7
                      *         }
@@ -36220,7 +36250,8 @@ export interface operations {
                      *           "id": "childhood",
                      *           "title": {
                      *             "en": "What did the home you grew up in look, sound, and smell like?",
-                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *             "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *             "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *           },
                      *           "theme": false,
                      *           "questions": [
@@ -36228,7 +36259,8 @@ export interface operations {
                      *               "id": "childhood-home",
                      *               "text": {
                      *                 "en": "What did the home you grew up in look, sound, and smell like?",
-                     *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?"
+                     *                 "fr": "À quoi ressemblait la maison de votre enfance : ses pièces, ses bruits, ses odeurs ?",
+                     *                 "es": "¿Cómo era la casa donde creciste: sus rincones, sus sonidos, sus olores?"
                      *               }
                      *             }
                      *           ]

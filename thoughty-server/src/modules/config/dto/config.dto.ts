@@ -17,7 +17,7 @@ const ToSettingText = () =>
 
 export const BOOLEAN_TEXT = ['true', 'false'] as const;
 /** The interface languages and color themes a writer may choose (`language`, `theme`). */
-export const APP_LANGUAGES = ['en', 'fr'] as const;
+export const APP_LANGUAGES = ['en', 'fr', 'es'] as const;
 export const APP_THEMES = ['light', 'dark'] as const;
 export type AppLanguage = (typeof APP_LANGUAGES)[number];
 export type AppTheme = (typeof APP_THEMES)[number];

@@ -50,4 +50,21 @@ export const yearReviewEmailTranslations: Record<Language, Record<YearReviewEmai
     yearReviewUnsubscribed:
       'Vous ne recevrez plus les e-mails de bilan de l’année. Vous pouvez les réactiver à tout moment dans votre profil.',
   },
+  es: {
+    yearReviewEmailTitle: 'Resumen del año por correo',
+    yearReviewEmailIntro:
+      'El 1 de enero, recibe un correo sobre el año que acaba de terminar: cuántas entradas, palabras y días de escritura, tu racha más larga y tu mes con más actividad, tus etiquetas principales, los estados de ánimo que anotaste y un enlace al resumen de ese año.',
+    yearReviewEmailEnable: 'Enviarme el resumen de mi año por correo',
+    yearReviewEmailEnableDescription: 'Desactivado salvo que lo actives. Un año sin entradas no envía nada.',
+    yearReviewEmailPrivacy:
+      'El correo se envía solo a tu dirección verificada y no contiene ningún texto de tus entradas, solo recuentos, nombres de etiquetas y estados de ánimo. Las entradas de la papelera y las entradas bloqueadas quedan fuera, y ninguna IA lee tus entradas.',
+    yearReviewEmailNext: 'Próximo correo posible: {date}.',
+    yearReviewEmailTurnedOn: 'Los correos del resumen del año están activados.',
+    yearReviewEmailTurnedOff: 'Los correos del resumen del año están desactivados.',
+    yearReviewEmailSaved: 'Ajustes del correo del resumen del año guardados.',
+    yearReviewEmailLoadFailed: 'No se pudo cargar el ajuste del correo del resumen del año.',
+    yearReviewEmailSaveFailed: 'No se pudo guardar el ajuste del correo del resumen del año.',
+    yearReviewUnsubscribed:
+      'Ya no recibirás los correos del resumen del año. Puedes volver a activarlos en tu perfil cuando quieras.',
+  },
 };

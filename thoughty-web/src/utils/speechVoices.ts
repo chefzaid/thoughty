@@ -1,9 +1,15 @@
+import { resolveLanguage } from './language';
+import type { Language } from './translations';
+
+/** The speech locale of each interface language, for the browser's recognition and voices. */
+const SPEECH_LOCALES: Record<Language, string> = { en: 'en-US', fr: 'fr-FR', es: 'es-ES' };
+
 export function getSpeechLang(language: string): string {
-  return language === 'fr' ? 'fr-FR' : 'en-US';
+  return SPEECH_LOCALES[resolveLanguage(language)];
 }
 
 function getLanguagePrefix(language: string): string {
-  return language === 'fr' ? 'fr' : 'en';
+  return resolveLanguage(language);
 }
 
 export function getSpeechVoicesForLanguage(

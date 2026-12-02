@@ -41,4 +41,18 @@ export const personGroupsTranslations: Record<Language, Record<PersonGroupsTrans
     peopleGroupAll: 'Tout le monde',
     peopleGroupOption: '{name} ({count})',
   },
+  es: {
+    personGroupsLabel: 'Grupos',
+    personGroupsHelp:
+      'Pon a {name} en tus propios grupos, como Amigos, Familia o Compañeros de trabajo, para encontrarlos juntos en esta página.',
+    personGroupsNone: 'Todavía no está en ningún grupo.',
+    personGroupsAdd: 'Añadir a un grupo',
+    personGroupsAddButton: 'Añadir',
+    personGroupsRemove: 'Quitar a {name} de {group}',
+    personGroupsFull: '{name} está en {max} grupos, el máximo en el que puede estar una persona.',
+    personGroupsTooMany: 'Una persona puede estar como máximo en {max} grupos. Quita algunos para guardar.',
+    peopleGroupFilter: 'Grupo',
+    peopleGroupAll: 'Todos',
+    peopleGroupOption: '{name} ({count})',
+  },
 };

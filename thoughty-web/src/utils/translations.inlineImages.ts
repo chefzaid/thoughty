@@ -49,4 +49,21 @@ export const inlineImagesTranslations: Record<Language, Record<InlineImagesTrans
     inlineImageLoading: 'Chargement de l’image {name}',
     inlineImageMissing: 'Image plus disponible',
   },
+  es: {
+    markdownToolbarInlineImage: 'Insertar una de las imágenes adjuntas',
+    markdownHelpInlineImage: 'una de las imágenes de la entrada, colocada aquí (Insertar en el texto, bajo la imagen)',
+    insertImage: 'Insertar en el texto',
+    insertImageFor: 'Insertar {name} en el texto',
+    insertImageTitle: 'Insertar una imagen',
+    insertImageDescription: 'La imagen va donde está el cursor en tu texto.',
+    insertImageChoose: 'Imagen',
+    insertImageAlt: 'Descripción (texto alternativo)',
+    insertImageAltHint:
+      'Lo que muestra la imagen, para las personas que no pueden verla. Déjalo vacío si la imagen es decorativa.',
+    insertImageConfirm: 'Insertar',
+    insertImageNone: 'Adjunta primero una imagen a esta entrada, con el botón del clip.',
+    inlineImageOpen: 'Abrir la imagen {name}',
+    inlineImageLoading: 'Cargando la imagen {name}',
+    inlineImageMissing: 'La imagen ya no está disponible',
+  },
 };

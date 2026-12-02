@@ -34,4 +34,16 @@ export const savedEntriesTranslations: Record<Language, Record<SavedEntriesTrans
     writeAboutReplaceMessage:
       "Le formulaire de nouvelle entrée contient déjà un brouillon. Écrire au sujet de cette entrée remplace son texte, son titre, ses tags, son heure et son humeur par une courte citation de l'entrée et le nom de son auteur, dans une entrée privée à la date d'aujourd'hui.",
   },
+  es: {
+    feedSaved: 'Guardadas',
+    feedEmptySaved:
+      'Todavía no hay nada guardado. Guarda una entrada del feed para volver a encontrarla aquí. Solo tú ves esta lista, y a su autor no se le avisa.',
+    saveEntry: 'Guardar',
+    savedEntry: 'Guardada',
+    saveEntryBy: 'Guardar la entrada de {username}',
+    saveUpdateError: 'No se pudo actualizar tu lista de Guardadas. Vuelve a intentarlo.',
+    writeAboutEntryBy: 'Escribir sobre la entrada de {username}',
+    writeAboutReplaceMessage:
+      'El formulario de nueva entrada ya contiene un borrador. Escribir sobre esta entrada reemplaza su texto, su título, sus etiquetas, su hora y su estado de ánimo por una cita breve de ella y el nombre de su autor, en una entrada privada con fecha de hoy.',
+  },
 };

@@ -52,6 +52,8 @@ describe('app status banners', () => {
     expect(announcementText({ en: 'Hello', fr: 'Bonjour' }, 'fr')).toBe('Bonjour');
     expect(announcementText({ en: 'Hello', fr: ' ' }, 'fr')).toBe('Hello');
     expect(announcementText({ en: '', fr: 'Bonjour' }, 'en')).toBe('Bonjour');
+    // An announcement is written in English and French: a Spanish reader reads the English text
+    expect(announcementText({ en: 'Hello', fr: 'Bonjour' }, 'es')).toBe('Hello');
   });
 
   it('shows the announcement as plain text in a polite live region, and hides it once dismissed', async () => {

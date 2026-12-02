@@ -52,4 +52,22 @@ export const monthlyRecapEmailTranslations: Record<Language, Record<MonthlyRecap
     monthlyRecapUnsubscribed:
       'Vous ne recevrez plus les e-mails de bilan mensuel. Vous pouvez les réactiver à tout moment dans votre profil.',
   },
+  es: {
+    monthlyRecapEmailTitle: 'Resumen mensual por correo',
+    monthlyRecapEmailIntro:
+      'El día 1 de cada mes, recibe un correo sobre el mes que acaba de terminar: cuántas entradas, palabras y días de escritura, tus etiquetas principales, los estados de ánimo que anotaste, un recuerdo del mismo mes de un año anterior y un enlace a tu resumen del año.',
+    monthlyRecapEmailEnable: 'Enviarme un resumen mensual por correo',
+    monthlyRecapEmailEnableDescription:
+      'Desactivado salvo que lo actives. Un mes sin entradas y sin recuerdos de años anteriores no envía nada.',
+    monthlyRecapEmailPrivacy:
+      'El correo se envía solo a tu dirección verificada. El recuerdo puede ser una entrada privada y no muestra más que su título y sus primeros 200 caracteres. Las entradas de la papelera quedan fuera, y ninguna IA lee tus entradas.',
+    monthlyRecapEmailNext: 'Próximo resumen posible: {date}.',
+    monthlyRecapEmailTurnedOn: 'Los correos de resumen mensual están activados.',
+    monthlyRecapEmailTurnedOff: 'Los correos de resumen mensual están desactivados.',
+    monthlyRecapEmailSaved: 'Ajustes del correo de resumen mensual guardados.',
+    monthlyRecapEmailLoadFailed: 'No se pudo cargar el ajuste del correo de resumen mensual.',
+    monthlyRecapEmailSaveFailed: 'No se pudo guardar el ajuste del correo de resumen mensual.',
+    monthlyRecapUnsubscribed:
+      'Ya no recibirás correos de resumen mensual. Puedes volver a activarlos en tu perfil cuando quieras.',
+  },
 };

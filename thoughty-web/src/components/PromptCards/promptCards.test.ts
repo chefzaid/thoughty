@@ -7,7 +7,7 @@ const english = promptCardDeck('en');
 const first = () => 0;
 
 describe('prompt card deck', () => {
-  it.each(['en', 'fr'] as const)('holds twelve distinct, hand-written questions per theme in %s', (language) => {
+  it.each(['en', 'fr', 'es'] as const)('holds twelve distinct, hand-written questions per theme in %s', (language) => {
     for (const theme of PROMPT_CARD_THEMES) {
       const questions = PROMPT_CARD_QUESTIONS[language][theme];
       expect(questions).toHaveLength(12);

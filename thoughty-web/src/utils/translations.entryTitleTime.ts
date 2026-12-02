@@ -49,4 +49,21 @@ export const entryTitleTimeTranslations: Record<Language, Record<EntryTitleTimeT
     titlePlacementHeader: 'Sur la ligne d’en-tête',
     titlePlacementFirstLine: 'Première ligne de l’entrée',
   },
+  es: {
+    entryTitleLabel: 'Título (opcional)',
+    entryTitlePlaceholder: 'Título (opcional)',
+    entryDateLabel: 'Fecha de la entrada',
+    entryTextLabel: 'Texto de la entrada',
+    entryTimeLabel: 'Hora del día (opcional)',
+    entryTimeNow: 'Ahora',
+    entryTimeNowLabel: 'Poner la hora actual',
+    entryTimeClear: 'Quitar la hora del día',
+    entryTimeOrderHint:
+      'Las entradas con hora se ordenan por ella, después de las que no tienen; arrastrar solo reordena estas últimas.',
+    entryLinkNumberHint: 'Enlaza a esta entrada con {reference}. Las horas nunca cambian este número.',
+    revisionTitle: 'Título: {title}',
+    titlePlacement: 'Títulos de las entradas',
+    titlePlacementHeader: 'En la línea del encabezado',
+    titlePlacementFirstLine: 'Primera línea de la entrada',
+  },
 };

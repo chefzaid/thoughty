@@ -1,8 +1,11 @@
-export type MemoirLanguage = 'en' | 'fr';
+import { MEMOIR_CHAPTER_TITLES_ES, MEMOIR_QUESTIONS_ES } from './memoir-questions-es';
+
+export type MemoirLanguage = 'en' | 'fr' | 'es';
 
 export interface LocalizedText {
   readonly en: string;
   readonly fr: string;
+  readonly es: string;
 }
 
 export interface MemoirQuestion {
@@ -21,12 +24,30 @@ export interface MemoirChapter {
 
 type QuestionSeed = readonly [id: string, en: string, fr: string];
 
-function chapter(id: string, title: LocalizedText, seeds: readonly QuestionSeed[], theme = false): MemoirChapter {
+/** The Spanish text of an id, from `memoir-questions-es.ts`; a missing one stops the server at start. */
+function spanish(texts: Readonly<Record<string, string>>, id: string): string {
+  const text = texts[id];
+  if (!text) {
+    throw new Error(`The memoir has no Spanish text for ${id}`);
+  }
+  return text;
+}
+
+function chapter(
+  id: string,
+  title: Omit<LocalizedText, 'es'>,
+  seeds: readonly QuestionSeed[],
+  theme = false,
+): MemoirChapter {
   return {
     id,
-    title,
+    title: { ...title, es: spanish(MEMOIR_CHAPTER_TITLES_ES, id) },
     theme,
-    questions: seeds.map(([questionId, en, fr]) => ({ id: questionId, chapterId: id, text: { en, fr } })),
+    questions: seeds.map(([questionId, en, fr]) => ({
+      id: questionId,
+      chapterId: id,
+      text: { en, fr, es: spanish(MEMOIR_QUESTIONS_ES, questionId) },
+    })),
   };
 }
 
@@ -168,7 +189,7 @@ export function findMemoirChapter(chapterId: string): MemoirChapter | undefined 
 }
 
 export function resolveMemoirLanguage(language: string | undefined): MemoirLanguage {
-  return language === 'fr' ? 'fr' : 'en';
+  return language === 'fr' || language === 'es' ? language : 'en';
 }
 
 /** The chosen themes that exist, each once, in life order (an unknown or retired theme is dropped). */

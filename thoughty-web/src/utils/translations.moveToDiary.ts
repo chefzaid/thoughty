@@ -44,4 +44,18 @@ export const moveToDiaryTranslations: Record<Language, Record<MoveToDiaryTransla
     entrySavedNotMoved: 'Vos modifications sont enregistrées, mais l’entrée n’a pas pu être déplacée.',
     entryDiaryLabel: 'Journal',
   },
+  es: {
+    moveToDiaryAction: 'Mover a un diario…',
+    moveToDiaryTitle: 'Mover a un diario',
+    moveToDiaryCurrent: 'Ahora en {diary}',
+    moveToDiaryChoices: 'Diarios',
+    moveToDiaryConfirm: 'Mover',
+    moveToDiaryChooseFirst: 'Elige el diario al que mover la entrada.',
+    entryMovedToDiary: 'Entrada movida a {diary}.',
+    entryMovedOutOfDiary: 'Entrada movida a {diary}. Ya no aparece en este diario.',
+    moveToDiaryShow: 'Abrir {diary}',
+    entryMoveFailed: 'No se pudo mover la entrada.',
+    entrySavedNotMoved: 'Tus cambios se guardaron, pero no se pudo mover la entrada.',
+    entryDiaryLabel: 'Diario',
+  },
 };

@@ -19,17 +19,20 @@ function crawlable(text: string, path: string): boolean {
 }
 
 describe('search engine files', () => {
-  it('lists each public page in both languages, each with its alternates', () => {
+  it('lists each public page in each language it is written in, each with its alternates', () => {
     const sitemap = buildSitemap(ORIGIN);
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 
     expect(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">')).toBe(true);
-    // Ten pages, then the help center's 15 topics and 123 articles, each in English and French
-    expect(locs).toHaveLength(296);
+    // Nine pages in English, French and Spanish, then the help center, its 15 topics and 123 articles in English and French
+    expect(locs).toHaveLength(9 * 3 + 139 * 2);
     expect(locs).toEqual(expect.arrayContaining([
       `${ORIGIN}/`, `${ORIGIN}/fr/`, `${ORIGIN}/about`, `${ORIGIN}/fr/about`, `${ORIGIN}/fr/memoir-questions`,
       `${ORIGIN}/fr/journal-templates`, `${ORIGIN}/fr/blog`, `${ORIGIN}/fr/contact`, `${ORIGIN}/fr/privacy`, `${ORIGIN}/fr/terms`,
+      `${ORIGIN}/es/`, `${ORIGIN}/es/about`, `${ORIGIN}/es/memoir-questions`, `${ORIGIN}/es/journal-templates`, `${ORIGIN}/es/blog`,
+      `${ORIGIN}/es/contact`, `${ORIGIN}/es/privacy`, `${ORIGIN}/es/terms`, `${ORIGIN}/es/feedback`,
     ]));
+    expect(locs.some((loc) => loc?.startsWith(`${ORIGIN}/es/help`))).toBe(false);
     expect(locs.some((loc) => /login|register|journal$/.test(loc ?? ''))).toBe(false);
     expect(locs).toEqual(expect.arrayContaining([
       `${ORIGIN}/help`, `${ORIGIN}/fr/help`, `${ORIGIN}/help/writing`, `${ORIGIN}/fr/help/messages`,
@@ -45,6 +48,7 @@ describe('search engine files', () => {
       `    <loc>${ORIGIN}/fr/about</loc>`,
       `    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}/about"/>`,
       `    <xhtml:link rel="alternate" hreflang="fr" href="${ORIGIN}/fr/about"/>`,
+      `    <xhtml:link rel="alternate" hreflang="es" href="${ORIGIN}/es/about"/>`,
       `    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}/about"/>`,
     ].join('\n'));
   });
@@ -58,7 +62,7 @@ describe('search engine files', () => {
 
     expect(robots.startsWith('User-agent: *\n')).toBe(true);
     expect(robots).toContain(`\nSitemap: ${ORIGIN}/sitemap.xml\n`);
-    for (const path of ['/', '/fr/', '/about', '/fr/about', '/feedback', '/fr/feedback', '/memoir-questions', '/journal-templates', '/fr/journal-templates', '/blog?post=tips',
+    for (const path of ['/', '/fr/', '/es/', '/about', '/fr/about', '/es/about', '/es/privacy', '/feedback', '/fr/feedback', '/memoir-questions', '/journal-templates', '/fr/journal-templates', '/blog?post=tips',
       '/help', '/help/writing/composer', '/fr/help/getting-started/first-entry', '/help-screenshots/en/composer-overview.webp']) {
       expect(crawlable(robots, path), path).toBe(true);
     }
