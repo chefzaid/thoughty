@@ -79,12 +79,32 @@ smoke_curl() {
   done
 }
 
+# Whether the revision Argo CD runs deploys this release: its own commit, or a later commit of the default branch that
+# still pins its images (another commit may reach main before the deployment ends; a later release changes the tags).
+# shellcheck disable=SC2153 # DEPLOY_REVISION and APP_VERSION come from release.env, checked by deploy_release.
+deploys_release() {
+  local revision="$1" kustomization
+  [[ -n "$revision" ]] || return 1
+  [[ "$revision" == "$DEPLOY_REVISION" ]] && return 0
+  git cat-file -e "$revision^{commit}" 2>/dev/null ||
+    git fetch --quiet --no-tags origin "${CI_DEFAULT_BRANCH:-main}" || return 1
+  git merge-base --is-ancestor "$DEPLOY_REVISION" "$revision" 2>/dev/null || return 1
+  kustomization="$(git show "$revision:infra/k8s/overlays/swirl-cloud/kustomization.yaml" 2>/dev/null)" || return 1
+  awk -v tag="$APP_VERSION" '
+    /^  - name:/ { application = ($0 == "  - name: thoughty-server" || $0 == "  - name: thoughty-web") }
+    application && $0 == "    newTag: " tag { count++ }
+    END { exit (count != 2) }
+  ' <<<"$kustomization" || return 1
+  printf 'Argo CD runs %s, a later revision still pinning %s.\n' "$revision" "$APP_VERSION"
+}
+
 deploy_release() {
   if [[ -f release.env ]]; then
     # shellcheck disable=SC1091
     source release.env
   fi
   : "${DEPLOY_REVISION:?DEPLOY_REVISION is required}"
+  : "${APP_VERSION:?APP_VERSION is required}"
 
   check_onboarding_head "$DEPLOY_REVISION"
   if [[ "${APP_ONBOARDING:-false}" == true ]]; then
@@ -94,19 +114,24 @@ deploy_release() {
   kubectl apply -f infra/argocd/application.yaml
   kubectl annotate application thoughty -n infra argocd.argoproj.io/refresh=hard --overwrite
   deadline=$(( $(date +%s) + 900 ))
-  revision=''
-  sync=''
-  health=''
+  deployed=false
   while [[ "$(date +%s)" -lt "$deadline" ]]; do
     application="$(kubectl get application thoughty -n infra -o json 2>/dev/null || true)"
     revision="$(jq -r '.status.sync.revision // empty' <<<"$application")"
     sync="$(jq -r '.status.sync.status // empty' <<<"$application")"
     health="$(jq -r '.status.health.status // empty' <<<"$application")"
     printf 'Argo CD: revision=%s sync=%s health=%s\n' "${revision:-unknown}" "${sync:-unknown}" "${health:-unknown}"
-    [[ "$revision" == "$DEPLOY_REVISION" && "$sync" == Synced && "$health" == Healthy ]] && break
+    if [[ "$sync" == Synced && "$health" == Healthy ]] && deploys_release "$revision"; then
+      deployed=true
+      break
+    fi
     sleep 10
   done
-  [[ "$revision" == "$DEPLOY_REVISION" && "$sync" == Synced && "$health" == Healthy ]]
+  [[ "$deployed" == true ]] || {
+    printf 'Argo CD did not report %s, or a later revision pinning %s, synced and healthy within 15 minutes.\n' \
+      "$DEPLOY_REVISION" "$APP_VERSION" >&2
+    return 1
+  }
   smoke_curl http://thoughty-server.apps.svc.cluster.local:3001/api/health >/dev/null
   smoke_curl http://thoughty-web.apps.svc.cluster.local/ >/dev/null
 }

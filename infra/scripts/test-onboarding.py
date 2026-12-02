@@ -277,7 +277,8 @@ class OnboardingTests(unittest.TestCase):
         self.assertEqual(job_when(pipeline, "04-postgres", **defaults), "on_success")
         self.assertEqual(job_when(pipeline, "04-postgres", **{**defaults, "SONAR_SCAN_ONLY": "true"}), "never")
 
-    def test_expected_revision_guards_before_publication_and_deployment(self):
+    def published_copy(self):
+        """Commits the copy and pushes it to a bare origin; returns the origin and the commit."""
         remote = self.directory / "remote.git"
         git(self.directory, "init", "--bare", str(remote))
         git(self.copy, "init", "-b", "main")
@@ -287,26 +288,39 @@ class OnboardingTests(unittest.TestCase):
         git(self.copy, "commit", "-qm", "fixture")
         git(self.copy, "remote", "add", "origin", str(remote))
         git(self.copy, "push", "-qu", "origin", "main")
-        revision = git(self.copy, "rev-parse", "HEAD")
-        environment = {**os.environ, "APP_ONBOARDING": "true", "CI_PIPELINE_SOURCE": "api",
-                       "CI_COMMIT_BRANCH": "main", "CI_DEFAULT_BRANCH": "main",
-                       "CI_COMMIT_SHA": revision, "ONBOARDING_EXPECTED_SHA": revision}
-        command = 'set -eu; . infra/scripts/check-onboarding.sh; check_onboarding_source; check_onboarding_head "$CI_COMMIT_SHA"'
-        result = subprocess.run(["sh", "-c", command], cwd=self.copy, env=environment, capture_output=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
+        return remote, git(self.copy, "rev-parse", "HEAD")
+
+    def cluster_commands(self):
+        """A kubectl reporting MOCK_ARGO_REVISION (default DEPLOY_REVISION) synced and healthy, logging its calls; a curl
+        that succeeds; a clock that moves five minutes per read and a sleep that returns, so a deadline passes at once."""
         commands = self.directory / "bin"
         commands.mkdir()
         log = self.directory / "cluster-calls"
         kubectl = commands / "kubectl"
         kubectl.write_text('#!/usr/bin/env python3\nimport json, os, sys\n'
                            'with open(os.environ["MOCK_CLUSTER_LOG"], "a") as stream: stream.write(sys.argv[1] + "\\n")\n'
-                           'if sys.argv[1] == "get": print(json.dumps({"status":{"sync":{"revision":os.environ["DEPLOY_REVISION"],"status":"Synced"},"health":{"status":"Healthy"}}}))\n')
-        kubectl.chmod(0o700)
-        curl = commands / "curl"
-        curl.write_text('#!/bin/sh\nexit 0\n')
-        curl.chmod(0o700)
+                           'revision = os.environ.get("MOCK_ARGO_REVISION", os.environ["DEPLOY_REVISION"])\n'
+                           'if sys.argv[1] == "get": print(json.dumps({"status":{"sync":{"revision":revision,"status":"Synced"},"health":{"status":"Healthy"}}}))\n')
+        clock = self.directory / "clock"
+        (commands / "date").write_text('#!/bin/sh\nnow=$(cat "%s" 2>/dev/null || echo 0)\necho $((now + 300)) > "%s"\necho "$now"\n'
+                                       % (clock, clock))
+        (commands / "curl").write_text('#!/bin/sh\nexit 0\n')
+        (commands / "sleep").write_text('#!/bin/sh\nexit 0\n')
+        for command in commands.iterdir():
+            command.chmod(0o700)
+        return commands, log
+
+    def test_expected_revision_guards_before_publication_and_deployment(self):
+        _, revision = self.published_copy()
+        environment = {**os.environ, "APP_ONBOARDING": "true", "CI_PIPELINE_SOURCE": "api",
+                       "CI_COMMIT_BRANCH": "main", "CI_DEFAULT_BRANCH": "main",
+                       "CI_COMMIT_SHA": revision, "ONBOARDING_EXPECTED_SHA": revision}
+        command = 'set -eu; . infra/scripts/check-onboarding.sh; check_onboarding_source; check_onboarding_head "$CI_COMMIT_SHA"'
+        result = subprocess.run(["sh", "-c", command], cwd=self.copy, env=environment, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        commands, log = self.cluster_commands()
         environment.update(PATH=str(commands) + ':' + os.environ['PATH'],
-                           MOCK_CLUSTER_LOG=str(log), DEPLOY_REVISION=revision)
+                           MOCK_CLUSTER_LOG=str(log), DEPLOY_REVISION=revision, APP_VERSION="1.2.3")
         result = subprocess.run(["bash", "infra/scripts/ci-release.sh", "deploy"],
                                 cwd=self.copy, env=environment, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -336,6 +350,43 @@ class OnboardingTests(unittest.TestCase):
         git(self.copy, "checkout", "-q", "--detach", revision)
         result = subprocess.run(["sh", "-c", command], cwd=self.copy, env=environment, capture_output=True)
         self.assertNotEqual(result.returncode, 0, "A stale default branch must block publication")
+
+    @unittest.skipIf(SWIRL_WEBSITE, "the website deploys from its release job")
+    def test_deployment_accepts_a_later_revision_only_while_it_pins_the_release(self):
+        remote, fixture = self.published_copy()
+        def commit(directory, message, tag=None):
+            if tag:
+                subprocess.run(["sh", "infra/scripts/set-image-tags.sh", tag], cwd=directory, check=True)
+            else:
+                (directory / "notes.md").write_text(message)
+            git(directory, "add", ".")
+            git(directory, "commit", "-qm", message)
+            git(directory, "push", "-q", "origin", "main")
+            return git(directory, "rev-parse", "HEAD")
+        release = commit(self.copy, "release: 1.2.3", "1.2.3")
+        # Later commits land on main from elsewhere, so the deploy job has to fetch them.
+        other = self.directory / "other"
+        git(self.directory, "clone", "-q", "-b", "main", str(remote), str(other))
+        git(other, "config", "user.name", "Onboarding test")
+        git(other, "config", "user.email", "test@example.invalid")
+        documentation = commit(other, "A later documentation change")
+        next_release = commit(other, "release: 1.3.0", "1.3.0")
+        commands, log = self.cluster_commands()
+        environment = {**os.environ, "PATH": str(commands) + ":" + os.environ["PATH"], "MOCK_CLUSTER_LOG": str(log),
+                       "APP_ONBOARDING": "false", "CI_DEFAULT_BRANCH": "main",
+                       "DEPLOY_REVISION": release, "APP_VERSION": "1.2.3"}
+        def deploy(revision, **values):
+            (self.directory / "clock").unlink(missing_ok=True)
+            return subprocess.run(["bash", "infra/scripts/ci-release.sh", "deploy"], cwd=self.copy, text=True,
+                                  env={**environment, "MOCK_ARGO_REVISION": revision, **values}, capture_output=True)
+        for revision in (release, documentation):
+            result = deploy(revision)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("a later revision still pinning 1.2.3", result.stdout)
+        for revision, values in ((next_release, {}), (fixture, {}), ("", {}), (documentation, {"APP_VERSION": "1.2"})):
+            result = deploy(revision, **values)
+            self.assertNotEqual(result.returncode, 0, revision)
+            self.assertIn("synced and healthy within 15 minutes", result.stderr)
 
 
 if __name__ == "__main__":
