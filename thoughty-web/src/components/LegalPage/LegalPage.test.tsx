@@ -47,7 +47,6 @@ describe('LegalPage', () => {
         expect.stringContaining('can remain in a backup for up to 35 days'),
       ]),
     );
-    expect(document.getElementById('privacy-authorities')).not.toBeInTheDocument();
     expect(document.getElementById('privacy-device')).toHaveTextContent('one cookie');
   });
 

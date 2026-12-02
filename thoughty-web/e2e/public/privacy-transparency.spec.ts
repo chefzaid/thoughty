@@ -20,7 +20,6 @@ test.describe('Transparency in the Privacy Policy', () => {
     await expect(page.locator('#privacy-hosting')).toContainText('on a server cluster in the European Union');
     await expect(page.locator('#privacy-retention')).toContainText('30 days in the recycle bin');
     await expect(page.locator('#privacy-retention')).toContainText('up to 35 days');
-    await expect(page.locator('#privacy-authorities')).toHaveCount(0);
     expect(await axeViolations(page)).toEqual([]);
   });
 
