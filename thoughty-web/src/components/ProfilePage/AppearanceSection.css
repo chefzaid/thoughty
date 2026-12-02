@@ -8,8 +8,10 @@
     margin-right: calc(2.5rem - 9px);
 }
 
+/* The name and description on the left (a column, as in every row), the size on the right; at the top, so the
+   name lines up with the font style's beside it. */
 .font-size-heading {
-    align-items: center;
+    align-items: flex-start;
     flex-direction: row;
     justify-content: space-between;
 }

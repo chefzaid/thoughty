@@ -156,6 +156,26 @@ test.describe('Reading comfort', () => {
     expect(fonts).toEqual([]);
   });
 
+  test('puts each font setting’s description under its name, the two names on one line, in English and French', async ({ page }) => {
+    for (const language of ['en', 'fr'] as const) {
+      await setupMockApp(page, { startAuthenticated: true, config: { language } });
+      await page.goto('/profile');
+      const fontSize = page.locator('.setting-row:has(> input[name="fontSize"])');
+      await expect(fontSize).toBeVisible();
+      const rows = page.locator('.setting-row:has(> select[name="fontFamily"]), .setting-row:has(> input[name="fontSize"])');
+      await expect(rows).toHaveCount(2);
+      const labels: number[] = [];
+      for (const row of await rows.all()) {
+        const label = await row.locator('.setting-label').boundingBox();
+        const description = await row.locator('.setting-description').boundingBox();
+        expect(label && description && description.y >= label.y + label.height - 1).toBe(true);
+        labels.push(label?.y ?? 0);
+      }
+      // Side by side, the two names start on one line
+      expect(Math.abs(labels[0] - labels[1])).toBeLessThan(1);
+    }
+  });
+
   test('is named in French', async ({ page }) => {
     await setupMockApp(page, { startAuthenticated: true, config: { language: 'fr' } });
     await page.goto('/profile');

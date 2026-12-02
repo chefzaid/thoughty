@@ -112,7 +112,7 @@ export default function FontSettings({
 
         <div className="setting-row">
           <div className="setting-info font-size-heading">
-            <div>
+            <div className="setting-info">
               <span className="setting-label">{t('fontSize')}</span>
               <span className="setting-description">{t('fontSizeDescription')}</span>
             </div>
