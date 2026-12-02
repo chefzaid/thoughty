@@ -102,7 +102,8 @@ test_postgres() {
   pushd thoughty-server >/dev/null
   npm ci
   wait_for_postgres
-  mapfile -t specs < <(grep -rl --include='*.spec.ts' 'describePostgres' src | sort)
+  # BusyBox grep (the job's Alpine image) has no --include, so find picks the files.
+  mapfile -t specs < <(find src -name '*.spec.ts' -exec grep -l 'describePostgres' {} + | sort)
   if ((${#specs[@]} == 0)); then
     printf 'No spec uses describePostgres under thoughty-server/src\n' >&2
     return 1
