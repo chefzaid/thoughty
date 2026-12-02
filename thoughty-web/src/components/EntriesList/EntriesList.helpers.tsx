@@ -5,7 +5,7 @@ import TypedDatePicker from '../TypedDatePicker/TypedDatePicker';
 import EntryVisibilityControls from '../EntryForm/EntryVisibilityControls';
 import type { Attachment, Config, Diary, Entry, TranslationFunction as TranslationFn } from '../../types';
 import type { EntryAudienceInput } from '../../services/api/audiencesService';
-import { nextToggledVisibility } from '../../utils/entryVisibility';
+import { nextToggledVisibility, publicBlockedTitle } from '../../utils/entryVisibility';
 import type { TagMetadataMap } from '../../utils/tagMetadata';
 import { getEditFormatButtonClass } from './EntriesList.utils';
 import { entryTextStyle } from '../../types/config';
@@ -24,6 +24,7 @@ import { useInlineImageInsert } from '../InlineImages/useInlineImageInsert';
 import { useDictationField } from '../Dictation/useDictationField';
 import EntryDiaryField from './EntryDiaryField';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
+import { usePublicEntries } from '../FeedParticipation/feedParticipation';
 
 function getDragBadgeClass(isDark: boolean): string {
     return isDark ? 'bg-indigo-500/20 text-indigo-200' : 'bg-blue-100 text-blue-700';
@@ -224,6 +225,7 @@ export function EditForm({
 }: Readonly<EditFormProps>) {
     const isDark = config.theme !== 'light';
     const publicSharing = useFeatureFlag('publicSharing');
+    const publicEntries = usePublicEntries();
     const writingTextStyle = entryTextStyle(config, config.theme);
     const titleTextStyle = entryTextStyle(config, config.theme, { title: true });
     const inputClass = isDark
@@ -412,9 +414,9 @@ export function EditForm({
                 {!othersEntry && <EntryVisibilityControls
                     visibility={editVisibility}
                     onToggle={() => setEditVisibility(nextToggledVisibility)}
-                    // While public sharing is off the editor can make an entry private, not public
-                    toggleDisabled={!publicSharing && editVisibility === 'private'}
-                    toggleTitle={!publicSharing && editVisibility === 'private' ? t('featureOffPublicVisibility') : t(editVisibility)}
+                    // While public sharing is off, or out of the public feed, the editor can make an entry private, not public
+                    toggleDisabled={!publicEntries && editVisibility === 'private'}
+                    toggleTitle={(editVisibility === 'private' && publicBlockedTitle(publicSharing, publicEntries, t)) || t(editVisibility)}
                     audience={editAudience}
                     entryId={editAudience === null && editVisibility === 'selected' ? entryId : null}
                     onChooseAudience={setEditAudience && ((chosen) => {

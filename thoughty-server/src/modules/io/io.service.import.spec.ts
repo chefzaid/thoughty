@@ -330,6 +330,22 @@ Test content
       expect(bed.entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ visibility: 'private' }));
     });
 
+    it('imports every entry private for a writer out of the public feed', async () => {
+      const bed = await createIoServiceTestBed();
+      bed.settingRepository.find.mockResolvedValue([]);
+      bed.diaryRepository.findOne.mockResolvedValue({ ...mockDiary, visibility: 'public' });
+      bed.entryRepository.count.mockResolvedValue(0);
+      bed.entryRepository.save.mockResolvedValue(mockEntry);
+      bed.entryRepository.query.mockImplementation(async (sql: string) =>
+        String(sql).includes('public_feed = false') ? [{}] : [],
+      );
+      bed.entryRepository.createQueryBuilder().getMany.mockResolvedValue([]);
+
+      await bed.service.import(1, { content: '---2024-01-15--[tag1]--[public]\nShared in the old app\n', diaryId: 1 });
+
+      expect(bed.entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ visibility: 'private' }));
+    });
+
     it('imports every entry private while public sharing is off, whatever the file or the diary says', async () => {
       const bed = await createIoServiceTestBed({ publicSharing: false });
       bed.settingRepository.find.mockResolvedValue([]);

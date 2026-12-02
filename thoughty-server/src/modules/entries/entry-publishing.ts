@@ -1,7 +1,7 @@
 import { ConflictException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { isEntryLocked, type EntryLockFlags } from '@/common/content-lock';
-import { assertMayShare, type SharingQueryRunner } from '@/common/entry-audience';
+import { assertInPublicFeed, assertMayShare, type SharingQueryRunner } from '@/common/entry-audience';
 import type { FeatureFlagsService } from '@/common/feature-flags';
 import { entryPublished, notifyRealtime, type RealtimeQueryRunner } from '@/common/realtime/realtime-events';
 
@@ -20,8 +20,9 @@ export interface PublishCheck {
 /**
  * While the `publicSharing` flag is off, no entry becomes shared: making one public or shared with selected people
  * (a new one, or a private one changed) is refused with `503 FEATURE_DISABLED`; while moderation suspended or banned
- * the writer from sharing, with `403 SHARING_RESTRICTED`. An entry already shared keeps its visibility, and can be
- * saved as it is or made private.
+ * the writer from sharing, with `403 SHARING_RESTRICTED`; and making one public while the writer turned **Share in
+ * the public feed** off, with `403 PUBLIC_FEED_OFF` (ADR 0028). An entry already shared keeps its visibility, and can
+ * be saved as it is or made private.
  */
 export async function assertMayPublish(
   { featureFlags, runner, userId }: PublishCheck,
@@ -31,6 +32,7 @@ export async function assertMayPublish(
   if (isShared(visibility) && currentVisibility !== visibility) {
     await featureFlags.assertEnabled('publicSharing');
     await assertMayShare(runner, userId);
+    if (visibility === 'public') await assertInPublicFeed(runner, userId);
   }
 }
 

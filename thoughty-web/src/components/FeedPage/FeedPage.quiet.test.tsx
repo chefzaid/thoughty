@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { QuietModeOn } from '../../test/quietMode';
+import { FeedParticipationContext } from '../FeedParticipation/feedParticipation';
 import FeedPage from './FeedPage';
 
 const fetchPublicFeed = vi.fn();
@@ -66,5 +67,27 @@ describe('FeedPage in quiet mode', () => {
     expect(await screen.findByRole('heading', { name: 'followingListTitle' })).toBeInTheDocument();
     expect(screen.getByText('Ada', { selector: '.feed-following-name' })).toBeInTheDocument();
     expect(screen.queryByText(/followingCount|followersCount/)).not.toBeInTheDocument();
+  });
+});
+
+describe('FeedPage for a writer out of the public feed', () => {
+  it('still shows the feed, and says why none of their entries is in it', async () => {
+    fetchFollows.mockResolvedValue({ data: { following: [], topics: [], followers: [], followerCount: 0 }, error: null });
+    fetchPublicFeed.mockResolvedValue(page([entry(1, 'Ada')]));
+    render(
+      <FeedParticipationContext.Provider value={{ enabled: false, update: vi.fn() }}>
+        <FeedPage t={t} />
+      </FeedParticipationContext.Provider>,
+    );
+
+    expect(await screen.findByText('Entry 1')).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent('publicFeedOffFeedNote');
+  });
+
+  it('says nothing for a writer in it', async () => {
+    fetchPublicFeed.mockResolvedValue(page([entry(1, 'Ada')]));
+    render(<FeedPage t={t} />);
+    expect(await screen.findByText('Entry 1')).toBeInTheDocument();
+    expect(screen.queryByText('publicFeedOffFeedNote')).not.toBeInTheDocument();
   });
 });

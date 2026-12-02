@@ -247,4 +247,18 @@ describe('feedService', () => {
 
     await expect(createFeedService(authFetch).setWriterBlocked(4, true)).resolves.toEqual({ data: null, error: 'writerBlockError' });
   });
+
+  it('reads and saves Share in the public feed', async () => {
+    const authFetch = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ enabled: true, madePrivate: 0 }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ enabled: false, madePrivate: 3 }), { status: 200 }));
+    const service = createFeedService(authFetch);
+
+    await expect(service.fetchFeedParticipation()).resolves.toEqual({ data: { enabled: true, madePrivate: 0 }, error: null });
+    await expect(service.setFeedParticipation(false)).resolves.toEqual({ data: { enabled: false, madePrivate: 3 }, error: null });
+    expect(authFetch.mock.calls).toEqual([
+      ['/api/feed-participation'],
+      ['/api/feed-participation', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{"enabled":false}' }],
+    ]);
+  });
 });

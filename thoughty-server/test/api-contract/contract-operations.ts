@@ -241,6 +241,8 @@ export const CONTRACT_SUITES = {
   ],
   // Followers by approval: requests, approving and declining them, and the teaser others read
   'follow-approval': ['PUT /api/follows/approval', 'PUT /api/follows/followers/{userId}'],
+  // Share in the public feed (ADR 0028): the switch, and public entries refused while it is off
+  'feed-participation': ['GET /api/feed-participation', 'PUT /api/feed-participation'],
   notifications: ['GET /api/notifications', 'GET /api/notifications/unread', 'PUT /api/notifications/read'],
   // Reporting a shared entry, the admins' queue and decisions, and lifting a restriction (`ADMIN_ONLY` for everyone else)
   moderation: [

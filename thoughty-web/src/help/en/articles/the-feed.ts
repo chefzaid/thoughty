@@ -44,6 +44,13 @@ const article: HelpArticle = {
         'The speaker button reads the entry aloud, or reads on through the following ones. **Write about this** opens the composer on a short quote of the entry and its author’s name, in a private entry dated today.',
       ],
     },
+    {
+      heading: 'Stay out of the feed',
+      paragraphs: [
+        'Every account shares in the feed, but your entries stay private until you make one public. To leave it, open **Profile** and, under **Public entries**, turn off **Share in the public feed**. Thoughty asks first, then makes every public entry private.',
+        'You can still read the feed, follow, like and comment, and share entries with selected people. None of your entries can be public, and you are left out of the leaderboard and karma. Turning it back on makes nothing public again.',
+      ],
+    },
   ],
   tips: [
     'A notification about an entry opens it alone in the feed, with its comments open. **Show the whole feed** brings the rest back.',

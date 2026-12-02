@@ -4,6 +4,7 @@ import "react-datepicker/dist/react-datepicker.css";
 
 import AppShell from './AppShell';
 import { FeatureFlagsProvider } from './components/FeatureFlags/FeatureFlagsProvider';
+import { FeedParticipationProvider } from './components/FeedParticipation/FeedParticipationProvider';
 import { useAuth } from './contexts/AuthContext';
 import { useSessionQueryClient } from './hooks/useSessionQueryClient';
 
@@ -16,7 +17,9 @@ function App() {
     <BrowserRouter>
       <QueryClientProvider client={queryClient}>
         <FeatureFlagsProvider key={sessionKey}>
-          <AppShell />
+          <FeedParticipationProvider>
+            <AppShell />
+          </FeedParticipationProvider>
         </FeatureFlagsProvider>
       </QueryClientProvider>
     </BrowserRouter>

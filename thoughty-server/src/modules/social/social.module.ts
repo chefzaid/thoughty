@@ -23,6 +23,8 @@ import { CommentPolicyService } from './comment-policy.service';
 import { CommentsController } from './comments.controller';
 import { CommentsService } from './comments.service';
 import { FeedController } from './feed.controller';
+import { FeedParticipationController } from './feed-participation.controller';
+import { FeedParticipationService } from './feed-participation.service';
 import { FollowsController } from './follows.controller';
 import { FollowsService } from './follows.service';
 import { LeaderboardController } from './leaderboard.controller';
@@ -58,6 +60,7 @@ import { WriterControlsService } from './writer-controls.service';
   ],
   controllers: [
     FeedController,
+    FeedParticipationController,
     FollowsController,
     CommentsController,
     CommentControlsController,
@@ -70,6 +73,7 @@ import { WriterControlsService } from './writer-controls.service';
   ],
   providers: [
     PublicFeedService,
+    FeedParticipationService,
     FollowsService,
     TopicFollowsService,
     CommentsService,

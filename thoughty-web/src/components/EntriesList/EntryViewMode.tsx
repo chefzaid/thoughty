@@ -11,6 +11,8 @@ import { extractDate } from './EntriesList.utils';
 import { formatEntryDay } from '../ShareLinks/shareLinkText';
 import { IconActionButton } from './EntryActionPrimitives';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
+import { usePublicEntries } from '../FeedParticipation/feedParticipation';
+import { publicBlockedTitle } from '../../utils/entryVisibility';
 import { diaryAiMode, diaryOffersAi } from '../../utils/diaryAi';
 import DiscussEntryButton from './DiscussEntryButton';
 import EntryRephraseButton from './EntryRephraseButton';
@@ -129,10 +131,10 @@ function favoriteStarClass(isFavorite: boolean | undefined, isDark: boolean): st
 }
 
 /** What the visibility button says: the entry's visibility, or why a private entry cannot be made public now. */
-function entryVisibilityTitle(visibility: Entry['visibility'], publicSharing: boolean, t: TranslationFn): string {
+function entryVisibilityTitle(visibility: Entry['visibility'], publicSharing: boolean, publicEntries: boolean, t: TranslationFn): string {
     if (visibility === 'public') return t('publicTooltip');
     if (visibility === 'selected') return t('selectedTooltip');
-    return publicSharing ? t('privateTooltip') : t('featureOffPublicVisibility');
+    return publicBlockedTitle(publicSharing, publicEntries, t) ?? t('privateTooltip');
 }
 
 /** The visibility button's color: green for public, sky for selected people, gray for private. */
@@ -193,6 +195,7 @@ function OpenEntryViewMode({
     const onRephrase = aiOn && diaryOffersAi(aiMode, 'writing') ? rephrase : undefined;
     const onSummarize = aiOn && diaryOffersAi(aiMode, 'summary') ? summarize : undefined;
     const publicSharing = useFeatureFlag('publicSharing');
+    const publicEntries = usePublicEntries();
     const own = !othersEntry;
     // Another member's entry its writer shows in a diary shared with the reader: read here, changed only by its writer
     const readOnly = Boolean(entry.linked);
@@ -263,9 +266,10 @@ function OpenEntryViewMode({
                             // An entry shared with selected people opens who it is shared with, to change them or make it private
                             onClick={() => (entry.visibility === 'selected' ? setAudienceOpen(true) : onToggleVisibility(entry))}
                             className={`p-1 ${visibilityButtonColor(entry.visibility, isDark)}`}
-                            // While public sharing is off a private entry cannot be made public; a public one can be made private
-                            disabled={!publicSharing && entry.visibility === 'private'}
-                            title={entryVisibilityTitle(entry.visibility, publicSharing, t)}
+                            // While public sharing is off, or out of the public feed, a private entry cannot be made public;
+                            // a public one can be made private
+                            disabled={!publicEntries && entry.visibility === 'private'}
+                            title={entryVisibilityTitle(entry.visibility, publicSharing, publicEntries, t)}
                         >
                             <VisibilityIcon visibility={entry.visibility} />
                         </IconActionButton>

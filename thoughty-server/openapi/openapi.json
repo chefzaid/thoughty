@@ -2158,6 +2158,22 @@
               }
             }
           },
+          "403": {
+            "description": "PUBLIC_FEED_OFF: a public entry while Share in the public feed is off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "PUBLIC_FEED_OFF: a public entry while Share in the public feed is off",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
           "503": {
             "description": "FEATURE_DISABLED: a public entry while public sharing is off",
             "content": {
@@ -3888,6 +3904,22 @@
               }
             }
           },
+          "403": {
+            "description": "PUBLIC_FEED_OFF: making entries public while Share in the public feed is off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "PUBLIC_FEED_OFF: making entries public while Share in the public feed is off",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
           "503": {
             "description": "FEATURE_DISABLED: making entries public while public sharing is off",
             "content": {
@@ -4136,6 +4168,22 @@
                     ],
                     "linked": true
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PUBLIC_FEED_OFF: making an entry public while Share in the public feed is off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "PUBLIC_FEED_OFF: making an entry public while Share in the public feed is off",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
                 }
               }
             }
@@ -4652,6 +4700,22 @@
                   "message": "AUDIENCE_REQUIRED: `selected` names no one; AUDIENCE_NOT_FOLLOWER: someone named is not an approved follower",
                   "error": "Bad Request",
                   "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PUBLIC_FEED_OFF: making an entry public while Share in the public feed is off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "PUBLIC_FEED_OFF: making an entry public while Share in the public feed is off",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
                 }
               }
             }
@@ -8527,6 +8591,22 @@
               }
             }
           },
+          "403": {
+            "description": "PUBLIC_FEED_OFF: a public default while Share in the public feed is off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "PUBLIC_FEED_OFF: a public default while Share in the public feed is off",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
           "409": {
             "description": "The writer already has a diary of this name, ignoring case",
             "content": {
@@ -8612,6 +8692,22 @@
                   "aiMode": "on",
                   "createdAt": "2026-06-24T10:00:00.000Z",
                   "coWriterCount": 0
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PUBLIC_FEED_OFF: a public default while Share in the public feed is off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "PUBLIC_FEED_OFF: a public default while Share in the public feed is off",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
                 }
               }
             }
@@ -14406,6 +14502,127 @@
           }
         ],
         "summary": "Get moderation-visible public entries for the social feed",
+        "tags": [
+          "Social"
+        ]
+      }
+    },
+    "/api/feed-participation": {
+      "get": {
+        "operationId": "FeedParticipationController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The switch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedParticipationStateDto"
+                },
+                "example": {
+                  "enabled": true,
+                  "madePrivate": 0
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether the authenticated writer shares in the public feed",
+        "tags": [
+          "Social"
+        ]
+      },
+      "put": {
+        "operationId": "FeedParticipationController_set",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedParticipationDto"
+              },
+              "example": {
+                "enabled": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The switch as saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedParticipationStateDto"
+                },
+                "example": {
+                  "enabled": true,
+                  "madePrivate": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`enabled` is not a boolean",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "`enabled` is not a boolean",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `publicSharing` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn Share in the public feed on or off; turning it off makes every public entry private, and turning it back on makes none public again",
         "tags": [
           "Social"
         ]
@@ -38604,6 +38821,45 @@
           "hasMore": true
         }
       },
+      "FeedParticipationStateDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the writer shares in the public feed (on for a new account)"
+          },
+          "madePrivate": {
+            "type": "number",
+            "example": 0,
+            "description": "Entries made private by turning it off (0 otherwise)"
+          }
+        },
+        "required": [
+          "enabled",
+          "madePrivate"
+        ],
+        "example": {
+          "enabled": true,
+          "madePrivate": 0
+        }
+      },
+      "FeedParticipationDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": false,
+            "description": "Share in the public feed. Turning it off makes every public entry private and a public diary default private"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "example": {
+          "enabled": false
+        }
+      },
       "FollowedUserDto": {
         "type": "object",
         "properties": {
@@ -47965,6 +48221,7 @@
           "AI_CHAT_NOT_SHARED",
           "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT",
           "SHARING_RESTRICTED",
+          "PUBLIC_FEED_OFF",
           "REPORT_OWN_ENTRY",
           "REPORT_ALREADY_SENT",
           "ADMIN_ONLY",

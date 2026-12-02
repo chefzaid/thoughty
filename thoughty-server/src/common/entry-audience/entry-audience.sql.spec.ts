@@ -1,4 +1,4 @@
-import { audienceIncludes, FORGET_READER_SQL, inFeedFor, sharingRestricted } from './entry-audience.sql';
+import { audienceIncludes, FORGET_READER_SQL, inFeedFor, outOfPublicFeed, sharingRestricted } from './entry-audience.sql';
 
 describe('entry audience rule', () => {
   it('lets someone signed out read public entries alone', () => {
@@ -29,9 +29,14 @@ describe('entry audience rule', () => {
 
   it('keeps out the entries of a writer suspended or banned from sharing', () => {
     expect(sharingRestricted('u')).toBe('(u.sharing_banned_at IS NOT NULL OR u.sharing_suspended_until > CURRENT_TIMESTAMP)');
-    expect(inFeedFor('e', '$1')).toContain(
-      `NOT EXISTS (SELECT 1 FROM users ea_w WHERE ea_w.id = e.user_id AND ${sharingRestricted('ea_w')})`,
-    );
+    expect(inFeedFor('e', '$1')).toContain('WHERE ea_w.id = e.user_id');
+    expect(inFeedFor('e', '$1')).toContain(`AND (${sharingRestricted('ea_w')} OR`);
+  });
+
+  it('keeps out the public entries of a writer out of the public feed, and only those', () => {
+    expect(outOfPublicFeed('u')).toBe('u.public_feed = false');
+    expect(inFeedFor('e', '$1')).toContain("(e.visibility = 'public' AND ea_w.public_feed = false)");
+    expect(inFeedFor('e', null)).toContain("(e.visibility = 'public' AND ea_w.public_feed = false)");
   });
 
   it('forgets a former follower in the writer’s entries and lists alone', () => {

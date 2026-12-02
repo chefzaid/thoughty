@@ -45,6 +45,7 @@ import { savedEntriesTranslations, type SavedEntriesTranslationKey } from "./tra
 import { writerControlsTranslations, type WriterControlsTranslationKey } from "./translations.writerControls";
 import { sharedAiChatTranslations, type SharedAiChatTranslationKey } from "./translations.sharedAiChat";
 import { followApprovalTranslations, type FollowApprovalTranslationKey } from "./translations.followApproval";
+import { feedParticipationTranslations, type FeedParticipationTranslationKey } from "./translations.feedParticipation";
 import { accountActivityTranslations, type AccountActivityTranslationKey } from "./translations.accountActivity";
 import { accessTokensTranslations, type AccessTokensTranslationKey } from "./translations.accessTokens";
 import { feedTopicsTranslations, type FeedTopicsTranslationKey } from "./translations.feedTopics";
@@ -167,6 +168,7 @@ export type TranslationKey =
   | WriterControlsTranslationKey
   | SharedAiChatTranslationKey
   | FollowApprovalTranslationKey
+  | FeedParticipationTranslationKey
   | AccountActivityTranslationKey
   | AccessTokensTranslationKey
   | CommentControlsTranslationKey
@@ -293,6 +295,7 @@ export const translations: Translations = {
     ...writerControlsTranslations.en,
     ...sharedAiChatTranslations.en,
     ...followApprovalTranslations.en,
+    ...feedParticipationTranslations.en,
     ...accountActivityTranslations.en,
     ...accessTokensTranslations.en,
     ...feedTopicsTranslations.en,
@@ -412,6 +415,7 @@ export const translations: Translations = {
     ...writerControlsTranslations.fr,
     ...sharedAiChatTranslations.fr,
     ...followApprovalTranslations.fr,
+    ...feedParticipationTranslations.fr,
     ...accountActivityTranslations.fr,
     ...accessTokensTranslations.fr,
     ...feedTopicsTranslations.fr,

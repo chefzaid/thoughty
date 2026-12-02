@@ -6,6 +6,7 @@ import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { TagMetadataMap } from '../../utils/tagMetadata';
 import type { Language } from '../../utils/translations';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
+import { usePublicEntries } from '../FeedParticipation/feedParticipation';
 import type { EntryAudienceInput } from '../../services/api/audiencesService';
 import AudienceDialog from '../Audience/AudienceDialog';
 import BulkAlsoInDialog from '../EntryDiaries/BulkAlsoInDialog';
@@ -61,6 +62,7 @@ export function BulkActionBar({
     const moveButtonRef = useRef<HTMLButtonElement>(null);
     const aiOn = useFeatureFlag('ai');
     const publicSharing = useFeatureFlag('publicSharing');
+    const publicEntries = usePublicEntries();
     const bookConverter = useFeatureFlag('bookConverter');
     const allBulkButtons = [
         { action: 'delete' as const, label: t('bulkDelete'), className: 'px-3 py-1.5 text-xs font-medium bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors' },
@@ -70,9 +72,10 @@ export function BulkActionBar({
         { action: 'archive' as const, options: { isArchived: false }, label: t('bulkUnarchive'), className: `px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${isDark ? 'bg-slate-700 hover:bg-slate-600 text-slate-200' : 'bg-slate-500 hover:bg-slate-600 text-white'}` },
         { action: 'book' as const, label: t('bulkMakeBook'), className: 'px-3 py-1.5 text-xs font-medium bg-amber-700 hover:bg-amber-800 text-white rounded-lg transition-colors' },
     ];
-    // Making entries public and making a book are left out while their feature is switched off
+    // Making entries public and making a book are left out while their feature is switched off, and making them public
+    // while the writer is out of the public feed
     const bulkButtons = allBulkButtons.filter(({ action, options }) =>
-        (action !== 'book' || bookConverter) && (options?.visibility !== 'public' || publicSharing));
+        (action !== 'book' || bookConverter) && (options?.visibility !== 'public' || publicEntries));
 
     if (selectedCount === 0) {
         return null;

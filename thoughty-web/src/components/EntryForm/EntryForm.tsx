@@ -32,6 +32,7 @@ import TimeCapsuleField from './TimeCapsuleField';
 import { defaultTimeCapsule, type TimeCapsuleDraft } from '../../utils/timeCapsule';
 import { useInlineImageInsert } from '../InlineImages/useInlineImageInsert';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
+import { usePublicEntries } from '../FeedParticipation/feedParticipation';
 import { useDictationField } from '../Dictation/useDictationField';
 import type { ComposerDraftSync } from '../ComposerDraft/useComposerDraftSync';
 import { ComposerDraftOfferBar, ComposerDraftStatusText } from '../ComposerDraft/ComposerDraftBar';
@@ -201,8 +202,9 @@ function EntryForm({
 
     const { inputClass, containerClass, markdownToggleClass } = entryFormClasses({ theme, format, visibility });
     const publicSharing = useFeatureFlag('publicSharing');
+    const publicFeed = usePublicEntries() || !publicSharing;
     const aiOn = useFeatureFlag('ai');
-    const visibilityTitle = visibilityButtonTitle({ timeCapsule, publicSharing, visibility }, t);
+    const visibilityTitle = visibilityButtonTitle({ timeCapsule, publicSharing, publicFeed, visibility }, t);
 
     const applyTemplate = (template: EntryTemplate): void => {
         setNewEntryText(template.content);
@@ -459,7 +461,7 @@ function EntryForm({
                     <EntryVisibilityControls
                         visibility={visibility ?? 'private'}
                         onToggle={() => setVisibility(nextToggledVisibility)}
-                        toggleDisabled={timeCapsule !== null || !publicSharing}
+                        toggleDisabled={timeCapsule !== null || !publicSharing || (!publicFeed && visibility !== 'selected')}
                         toggleTitle={visibilityTitle}
                         audience={audience}
                         onChooseAudience={setAudience && ((chosen) => {

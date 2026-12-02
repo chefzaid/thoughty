@@ -101,6 +101,14 @@ export class User {
   messageRequestsEnabled: boolean;
 
   /**
+   * Share in the public feed (ADR 0028): on for every account unless the writer turns it off. Off, none of their
+   * entries can be public (turning it off made those that were private) and they never appear in the feed, the
+   * leaderboard or karma; they still read the feed, follow, like and comment, and share with selected people.
+   */
+  @Column({ name: 'public_feed', type: 'boolean', default: true })
+  publicFeed: boolean;
+
+  /**
    * May run the moderation pages. Set only from the command line (`npm run admin:grant`), never through the API.
    */
   @Column({ name: 'is_admin', type: 'boolean', default: false })

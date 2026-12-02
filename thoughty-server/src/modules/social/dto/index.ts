@@ -7,3 +7,4 @@ export * from './achievements.dto';
 export * from './saved-entries.dto';
 export * from './writer-controls.dto';
 export * from './notifications.dto';
+export * from './feed-participation.dto';

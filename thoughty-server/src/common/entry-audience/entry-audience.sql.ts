@@ -48,16 +48,29 @@ export function sharingRestricted(u: string): string {
 }
 
 /**
+ * The writer `u` (an alias of `users`) turned **Share in the public feed** off (ADR 0028): none of their entries is
+ * public. Their entries shared with selected people still reach the people chosen.
+ */
+export function outOfPublicFeed(u: string): string {
+  return `${u}.public_feed = false`;
+}
+
+/**
  * The entry `e` is in the feed for the reader: its audience includes them, moderation shows it, its writer is not
- * suspended or banned from sharing, and it is neither archived nor in the recycle bin. (Its writer's account and
- * blocks for a public entry are the caller's: they join the writer differently.)
+ * suspended or banned from sharing (nor out of the public feed, for a public entry), and it is neither archived nor
+ * in the recycle bin. (Its writer's account and blocks for a public entry are the caller's: they join the writer
+ * differently.)
  */
 export function inFeedFor(e: string, viewer: string | null): string {
   return `${audienceIncludes(e, viewer)}
    AND ${e}.moderation_status = 'visible'
    AND ${e}.is_archived = false
    AND ${e}.deleted_at IS NULL
-   AND NOT EXISTS (SELECT 1 FROM users ea_w WHERE ea_w.id = ${e}.user_id AND ${sharingRestricted('ea_w')})`;
+   AND NOT EXISTS (
+     SELECT 1 FROM users ea_w
+      WHERE ea_w.id = ${e}.user_id
+        AND (${sharingRestricted('ea_w')} OR (${e}.visibility = 'public' AND ${outOfPublicFeed('ea_w')}))
+   )`;
 }
 
 /**

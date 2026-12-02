@@ -287,6 +287,8 @@ export const API_ERROR_MESSAGES = {
   SOCIAL_CANNOT_LIKE_OWN_AI_CHAT: 'You cannot like your own AI chat',
   // Reporting shared entries, and moderating them.
   SHARING_RESTRICTED: 'Moderation has paused sharing on your account for now; you can still write privately',
+  PUBLIC_FEED_OFF:
+    'Share in the public feed is off in your profile, so your entries cannot be public; you can still share with selected people',
   REPORT_OWN_ENTRY: 'You cannot report your own entry',
   REPORT_ALREADY_SENT: 'You already reported this entry',
   ADMIN_ONLY: 'Only an admin can do this',

@@ -1,7 +1,7 @@
 import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable, BadRequestException, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
-import { isSharingRestricted } from '@/common/entry-audience';
+import { isOutOfPublicFeed, isSharingRestricted } from '@/common/entry-audience';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Entry, Setting, Diary, User } from '@/database/entities';
@@ -453,9 +453,12 @@ export class IoService {
       this.buildDiaryNameMap(userId, parsedEntries, options.diaryId),
       this.getDefaultVisibility(userId, targetDiaryId),
     ]);
-    // While public sharing is off, or moderation keeps the writer from sharing, every imported entry comes in private
+    // While public sharing is off, or moderation keeps the writer from sharing, or the writer is out of the public
+    // feed (ADR 0028), every imported entry comes in private
     const mayPublish =
-      (await this.featureFlags.isEnabled('publicSharing')) && !(await isSharingRestricted(this.entryRepository, userId));
+      (await this.featureFlags.isEnabled('publicSharing')) &&
+      !(await isSharingRestricted(this.entryRepository, userId)) &&
+      !(await isOutOfPublicFeed(this.entryRepository, userId));
     const intoOwnDiary = !options.diaryId || (await this.diaryRepository.exists({ where: { id: options.diaryId, userId } }));
 
     const entryIds: (number | null)[] = [];

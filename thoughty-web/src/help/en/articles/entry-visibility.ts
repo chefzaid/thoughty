@@ -40,6 +40,7 @@ const article: HelpArticle = {
     'A time capsule and an entry locked with your PIN stay private.',
     'Your server can pause sharing. New entries are then saved private and nothing can be made public, while entries already public stay public.',
     'Moods and feelings are never shown in the feed, and a place is never shared.',
+    'While **Share in the public feed** is off in **Profile**, no entry can be made public. Sharing with selected people still works.',
   ],
 };
 

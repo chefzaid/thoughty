@@ -254,6 +254,7 @@ export class EntriesController {
   @Post()
   @ApiOperation({ summary: 'Create a new entry' })
   @ApiResponse({ status: 201, description: 'Entry created', type: CreateEntryResponseDto })
+  @ApiResponse({ status: 403, description: 'PUBLIC_FEED_OFF: a public entry while Share in the public feed is off' })
   @ApiResponse({ status: 503, description: 'FEATURE_DISABLED: a public entry while public sharing is off' })
   async create(
     @CurrentUser() user: AuthenticatedUser,
@@ -270,6 +271,7 @@ export class EntriesController {
     description: 'Bulk operation completed',
     type: CountedMutationResponseDto,
   })
+  @ApiResponse({ status: 403, description: 'PUBLIC_FEED_OFF: making entries public while Share in the public feed is off' })
   @ApiResponse({ status: 503, description: 'FEATURE_DISABLED: making entries public while public sharing is off' })
   async bulkOperation(
     @CurrentUser() user: AuthenticatedUser,
@@ -310,6 +312,7 @@ export class EntriesController {
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Entry updated', type: EntryMutationResponseDto })
   @ApiResponse({ status: 409, description: 'The entry is a sealed time capsule' })
+  @ApiResponse({ status: 403, description: 'PUBLIC_FEED_OFF: making an entry public while Share in the public feed is off' })
   @ApiResponse({ status: 503, description: 'FEATURE_DISABLED: making a private entry public while public sharing is off' })
   async update(
     @CurrentUser() user: AuthenticatedUser,
@@ -374,6 +377,7 @@ export class EntriesController {
   })
   @ApiResponse({ status: 404, description: 'ENTRY_NOT_FOUND, or READER_LIST_NOT_FOUND for a list that is not the writer’s' })
   @ApiResponse({ status: 409, description: 'The entry is a sealed time capsule, or locked, which stays private' })
+  @ApiResponse({ status: 403, description: 'PUBLIC_FEED_OFF: making an entry public while Share in the public feed is off' })
   @ApiResponse({ status: 503, description: 'FEATURE_DISABLED: sharing a private entry while public sharing is off' })
   async updateVisibility(
     @CurrentUser() user: AuthenticatedUser,

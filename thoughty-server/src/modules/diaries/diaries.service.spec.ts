@@ -244,6 +244,20 @@ describe('DiariesService', () => {
       );
     });
 
+    it('refuses a public default to a writer out of the public feed, and keeps one already public', async () => {
+      diaryRepository.query.mockImplementation(async (sql: string) => (sql.includes('public_feed = false') ? [{}] : []));
+      diaryRepository.findOne.mockResolvedValue({ ...mockDiary, visibility: 'private' });
+      const refused = expect.objectContaining({ response: expect.objectContaining({ code: 'PUBLIC_FEED_OFF' }) });
+
+      await expect(service.update(1, 1, { name: 'Diary', visibility: 'public' })).rejects.toEqual(refused);
+      await expect(service.create(1, { name: 'Open', visibility: 'public' })).rejects.toEqual(refused);
+      expect(diaryRepository.save).not.toHaveBeenCalled();
+
+      diaryRepository.findOne.mockResolvedValue({ ...mockDiary, visibility: 'public' });
+      diaryRepository.save.mockImplementation(async (saved: unknown) => saved);
+      await expect(service.update(1, 1, { name: 'Renamed', visibility: 'public' })).resolves.toMatchObject({ name: 'Renamed' });
+    });
+
     it('sets, keeps and clears the writing goal', async () => {
       const diary = { ...mockDiary, goalType: null, goalTarget: null };
       diaryRepository.findOne.mockResolvedValue(diary);

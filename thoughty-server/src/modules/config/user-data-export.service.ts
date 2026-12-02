@@ -183,6 +183,7 @@ export class UserDataExportService {
           emailVerified: user.emailVerified,
           followersByApproval: user.followersByApproval,
           messageRequestsEnabled: user.messageRequestsEnabled,
+          publicFeed: user.publicFeed,
           createdAt: user.createdAt,
           updatedAt: user.updatedAt,
         }

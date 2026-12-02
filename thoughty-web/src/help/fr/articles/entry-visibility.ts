@@ -40,6 +40,7 @@ const article: HelpArticle = {
     'Une capsule temporelle et une entrée verrouillée par votre code PIN restent privées.',
     'Votre serveur peut mettre le partage en pause. Les nouvelles entrées sont alors enregistrées en privé et rien ne peut devenir public, tandis que les entrées déjà publiques le restent.',
     'Les humeurs et les ressentis ne sont jamais montrés dans le fil, et un lieu n’est jamais partagé.',
+    'Tant que **Partager dans le fil public** est désactivé dans **Profil**, aucune entrée ne peut devenir publique. Le partage avec des personnes choisies fonctionne toujours.',
   ],
 };
 

@@ -35,6 +35,7 @@ export class DiariesController {
   @Post()
   @ApiOperation({ summary: 'Create a new diary' })
   @ApiResponse({ status: 201, description: 'Diary created', type: DiaryResponseDto })
+  @ApiResponse({ status: 403, description: 'PUBLIC_FEED_OFF: a public default while Share in the public feed is off' })
   @ApiResponse({ status: 400, description: 'Validation error' })
   @ApiResponse({ status: 409, description: 'The writer already has a diary of this name, ignoring case' })
   async create(
@@ -48,6 +49,7 @@ export class DiariesController {
   @ApiOperation({ summary: 'Update a diary' })
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Diary updated', type: DiaryResponseDto })
+  @ApiResponse({ status: 403, description: 'PUBLIC_FEED_OFF: a public default while Share in the public feed is off' })
   @ApiResponse({ status: 404, description: 'Diary not found' })
   @ApiResponse({ status: 409, description: 'The writer already has another diary of this name, ignoring case, or a locked diary was to be made public (`CONTENT_LOCKED_PRIVATE`)' })
   async update(

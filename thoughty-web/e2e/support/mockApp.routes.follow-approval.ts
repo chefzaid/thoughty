@@ -10,13 +10,15 @@ type FollowedUser = components['schemas']['FollowedUserDto'];
  * Followers by approval in the mock API. `approvingAuthorIds` are the other writers who approve their followers:
  * following one of them sends a request (`requestedUserIds`) until the spec approves it, and their entries reach
  * the reader as teasers until then. `required` and `requests` are the reader's own switch and the requests to
- * follow them.
+ * follow them. `publicFeed` is the reader's Share in the public feed, beside it in Profile › Public entries (on by
+ * default, ADR 0028).
  */
 export interface MockFollowApprovalState {
   required: boolean;
   requests: FollowedUser[];
   approvingAuthorIds: number[];
   requestedUserIds: number[];
+  publicFeed: boolean;
 }
 
 export function createMockFollowApprovalState(options: Partial<MockFollowApprovalState> = {}): MockFollowApprovalState {
@@ -25,6 +27,7 @@ export function createMockFollowApprovalState(options: Partial<MockFollowApprova
     requests: [...(options.requests || [])],
     approvingAuthorIds: [...(options.approvingAuthorIds || [])],
     requestedUserIds: [...(options.requestedUserIds || [])],
+    publicFeed: options.publicFeed ?? true,
   };
 }
 
@@ -84,8 +87,33 @@ export function dropRequest(state: MockAppState, userId: number) {
   state.followApproval.requests = state.followApproval.requests.filter((user) => user.id !== userId);
 }
 
-/** `PUT /api/follows/approval` and `PUT /api/follows/followers/:userId`. */
-export async function handleFollowApprovalRoutes({ route, request, pathname, state }: RouteContext): Promise<boolean> {
+/**
+ * `GET` and `PUT /api/feed-participation`: turning it off makes the reader's public entries and diary defaults
+ * private, and turning it back on makes none public again, as the API does.
+ */
+async function handleFeedParticipationRoute({ route, request, state }: RouteContext): Promise<void> {
+  const approval = state.followApproval;
+  let madePrivate = 0;
+  if (request.method() === 'PUT') {
+    const { enabled } = request.postDataJSON() as { enabled: boolean };
+    approval.publicFeed = enabled;
+    if (!enabled) {
+      const own = state.entries.filter((entry) => entry.visibility === 'public' && authorId(entry, state) === state.user.id);
+      for (const entry of own) entry.visibility = 'private';
+      for (const diary of state.diaries) if (diary.visibility === 'public') diary.visibility = 'private';
+      madePrivate = own.length;
+    }
+  }
+  await fulfillJson(route, { enabled: approval.publicFeed, madePrivate });
+}
+
+/** Share in the public feed, `PUT /api/follows/approval` and `PUT /api/follows/followers/:userId`. */
+export async function handleFollowApprovalRoutes(context: RouteContext): Promise<boolean> {
+  const { route, request, pathname, state } = context;
+  if (pathname === '/api/feed-participation') {
+    await handleFeedParticipationRoute(context);
+    return true;
+  }
   if (request.method() !== 'PUT') return false;
   const approval = state.followApproval;
   if (pathname === '/api/follows/approval') {

@@ -24,13 +24,29 @@ export function nextToggledVisibility(visibility: EntryVisibility | null): 'publ
   return visibility === 'private' ? 'public' : 'private';
 }
 
-/** Why the visibility button is as it is: locked by a time capsule or by public sharing being off, or what it does. */
+/**
+ * Why the visibility button is as it is: locked by a time capsule, by public sharing being off, or, for a private
+ * entry, by the writer being out of the public feed (`publicFeed` false); or what it does.
+ */
 export function visibilityButtonTitle(
-  { timeCapsule, publicSharing, visibility }: { timeCapsule: unknown; publicSharing: boolean; visibility: Entry['visibility'] | null },
+  { timeCapsule, publicSharing, publicFeed = true, visibility }: {
+    timeCapsule: unknown;
+    publicSharing: boolean;
+    publicFeed?: boolean;
+    visibility: Entry['visibility'] | null;
+  },
   t: TranslationFunction,
 ): string {
   if (timeCapsule) return t('timeCapsuleVisibilityLocked');
   if (!publicSharing) return t('featureOffPublicVisibility');
+  if (!publicFeed && visibility !== 'selected') return t('publicFeedOffVisibility');
   if (visibility === 'selected') return t('selectedTooltip');
   return visibility === 'public' ? t('publicTooltip') : t('privateTooltip');
+}
+
+/** Why a private entry cannot be made public now: sharing is off, or the writer is out of the public feed; else null. */
+export function publicBlockedTitle(publicSharing: boolean, publicEntries: boolean, t: TranslationFunction): string | null {
+  if (!publicSharing) return t('featureOffPublicVisibility');
+  if (!publicEntries) return t('publicFeedOffVisibility');
+  return null;
 }

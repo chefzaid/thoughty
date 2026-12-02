@@ -19,6 +19,7 @@ import { describeDiaryGoal, diaryGoalDraft, NO_DIARY_GOAL, readDiaryGoal } from 
 import { resolveLanguage } from '../../utils/language';
 import { formatDeliveryHour } from '../../utils/timeZone';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
+import { useFeedParticipation } from '../FeedParticipation/feedParticipation';
 import DiaryLockButton from '../ContentLock/DiaryLockButton';
 import { DIARY_AI_MODE_SUMMARIES } from '../../utils/diaryAi';
 
@@ -62,6 +63,7 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
     const [newDiaryVisibility, setNewDiaryVisibility] = useState<'public' | 'private'>('private');
     // While public sharing is switched off a diary's default can be made private, not public
     const publicSharing = useFeatureFlag('publicSharing');
+    const publicFeed = useFeedParticipation().enabled;
     const [sharingDiaryId, setSharingDiaryId] = useState<number | null>(null);
     const [newDiaryGoal, setNewDiaryGoal] = useState(NO_DIARY_GOAL);
     const [newDiaryTemplate, setNewDiaryTemplate] = useState('');
@@ -294,7 +296,7 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
                             onChange={setNewDiaryColor}
                             label={t('diaryColor')}
                         />
-                        <DiaryVisibilityField visibility={newDiaryVisibility} onChange={setNewDiaryVisibility} publicSharing={publicSharing} t={t} />
+                        <DiaryVisibilityField visibility={newDiaryVisibility} onChange={setNewDiaryVisibility} publicSharing={publicSharing} publicFeed={publicFeed} t={t} />
                         <DiaryGoalField goal={newDiaryGoal} onChange={setNewDiaryGoal} t={t} />
                         <DiaryTemplateField templateId={newDiaryTemplate} templates={entryTemplates} onChange={setNewDiaryTemplate} t={t} />
                         <DiaryAiField aiMode={newDiaryAiMode} onChange={setNewDiaryAiMode} t={t} />
@@ -346,7 +348,7 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
                                                 onChange={setEditColor}
                                                 label={t('diaryColor')}
                                             />
-                                            <DiaryVisibilityField visibility={editVisibility} onChange={setEditVisibility} publicSharing={publicSharing} t={t} />
+                                            <DiaryVisibilityField visibility={editVisibility} onChange={setEditVisibility} publicSharing={publicSharing} publicFeed={publicFeed} t={t} />
                                             <DiaryGoalField goal={editGoal} onChange={setEditGoal} t={t} />
                                             <DiaryTemplateField templateId={editTemplate} templates={entryTemplates} onChange={setEditTemplate} t={t} />
                                             <DiaryAiField aiMode={editAiMode} onChange={setEditAiMode} t={t} />

@@ -18,6 +18,7 @@ import { useEntryTagSuggestions } from './useEntryTagSuggestions';
 import type { SavedEntry } from '../components/ComfortReads/comfortReadsState';
 import { hasCrisisSignal } from '../utils/crisisSignals';
 import { useFeatureFlag } from '../components/FeatureFlags/featureFlags';
+import { usePublicEntries } from '../components/FeedParticipation/feedParticipation';
 import { useComposerDraftSync } from '../components/ComposerDraft/useComposerDraftSync';
 import type { ComposerDraftFields } from '../services/api/composerDraftService';
 import { draftKey, isEmptyDraft } from '../components/ComposerDraft/composerDraftPlan';
@@ -73,9 +74,11 @@ export const useEntryForm = (
   const [audience, setAudience] = useState<EntryAudienceInput | null>(null);
   /** The other diaries the new entry is shown in besides the one it is written in (ADR 0027), saved with it. */
   const [alsoInDiaryIds, setAlsoInDiaryIds] = useState<number[]>([]);
-  // While public sharing is switched off, a new entry is saved private whatever the default or the choice
+  // While public sharing is switched off, a new entry is saved private whatever the default or the choice; out of the
+  // public feed (ADR 0028), a public default or template gives a private entry
   const publicSharing = useFeatureFlag('publicSharing');
-  const visibility = publicSharing ? chosenVisibility : 'private';
+  const publicEntries = usePublicEntries();
+  const visibility = !publicSharing || (chosenVisibility === 'public' && !publicEntries) ? 'private' : chosenVisibility;
   const [format, setFormat] = useState<'plain' | 'markdown'>('plain');
   /** A translation key, which the form shows with `t`. */
   const [formError, setFormError] = useState<string>('');

@@ -220,7 +220,7 @@ export const landingTranslations: Record<Language, Record<LandingTranslationKey,
     landingPrivacyTitle: 'Private by design, helpful when you ask.',
     landingPrivacyEntriesTitle: 'Your words stay yours',
     landingPrivacyEntriesBody:
-      'Entries stay private unless you publish one. Add a sign-in code by email, review your active sessions, and download all your data whenever you want.',
+      'Entries are private by default, and sharing is your choice: publish one to the community feed, share it with people you pick, or stay out of the feed altogether. Add a sign-in code by email, review your active sessions, and download all your data whenever you want.',
     landingPrivacyAiTitle: 'AI on your terms',
     landingPrivacyAiBody:
       'Tagging, rephrasing, summaries, chat, and meaning search are all optional. Bring your own OpenRouter key, pick a model for each task, and follow usage and cost over 30 days.',
@@ -355,7 +355,7 @@ export const landingTranslations: Record<Language, Record<LandingTranslationKey,
     landingPrivacyTitle: 'Privé par conception, utile quand vous le demandez.',
     landingPrivacyEntriesTitle: 'Vos mots restent à vous',
     landingPrivacyEntriesBody:
-      'Les entrées restent privées sauf si vous en publiez une. Ajoutez un code de connexion par e-mail, gérez vos sessions actives et téléchargez toutes vos données quand vous le voulez.',
+      'Les entrées sont privées par défaut, et le partage est votre choix : publiez-en une dans le fil de la communauté, partagez-la avec les personnes de votre choix, ou restez hors du fil. Ajoutez un code de connexion par e-mail, gérez vos sessions actives et téléchargez toutes vos données quand vous le voulez.',
     landingPrivacyAiTitle: 'L’IA selon vos règles',
     landingPrivacyAiBody:
       'Tags automatiques, reformulation, résumés, discussion et recherche par le sens sont tous facultatifs. Utilisez votre propre clé OpenRouter, choisissez un modèle par tâche et suivez l’usage et le coût sur 30 jours.',

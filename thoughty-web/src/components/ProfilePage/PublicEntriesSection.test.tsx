@@ -8,6 +8,9 @@ vi.mock('./FollowApprovalSetting', () => ({
   default: ({ language }: { language: string }) => <div data-testid="follow-approval">{language}</div>,
 }));
 vi.mock('./MessageRequestsSetting', () => ({ default: () => <div data-testid="message-requests" /> }));
+vi.mock('./PublicFeedSetting', () => ({
+  default: ({ language }: { language: string }) => <div data-testid="public-feed">{language}</div>,
+}));
 vi.mock('../Audience/ReaderListsSetting', () => ({
   default: ({ language }: { language: string }) => <div data-testid="reader-lists">{language}</div>,
 }));
@@ -30,7 +33,8 @@ describe('PublicEntriesSection', () => {
 
     fireEvent.change(select, { target: { value: 'followers' } });
     expect(handleChange).toHaveBeenCalledWith(expect.objectContaining({ target: expect.objectContaining({ name: 'defaultCommentPolicy' }) }));
-    // Followers by approval sits beside it, in the writer's language
+    // Share in the public feed comes first, then Followers by approval beside it, in the writer's language
+    expect(screen.getByTestId('public-feed')).toHaveTextContent('fr');
     expect(screen.getByTestId('follow-approval')).toHaveTextContent('fr');
     expect(screen.getByTestId('message-requests')).toBeInTheDocument();
     // And the lists of followers entries can be shared with

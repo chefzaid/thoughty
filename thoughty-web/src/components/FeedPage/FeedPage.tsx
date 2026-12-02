@@ -19,6 +19,8 @@ import FollowingPanel from './FollowingPanel';
 import FeedTopicBar from './FeedTopicBar';
 import NewEntriesBanner from './NewEntriesBanner';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
+import FeatureOffNote from '../FeatureFlags/FeatureOffNote';
+import { useFeedParticipation } from '../FeedParticipation/feedParticipation';
 import WriteToWriterDialog from '../Messages/WriteToWriterDialog';
 import ReportEntryDialog from '../Moderation/ReportEntryDialog';
 import SharedAiChatButton from '../SharedAiChat/SharedAiChatButton';
@@ -72,6 +74,8 @@ function FeedPage({
   const uiLanguage = resolveLanguage(language);
   const feedService = useFeedService();
   const currentUserId = useAuth().user?.id;
+  // A writer out of the public feed still reads it; the page says why none of their entries is in it
+  const inPublicFeed = useFeedParticipation().enabled;
   const follows = useFollows(feedService);
   const [scope, setScope] = useState<PublicFeedScope>('community');
   const [entries, setEntries] = useState<PublicFeedEntry[]>([]);
@@ -264,6 +268,8 @@ function FeedPage({
           t={t}
         />
       )}
+
+      {!inPublicFeed && <FeatureOffNote message="publicFeedOffFeedNote" theme={theme} t={t} />}
 
       {scope === 'following' && !entryId && (
         <FollowingPanel

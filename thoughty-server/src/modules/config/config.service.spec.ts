@@ -226,6 +226,20 @@ describe('ConfigService', () => {
       );
     });
 
+    it('keeps the default visibility private for a writer out of the public feed, public for one in it', async () => {
+      settingRepository.upsert.mockResolvedValue({});
+      settingRepository.query = jest.fn().mockResolvedValue([{}]);
+
+      await service.updateConfig(1, { defaultVisibility: 'public', theme: 'light' });
+      expect(settingRepository.query).toHaveBeenCalledWith(expect.stringContaining('public_feed = false'), [1]);
+      expect(settingRepository.upsert).toHaveBeenCalledWith({ userId: 1, key: 'defaultVisibility', value: 'private' }, ['userId', 'key']);
+      expect(settingRepository.upsert).toHaveBeenCalledWith({ userId: 1, key: 'theme', value: 'light' }, ['userId', 'key']);
+
+      settingRepository.query.mockResolvedValue([]);
+      await service.updateConfig(1, { defaultVisibility: 'public' });
+      expect(settingRepository.upsert).toHaveBeenLastCalledWith({ userId: 1, key: 'defaultVisibility', value: 'public' }, ['userId', 'key']);
+    });
+
     it('should handle empty config object', async () => {
       const result = await service.updateConfig(1, {});
 

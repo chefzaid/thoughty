@@ -10,6 +10,8 @@ export type FollowedUser = components['schemas']['FollowedUserDto'];
 export type FollowsResponse = components['schemas']['FollowsResponseDto'];
 export type FollowState = components['schemas']['FollowStateDto'];
 export type FollowApprovalState = components['schemas']['FollowApprovalStateDto'];
+/** Share in the public feed (ADR 0028): on by default; `madePrivate` counts the entries turning it off made private. */
+export type FeedParticipationState = components['schemas']['FeedParticipationStateDto'];
 export type FollowedTopic = components['schemas']['FollowedTopicDto'];
 export type TopicFollowState = components['schemas']['TopicFollowStateDto'];
 /**
@@ -78,6 +80,21 @@ export const createFeedService = (authFetch: (url: string, options?: RequestInit
   },
 
   /** Followers by approval: on, new follows wait as requests; off, the requests still waiting are approved. */
+  fetchFeedParticipation(): Promise<ServiceResult<FeedParticipationState>> {
+    return requestJson(authFetch('/api/feed-participation'), 'publicFeedLoadError');
+  },
+
+  setFeedParticipation(enabled: boolean): Promise<ServiceResult<FeedParticipationState>> {
+    return requestJson(
+      authFetch('/api/feed-participation', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled }),
+      }),
+      'publicFeedSaveError',
+    );
+  },
+
   setFollowApproval(required: boolean): Promise<ServiceResult<FollowApprovalState>> {
     return requestJson(
       authFetch('/api/follows/approval', {

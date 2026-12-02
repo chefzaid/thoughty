@@ -44,6 +44,13 @@ const article: HelpArticle = {
         'Le bouton du haut-parleur lit l’entrée à voix haute, ou continue avec les suivantes. **Écrire à ce sujet** ouvre la zone d’écriture sur une courte citation de l’entrée et le nom de son auteur, dans une entrée privée datée d’aujourd’hui.',
       ],
     },
+    {
+      heading: 'Rester hors du fil',
+      paragraphs: [
+        'Chaque compte partage dans le fil, mais vos entrées restent privées tant que vous n’en rendez pas une publique. Pour en sortir, ouvrez **Profil** et, sous **Entrées publiques**, désactivez **Partager dans le fil public**. Thoughty demande d’abord, puis rend chaque entrée publique privée.',
+        'Vous pouvez toujours lire le fil, suivre, aimer et commenter, et partager des entrées avec des personnes choisies. Aucune de vos entrées ne peut être publique, et vous n’apparaissez ni dans le classement ni dans le karma. Le réactiver ne rend rien public à nouveau.',
+      ],
+    },
   ],
   tips: [
     'Une notification sur une entrée l’ouvre seule dans le fil, ses commentaires ouverts. **Afficher tout le fil** fait revenir le reste.',

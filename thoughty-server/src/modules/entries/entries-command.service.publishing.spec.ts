@@ -90,6 +90,55 @@ describe('EntriesCommandService while public sharing is off', () => {
   });
 });
 
+describe('EntriesCommandService for a writer out of the public feed', () => {
+  const outOfFeed = expect.objectContaining({ response: expect.objectContaining({ code: 'PUBLIC_FEED_OFF' }) });
+  const entry = (visibility: 'public' | 'private' | 'selected') => ({
+    id: 3,
+    userId: 1,
+    date: '2024-01-15',
+    index: 1,
+    content: 'Saved text',
+    format: 'plain',
+    visibility,
+    tags: [],
+  });
+  /** Answers the public feed question (`public_feed = false`) with a row: the writer turned it off. */
+  const bed = () => {
+    const testBed = createEntriesCommandTestBed();
+    testBed.entryRepository.query.mockImplementation(async (sql: string) =>
+      String(sql).includes('public_feed = false') ? [{}] : [],
+    );
+    return testBed;
+  };
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('refuses a public entry, alone or in bulk, and saves nothing', async () => {
+    const { service, entryRepository } = bed();
+    await expect(service.create(1, { text: 'Hello', tags: [], visibility: 'public' })).rejects.toEqual(outOfFeed);
+    entryRepository.findOne.mockResolvedValue(entry('private'));
+    await expect(service.updateVisibility(1, 3, 'public')).rejects.toEqual(outOfFeed);
+    await expect(service.update(1, 3, { text: 'Edited', tags: [], date: '2024-01-15', visibility: 'public' })).rejects.toEqual(outOfFeed);
+    entryRepository.find.mockResolvedValue([entry('private')]);
+    await expect(service.bulkOperation(1, { ids: [3], action: 'visibility', visibility: 'public' })).rejects.toEqual(outOfFeed);
+    expect(entryRepository.save).not.toHaveBeenCalled();
+    expect(entryRepository.update).not.toHaveBeenCalled();
+  });
+
+  it('still shares with selected people and makes entries private', async () => {
+    const { service, entryRepository } = bed();
+    entryRepository.save.mockImplementation(async (value: unknown) => value);
+    entryRepository.findOne.mockResolvedValue(entry('private'));
+    const shared = await service.updateVisibility(1, 3, 'selected', { readerIds: [7], listIds: [] });
+    expect(shared.entry.visibility).toBe('selected');
+    entryRepository.findOne.mockResolvedValue(entry('selected'));
+    const hidden = await service.updateVisibility(1, 3, 'private');
+    expect(hidden.entry.visibility).toBe('private');
+  });
+});
+
 describe("EntriesCommandService telling the writer's followers", () => {
   const published = (...entryIds: number[]) => [
     'thoughty_realtime',

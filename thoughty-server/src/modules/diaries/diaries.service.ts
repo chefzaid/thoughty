@@ -9,6 +9,7 @@ import { binEntriesOnlyHere, countDiaryEntries, settleEntriesShownElsewhere } fr
 import { DiaryEntryTransferService } from './diary-entry-transfer.service';
 import { ContentLockedException, isContentUnlocked } from '@/common/content-lock';
 import { diaryIsSharedSql } from '@/common/shared-diaries';
+import { assertInPublicFeed } from '@/common/entry-audience';
 import { CO_WRITER_COUNTS_SQL, returnCoWritersEntries } from '@/modules/shared-diaries';
 
 /** A diary as the API answers it: with how many co-writers it is shared with. */
@@ -86,6 +87,8 @@ export class DiariesService {
       ? dto.visibility
       : 'private';
     const requestedColor = normalizeDiaryColor(dto.color);
+    // Out of the public feed, nothing becomes public by default (ADR 0028)
+    if (visibility === 'public') await assertInPublicFeed(this.diaryRepository, userId);
 
     // Set position to the end
     const count = await this.diaryRepository.count({ where: { userId } });
@@ -130,6 +133,9 @@ export class DiariesService {
     const requestedColor = normalizeDiaryColor(dto.color);
     if (diary.isLocked && visibility === 'public') {
       throw apiError(ConflictException, 'CONTENT_LOCKED_PRIVATE');
+    }
+    if (visibility === 'public' && diary.visibility !== 'public') {
+      await assertInPublicFeed(this.diaryRepository, userId);
     }
 
     diary.name = sanitizedName;
