@@ -59,7 +59,9 @@ describe('IoService inline images', () => {
     const result = await service.export(1, undefined, false, 'json');
 
     expect(String(result.content)).toContain('![The pier](attachment:5)');
-    expect(entryRepository.createQueryBuilder().leftJoinAndSelect).not.toHaveBeenCalled();
+    // Only the other diaries each entry is in are read with it, no images (ADR 0027)
+    expect(entryRepository.createQueryBuilder().leftJoinAndSelect).toHaveBeenCalledTimes(1);
+    expect(entryRepository.createQueryBuilder().leftJoinAndSelect).toHaveBeenCalledWith('e.extraDiaries', 'xd');
   });
 
   it('imports a Markdown entry’s inline images as their alt text, since a file carries no attachments', async () => {

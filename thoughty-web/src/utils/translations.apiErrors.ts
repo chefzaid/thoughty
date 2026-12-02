@@ -245,6 +245,10 @@ export const apiErrorsTranslations: Record<Language, Record<ApiErrorTranslationK
     apiError_BOOK_SHARED_DIARY_PRIVATE: 'This book holds entries other members of a shared diary wrote, so it stays with them: it cannot be shared by link.',
     apiError_SHARED_DIARY_INVITE_NOT_FOUND: 'This invite is no longer waiting for you.',
     apiError_SHARED_DIARY_AUTHOR_ONLY: 'Only the writer of this entry can do this.',
+    apiError_ENTRY_DIARIES_LOCKED: 'A locked diary’s entries show only in it, and a locked or sealed entry stays out of shared diaries.',
+    apiError_ENTRY_DIARIES_MEMOIR: 'Your memoir’s diary keeps only the memoir’s entries.',
+    apiError_ENTRY_DIARIES_LIMIT: 'An entry can be in at most 10 other diaries.',
+    apiError_DIARY_DELETE_CHOICE_REQUIRED: 'Choose what happens to the entries also in other diaries.',
   },
   fr: {
     apiError_VALIDATION_FAILED: 'Certaines informations envoyées sont manquantes ou invalides.',
@@ -482,5 +486,9 @@ export const apiErrorsTranslations: Record<Language, Record<ApiErrorTranslationK
     apiError_BOOK_SHARED_DIARY_PRIVATE: "Ce livre contient des entrées écrites par d'autres membres d'un journal partagé : il reste entre eux et ne peut pas être partagé par lien.",
     apiError_SHARED_DIARY_INVITE_NOT_FOUND: 'Cette invitation ne vous attend plus.',
     apiError_SHARED_DIARY_AUTHOR_ONLY: 'Seul l’auteur de cette entrée peut faire cela.',
+    apiError_ENTRY_DIARIES_LOCKED: 'Les entrées d’un journal verrouillé ne s’affichent que dans celui-ci, et une entrée verrouillée ou scellée reste hors des journaux partagés.',
+    apiError_ENTRY_DIARIES_MEMOIR: 'Le journal de vos mémoires ne garde que les entrées des mémoires.',
+    apiError_ENTRY_DIARIES_LIMIT: 'Une entrée peut être dans 10 autres journaux au plus.',
+    apiError_DIARY_DELETE_CHOICE_REQUIRED: 'Choisissez ce que deviennent les entrées aussi dans d’autres journaux.',
   },
 };

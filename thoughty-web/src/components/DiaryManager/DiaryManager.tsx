@@ -1,6 +1,6 @@
 import { useState, useRef, type ComponentPropsWithoutRef, type CSSProperties } from 'react';
 import './DiaryManager.css';
-import ConfirmModal from '../ConfirmModal/ConfirmModal';
+import DiaryDeleteDialog from './DiaryDeleteDialog';
 import PageHeader from '../PageHeader/PageHeader';
 import DiaryGoalField from './DiaryGoalField';
 import DiaryIconPicker from './DiaryIconPicker';
@@ -13,6 +13,7 @@ import DiaryMembersPanel from '../SharedDiaries/DiaryMembersPanel';
 import SharedDiariesSection from '../SharedDiaries/SharedDiariesSection';
 import { describeDiaryTemplate, type EntryTemplate } from '../../utils/entryTemplates';
 import type { Diary as ApiDiary, DiaryFormData } from '../../types';
+import type { DiaryDeletionChoice } from '../../services/api';
 import { DEFAULT_DIARY_COLORS, normalizeDiaryColor, resolveDiaryColor, withAlpha } from '../../utils/diaryColors';
 import { describeDiaryGoal, diaryGoalDraft, NO_DIARY_GOAL, readDiaryGoal } from '../../utils/diaryGoals';
 import { resolveLanguage } from '../../utils/language';
@@ -37,7 +38,7 @@ interface DiaryManagerProps {
     readonly diaries: Diary[];
     readonly onCreateDiary: (data: DiaryFormData) => Promise<void>;
     readonly onUpdateDiary: (id: number, data: DiaryFormData) => Promise<void>;
-    readonly onDeleteDiary: (id: number) => Promise<void>;
+    readonly onDeleteDiary: (id: number, alsoElsewhere?: DiaryDeletionChoice) => Promise<void>;
     readonly onSetDefault: (id: number) => Promise<void>;
     readonly onReorderDiaries: (orderedIds: number[]) => Promise<void>;
     readonly onBack: () => void;
@@ -186,12 +187,12 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
         setDiaryPendingDelete(diary);
     };
 
-    const confirmDelete = async (): Promise<void> => {
+    const confirmDelete = async (alsoElsewhere?: DiaryDeletionChoice): Promise<void> => {
         if (!diaryPendingDelete) return;
         const { id } = diaryPendingDelete;
         setDiaryPendingDelete(null);
         try {
-            await onDeleteDiary(id);
+            await onDeleteDiary(id, alsoElsewhere);
         } catch (err) {
             setError((err as Error).message || 'diaryDeleteFailed');
         }
@@ -456,15 +457,16 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
                 )}
             </div>
             {sharedDiaries && <SharedDiariesSection theme={isLight ? 'light' : 'dark'} t={t} />}
-            <ConfirmModal
-                isOpen={diaryPendingDelete !== null}
-                onClose={() => setDiaryPendingDelete(null)}
-                onConfirm={confirmDelete}
-                title={t('deleteDiary')}
-                message={t('deleteDiaryMessage', { name: diaryPendingDelete?.name ?? '' })}
-                theme={isLight ? 'light' : 'dark'}
-                t={t}
-            />
+            {diaryPendingDelete && (
+                <DiaryDeleteDialog
+                    diary={diaryPendingDelete}
+                    theme={isLight ? 'light' : 'dark'}
+                    language={uiLanguage}
+                    onClose={() => setDiaryPendingDelete(null)}
+                    onConfirm={(alsoElsewhere) => void confirmDelete(alsoElsewhere)}
+                    t={t}
+                />
+            )}
         </div>
     );
 }

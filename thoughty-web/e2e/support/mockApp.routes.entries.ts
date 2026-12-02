@@ -11,6 +11,7 @@ import { isOwnEntry, ownEntriesOn } from './mockApp.social-shared';
 import { fulfillApiError, fulfillJson, mockLocation, readQueryFlag, toEntryMutationResponse, toRevisionResponse, type RouteContext } from './mockApp.route-utils';
 import type { components } from '../../src/generated/openapi';
 import { matchMockSearch, type MockSearchResult } from './mockApp.search';
+import { isInMockDiary, mockAlsoIn } from './mockApp.routes.entry-diaries';
 import { getMockBacklinks } from './mockApp.backlinks';
 import { mockEraContains } from './mockApp.routes.life-eras';
 import { addMockMentionedPeople, mockMentions } from './mockApp.routes.people';
@@ -98,7 +99,7 @@ export function getFilteredEntries(
     filtered = filtered.filter((entry) => entry.is_archived);
   }
   if (diaryId) {
-    filtered = filtered.filter((entry) => String(entry.diaryId ?? 1) === diaryId);
+    filtered = filtered.filter((entry) => isInMockDiary(state, entry, Number(diaryId)));
   }
   if (mood === 'any') {
     filtered = filtered.filter((entry) => entry.mood != null);
@@ -153,6 +154,7 @@ async function handleEntriesCollectionRoute({ route, request, pathname, state }:
     audience?: MockEntry['audience'];
     format?: 'plain' | 'markdown';
     diaryId?: number | null;
+    alsoInDiaryIds?: number[];
     seal?: { opensOn: string; openHour?: number };
   };
   const sameDayEntries = ownEntriesOn(state, payload.date);
@@ -173,6 +175,7 @@ async function handleEntriesCollectionRoute({ route, request, pathname, state }:
     diaryId: payload.diaryId ?? state.diaries.find((diary) => diary.isDefault)?.id ?? 1,
     ...mockSeal(payload.seal),
   };
+  newEntry.alsoIn = mockAlsoIn(newEntry, payload.alsoInDiaryIds);
   placeInlineImages(state, newEntry);
   state.entries.push(newEntry);
   state.entries = sortEntries(state.entries);
@@ -246,7 +249,7 @@ async function handleEntryMutationRoutes({ route, request, pathname, searchParam
           return { ...entry, tags: unique([...(entry.tags || []), ...(payload.tags || [])]) };
         }
         if (payload.action === 'move' && payload.diaryId) {
-          return { ...entry, diaryId: payload.diaryId };
+          return { ...entry, diaryId: payload.diaryId, alsoIn: entry.alsoIn?.filter((id) => id !== payload.diaryId) };
         }
         if (payload.action === 'archive') {
           return { ...entry, is_archived: payload.isArchived ?? true };

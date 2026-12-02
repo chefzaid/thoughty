@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Entry, TimeCapsule } from '@/database/entities';
 import { OPENED_CAPSULE_HIGHLIGHT_DAYS, TimeCapsuleService } from './time-capsules.service';
 
@@ -192,10 +193,10 @@ describe('TimeCapsuleService', () => {
     expect(qb.andWhere).toHaveBeenCalledWith('tc.opened_at >= :since', {
       since: new Date(now.getTime() - OPENED_CAPSULE_HIGHLIGHT_DAYS * 24 * 60 * 60 * 1000),
     });
-    expect(qb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 2 });
+    expect(qb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 2 });
 
     qb.andWhere.mockClear();
     await service.findRecentlyOpened(3, undefined, now);
-    expect(qb.andWhere).not.toHaveBeenCalledWith('e.diary_id = :diaryId', expect.anything());
+    expect(qb.andWhere).not.toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), expect.anything());
   });
 });

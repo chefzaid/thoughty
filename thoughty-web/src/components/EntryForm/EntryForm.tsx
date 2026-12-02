@@ -107,6 +107,8 @@ interface EntryFormProps {
     readonly diaryTemplateName?: string | null;
     /** Shown above the date: the events of the composer's day on the writer's imported calendar. */
     readonly dayEvents?: ReactNode;
+    /** The **Also in…** picker for the other diaries the new entry is shown in (ADR 0027). */
+    readonly alsoIn?: ReactNode;
 }
 
 function entryFormClasses({ theme, format, visibility }: Pick<EntryFormProps, 'theme' | 'format' | 'visibility'>) {
@@ -183,6 +185,7 @@ function EntryForm({
     draft,
     diaryTemplateName = null,
     dayEvents,
+    alsoIn,
 }: EntryFormProps) {
     const writingArea = useAutoGrowTextarea(newEntryText);
     const inlineImages = useInlineImageInsert({
@@ -452,6 +455,7 @@ function EntryForm({
                             t={t}
                         />
                     )}
+                    {alsoIn}
                     <EntryVisibilityControls
                         visibility={visibility ?? 'private'}
                         onToggle={() => setVisibility(nextToggledVisibility)}

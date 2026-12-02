@@ -71,6 +71,7 @@ import moderationDecisions from './articles/moderation-decisions.ts';
 import monthlyRecapEmail from './articles/monthly-recap-email.ts';
 import moods from './articles/moods.ts';
 import moveToDiary from './articles/move-to-diary.ts';
+import alsoInOtherDiaries from './articles/also-in-other-diaries.ts';
 import muteAndBlock from './articles/mute-and-block.ts';
 import offline from './articles/offline.ts';
 import onThisDay from './articles/on-this-day.ts';
@@ -130,6 +131,7 @@ const content: HelpContent = {
     sharedDiaries,
     tags,
     moveToDiary,
+    alsoInOtherDiaries,
     searchEntries,
     filters,
     savedSearches,

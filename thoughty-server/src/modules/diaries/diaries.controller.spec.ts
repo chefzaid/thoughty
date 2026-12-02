@@ -14,6 +14,7 @@ describe('DiariesController', () => {
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
+      deletionPreview: jest.fn(),
       setDefault: jest.fn(),
       reorder: jest.fn(),
     };
@@ -70,9 +71,25 @@ describe('DiariesController', () => {
       const expected = { success: true };
       diariesService.delete!.mockResolvedValue(expected);
 
-      const result = await controller.delete(mockUser as any, 3);
-      expect(diariesService.delete).toHaveBeenCalledWith(1, 3);
+      const result = await controller.delete(mockUser as any, 3, {});
+      expect(diariesService.delete).toHaveBeenCalledWith(1, 3, undefined);
       expect(result).toBe(expected);
+    });
+
+    it('passes the writer’s choice for their entries also in other diaries', async () => {
+      diariesService.delete!.mockResolvedValue({ success: true });
+
+      await controller.delete(mockUser as any, 3, { alsoElsewhere: 'keep' });
+      expect(diariesService.delete).toHaveBeenCalledWith(1, 3, 'keep');
+    });
+  });
+
+  describe('deletionPreview', () => {
+    it('says how many entries deleting the diary touches', async () => {
+      diariesService.deletionPreview!.mockResolvedValue({ onlyHere: 2, alsoElsewhere: 1 });
+
+      await expect(controller.deletionPreview(mockUser as any, 3)).resolves.toEqual({ onlyHere: 2, alsoElsewhere: 1 });
+      expect(diariesService.deletionPreview).toHaveBeenCalledWith(1, 3);
     });
   });
 

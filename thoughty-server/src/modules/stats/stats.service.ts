@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, type SelectQueryBuilder } from 'typeorm';
@@ -55,7 +56,7 @@ export class StatsService {
         .andWhere(readableEntrySql(userId));
 
       if (diaryId) {
-        qb.andWhere('e.diary_id = :diaryId', { diaryId });
+        qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId });
       }
 
       return qb;

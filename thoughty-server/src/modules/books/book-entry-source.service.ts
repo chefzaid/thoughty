@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, type SelectQueryBuilder } from 'typeorm';
@@ -171,7 +172,7 @@ export class BookEntrySourceService {
     const scope = await this.sharedDiaries.wholeDiaryScope(userId, query.diaryId);
     const qb = this.baseQuery(userId, query, scope).andWhere('e.is_archived = false');
     if (query.diaryId) {
-      qb.andWhere('e.diary_id = :diaryId', { diaryId: query.diaryId });
+      qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId: query.diaryId });
     }
     if (query.dateFrom) {
       qb.andWhere('e.date >= :dateFrom', { dateFrom: query.dateFrom });

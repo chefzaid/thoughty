@@ -261,12 +261,12 @@ describe('EntriesService', () => {
 
   it('says who wrote an entry found in a diary shared with the writer', async () => {
     const entry = { ...savedEntry(), userId: 6, user: { id: 6, username: 'ben', avatarUrl: null } };
-    entryLookupService.getEntryByDate.mockResolvedValue({ found: true, entry, entryId: 1, shared: true });
+    entryLookupService.getEntryByDate.mockResolvedValue({ found: true, entry, entryId: 1, sharedDiaryIds: [2] });
 
     const result = await service.getEntryByDate(1, { id: 1 });
 
     expect(result.entry?.author).toEqual({ id: 6, username: 'ben', avatarUrl: null, you: false, formerMember: false });
-    expect(result).not.toHaveProperty('shared');
+    expect(result).not.toHaveProperty('sharedDiaryIds');
   });
 
   it('delegates getBacklinks to EntryLookupService', async () => {

@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -45,7 +46,7 @@ export class StatsMoodService {
         .where(...statsScope('e', userId, sharedDiaryIds))
         .andWhere(readableEntrySql(userId))
         .andWhere('e.mood IS NOT NULL');
-      return diaryId ? query.andWhere('e.diary_id = :diaryId', { diaryId }) : query;
+      return diaryId ? query.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId }) : query;
     };
     const withFeelings = () => {
       const query = this.entryRepository
@@ -53,7 +54,7 @@ export class StatsMoodService {
         .where(...statsScope('e', userId, sharedDiaryIds))
         .andWhere(readableEntrySql(userId))
         .andWhere('CARDINALITY(e.feelings) > 0');
-      return diaryId ? query.andWhere('e.diary_id = :diaryId', { diaryId }) : query;
+      return diaryId ? query.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId }) : query;
     };
 
     /** The tags on most entries whose mood meets `condition`, on at least two entries, most first. */

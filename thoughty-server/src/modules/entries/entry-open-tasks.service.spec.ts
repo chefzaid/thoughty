@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { EntryOpenTasksService, OPEN_TASKS_BATCH_SIZE } from './entry-open-tasks.service';
 import { createQueryBuilder } from './entries-query.test-helpers';
@@ -9,7 +10,7 @@ describe('EntryOpenTasksService', () => {
   let sharedDiaries: ReturnType<typeof sharedDiaryAccessStub>;
 
   const entry = (id: number, content: string, overrides: Record<string, unknown> = {}) =>
-    ({ id, date: '2026-10-21', timeOfDay: null, index: 1, title: null, content, ...overrides });
+    ({ id, userId: 4, date: '2026-10-21', timeOfDay: null, index: 1, title: null, content, ...overrides });
 
   beforeEach(() => {
     qb = createQueryBuilder({ offset: jest.fn(() => qb) });
@@ -30,7 +31,7 @@ describe('EntryOpenTasksService', () => {
     expect(qb.andWhere).toHaveBeenCalledWith("e.format = 'markdown'");
     expect(qb.andWhere).toHaveBeenCalledWith('e.sealed_until IS NULL');
     expect(qb.andWhere).toHaveBeenCalledWith("strpos(e.content, '[ ]') > 0");
-    expect(qb.andWhere).not.toHaveBeenCalledWith('e.diary_id = :diaryId', expect.anything());
+    expect(qb.andWhere).not.toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), expect.anything());
     expect(qb.orderBy).toHaveBeenCalledWith('e.date', 'DESC');
     expect(qb.addOrderBy.mock.calls).toEqual([['e.timeOfDay', 'ASC', 'NULLS FIRST'], ['e.index', 'ASC'], ['e.id', 'ASC']]);
     expect(qb.offset).toHaveBeenCalledWith(0);
@@ -46,7 +47,7 @@ describe('EntryOpenTasksService', () => {
 
     const result = await service.list(4, { diaryId: 3 });
 
-    expect(qb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 3 });
+    expect(qb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 3 });
     expect(result).toEqual({
       tasks: [
         { entryId: 9, date: '2026-10-22', title: 'Errands', line: 1, text: 'Call the bank' },

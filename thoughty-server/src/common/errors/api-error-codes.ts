@@ -322,6 +322,14 @@ export const API_ERROR_MESSAGES = {
     'This book holds entries other members of a shared diary wrote, which no AI reads but theirs. Turn off the AI narrative and chapter framing.',
   // 409: a saved book holding other members' entries stays with the diary's members.
   BOOK_SHARED_DIARY_PRIVATE: 'A book holding other members’ entries of a shared diary cannot be shared by link',
+
+  // An entry in several diaries (`/api/entries/:id/diaries`, `/api/entries/bulk/diaries`), ADR 0027.
+  // 409: a locked diary keeps to itself, and a locked or sealed entry is never shown in a shared diary.
+  ENTRY_DIARIES_LOCKED: 'A locked diary’s entries show only in it, and a locked or sealed entry cannot go to a shared diary',
+  ENTRY_DIARIES_MEMOIR: 'Your memoir’s diary keeps only the memoir’s entries',
+  ENTRY_DIARIES_LIMIT: 'An entry can be shown in at most 10 other diaries',
+  // 409: deleting a diary whose entries are also in other diaries needs the writer's choice.
+  DIARY_DELETE_CHOICE_REQUIRED: 'Choose whether the entries also in other diaries stay there or go to the recycle bin',
 } as const;
 
 export type ApiErrorCode = keyof typeof API_ERROR_MESSAGES;

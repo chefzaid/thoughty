@@ -1,3 +1,4 @@
+import { EntryDiariesService } from '@/modules/entry-diaries/entry-diaries.service';
 import { DataSource, type Repository } from 'typeorm';
 import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
@@ -42,6 +43,7 @@ describePostgres('PostgreSQL inline images', () => {
       featureFlagsWith(),
       new EntryAudienceService(dataSource),
       sharedDiaryAccessOn(dataSource),
+      new EntryDiariesService(dataSource, sharedDiaryAccessOn(dataSource)),
     );
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });

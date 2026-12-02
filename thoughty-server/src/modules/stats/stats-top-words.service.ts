@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -37,7 +38,7 @@ export class StatsTopWordsService {
       .andWhere(readableEntrySql(userId))
       .andWhere('e.date BETWEEN :monthStart AND :today', { monthStart: `${month}-01`, today });
     if (diaryId) {
-      query.andWhere('e.diary_id = :diaryId', { diaryId });
+      query.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId });
     }
     const rows = await query.getRawMany<{ content: string | null }>();
 

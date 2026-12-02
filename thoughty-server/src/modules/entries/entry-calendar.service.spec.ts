@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { EntryCalendarService } from './entry-calendar.service';
 import { createQueryBuilder } from './entries-query.test-helpers';
@@ -132,7 +133,7 @@ describe('EntryCalendarService', () => {
     );
     expect(qb.andWhere).toHaveBeenCalledWith('e.tags @> :tagList', { tagList: ['running', 'sea'] });
     expect(qb.andWhere).toHaveBeenCalledWith('e.visibility = :visibility', { visibility: 'public' });
-    expect(qb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 2 });
+    expect(qb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 2 });
     expect(qb.andWhere).toHaveBeenCalledWith('e.is_favorite = true');
     expect(qb.andWhere).toHaveBeenCalledWith('e.is_archived = true');
     expect(qb.andWhere).toHaveBeenCalledWith('e.mood IN (:...moods)', { moods: [4, 5] });

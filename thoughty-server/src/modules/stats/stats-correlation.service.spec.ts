@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Entry } from '@/database/entities';
@@ -69,7 +70,7 @@ describe('StatsCorrelationService', () => {
     await service.analyze(7, 3);
 
     expect(queryBuilder.where).toHaveBeenCalledWith('entry.user_id = :userId', { userId: 7, sharedDiaryIds: [] });
-    expect(queryBuilder.andWhere).toHaveBeenCalledWith('entry.diary_id = :diaryId', {
+    expect(queryBuilder.andWhere).toHaveBeenCalledWith(entryInDiarySql('entry', ':diaryId'), {
       diaryId: 3,
     });
   });

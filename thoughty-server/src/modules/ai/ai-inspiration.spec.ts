@@ -77,7 +77,7 @@ describe('AiService inspiration', () => {
 
     expect(result).toEqual({ question: 'What does protecting your focus cost you at work?' });
     expect(entryRepository.find).toHaveBeenCalledWith({
-      where: { userId: 1, ...LOCKED_OUT_WHERE, diaryAiOff: false, diaryAiAsk: false, diaryId: 4 },
+      where: { userId: 1, ...LOCKED_OUT_WHERE, diaryAiOff: false, diaryAiAsk: false, id: expect.objectContaining({ _type: 'raw', _objectLiteralParameters: { inDiaryId: 4 } }) },
       select: { tags: true },
       order: { date: 'DESC', index: 'DESC' },
       take: 200,

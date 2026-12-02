@@ -71,6 +71,7 @@ export default function EntriesListToolbar({
             {bulkMode && onBulkAction && onClearSelection && selectedIds && (
                 <BulkActionBar
                     selectedCount={selectedIds.size}
+                    selectedIds={[...selectedIds]}
                     allTags={allTags}
                     tagMetadata={tagMetadata}
                     diaries={diaries || []}

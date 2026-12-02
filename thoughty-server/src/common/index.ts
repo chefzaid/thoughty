@@ -16,3 +16,4 @@ export * from './realtime';
 export * from './entry-audience';
 export * from './shared-diaries';
 export * from './app-settings';
+export * from './entry-diaries';

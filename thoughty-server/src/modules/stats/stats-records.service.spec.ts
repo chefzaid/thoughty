@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { StatsRecordsService } from './stats-records.service';
 
 type Row = Record<string, string | number> | undefined;
@@ -45,7 +46,7 @@ describe('StatsRecordsService', () => {
     });
     for (const query of queries) {
       expect(query.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 3 });
-      expect(query.andWhere).not.toHaveBeenCalledWith('e.diary_id = :diaryId', expect.anything());
+      expect(query.andWhere).not.toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), expect.anything());
       expect(query.addOrderBy).toHaveBeenCalledWith('e.timeOfDay', 'ASC', 'NULLS FIRST');
       expect(query.limit).toHaveBeenCalledWith(1);
     }
@@ -69,7 +70,7 @@ describe('StatsRecordsService', () => {
       firstEntry: null,
     });
     for (const query of queries) {
-      expect(query.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 9 });
+      expect(query.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 9 });
     }
     expect(queries[1]?.setParameter).toHaveBeenCalledWith('timeZone', 'UTC');
   });

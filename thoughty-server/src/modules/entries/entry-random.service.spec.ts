@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { NotFoundException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
@@ -64,6 +65,6 @@ describe('EntryRandomService', () => {
 
     expect(sharedDiaries.readScope).toHaveBeenCalledWith(4, 5);
     expect(picked.where).toHaveBeenCalledWith(expect.stringContaining('ANY(CAST(:sharedDiaryIds'), { userId: 4, sharedDiaryIds: [5] });
-    expect(picked.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 5 });
+    expect(picked.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 5 });
   });
 });

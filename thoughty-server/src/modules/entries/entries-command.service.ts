@@ -24,6 +24,7 @@ import {
 } from './entry-publishing';
 import { assertEntryUnlocked, isEntryLocked, isEntryWithheld } from '@/common/content-lock';
 import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { EntryDiariesService } from '@/modules/entry-diaries/entry-diaries.service';
 import { entryRevisionSnapshot, resolveMaxPinnedEntries } from './entry-snapshots';
 import { sanitizeEntryTags } from './entry-tagging.service';
 
@@ -46,6 +47,7 @@ export class EntriesCommandService {
     private readonly featureFlags: FeatureFlagsService,
     private readonly audiences: EntryAudienceService,
     private readonly sharedDiaries: SharedDiaryAccessService,
+    private readonly entryDiaries: EntryDiariesService,
   ) {}
 
   /**
@@ -66,6 +68,7 @@ export class EntriesCommandService {
     // A time capsule stays private, so it is shared with no one
     const audience = await this.audiences.plan(userId, dto.seal ? 'private' : dto.visibility ?? 'private', dto.audience);
     const targetDiaryId = await this.resolveTargetDiaryId(userId, dto.diaryId);
+    const alsoIn = await this.entryDiaries.checkForNewEntry(userId, targetDiaryId ?? null, Boolean(dto.seal), dto.alsoInDiaryIds);
     const resolvedTags = await this.entryTaggingService.resolveSavedTags(userId, dto.text, dto.tags, targetDiaryId);
     const dateStr = dto.date || new Date().toISOString().split('T')[0];
 
@@ -92,6 +95,7 @@ export class EntriesCommandService {
       ? await this.timeCapsules.createSealed(userId, written, dto.seal)
       : await this.entryMentions.save(userId, written);
     await this.inlineImages.attachPlaced(userId, entry.id, placed);
+    await this.entryDiaries.addToNewEntry(entry.id, alsoIn);
     await this.audiences.apply([entry.id], audience);
     await announcePublished(this.entryRepository, userId, [entry]);
 
@@ -245,7 +249,10 @@ export class EntriesCommandService {
     return { success: true, entry: updated };
   }
 
-  /** Moves every entry in scope to the recycle bin; entries already there keep their deletion time. */
+  /**
+   * Moves every entry in scope to the recycle bin; entries already there keep their deletion time. Of one diary, the
+   * entries homed there go (from every diary they show in), and the others it shows are only taken out of it (ADR 0027).
+   */
   async deleteAll(userId: number, diaryId?: number): Promise<{ success: boolean; deletedCount: number }> {
     let deleteQb = this.entryRepository
       .createQueryBuilder()
@@ -255,6 +262,10 @@ export class EntriesCommandService {
 
     if (diaryId) {
       deleteQb = deleteQb.andWhere('diary_id = :diaryId', { diaryId });
+      await this.entryRepository.query(
+        'DELETE FROM entry_diaries ed USING entries e WHERE ed.entry_id = e.id AND ed.diary_id = $1 AND e.user_id = $2',
+        [diaryId, userId],
+      );
     }
 
     const result = await deleteQb.execute();

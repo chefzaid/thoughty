@@ -5,11 +5,10 @@ import { Entry } from '@/database/entities';
 import { apiError } from '@/common/errors';
 import { hideLockedEntries } from '@/common/content-lock';
 import type { EntriesListResponseDto, GetEntriesQueryDto } from './dto';
-import { toEntryResponse } from './entry-response.mapper';
 import { applyEntryListFilters, entrySearchRank, parseEntryIdsFilter } from './entry-list-filters';
 import { EntrySearchService, type PreparedEntrySearch } from './entry-search.service';
 import { SharedDiaryAccessService, type EntryReadScope } from '@/modules/shared-diaries/shared-diary-access.service';
-import { ENTRY_AUTHOR_COLUMNS, withEntryAuthor } from './entry-author';
+import { ENTRY_AUTHOR_COLUMNS, entryResponderFor, joinEntryDiaries } from './entry-author';
 import {
   ENTRY_LIST_CURSOR_KEY,
   entryListCursorParameters,
@@ -101,11 +100,11 @@ export class EntryListService {
     const searchMatches = prepared?.kind === 'text'
       ? await this.entrySearch.findMatches(userId, entries.map((entry) => entry.id), prepared.terms)
       : undefined;
-    const shared = new Set(sharedDiaryIds);
+    const respond = entryResponderFor(userId, sharedDiaryIds);
 
     return {
       entries: entries.map((entry) => ({
-        ...withEntryAuthor(toEntryResponse(entry), entry, userId, entry.diaryId !== null && shared.has(entry.diaryId)),
+        ...respond(entry),
         ...(searchMatches ? { search_matches: searchMatches.get(entry.id) ?? [] } : {}),
       })),
       total,
@@ -198,13 +197,12 @@ export class EntryListService {
       .getCount();
   }
 
-  /** The entries with their diary, files and writer, in the order of `ids`; one deleted meanwhile is left out. */
+  /** The entries with their diaries, files and writer, in the order of `ids`; one deleted meanwhile is left out. */
   private async loadEntries(where: string, parameters: EntryReadScope['parameters'], ids: number[]): Promise<Entry[]> {
     if (ids.length === 0) {
       return [];
     }
-    const loaded = await this.entryRepository
-      .createQueryBuilder('e')
+    const loaded = await joinEntryDiaries(this.entryRepository.createQueryBuilder('e'))
       .leftJoinAndSelect('e.diary', 'd')
       .leftJoinAndSelect('e.attachments', 'a')
       .leftJoin('e.user', 'au')

@@ -48,14 +48,53 @@ export function withEntryAuthor(response: EntryResponseDto, entry: Entry, reader
 }
 
 /**
- * How a read through `SharedDiaryAccessService.readScope` answers each entry: as `toEntryResponse`, with who wrote it
- * when it is in one of the diaries shared with the reader (`sharedDiaryIds`), or was left behind by a co-writer. The
- * entries must be read with their writers (`ENTRY_AUTHOR_COLUMNS`).
+ * Another member's entry the reader reaches only because its writer shows it in a diary shared with them (ADR 0027):
+ * answered as in that diary (the first such one read with it, else none), never with its home or its other diaries,
+ * which are its writer's own, and marked `linked`, as the reader only reads it.
  */
+function throughLink(response: EntryResponseDto, entry: Entry, shared: ReadonlySet<number>): EntryResponseDto {
+  const via = entry.extraDiaries?.find((link) => shared.has(link.diaryId));
+  return {
+    ...response,
+    diary_id: via?.diaryId ?? null,
+    diary_name: via?.diary?.name,
+    diary_icon: via?.diary?.icon,
+    diary_color: via?.diary?.color ?? undefined,
+    linked: true,
+  };
+}
+
+/** The other diaries the reader's own entry is shown in, when they were read with it (ADR 0027). */
+function withAlsoIn(response: EntryResponseDto, entry: Entry, readerId: number): EntryResponseDto {
+  if (!entry.extraDiaries || entry.userId !== readerId) return response;
+  return { ...response, also_in: entry.extraDiaries.map((link) => link.diaryId).sort((a, b) => a - b) };
+}
+
+/**
+ * How a read through `SharedDiaryAccessService.readScope` answers each entry: as `toEntryResponse`, with who wrote it
+ * when it is in one of the diaries shared with the reader (`sharedDiaryIds`), or was left behind by a co-writer, or
+ * is another member's shown there by its writer (`linked`, ADR 0027); the reader's own entries with their other
+ * diaries (`also_in`) when read with them. The entries must be read with their writers (`ENTRY_AUTHOR_COLUMNS`).
+ */
+/** Whether the reader reaches another writer's entry only because it is shown in a diary shared with them (ADR 0027). */
+export function throughLinkOnly(entry: Pick<Entry, 'userId' | 'diaryId'>, readerId: number, sharedDiaryIds: readonly number[]): boolean {
+  return entry.userId !== readerId && !(entry.diaryId !== null && sharedDiaryIds.includes(entry.diaryId));
+}
+
 export function entryResponderFor(
   readerId: number,
   sharedDiaryIds: readonly number[],
 ): (entry: Entry) => EntryResponseDto {
   const shared = new Set(sharedDiaryIds);
-  return (entry) => withEntryAuthor(toEntryResponse(entry), entry, readerId, entry.diaryId !== null && shared.has(entry.diaryId));
+  return (entry) => {
+    const home = entry.diaryId !== null && shared.has(entry.diaryId);
+    const linked = throughLinkOnly(entry, readerId, sharedDiaryIds);
+    const response = withEntryAuthor(toEntryResponse(entry), entry, readerId, home || linked);
+    return linked ? throughLink(response, entry, shared) : withAlsoIn(response, entry, readerId);
+  };
+}
+
+/** Reads the entries `e` with the other diaries they are shown in (`also_in`, ADR 0027). */
+export function joinEntryDiaries(qb: SelectQueryBuilder<Entry>): SelectQueryBuilder<Entry> {
+  return qb.leftJoinAndSelect('e.extraDiaries', 'xd').leftJoinAndSelect('xd.diary', 'xdd');
 }

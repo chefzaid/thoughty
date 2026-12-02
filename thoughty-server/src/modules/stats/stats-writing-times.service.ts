@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -39,7 +40,7 @@ export class StatsWritingTimesService {
       .addGroupBy('weekday')
       .addGroupBy('untimed_import');
     if (diaryId) {
-      query.andWhere('e.diary_id = :diaryId', { diaryId });
+      query.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId });
     }
     const rows = await query.getRawMany<{
       hour: string | number;

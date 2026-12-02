@@ -64,6 +64,13 @@ export interface Entry {
    * place or reread day, which are its writer's own.
    */
   author?: EntryAuthor;
+  /** On the reader's own entry: the other diaries it is shown in besides its home `diary_id` (ADR 0027). */
+  also_in?: number[];
+  /**
+   * Another member's entry the reader reaches only because its writer shows it in a diary shared with them: `diary_id`
+   * is that diary, and the reader only reads it (ADR 0027).
+   */
+  linked?: boolean;
 }
 
 /** Who wrote an entry of a shared diary, and whether it is the reader. */

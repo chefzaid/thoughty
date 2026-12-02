@@ -1,3 +1,4 @@
+import { entryInDiaryWhere } from '@/common/entry-diaries';
 import {
   BadGatewayException,
   BadRequestException,
@@ -238,7 +239,7 @@ export class AiService {
     dto: GenerateInspirationDto,
   ): Promise<{ question: string }> {
     const entries = await this.entryRepository.find({
-      where: { userId, ...readableEntryWhere(userId), ...AI_READABLE_WHERE, ...(dto.diaryId == null ? {} : { diaryId: dto.diaryId }) },
+      where: { userId, ...readableEntryWhere(userId), ...AI_READABLE_WHERE, ...entryInDiaryWhere(dto.diaryId) },
       select: { tags: true },
       order: { date: 'DESC', index: 'DESC' },
       take: INSPIRATION_ENTRY_WINDOW,

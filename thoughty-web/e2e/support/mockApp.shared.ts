@@ -67,6 +67,8 @@ export interface MockEntry {
   importedAt?: string;
   format?: "plain" | "markdown";
   diaryId?: number | null;
+  /** The other diaries it is shown in besides its home `diaryId` (ADR 0027, `mockApp.routes.entry-diaries.ts`). */
+  alsoIn?: number[];
   /** A time capsule: sealed until `openAt` while `openedAt` is null (`mockApp.routes.time-capsules.ts`). */
   capsule?: { openAt: string; sealedAt: string; openedAt: string | null };
   /** The day the writer asked to reread it on, `YYYY-MM-DD` (`mockApp.routes.reread-reminders.ts`). */

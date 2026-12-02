@@ -30,6 +30,7 @@ export function sharedDiaryAccessStub(shared: number[] = [], owned: number[] = [
     isSharedWith: jest.fn(async (_userId: number, diaryId: number) => shared.includes(diaryId)),
     readScope: jest.fn(async (userId: number, diaryId?: number | null) => entryReadScope(userId, shared, diaryId)),
     entryScope: jest.fn(async (alias: string, reader: string) => `${alias}.user_id = ${reader}`),
+    readableScope: jest.fn(async (alias: string, reader: string) => `${alias}.user_id = ${reader}`),
     findMemberEntry: jest.fn().mockResolvedValue(null),
   };
 }

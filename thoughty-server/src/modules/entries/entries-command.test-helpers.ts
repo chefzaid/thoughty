@@ -15,6 +15,7 @@ export interface EntriesCommandTestBed {
   inlineImages: Record<string, jest.Mock>;
   audiences: Record<string, jest.Mock>;
   sharedDiaries: Record<string, jest.Mock>;
+  entryDiaries: Record<string, jest.Mock>;
 }
 
 /**
@@ -81,6 +82,12 @@ export function createEntriesCommandTestBed(flags: Partial<Record<FeatureFlag, b
     ),
   };
 
+  // No entry is shown in another diary unless a spec says so (ADR 0027)
+  const entryDiaries = {
+    checkForNewEntry: jest.fn().mockResolvedValue([]),
+    addToNewEntry: jest.fn().mockResolvedValue(undefined),
+  };
+
   const service = new EntriesCommandService(
     entryRepository as never,
     revisionRepository as never,
@@ -93,7 +100,8 @@ export function createEntriesCommandTestBed(flags: Partial<Record<FeatureFlag, b
     featureFlagsWith(flags),
     audiences as never,
     sharedDiaries as never,
+    entryDiaries as never,
   );
 
-  return { service, entryRepository, revisionRepository, diaryRepository, entryTaggingService, configService, entryMentions, timeCapsules, inlineImages, audiences, sharedDiaries };
+  return { service, entryRepository, revisionRepository, diaryRepository, entryTaggingService, configService, entryMentions, timeCapsules, inlineImages, audiences, sharedDiaries, entryDiaries };
 }

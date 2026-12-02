@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { StatsWritingTimesService } from './stats-writing-times.service';
 
 type Row = { hour: string | number; weekday: string | number; untimed_import?: boolean; entries: string };
@@ -50,7 +51,7 @@ describe('StatsWritingTimesService', () => {
       untimedImports: 0,
     });
     expect(query.setParameter).toHaveBeenCalledWith('timeZone', 'UTC');
-    expect(query.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 9 });
+    expect(query.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 9 });
   });
 
   it('counts a typed time as it is and converts only the creation time', async () => {

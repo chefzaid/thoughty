@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { NotFoundException } from '@nestjs/common';
 import { EntriesQueryService } from './entries-query.service';
@@ -62,11 +63,11 @@ describe('EntriesQueryService', () => {
 
   it('returns random and on-this-day highlights grouped by years ago', async () => {
     const diary = { name: 'Travel', icon: '✈️', color: '#2A9D8F' };
-    const randomQb = createQueryBuilder({ getOne: jest.fn().mockResolvedValue({ id: 99, isFavorite: true, diary }) });
+    const randomQb = createQueryBuilder({ getOne: jest.fn().mockResolvedValue({ id: 99, userId: 7, isFavorite: true, diary }) });
     const onThisDayQb = createQueryBuilder({
       getRawAndEntities: jest.fn().mockResolvedValue({
         raw: [{ entry_year: '2023' }, { entry_year: '2022' }],
-        entities: [{ id: 1, diary }, { id: 2, diary: null }],
+        entities: [{ id: 1, userId: 7, diary }, { id: 2, userId: 7, diary: null }],
       }),
     });
     entryRepository.createQueryBuilder
@@ -77,8 +78,8 @@ describe('EntriesQueryService', () => {
 
     const result = await service.getHighlights(7, { diaryId: 3 }, now);
 
-    expect(randomQb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 3 });
-    expect(onThisDayQb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 3 });
+    expect(randomQb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 3 });
+    expect(onThisDayQb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 3 });
     // Sent like every other entry: snake_case, with the diary the web shows on each card
     expect(result.randomEntry).toEqual(
       expect.objectContaining({ id: 99, is_favorite: true, diary_name: 'Travel', diary_icon: '✈️', diary_color: '#2A9D8F' }),

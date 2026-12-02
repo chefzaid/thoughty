@@ -4,7 +4,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Raw, Repository } from 'typeorm';
 import { Diary, DIARY_NAME_UNIQUE_INDEX } from '@/database/entities';
 import { getDefaultDiaryColor, normalizeDiaryColor, sanitizeString } from '@/common/utils';
-import { CreateDiaryDto, UpdateDiaryDto } from './dto';
+import { CreateDiaryDto, UpdateDiaryDto, type DiaryDeletionChoice, type DiaryDeletionPreviewDto } from './dto';
+import { countDiaryEntries, settleEntriesShownElsewhere } from './diary-linked-entries';
 import { DiaryEntryTransferService } from './diary-entry-transfer.service';
 import { ContentLockedException, isContentUnlocked } from '@/common/content-lock';
 import { diaryIsSharedSql } from '@/common/shared-diaries';
@@ -140,14 +141,18 @@ export class DiariesService {
     return this.withCoWriters(await withUniqueName(() => this.diaryRepository.save(diary)));
   }
 
-  async delete(userId: number, id: number): Promise<{ success: boolean }> {
-    const diary = await this.diaryRepository.findOne({
-      where: { id, userId },
-    });
+  /** How many of the writer's entries deleting the diary touches, for the question it asks first (ADR 0027). */
+  async deletionPreview(userId: number, id: number): Promise<DiaryDeletionPreviewDto> {
+    await this.findOwnDiary(userId, id);
+    return countDiaryEntries(this.diaryRepository.manager, id, userId);
+  }
 
-    if (!diary) {
-      throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
-    }
+  /**
+   * Deletes the diary. The writer's entries only in it move to their default diary; those also in other diaries
+   * stay in them or go to the recycle bin, as `alsoElsewhere` says, which is required while there are any (ADR 0027).
+   */
+  async delete(userId: number, id: number, alsoElsewhere?: DiaryDeletionChoice): Promise<{ success: boolean }> {
+    const diary = await this.findOwnDiary(userId, id);
 
     if (diary.isDefault) {
       throw apiError(BadRequestException, 'DIARY_DEFAULT_NOT_DELETABLE');
@@ -162,8 +167,17 @@ export class DiariesService {
       where: { userId, isDefault: true },
     });
 
-    // Each co-writer's entries go to their own default diary; the owner's to theirs (ADR 0026)
-    await this.diaryRepository.manager.transaction((manager) => returnCoWritersEntries(manager, id));
+    await this.diaryRepository.manager.transaction(async (manager) => {
+      const counts = await countDiaryEntries(manager, id, userId);
+      if (counts.alsoElsewhere > 0 && !alsoElsewhere) {
+        throw apiError(ConflictException, 'DIARY_DELETE_CHOICE_REQUIRED');
+      }
+      // Each co-writer's entries go to their own default diary (ADR 0026)
+      await returnCoWritersEntries(manager, id);
+      if (defaultDiary && alsoElsewhere && counts.alsoElsewhere > 0) {
+        await settleEntriesShownElsewhere(manager, id, userId, defaultDiary.id, alsoElsewhere);
+      }
+    });
     if (defaultDiary) {
       await this.diaryEntryTransferService.moveEntriesToDiary(userId, id, defaultDiary.id);
     }
@@ -171,6 +185,14 @@ export class DiariesService {
     await this.diaryRepository.delete({ id, userId });
 
     return { success: true };
+  }
+
+  private async findOwnDiary(userId: number, id: number): Promise<Diary> {
+    const diary = await this.diaryRepository.findOne({ where: { id, userId } });
+    if (!diary) {
+      throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
+    }
+    return diary;
   }
 
   async setDefault(userId: number, id: number): Promise<DiaryWithCoWriters> {

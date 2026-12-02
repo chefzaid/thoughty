@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -48,7 +49,7 @@ export class AiSemanticSearchService {
       .addOrderBy('e.id', 'ASC')
       .take(MAX_ANALYZED_ENTRIES);
     if (dto.diaryId != null) {
-      qb.andWhere('e.diary_id = :diaryId', { diaryId: dto.diaryId });
+      qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId: dto.diaryId });
     }
     hideLockedEntries(qb, userId);
     const [foundEntries, totalEntries] = await qb.getManyAndCount();

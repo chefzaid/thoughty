@@ -1,3 +1,4 @@
+import { EntryDiariesService } from '@/modules/entry-diaries/entry-diaries.service';
 import type { DataSource } from 'typeorm';
 import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
@@ -51,6 +52,7 @@ export function buildTimeCapsuleBed(dataSource: DataSource) {
     featureFlagsWith(),
     new EntryAudienceService(dataSource),
     sharedDiaryAccessOn(dataSource),
+    new EntryDiariesService(dataSource, sharedDiaryAccessOn(dataSource)),
   );
   const queries = new EntriesQueryService(entries, revisions, timeCapsules, rereadReminderServiceOn(dataSource), personDatesServiceOn(dataSource), sharedDiaryAccessOn(dataSource));
   const journal = new EntriesService(

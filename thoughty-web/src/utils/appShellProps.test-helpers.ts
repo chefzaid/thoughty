@@ -215,6 +215,8 @@ export function createRoutesParams(
       setVisibility: vi.fn(),
       audience: null,
       setAudience: vi.fn(),
+      alsoInDiaryIds: [],
+      setAlsoInDiaryIds: vi.fn(),
       suggestingTags: false,
       tags: ['focus'],
       timeOfDay: '',

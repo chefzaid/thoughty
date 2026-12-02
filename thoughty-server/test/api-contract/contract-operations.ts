@@ -320,6 +320,8 @@ export const CONTRACT_SUITES = {
     'POST /api/diary-invites/{diaryId}/accept',
     'DELETE /api/diary-invites/{diaryId}',
   ],
+  // An entry in several diaries (ADR 0027): its other diaries, alone and in bulk, and the question before deleting a diary
+  'entry-diaries': ['PUT /api/entries/{id}/diaries', 'POST /api/entries/bulk/diaries', 'GET /api/diaries/{id}/deletion'],
   calendar: ['GET /api/calendar', 'GET /api/calendar/events', 'GET /api/calendar/days', 'POST /api/calendar/import', 'DELETE /api/calendar'],
   featureFlags: ['GET /api/config/feature-flags'],
   // The flags read from an Unleash client API instead of FEATURE_FLAGS; its route is listed above

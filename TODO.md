@@ -177,6 +177,9 @@ Bugs, failing checks, security findings and code smells found while working on a
 
 Parts of tasks that cannot advance without the owner's decision or information. Only the part needing input is set aside here; the rest of the task keeps moving. Answer under the item, and the next agent run applies the answer and removes the entry.
 
+- [ ] When a diary is deleted, should the entries that are only in that diary go to the **recycle bin** (as the 2026-12-01 answer says, "as today"), or keep moving to the **default diary**, which is what happens today and what ADR 0027 kept? Options: (a) keep moving them to the default diary (no change); (b) send them to the recycle bin, the delete dialog then saying how many go there; (c) ask the writer each time, as for the entries also in other diaries. *(task: Tags & Diaries › An entry in two or more diaries at once; asked by: Coding Agent)*
+  - Answer:
+
 ## Core Journaling
 
 - [x] Create, edit, and delete entries, with a date picker that also accepts manual input and defaults to today
@@ -221,7 +224,8 @@ Parts of tasks that cannot advance without the owner's decision or information. 
 - [x] Multiple diaries across all features, with reordering (drag or keyboard), renaming, emoji icons, accent colors, per-diary default visibility, and a configurable default diary
 - [x] Safe diary deletion: entries move to the default diary, and the default diary itself cannot be deleted
 - [x] Move a single entry to another diary from the entry itself: **Move to diary…** in the entry's **More actions** opens an accessible diary picker, and the editor has a **Diary** field; both use the bulk move with the one entry, so only the diary changes, and a toast says where it went (and that it left the diary shown)
-- [ ] An entry in two or more diaries at once (e.g. a trip entry in both "Travel" and "Family"): it shows in each diary's journal, stats, books and exports without being copied, keeps one text, history and set of attachments, and is only deleted or moved to the recycle bin from all of them together. Needs a decision on which diary owns its default visibility, how the diary filter and per-diary goals count it, and what deleting one of its diaries does (an ADR, replacing `entries.diary_id` with a link table).
+- [ ] An entry in two or more diaries at once (ADR 0027). Slice 1 done: `entries.diary_id` stays the entry's home, whose visibility, AI mode, lock, template and sharing apply, and `entry_diaries` holds the other diaries it shows in, never a copy (one text, history and set of files). It shows in each diary's journal, search, calendar, Highlights, reader, tasks, stats, writing goal (counted in each diary), year in review, books, exports (which list every diary of an entry) and emails, and once in All Diaries and the streak. **Also in…** in the entry's **More actions**, the composer and the bulk bar; a shared diary says before saving that its members will see the entry, who then read it there with its writer's name and only read it, never seeing its home. A locked diary keeps to itself, a locked or sealed entry stays out of shared diaries, the memoir's diary neither takes nor lends. Moving changes the home and drops a redundant link; the recycle bin takes and restores all its diaries together; leaving a shared diary takes the leaver's entries out of it. Deleting a diary whose entries are also elsewhere asks, with counts, to remove them from that diary only or delete them everywhere. Help article **Show an entry in several diaries** (EN/FR, two screenshots). Left: the import sub-item below, and the Needs Input question on entries only in a deleted diary.
+  - [ ] Imports turn an exported entry's other diaries (`alsoIn` in JSON, `--{alsoIn:…}` in the text format, `also_in` in the Markdown archive) back into links to the importer's diaries of those names, under the same rules; slice 1 reads past them.
 
 ## Profile, Settings & Auth
 

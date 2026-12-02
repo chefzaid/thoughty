@@ -1442,6 +1442,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/entries/{id}/diaries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Show your entry in other diaries besides its home
+         * @description Replaces the other diaries the entry is shown in. It keeps one text, history and set of files; its home diary’s visibility, AI mode, lock and sharing apply wherever it shows. In a shared diary its members read it.
+         */
+        put: operations["EntryDiariesController_set"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/entries/bulk/diaries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Show many of your entries in one more diary, or take them out of it */
+        post: operations["EntryDiariesController_bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/diaries": {
         parameters: {
             query?: never;
@@ -1471,8 +1508,28 @@ export interface paths {
         /** Update a diary */
         put: operations["DiariesController_update"];
         post?: never;
-        /** Delete a diary (your entries move to your default diary, and each co-writer’s to theirs) */
+        /**
+         * Delete a diary (your entries only in it move to your default diary, and each co-writer’s to theirs)
+         * @description Your entries also in other diaries stay there or go to the recycle bin, as `alsoElsewhere` says (ADR 0027).
+         */
         delete: operations["DiariesController_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/diaries/{id}/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Say how many of your entries deleting a diary touches, before asking what to do with them */
+        get: operations["DiariesController_deletionPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4920,7 +4977,12 @@ export interface components {
          *         "avatarUrl": null,
          *         "you": false,
          *         "formerMember": false
-         *       }
+         *       },
+         *       "also_in": [
+         *         4,
+         *         7
+         *       ],
+         *       "linked": true
          *     }
          */
         EntryResponseDto: {
@@ -5003,6 +5065,19 @@ export interface components {
             search_matches?: string[];
             /** @description In a shared diary's list, and for an entry a co-writer left behind: who wrote it. Another member's entry leaves out its place and reread day, which are its writer's own. */
             author?: components["schemas"]["EntryAuthorDto"];
+            /**
+             * @description On the reader's own entry, where the list reads it: the other diaries it is shown in besides its home `diary_id` (ADR 0027). Never on another member's entry.
+             * @example [
+             *       4,
+             *       7
+             *     ]
+             */
+            also_in?: number[];
+            /**
+             * @description Another member's entry the reader reaches only because its writer shows it in a diary shared with them (ADR 0027): `diary_id` names that shared diary, never the entry's home, and the reader only reads it.
+             * @example true
+             */
+            linked?: boolean;
         };
         /**
          * @example {
@@ -5065,7 +5140,12 @@ export interface components {
          *             "avatarUrl": null,
          *             "you": false,
          *             "formerMember": false
-         *           }
+         *           },
+         *           "also_in": [
+         *             4,
+         *             7
+         *           ],
+         *           "linked": true
          *         }
          *       ],
          *       "total": 340,
@@ -5425,7 +5505,12 @@ export interface components {
          *           "avatarUrl": null,
          *           "you": false,
          *           "formerMember": false
-         *         }
+         *         },
+         *         "also_in": [
+         *           4,
+         *           7
+         *         ],
+         *         "linked": true
          *       },
          *       "previousId": 41,
          *       "nextId": 43,
@@ -5536,7 +5621,12 @@ export interface components {
          *           "avatarUrl": null,
          *           "you": false,
          *           "formerMember": false
-         *         }
+         *         },
+         *         "also_in": [
+         *           4,
+         *           7
+         *         ],
+         *         "linked": true
          *       },
          *       "entryId": 1,
          *       "error": "example"
@@ -5623,7 +5713,12 @@ export interface components {
          *           "avatarUrl": null,
          *           "you": false,
          *           "formerMember": false
-         *         }
+         *         },
+         *         "also_in": [
+         *           4,
+         *           7
+         *         ],
+         *         "linked": true
          *       },
          *       "sealed_at": "2026-06-24T10:00:00.000Z",
          *       "opened_at": "2026-06-24T10:00:00.000Z",
@@ -5755,7 +5850,12 @@ export interface components {
          *           "avatarUrl": null,
          *           "you": false,
          *           "formerMember": false
-         *         }
+         *         },
+         *         "also_in": [
+         *           4,
+         *           7
+         *         ],
+         *         "linked": true
          *       }
          *     }
          */
@@ -5877,7 +5977,12 @@ export interface components {
          *           "avatarUrl": null,
          *           "you": false,
          *           "formerMember": false
-         *         }
+         *         },
+         *         "also_in": [
+         *           4,
+         *           7
+         *         ],
+         *         "linked": true
          *       },
          *       "onThisDay": {
          *         "1": []
@@ -5947,7 +6052,12 @@ export interface components {
          *               "avatarUrl": null,
          *               "you": false,
          *               "formerMember": false
-         *             }
+         *             },
+         *             "also_in": [
+         *               4,
+         *               7
+         *             ],
+         *             "linked": true
          *           },
          *           "sealed_at": "2026-06-24T10:00:00.000Z",
          *           "opened_at": "2026-06-24T10:00:00.000Z",
@@ -6013,7 +6123,12 @@ export interface components {
          *             "avatarUrl": null,
          *             "you": false,
          *             "formerMember": false
-         *           }
+         *           },
+         *           "also_in": [
+         *             4,
+         *             7
+         *           ],
+         *           "linked": true
          *         }
          *       ],
          *       "personDates": [
@@ -6087,7 +6202,12 @@ export interface components {
          *               "avatarUrl": null,
          *               "you": false,
          *               "formerMember": false
-         *             }
+         *             },
+         *             "also_in": [
+         *               4,
+         *               7
+         *             ],
+         *             "linked": true
          *           }
          *         }
          *       ],
@@ -6354,6 +6474,9 @@ export interface components {
          *         ]
          *       },
          *       "diaryId": 1,
+         *       "alsoInDiaryIds": [
+         *         4
+         *       ],
          *       "format": "plain",
          *       "seal": {
          *         "opensOn": "2031-10-27",
@@ -6404,6 +6527,13 @@ export interface components {
             audience?: components["schemas"]["EntryAudienceInputDto"];
             /** @description Diary ID */
             diaryId?: number;
+            /**
+             * @description Other diaries to show the entry in besides its home `diaryId`, at most 10 (ADR 0027): your own or shared with you, never a locked diary or the memoir’s, and no shared diary for a sealed entry.
+             * @example [
+             *       4
+             *     ]
+             */
+            alsoInDiaryIds?: number[];
             /**
              * @default plain
              * @enum {string}
@@ -6638,7 +6768,12 @@ export interface components {
          *           "avatarUrl": null,
          *           "you": false,
          *           "formerMember": false
-         *         }
+         *         },
+         *         "also_in": [
+         *           4,
+         *           7
+         *         ],
+         *         "linked": true
          *       }
          *     }
          */
@@ -8139,6 +8274,86 @@ export interface components {
         };
         /**
          * @example {
+         *       "diaryIds": [
+         *         4,
+         *         7
+         *       ]
+         *     }
+         */
+        SetEntryDiariesDto: {
+            /**
+             * @description Every other diary the entry is to be shown in, at most 10: your own or one shared with you. Its home is left out if named; an empty list shows it in its home only.
+             * @example [
+             *       4,
+             *       7
+             *     ]
+             */
+            diaryIds: number[];
+        };
+        /**
+         * @example {
+         *       "diaryIds": [
+         *         4,
+         *         7
+         *       ]
+         *     }
+         */
+        EntryDiariesResponseDto: {
+            /**
+             * @description The other diaries the entry is now shown in, besides its home
+             * @example [
+             *       4,
+             *       7
+             *     ]
+             */
+            diaryIds: number[];
+        };
+        /**
+         * @example {
+         *       "ids": [
+         *         1
+         *       ],
+         *       "diaryId": 4,
+         *       "action": "add"
+         *     }
+         */
+        BulkEntryDiariesDto: {
+            /** @description Your entries */
+            ids: number[];
+            /**
+             * @description The diary to show them in, or to take them out of
+             * @example 4
+             */
+            diaryId: number;
+            /**
+             * @example add
+             * @enum {string}
+             */
+            action: "add" | "remove";
+        };
+        /**
+         * @example {
+         *       "success": true,
+         *       "affectedCount": 3,
+         *       "skippedCount": 1
+         *     }
+         */
+        BulkEntryDiariesResponseDto: {
+            /** @example true */
+            success: boolean;
+            /**
+             * @description How many entries were added to the diary, or taken out of it
+             * @example 3
+             */
+            affectedCount: number;
+            /**
+             * @description How many were left as they were: already there or homed there, locked, sealed (for a shared diary), in the memoir's diary, or already in 10 other diaries
+             * @example 1
+             */
+            skippedCount: number;
+        };
+        /**
+         * @example {
          *       "id": 1,
          *       "userId": 1,
          *       "name": "Daily Journal",
@@ -8300,6 +8515,24 @@ export interface components {
              * @example #2A9D8F
              */
             color?: string;
+        };
+        /**
+         * @example {
+         *       "onlyHere": 12,
+         *       "alsoElsewhere": 3
+         *     }
+         */
+        DiaryDeletionPreviewDto: {
+            /**
+             * @description Your entries only in this diary: they move to your default diary
+             * @example 12
+             */
+            onlyHere: number;
+            /**
+             * @description Your entries in this diary and also in others, homed here or shown here: what `alsoElsewhere` decides
+             * @example 3
+             */
+            alsoElsewhere: number;
         };
         /**
          * @example {
@@ -16955,6 +17188,9 @@ export interface components {
          *         ]
          *       },
          *       "diaryId": 1,
+         *       "alsoInDiaryIds": [
+         *         4
+         *       ],
          *       "format": "plain",
          *       "tags": [
          *         "walk"
@@ -16996,6 +17232,13 @@ export interface components {
             /** @description Diary ID */
             diaryId?: number;
             /**
+             * @description Other diaries to show the entry in besides its home `diaryId`, at most 10 (ADR 0027): your own or shared with you, never a locked diary or the memoir’s, and no shared diary for a sealed entry.
+             * @example [
+             *       4
+             *     ]
+             */
+            alsoInDiaryIds?: number[];
+            /**
              * @default plain
              * @enum {string}
              */
@@ -17028,7 +17271,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
         /**
          * @example {
          *       "statusCode": 401,
@@ -18761,7 +19004,12 @@ export interface operations {
                      *             "avatarUrl": null,
                      *             "you": false,
                      *             "formerMember": false
-                     *           }
+                     *           },
+                     *           "also_in": [
+                     *             4,
+                     *             7
+                     *           ],
+                     *           "linked": true
                      *         }
                      *       ],
                      *       "total": 340,
@@ -18851,6 +19099,9 @@ export interface operations {
                  *         ]
                  *       },
                  *       "diaryId": 1,
+                 *       "alsoInDiaryIds": [
+                 *         4
+                 *       ],
                  *       "format": "plain",
                  *       "seal": {
                  *         "opensOn": "2031-10-27",
@@ -19318,7 +19569,12 @@ export interface operations {
                      *           "avatarUrl": null,
                      *           "you": false,
                      *           "formerMember": false
-                     *         }
+                     *         },
+                     *         "also_in": [
+                     *           4,
+                     *           7
+                     *         ],
+                     *         "linked": true
                      *       },
                      *       "previousId": 41,
                      *       "nextId": 43,
@@ -19506,7 +19762,12 @@ export interface operations {
                      *           "avatarUrl": null,
                      *           "you": false,
                      *           "formerMember": false
-                     *         }
+                     *         },
+                     *         "also_in": [
+                     *           4,
+                     *           7
+                     *         ],
+                     *         "linked": true
                      *       },
                      *       "entryId": 1,
                      *       "error": "example"
@@ -19597,7 +19858,12 @@ export interface operations {
                      *           "avatarUrl": null,
                      *           "you": false,
                      *           "formerMember": false
-                     *         }
+                     *         },
+                     *         "also_in": [
+                     *           4,
+                     *           7
+                     *         ],
+                     *         "linked": true
                      *       },
                      *       "onThisDay": {
                      *         "1": []
@@ -19667,7 +19933,12 @@ export interface operations {
                      *               "avatarUrl": null,
                      *               "you": false,
                      *               "formerMember": false
-                     *             }
+                     *             },
+                     *             "also_in": [
+                     *               4,
+                     *               7
+                     *             ],
+                     *             "linked": true
                      *           },
                      *           "sealed_at": "2026-06-24T10:00:00.000Z",
                      *           "opened_at": "2026-06-24T10:00:00.000Z",
@@ -19733,7 +20004,12 @@ export interface operations {
                      *             "avatarUrl": null,
                      *             "you": false,
                      *             "formerMember": false
-                     *           }
+                     *           },
+                     *           "also_in": [
+                     *             4,
+                     *             7
+                     *           ],
+                     *           "linked": true
                      *         }
                      *       ],
                      *       "personDates": [
@@ -19807,7 +20083,12 @@ export interface operations {
                      *               "avatarUrl": null,
                      *               "you": false,
                      *               "formerMember": false
-                     *             }
+                     *             },
+                     *             "also_in": [
+                     *               4,
+                     *               7
+                     *             ],
+                     *             "linked": true
                      *           }
                      *         }
                      *       ],
@@ -20199,7 +20480,12 @@ export interface operations {
                      *           "avatarUrl": null,
                      *           "you": false,
                      *           "formerMember": false
-                     *         }
+                     *         },
+                     *         "also_in": [
+                     *           4,
+                     *           7
+                     *         ],
+                     *         "linked": true
                      *       }
                      *     }
                      */
@@ -20358,7 +20644,12 @@ export interface operations {
                      *           "avatarUrl": null,
                      *           "you": false,
                      *           "formerMember": false
-                     *         }
+                     *         },
+                     *         "also_in": [
+                     *           4,
+                     *           7
+                     *         ],
+                     *         "linked": true
                      *       }
                      *     }
                      */
@@ -20496,7 +20787,12 @@ export interface operations {
                      *           "avatarUrl": null,
                      *           "you": false,
                      *           "formerMember": false
-                     *         }
+                     *         },
+                     *         "also_in": [
+                     *           4,
+                     *           7
+                     *         ],
+                     *         "linked": true
                      *       }
                      *     }
                      */
@@ -20635,7 +20931,12 @@ export interface operations {
                      *           "avatarUrl": null,
                      *           "you": false,
                      *           "formerMember": false
-                     *         }
+                     *         },
+                     *         "also_in": [
+                     *           4,
+                     *           7
+                     *         ],
+                     *         "linked": true
                      *       }
                      *     }
                      */
@@ -20799,7 +21100,12 @@ export interface operations {
                      *           "avatarUrl": null,
                      *           "you": false,
                      *           "formerMember": false
-                     *         }
+                     *         },
+                     *         "also_in": [
+                     *           4,
+                     *           7
+                     *         ],
+                     *         "linked": true
                      *       }
                      *     }
                      */
@@ -20895,7 +21201,12 @@ export interface operations {
                      *           "avatarUrl": null,
                      *           "you": false,
                      *           "formerMember": false
-                     *         }
+                     *         },
+                     *         "also_in": [
+                     *           4,
+                     *           7
+                     *         ],
+                     *         "linked": true
                      *       }
                      *     }
                      */
@@ -20991,7 +21302,12 @@ export interface operations {
                      *           "avatarUrl": null,
                      *           "you": false,
                      *           "formerMember": false
-                     *         }
+                     *         },
+                     *         "also_in": [
+                     *           4,
+                     *           7
+                     *         ],
+                     *         "linked": true
                      *       }
                      *     }
                      */
@@ -23104,7 +23420,12 @@ export interface operations {
                      *           "avatarUrl": null,
                      *           "you": false,
                      *           "formerMember": false
-                     *         }
+                     *         },
+                     *         "also_in": [
+                     *           4,
+                     *           7
+                     *         ],
+                     *         "linked": true
                      *       }
                      *     }
                      */
@@ -23242,7 +23563,12 @@ export interface operations {
                      *           "avatarUrl": null,
                      *           "you": false,
                      *           "formerMember": false
-                     *         }
+                     *         },
+                     *         "also_in": [
+                     *           4,
+                     *           7
+                     *         ],
+                     *         "linked": true
                      *       }
                      *     }
                      */
@@ -23680,6 +24006,207 @@ export interface operations {
             };
         };
     };
+    EntryDiariesController_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "diaryIds": [
+                 *         4,
+                 *         7
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["SetEntryDiariesDto"];
+            };
+        };
+        responses: {
+            /** @description The other diaries it is now shown in */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "diaryIds": [
+                     *         4,
+                     *         7
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["EntryDiariesResponseDto"];
+                };
+            };
+            /** @description More than 10 other diaries (`ENTRY_DIARIES_LIMIT`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "More than 10 other diaries (`ENTRY_DIARIES_LIMIT`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Another member’s entry: only its writer chooses its diaries (`SHARED_DIARY_AUTHOR_ONLY`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "Another member’s entry: only its writer chooses its diaries (`SHARED_DIARY_AUTHOR_ONLY`)",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description No entry of yours with this id (`ENTRY_NOT_FOUND`), or a diary neither yours nor shared with you (`DIARY_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "No entry of yours with this id (`ENTRY_NOT_FOUND`), or a diary neither yours nor shared with you (`DIARY_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description A locked diary, or an entry whose home is locked, keeps to itself (`ENTRY_DIARIES_LOCKED`), as does a locked or sealed entry for a shared diary; the memoir’s diary neither takes nor lends entries (`ENTRY_DIARIES_MEMOIR`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "A locked diary, or an entry whose home is locked, keeps to itself (`ENTRY_DIARIES_LOCKED`), as does a locked or sealed entry for a shared diary; the memoir’s diary neither takes nor lends entries (`ENTRY_DIARIES_MEMOIR`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The entry is locked and the request is not unlocked */
+            423: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 423,
+                     *       "message": "The entry is locked and the request is not unlocked",
+                     *       "error": "Locked",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    EntryDiariesController_bulk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "ids": [
+                 *         1
+                 *       ],
+                 *       "diaryId": 4,
+                 *       "action": "add"
+                 *     }
+                 */
+                "application/json": components["schemas"]["BulkEntryDiariesDto"];
+            };
+        };
+        responses: {
+            /** @description How many changed, and how many were left as they were */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "affectedCount": 3,
+                     *       "skippedCount": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["BulkEntryDiariesResponseDto"];
+                };
+            };
+            /** @description None of the entries is yours (`ENTRIES_NOT_FOUND`), or the diary is neither yours nor shared with you (`DIARY_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "None of the entries is yours (`ENTRIES_NOT_FOUND`), or the diary is neither yours nor shared with you (`DIARY_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description A locked diary, or an entry whose home is locked, keeps to itself (`ENTRY_DIARIES_LOCKED`), as does a locked or sealed entry for a shared diary; the memoir’s diary neither takes nor lends entries (`ENTRY_DIARIES_MEMOIR`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "A locked diary, or an entry whose home is locked, keeps to itself (`ENTRY_DIARIES_LOCKED`), as does a locked or sealed entry for a shared diary; the memoir’s diary neither takes nor lends entries (`ENTRY_DIARIES_MEMOIR`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     DiariesController_findAll: {
         parameters: {
             query?: never;
@@ -23903,7 +24430,10 @@ export interface operations {
     };
     DiariesController_delete: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Your entries also in other diaries: `keep` removes them from this diary only (they stay in the others), `delete` sends them to the recycle bin from every diary. Required while there are any. */
+                alsoElsewhere?: "keep" | "delete";
+            };
             header?: never;
             path: {
                 id: number;
@@ -23960,6 +24490,23 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
+            /** @description Some of your entries are also in other diaries and `alsoElsewhere` is missing (`DIARY_DELETE_CHOICE_REQUIRED`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "Some of your entries are also in other diaries and `alsoElsewhere` is missing (`DIARY_DELETE_CHOICE_REQUIRED`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
             /** @description The diary is locked and the request is not unlocked */
             423: {
                 headers: {
@@ -23972,6 +24519,51 @@ export interface operations {
                      *       "message": "The diary is locked and the request is not unlocked",
                      *       "error": "Locked",
                      *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    DiariesController_deletionPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Your entries only in the diary, and those also in others */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "onlyHere": 12,
+                     *       "alsoElsewhere": 3
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DiaryDeletionPreviewDto"];
+                };
+            };
+            /** @description Diary not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Diary not found",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
                      *     }
                      */
                     "application/json": components["schemas"]["ApiErrorResponse"];
@@ -38417,7 +39009,12 @@ export interface operations {
                      *           "avatarUrl": null,
                      *           "you": false,
                      *           "formerMember": false
-                     *         }
+                     *         },
+                     *         "also_in": [
+                     *           4,
+                     *           7
+                     *         ],
+                     *         "linked": true
                      *       }
                      *     }
                      */
@@ -38940,6 +39537,9 @@ export interface operations {
                  *         ]
                  *       },
                  *       "diaryId": 1,
+                 *       "alsoInDiaryIds": [
+                 *         4
+                 *       ],
                  *       "format": "plain",
                  *       "tags": [
                  *         "walk"

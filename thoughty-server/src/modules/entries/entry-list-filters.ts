@@ -1,6 +1,7 @@
 import type { ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 import type { Entry } from '@/database/entities';
 import { hideLockedEntries } from '@/common/content-lock';
+import { entryInDiarySql } from '@/common/entry-diaries';
 import type { EntryFilterQueryDto } from './dto';
 import { escapeLikePattern } from './entry-search-query';
 import type { PreparedEntrySearch } from './entry-search.service';
@@ -94,7 +95,8 @@ export function applyEntryListFilters(
   }
 
   if (diaryId) {
-    qb.andWhere('e.diary_id = :diaryId', { diaryId });
+    // Homed in the diary or shown there (ADR 0027)
+    qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId });
   }
 
   if (favorites) {

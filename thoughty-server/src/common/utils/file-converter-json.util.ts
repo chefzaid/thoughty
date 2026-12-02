@@ -42,6 +42,9 @@ export function generateJsonFile(entries: EntryData[], includeVisibility = false
     if (entry.author !== undefined) {
       obj.author = entry.author;
     }
+    if (entry.alsoIn?.length) {
+      obj.alsoIn = entry.alsoIn;
+    }
     const sealedUntil = sealedUntilText(entry);
     if (sealedUntil) {
       obj.sealedUntil = sealedUntil;

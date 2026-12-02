@@ -1,3 +1,4 @@
+import { EntryDiariesService } from '@/modules/entry-diaries/entry-diaries.service';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { sharedDiaryAccessOn } from '@/modules/shared-diaries/shared-diaries.test-helpers';
 import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
@@ -63,6 +64,7 @@ describePostgres('PostgreSQL people', () => {
       featureFlagsWith(),
       new EntryAudienceService(dataSource),
       sharedDiaryAccessOn(dataSource),
+      new EntryDiariesService(dataSource, sharedDiaryAccessOn(dataSource)),
     );
     const search = new EntrySearchService(entries);
     calendar = new EntryCalendarService(entries, search, sharedDiaryAccessOn(dataSource));

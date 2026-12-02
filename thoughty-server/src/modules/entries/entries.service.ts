@@ -40,7 +40,7 @@ import { EntryRandomService } from './entry-random.service';
 import { EntryComfortReadsService } from './entry-comfort-reads.service';
 import { EntryReaderService } from './entry-reader.service';
 import { TimeCapsuleService } from '@/modules/time-capsules/time-capsules.service';
-import { withEntryAuthor } from './entry-author';
+import { entryResponderFor } from './entry-author';
 import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 
 @Injectable()
@@ -112,9 +112,9 @@ export class EntriesService {
     userId: number,
     query: GetEntryByDateQueryDto,
   ): Promise<EntryLookupResponseDto> {
-    const { entry, shared = false, ...result } = await this.entryLookupService.getEntryByDate(userId, query);
+    const { entry, sharedDiaryIds = [], ...result } = await this.entryLookupService.getEntryByDate(userId, query);
     // An entry of a diary shared with the writer says who wrote it, which tells the journal to open it in that diary
-    return entry ? { ...result, entry: withEntryAuthor(toEntryResponse(entry), entry, userId, shared) } : result;
+    return entry ? { ...result, entry: entryResponderFor(userId, sharedDiaryIds)(entry) } : result;
   }
 
   async getBacklinks(userId: number, entryId: number): Promise<EntryBacklinksResponseDto> {

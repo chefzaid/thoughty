@@ -10,7 +10,7 @@ import { entryContentReferencesTarget } from './entry-references.util';
 import { applyEntryListFilters, applyEntryMonthFilter } from './entry-list-filters';
 import { EntrySearchService } from './entry-search.service';
 import { SharedDiaryAccessService, entryReadScope } from '@/modules/shared-diaries/shared-diary-access.service';
-import { ENTRY_AUTHOR_COLUMNS, entryAuthorOf } from './entry-author';
+import { ENTRY_AUTHOR_COLUMNS, entryAuthorOf, joinEntryDiaries, throughLinkOnly } from './entry-author';
 
 /**
  * Finding one entry in the journal: the first entry of a year or month, an entry by its date and
@@ -89,7 +89,7 @@ export class EntryLookupService {
   /**
    * An entry by its id, or by its day and number: the writer's own, or with `author` another member's in a diary shared
    * with them (ADR 0026), whose entries are numbered apart; another writer's that the writer may not reach is not
-   * found. `shared` says whether it is in a diary shared with the writer, whose view then opens it.
+   * found. `sharedDiaryIds` are the diaries shared with the writer, which say how it is answered (`entryResponderFor`).
    */
   async getEntryByDate(
     userId: number,
@@ -99,7 +99,7 @@ export class EntryLookupService {
     entry?: Entry;
     entryId?: number;
     error?: string;
-    shared?: boolean;
+    sharedDiaryIds?: number[];
   }> {
     const { date, index = 1, id, author } = query;
     if (!id && !date) {
@@ -108,8 +108,7 @@ export class EntryLookupService {
 
     const shared = await this.sharedDiaries.sharedDiaryIds(userId);
     const scope = entryReadScope(userId, shared);
-    const qb = this.entryRepository
-      .createQueryBuilder('e')
+    const qb = joinEntryDiaries(this.entryRepository.createQueryBuilder('e'))
       .leftJoin('e.user', 'au')
       .leftJoin('e.formerAuthor', 'fa')
       .addSelect(ENTRY_AUTHOR_COLUMNS)
@@ -131,7 +130,7 @@ export class EntryLookupService {
       return { found: false, error: 'Entry not found' };
     }
 
-    return { found: true, entry, entryId: entry.id, shared: entry.diaryId !== null && shared.includes(entry.diaryId) };
+    return { found: true, entry, entryId: entry.id, sharedDiaryIds: shared };
   }
 
   /**
@@ -145,7 +144,7 @@ export class EntryLookupService {
       .leftJoin('e.user', 'au')
       .addSelect(['au.id', 'au.username'])
       .where('e.id = :entryId', { entryId })
-      .andWhere(await this.sharedDiaries.entryScope('e', ':userId'), { userId })
+      .andWhere(await this.sharedDiaries.readableScope('e', ':userId'), { userId })
       .getOne();
 
     if (!targetEntry) {
@@ -191,10 +190,11 @@ export class EntryLookupService {
           is_favorite: entry.isFavorite,
           is_archived: entry.isArchived,
           is_pinned: entry.isPinned,
-          diary_name: entry.diary?.name,
-          diary_icon: entry.diary?.icon,
-          diary_color: entry.diary?.color ?? undefined,
-          ...(entry.diaryId !== null && shared.includes(entry.diaryId) ? { author: entryAuthorOf(entry, userId) } : {}),
+          // Another writer's entry shown in a shared diary by its writer never names its home (ADR 0027)
+          ...(throughLinkOnly(entry, userId, shared)
+            ? {}
+            : { diary_name: entry.diary?.name, diary_icon: entry.diary?.icon, diary_color: entry.diary?.color ?? undefined }),
+          ...(entry.userId !== userId || (entry.diaryId !== null && shared.includes(entry.diaryId)) ? { author: entryAuthorOf(entry, userId) } : {}),
         })),
     };
   }

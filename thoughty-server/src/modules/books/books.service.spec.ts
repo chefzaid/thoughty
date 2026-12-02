@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
@@ -139,7 +140,7 @@ describe('BooksService', () => {
     it('should filter by diary and date range', async () => {
       await service.buildBookForUser(1, { diaryId: 1, dateFrom: '2024-01-01', dateTo: '2024-02-01' });
 
-      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 1 });
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 1 });
       expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('e.date >= :dateFrom', { dateFrom: '2024-01-01' });
       expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('e.date <= :dateTo', { dateTo: '2024-02-01' });
     });

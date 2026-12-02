@@ -279,6 +279,8 @@ export const createProps = (overrides: PropsOverrides = {}): JournalViewProps =>
     entryForm: {
       newEntryText: '',
       setNewEntryText: vi.fn(),
+      alsoInDiaryIds: [],
+      setAlsoInDiaryIds: vi.fn(),
       selectedDate: new Date('2024-01-15'),
       setSelectedDate: vi.fn(),
       tags: [],

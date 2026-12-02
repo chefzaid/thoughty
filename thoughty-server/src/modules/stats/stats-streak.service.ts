@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -28,7 +29,7 @@ export class StatsStreakService {
         .createQueryBuilder('e')
         .where('e.user_id = :userId', { userId })
         .andWhere('e.date <= :today', { today });
-      return diaryId ? qb.andWhere('e.diary_id = :diaryId', { diaryId }) : qb;
+      return diaryId ? qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId }) : qb;
     };
 
     const [dayRows, lastEntry] = await Promise.all([

@@ -18,6 +18,8 @@ export interface ArchiveEntry {
   sealedUntil?: Date | null;
   /** Who wrote it, in the archive of a whole shared diary (ADR 0026). */
   author?: string;
+  /** The other diaries the writer's entry is shown in besides its home (ADR 0027). */
+  alsoIn?: string[];
 }
 
 export interface ArchiveLink {
@@ -116,6 +118,9 @@ export function renderArchiveEntry(entry: ArchiveEntry, diaryName: string | null
   }
   if (diaryName) {
     frontMatter.push(`diary: ${JSON.stringify(diaryName)}`);
+  }
+  if (entry.alsoIn?.length) {
+    frontMatter.push(`also_in: ${JSON.stringify(entry.alsoIn)}`);
   }
   if (entry.author !== undefined) {
     frontMatter.push(`author: ${JSON.stringify(entry.author)}`);

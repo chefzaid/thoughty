@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { apiError } from '@/common/errors';
@@ -66,7 +67,7 @@ describe('BookEntrySourceService', () => {
         'e.sealed_until IS NULL',
         'NOT (e.is_locked OR e.diary_locked)',
         'e.is_archived = false',
-        'e.diary_id = :diaryId',
+        entryInDiarySql('e', ':diaryId'),
         'e.date >= :dateFrom',
       ]);
       expect(selection).toEqual({ entries: [], source: { kind: 'journal', diaryId: 2 }, defaultTitle: 'Home' });
@@ -88,12 +89,12 @@ describe('BookEntrySourceService', () => {
         'NOT (e.is_locked OR e.diary_locked)',
         'NOT (e.is_locked OR e.diary_locked)',
         'e.tags @> :tagList',
-        'e.diary_id = :diaryId',
+        entryInDiarySql('e', ':diaryId'),
         'e.is_favorite = true',
         'e.mood IN (:...moods)',
         'e.date = :date',
       ]);
-      expect(queryBuilder.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 2 });
+      expect(queryBuilder.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 2 });
       expect(selection).toEqual({
         entries,
         source: { kind: 'savedSearch', savedSearchId: 4, savedSearchName: 'Family' },

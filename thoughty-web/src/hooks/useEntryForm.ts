@@ -71,6 +71,8 @@ export const useEntryForm = (
   const [chosenVisibility, setVisibility] = useState<Entry['visibility'] | null>(null);
   /** Who a new entry shared with selected people is for; chosen in its dialog, saved with the entry. */
   const [audience, setAudience] = useState<EntryAudienceInput | null>(null);
+  /** The other diaries the new entry is shown in besides the one it is written in (ADR 0027), saved with it. */
+  const [alsoInDiaryIds, setAlsoInDiaryIds] = useState<number[]>([]);
   // While public sharing is switched off, a new entry is saved private whatever the default or the choice
   const publicSharing = useFeatureFlag('publicSharing');
   const visibility = publicSharing ? chosenVisibility : 'private';
@@ -212,6 +214,7 @@ export const useEntryForm = (
         ...(visibility === 'selected' && audience ? { audience } : {}),
         format,
         diaryId: currentDiaryId,
+        alsoInDiaryIds: alsoInDiaryIds.filter((id) => id !== currentDiaryId),
         seal: timeCapsule ? { ...timeCapsule, timeZone: browserTimeZone() } : null,
       });
 
@@ -235,6 +238,7 @@ export const useEntryForm = (
       setSavedEntry({ id: result.entryId, mood, crisisSignal: hasCrisisSignal(title, newEntryText) });
       onDraftPublished();
       setAudience(null);
+      setAlsoInDiaryIds([]);
       clearSavedEntry({ text: newEntryText, title, timeOfDay, mood, feelings, location, timeCapsule, tags, chosenVisibility, pendingFiles, uploadedAttachments });
       onSuccess();
       if (composerAiMode === 'local' && aiFeature) {
@@ -258,7 +262,7 @@ export const useEntryForm = (
     } finally {
       saving.current = false;
     }
-  }, [aiFeature, attachmentsService, audience, autoTagLimit, chosenVisibility, clearSavedEntry, composerAiMode, config.language, currentDiaryId, entriesService, feelings, format, localAiService, location, mood, newEntryText, onDraftPublished, onSuccess, pendingFiles, selectedDate, tags, timeCapsule, timeOfDay, title, uploadedAttachments, validateEntryForm, visibility]);
+  }, [aiFeature, alsoInDiaryIds, attachmentsService, audience, autoTagLimit, chosenVisibility, clearSavedEntry, composerAiMode, config.language, currentDiaryId, entriesService, feelings, format, localAiService, location, mood, newEntryText, onDraftPublished, onSuccess, pendingFiles, selectedDate, tags, timeCapsule, timeOfDay, title, uploadedAttachments, validateEntryForm, visibility]);
 
   const addPendingFile = useCallback((file: File) => {
     setPendingFiles((prev) => [...prev, file]);
@@ -324,6 +328,8 @@ export const useEntryForm = (
     setVisibility,
     audience,
     setAudience,
+    alsoInDiaryIds,
+    setAlsoInDiaryIds,
     format,
     setFormat,
     formError,

@@ -3,7 +3,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource, EntityManager } from 'typeorm';
 import { Entry } from '@/database/entities';
 import { FeatureFlagsService } from '@/common/feature-flags';
-import { entryAccessSql, sharedDiaryIdsSql, sharedEntrySql, sharedListScopeSql } from '@/common/shared-diaries';
+import { entryAccessSql, entryReadableSql, sharedDiaryIdsSql, sharedEntrySql, sharedListScopeSql } from '@/common/shared-diaries';
 
 export interface FindEntryOptions {
   /** Look in the recycle bin too. */
@@ -53,6 +53,14 @@ export class SharedDiaryAccessService {
   /** A SQL condition on the entries `alias` for the reader `reader` (a bound parameter): what they may work on. */
   async entryScope(alias: string, reader: string): Promise<string> {
     return (await this.enabled()) ? entryAccessSql(alias, reader) : `${alias}.user_id = ${reader}`;
+  }
+
+  /**
+   * A SQL condition on the entries `alias` for the reader `reader`: what they may read, the entries others show in a
+   * diary shared with them included (ADR 0027), but not work on.
+   */
+  async readableScope(alias: string, reader: string): Promise<string> {
+    return (await this.enabled()) ? entryReadableSql(alias, reader) : `${alias}.user_id = ${reader}`;
   }
 
   /** The entry the writer may work on, their own or another member's in a diary shared with them; null otherwise. */

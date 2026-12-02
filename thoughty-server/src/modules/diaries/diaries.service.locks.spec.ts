@@ -16,7 +16,7 @@ describe('DiariesService with a locked diary', () => {
       save: jest.fn(async (value: unknown) => value),
       delete: jest.fn(),
       query: jest.fn().mockResolvedValue([]),
-      manager: { transaction: jest.fn(async (work: (manager: unknown) => unknown) => work({ query: jest.fn() })) },
+      manager: { transaction: jest.fn(async (work: (manager: unknown) => unknown) => work({ query: jest.fn().mockResolvedValue([]) })) },
     };
     transfer = { moveEntriesToDiary: jest.fn() };
     service = new DiariesService(diaries as never, transfer as never);

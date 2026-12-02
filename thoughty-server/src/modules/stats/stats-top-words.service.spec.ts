@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { StatsTopWordsService } from './stats-top-words.service';
 
 function createService(rows: Array<{ content: string | null }>) {
@@ -31,7 +32,7 @@ describe('StatsTopWordsService', () => {
     expect(query.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7, sharedDiaryIds: [] });
     expect(query.andWhere).toHaveBeenCalledWith('e.sealed_until IS NULL');
     expect(query.andWhere).toHaveBeenCalledWith('e.date BETWEEN :monthStart AND :today', { monthStart: '2026-11-01', today: '2026-11-01' });
-    expect(query.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 3 });
+    expect(query.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 3 });
   });
 
   it('reads every diary, lists at most ten words, and none without entries', async () => {
@@ -43,7 +44,7 @@ describe('StatsTopWordsService', () => {
     expect(result.month).toBe('2026-02');
     expect(result.words).toHaveLength(10);
     expect(result.words[0]).toEqual({ word: 'worda', count: 2 });
-    expect(query.andWhere).not.toHaveBeenCalledWith('e.diary_id = :diaryId', expect.anything());
+    expect(query.andWhere).not.toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), expect.anything());
     await expect(createService([]).service.analyze(7, undefined, '2026-02-28')).resolves.toEqual({ month: '2026-02', words: [] });
   });
 });

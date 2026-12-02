@@ -1,4 +1,5 @@
 import { SharedDiariesModule } from '@/modules/shared-diaries/shared-diaries.module';
+import { EntryDiariesModule } from '@/modules/entry-diaries/entry-diaries.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Attachment, Entry, EntryRevision, Diary } from '@/database/entities';
@@ -29,7 +30,7 @@ import { EntryChatController } from './entry-chat.controller';
 import { EntryChatService } from './entry-chat.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Entry, EntryRevision, Diary, Attachment]), UserConfigModule, AiModule, TimeCapsulesModule, RereadRemindersModule, PersonDatesModule, AudiencesModule, SharedDiariesModule],
+  imports: [TypeOrmModule.forFeature([Entry, EntryRevision, Diary, Attachment]), UserConfigModule, AiModule, TimeCapsulesModule, RereadRemindersModule, PersonDatesModule, AudiencesModule, SharedDiariesModule, EntryDiariesModule],
   controllers: [EntriesController, EntryChatController],
   providers: [
     EntriesService,

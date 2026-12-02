@@ -106,7 +106,8 @@ export class EntryComfortReadsService {
         index: Number(row.index),
         title: row.title ?? null,
         excerpt: plainExcerpt(row.content_start ?? '', EXCERPT_LENGTH),
-        ...(row.by_former_member || (row.diary_id !== null && shared.has(Number(row.diary_id)))
+        // Another writer's entry is reached only through a shared diary, its home or one it is shown in (ADR 0027)
+        ...(row.by_former_member || Number(row.user_id) !== userId || (row.diary_id !== null && shared.has(Number(row.diary_id)))
           ? { author: entryAuthorOf(rowWriter(row), userId) }
           : {}),
       })),

@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -145,7 +146,7 @@ export class YearReviewService {
       'e',
     );
     if (diaryId) {
-      query.andWhere('e.diary_id = :diaryId', { diaryId });
+      query.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId });
     }
     if (forAi) {
       query.andWhere(aiReadableEntrySql());
@@ -247,7 +248,7 @@ export class YearReviewService {
   /** One diary's entries, or all of them; locked ones only while the request is unlocked. */
   private scoped<T extends { andWhere: (condition: string, parameters?: object) => T }>(query: T, userId: number, diaryId?: number): T {
     const readable = query.andWhere(readableEntrySql(userId));
-    return diaryId ? readable.andWhere('e.diary_id = :diaryId', { diaryId }) : readable;
+    return diaryId ? readable.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId }) : readable;
   }
 
   private async availableYears(userId: number, diaryId?: number): Promise<number[]> {

@@ -259,7 +259,7 @@ describe('appShellProps', () => {
     expect(saveConfig).toHaveBeenCalledTimes(2);
     expect(downloadUserData).toHaveBeenCalledTimes(1);
     expect(handleRenameTag).toHaveBeenCalledWith('old', 'new');
-    expect(handleDeleteDiary).toHaveBeenCalledWith(3, expect.any(Function));
+    expect(handleDeleteDiary).toHaveBeenCalledWith(3, expect.any(Function), undefined);
     expect(fetchEntries).toHaveBeenCalled();
     expect(handleManageDiaries).toHaveBeenCalledWith('stats');
     expect(handleManageDiaries).toHaveBeenCalledWith('tasks');

@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, type SelectQueryBuilder } from 'typeorm';
@@ -66,7 +67,7 @@ export class StatsRecordsService {
         .addSelect('e.index', 'index')
         .where('e.user_id = :userId', { userId })
         .andWhere(readableEntrySql(userId));
-      return diaryId ? query.andWhere('e.diary_id = :diaryId', { diaryId }) : query;
+      return diaryId ? query.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId }) : query;
     };
     // Equal records go to the first written: the earlier day, then the day's own order
     const first = <T extends SelectQueryBuilder<Entry>>(query: T) =>

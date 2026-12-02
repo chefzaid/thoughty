@@ -23,6 +23,8 @@ export function generateCsvFile(entries: EntryData[], includeVisibility = false)
   const includeSealed = sorted.some((entry) => entry.sealedUntil);
   // And the writer's only in an export of a whole shared diary
   const includeAuthor = sorted.some((entry) => entry.author !== undefined);
+  // And the other diaries only when an entry is in more than one (ADR 0027)
+  const includeAlsoIn = sorted.some((entry) => entry.alsoIn?.length);
   const headers = [
     'date',
     'index',
@@ -31,6 +33,7 @@ export function generateCsvFile(entries: EntryData[], includeVisibility = false)
     'mood',
     'feelings',
     'diary',
+    ...(includeAlsoIn ? ['also_in'] : []),
     ...(includeAuthor ? ['author'] : []),
     'tags',
     ...(includeVisibility ? ['visibility'] : []),
@@ -53,6 +56,7 @@ export function generateCsvFile(entries: EntryData[], includeVisibility = false)
       normalizeMood(entry.mood) ?? undefined,
       normalizeFeelings(entry.feelings).join(';'),
       entry.diaryName,
+      ...(includeAlsoIn ? [(entry.alsoIn ?? []).join(';')] : []),
       ...(includeAuthor ? [entry.author] : []),
       (entry.tags || []).join(';'),
       ...(includeVisibility ? [entry.visibility || 'private'] : []),

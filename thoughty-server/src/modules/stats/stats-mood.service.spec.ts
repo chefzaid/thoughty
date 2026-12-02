@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { roundMood, StatsMoodService } from './stats-mood.service';
 
 describe('StatsMoodService', () => {
@@ -67,10 +68,10 @@ describe('StatsMoodService', () => {
     for (const qb of [monthQb, weekdayQb, levelQb, goodTagQb, lowTagQb]) {
       expect(qb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7, sharedDiaryIds: [] });
       expect(qb.andWhere).toHaveBeenCalledWith('e.mood IS NOT NULL');
-      expect(qb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 3 });
+      expect(qb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 3 });
     }
     expect(feelingQb.andWhere).toHaveBeenCalledWith('CARDINALITY(e.feelings) > 0');
-    expect(feelingQb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 3 });
+    expect(feelingQb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 3 });
     expect(feelingQb.limit).toHaveBeenCalledWith(10);
     expect(weekdayQb.select).toHaveBeenCalledWith('EXTRACT(ISODOW FROM e.date)::int', 'weekday');
     expect(goodTagQb.andWhere).toHaveBeenCalledWith('e.mood >= :mood', { mood: 4 });

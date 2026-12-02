@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { NotFoundException } from '@nestjs/common';
 import { EntryLookupService } from './entry-lookup.service';
 import { createQueryBuilder } from './entries-query.test-helpers';
@@ -27,7 +28,7 @@ describe('EntryLookupService', () => {
     const qb = createQueryBuilder({ getOne: jest.fn().mockResolvedValue(memberEntry) });
     entryRepository.createQueryBuilder.mockReturnValue(qb);
 
-    await expect(service.getEntryByDate(1, { id: 7 })).resolves.toEqual({ found: true, entry: memberEntry, entryId: 7, shared: true });
+    await expect(service.getEntryByDate(1, { id: 7 })).resolves.toEqual({ found: true, entry: memberEntry, entryId: 7, sharedDiaryIds: [9] });
     expect(qb.where).toHaveBeenCalledWith(expect.stringContaining('ANY(CAST(:sharedDiaryIds'), { userId: 1, sharedDiaryIds: [9] });
     expect(qb.andWhere).toHaveBeenCalledWith('e.id = :id', { id: 7 });
     expect(qb.addSelect).toHaveBeenCalledWith(['au.id', 'au.username', 'au.avatarUrl', 'fa.id', 'fa.username', 'fa.avatarUrl']);
@@ -40,7 +41,9 @@ describe('EntryLookupService', () => {
     expect(qb.andWhere).toHaveBeenCalledWith('e.user_id = :userId');
 
     qb.getOne.mockResolvedValueOnce({ id: 8, userId: 1, diaryId: 2 });
-    await expect(service.getEntryByDate(1, { id: 8 })).resolves.toMatchObject({ found: true, shared: false });
+    await expect(service.getEntryByDate(1, { id: 8 })).resolves.toMatchObject({ found: true, sharedDiaryIds: [9] });
+    // Read with the other diaries it is shown in, which say how it is answered (ADR 0027)
+    expect(qb.leftJoinAndSelect).toHaveBeenCalledWith('e.extraDiaries', 'xd');
   });
 
   afterEach(() => {
@@ -78,7 +81,7 @@ describe('EntryLookupService', () => {
 
     expect(entrySearch.prepare).toHaveBeenCalledWith('walk');
     expect(firstIdQb.orderBy).toHaveBeenCalledWith('e.date', 'ASC');
-    expect(firstIdQb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 3 });
+    expect(firstIdQb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 3 });
     expect(firstIdQb.andWhere).toHaveBeenCalledWith('e.date >= :monthStart AND e.date < :nextMonthStart', {
       monthStart: '2024-02-01',
       nextMonthStart: '2024-03-01',

@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -201,7 +202,7 @@ describe('YearReviewService', () => {
 
     expect(diaryRepository.exists).toHaveBeenCalledWith({ where: { id: 4, userId: 7 } });
     for (const builder of builders) {
-      expect(builder.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 4 });
+      expect(builder.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 4 });
     }
     expect(moodRepository.findOne).toHaveBeenCalledWith({ where: { userId: 7, year: 2025, diaryId: 4 } });
     expect(review.mood).toEqual({

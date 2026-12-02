@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { trimCharacters } from '@/common/utils/json-content.util';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { apiError } from '@/common/errors';
@@ -181,7 +182,7 @@ export class StatsPersonalityAnalysisService {
         .take(PAGE_SIZE);
 
       if (options.diaryId) {
-        query.andWhere('e.diary_id = :diaryId', { diaryId: options.diaryId });
+        query.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId: options.diaryId });
       }
       if (options.fromDate) {
         query.andWhere('e.date >= :fromDate', { fromDate: options.fromDate });

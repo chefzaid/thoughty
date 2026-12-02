@@ -1,6 +1,9 @@
 import { readApiErrorMessage, safeJsonParse } from './base';
 import type { Diary, DiaryFormData, DiaryUpdateData } from '../../types';
 
+/** Whether the writer's entries also in other diaries stay there (`keep`) or go to the recycle bin (`delete`). */
+export type DiaryDeletionChoice = 'keep' | 'delete';
+
 export const createDiariesService = (authFetch: (url: string, options?: RequestInit) => Promise<Response>) => {
   /**
    * Fetch all diaries
@@ -58,11 +61,13 @@ export const createDiariesService = (authFetch: (url: string, options?: RequestI
   };
 
   /**
-   * Delete a diary
+   * Delete a diary; `alsoElsewhere` says what becomes of the writer's entries also in other diaries
    */
-  const deleteDiary = async (id: number): Promise<{ success: boolean; error?: string }> => {
+  const deleteDiary = async (id: number, alsoElsewhere?: DiaryDeletionChoice): Promise<{ success: boolean; error?: string }> => {
     try {
-      const response = await authFetch(`/api/diaries/${id}`, { method: 'DELETE' });
+      const response = alsoElsewhere
+        ? await authFetch(`/api/diaries/${id}?alsoElsewhere=${alsoElsewhere}`, { method: 'DELETE' })
+        : await authFetch(`/api/diaries/${id}`, { method: 'DELETE' });
       if (!response.ok) {
         return { success: false, error: await readApiErrorMessage(response, 'diaryDeleteFailed') };
       }

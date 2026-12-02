@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { IoService } from './io.service';
 import { createIoServiceTestBed, mockDiary, mockEntry } from './io.test-helpers';
 
@@ -40,7 +41,7 @@ describe('IoService', () => {
       const result = await service.export(1, 1);
 
       expect(result.filename).toContain('Test_Diary_');
-      expect(mockQb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 1 });
+      expect(mockQb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 1 });
     });
 
     it('should handle empty entries', async () => {

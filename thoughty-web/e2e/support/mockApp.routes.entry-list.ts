@@ -3,6 +3,7 @@ import { fulfillApiError, fulfillJson, sortStrings, toEntryResponse, type RouteC
 import { getFilteredEntries } from './mockApp.routes.entries';
 import { isOwnEntry, ownEntries } from './mockApp.social-shared';
 import { isSharedWithReader, mockEntryAuthor } from './mockApp.routes.shared-diaries';
+import { linkedEntryResponse } from './mockApp.routes.entry-diaries';
 
 /** An entry's place in the list as ascending values, as the API's cursors hold them (`lead_date_time_index_id`). */
 type ListKey = [lead: number, day: number, timed: number, time: string, index: number, id: number];
@@ -77,6 +78,7 @@ export async function handleEntryListRoute({ route, request, pathname, searchPar
       ...(isSharedWithReader(state, entry.diaryId)
         ? { author: mockEntryAuthor(state, entry), ...(isOwnEntry(entry, state) ? {} : { location: null, reread_on: null }) }
         : {}),
+      ...linkedEntryResponse(state, entry),
       ...(searchResults ? { search_matches: searchResults.get(entry.id)?.matches ?? [] } : {}),
     })),
     total: listed.length,

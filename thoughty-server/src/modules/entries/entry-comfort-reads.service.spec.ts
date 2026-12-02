@@ -16,8 +16,8 @@ describe('EntryComfortReadsService', () => {
 
   it("picks up to three of the writer's unsealed favorite or gratitude entries at random", async () => {
     qb.getRawMany!.mockResolvedValue([
-      { id: '12', date: '2025-06-14', index: '2', title: 'The lake', content_start: '**We swam** before anyone was up.' },
-      { id: 7, date: '2024-01-03', index: 1, title: null, content_start: null },
+      { id: '12', user_id: '4', date: '2025-06-14', index: '2', title: 'The lake', content_start: '**We swam** before anyone was up.' },
+      { id: 7, user_id: 4, date: '2024-01-03', index: 1, title: null, content_start: null },
     ]);
 
     await expect(service.pick(4, {})).resolves.toEqual({

@@ -1,3 +1,4 @@
+import { entryInDiaryWhere } from '@/common/entry-diaries';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -34,7 +35,7 @@ export class AiDuplicateService {
     dto: FindDuplicateEntriesDto,
   ): Promise<DuplicateEntryScanResponseDto> {
     const [foundEntries, totalEntries] = await this.entryRepository.findAndCount({
-      where: { userId, ...readableEntryWhere(userId), ...AI_READABLE_WHERE, ...(dto.diaryId == null ? {} : { diaryId: dto.diaryId }) },
+      where: { userId, ...readableEntryWhere(userId), ...AI_READABLE_WHERE, ...entryInDiaryWhere(dto.diaryId) },
       select: { id: true, date: true, index: true, diaryId: true, content: true, tags: true },
       order: { date: 'DESC', index: 'DESC' },
       take: MAX_ANALYZED_ENTRIES,

@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -121,7 +122,7 @@ export class EntriesQueryService {
       .limit(1);
 
     if (diaryId) {
-      randomQb.andWhere('e.diary_id = :diaryId', { diaryId });
+      randomQb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId });
     }
     hideLockedEntries(randomQb, userId);
 
@@ -178,7 +179,7 @@ export class EntriesQueryService {
       .limit(on.limit ?? ON_THIS_DAY_LIMIT);
 
     if (on.diaryId) {
-      qb.andWhere('e.diary_id = :diaryId', { diaryId: on.diaryId });
+      qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId: on.diaryId });
     }
     hideLockedEntries(qb, userId);
 
@@ -212,7 +213,7 @@ export class EntriesQueryService {
       .addOrderBy('e.id', 'ASC')
       .limit(1);
     if (on.diaryId) {
-      qb.andWhere('e.diary_id = :diaryId', { diaryId: on.diaryId });
+      qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId: on.diaryId });
     }
     hideLockedEntries(qb, userId);
 

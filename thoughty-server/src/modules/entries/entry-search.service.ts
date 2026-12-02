@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Entry } from '@/database/entities';
-import { entryAccessSql } from '@/common/shared-diaries';
+import { entryReadableSql } from '@/common/shared-diaries';
 import { ENTRY_SEARCH_CONFIGS, parseEntrySearch, type EntrySearchTerm } from './entry-search-query';
 
 /** A search PostgreSQL can read as words, or one it cannot (only symbols or emoji), matched literally. */
@@ -111,7 +111,7 @@ export class EntrySearchService {
         CROSS JOIN LATERAL unnest(ARRAY[e.title, e.content]) AS field(text)
         CROSS JOIN LATERAL regexp_matches(ts_headline(terms.config, field.text, terms.query, $6), $7, 'g') AS marked(parts)
         CROSS JOIN LATERAL (SELECT translate(marked.parts[1], $8, '') AS text) AS run
-        WHERE e.id = ANY($1::int[]) AND ${entryAccessSql('e', '$2')} AND e.deleted_at IS NULL
+        WHERE e.id = ANY($1::int[]) AND ${entryReadableSql('e', '$2')} AND e.deleted_at IS NULL
           AND to_tsvector(terms.config, run.text) @@ terms.query
         GROUP BY e.id`,
       [

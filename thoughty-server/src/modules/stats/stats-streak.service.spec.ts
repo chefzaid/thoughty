@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { StatsStreakService } from './stats-streak.service';
 
 describe('StatsStreakService', () => {
@@ -50,7 +51,7 @@ describe('StatsStreakService', () => {
     for (const builder of builders) {
       expect(builder.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7 });
       expect(builder.andWhere).toHaveBeenCalledWith('e.date <= :today', { today: '2026-10-27' });
-      expect(builder.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 3 });
+      expect(builder.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 3 });
     }
     expect(builders[1]!.orderBy).toHaveBeenCalledWith('e.date', 'DESC');
     expect(builders[1]!.limit).toHaveBeenCalledWith(1);
@@ -65,7 +66,7 @@ describe('StatsStreakService', () => {
       daysSinceLastEntry: 1,
       lastEntry: { id: 4, date: '2026-10-26', title: null, snippet: '' },
     });
-    expect(builders[0]!.andWhere).not.toHaveBeenCalledWith('e.diary_id = :diaryId', expect.anything());
+    expect(builders[0]!.andWhere).not.toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), expect.anything());
   });
 
   it('measures the gap since the last entry, with no streak after it', async () => {

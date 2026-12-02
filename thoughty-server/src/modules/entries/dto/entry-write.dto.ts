@@ -21,6 +21,7 @@ import { MAX_ENTRY_TITLE_LENGTH, TIME_OF_DAY_PATTERN } from '@/common/utils/entr
 import { MAX_FEELING_LENGTH, MAX_FEELINGS, MAX_MOOD, MIN_MOOD } from '@/common/utils/entry-mood.util';
 import { StrictBoolean, StrictInt } from '@/common/validation';
 import { ENTRY_VISIBILITIES, type EntryVisibilityLevel } from '@/database/entities/entry.entity';
+import { ENTRY_EXTRA_DIARY_LIMIT } from '@/database/entities/entry-diary.entity';
 import { EntryAudienceInputDto } from '@/modules/audiences/dto';
 
 const VISIBILITY_DESCRIPTION =
@@ -123,6 +124,19 @@ export class CreateEntryDto extends EntryDetailsDto {
   @IsOptional()
   @StrictInt()
   diaryId?: number;
+
+  @ApiPropertyOptional({
+    type: [Number],
+    description:
+      'Other diaries to show the entry in besides its home `diaryId`, at most 10 (ADR 0027): your own or shared with ' +
+      'you, never a locked diary or the memoir’s, and no shared diary for a sealed entry.',
+    example: [4],
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(ENTRY_EXTRA_DIARY_LIMIT + 1)
+  @StrictInt({ each: true })
+  alsoInDiaryIds?: number[];
 
   @ApiPropertyOptional({ enum: ['plain', 'markdown'], default: 'plain' })
   @IsOptional()

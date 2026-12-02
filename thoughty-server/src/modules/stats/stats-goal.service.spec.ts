@@ -2,17 +2,8 @@ import { IsNull, Not } from 'typeorm';
 import { StatsGoalService } from './stats-goal.service';
 
 describe('StatsGoalService', () => {
-  const queryBuilder = {
-    select: jest.fn().mockReturnThis(),
-    addSelect: jest.fn().mockReturnThis(),
-    where: jest.fn().mockReturnThis(),
-    andWhere: jest.fn().mockReturnThis(),
-    groupBy: jest.fn().mockReturnThis(),
-    addGroupBy: jest.fn().mockReturnThis(),
-    getRawMany: jest.fn(),
-  };
   const diaryRepository = { find: jest.fn() };
-  const entryRepository = { createQueryBuilder: jest.fn(() => queryBuilder) };
+  const entryRepository = { query: jest.fn() };
   const service = new StatsGoalService(diaryRepository as never, entryRepository as never);
 
   beforeEach(() => jest.clearAllMocks());
@@ -24,7 +15,7 @@ describe('StatsGoalService', () => {
     expect(diaryRepository.find).toHaveBeenCalledWith(expect.objectContaining({
       where: { userId: 7, goalType: Not(IsNull()), id: 3 },
     }));
-    expect(entryRepository.createQueryBuilder).not.toHaveBeenCalled();
+    expect(entryRepository.query).not.toHaveBeenCalled();
   });
 
   it('measures every diary’s goal from the writer’s entries up to their day', async () => {
@@ -33,7 +24,7 @@ describe('StatsGoalService', () => {
       { id: 2, name: 'Work', icon: '💼', goalType: 'entries_per_week', goalTarget: 2 },
       { id: 4, name: 'Broken', icon: '📓', goalType: 'entries_per_week', goalTarget: null },
     ]);
-    queryBuilder.getRawMany.mockResolvedValue([
+    entryRepository.query.mockResolvedValue([
       { diaryId: '1', day: '2026-10-26', entries: '1', words: '80' },
       { diaryId: 1, day: '2026-10-27', entries: 2, words: 20 },
       { diaryId: '2', day: '2026-10-26', entries: '2', words: '10' },
@@ -42,9 +33,13 @@ describe('StatsGoalService', () => {
     const goals = await service.analyze(7, undefined, '2026-10-27');
 
     expect(diaryRepository.find).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: 7, goalType: Not(IsNull()) } }));
-    expect(queryBuilder.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7 });
-    expect(queryBuilder.andWhere).toHaveBeenCalledWith('e.diary_id IN (:...diaryIds)', { diaryIds: [1, 2, 4] });
-    expect(queryBuilder.andWhere).toHaveBeenCalledWith('e.date <= :today', { today: '2026-10-27' });
+    const [sql, parameters] = entryRepository.query.mock.calls[0] as [string, unknown[]];
+    // Each diary counts the entries homed or shown in it (ADR 0027)
+    expect(sql).toContain('CROSS JOIN LATERAL');
+    expect(sql).toContain('FROM entry_diaries sed');
+    expect(sql).toContain('e.user_id = $1 AND e.deleted_at IS NULL');
+    expect(sql).toContain('GROUP BY shown.diary_id, e.date');
+    expect(parameters).toEqual([7, [1, 2, 4], '2026-10-27']);
     expect(goals).toEqual([
       expect.objectContaining({
         diaryId: 1, diaryName: 'Morning pages', diaryIcon: '☀️', goalType: 'words_per_day', goalTarget: 50,

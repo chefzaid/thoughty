@@ -42,6 +42,7 @@ import { useJournalPeopleCheck } from './useJournalPeopleCheck';
 import ComposerCalendarEvents from '../CalendarEvents/ComposerCalendarEvents';
 import JournalDayEvents from '../CalendarEvents/JournalDayEvents';
 import { appendPrompt } from '../EntryForm/appendPrompt';
+import ComposerAlsoIn from '../EntryDiaries/ComposerAlsoIn';
 
 type DiaryTabsProps = Pick<ComponentProps<typeof DiaryTabs>, 'diaries' | 'currentDiaryId' | 'onDiaryChange' | 'onManageDiaries'>;
 interface ThoughtOfDayProps {
@@ -52,8 +53,12 @@ interface ThoughtOfDayProps {
 }
 type EntryFormProps = Omit<
   ComponentProps<typeof EntryForm>,
-  'theme' | 't' | 'fontColor' | 'lineSpacing' | 'letterSpacing' | 'fontFamily' | 'fontSize' | 'language'
->;
+  'theme' | 't' | 'fontColor' | 'lineSpacing' | 'letterSpacing' | 'fontFamily' | 'fontSize' | 'language' | 'alsoIn'
+> & {
+  /** The other diaries the new entry is shown in besides the one it is written in (ADR 0027). */
+  alsoInDiaryIds: number[];
+  setAlsoInDiaryIds: (diaryIds: number[]) => void;
+};
 type FilterControlsProps = Omit<ComponentProps<typeof FilterControls>, 'theme' | 't' | 'onOpenHighlights' | 'actions' | 'eras' | 'onManageEras' | 'people' | 'onManagePeople'>;
 type EntriesListProps = Omit<ComponentProps<typeof EntriesList>, 'config' | 't' | 'searchTerm' | 'total' | 'offset' | 'loadingMore'>;
 type YearMonthNavigatorProps = Pick<ComponentProps<typeof YearMonthNavigator>, 'availableYears' | 'availableMonths' | 'onNavigate'>;
@@ -134,6 +139,7 @@ function JournalView({
     people, entryForm: composerProps, entriesList: listProps, onNotify, theme, language, t,
   });
   const { entryForm, entriesList } = peopleCheck;
+  const { alsoInDiaryIds, setAlsoInDiaryIds, ...composerFields } = entryForm;
   usePersonFilterRoute(filters);
   const { filterPersonId, setFilterPersonId } = filters;
   const selectedPerson = people.find((person) => person.id === filterPersonId) ?? null;
@@ -235,7 +241,7 @@ function JournalView({
 
       <div ref={entryFormRef}>
         <EntryForm
-          {...entryForm}
+          {...composerFields}
           theme={config.theme}
           t={t}
           fontColor={config.fontColor}
@@ -244,6 +250,18 @@ function JournalView({
           fontFamily={config.fontFamily}
           fontSize={config.fontSize}
           language={config.language}
+          alsoIn={(
+            <ComposerAlsoIn
+              homeDiaryId={diaryTabs.currentDiaryId ?? diaryTabs.diaries.find((diary) => diary.isDefault)?.id ?? null}
+              diaries={diaryTabs.diaries}
+              selected={alsoInDiaryIds}
+              onChange={setAlsoInDiaryIds}
+              sealed={entryForm.timeCapsule !== null}
+              theme={theme}
+              language={language}
+              t={t}
+            />
+          )}
           dayEvents={(
             <ComposerCalendarEvents
               date={entryForm.selectedDate}

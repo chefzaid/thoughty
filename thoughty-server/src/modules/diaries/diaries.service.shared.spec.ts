@@ -13,7 +13,7 @@ describe('DiariesService with shared diaries', () => {
   let service: DiariesService;
 
   beforeEach(() => {
-    manager = { query: jest.fn() };
+    manager = { query: jest.fn().mockResolvedValue([]) };
     diaries = {
       find: jest.fn(async () => [diary({ id: 1, isDefault: true }), diary()]),
       findOne: jest.fn(async ({ where }: { where: { isDefault?: boolean } }) => (where.isDefault ? diary({ id: 1, isDefault: true }) : diary())),
@@ -58,11 +58,13 @@ describe('DiariesService with shared diaries', () => {
   it('gives each co-writer their entries back in their own default diary before the diary goes', async () => {
     await expect(service.delete(1, 2)).resolves.toEqual({ success: true });
 
-    const [sql, parameters] = manager.query.mock.calls[0];
+    // Counted first, for the writer's entries also in other diaries (none here)
+    expect(manager.query.mock.calls[0][0]).toContain('AS also_elsewhere');
+    const [sql, parameters] = manager.query.mock.calls[1];
     expect(sql).toContain('d.user_id = e.user_id AND d.is_default');
     expect(sql).toContain('e.user_id <> (SELECT owner.user_id FROM diaries owner WHERE owner.id = $1)');
     expect(parameters).toEqual([2]);
     expect(transfer.moveEntriesToDiary).toHaveBeenCalledWith(1, 2, 1);
-    expect(manager.query.mock.invocationCallOrder[0]).toBeLessThan(transfer.moveEntriesToDiary.mock.invocationCallOrder[0]);
+    expect(manager.query.mock.invocationCallOrder[1]).toBeLessThan(transfer.moveEntriesToDiary.mock.invocationCallOrder[0]);
   });
 });

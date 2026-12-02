@@ -50,6 +50,7 @@ import { collectAiAccessForDownload } from '@/modules/admin/ai-access-download';
 import { collectAiChatsForDownload } from '@/modules/ai/ai-chat-download';
 import { collectPushDevicesForDownload } from '@/modules/push-notifications/push-download';
 import { collectSharedDiariesForDownload } from '@/modules/shared-diaries/shared-diaries-download';
+import { collectEntryDiariesForDownload } from '@/modules/entry-diaries/entry-diaries-download';
 
 @Injectable()
 export class UserDataExportService {
@@ -130,7 +131,7 @@ export class UserDataExportService {
     if (!isContentUnlocked(userId) && (await holdsLockedContent(this.entryRepository, userId))) {
       throw apiError(ContentLockedException, 'CONTENT_LOCKED');
     }
-    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail, audiences, aiAccess, pushDevices, aiChats, sharedDiaries] = await Promise.all([
+    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail, audiences, aiAccess, pushDevices, aiChats, sharedDiaries, entryDiaries] = await Promise.all([
       this.userRepository.findOne({ where: { id: userId } }),
       // With each diary's own writing reminder hour, when it has one
       this.diaryRepository.find({ where: { userId }, order: { position: 'ASC' }, relations: { writingReminder: true } }),
@@ -168,6 +169,7 @@ export class UserDataExportService {
       collectPushDevicesForDownload(this.writingReminderEmailRepository, userId),
       collectAiChatsForDownload(this.entryRepository, userId),
       collectSharedDiariesForDownload(this.entryRepository, userId),
+      collectEntryDiariesForDownload(this.entryRepository, userId),
     ]);
 
     const safeUser = user
@@ -243,6 +245,8 @@ export class UserDataExportService {
       })),
       // The diaries the writer shares or was invited to write in (ADR 0026)
       sharedDiaries,
+      // The other diaries the writer's entries are shown in besides their home (ADR 0027)
+      entryDiaries,
       // The lists of approved followers the writer shares entries with
       readerLists: audiences.readerLists,
       revisions: revisions.map((revision) => ({

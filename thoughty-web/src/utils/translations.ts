@@ -102,6 +102,7 @@ import { authTranslations, type AuthTranslationKey } from "./translations.auth";
 import { aiWritingTranslations, type AiWritingTranslationKey } from "./translations.aiWriting";
 import { aiSettingsTranslations, type AiSettingsTranslationKey } from "./translations.aiSettings";
 import { diariesTranslations, type DiariesTranslationKey } from "./translations.diaries";
+import { entryDiariesTranslations, type EntryDiariesTranslationKey } from "./translations.entryDiaries";
 import { writingGoalsTranslations, type WritingGoalsTranslationKey } from "./translations.writingGoals";
 import { writingStreakTranslations, type WritingStreakTranslationKey } from "./translations.writingStreak";
 import { comfortReadsTranslations, type ComfortReadsTranslationKey } from "./translations.comfortReads";
@@ -177,6 +178,7 @@ export type TranslationKey =
   | MessageDeletionTranslationKey
   | GroupConversationTranslationKey
   | SharedDiariesTranslationKey
+  | EntryDiariesTranslationKey
   | MessageRequestsTranslationKey
   | NavigationTranslationKey
   | HelpTranslationKey
@@ -347,6 +349,7 @@ export const translations: Translations = {
     ...aiWritingTranslations.en,
     ...aiSettingsTranslations.en,
     ...diariesTranslations.en,
+    ...entryDiariesTranslations.en,
     ...writingGoalsTranslations.en,
     ...writingStreakTranslations.en,
     ...comfortReadsTranslations.en,
@@ -464,6 +467,7 @@ export const translations: Translations = {
     ...aiWritingTranslations.fr,
     ...aiSettingsTranslations.fr,
     ...diariesTranslations.fr,
+    ...entryDiariesTranslations.fr,
     ...writingGoalsTranslations.fr,
     ...writingStreakTranslations.fr,
     ...comfortReadsTranslations.fr,

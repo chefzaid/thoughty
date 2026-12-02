@@ -30,6 +30,7 @@ export * from './diaryWritingReminderService';
 export * from './pushDevicesService';
 export * from './shareLinksService';
 export * from './rereadReminderService';
+export * from './entryDiariesService';
 export * from './openTasksService';
 export * from './entryReaderService';
 export * from './contentLockService';

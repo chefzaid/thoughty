@@ -13,6 +13,7 @@ import {
 import { User } from './user.entity';
 import { Diary } from './diary.entity';
 import { Attachment } from './attachment.entity';
+import type { EntryDiary } from './entry-diary.entity';
 
 /**
  * Who reads an entry: its writer alone (`private`), the public feed (`public`), or only the approved followers its
@@ -241,4 +242,8 @@ export class Entry {
 
   @OneToMany(() => Attachment, (attachment) => attachment.entry, { cascade: true })
   attachments: Attachment[];
+
+  /** The other diaries the entry is shown in, besides its home `diary` (ADR 0027); read only when joined. */
+  @OneToMany('EntryDiary', 'entry')
+  extraDiaries?: EntryDiary[];
 }

@@ -6,6 +6,7 @@ import { measureDiaryGoal, type DayWriting } from './diary-goal-progress';
 import type { DiaryGoalProgressDto } from './dto';
 import { ENTRY_WORDS_SQL } from './stats-sql';
 import { readableEntrySql } from '@/common/content-lock';
+import { entryDiaryIdsSql } from '@/common/entry-diaries';
 
 interface DayRow {
   diaryId: number | string;
@@ -32,19 +33,16 @@ export class StatsGoalService {
     });
     if (diaries.length === 0) return [];
 
-    const rows: DayRow[] = await this.entryRepository
-      .createQueryBuilder('e')
-      .select('e.diary_id', 'diaryId')
-      .addSelect("TO_CHAR(e.date, 'YYYY-MM-DD')", 'day')
-      .addSelect('COUNT(*)', 'entries')
-      .addSelect(`COALESCE(SUM(${ENTRY_WORDS_SQL}), 0)`, 'words')
-      .where('e.user_id = :userId', { userId })
-      .andWhere(readableEntrySql(userId))
-      .andWhere('e.diary_id IN (:...diaryIds)', { diaryIds: diaries.map((diary) => diary.id) })
-      .andWhere('e.date <= :today', { today })
-      .groupBy('e.diary_id')
-      .addGroupBy('e.date')
-      .getRawMany();
+    // Each diary counts the entries homed or shown in it, so one entry moves the goal of each of its diaries (ADR 0027)
+    const rows = (await this.entryRepository.query(
+      `SELECT shown.diary_id AS "diaryId", TO_CHAR(e.date, 'YYYY-MM-DD') AS day, COUNT(*) AS entries,
+              COALESCE(SUM(${ENTRY_WORDS_SQL}), 0) AS words
+         FROM entries e CROSS JOIN LATERAL (${entryDiaryIdsSql('e')}) shown(diary_id)
+        WHERE e.user_id = $1 AND e.deleted_at IS NULL AND ${readableEntrySql(userId)}
+          AND shown.diary_id = ANY($2::int[]) AND e.date <= $3
+        GROUP BY shown.diary_id, e.date`,
+      [userId, diaries.map((diary) => diary.id), today],
+    )) as DayRow[];
 
     const daysByDiary = new Map<number, Map<string, DayWriting>>();
     for (const row of rows) {

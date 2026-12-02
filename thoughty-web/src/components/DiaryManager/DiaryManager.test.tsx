@@ -7,6 +7,12 @@ import type { Diary } from '../../types';
 
 const mockT = (key: string): string => key;
 
+// Deleting a diary counts its entries first (ADR 0027): none of these is also in another diary
+const deletionService = vi.hoisted(() => ({
+    diaryDeletion: vi.fn(async () => ({ data: { onlyHere: 2, alsoElsewhere: 0 }, error: null })),
+}));
+vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => deletionService }));
+
 const defaultDiaries: Diary[] = [
     makeDiary({ id: 1, name: 'Personal', icon: '📓', color: '#E76F51', isDefault: true, visibility: 'private' }),
     makeDiary({ id: 2, name: 'Work', icon: '💼', color: '#2A9D8F', isDefault: false, visibility: 'public' })
@@ -161,19 +167,21 @@ describe('DiaryManager', () => {
         fireEvent.click(screen.getByTitle('delete'));
 
         expect(screen.getByText('deleteDiaryMessage')).toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByText('deleteDiaryCounting')).not.toBeInTheDocument());
         expect(onDeleteDiary).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole('button', { name: 'delete' }));
 
         await waitFor(() => {
-            expect(onDeleteDiary).toHaveBeenCalledWith(2);
+            expect(onDeleteDiary).toHaveBeenCalledWith(2, undefined);
         });
         expect(screen.queryByText('deleteDiaryMessage')).not.toBeInTheDocument();
     });
 
-    it('keeps the diary when the delete dialog is cancelled', () => {
+    it('keeps the diary when the delete dialog is cancelled', async () => {
         const onDeleteDiary = vi.fn().mockResolvedValue({});
         render(<DiaryManager {...baseProps} onDeleteDiary={onDeleteDiary} />);
         fireEvent.click(screen.getByTitle('delete'));
+        await waitFor(() => expect(screen.queryByText('deleteDiaryCounting')).not.toBeInTheDocument());
         fireEvent.click(screen.getByRole('button', { name: 'cancel' }));
 
         expect(screen.queryByText('deleteDiaryMessage')).not.toBeInTheDocument();
@@ -188,12 +196,13 @@ describe('DiaryManager', () => {
 
         expect(screen.getByRole('heading', { name: 'Supprimer le journal' })).toBeInTheDocument();
         expect(screen.getByText('« Work » sera supprimé. Ses entrées seront déplacées vers votre journal par défaut.')).toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByText(getTranslation('fr', 'deleteDiaryCounting'))).not.toBeInTheDocument());
         fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
 
         await waitFor(() => {
             expect(screen.getByText(getTranslation('fr', 'diaryDeleteFailed'))).toBeInTheDocument();
         });
-        expect(onDeleteDiary).toHaveBeenCalledWith(2);
+        expect(onDeleteDiary).toHaveBeenCalledWith(2, undefined);
     });
 
     it('calls onBack when back button clicked', () => {

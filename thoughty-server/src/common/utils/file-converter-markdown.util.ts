@@ -48,9 +48,10 @@ function buildMarkdownMetaLines(entry: EntryData, includeVisibility: boolean): s
   const visStr = includeVisibility ? `**Visibility:** ${entry.visibility || 'private'}` : '';
   const diaryStr = entry.diaryName ? `**Diary:** ${entry.diaryName}` : '';
   const authorStr = entry.author === undefined ? '' : `**Author:** ${entry.author}`;
+  const alsoInStr = entry.alsoIn?.length ? `**Also in:** ${entry.alsoIn.join(', ')}` : '';
   const sealedUntil = sealedUntilText(entry);
   const sealedStr = sealedUntil ? `**Sealed until:** ${sealedUntil}` : '';
-  const meta = [timeStr, titleStr, moodStr, feelingsStr, tagsStr, visStr, sealedStr, diaryStr, authorStr].filter(Boolean).join(' | ');
+  const meta = [timeStr, titleStr, moodStr, feelingsStr, tagsStr, visStr, sealedStr, diaryStr, alsoInStr, authorStr].filter(Boolean).join(' | ');
 
   return meta ? [meta, ''] : [];
 }
@@ -110,7 +111,7 @@ function parseMarkdownTag(tag: string): string {
 
 function parseMarkdownMetadataLine(trimmed: string): MarkdownMetadata | null {
   // Split only known metadata boundaries; diary names can contain ordinary pipes.
-  const sections = trimmed.split(/\|(?=[ \t]*\*\*(?:Time|Title|Mood|Feelings|Tags|Visibility|Sealed until|Diary|Author):\*\*)/).map((part) => part.trim());
+  const sections = trimmed.split(/\|(?=[ \t]*\*\*(?:Time|Title|Mood|Feelings|Tags|Visibility|Sealed until|Diary|Also in|Author):\*\*)/).map((part) => part.trim());
   const result: MarkdownMetadata = { tags: [] };
   for (const section of sections) {
     if (!applyMarkdownMetadataSection(section, result)) return null;
@@ -148,6 +149,8 @@ function applyMarkdownMetadataSection(section: string, result: MarkdownMetadata)
     if (Number.isNaN(Date.parse(section.slice('**Sealed until:**'.length).trim()))) return false;
   } else if (section.startsWith('**Author:**')) {
     // Written so the file says who wrote the entry; the importer writes it once imported
+  } else if (section.startsWith('**Also in:**')) {
+    // Written so the file says which other diaries showed the entry (ADR 0027); an import reads past it for now
   } else if (section.startsWith('**Diary:**')) {
     const diary = section.slice('**Diary:**'.length).trim();
     if (!diary) return false;

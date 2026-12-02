@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { createQueryBuilder } from '@/modules/entries/entries-query.test-helpers';
@@ -61,13 +62,13 @@ describe('RereadReminderService', () => {
     await expect(service.findDue(7, 3, '2026-10-31')).resolves.toBe(due);
     expect(qb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7 });
     expect(qb.andWhere).toHaveBeenCalledWith('e.reread_on <= :today', { today: '2026-10-31' });
-    expect(qb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 3 });
+    expect(qb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 3 });
     expect(qb.orderBy).toHaveBeenCalledWith('e.reread_on', 'ASC');
     expect(qb.limit).toHaveBeenCalledWith(REREAD_REMINDER_HIGHLIGHT_LIMIT);
 
     const everyDiary = createQueryBuilder({ getMany: jest.fn().mockResolvedValue([]) });
     repository.createQueryBuilder.mockReturnValueOnce(everyDiary);
     await service.findDue(7, undefined, '2026-10-31');
-    expect(everyDiary.andWhere).not.toHaveBeenCalledWith('e.diary_id = :diaryId', expect.anything());
+    expect(everyDiary.andWhere).not.toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), expect.anything());
   });
 });

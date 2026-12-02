@@ -54,6 +54,11 @@ export interface EntryData {
    * it out, since the importer writes every entry they import.
    */
   author?: string;
+  /**
+   * The other diaries the writer's entry is shown in besides its home `diaryName` (ADR 0027); files list them, and an
+   * import reads past them for now.
+   */
+  alsoIn?: string[];
 }
 
 /** When a sealed entry opens, as the exports write it (ISO 8601 in UTC), or null for an open entry. */

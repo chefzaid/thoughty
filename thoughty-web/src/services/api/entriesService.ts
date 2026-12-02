@@ -34,6 +34,8 @@ interface CreateEntryInput {
   audience?: CreateEntryRequestDto['audience'];
   format?: CreateEntryRequestDto['format'];
   diaryId: number | null;
+  /** Other diaries to show it in besides its home (ADR 0027), sent only when there are any. */
+  alsoInDiaryIds?: number[];
   /** Seals the entry as a time capsule until this local date and hour, in the writer's time zone. */
   seal?: CreateEntryRequestDto['seal'] | null;
 }
@@ -107,6 +109,7 @@ export const createEntriesService = (authFetch: (url: string, options?: RequestI
         ...(entry.visibility === 'selected' && entry.audience ? { audience: entry.audience } : {}),
         format: entry.format ?? 'plain',
         ...(entry.diaryId ? { diaryId: entry.diaryId } : {}),
+        ...(entry.alsoInDiaryIds?.length ? { alsoInDiaryIds: entry.alsoInDiaryIds } : {}),
         ...(entry.seal ? { seal: entry.seal, visibility: 'private' as const } : {}),
       };
 

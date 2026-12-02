@@ -38,12 +38,13 @@ function buildTextEntryHeader(
     ? `--${config.tagOpenBracket}${entry.visibility || 'private'}${config.tagCloseBracket}`
     : '';
   const diaryStr = entry.diaryName ? `--{diary:${entry.diaryName}}` : '';
+  const alsoInStr = entry.alsoIn?.length ? `--{alsoIn:${entry.alsoIn.join('|')}}` : '';
   const authorStr = entry.author === undefined ? '' : `--{author:${entry.author}}`;
   const time = normalizeTimeOfDay(entry.timeOfDay);
   const timeStr = time ? ` ${time}` : '';
   const title = normalizeEntryTitle(entry.title);
   const titleStr = title && config.titlePlacement === 'header' ? `--{title:${title}}` : '';
-  const metadata = `${config.dateSuffix}${tagsStr}${visibilityStr}${diaryStr}${authorStr}${formatFlag}${textMoodFlags(entry)}${titleStr}`;
+  const metadata = `${config.dateSuffix}${tagsStr}${visibilityStr}${diaryStr}${alsoInStr}${authorStr}${formatFlag}${textMoodFlags(entry)}${titleStr}`;
   const titleLine = config.titlePlacement === 'firstLine' ? [title ?? ''] : [];
 
   if (entryDate !== currentDate) {
@@ -179,7 +180,7 @@ export function parseTextFile(
   // A header holds the date (or the same-day number), an optional time, the tags, and the optional
   // visibility, diary, writer (read and left out: the importer writes what they import), Markdown flag, mood,
   // feelings, and title, in that order
-  const metadataPattern = String.raw`(?: (\d{1,2}:\d{2}))?${escapedSuffix}${escapedTagOpen}([^\]]*?)${escapedTagClose}(?:--${escapedTagOpen}(public|private|selected)${escapedTagClose})?(?:--\{diary:([^}]+)\})?(?:--\{author:[^}]*\})?(\{md\})?(?:--\{mood:([1-5])\})?(?:--\{feelings:([^}]*)\})?(?:--\{title:(.*)\})?$`;
+  const metadataPattern = String.raw`(?: (\d{1,2}:\d{2}))?${escapedSuffix}${escapedTagOpen}([^\]]*?)${escapedTagClose}(?:--${escapedTagOpen}(public|private|selected)${escapedTagClose})?(?:--\{diary:([^}]+)\})?(?:--\{alsoIn:[^}]*\})?(?:--\{author:[^}]*\})?(\{md\})?(?:--\{mood:([1-5])\})?(?:--\{feelings:([^}]*)\})?(?:--\{title:(.*)\})?$`;
   const datePattern = new RegExp(String.raw`^${escapedPrefix}(\d{4}[-./]\d{2}[-./]\d{2})${metadataPattern}`);
   const indexPattern = new RegExp(String.raw`^${escapedPrefix}(\d+)${metadataPattern}`);
   let awaitingTitleLine = false;

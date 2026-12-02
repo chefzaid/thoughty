@@ -33,6 +33,8 @@ import RereadReminderDialog from '../RereadReminder/RereadReminderDialog';
 import RereadReminderBadge from '../RereadReminder/RereadReminderBadge';
 import { canReplyToEntry, entryReference, replyLabel } from './entryReply';
 import MoveToDiaryDialog from './MoveToDiaryDialog';
+import AlsoInBadges from '../EntryDiaries/AlsoInBadges';
+import EntryAlsoInDialog from '../EntryDiaries/EntryAlsoInDialog';
 import EntryAudienceDialog from '../Audience/EntryAudienceDialog';
 import EntryAuthorChip from '../SharedDiaries/EntryAuthorChip';
 import { isOtherMembersEntry, isReadersOwnEntry } from '../SharedDiaries/sharedEntries';
@@ -192,12 +194,15 @@ function OpenEntryViewMode({
     const onSummarize = aiOn && diaryOffersAi(aiMode, 'summary') ? summarize : undefined;
     const publicSharing = useFeatureFlag('publicSharing');
     const own = !othersEntry;
+    // Another member's entry its writer shows in a diary shared with the reader: read here, changed only by its writer
+    const readOnly = Boolean(entry.linked);
     const [summaryOpen, setSummaryOpen] = useLocalState(false);
     const [shareImage, setShareImage] = useLocalState<{ excerpt?: string } | null>(null);
     const [sharePrivatelyOpen, setSharePrivatelyOpen] = useLocalState(false);
     const [printOpen, setPrintOpen] = useLocalState(false);
     const [rereadOpen, setRereadOpen] = useLocalState(false);
     const [moveOpen, setMoveOpen] = useLocalState(false);
+    const [alsoInOpen, setAlsoInOpen] = useLocalState(false);
     const isDark = config.theme !== 'light';
     const lockAction = useEntryLockAction(entry, config.theme, t);
     const [audienceOpen, setAudienceOpen] = useLocalState(false);
@@ -237,6 +242,7 @@ function OpenEntryViewMode({
                         tagMetadata={tagMetadata}
                         t={t}
                     />
+                    <AlsoInBadges entry={entry} diaries={diaries} isDark={isDark} t={t} />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <BackToSourceButton
@@ -273,7 +279,7 @@ function OpenEntryViewMode({
                             <VisibilityIcon visibility={entry.visibility} />
                         </span>
                     )}
-                    <IconActionButton
+                    {!readOnly && <IconActionButton
                         onClick={() => onToggleFavorite(entry)}
                         className={`p-1 ${favoriteStarClass(entry.is_favorite, isDark)}`}
                         title={entry.is_favorite ? t('unfavorite') : t('favorite')}
@@ -282,7 +288,7 @@ function OpenEntryViewMode({
                         <svg className={`w-4 h-4 ${entry.is_favorite ? 'fill-yellow-500' : 'fill-none'}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                         </svg>
-                    </IconActionButton>
+                    </IconActionButton>}
                     {own && <IconActionButton
                         onClick={() => onTogglePinned(entry)}
                         className={`p-1 ${entry.is_pinned ? 'text-rose-500 hover:bg-rose-500/10' : 'text-gray-500 hover:bg-gray-500/10'}`}
@@ -321,7 +327,7 @@ function OpenEntryViewMode({
                         onRephrase={onRephrase ? handleRephrase : undefined}
                         t={t}
                     />
-                    <IconActionButton
+                    {!readOnly && <IconActionButton
                         onClick={() => onEdit(entry)}
                         className={`p-1.5 ${isDark ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'} hover:bg-blue-500/10`}
                         title={t('edit')}
@@ -329,7 +335,7 @@ function OpenEntryViewMode({
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                         </svg>
-                    </IconActionButton>
+                    </IconActionButton>}
                     {onReply && canReplyToEntry(entry) && (
                         <IconActionButton
                             onClick={() => onReply(entry)}
@@ -356,13 +362,14 @@ function OpenEntryViewMode({
                         onShareWithSelected={mayShareWithSelected && own ? () => setAudienceOpen(true) : undefined}
                         onPrint={() => setPrintOpen(true)}
                         onRemindToReread={own ? () => setRereadOpen(true) : undefined}
-                        onToggleHistory={onFetchHistory ? handleToggleHistory : undefined}
+                        onToggleHistory={onFetchHistory && !readOnly ? handleToggleHistory : undefined}
                         onSummarize={onSummarize ? () => setSummaryOpen(true) : undefined}
                         onUseAsStartingPoint={onUseAsStartingPoint ? () => onUseAsStartingPoint(entry) : undefined}
                         onMoveToDiary={onMoveToDiary && own && diaries.length > 1 ? () => setMoveOpen(true) : undefined}
-                        onToggleArchived={() => onToggleArchived(entry)}
+                        onAlsoIn={own && diaries.length > 1 && !entry.withheld && !entry.diary_locked ? () => setAlsoInOpen(true) : undefined}
+                        onToggleArchived={readOnly ? undefined : () => onToggleArchived(entry)}
                         lockAction={own ? lockAction.action : undefined}
-                        onDelete={() => onDelete(entry.id)}
+                        onDelete={readOnly ? undefined : () => onDelete(entry.id)}
                         t={t}
                     />
                 </div>
@@ -385,7 +392,7 @@ function OpenEntryViewMode({
                 spacing={config}
                 language={resolveLanguage(config.language)}
                 onNavigateToEntry={onNavigateToEntry}
-                onToggleTask={onToggleTask ? (line, checked) => onToggleTask(entry, line, checked) : undefined}
+                onToggleTask={onToggleTask && !readOnly ? (line, checked) => onToggleTask(entry, line, checked) : undefined}
                 searchTerm={searchTerm}
                 showHistory={showHistory}
                 backlinks={backlinks}
@@ -446,6 +453,9 @@ function OpenEntryViewMode({
                     onClose={() => setMoveOpen(false)}
                     t={t}
                 />
+            )}
+            {alsoInOpen && (
+                <EntryAlsoInDialog entry={entry} diaries={diaries} isDark={isDark} language={resolveLanguage(config.language)} onClose={() => setAlsoInOpen(false)} t={t} />
             )}
             {printOpen && (
                 <PrintEntriesDialog what="entry" entries={[entry]} config={config} onClose={() => setPrintOpen(false)} t={t} />

@@ -43,7 +43,17 @@ export function isMemberEntry(state: MockAppState, entry: MockEntry): boolean {
  */
 export function readableEntries(state: MockAppState, diaryId?: number | null): MockEntry[] {
   return state.entries.filter((entry) =>
-    writerOf(entry, state) === state.user.id || (isMemberEntry(state, entry) && (!diaryId || entry.diaryId === diaryId)));
+    writerOf(entry, state) === state.user.id || (isMemberEntry(state, entry) && (!diaryId || entry.diaryId === diaryId))
+    || (linkedDiaryOf(state, entry) !== null && (!diaryId || entry.alsoIn?.includes(diaryId))));
+}
+
+/**
+ * The diary shared with the reader that another member's entry is shown in by its writer, its home not being one the
+ * reader reaches (ADR 0027): the reader reads it there only. Null for any other entry, or a locked or sealed one.
+ */
+export function linkedDiaryOf(state: MockAppState, entry: MockEntry): number | null {
+  if (writerOf(entry, state) === state.user.id || isSharedWithReader(state, entry.diaryId) || entry.isLocked || entry.capsule) return null;
+  return entry.alsoIn?.find((diaryId) => isSharedWithReader(state, diaryId)) ?? null;
 }
 
 /** The entry's writer, when it is in a diary shared with the reader: lists, links and backlinks name them there. */

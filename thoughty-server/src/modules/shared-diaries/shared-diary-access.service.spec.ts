@@ -26,6 +26,12 @@ describe('SharedDiaryAccessService', () => {
     await expect(access({ sharedDiaries: false }).entryScope('e', '$1')).resolves.toBe('e.user_id = $1');
   });
 
+  it('reads, besides, the entries others show in a diary shared with the writer, which they never work on (ADR 0027)', async () => {
+    await expect(access().readableScope('e', ':userId')).resolves.toContain('FROM entry_diaries sre');
+    await expect(access().entryScope('e', ':userId')).resolves.not.toContain('entry_diaries');
+    await expect(access({ sharedDiaries: false }).readableScope('e', '$1')).resolves.toBe('e.user_id = $1');
+  });
+
   it('finds an entry the writer may work on, from the recycle bin and locked for update when asked', async () => {
     const manager = { getRepository: jest.fn(() => ({ createQueryBuilder: () => qb })) };
 

@@ -9,7 +9,7 @@ import {
 import { AppSettingsService } from '@/common/app-settings';
 import { apiError } from '@/common/errors';
 import { FeatureFlagsService } from '@/common/feature-flags';
-import { sharedEntrySql } from '@/common/shared-diaries';
+import { sharedEntrySql, sharedReadableEntrySql } from '@/common/shared-diaries';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Attachment, Entry } from '@/database/entities';
@@ -281,7 +281,8 @@ export class AttachmentsService implements OnModuleInit {
 
   /**
    * A file of another member's entry in a diary shared with the writer (ADR 0026), while shared diaries are on: the
-   * members read each other's entries with their pictures and recordings, never a sealed or locked one's.
+   * members read each other's entries with their pictures and recordings, never a sealed or locked one's; and those
+   * of an entry its writer shows in such a diary (ADR 0027), which the members read too.
    */
   private async findMemberFile(userId: number, key: string): Promise<Attachment | null> {
     if (!this.featureFlags || !(await this.featureFlags.isEnabled('sharedDiaries'))) {
@@ -293,7 +294,7 @@ export class AttachmentsService implements OnModuleInit {
       .innerJoinAndSelect('a.entry', 'e')
       .where('(a.stored_filename = :key OR a.poster_filename = :key)', { key })
       .andWhere('e.user_id <> :userId')
-      .andWhere(sharedEntrySql('e', ':userId'), { userId })
+      .andWhere(sharedReadableEntrySql('e', ':userId'), { userId })
       .getOne();
   }
 

@@ -146,6 +146,23 @@ export class EntryResponseDto {
       'leaves out its place and reread day, which are its writer\'s own.',
   })
   author?: EntryAuthorDto;
+
+  @ApiPropertyOptional({
+    type: [Number],
+    description:
+      'On the reader\'s own entry, where the list reads it: the other diaries it is shown in besides its home ' +
+      '`diary_id` (ADR 0027). Never on another member\'s entry.',
+    example: [4, 7],
+  })
+  also_in?: number[];
+
+  @ApiPropertyOptional({
+    description:
+      'Another member\'s entry the reader reaches only because its writer shows it in a diary shared with them ' +
+      '(ADR 0027): `diary_id` names that shared diary, never the entry\'s home, and the reader only reads it.',
+    example: true,
+  })
+  linked?: boolean;
 }
 
 export class EntryHighlightsDateDto {

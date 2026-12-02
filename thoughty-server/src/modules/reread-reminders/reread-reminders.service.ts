@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -57,7 +58,7 @@ export class RereadReminderService {
       .addOrderBy('e.id', 'ASC')
       .limit(REREAD_REMINDER_HIGHLIGHT_LIMIT);
     if (diaryId) {
-      qb.andWhere('e.diary_id = :diaryId', { diaryId });
+      qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId });
     }
     return qb.getMany();
   }

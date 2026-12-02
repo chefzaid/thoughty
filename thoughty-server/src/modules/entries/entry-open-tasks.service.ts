@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -73,7 +74,8 @@ export class EntryOpenTasksService {
               title: entry.title,
               line: item.line,
               text: item.text,
-              ...(entry.byFormerMember || (entry.diaryId !== null && shared.has(entry.diaryId))
+              // Another writer's entry is reached only through a shared diary, its home or one it is shown in (ADR 0027)
+              ...(entry.byFormerMember || entry.userId !== userId || (entry.diaryId !== null && shared.has(entry.diaryId))
                 ? { author: entryAuthorOf(entry, userId) }
                 : {}),
             });
@@ -110,7 +112,7 @@ export class EntryOpenTasksService {
       .andWhere(readableEntrySql(scope.parameters.userId))
       .andWhere("strpos(e.content, '[ ]') > 0");
     if (diaryId) {
-      qb.andWhere('e.diary_id = :diaryId', { diaryId });
+      qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId });
     }
     return addSameDayOrder(qb.orderBy('e.date', 'DESC'), 'e')
       .addOrderBy('e.id', 'ASC')

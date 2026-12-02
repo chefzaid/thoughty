@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -45,7 +46,7 @@ export class StatsCorrelationService {
       .addOrderBy('entry.index', 'ASC')
       .addOrderBy('entry.id', 'ASC');
 
-    if (diaryId) query.andWhere('entry.diary_id = :diaryId', { diaryId });
+    if (diaryId) query.andWhere(entryInDiarySql('entry', ':diaryId'), { diaryId });
 
     const entries = await query.getMany();
     return this.buildCorrelations(entries);

@@ -8,6 +8,9 @@ import type { Language } from '../../utils/translations';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 import type { EntryAudienceInput } from '../../services/api/audiencesService';
 import AudienceDialog from '../Audience/AudienceDialog';
+import BulkAlsoInDialog from '../EntryDiaries/BulkAlsoInDialog';
+
+const NO_IDS: readonly number[] = [];
 
 export type BulkAction = 'delete' | 'visibility' | 'tags' | 'move' | 'archive' | 'rephrase' | 'book';
 
@@ -23,6 +26,8 @@ export interface BulkActionOptions {
 
 interface BulkActionBarProps {
     selectedCount: number;
+    /** The selected entries, for the actions that work on them here (**Also in…**). */
+    selectedIds?: readonly number[];
     allTags: string[];
     tagMetadata: TagMetadataMap;
     diaries: Diary[];
@@ -35,6 +40,7 @@ interface BulkActionBarProps {
 
 export function BulkActionBar({
     selectedCount,
+    selectedIds = NO_IDS,
     allTags,
     tagMetadata,
     diaries,
@@ -48,6 +54,7 @@ export function BulkActionBar({
     const [showMovePicker, setShowMovePicker] = useState(false);
     const [showRephrasePicker, setShowRephrasePicker] = useState(false);
     const [audienceOpen, setAudienceOpen] = useState(false);
+    const [alsoInOpen, setAlsoInOpen] = useState(false);
     const [bulkTags, setBulkTags] = useState<string[]>([]);
     const rephraseButtonRef = useRef<HTMLButtonElement>(null);
     const tagsButtonRef = useRef<HTMLButtonElement>(null);
@@ -84,7 +91,7 @@ export function BulkActionBar({
     };
 
     return (
-        <div className={`sticky top-0 z-10 flex flex-wrap items-center gap-2 p-3 rounded-lg border shadow-md mb-4 ${isDark ? 'bg-gray-800 border-gray-600' : 'bg-white border-gray-300'}`}>
+        <div className={`sticky top-0 z-30 flex flex-wrap items-center gap-2 p-3 rounded-lg border shadow-md mb-4 ${isDark ? 'bg-gray-800 border-gray-600' : 'bg-white border-gray-300'}`}>
             <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
                 {pluralPhrase(t, 'bulkSelected', selectedCount, language)}
             </span>
@@ -206,6 +213,28 @@ export function BulkActionBar({
                             </div>
                         )}
                     </div>
+                )}
+                {diaries.length > 1 && selectedIds.length > 0 && (
+                    <button type="button"
+                        onClick={() => setAlsoInOpen(true)}
+                        aria-haspopup="dialog"
+                        className="px-3 py-1.5 text-xs font-medium bg-teal-700 hover:bg-teal-800 text-white rounded-lg transition-colors"
+                    >
+                        {t('bulkAlsoIn')}
+                    </button>
+                )}
+                {alsoInOpen && (
+                    <BulkAlsoInDialog
+                        selectedIds={selectedIds}
+                        diaries={diaries}
+                        isDark={isDark}
+                        language={language}
+                        onClose={(changed) => {
+                            setAlsoInOpen(false);
+                            if (changed) onClearSelection();
+                        }}
+                        t={t}
+                    />
                 )}
                 <button type="button"
                     onClick={onClearSelection}

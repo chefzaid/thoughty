@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable, BadRequestException, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { isSharingRestricted } from '@/common/entry-audience';
@@ -37,6 +38,7 @@ import { entryWriterName, memberDiaryIdsSql, withoutOthersPlace } from '@/common
 import { joinEntryAuthors } from '@/modules/entries/entry-author';
 import { entryReadScope, SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 import { renderJournalDocument } from './io-export-document';
+import { withExportDiaries } from './io-export-diaries';
 
 const MAX_IMPORT_SIZE = 5 * 1024 * 1024; // 5MB
 const MAX_ENTRIES_PER_IMPORT = 10000;
@@ -156,7 +158,7 @@ export class IoService {
       .where('e.user_id = :userId', { userId });
 
     if (diaryId) {
-      qb.andWhere('e.diary_id = :diaryId', { diaryId });
+      qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId });
     }
 
     const existingEntries = await qb.getMany();
@@ -286,8 +288,9 @@ export class IoService {
       .addOrderBy('e.index', 'ASC');
 
     if (diaryId) {
-      qb.andWhere('e.diary_id = :diaryId', { diaryId });
+      qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId });
     }
+    qb.leftJoinAndSelect('e.extraDiaries', 'xd');
     if (isDocumentFormat(format)) {
       qb.leftJoinAndSelect('e.attachments', 'documentImage', embeddedBookImageCondition('documentImage'), {
         imageTypes: EMBEDDED_BOOK_IMAGE_TYPES,
@@ -306,19 +309,12 @@ export class IoService {
       : await this.timeCapsules.reveal(loaded);
     const entries = named ? read.map((entry) => withWriter(entry, userId, language)) : read;
 
-    // When exporting all diaries, attach diary names to entries: the writer's own, and those shared with them
-    let entriesWithDiary = entries as Array<Entry & { diaryName?: string }>;
-    if (!diaryId) {
-      const diaries: { id: number; name: string }[] = await this.diaryRepository.query(
-        `SELECT id, name FROM diaries WHERE user_id = $1 OR id IN (${memberDiaryIdsSql('$1')})`,
-        [userId],
-      );
-      const diaryMap = new Map(diaries.map((d) => [Number(d.id), d.name]));
-      entriesWithDiary = entries.map((e) => ({
-        ...e,
-        diaryName: e.diaryId ? diaryMap.get(e.diaryId) : undefined,
-      }));
-    }
+    // Every diary each entry is in: its home when exporting all diaries, and the others it is shown in (ADR 0027)
+    const diaries: { id: number; name: string }[] = await this.diaryRepository.query(
+      `SELECT id, name FROM diaries WHERE user_id = $1 OR id IN (${memberDiaryIdsSql('$1')})`,
+      [userId],
+    );
+    const entriesWithDiary = withExportDiaries(entries, userId, diaryId, new Map(diaries.map((d) => [Number(d.id), d.name])));
 
     let fileContent: string | Buffer;
     let extension: string;
@@ -408,7 +404,7 @@ export class IoService {
       .andWhere(readableEntrySql(userId));
 
     if (dto.diaryId) {
-      qb.andWhere('e.diary_id = :diaryId', { diaryId: dto.diaryId });
+      qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId: dto.diaryId });
     }
 
     const existingEntries = await qb.getMany();

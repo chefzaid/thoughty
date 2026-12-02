@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -147,7 +148,7 @@ describe('MarkdownArchiveService', () => {
 
     const { filename, zip } = await buildArchive(2);
 
-    expect(queryBuilder.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 2 });
+    expect(queryBuilder.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 2 });
     expect(filename).toBe('thoughty_Travel__Spain_2026-11-01.zip');
     expect(Object.keys(zip.files)).toContain('Travel- Spain/2024/2024-03-05.md');
   });

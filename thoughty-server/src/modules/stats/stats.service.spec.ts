@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { StatsService } from './stats.service';
@@ -305,7 +306,7 @@ describe('StatsService', () => {
 
       await service.getStats(1, 1);
 
-      expect(mockQb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 1 });
+      expect(mockQb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 1 });
       expect(statsCorrelationService.analyze).toHaveBeenCalledWith(1, 1, []);
       expect(statsMoodService.analyze).toHaveBeenCalledWith(1, 1, []);
     });

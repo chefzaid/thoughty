@@ -145,6 +145,8 @@ function openEntryResponse(entry: MockEntry, state: MockAppState): components['s
     is_locked: Boolean(entry.isLocked),
     diary_locked: Boolean(diary?.isLocked),
     withheld: false,
+    // The other diaries of the reader's own entry (ADR 0027)
+    ...((entry.userId ?? state.user.id) === state.user.id ? { also_in: [...(entry.alsoIn ?? [])].sort((a, b) => a - b) } : {}),
   };
 }
 

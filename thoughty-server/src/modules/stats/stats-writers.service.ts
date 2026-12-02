@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -39,7 +40,7 @@ export class StatsWritersService {
       .addSelect(`COALESCE(SUM(${ENTRY_WORDS_SQL}) FILTER (WHERE e.sealed_until IS NULL), 0)`, 'words')
       .where(...statsScope('e', userId, sharedDiaryIds))
       .andWhere(readableEntrySql(userId))
-      .andWhere('e.diary_id = :diaryId', { diaryId })
+      .andWhere(entryInDiarySql('e', ':diaryId'), { diaryId })
       .groupBy(WRITER_SQL)
       .addGroupBy('e.by_former_member')
       .addGroupBy('w.username')

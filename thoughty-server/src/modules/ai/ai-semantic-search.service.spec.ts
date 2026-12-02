@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -86,7 +87,7 @@ describe('AiSemanticSearchService', () => {
 
     expect(qb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7, sharedDiaryIds: [] });
     expect(qb.andWhere).toHaveBeenCalledWith('(NOT e.diary_ai_off AND NOT e.diary_ai_ask)');
-    expect(qb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 4 });
+    expect(qb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 4 });
     expect(qb.andWhere).toHaveBeenCalledWith(LOCKED_OUT_SQL);
     expect(qb.take).toHaveBeenCalledWith(100);
     const requestBody = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);

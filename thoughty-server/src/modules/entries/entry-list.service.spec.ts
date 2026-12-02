@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { NotFoundException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { EntryListService } from './entry-list.service';
@@ -73,7 +74,7 @@ describe('EntryListService', () => {
     const listedQb = builders.find((qb) => qb.select!.mock.calls[0]?.[0] === 'e.id')!;
     expect(listedQb.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 4, sharedDiaryIds: [] });
     expect(listedQb.andWhere).toHaveBeenCalledWith('e.tags @> :tagList', { tagList: ['work'] });
-    expect(listedQb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 8 });
+    expect(listedQb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 8 });
     expect(listedQb.andWhere).toHaveBeenCalledWith('e.date = :date', { date: '2024-01-15' });
     expect(listedQb.addSelect).toHaveBeenCalledWith('CAST(CASE WHEN e.is_pinned THEN 0 ELSE 1 END AS double precision)', 'list_lead');
     expect(listedQb.orderBy).toHaveBeenCalledWith(expect.stringContaining("DATE '1970-01-01' - e.date"), 'ASC');
@@ -103,7 +104,7 @@ describe('EntryListService', () => {
     expect(sharedDiaries.readScope).toHaveBeenCalledWith(4, 8);
     const listedQb = builders.find((qb) => qb.select!.mock.calls[0]?.[0] === 'e.id')!;
     expect(listedQb.where).toHaveBeenCalledWith(expect.stringContaining('e.user_id = :userId OR (e.diary_id = ANY('), { userId: 4, sharedDiaryIds: [8] });
-    expect(listedQb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 8 });
+    expect(listedQb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 8 });
     const loadQb = builders.find((qb) => qb.leftJoin!.mock.calls.length > 0)!;
     expect(loadQb.leftJoin).toHaveBeenCalledWith('e.user', 'au');
     expect(loadQb.addSelect).toHaveBeenCalledWith(['au.id', 'au.username', 'au.avatarUrl', 'fa.id', 'fa.username', 'fa.avatarUrl']);

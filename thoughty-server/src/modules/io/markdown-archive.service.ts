@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -24,6 +25,7 @@ import { readableEntrySql } from '@/common/content-lock';
 import { entryWriterName, memberDiaryIdsSql } from '@/common/shared-diaries';
 import { joinEntryAuthors } from '@/modules/entries/entry-author';
 import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { withExportDiaries, type EntryWithExportDiaries } from './io-export-diaries';
 
 /** Videos go into an archive until they reach 2 GB in all; the README lists the ones left out. */
 export const MAX_ARCHIVE_VIDEO_BYTES = 2 * 1024 * 1024 * 1024;
@@ -97,13 +99,14 @@ export class MarkdownArchiveService {
     const query = this.entryRepository
       .createQueryBuilder('e')
       .leftJoinAndSelect('e.attachments', 'a')
+      .leftJoinAndSelect('e.extraDiaries', 'xd')
       .where(scope.where, scope.parameters)
       .andWhere(readableEntrySql(userId))
       .orderBy('e.date', 'ASC')
       .addOrderBy('e.index', 'ASC')
       .addOrderBy('a.created_at', 'ASC');
     if (diaryId) {
-      query.andWhere('e.diary_id = :diaryId', { diaryId });
+      query.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId });
     }
     const named = scope.sharedDiaryIds.length > 0;
     if (named) {
@@ -122,13 +125,13 @@ export class MarkdownArchiveService {
 
     return {
       filename: `thoughty_${label}_${exportedOn}.zip`,
-      write: (sink) => this.write(sink, entries, diaries, language, exportedOn, writers),
+      write: (sink) => this.write(sink, withExportDiaries(entries, userId, undefined, new Map(diaries.map((d) => [d.id, d.name]))), diaries, language, exportedOn, writers),
     };
   }
 
   private async write(
     sink: ZipSink,
-    entries: Entry[],
+    entries: EntryWithExportDiaries<Entry>[],
     diaries: Pick<Diary, 'id' | 'name'>[],
     language: ArchiveLanguage,
     exportedOn: string,
@@ -187,7 +190,8 @@ export class MarkdownArchiveService {
 
       const diaryName = entry.diaryId === null ? null : (diaryNames.get(entry.diaryId) ?? null);
       const author = writers?.get(entry.id);
-      await zip.addFile(markdownPath, renderArchiveEntry({ ...entry, date, ...(author === undefined ? {} : { author }) }, diaryName, links));
+      const archived = { ...entry, date, ...(author === undefined ? {} : { author }) };
+      await zip.addFile(markdownPath, renderArchiveEntry(archived, diaryName, links));
     }
 
     await zip.finish();

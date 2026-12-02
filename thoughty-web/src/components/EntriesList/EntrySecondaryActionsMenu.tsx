@@ -32,10 +32,13 @@ interface EntrySecondaryActionsMenuProps {
     onUseAsStartingPoint?: () => void;
     /** Opens the dialog that moves this entry to another diary. */
     onMoveToDiary?: () => void;
-    onToggleArchived: () => void;
+    /** Opens the dialog that shows this entry in other diaries besides its home (ADR 0027). */
+    onAlsoIn?: () => void;
+    /** Left out for an entry the reader only reads (another member's, shown in a shared diary by its writer). */
+    onToggleArchived?: () => void;
     /** Locks the entry behind the PIN, or removes its lock. */
     lockAction?: EntryLockMenuAction;
-    onDelete: () => void;
+    onDelete?: () => void;
     t: TranslationFn;
 }
 
@@ -55,6 +58,7 @@ export default function EntrySecondaryActionsMenu({
     onSummarize,
     onUseAsStartingPoint,
     onMoveToDiary,
+    onAlsoIn,
     onToggleArchived,
     lockAction,
     onDelete,
@@ -129,7 +133,7 @@ export default function EntrySecondaryActionsMenu({
 
     const handleToggleArchived = useCallback(() => {
         closeMenu();
-        onToggleArchived();
+        onToggleArchived?.();
     }, [closeMenu, onToggleArchived]);
 
     const handleSummarize = useCallback(() => {
@@ -173,9 +177,14 @@ export default function EntrySecondaryActionsMenu({
         onMoveToDiary?.();
     }, [closeMenuForDialog, onMoveToDiary]);
 
+    const handleAlsoIn = useCallback(() => {
+        closeMenuForDialog();
+        onAlsoIn?.();
+    }, [closeMenuForDialog, onAlsoIn]);
+
     const handleDelete = useCallback(() => {
         closeMenuForDialog();
-        onDelete();
+        onDelete?.();
     }, [closeMenuForDialog, onDelete]);
 
     return (
@@ -333,7 +342,13 @@ export default function EntrySecondaryActionsMenu({
                             <span>{t('moveToDiaryAction')}</span>
                         </MenuActionButton>
                     )}
-                    <MenuActionButton
+                    {onAlsoIn && (
+                        <MenuActionButton onClick={handleAlsoIn} className={secondaryActionClass} title={t('alsoInAction')}>
+                            <span className="codicon codicon-library h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                            <span>{t('alsoInAction')}</span>
+                        </MenuActionButton>
+                    )}
+                    {onToggleArchived && <MenuActionButton
                         onClick={handleToggleArchived}
                         className={isArchived ? 'text-sky-400 hover:bg-sky-500/10' : secondaryActionClass}
                         title={archiveActionLabel}
@@ -344,7 +359,7 @@ export default function EntrySecondaryActionsMenu({
                             <path d={isArchived ? 'M9 12h6' : 'M9 12h6m-3-3v6'} />
                         </svg>
                         <span>{archiveActionLabel}</span>
-                    </MenuActionButton>
+                    </MenuActionButton>}
                     {lockAction && (
                         <MenuActionButton
                             onClick={() => {
@@ -359,7 +374,7 @@ export default function EntrySecondaryActionsMenu({
                             <span>{lockAction.label}</span>
                         </MenuActionButton>
                     )}
-                    <MenuActionButton
+                    {onDelete && <MenuActionButton
                         onClick={handleDelete}
                         className={destructiveSecondaryActionClass}
                         title={t('delete')}
@@ -368,7 +383,7 @@ export default function EntrySecondaryActionsMenu({
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                         </svg>
                         <span>{t('delete')}</span>
-                    </MenuActionButton>
+                    </MenuActionButton>}
                 </div>
             )}
         </div>

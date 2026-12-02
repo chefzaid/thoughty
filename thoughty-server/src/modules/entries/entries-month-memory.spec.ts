@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { EntriesQueryService } from './entries-query.service';
 import { createQueryBuilder } from './entries-query.test-helpers';
 
@@ -17,7 +18,7 @@ describe('EntriesQueryService.findMonthMemory', () => {
     expect(qb.andWhere).toHaveBeenCalledWith('EXTRACT(MONTH FROM e.date) = :month', { month: 10 });
     expect(qb.andWhere).toHaveBeenCalledWith('EXTRACT(YEAR FROM e.date) < :year', { year: 2026 });
     expect(qb.andWhere).toHaveBeenCalledWith('e.is_archived = FALSE');
-    expect(qb.andWhere).toHaveBeenCalledWith('e.diary_id = :diaryId', { diaryId: 4 });
+    expect(qb.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 4 });
     expect(qb.orderBy).toHaveBeenCalledWith('e.is_favorite', 'DESC');
     expect(qb.addOrderBy.mock.calls).toEqual([['entry_words', 'DESC'], ['e.date', 'ASC'], ['e.id', 'ASC']]);
     expect(qb.limit).toHaveBeenCalledWith(1);
@@ -27,6 +28,6 @@ describe('EntriesQueryService.findMonthMemory', () => {
     const { qb, service } = setup({ entities: [], raw: [] });
 
     await expect(service.findMonthMemory(3, { year: 2026, month: 1, diaryId: null })).resolves.toBeNull();
-    expect(qb.andWhere).not.toHaveBeenCalledWith('e.diary_id = :diaryId', expect.anything());
+    expect(qb.andWhere).not.toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), expect.anything());
   });
 });

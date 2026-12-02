@@ -1,3 +1,4 @@
+import { entryInDiarySql } from '@/common/entry-diaries';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { type DeepPartial, type EntityManager, In, IsNull, Repository } from 'typeorm';
@@ -150,7 +151,7 @@ export class TimeCapsuleService {
       .orderBy('tc.opened_at', 'DESC')
       .limit(OPENED_CAPSULE_HIGHLIGHT_LIMIT);
     if (diaryId) {
-      qb.andWhere('e.diary_id = :diaryId', { diaryId });
+      qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId });
     }
     return qb.getMany();
   }
