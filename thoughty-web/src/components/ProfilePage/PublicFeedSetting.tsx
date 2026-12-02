@@ -6,6 +6,7 @@ import type { Language } from '../../utils/translations';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import { useFeedParticipation } from '../FeedParticipation/feedParticipation';
 import SettingSwitch from './SettingSwitch';
+import HelpArticleLink from '../HelpCentre/HelpArticleLink';
 import type { TranslationFunction } from './types';
 
 interface PublicFeedSettingProps {
@@ -75,6 +76,11 @@ function PublicFeedSetting({ isDark, language, t }: PublicFeedSettingProps) {
           enabled={enabled}
           handleChange={toggle}
         />
+      )}
+      {enabled !== null && (
+        <p className="setting-description">
+          <HelpArticleLink category="sharing-and-social" article="the-feed">{t('helpLinkPublicFeed')}</HelpArticleLink>
+        </p>
       )}
       {loadError && <div className="password-error" role="alert">{t('publicFeedLoadError')}</div>}
       {saveError && <div className="password-error" role="alert">{t('publicFeedSaveError')}</div>}

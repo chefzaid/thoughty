@@ -32,7 +32,11 @@ export type HelpTranslationKey =
   | 'helpRetry'
   | 'helpNotFoundTitle'
   | 'helpNotFoundBody'
-  | 'helpBackHome';
+  | 'helpBackHome'
+  | 'helpLinkSharedDiaries'
+  | 'helpLinkAlsoIn'
+  | 'helpLinkImport'
+  | 'helpLinkPublicFeed';
 
 export const helpTranslations: Record<Language, Record<HelpTranslationKey, string>> = {
   en: {
@@ -67,6 +71,10 @@ export const helpTranslations: Record<Language, Record<HelpTranslationKey, strin
     helpNotFoundTitle: 'This help page does not exist',
     helpNotFoundBody: 'The link may be old or mistyped. The help center home lists every topic.',
     helpBackHome: 'Go to the help center',
+    helpLinkSharedDiaries: 'How shared diaries work',
+    helpLinkAlsoIn: 'How an entry in several diaries works',
+    helpLinkImport: 'What each import brings back',
+    helpLinkPublicFeed: 'What leaving the public feed changes',
   },
   fr: {
     helpNav: 'Aide',
@@ -100,5 +108,9 @@ export const helpTranslations: Record<Language, Record<HelpTranslationKey, strin
     helpNotFoundTitle: 'Cette page d’aide n’existe pas',
     helpNotFoundBody: 'Le lien est peut-être ancien ou mal saisi. L’accueil du centre d’aide liste toutes les rubriques.',
     helpBackHome: 'Aller au centre d’aide',
+    helpLinkSharedDiaries: 'Comment fonctionnent les journaux partagés',
+    helpLinkAlsoIn: 'Comment fonctionne une entrée dans plusieurs journaux',
+    helpLinkImport: 'Ce que ramène chaque import',
+    helpLinkPublicFeed: 'Ce que change le fait de quitter le fil public',
   },
 };

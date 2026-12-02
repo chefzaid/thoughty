@@ -2,6 +2,7 @@ import type { ChangeEvent, ReactNode, RefObject } from 'react';
 import type { ImportExportFormat, ImportExportSection, TranslationFunction } from '../../types';
 import { EXPORT_FORMAT_OPTIONS, type FormatConfig, type PreviewData } from './ImportExport.types';
 import { useAppLimits } from '../../utils/appLimits';
+import HelpArticleLink from '../HelpCentre/HelpArticleLink';
 import './ImportExportPanels.css';
 
 const DATE_FORMAT_OPTIONS = ['YYYY-MM-DD', 'DD-MM-YYYY', 'MM-DD-YYYY', 'YYYY/MM/DD', 'DD/MM/YYYY'] as const;
@@ -152,6 +153,9 @@ export function ImportSection({
             <h2>{t('import')}</h2>
             <p className="section-description">
                 {t('importDescription', { diaryName: diaryName || '' })} <span id="file-input-types">{t('importFileTypes', { importArchiveMb })}</span>
+            </p>
+            <p className="section-description">
+                <HelpArticleLink category="import-and-export" article="import-files">{t('helpLinkImport')}</HelpArticleLink>
             </p>
 
             <div className="file-upload">

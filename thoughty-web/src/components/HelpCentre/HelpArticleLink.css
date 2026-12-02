@@ -1,0 +1,19 @@
+/* A feature's link to its help article: the text color around it, underlined, so it reads in either theme */
+.help-article-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8125rem;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.help-article-link:hover {
+    text-decoration-thickness: 2px;
+}
+
+.help-article-link .codicon {
+    font-size: 0.875rem;
+    text-decoration: none;
+}

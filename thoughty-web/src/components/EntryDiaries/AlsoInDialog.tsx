@@ -4,6 +4,7 @@ import { useDialogFocus } from '../../hooks/useDialogFocus';
 import type { TranslationFunction as TranslationFn } from '../../types';
 import { mutedTextClass } from '../../utils/tintedText';
 import { diaryLabel, diaryTakesEntry, ENTRY_EXTRA_DIARY_LIMIT, isSharedDiary, type PickableDiary, type ShownEntry } from './entryDiaries';
+import HelpArticleLink from '../HelpCentre/HelpArticleLink';
 
 interface AlsoInDialogProps {
     /** The entry, or the composer's draft: its home and what decides where else it may go. */
@@ -98,6 +99,9 @@ export default function AlsoInDialog({ entry, homeDiaryId, diaries, subject, isD
                     <h3 id={titleId} className="text-lg font-semibold">{t('alsoInTitle')}</h3>
                     {subject && <p className={`mt-1 text-sm ${mutedTextClass(isDark)}`}>{subject}</p>}
                     {home && <p className={`mt-1 text-sm ${mutedTextClass(isDark)}`}>{t('alsoInHome', { diary: diaryLabel(home) })}</p>}
+                    <p className="mt-1">
+                        <HelpArticleLink category="diaries-and-tags" article="also-in-other-diaries">{t('helpLinkAlsoIn')}</HelpArticleLink>
+                    </p>
                 </header>
                 <fieldset className="m-0 min-h-0 space-y-2 overflow-y-auto border-0 px-5 py-4 text-sm" aria-describedby={describedBy}>
                     <legend className="sr-only">{t('alsoInChoices')}</legend>

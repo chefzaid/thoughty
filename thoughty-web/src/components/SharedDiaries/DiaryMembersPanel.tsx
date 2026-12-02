@@ -8,6 +8,7 @@ import { FeedAvatar } from '../FeedPage/FeedAuthor';
 import { useWritersToMessage } from '../Messages/useWritersToMessage';
 import { useDiaryMembers, useSharedDiaryActions } from './useSharedDiaries';
 import { useAppLimits } from '../../utils/appLimits';
+import HelpArticleLink from '../HelpCentre/HelpArticleLink';
 
 /** The diary fields the panel reads. */
 interface SharedDiaryTarget {
@@ -77,6 +78,9 @@ export default function DiaryMembersPanel({ diary, theme, t }: DiaryMembersPanel
     <section className="shared-diary-panel" aria-labelledby={headingId}>
       <h3 id={headingId}>{t('sharedDiaryMembersTitle', { name: diary.name })}</h3>
       <p className="shared-diary-note">{t('sharedDiaryHint')}</p>
+      <p className="shared-diary-note">
+        <HelpArticleLink category="diaries-and-tags" article="shared-diaries">{t('helpLinkSharedDiaries')}</HelpArticleLink>
+      </p>
       {members.isError && <p className="shared-diary-error" role="alert">{t('sharedDiariesLoadError')}</p>}
       {list.length > 0 && (
         <ul className="shared-diary-members">
