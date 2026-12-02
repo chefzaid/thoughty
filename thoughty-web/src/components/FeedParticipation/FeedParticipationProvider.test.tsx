@@ -62,14 +62,22 @@ describe('FeedParticipationProvider', () => {
     expect(queryClient.getQueryData(FEED_PARTICIPATION_QUERY_KEY)).toEqual({ enabled: false, madePrivate: 2 });
   });
 
-  it('asks nothing while signed out or while sharing is off', () => {
+  it('asks nothing while signed out, while the flags load, or while sharing is off', () => {
     auth.isAuthenticated = false;
     renderProvider();
     expect(fetchFeedParticipation).not.toHaveBeenCalled();
 
     auth.isAuthenticated = true;
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <FeedParticipationProvider><Probe /></FeedParticipationProvider>
+      </QueryClientProvider>,
+    );
+    expect(fetchFeedParticipation).not.toHaveBeenCalled();
+
+    auth.isAuthenticated = true;
     renderProvider(false);
     expect(fetchFeedParticipation).not.toHaveBeenCalled();
-    expect(screen.getAllByTestId('state')[1]).toHaveTextContent('enabled=true public=false');
+    expect(screen.getAllByTestId('state')[2]).toHaveTextContent('enabled=true public=false');
   });
 });
