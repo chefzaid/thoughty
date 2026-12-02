@@ -4,6 +4,7 @@ import { renderHook } from "./hookTestUtils";
 import { useEntryForm } from "./useEntryActions";
 import { createEntriesServiceMock } from "./useEntryActions.test-helpers";
 import { composerDraftSyncMock } from "../components/ComposerDraft/composerDraft.test-helpers";
+import { makeDiary } from "../test/diaryFixture";
 
 vi.mock("../contexts/AuthContext", async () => (await import("./useEntryActions.test-helpers")).authContextMock());
 vi.mock("../services/api", async () => (await import("./useEntryActions.test-helpers")).apiModuleMock());
@@ -38,7 +39,7 @@ describe("useEntryForm while an entry is being saved", () => {
     await createEntriesServiceMock({ createEntry });
     const upload = await slowUpload();
     const onSuccess = vi.fn();
-    const { result } = renderHook(() => useEntryForm({ defaultVisibility: "public" }, 1, onSuccess));
+    const { result } = renderHook(() => useEntryForm({}, 1, onSuccess, [makeDiary({ id: 1, name: "Daily", visibility: "public" })]));
     act(() => {
       result.current.setNewEntryText("Shells everywhere");
       result.current.setTitle("Low tide");

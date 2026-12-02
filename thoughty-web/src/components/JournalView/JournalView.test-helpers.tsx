@@ -228,7 +228,6 @@ export const mockT = vi.fn((key: string) => key);
 export const mockConfig: Config = {
   theme: 'dark',
   language: 'en',
-  defaultVisibility: 'private',
 };
 
 export const mockDiaries: Diary[] = [

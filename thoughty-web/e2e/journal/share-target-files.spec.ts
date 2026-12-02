@@ -3,6 +3,7 @@ import { setupMockApp } from '../support/mockApp';
 import { MOCK_PNG } from '../support/mockApp.routes.attachments';
 import { buildMockBookPdf } from '../support/mockBookPdf';
 import { cachedRequests, installServiceWorker } from '../support/serviceWorker';
+import { PUBLIC_DEFAULT_DIARIES } from '../support/mockApp.defaults';
 
 const TODAY = '2026-11-01';
 const API = 'http://localhost:5173/api/**';
@@ -70,7 +71,7 @@ test.describe('Share photos and files to Thoughty', () => {
   });
 
   test('attaches a photo and a file shared with text to a private entry for today, keeping nothing in the worker', async ({ page, context }) => {
-    const { state } = await setupMockApp(page, { startAuthenticated: true, config: { defaultVisibility: 'public' } });
+    const { state } = await setupMockApp(page, { startAuthenticated: true, diaries: PUBLIC_DEFAULT_DIARIES });
     await page.goto('/journal');
     await expect(composerText(page)).toBeVisible();
     const shellFiles = await installServiceWorker(page, context);

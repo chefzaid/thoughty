@@ -34,7 +34,7 @@ const article: HelpArticle = {
         caption: 'A reply quotes the old entry and links back to it.',
       },
       paragraphs: [
-        'A reply to a private entry is always private, whatever your default visibility. It takes no tags, so add one before you save.',
+        'A reply to a private entry is always private, whatever the diary’s default visibility. It takes no tags, so add one before you save.',
       ],
     },
     {
@@ -44,7 +44,7 @@ const article: HelpArticle = {
         'The composer fills with a fresh copy of its text, tags and format, every task unticked, ready for this week’s plan or packing list.',
       ],
       paragraphs: [
-        'The copy leaves behind the title, date, time, mood, feelings and files, and starts with your default visibility. The old entry does not change.',
+        'The copy leaves behind the title, date, time, mood, feelings and files, and starts with the diary’s default visibility. The old entry does not change.',
       ],
     },
   ],

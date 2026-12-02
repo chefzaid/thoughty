@@ -1,6 +1,7 @@
 import { expect, test } from '../support/test';
 import { setupMockApp } from '../support/mockApp';
 import { goToView, navGroupButton } from '../support/navigation';
+import { PUBLIC_DEFAULT_DIARIES } from '../support/mockApp.defaults';
 
 /**
  * Each runtime feature flag switched off at the API (`GET /api/config/feature-flags`): the app hides the
@@ -83,7 +84,7 @@ test.describe('Runtime feature flags', () => {
     const { state } = await setupMockApp(page, {
       startAuthenticated: true,
       initialEntries: [PUBLIC_ENTRY, PRIVATE_ENTRY],
-      config: { defaultVisibility: 'public' },
+      diaries: PUBLIC_DEFAULT_DIARIES,
       featureFlags: { publicSharing: false },
     });
     await page.goto('/journal');

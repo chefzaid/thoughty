@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, waitFor } from "@testing-library/react";
+import { act } from "@testing-library/react";
 import { renderHook } from "./hookTestUtils";
 import { useEntryForm } from "./useEntryActions";
 import { createEntriesServiceMock } from "./useEntryActions.test-helpers";
+import { makeDiary } from "../test/diaryFixture";
 
 vi.mock("../contexts/AuthContext", async () => (await import("./useEntryActions.test-helpers")).authContextMock());
 vi.mock("../services/api", async () => (await import("./useEntryActions.test-helpers")).apiModuleMock());
@@ -18,7 +19,6 @@ describe("useEntryActions", () => {
 
   describe("useEntryForm", () => {
     const mockConfig = {
-      defaultVisibility: "private" as const,
       autoTagMaxTags: "0",
     };
     const mockOnSuccess = vi.fn();
@@ -34,14 +34,33 @@ describe("useEntryActions", () => {
       expect(result.current.formError).toBe("");
     });
 
-    it("sets default visibility from config", async () => {
-      const { result } = renderHook(() =>
-        useEntryForm({ defaultVisibility: "public" }, 1, mockOnSuccess),
-      );
+    it("starts with the default visibility of the diary it writes in, private in one shared with the writer", () => {
+      const diaries = [
+        makeDiary({ id: 1, name: "Daily", isDefault: true, visibility: "public" }),
+        makeDiary({ id: 2, name: "Letters", visibility: "private" }),
+      ];
+      let diaryId: number | null = 1;
+      const { result, rerender } = renderHook(() => useEntryForm({}, diaryId, mockOnSuccess, diaries));
+      expect(result.current.visibility).toBe("public");
 
-      await waitFor(() => {
-        expect(result.current.visibility).toBe("public");
-      });
+      // Not chosen yet, it follows the diary picked
+      diaryId = 2;
+      rerender();
+      expect(result.current.visibility).toBe("private");
+      // All diaries writes into the default diary
+      diaryId = null;
+      rerender();
+      expect(result.current.visibility).toBe("public");
+      // A diary shared with the writer is not among their own
+      diaryId = 9;
+      rerender();
+      expect(result.current.visibility).toBe("private");
+
+      // The writer's choice stays whatever the diary
+      act(() => result.current.setVisibility("public"));
+      diaryId = 2;
+      rerender();
+      expect(result.current.visibility).toBe("public");
     });
 
     it("provides setters for text, tags, date, and visibility", () => {
@@ -97,7 +116,7 @@ describe("useEntryActions", () => {
       });
       const { result } = renderHook(() =>
         useEntryForm(
-          { defaultVisibility: "private", autoTagMaxTags: "3" },
+          { autoTagMaxTags: "3" },
           1,
           mockOnSuccess,
         ),
@@ -120,7 +139,7 @@ describe("useEntryActions", () => {
       });
       const { result } = renderHook(() =>
         useEntryForm(
-          { defaultVisibility: "private" },
+          {},
           1,
           mockOnSuccess,
         ),
@@ -143,7 +162,7 @@ describe("useEntryActions", () => {
       const createEntry = vi.fn().mockResolvedValue({ success: true, entryId: 42 });
       await createEntriesServiceMock({ createEntry });
       const { result } = renderHook(() =>
-        useEntryForm({ defaultVisibility: "private" }, 1, mockOnSuccess),
+        useEntryForm({}, 1, mockOnSuccess),
       );
 
       expect(result.current.title).toBe("");
@@ -168,7 +187,7 @@ describe("useEntryActions", () => {
       const createEntry = vi.fn().mockResolvedValue({ success: true, entryId: 42 });
       await createEntriesServiceMock({ createEntry });
       const { result } = renderHook(() =>
-        useEntryForm({ defaultVisibility: "private" }, 1, mockOnSuccess),
+        useEntryForm({}, 1, mockOnSuccess),
       );
 
       expect(result.current.mood).toBeNull();
@@ -193,7 +212,7 @@ describe("useEntryActions", () => {
       const createEntry = vi.fn().mockResolvedValueOnce({ success: true, entryId: 42 }).mockResolvedValueOnce({ success: false, error: "entrySaveFailed" });
       await createEntriesServiceMock({ createEntry });
       const { result } = renderHook(() =>
-        useEntryForm({ defaultVisibility: "private" }, 1, mockOnSuccess),
+        useEntryForm({}, 1, mockOnSuccess),
       );
       expect(result.current.savedEntry).toBeNull();
 
@@ -223,7 +242,7 @@ describe("useEntryActions", () => {
       const createEntry = vi.fn().mockResolvedValue({ success: true, entryId: 43 });
       await createEntriesServiceMock({ createEntry });
       const { result } = renderHook(() =>
-        useEntryForm({ defaultVisibility: "private" }, 1, mockOnSuccess),
+        useEntryForm({}, 1, mockOnSuccess),
       );
 
       act(() => {
@@ -241,7 +260,7 @@ describe("useEntryActions", () => {
       const createEntry = vi.fn().mockResolvedValue({ success: true, entryId: 42 });
       await createEntriesServiceMock({ createEntry });
       const { result } = renderHook(() =>
-        useEntryForm({ defaultVisibility: "private" }, 1, mockOnSuccess),
+        useEntryForm({}, 1, mockOnSuccess),
       );
 
       act(() => {
@@ -278,7 +297,7 @@ describe("useEntryActions", () => {
 
       const { result } = renderHook(() =>
         useEntryForm(
-          { defaultVisibility: "private" },
+          {},
           1,
           mockOnSuccess,
         ),
@@ -316,7 +335,7 @@ describe("useEntryActions", () => {
       });
       const { result } = renderHook(() =>
         useEntryForm(
-          { defaultVisibility: "private" },
+          {},
           1,
           mockOnSuccess,
         ),

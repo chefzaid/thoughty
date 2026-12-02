@@ -1,4 +1,4 @@
-import { test, expect } from '../support/test';
+import { test, expect, type Page } from '../support/test';
 import { setupMockApp } from '../support/mockApp';
 
 test.describe('Diary management', () => {
@@ -73,5 +73,35 @@ test.describe('Diary management', () => {
     await expect(taken).toBeVisible();
     await expect(page.locator('.diary-card.editing input.diary-name-input')).toHaveValue('PERSONAL');
     expect(state.diaries.map((diary) => diary.name)).toEqual(['Work', 'Personal']);
+  });
+
+  test('starts a new entry with its diary’s default visibility, chosen in Manage Diaries, the entry’s own choice winning', async ({ page }) => {
+    const { state } = await setupMockApp(page, { startAuthenticated: true });
+    const publicSwitch = (page: Page) => page.locator('form').first().locator('button[title="Public - visible to everyone"]');
+    const privateSwitch = (page: Page) => page.locator('form').first().locator('button[title="Private - only you can see"]');
+
+    await page.goto('/diaries?from=journal&diary=1');
+    await page.locator('.diary-card', { hasText: 'Personal' }).getByTitle('Edit').click();
+    await page.locator('.diary-card.editing').getByRole('button', { name: 'Toggle visibility' }).click();
+    await page.locator('.diary-card.editing').getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => state.diaries.find((diary) => diary.id === 2)?.visibility).toBe('public');
+
+    await page.goto('/journal?diary=1');
+    await expect(privateSwitch(page)).toBeVisible();
+    await page.getByTitle('Personal', { exact: true }).click();
+    await expect(publicSwitch(page)).toBeVisible();
+
+    // Kept private this once; the next entry starts public again
+    await publicSwitch(page).click();
+    await expect(privateSwitch(page)).toBeVisible();
+    await page.getByPlaceholder("What's on your mind?").fill('Just for me');
+    const tags = page.locator('form').first().locator('input[placeholder="tags..."]');
+    await tags.fill('quiet');
+    await tags.press('Enter');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect.poll(() => state.entries.find((entry) => entry.content === 'Just for me')).toEqual(
+      expect.objectContaining({ diaryId: 2, visibility: 'private' }),
+    );
+    await expect(publicSwitch(page)).toBeVisible();
   });
 });

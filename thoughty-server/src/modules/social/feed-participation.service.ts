@@ -33,10 +33,6 @@ export class FeedParticipationService {
       await manager.query(`UPDATE diaries SET visibility = 'private' WHERE user_id = $1 AND visibility = 'public'`, [
         userId,
       ]);
-      await manager.query(
-        `UPDATE settings SET value = 'private' WHERE user_id = $1 AND key = 'defaultVisibility' AND value = 'public'`,
-        [userId],
-      );
       return { enabled, madePrivate: Number(madePrivate ?? 0) };
     });
   }

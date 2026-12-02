@@ -33,7 +33,6 @@ describe('UpdateConfigDto', () => {
       ttsVoiceUri: '',
       language: 'fr',
       maxPinnedEntries: 3,
-      defaultVisibility: 'public',
       defaultCommentPolicy: 'closed',
       readDates: false,
       streakCard: false,
@@ -100,6 +99,8 @@ describe('UpdateConfigDto', () => {
     'cloud_google_drive_last_sync_hash',
     'io_dateFormat',
     'somethingElse',
+    // Retired: a new entry starts with its diary's default visibility
+    'defaultVisibility',
   ])('rejects the reserved or unknown key %s', async (key) => {
     await expect(validate({ theme: 'dark', [key]: 'x' })).rejects.toThrow(BadRequestException);
   });
@@ -107,7 +108,6 @@ describe('UpdateConfigDto', () => {
   it.each([
     ['theme', 'purple'],
     ['language', 'es'],
-    ['defaultVisibility', 'friends'],
     ['defaultCommentPolicy', 'friends'],
     ['subscriptionPlan', 'enterprise'],
     ['highContrast', 'yes'],

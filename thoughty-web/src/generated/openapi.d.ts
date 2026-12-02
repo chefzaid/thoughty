@@ -7099,7 +7099,6 @@ export interface components {
          *       "letterSpacing": "normal",
          *       "ttsVoiceUri": "https://thoughty.example.com/callback",
          *       "language": "en",
-         *       "defaultVisibility": "public",
          *       "defaultCommentPolicy": "everyone",
          *       "openRouterModel": "example",
          *       "openRouterTagModel": "reflection",
@@ -7169,11 +7168,6 @@ export interface components {
              * @enum {string}
              */
             language?: "en" | "fr";
-            /**
-             * @description Visibility of new entries
-             * @enum {string}
-             */
-            defaultVisibility?: "public" | "private";
             /**
              * @description Who may comment on public entries that have no choice of their own: everyone, followers only, or no one
              * @enum {string}
@@ -7273,7 +7267,6 @@ export interface components {
          *       "ttsVoiceUri": "https://thoughty.example.com/callback",
          *       "language": "en",
          *       "maxPinnedEntries": "example",
-         *       "defaultVisibility": "public",
          *       "defaultCommentPolicy": "everyone",
          *       "readDates": "true",
          *       "streakCard": "true",
@@ -7346,11 +7339,6 @@ export interface components {
             language?: "en" | "fr";
             /** @description Maximum pinned entries */
             maxPinnedEntries?: string | number;
-            /**
-             * @description Visibility of new entries
-             * @enum {string}
-             */
-            defaultVisibility?: "public" | "private";
             /**
              * @description Who may comment on public entries that have no choice of their own: everyone, followers only, or no one
              * @enum {string}
@@ -21912,7 +21900,6 @@ export interface operations {
                      *       "letterSpacing": "normal",
                      *       "ttsVoiceUri": "https://thoughty.example.com/callback",
                      *       "language": "en",
-                     *       "defaultVisibility": "public",
                      *       "defaultCommentPolicy": "everyone",
                      *       "openRouterModel": "example",
                      *       "openRouterTagModel": "reflection",
@@ -21972,7 +21959,6 @@ export interface operations {
                  *       "ttsVoiceUri": "https://thoughty.example.com/callback",
                  *       "language": "en",
                  *       "maxPinnedEntries": "example",
-                 *       "defaultVisibility": "public",
                  *       "defaultCommentPolicy": "everyone",
                  *       "readDates": "true",
                  *       "streakCard": "true",

@@ -34,7 +34,7 @@ const article: HelpArticle = {
         caption: 'Une réponse cite l’ancienne entrée et y renvoie.',
       },
       paragraphs: [
-        'La réponse à une entrée privée est toujours privée, quelle que soit votre visibilité par défaut. Elle n’a pas de tag : ajoutez-en un avant d’enregistrer.',
+        'La réponse à une entrée privée est toujours privée, quelle que soit la visibilité par défaut du journal. Elle n’a pas de tag : ajoutez-en un avant d’enregistrer.',
       ],
     },
     {
@@ -44,7 +44,7 @@ const article: HelpArticle = {
         'L’éditeur se remplit d’une copie fraîche de son texte, de ses tags et de son format, toutes les tâches décochées, prête pour le programme de la semaine ou la liste de bagages.',
       ],
       paragraphs: [
-        'La copie laisse de côté le titre, la date, l’heure, l’humeur, les ressentis et les fichiers, et prend votre visibilité par défaut. L’ancienne entrée ne change pas.',
+        'La copie laisse de côté le titre, la date, l’heure, l’humeur, les ressentis et les fichiers, et prend la visibilité par défaut du journal. L’ancienne entrée ne change pas.',
       ],
     },
   ],

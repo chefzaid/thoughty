@@ -160,7 +160,6 @@ function JournalView({
 
   const composerSeed = useComposerSeed({
     composer: entryForm,
-    defaultVisibility: config.defaultVisibility,
     formRef: entryFormRef,
     language: config.language,
     theme: config.theme,

@@ -119,9 +119,6 @@ export class UpdateConfigDto {
   @SettingText(3, 'Maximum pinned entries', SMALL_NUMBER)
   maxPinnedEntries?: string;
 
-  @SettingChoice(['public', 'private'], 'Visibility of new entries')
-  defaultVisibility?: string;
-
   @SettingChoice(
     COMMENT_POLICIES,
     'Who may comment on public entries that have no choice of their own: everyone, followers only, or no one',
@@ -219,7 +216,6 @@ export const USER_CONFIG_KEYS: ReadonlySet<string> = new Set<keyof UpdateConfigD
   'ttsVoiceUri',
   'language',
   'maxPinnedEntries',
-  'defaultVisibility',
   'defaultCommentPolicy',
   'readDates',
   'streakCard',

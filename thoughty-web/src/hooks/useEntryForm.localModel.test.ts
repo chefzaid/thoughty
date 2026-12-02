@@ -38,7 +38,7 @@ describe('useEntryForm in a diary on the writer’s own model', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   const renderForm = (requestConsent = vi.fn(), onSuccess = vi.fn()) => {
-    const hook = renderHook(() => useEntryForm({ defaultVisibility: 'private', autoTagMaxTags: 3 }, 5, onSuccess, diaries, undefined, requestConsent));
+    const hook = renderHook(() => useEntryForm({ autoTagMaxTags: 3 }, 5, onSuccess, diaries, undefined, requestConsent));
     act(() => {
       hook.result.current.setNewEntryText('dear sis, i miss you');
     });

@@ -8,7 +8,6 @@ import { validateSync } from 'class-validator';
 import { Setting } from '@/database/entities';
 import { UpdateConfigDto, USER_CONFIG_KEYS } from './dto/config.dto';
 import { assertValidEntryTemplates, readableEntryTemplates } from './entry-templates';
-import { isOutOfPublicFeed } from '@/common/entry-audience';
 
 export const OPENROUTER_API_KEY_SETTING = 'openRouterApiKey';
 export const SENSITIVE_CONFIG_KEYS = new Set([OPENROUTER_API_KEY_SETTING]);
@@ -58,7 +57,6 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   memoirSimpleMode: 'false',
   onboardingDone: 'false',
   maxPinnedEntries: '3',
-  defaultVisibility: 'private',
   defaultCommentPolicy: 'everyone',
   language: 'en',
   autoTagMaxTags: '0',
@@ -145,11 +143,6 @@ export class ConfigService {
     }
     if (newConfig.entryTemplates !== undefined) {
       assertValidEntryTemplates(newConfig.entryTemplates);
-    }
-
-    // Out of the public feed, new entries cannot be public, so their default stays private (ADR 0028)
-    if (newConfig.defaultVisibility === 'public' && (await isOutOfPublicFeed(this.settingRepository, userId))) {
-      entries.splice(entries.findIndex(([key]) => key === 'defaultVisibility'), 1, ['defaultVisibility', 'private']);
     }
 
     for (const [key, value] of entries) {

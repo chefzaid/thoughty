@@ -23,7 +23,6 @@ export interface ProfileConfig {
   ttsVoiceUri?: string;
   language?: string;
   maxPinnedEntries?: number | string;
-  defaultVisibility?: 'public' | 'private';
   defaultCommentPolicy?: 'everyone' | 'followers' | 'closed';
   readDates?: boolean;
   streakCard?: boolean;

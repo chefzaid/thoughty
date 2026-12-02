@@ -3,6 +3,7 @@ import { expect, test } from '../support/test';
 
 import { setupMockApp } from '../support/mockApp';
 import type { MockEntry } from '../support/mockApp.shared';
+import { PUBLIC_DEFAULT_DIARIES } from '../support/mockApp.defaults';
 
 const TODAY = '2026-11-01';
 
@@ -75,7 +76,7 @@ test.describe('saved feed entries', () => {
   test('writes about another writer’s entry in a private entry dated today', async ({ page }) => {
     const { state } = await setupMockApp(page, {
       startAuthenticated: true,
-      config: { defaultVisibility: 'public' },
+      diaries: PUBLIC_DEFAULT_DIARIES,
       initialEntries: [publicEntry(1, 2, 'Maya', 'Coffee with @Lena by the **river**. Then rain.', 'markdown')],
     });
     await page.goto('/feed');

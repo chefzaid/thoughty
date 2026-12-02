@@ -13,6 +13,9 @@ export const DEFAULT_DIARIES: MockDiary[] = [
   mockDiary({ id: 2, name: "Personal", icon: "🏠", color: "#A855F7" }),
 ];
 
+/** The default diaries, the default one ("Work") set to make its new entries public (Manage Diaries). */
+export const PUBLIC_DEFAULT_DIARIES: MockDiary[] = DEFAULT_DIARIES.map((diary) => (diary.isDefault ? { ...diary, visibility: "public" } : diary));
+
 export const DEFAULT_CLOUD_STATUS: Record<MockCloudProvider, MockCloudProviderStatus> =
   {
     google_drive: { connected: true, connectedAt: "2026-04-18T10:00:00.000Z" },

@@ -59,7 +59,6 @@ describePostgres('Share in the public feed on PostgreSQL', () => {
     entries.binned = await entry(ids.noor, diary, 'In the bin', 'public', true);
     entries.chosen = await entry(ids.noor, diary, 'For sam', 'selected');
     entries.samOpen = await entry(ids.sam, samDiary, 'Sam writes', 'public');
-    await dataSource.query(`INSERT INTO settings (user_id, key, value) VALUES ($1, 'defaultVisibility', 'public')`, [ids.noor]);
 
     const entryRepository = dataSource.getRepository(Entry);
     const commentRepository = dataSource.getRepository(EntryComment);
@@ -103,7 +102,7 @@ describePostgres('Share in the public feed on PostgreSQL', () => {
     expect(board.mostActiveAuthors.map((row) => row.author.id)).toContain(ids.noor);
   });
 
-  it('turned off, makes every public entry private, the recycle bin too, with the diary and the default', async () => {
+  it('turned off, makes every public entry private, the recycle bin too, with the diary’s default', async () => {
     await expect(participation.set(ids.noor, false)).resolves.toEqual({ enabled: false, madePrivate: 2 });
 
     expect(await visibility(entries.open)).toBe('private');
@@ -111,10 +110,6 @@ describePostgres('Share in the public feed on PostgreSQL', () => {
     expect(await visibility(entries.chosen)).toBe('selected');
     expect(await visibility(entries.samOpen)).toBe('public');
     expect((await dataSource.query('SELECT visibility FROM diaries WHERE id = $1', [diary]))[0].visibility).toBe('private');
-    expect(
-      (await dataSource.query(`SELECT value FROM settings WHERE user_id = $1 AND key = 'defaultVisibility'`, [ids.noor]))[0]
-        .value,
-    ).toBe('private');
   });
 
   it('keeps a public entry of a writer out of the feed out of the feed and the leaderboard, whatever wrote it', async () => {

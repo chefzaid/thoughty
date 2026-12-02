@@ -10,7 +10,6 @@ describe('configService', () => {
     theme: 'dark',
     language: 'en',
     maxPinnedEntries: 3,
-    defaultVisibility: 'private',
   };
 
   beforeEach(() => {

@@ -20,7 +20,7 @@ describe("entries shared with selected people in the composer and the editor", (
   it("saves a new entry with the people chosen, then forgets them", async () => {
     const createEntry = vi.fn().mockResolvedValue({ success: true, entryId: 9 });
     await createEntriesServiceMock({ createEntry });
-    const { result } = renderHook(() => useEntryForm({ defaultVisibility: "private" }, 1, vi.fn()));
+    const { result } = renderHook(() => useEntryForm({}, 1, vi.fn()));
     act(() => {
       result.current.setNewEntryText("For the family");
       result.current.setTags(["home"]);
@@ -37,7 +37,7 @@ describe("entries shared with selected people in the composer and the editor", (
   it("sends no audience for an entry not shared with selected people", async () => {
     const createEntry = vi.fn().mockResolvedValue({ success: true, entryId: 9 });
     await createEntriesServiceMock({ createEntry });
-    const { result } = renderHook(() => useEntryForm({ defaultVisibility: "private" }, 1, vi.fn()));
+    const { result } = renderHook(() => useEntryForm({}, 1, vi.fn()));
     act(() => {
       result.current.setNewEntryText("Mine");
       result.current.setTags(["home"]);

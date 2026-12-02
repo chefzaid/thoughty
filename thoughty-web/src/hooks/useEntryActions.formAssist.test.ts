@@ -41,7 +41,7 @@ describe("useEntryActions", () => {
 
       const { result } = renderHook(() =>
         useEntryForm(
-          { defaultVisibility: "private" },
+          {},
           1,
           mockOnSuccess,
         ),
@@ -84,7 +84,7 @@ describe("useEntryActions", () => {
 
       const { result } = renderHook(() =>
         useEntryForm(
-          { defaultVisibility: "private" },
+          {},
           1,
           mockOnSuccess,
         ),
@@ -127,7 +127,7 @@ describe("useEntryActions", () => {
 
       const { result } = renderHook(() =>
         useEntryForm(
-          { defaultVisibility: "private" },
+          {},
           1,
           mockOnSuccess,
         ),
@@ -179,7 +179,7 @@ describe("useEntryActions", () => {
 
       const { result } = renderHook(() =>
         useEntryForm(
-          { defaultVisibility: "private" },
+          {},
           1,
           mockOnSuccess,
         ),
@@ -226,7 +226,7 @@ describe("useEntryActions", () => {
       const onDiaryAiOff = vi.fn();
 
       const { result } = renderHook(() =>
-        useEntryForm({ defaultVisibility: "private" }, 1, mockOnSuccess, [], onDiaryAiOff),
+        useEntryForm({}, 1, mockOnSuccess, [], onDiaryAiOff),
       );
       act(() => {
         result.current.setNewEntryText("A note for the doctor");
@@ -254,7 +254,7 @@ describe("useEntryActions", () => {
       const diaries = [makeDiary({ id: 4, name: "Dreams", aiMode: "ask" })];
 
       const { result } = renderHook(() =>
-        useEntryForm({ defaultVisibility: "private", autoTagMaxTags: 3 }, 4, mockOnSuccess, diaries, undefined, requestConsent),
+        useEntryForm({ autoTagMaxTags: 3 }, 4, mockOnSuccess, diaries, undefined, requestConsent),
       );
       expect(result.current.diaryAiMode).toBe("ask");
       act(() => {
@@ -289,7 +289,7 @@ describe("useEntryActions", () => {
       const onDiaryAiOff = vi.fn();
 
       const { result } = renderHook(() =>
-        useEntryForm({ defaultVisibility: "private" }, 1, mockOnSuccess, [], onDiaryAiOff),
+        useEntryForm({}, 1, mockOnSuccess, [], onDiaryAiOff),
       );
       act(() => {
         result.current.setNewEntryText("A note");
@@ -316,7 +316,7 @@ describe("useEntryActions", () => {
 
       const { result } = renderHook(() =>
         useEntryForm(
-          { defaultVisibility: "private" },
+          {},
           1,
           mockOnSuccess,
         ),

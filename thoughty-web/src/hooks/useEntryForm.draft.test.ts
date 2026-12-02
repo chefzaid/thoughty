@@ -24,7 +24,7 @@ const leave = () => {
 };
 
 describe("useEntryForm draft", () => {
-  const config = { defaultVisibility: "private" as const };
+  const config = {};
 
   beforeEach(() => {
     vi.clearAllMocks();

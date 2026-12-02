@@ -20,7 +20,6 @@ export interface Config {
   birthday?: string;
   gender?: string;
   avatarUrl?: string;
-  defaultVisibility?: 'public' | 'private';
   /** Who may comment on public entries without a choice of their own; `everyone` when unset. */
   defaultCommentPolicy?: 'everyone' | 'followers' | 'closed';
   readDates?: boolean;

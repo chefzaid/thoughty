@@ -5570,7 +5570,6 @@
                   "letterSpacing": "normal",
                   "ttsVoiceUri": "https://thoughty.example.com/callback",
                   "language": "en",
-                  "defaultVisibility": "public",
                   "defaultCommentPolicy": "everyone",
                   "openRouterModel": "example",
                   "openRouterTagModel": "reflection",
@@ -5639,7 +5638,6 @@
                 "ttsVoiceUri": "https://thoughty.example.com/callback",
                 "language": "en",
                 "maxPinnedEntries": "example",
-                "defaultVisibility": "public",
                 "defaultCommentPolicy": "everyone",
                 "readDates": "true",
                 "streakCard": "true",
@@ -31643,14 +31641,6 @@
             ],
             "description": "Interface language"
           },
-          "defaultVisibility": {
-            "type": "string",
-            "enum": [
-              "public",
-              "private"
-            ],
-            "description": "Visibility of new entries"
-          },
           "defaultCommentPolicy": {
             "type": "string",
             "enum": [
@@ -31824,7 +31814,6 @@
           "letterSpacing": "normal",
           "ttsVoiceUri": "https://thoughty.example.com/callback",
           "language": "en",
-          "defaultVisibility": "public",
           "defaultCommentPolicy": "everyone",
           "openRouterModel": "example",
           "openRouterTagModel": "reflection",
@@ -31987,14 +31976,6 @@
               }
             ],
             "description": "Maximum pinned entries"
-          },
-          "defaultVisibility": {
-            "type": "string",
-            "enum": [
-              "public",
-              "private"
-            ],
-            "description": "Visibility of new entries"
           },
           "defaultCommentPolicy": {
             "type": "string",
@@ -32213,7 +32194,6 @@
           "ttsVoiceUri": "https://thoughty.example.com/callback",
           "language": "en",
           "maxPinnedEntries": "example",
-          "defaultVisibility": "public",
           "defaultCommentPolicy": "everyone",
           "readDates": "true",
           "streakCard": "true",

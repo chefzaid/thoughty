@@ -1,6 +1,7 @@
 import AxeBuilder from '../support/axe';
 import { test, expect, type Page } from '../support/test';
 import { setupMockApp } from '../support/mockApp';
+import { PUBLIC_DEFAULT_DIARIES } from '../support/mockApp.defaults';
 
 const ENTRIES = [
   { id: 501, date: '2026-11-10', index: 1, content: 'Coffee with @Marie at the market', tags: ['life'], visibility: 'private' as const },
@@ -20,8 +21,8 @@ const card = (page: Page, id: number) => page.locator(`#entry-${id}`);
 
 test.describe('People check before sharing', () => {
   test('lists the people a public new entry names, replaces them in the composer, then saves it as written', async ({ page }) => {
-    // New entries are public by default
-    const { state } = await setupMockApp(page, { startAuthenticated: true, initialEntries: ENTRIES, config: { defaultVisibility: 'public' } });
+    // New entries in the default diary are public by default
+    const { state } = await setupMockApp(page, { startAuthenticated: true, initialEntries: ENTRIES, diaries: PUBLIC_DEFAULT_DIARIES });
     await page.goto('/journal?diary=all');
 
     const form = page.locator('form').first();

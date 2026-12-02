@@ -16,6 +16,7 @@ import SharedLinkPage from '../SharedLink/SharedLinkPage';
 import EntryForm from '../EntryForm/EntryForm';
 import { useEntryForm } from '../../hooks/useEntryActions';
 import { createEntriesServiceMock } from '../../hooks/useEntryActions.test-helpers';
+import { makeDiary } from '../../test/diaryFixture';
 
 vi.mock('../../contexts/AuthContext', async () => (await import('../../hooks/useEntryActions.test-helpers')).authContextMock());
 vi.mock('../../services/api', async () => (await import('../../hooks/useEntryActions.test-helpers')).apiModuleMock());
@@ -105,14 +106,14 @@ describe('with public sharing switched off', () => {
     expect(toggle).toBeDisabled();
   });
 
-  it('saves a new entry private even when the writer’s default is public', async () => {
+  it('saves a new entry private even when the diary’s default is public', async () => {
     const createEntry = vi.fn().mockResolvedValue({ success: true, entryId: 4 });
     await createEntriesServiceMock({ createEntry });
     const queryClient = createTestQueryClient();
     const Wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={queryClient}>{sharingOff({ children })}</QueryClientProvider>
     );
-    const { result } = renderHook(() => useEntryForm({ defaultVisibility: 'public' }, 1, vi.fn()), { wrapper: Wrapper });
+    const { result } = renderHook(() => useEntryForm({}, 1, vi.fn(), [makeDiary({ id: 1, name: 'Daily', visibility: 'public' })]), { wrapper: Wrapper });
 
     expect(result.current.visibility).toBe('private');
     act(() => {

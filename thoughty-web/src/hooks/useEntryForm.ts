@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useCallback, useMemo, useRef } from 'react';
 import type { Attachment, Config, Diary, Entry } from '../types';
 import type { EntryAudienceInput } from '../services/api/audiencesService';
 import { getAutoTagLimit } from '../utils/autoTagLimit';
@@ -69,16 +69,12 @@ export const useEntryForm = (
   const [timeCapsule, setTimeCapsule] = useState<TimeCapsuleDraft | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  /** The writer's choice for this entry; null follows the default visibility of the diary it is written in. */
   const [chosenVisibility, setVisibility] = useState<Entry['visibility'] | null>(null);
   /** Who a new entry shared with selected people is for; chosen in its dialog, saved with the entry. */
   const [audience, setAudience] = useState<EntryAudienceInput | null>(null);
   /** The other diaries the new entry is shown in besides the one it is written in (ADR 0027), saved with it. */
   const [alsoInDiaryIds, setAlsoInDiaryIds] = useState<number[]>([]);
-  // While public sharing is switched off, a new entry is saved private whatever the default or the choice; out of the
-  // public feed (ADR 0028), a public default or template gives a private entry
-  const publicSharing = useFeatureFlag('publicSharing');
-  const publicEntries = usePublicEntries();
-  const visibility = !publicSharing || (chosenVisibility === 'public' && !publicEntries) ? 'private' : chosenVisibility;
   const [format, setFormat] = useState<'plain' | 'markdown'>('plain');
   /** A translation key, which the form shows with `t`. */
   const [formError, setFormError] = useState<string>('');
@@ -96,6 +92,13 @@ export const useEntryForm = (
   // entry is saved, when that model is set up here
   const aiDiaryId = composerDiaryId(diaries, currentDiaryId);
   const composerAiMode = diaryAiMode(diaries, aiDiaryId);
+  // A new entry starts with its diary's default visibility (Manage Diaries); in a diary shared with the writer, which
+  // is not in their own list, it starts private. While public sharing is switched off, it is saved private whatever
+  // the default or the choice; out of the public feed (ADR 0028), a public default or template gives a private entry
+  const publicSharing = useFeatureFlag('publicSharing');
+  const publicEntries = usePublicEntries();
+  const startingVisibility = chosenVisibility ?? diaries.find((diary) => diary.id === aiDiaryId)?.visibility ?? 'private';
+  const visibility = !publicSharing || (startingVisibility === 'public' && !publicEntries) ? 'private' : startingVisibility;
   const tagsOnSave = composerAiMode === 'on' || (composerAiMode === 'local' && localAiService.isConfigured());
   const aiFeature = useFeatureFlag('ai');
   const autoTagLimit = aiFeature && tagsOnSave ? getAutoTagLimit(config.autoTagMaxTags) : 0;
@@ -130,13 +133,13 @@ export const useEntryForm = (
     setNewEntryText(template?.content ?? '');
     setTags(template ? [...template.tags] : []);
     setFormat(template?.format ?? 'plain');
-    setVisibility(template?.visibility ?? (config.defaultVisibility || 'private'));
+    setVisibility(template?.visibility ?? null);
     setTimeCapsule(template?.sealYears ? defaultTimeCapsule(new Date(), template.sealYears) : null);
     setTemplateFill(template && {
       name: template.name,
       fields: { text: template.content, title: null, tags: [...template.tags], format: template.format, mood, feelings },
     });
-  }, [config.defaultVisibility, feelings, mood]);
+  }, [feelings, mood]);
   useDiaryTemplatePrefill({
     template: defaultTemplate,
     scope: `${currentDiaryId ?? 'all'}:${savedCount}`,
@@ -161,11 +164,11 @@ export const useEntryForm = (
     setTags(unlessChanged<string[]>(saved.tags, []));
     // The format belongs to the text: text written during the save keeps it
     if (latestText.current === saved.text) setFormat('plain');
-    setVisibility(unlessChanged(saved.chosenVisibility, config.defaultVisibility || 'private'));
+    setVisibility(unlessChanged(saved.chosenVisibility, null));
     setPendingFiles((current) => current.filter((file) => !saved.pendingFiles.includes(file)));
     setUploadedAttachments((current) => current.filter((attachment) => !saved.uploadedAttachments.includes(attachment)));
     setSavedCount((count) => count + 1);
-  }, [config.defaultVisibility]);
+  }, []);
 
   const validateEntryForm = useCallback(() => {
     if (!newEntryText.trim()) {
@@ -179,12 +182,6 @@ export const useEntryForm = (
     }
     return '';
   }, [newEntryText, tags, autoTagLimit, timeCapsule]);
-
-  useEffect(() => {
-    if (config.defaultVisibility && chosenVisibility === null) {
-      setVisibility(config.defaultVisibility);
-    }
-  }, [config.defaultVisibility, chosenVisibility]);
 
   const handleSubmit = useCallback(async (e: { preventDefault: () => void }) => {
     e.preventDefault();

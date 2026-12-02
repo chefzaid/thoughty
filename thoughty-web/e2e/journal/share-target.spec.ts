@@ -19,8 +19,7 @@ test.describe('Share to Thoughty', () => {
   test('turns a link shared from another app into a private entry for today, in place of the diary template', async ({ page }) => {
     const { state } = await setupMockApp(page, {
       startAuthenticated: true,
-      config: { defaultVisibility: 'public' },
-      diaries: [mockDiary({ id: 1, name: 'Personal', isDefault: true, defaultTemplateId: 'builtin-gratitude' })],
+      diaries: [mockDiary({ id: 1, name: 'Personal', isDefault: true, visibility: 'public', defaultTemplateId: 'builtin-gratitude' })],
     });
 
     // The installed app offers itself in the share sheet, for a title, some text, a link and files, which

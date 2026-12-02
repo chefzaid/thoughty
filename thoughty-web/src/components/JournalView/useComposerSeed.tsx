@@ -16,8 +16,6 @@ type ComposerState = Pick<ComponentProps<typeof EntryForm>,
 
 interface ComposerSeedOptions {
   readonly composer: ComposerState;
-  /** The visibility a new entry starts with; the source entry's own is never copied. */
-  readonly defaultVisibility?: 'public' | 'private';
   /** Wraps the new entry form, which is scrolled to and whose writing field takes focus. */
   readonly formRef: RefObject<HTMLElement | null>;
   /** The writer's language, for the quotation marks of a reply to a plain entry. */
@@ -34,7 +32,7 @@ interface ComposerSeed {
   readonly title?: string;
   readonly tags: string[];
   readonly format: 'plain' | 'markdown';
-  /** Set when the entry is kept private whatever the default visibility. */
+  /** Set when the entry is kept private whatever its diary's default visibility. */
   readonly privateOnly?: boolean;
   /** Set when the new entry goes on today rather than on the date already picked. */
   readonly today?: boolean;
@@ -60,7 +58,7 @@ const holdsDraft = (composer: ComposerState): boolean => !composer.diaryTemplate
  * Fills the new entry form from an entry, then scrolls to it and focuses its writing field. A draft
  * already there is replaced only once the writer confirms.
  * - **Use as a starting point**: the entry's text, tags and format (see `entryStartingPoint`), with the
- *   default visibility.
+ *   default visibility of the diary it is written in (the source entry's own is never copied).
  * - **Write a reply**: a short quote of the entry and a `[[date#n]]` link to it (see `entryReplyDraft`),
  *   on today, in the entry's format, with no tags, and private when the quoted entry is private, so a
  *   public default never publishes its words.
@@ -71,7 +69,7 @@ const holdsDraft = (composer: ComposerState): boolean => !composer.diaryTemplate
  *   with the files shared along as attachments. Files shared alone join a draft already there, which they
  *   do not replace, and otherwise start a new private entry for today the same way.
  */
-export function useComposerSeed({ composer, defaultVisibility, formRef, language, theme, t }: ComposerSeedOptions): {
+export function useComposerSeed({ composer, formRef, language, theme, t }: ComposerSeedOptions): {
   startFromEntry: (entry: Entry) => void;
   replyToEntry: (entry: Entry) => void;
   writeAbout: (source: FeedEntrySource) => void;
@@ -83,17 +81,18 @@ export function useComposerSeed({ composer, defaultVisibility, formRef, language
   const [pendingSeed, setPendingSeed] = useState<ComposerSeed | null>(null);
   const [focusRequest, setFocusRequest] = useState(0);
   // The latest form state, so the actions stay the same functions and the entry cards need not re-render
-  const latest = useRef({ composer, defaultVisibility, language });
-  latest.current = { composer, defaultVisibility, language };
+  const latest = useRef({ composer, language });
+  latest.current = { composer, language };
 
   const focusComposer = useCallback(() => setFocusRequest((count) => count + 1), []);
 
   const applySeed = useCallback((seed: ComposerSeed) => {
-    const { composer: form, defaultVisibility: visibility } = latest.current;
+    const { composer: form } = latest.current;
     form.setNewEntryText(seed.text);
     form.setTags(seed.tags);
     form.setFormat(seed.format);
-    form.setVisibility(seed.privateOnly ? 'private' : visibility ?? 'private');
+    // Null follows the diary's default visibility, as a new entry does
+    form.setVisibility(seed.privateOnly ? 'private' : null);
     if (seed.today) {
       form.setSelectedDate?.(new Date());
     }

@@ -88,7 +88,6 @@ const MAIN_USER: SeedUser = {
         // The seeded writers have used the app for years; only newbie is asked what it is here for
         onboardingDone: 'true',
         maxPinnedEntries: '3',
-        defaultVisibility: 'private',
         readDates: 'true',
         autoTagMaxTags: '0',
         subscriptionPlan: 'plus',

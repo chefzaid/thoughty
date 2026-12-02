@@ -32,7 +32,7 @@ beforeEach(async () => {
 describe('recordings saved in a diary on the writer’s own model', () => {
   it('are transcribed on this device once the composer saves them, in the app’s language', async () => {
     await createEntriesServiceMock({ createEntry: vi.fn().mockResolvedValue({ success: true, entryId: 31 }) });
-    const { result } = renderHook(() => useEntryForm({ defaultVisibility: 'private', language: 'fr' }, 2, vi.fn(), diaries));
+    const { result } = renderHook(() => useEntryForm({ language: 'fr' }, 2, vi.fn(), diaries));
     act(() => {
       result.current.setNewEntryText('A message for my sister');
       result.current.setTags(['family']);
@@ -50,7 +50,7 @@ describe('recordings saved in a diary on the writer’s own model', () => {
 
   it('are left to Thoughty in a diary with AI on', async () => {
     await createEntriesServiceMock({ createEntry: vi.fn().mockResolvedValue({ success: true, entryId: 31 }) });
-    const { result } = renderHook(() => useEntryForm({ defaultVisibility: 'private' }, 1, vi.fn(), diaries));
+    const { result } = renderHook(() => useEntryForm({}, 1, vi.fn(), diaries));
     act(() => {
       result.current.setNewEntryText('A note');
       result.current.setTags(['note']);

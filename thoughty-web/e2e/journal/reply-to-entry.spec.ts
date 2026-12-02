@@ -2,6 +2,7 @@ import AxeBuilder from '../support/axe';
 import { expect, test, type Locator } from '../support/test';
 import { setupMockApp } from '../support/mockApp';
 import type { MockEntry } from '../support/mockApp.shared';
+import { PUBLIC_DEFAULT_DIARIES } from '../support/mockApp.defaults';
 
 const TODAY = '2026-11-01';
 
@@ -102,7 +103,8 @@ test.describe('Reply to your past self', () => {
     const { state } = await setupMockApp(page, {
       startAuthenticated: true,
       initialEntries: [secret],
-      config: { language: 'fr', defaultVisibility: 'public' },
+      config: { language: 'fr' },
+      diaries: PUBLIC_DEFAULT_DIARIES,
     });
     await page.goto('/journal');
 

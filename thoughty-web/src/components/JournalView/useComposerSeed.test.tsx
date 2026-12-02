@@ -34,7 +34,6 @@ const markdownNote: Entry = {
 
 interface HarnessProps {
     readonly initialText?: string;
-    readonly defaultVisibility?: 'public' | 'private';
     /** Renders a second field in place of the first once the form is filled, as the Markdown editor does. */
     readonly swapFieldOnFill?: boolean;
     readonly language?: string;
@@ -42,7 +41,7 @@ interface HarnessProps {
     readonly diaryTemplateName?: string;
 }
 
-function Harness({ initialText = '', defaultVisibility, swapFieldOnFill = false, language, diaryTemplateName }: HarnessProps) {
+function Harness({ initialText = '', swapFieldOnFill = false, language, diaryTemplateName }: HarnessProps) {
     const formRef = useRef<HTMLDivElement>(null);
     const [newEntryText, setNewEntryText] = useState(initialText);
     const [title, setTitle] = useState(initialText ? 'Old title' : '');
@@ -66,7 +65,6 @@ function Harness({ initialText = '', defaultVisibility, swapFieldOnFill = false,
             tags, setTags, timeCapsule, setTimeCapsule, setVisibility, setFormat, setSelectedDate, diaryTemplateName,
             onAddFile: (file) => setFiles((added) => [...added, file]),
         },
-        defaultVisibility,
         formRef,
         language,
         t,
@@ -112,11 +110,11 @@ describe('useComposerSeed', () => {
         vi.useRealTimers();
     });
 
-    it('fills an empty form with the text, tags and format, the default visibility, and focuses it', async () => {
+    it('fills an empty form with the text, tags and format, the diary’s default visibility (null), and focuses it', async () => {
         const user = userEvent.setup();
         const scrollIntoView = vi.fn();
         HTMLElement.prototype.scrollIntoView = scrollIntoView;
-        const { unmount } = render(<Harness defaultVisibility="private" />);
+        const { unmount } = render(<Harness />);
 
         await user.click(screen.getByRole('button', { name: 'Start' }));
 
@@ -124,7 +122,7 @@ describe('useComposerSeed', () => {
         expect(field).toHaveValue('Packing\n- [ ] Socks Bag\n- [ ] Charger');
         expect(field).toHaveFocus();
         expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
-        expect(state()).toEqual({ title: '', timeOfDay: '', mood: null, tags: ['travel'], visibility: 'private', format: 'plain', timeCapsule: null });
+        expect(state()).toEqual({ title: '', timeOfDay: '', mood: null, tags: ['travel'], visibility: null, format: 'plain', timeCapsule: null });
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
         unmount();
         Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
@@ -146,7 +144,7 @@ describe('useComposerSeed', () => {
 
     it('asks before replacing a draft, keeps it on Cancel and replaces it on confirm', async () => {
         const user = userEvent.setup();
-        render(<Harness initialText="My own draft" defaultVisibility="public" />);
+        render(<Harness initialText="My own draft" />);
 
         await user.click(screen.getByRole('button', { name: 'Start' }));
         const dialog = screen.getByRole('alertdialog', { name: 'Replace your draft?' });
@@ -160,7 +158,7 @@ describe('useComposerSeed', () => {
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
         expect(screen.getByLabelText('Writing')).toHaveValue('Packing\n- [ ] Socks Bag\n- [ ] Charger');
         expect(screen.getByLabelText('Writing')).toHaveFocus();
-        expect(state()).toMatchObject({ title: '', tags: ['travel'], visibility: 'public' });
+        expect(state()).toMatchObject({ title: '', tags: ['travel'], visibility: null });
     });
 
     it('replaces a diary template the writer has not touched without asking', async () => {
@@ -172,7 +170,7 @@ describe('useComposerSeed', () => {
         expect(screen.getByLabelText('Writing')).toHaveValue('Packing\n- [ ] Socks Bag\n- [ ] Charger');
     });
 
-    it('starts private without a default visibility and does nothing for a sealed time capsule', async () => {
+    it('does nothing for a sealed time capsule', async () => {
         const user = userEvent.setup();
         render(<Harness />);
 
@@ -181,7 +179,7 @@ describe('useComposerSeed', () => {
         expect(state().tags).toEqual([]);
 
         await user.click(screen.getByRole('button', { name: 'Start' }));
-        expect(state().visibility).toBe('private');
+        expect(state().visibility).toBeNull();
     });
 
     it('moves focus to the field that replaces the focused one while the editor loads', async () => {
@@ -195,9 +193,9 @@ describe('useComposerSeed', () => {
         expect(screen.getByLabelText('Editor')).toHaveFocus();
     });
 
-    it('writes a reply on today: a quote and a link, no tags, the default visibility, the caret at the end', async () => {
+    it('writes a reply on today: a quote and a link, no tags, the diary’s default visibility, the caret at the end', async () => {
         const user = userEvent.setup();
-        render(<Harness defaultVisibility="public" />);
+        render(<Harness />);
 
         await user.click(screen.getByRole('button', { name: 'Reply' }));
 
@@ -207,12 +205,12 @@ describe('useComposerSeed', () => {
         expect(field).toHaveFocus();
         expect(field.selectionStart).toBe(reply.length);
         expect(screen.getByTestId('date')).toHaveTextContent('2026-11-30');
-        expect(state()).toEqual({ title: '', timeOfDay: '', mood: null, tags: [], visibility: 'public', format: 'plain', timeCapsule: null });
+        expect(state()).toEqual({ title: '', timeOfDay: '', mood: null, tags: [], visibility: null, format: 'plain', timeCapsule: null });
     });
 
     it('quotes a Markdown entry as a blockquote, keeps a reply to a private entry private, and quotes in French', async () => {
         const user = userEvent.setup();
-        const { unmount } = render(<Harness defaultVisibility="public" />);
+        const { unmount } = render(<Harness />);
 
         await user.click(screen.getByRole('button', { name: 'Reply private' }));
         expect(screen.getByLabelText('Writing')).toHaveValue('> The old town at dusk.\n\n— [[2024-05-02#2]]\n\n');
@@ -241,7 +239,7 @@ describe('useComposerSeed', () => {
 
     it('writes about a feed entry on today: a quote and its author, no tags, always private', async () => {
         const user = userEvent.setup();
-        render(<Harness defaultVisibility="public" initialText="My own draft" />);
+        render(<Harness initialText="My own draft" />);
 
         await user.click(screen.getByRole('button', { name: 'Write about' }));
         const dialog = screen.getByRole('alertdialog', { name: 'Replace your draft?' });
@@ -257,7 +255,7 @@ describe('useComposerSeed', () => {
 
     it('fills the form with what was shared to the app on today: its title and text, plain, no tags, always private', async () => {
         const user = userEvent.setup();
-        render(<Harness defaultVisibility="public" initialText="My own draft" language="fr" />);
+        render(<Harness initialText="My own draft" language="fr" />);
 
         await user.click(screen.getByRole('button', { name: 'Share' }));
         const dialog = screen.getByRole('alertdialog', { name: 'Replace your draft?' });
@@ -273,7 +271,7 @@ describe('useComposerSeed', () => {
 
     it('attaches the files shared with the text, after asking before a draft is replaced', async () => {
         const user = userEvent.setup();
-        render(<Harness defaultVisibility="public" initialText="My own draft" />);
+        render(<Harness initialText="My own draft" />);
 
         await user.click(screen.getByRole('button', { name: 'Share with photo' }));
         const dialog = screen.getByRole('alertdialog', { name: 'Replace your draft?' });
@@ -291,7 +289,7 @@ describe('useComposerSeed', () => {
 
     it('adds files shared alone to the draft being written, and starts a private entry with them otherwise', async () => {
         const user = userEvent.setup();
-        const { unmount } = render(<Harness defaultVisibility="public" initialText="My own draft" />);
+        const { unmount } = render(<Harness initialText="My own draft" />);
 
         await user.click(screen.getByRole('button', { name: 'Share photo' }));
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
@@ -301,7 +299,7 @@ describe('useComposerSeed', () => {
         expect(state()).toMatchObject({ title: 'Old title', visibility: 'private' });
         unmount();
 
-        render(<Harness defaultVisibility="public" />);
+        render(<Harness />);
         await user.click(screen.getByRole('button', { name: 'Share photo' }));
         expect(screen.getByTestId('files')).toHaveTextContent('beach.jpg');
         expect(screen.getByTestId('date')).toHaveTextContent('2026-11-30');

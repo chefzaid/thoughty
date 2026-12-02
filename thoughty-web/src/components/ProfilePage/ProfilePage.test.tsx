@@ -114,7 +114,6 @@ describe('ProfilePage', () => {
             name: 'John Doe',
             theme: 'dark',
             language: 'en',
-            defaultVisibility: 'private',
             autoTagMaxTags: '0'
         },
         onUpdateConfig: vi.fn().mockResolvedValue(true),

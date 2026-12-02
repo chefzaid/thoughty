@@ -21,14 +21,14 @@ describe('FeedParticipationService', () => {
     expect(userRepository.findOne).toHaveBeenCalledWith({ where: { id: 1 }, select: { id: true, publicFeed: true } });
   });
 
-  it('turned off, makes public entries, diaries and the default private in one transaction', async () => {
+  it('turned off, makes public entries and diary defaults private in one transaction', async () => {
     const { service, manager } = setup();
     await expect(service.set(4, false)).resolves.toEqual({ enabled: false, madePrivate: 3 });
     expect(manager.update).toHaveBeenCalledWith(expect.anything(), { id: 4 }, { publicFeed: false });
     const statements = manager.query.mock.calls.map(([sql]) => sql as string);
     expect(statements[0]).toContain("UPDATE entries SET visibility = 'private' WHERE user_id = $1 AND visibility = 'public'");
     expect(statements[1]).toContain("UPDATE diaries SET visibility = 'private'");
-    expect(statements[2]).toContain("key = 'defaultVisibility' AND value = 'public'");
+    expect(statements).toHaveLength(2);
     expect(manager.query.mock.calls.every(([, parameters]) => (parameters as number[])[0] === 4)).toBe(true);
   });
 
