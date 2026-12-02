@@ -92,10 +92,11 @@ describe('AppShell navigation flows', () => {
 
     await user.click(reference);
 
+    // The highlight lasts 4 seconds: wait for it on its own, then for what stays
+    await waitFor(() => expect(document.getElementById('entry-3')).toHaveClass('highlight-entry'));
     await waitFor(() => {
       expect(mockFetch.mock.calls.some((call) => call[0] === '/api/entries/by-date?date=2024-01-16&index=1')).toBe(true);
       expect(globalThis.location.search).not.toContain('entry=2');
-      expect(document.getElementById('entry-3')).toHaveClass('highlight-entry');
     });
   });
 

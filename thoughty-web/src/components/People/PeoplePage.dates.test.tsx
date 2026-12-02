@@ -49,6 +49,8 @@ const choose = (group: HTMLElement, name: string, value: string) =>
 describe('PeoplePage important dates', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Answers a failed test left queued would otherwise go to the next test's saves
+    peopleHook.update.mockReset();
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 22, 10));
     peopleHook.people = [marie, paul];
@@ -113,7 +115,11 @@ describe('PeoplePage important dates', () => {
     choose(dateGroup(1), 'Month', '11');
     choose(dateGroup(1), 'Day', '22');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('With its year, the date cannot be in the future.');
+    // The same message is already shown: wait for the refused save itself to end (Saving… back to Save), or the next
+    // click lands while it is pending and is ignored
+    await waitFor(() => expect(peopleHook.update).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
+    expect(screen.getByRole('alert')).toHaveTextContent('With its year, the date cannot be in the future.');
     expect(within(dateGroup(1)).getByRole('combobox', { name: 'Kind' })).toHaveFocus();
     choose(dateGroup(1), 'Year (optional)', '1992');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));

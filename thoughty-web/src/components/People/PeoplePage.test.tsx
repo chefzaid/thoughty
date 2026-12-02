@@ -94,7 +94,10 @@ describe('PeoplePage', () => {
     fireEvent.change(lastContact, { target: { value: '2026-11-03' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(peopleHook.update).toHaveBeenCalledWith(12, { name: 'Marie', reachOutDays: 30, lastContactOn: '2026-11-03' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('The last contact cannot be after today.');
+    // The same message is already shown: wait for the refused save itself to end (Saving… back to Save), or the next
+    // click lands while it is pending and is ignored
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
+    expect(screen.getByRole('alert')).toHaveTextContent('The last contact cannot be after today.');
     expect(lastContact).toHaveFocus();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(screen.queryByRole('group')).not.toBeInTheDocument());
