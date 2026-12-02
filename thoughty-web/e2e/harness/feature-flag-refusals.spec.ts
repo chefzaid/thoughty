@@ -51,7 +51,8 @@ test.describe('Mock API feature flags', () => {
       status: 503,
       body: { statusCode: 503, message: `The ${flag} feature is turned off for now`, error: 'Service Unavailable', code: 'FEATURE_DISABLED' },
     })));
-    // Sent at once, so they arrive in any order
-    expect([...state.featureDisabledRequests].sort()).toEqual(operations.map(({ method, pathname }) => `${method} ${pathname}`).sort());
+    // Sent at once, so they arrive in any order; the app may also ask one of them as it loads (its shared diaries,
+    // before it has read the flags), so each is counted once
+    expect([...new Set(state.featureDisabledRequests)].sort()).toEqual(operations.map(({ method, pathname }) => `${method} ${pathname}`).sort());
   });
 });
