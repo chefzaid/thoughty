@@ -19,6 +19,13 @@ default:
     - swirl-cloud
   interruptible: true
 
+# A push to the default branch waits 10 minutes before its first jobs, so a newer push cancels it before it has used
+# the node: a burst of commits (an agent pushing every few minutes) is built and tested once, at its last commit.
+.settle-default-branch-push: &settle-default-branch-push
+  if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  when: delayed
+  start_in: 10 minutes
+
 variables:
   GIT_DEPTH: "0"
   SONAR_SCAN_ONLY: "false"
@@ -65,6 +72,7 @@ variables:
       - thoughty-web/thoughty-web-*.tar.gz
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - *settle-default-branch-push
     - if: '$CI_COMMIT_BRANCH'
 
 # One job per suite: "02-test: [server]" and "02-test: [web]".
@@ -104,6 +112,7 @@ variables:
       - thoughty-*/test-results.xml
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - *settle-default-branch-push
     - if: '$CI_COMMIT_BRANCH'
 
 02-test-coverage:
@@ -260,6 +269,7 @@ variables:
     - if: '$SONAR_SCAN_ONLY == "true"'
       when: never
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - *settle-default-branch-push
     - if: '$CI_COMMIT_BRANCH'
 
 02-quality:

@@ -274,8 +274,28 @@ class OnboardingTests(unittest.TestCase):
                                                  for need in settings.get("needs", [])], name)
         defaults = dict(CI_DEFAULT_BRANCH="main", CI_COMMIT_BRANCH="main", CI_PIPELINE_SOURCE="push",
                         SONAR_SCAN_ONLY="false", PIPELINE_MODE="standard")
-        self.assertEqual(job_when(pipeline, "04-postgres", **defaults), "on_success")
+        # A push to the default branch settles first (below); a branch push starts at once
+        self.assertEqual(job_when(pipeline, "04-postgres", **defaults), "delayed")
+        self.assertEqual(job_when(pipeline, "04-postgres", **{**defaults, "CI_COMMIT_BRANCH": "feature"}), "on_success")
         self.assertEqual(job_when(pipeline, "04-postgres", **{**defaults, "SONAR_SCAN_ONLY": "true"}), "never")
+
+    @unittest.skipIf(SWIRL_WEBSITE, "the website's pipeline has no settle")
+    def test_default_branch_pushes_settle_before_any_job_runs(self):
+        pipeline = yaml.safe_load((ROOT / ".gitlab-ci.yml").read_text())
+        push = dict(CI_DEFAULT_BRANCH="main", CI_COMMIT_BRANCH="main", CI_PIPELINE_SOURCE="push",
+                    SONAR_SCAN_ONLY="false", PIPELINE_MODE="standard", APP_ONBOARDING="false")
+        jobs = {name: job for name, job in pipeline.items() if isinstance(job, dict) and "stage" in job}
+        first_stage = pipeline["stages"][0]
+        for name, job in jobs.items():
+            needs = job.get("needs")
+            starts_with_pipeline = needs == [] or (needs is None and job["stage"] == first_stage)
+            if starts_with_pipeline and job_when(pipeline, name, **push) not in ("manual", "never"):
+                # Nothing runs at once on a push to main: a newer push cancels the pipeline before it uses the node
+                self.assertEqual(job_when(pipeline, name, **push), "delayed", name)
+                rule = next(rule for rule in job["rules"] if rule.get("when") == "delayed")
+                self.assertEqual(rule["start_in"], "10 minutes", name)
+                for other in ({"CI_COMMIT_BRANCH": "feature"}, {"CI_PIPELINE_SOURCE": "web"}, {"CI_PIPELINE_SOURCE": "schedule"}):
+                    self.assertEqual(job_when(pipeline, name, **{**push, **other}), "on_success", (name, other))
 
     def published_copy(self):
         """Commits the copy and pushes it to a bare origin; returns the origin and the commit."""
