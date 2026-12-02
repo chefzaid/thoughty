@@ -145,9 +145,20 @@ export function renderArchiveEntry(entry: ArchiveEntry, diaryName: string | null
   if (entry.sealedUntil) {
     frontMatter.push(`sealed_until: ${JSON.stringify(entry.sealedUntil.toISOString())}`);
   }
-  frontMatter.push('---');
 
   const { content, trailing } = placeArchiveImages(entry, links);
+  if (links.length > 0) {
+    // Each file with its name and type, and whether the text places it, so an import of the archive restores them
+    const listed = links.map((link) => ({
+      path: link.path,
+      name: link.name,
+      type: link.mimetype,
+      ...(trailing.includes(link) ? {} : { inline: true }),
+    }));
+    frontMatter.push(`attachments: ${JSON.stringify(listed)}`);
+  }
+  frontMatter.push('---');
+
   const attachmentBlocks = trailing.map((link) => {
     const markup = `${link.mimetype.startsWith('image/') ? '!' : ''}[${escapeLinkText(link.name)}](<${link.path}>)`;
     const transcript = link.transcript?.trim();
@@ -162,7 +173,7 @@ const README_TEXT: Record<ArchiveLanguage, { title: string; summary: (entries: n
     title: 'Thoughty export',
     summary: (entries, diaries, date) => `Exported on ${date}: ${entries} ${entries === 1 ? 'entry' : 'entries'} in ${diaries} ${diaries === 1 ? 'diary' : 'diaries'}.`,
     layout:
-      'Each diary is a folder with one folder per year. Every entry is a Markdown file named after its date and title, starting with YAML front matter (title, date, time, diary, mood from 1 for very low to 5 for very good, feelings, tags, visibility, format, favorite, archived, and sealed_until for a time capsule still sealed). Photos, recordings, videos, and other attachments are in the year’s `attachments` folder and linked from their entry, so the folder opens as it is in Markdown editors such as Obsidian.',
+      'Each diary is a folder with one folder per year. Every entry is a Markdown file named after its date and title, starting with YAML front matter (title, date, time, diary, also_in for the other diaries it is shown in, mood from 1 for very low to 5 for very good, feelings, tags, visibility, format, favorite, archived, sealed_until for a time capsule still sealed, and attachments, its files with their names and types). Photos, recordings, videos, and other attachments are in the year’s `attachments` folder and linked from their entry, so the folder opens as it is in Markdown editors such as Obsidian. Thoughty imports this ZIP file back as it is (Import/Export › Import), the attachments included.',
     omitted:
       'An archive holds up to 2 GB of videos. These videos did not fit and are not included; download them from their entries in Thoughty:',
   },
@@ -170,7 +181,7 @@ const README_TEXT: Record<ArchiveLanguage, { title: string; summary: (entries: n
     title: 'Export Thoughty',
     summary: (entries, diaries, date) => `Exporté le ${date} : ${entries} ${entries === 1 ? 'entrée' : 'entrées'} dans ${diaries} ${diaries === 1 ? 'journal' : 'journaux'}.`,
     layout:
-      'Chaque journal est un dossier, avec un dossier par année. Chaque entrée est un fichier Markdown nommé d’après sa date et son titre, qui commence par un en-tête YAML (titre, date, heure, journal, humeur de 1 pour très basse à 5 pour très bonne, ressentis, tags, visibilité, format, favori, archivé, et sealed_until pour une capsule temporelle encore scellée). Les photos, enregistrements, vidéos et autres pièces jointes sont dans le dossier `attachments` de l’année et liés depuis leur entrée : le dossier s’ouvre tel quel dans les éditeurs Markdown comme Obsidian.',
+      'Chaque journal est un dossier, avec un dossier par année. Chaque entrée est un fichier Markdown nommé d’après sa date et son titre, qui commence par un en-tête YAML (titre, date, heure, journal, also_in pour les autres journaux où elle figure, humeur de 1 pour très basse à 5 pour très bonne, ressentis, tags, visibilité, format, favori, archivé, sealed_until pour une capsule temporelle encore scellée, et attachments, ses fichiers avec leur nom et leur type). Les photos, enregistrements, vidéos et autres pièces jointes sont dans le dossier `attachments` de l’année et liés depuis leur entrée : le dossier s’ouvre tel quel dans les éditeurs Markdown comme Obsidian. Thoughty réimporte ce fichier ZIP tel quel (Import/Export › Importer), pièces jointes comprises.',
     omitted:
       'Une archive contient au plus 2 Go de vidéos. Ces vidéos n’y tenaient pas et ne sont pas incluses ; téléchargez-les depuis leurs entrées dans Thoughty :',
   },

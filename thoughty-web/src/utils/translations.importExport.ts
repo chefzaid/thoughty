@@ -32,6 +32,13 @@ export type ImportExportTranslationKey =
   | "importAlsoInSkipped_other"
   | "importDiariesCreated_one"
   | "importDiariesCreated_other"
+  | "importFileTypes"
+  | "filesFound"
+  | "importFilesAttached_one"
+  | "importFilesAttached_other"
+  | "importFilesSkipped_one"
+  | "importFilesSkipped_other"
+  | "importArchiveTooLarge"
   | "importError"
   | "exportSuccess"
   | "exportError"
@@ -69,7 +76,7 @@ export const importExportTranslations: Record<Language, Record<ImportExportTrans
     export: "Export",
     exportDescription:
       "Download all journal entries from {diaryName} in the format of your choice.",
-    importDescription: "Upload a text file to import entries into {diaryName}.",
+    importDescription: "Upload a file to import entries into {diaryName}.",
     downloadExport: "Download",
     includeVisibility: "Include visibility (public/private) in export",
     includeVisibilityShort: "Include visibility",
@@ -95,6 +102,14 @@ export const importExportTranslations: Record<Language, Record<ImportExportTrans
     importAlsoInSkipped_other: "{count} links to other diaries were left out: the entry’s own diary, a locked diary, your memoir’s, one you cannot write in, or past 10.",
     importDiariesCreated_one: "New diary: {names}.",
     importDiariesCreated_other: "New diaries: {names}.",
+    importFileTypes:
+      "Text, JSON or Markdown files, Thoughty’s CSV export, and Thoughty’s Markdown archive (ZIP, up to {importArchiveMb}\u00a0MB), whose attachments come back with their entries.",
+    filesFound: "files to attach",
+    importFilesAttached_one: "{count} file attached again.",
+    importFilesAttached_other: "{count} files attached again.",
+    importFilesSkipped_one: "{count} file was left out: a type Thoughty does not keep, over the size limit for its type, or a video that is not one.",
+    importFilesSkipped_other: "{count} files were left out: a type Thoughty does not keep, over the size limit for their type, or a video that is not one.",
+    importArchiveTooLarge: "This ZIP file is larger than {importArchiveMb} MB, the most an archive import takes. Export one diary at a time.",
     importError: "Failed to import entries",
     exportSuccess: "Export downloaded successfully",
     exportError: "Failed to export entries",
@@ -133,7 +148,7 @@ export const importExportTranslations: Record<Language, Record<ImportExportTrans
     exportDescription:
       "Téléchargez toutes les entrées de {diaryName} au format de votre choix.",
     importDescription:
-      "Téléversez un fichier texte pour importer des entrées dans {diaryName}.",
+      "Téléversez un fichier pour importer des entrées dans {diaryName}.",
     downloadExport: "Télécharger",
     includeVisibility: "Inclure la visibilité (public/privé) dans l'export",
     includeVisibilityShort: "Inclure la visibilité",
@@ -159,6 +174,14 @@ export const importExportTranslations: Record<Language, Record<ImportExportTrans
     importAlsoInSkipped_other: "{count} liens vers d’autres journaux ont été ignorés : le journal de l’entrée, un journal verrouillé, celui de vos mémoires, un journal où vous ne pouvez pas écrire, ou au-delà de 10.",
     importDiariesCreated_one: "Nouveau journal : {names}.",
     importDiariesCreated_other: "Nouveaux journaux : {names}.",
+    importFileTypes:
+      "Fichiers texte, JSON ou Markdown, l’export CSV de Thoughty et l’archive Markdown de Thoughty (ZIP, jusqu’à {importArchiveMb}\u00a0Mo), dont les pièces jointes reviennent avec leurs entrées.",
+    filesFound: "fichiers à joindre",
+    importFilesAttached_one: "{count} fichier joint de nouveau.",
+    importFilesAttached_other: "{count} fichiers joints de nouveau.",
+    importFilesSkipped_one: "{count} fichier a été laissé de côté : un type que Thoughty ne garde pas, au-delà de la taille maximale de son type, ou une vidéo qui n’en est pas une.",
+    importFilesSkipped_other: "{count} fichiers ont été laissés de côté : un type que Thoughty ne garde pas, au-delà de la taille maximale de leur type, ou une vidéo qui n’en est pas une.",
+    importArchiveTooLarge: "Ce fichier ZIP dépasse {importArchiveMb} Mo, le maximum d’un import d’archive. Exportez un journal à la fois.",
     importError: "Échec de l'importation des entrées",
     exportSuccess: "Export téléchargé avec succès",
     exportError: "Échec de l'exportation des entrées",

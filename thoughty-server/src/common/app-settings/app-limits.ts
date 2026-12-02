@@ -17,6 +17,8 @@ export interface AppLimitDefinition {
  *
  * - `uploadFileMb`, `uploadVideoMb`: the largest new attachment (images, audio, PDF and text; videos). The ceilings
  *   are what the upload route (`MAX_UPLOAD_BYTES`), the web server's request size and the app import's batches take.
+ * - `importArchiveMb`: the largest ZIP file a Markdown archive import takes (Import › a Thoughty `.zip`); its ceiling is
+ *   what the archive import routes read, the web server's request size and the ingress's archive route allow.
  * - `pushDevices`: devices with the writing reminder on, per writer.
  * - `groupMembers`, `sharedDiaryMembers`: writers in a group conversation, and in a shared diary with its invites.
  * - `diaryInvitesPerHour`, `messageRequestsPerHour`: rate limits on actions that reach another writer's bell or
@@ -25,6 +27,7 @@ export interface AppLimitDefinition {
 export const APP_LIMITS = {
   uploadFileMb: { default: 5, min: 1, max: 10, unit: 'megabytes' },
   uploadVideoMb: { default: 50, min: 5, max: 50, unit: 'megabytes' },
+  importArchiveMb: { default: 50, min: 5, max: 50, unit: 'megabytes' },
   pushDevices: { default: 10, min: 1, max: 20, unit: 'count' },
   groupMembers: { default: 20, min: 3, max: 50, unit: 'count' },
   sharedDiaryMembers: { default: 20, min: 2, max: 50, unit: 'count' },

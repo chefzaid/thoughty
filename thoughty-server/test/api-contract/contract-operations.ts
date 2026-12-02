@@ -137,6 +137,8 @@ export const CONTRACT_SUITES = {
     'GET /api/attachments/file/{filename}',
   ],
   'app-import': ['POST /api/io/import/entries', 'POST /api/io/import/attachments'],
+  // Thoughty's own CSV export and Markdown archive imported back; the CSV goes through the file import routes above
+  'io-archive': ['POST /api/io/archive/preview', 'POST /api/io/archive/import'],
   media: ['POST /api/attachments/{id}/poster'],
   // A transcript the writer's own model made in the browser, for a diary set to that model
   'local-transcripts': ['PUT /api/attachments/{id}/transcript'],

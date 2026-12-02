@@ -12,6 +12,8 @@ const article: HelpArticle = {
       heading: 'Un fichier est refusé',
       paragraphs: [
         '« Ce fichier dépasse la taille maximale d’import. » Un fichier texte, JSON ou Markdown peut faire jusqu’à 5 Mo : divisez-le. « Ce fichier contient plus d’entrées qu’un seul import ne le permet. Divisez-le et réessayez. » Un import prend jusqu’à 10 000 entrées. « Le fichier à importer est vide. » Vérifiez que vous avez choisi le bon fichier.',
+        'Un fichier CSV : « Ce fichier CSV n’est pas un export Thoughty : sa première ligne n’est pas l’en-tête qu’écrit Thoughty. Seul l’export CSV de Thoughty peut être importé. » Les autres fichiers CSV ne sont pas lus. « Ce fichier CSV est endommagé : un champ entre guillemets ne se termine jamais. Exportez-le de nouveau depuis Thoughty. »',
+        'Une archive Markdown (.zip) : « Ce fichier n’est pas une archive ZIP que Thoughty sait lire : elle est peut-être endommagée, chiffrée ou compressée autrement. » « Ce fichier ZIP ne contient aucune entrée Thoughty. Choisissez l’archive Markdown (ZIP) exportée par Thoughty. » « Ce fichier ZIP contient un chemin qui sort de son dossier : il n’a pas été ouvert. » « Ce fichier ZIP contient trop de fichiers ou se décompresse en trop de données pour un seul import. Exportez un journal à la fois. » Une archive peut faire jusqu’à 50 Mo, 30 000 fichiers et 512 Mo une fois décompressée.',
         'L’aperçu reste quand un fichier est refusé, pour que vous puissiez réessayer. Un fichier texte dont les entrées ne sont pas trouvées demande peut-être d’autres **Paramètres de format**.',
       ],
     },
@@ -31,7 +33,7 @@ const article: HelpArticle = {
     },
   ],
   limits: [
-    'Un fichier n’apporte que du texte : les photos et fichiers viennent avec les imports depuis d’autres applications, ou un export en dossier Markdown.',
+    'Un fichier n’apporte que du texte : les photos et fichiers viennent avec les imports depuis d’autres applications, et avec l’archive Markdown de Thoughty (.zip).',
     'Une archive de notes quotidiennes ou de notes Google Keep de plus de 50 000 fichiers ou 200 Mo est trop volumineuse pour être importée en une fois : divisez-la.',
   ],
 };

@@ -1,3 +1,4 @@
+import { inlineImagesToAltText } from './inline-image.util';
 import { normalizeFeelings, normalizeMood } from './entry-mood.util';
 import type { EntryLocation } from './entry-location.util';
 
@@ -18,6 +19,9 @@ export interface ParsedEntry {
   diaryName?: string;
   /** The other diaries the file says the entry was shown in (ADR 0027), by name: the import shows it there again. */
   alsoIn?: string[];
+  /** Marked as a favourite or archived: only the CSV export and the Markdown archive carry these. */
+  isFavorite?: boolean;
+  isArchived?: boolean;
 }
 
 export type EntryFormat = 'plain' | 'markdown';
@@ -61,6 +65,9 @@ export interface EntryData {
    * import shows the entry in the importer's diaries of those names.
    */
   alsoIn?: string[];
+  /** The CSV export writes them, so its import brings them back. */
+  isFavorite?: boolean;
+  isArchived?: boolean;
 }
 
 /** When a sealed entry opens, as the exports write it (ISO 8601 in UTC), or null for an open entry. */
@@ -96,28 +103,31 @@ export function moodFields(mood: unknown, feelings: unknown): Pick<ParsedEntry, 
   return { ...(level && { mood: level }), ...(words.length > 0 && { feelings: words }) };
 }
 
+/** An entry's text as duplicate detection compares it: trimmed, each inline image as its alt text. */
+function comparableContent(content: string | null | undefined): string {
+  return inlineImagesToAltText((content || '').trim());
+}
+
 /**
- * Find potential duplicates between imported entries and existing entries
+ * Imported entries already in the journal: the same day and the same text (trimmed, and with inline images compared by
+ * their alt text, since an imported picture gets a new attachment), each paired with the first such existing entry.
  */
 export function findDuplicates(
   importedEntries: ParsedEntry[],
   existingEntries: EntryData[],
 ): { imported: ParsedEntry; existing: EntryData }[] {
-  const duplicates: { imported: ParsedEntry; existing: EntryData }[] = [];
-
-  for (const imported of importedEntries) {
-    for (const existing of existingEntries) {
-      const sameDate = imported.date === normalizeEntryDate(existing.date);
-      const sameContent = imported.content.trim() === (existing.content || '').trim();
-
-      if (sameDate && sameContent) {
-        duplicates.push({ imported, existing });
-        break;
-      }
+  const existingByKey = new Map<string, EntryData>();
+  for (const existing of existingEntries) {
+    const key = `${normalizeEntryDate(existing.date)}\n${comparableContent(existing.content)}`;
+    if (!existingByKey.has(key)) {
+      existingByKey.set(key, existing);
     }
   }
 
-  return duplicates;
+  return importedEntries.flatMap((imported) => {
+    const existing = existingByKey.get(`${imported.date}\n${comparableContent(imported.content)}`);
+    return existing ? [{ imported, existing }] : [];
+  });
 }
 
 /** The other diaries a file names for an entry (ADR 0027): the distinct names, trimmed, none empty. */

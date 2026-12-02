@@ -153,6 +153,8 @@ export type TitlePlacement = FormatConfig['titlePlacement'];
 export interface PreviewData {
     totalCount: number;
     duplicateCount: number;
+    /** A Markdown archive's files its entries name, which the import attaches again. */
+    fileCount?: number;
 }
 
 export interface MessageState {

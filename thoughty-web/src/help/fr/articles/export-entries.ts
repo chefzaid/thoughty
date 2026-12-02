@@ -26,9 +26,9 @@ const article: HelpArticle = {
     {
       heading: 'Quel format choisir',
       paragraphs: [
-        'Texte, JSON, Markdown et CSV gardent vos entrées en texte, à conserver ou à importer ailleurs ; Thoughty peut réimporter les trois premiers. Une image placée dans une entrée reste une référence au fichier, pas l’image elle-même.',
+        'Texte, JSON, Markdown et CSV gardent vos entrées en texte, à conserver ou à importer ailleurs ; Thoughty réimporte chacun d’eux. Une image placée dans une entrée reste une référence au fichier, pas l’image elle-même. Le CSV en garde le plus : avec ses colonnes favori et archivé, il ramène chaque entrée telle qu’elle était, sauf ses fichiers et son lieu.',
         'PDF, EPUB et HTML font un document à lire, regroupé par mois, avec les images que vos entrées placent dans leur texte.',
-        '**Dossier Markdown avec pièces jointes (.zip)** fait un fichier Markdown par entrée, dans un dossier par journal et par année, avec vos fichiers à côté. Il s’ouvre tel quel dans des éditeurs comme Obsidian.',
+        '**Dossier Markdown avec pièces jointes (.zip)** fait un fichier Markdown par entrée, dans un dossier par journal et par année, avec vos fichiers à côté. Il s’ouvre tel quel dans des éditeurs comme Obsidian, et Thoughty le réimporte en entier, fichiers compris.',
       ],
     },
   ],

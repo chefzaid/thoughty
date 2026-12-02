@@ -4,12 +4,14 @@ import { IoController } from './io.controller';
 import { IoService } from './io.service';
 import { AppImportService } from './app-import.service';
 import { MarkdownArchiveService } from './markdown-archive.service';
+import { ArchiveImportService } from './archive-import.service';
 
 describe('IoController', () => {
   let controller: IoController;
   let ioService: any;
   let appImportService: { importEntries: jest.Mock; attachFiles: jest.Mock };
   let markdownArchiveService: { prepare: jest.Mock };
+  let archiveImportService: { preview: jest.Mock; import: jest.Mock };
   let activity: ReturnType<typeof createAccountActivityMock>;
 
   const mockUser = { userId: 1, email: 'test@example.com' };
@@ -24,6 +26,7 @@ describe('IoController', () => {
     };
     appImportService = { importEntries: jest.fn(), attachFiles: jest.fn() };
     markdownArchiveService = { prepare: jest.fn() };
+    archiveImportService = { preview: jest.fn(), import: jest.fn() };
     activity = createAccountActivityMock();
 
     const module: TestingModule = await Test.createTestingModule({
@@ -32,6 +35,7 @@ describe('IoController', () => {
         { provide: IoService, useValue: ioService },
         { provide: AppImportService, useValue: appImportService },
         { provide: MarkdownArchiveService, useValue: markdownArchiveService },
+        { provide: ArchiveImportService, useValue: archiveImportService },
         accountActivityProvider(activity),
       ],
     }).compile();
@@ -41,6 +45,17 @@ describe('IoController', () => {
 
   it('should be defined', () => {
     expect(controller).toBeDefined();
+  });
+
+  it('hands an uploaded Markdown archive and its fields to the archive import, to preview or import', async () => {
+    const file = { originalname: 'thoughty.zip', size: 10 } as Express.Multer.File;
+    archiveImportService.preview.mockResolvedValue({ totalCount: 1 });
+    archiveImportService.import.mockResolvedValue({ importedCount: 1 });
+
+    await expect(controller.previewArchive(mockUser as any, file, { diaryId: 3 })).resolves.toEqual({ totalCount: 1 });
+    await expect(controller.importArchive(mockUser as any, file, { diaryId: 3, skipDuplicates: false })).resolves.toEqual({ importedCount: 1 });
+    expect(archiveImportService.preview).toHaveBeenCalledWith(1, file, { diaryId: 3 });
+    expect(archiveImportService.import).toHaveBeenCalledWith(1, file, { diaryId: 3, skipDuplicates: false });
   });
 
   describe('getFormat', () => {

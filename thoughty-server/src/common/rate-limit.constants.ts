@@ -28,6 +28,8 @@ export const RATE_LIMITS = {
   realtimeConnect: { limit: 60, ttl: FIFTEEN_MINUTES_MS },
   // App imports send one request per batch of entries or files; a large library needs hundreds.
   importWrite: { limit: 300, ttl: FIFTEEN_MINUTES_MS },
+  // A Markdown archive import uploads the whole archive (up to 50 MB) to preview it, then again to import it.
+  archiveImport: { limit: 20, ttl: FIFTEEN_MINUTES_MS },
   // Composer autosave: the web saves at most once every three seconds while the writer types.
   draftWrite: { limit: 300, ttl: FIFTEEN_MINUTES_MS },
   shareLinkWrite: { limit: 30, ttl: FIFTEEN_MINUTES_MS },

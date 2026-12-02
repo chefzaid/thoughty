@@ -8,18 +8,21 @@ import {
   UseGuards,
   HttpCode,
   Logger,
+  UploadedFile,
   UploadedFiles,
   UseInterceptors,
   HttpStatus,
 } from '@nestjs/common';
-import { FilesInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Response } from 'express';
-import { memoryStorage } from 'multer';
+import { diskStorage, memoryStorage } from 'multer';
+import { tmpdir } from 'node:os';
 import { IoService } from './io.service';
 import { AppImportService } from './app-import.service';
 import { MarkdownArchiveService } from './markdown-archive.service';
+import { ArchiveImportService } from './archive-import.service';
 import { responseSink } from './response-sink';
 import {
   FormatConfigDto,
@@ -35,7 +38,12 @@ import {
   ImportAttachmentsDto,
   ImportAttachmentsResponseDto,
   MAX_IMPORT_FILES,
+  ArchivePreviewDto,
+  ArchivePreviewResponseDto,
+  ArchiveImportDto,
+  ArchiveImportResponseDto,
 } from './dto';
+import { TempUploadCleanupInterceptor } from '@/modules/attachments/temp-upload-cleanup.interceptor';
 import { JwtAuthGuard } from '@/modules/auth/guards';
 import { AccountActivityService } from '@/modules/auth/account-activity/account-activity.service';
 import { CurrentUser, AuthenticatedUser } from '@/common/decorators';
@@ -43,6 +51,25 @@ import { writersDayOr } from '@/common/utils';
 import { MULTIPART_FIELD_LIMITS } from '@/common/multipart-limits';
 import { RATE_LIMITS, throttleDefault } from '@/common/rate-limit.constants';
 import { APP_LIMITS, MEBIBYTE } from '@/common/app-settings/app-limits';
+
+const ARCHIVE_UPLOAD_DESCRIPTION =
+  'The archive goes to a temporary file as it arrives, up to 50 MB (`importArchiveMb` in Admin › Limits sets the limit ' +
+  'in effect). Its directory is checked before anything is unpacked: at most 30,000 files, 512 MB unpacked in all, ' +
+  '50 MB per file and 5 MB per entry file, and no path outside its folder (docs/security.md, "Archive imports").';
+
+/** One file and the import's two form fields; the most an admin may set `importArchiveMb` to. */
+const ARCHIVE_UPLOAD_OPTIONS = {
+  storage: diskStorage({ destination: tmpdir() }),
+  limits: { ...MULTIPART_FIELD_LIMITS, fields: 2, parts: 3, fileSize: APP_LIMITS.importArchiveMb.max * MEBIBYTE },
+};
+
+function archiveUploadSchema(extra: Record<string, object>) {
+  return {
+    type: 'object',
+    required: ['file'],
+    properties: { file: { type: 'string', format: 'binary' }, diaryId: { type: 'integer' }, ...extra },
+  };
+}
 
 @ApiTags('Import/Export')
 @ApiBearerAuth()
@@ -55,6 +82,7 @@ export class IoController {
     private readonly ioService: IoService,
     private readonly appImportService: AppImportService,
     private readonly markdownArchiveService: MarkdownArchiveService,
+    private readonly archiveImportService: ArchiveImportService,
     private readonly activity: AccountActivityService,
   ) {}
 
@@ -174,6 +202,44 @@ export class IoController {
     @Body() dto: ImportAttachmentsDto,
   ): Promise<ImportAttachmentsResponseDto> {
     return this.appImportService.attachFiles(user.userId, files, dto.entryIds);
+  }
+
+  @Post('archive/preview')
+  @HttpCode(HttpStatus.OK)
+  @Throttle(throttleDefault(RATE_LIMITS.archiveImport))
+  @ApiOperation({
+    summary: 'Preview the import of a Thoughty Markdown archive (the ZIP file the export makes)',
+    description: ARCHIVE_UPLOAD_DESCRIPTION,
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: archiveUploadSchema({}) })
+  @ApiResponse({ status: 200, description: 'Entries found, duplicates and files to attach', type: ArchivePreviewResponseDto })
+  @UseInterceptors(FileInterceptor('file', ARCHIVE_UPLOAD_OPTIONS), TempUploadCleanupInterceptor)
+  async previewArchive(
+    @CurrentUser() user: AuthenticatedUser,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Body() dto: ArchivePreviewDto,
+  ): Promise<ArchivePreviewResponseDto> {
+    return this.archiveImportService.preview(user.userId, file, dto);
+  }
+
+  @Post('archive/import')
+  @HttpCode(HttpStatus.OK)
+  @Throttle(throttleDefault(RATE_LIMITS.archiveImport))
+  @ApiOperation({
+    summary: 'Import a Thoughty Markdown archive (the ZIP file the export makes), its attachments included',
+    description: ARCHIVE_UPLOAD_DESCRIPTION,
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: archiveUploadSchema({ skipDuplicates: { type: 'boolean', default: true } }) })
+  @ApiResponse({ status: 200, description: 'Import results, with the files attached again', type: ArchiveImportResponseDto })
+  @UseInterceptors(FileInterceptor('file', ARCHIVE_UPLOAD_OPTIONS), TempUploadCleanupInterceptor)
+  async importArchive(
+    @CurrentUser() user: AuthenticatedUser,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Body() dto: ArchiveImportDto,
+  ): Promise<ArchiveImportResponseDto> {
+    return this.archiveImportService.import(user.userId, file, dto);
   }
 
   private async sendMarkdownArchive(userId: number, res: Response, diaryId?: number, today?: string): Promise<void> {

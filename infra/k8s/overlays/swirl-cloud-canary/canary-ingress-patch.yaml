@@ -12,10 +12,10 @@
   value: Host(`thoughty.swirlit.dev`)
 - op: replace
   path: /spec/routes/6/match
-  value: Host(`thoughty.swirlit.dev`) && Path(`/api/attachments/upload`) && Header(`X-Thoughty-Canary`, `always`)
+  value: Host(`thoughty.swirlit.dev`) && (Path(`/api/attachments/upload`) || Path(`/api/io/archive/preview`) || Path(`/api/io/archive/import`)) && Header(`X-Thoughty-Canary`, `always`)
 - op: replace
   path: /spec/routes/7/match
-  value: Host(`thoughty.swirlit.dev`) && Path(`/api/attachments/upload`)
+  value: Host(`thoughty.swirlit.dev`) && (Path(`/api/attachments/upload`) || Path(`/api/io/archive/preview`) || Path(`/api/io/archive/import`))
 - op: replace
   path: /spec/routes/8/match
   value: Host(`thoughty.swirlit.dev`) && Path(`/api/realtime`) && Header(`X-Thoughty-Canary`, `always`)

@@ -115,6 +115,29 @@ describe('ImportExportPanels', () => {
         expect(onImport).toHaveBeenCalledTimes(1);
     });
 
+    it('ImportSection takes CSV and ZIP files, says so, and counts the files of an archive to attach', () => {
+        const t = (key: string, params?: Record<string, string | number>) => `${key}${params?.importArchiveMb ?? ''}`;
+        const props = {
+            activeSection: 'import' as const,
+            sectionRef,
+            skipDuplicates: true,
+            importing: false,
+            onFileSelect: vi.fn(),
+            onSetSkipDuplicates: vi.fn(),
+            onImport: vi.fn(),
+            t,
+        };
+        const { rerender } = render(<ImportSection {...props} preview={{ totalCount: 3, duplicateCount: 0 }} />);
+
+        const input = document.querySelector('#file-input') as HTMLInputElement;
+        expect(input.accept).toBe('.txt,.json,.md,.csv,.zip');
+        expect(input).toHaveAccessibleDescription('importFileTypes50');
+        expect(screen.queryByText('filesFound')).not.toBeInTheDocument();
+
+        rerender(<ImportSection {...props} preview={{ totalCount: 3, duplicateCount: 0, fileCount: 4 }} />);
+        expect(screen.getByText('filesFound').previousElementSibling).toHaveTextContent('4');
+    });
+
     it('FormatSection updates fields and saves', () => {
         const onInputChange = vi.fn();
         const onSave = vi.fn();

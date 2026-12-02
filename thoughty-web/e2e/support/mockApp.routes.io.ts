@@ -1,6 +1,8 @@
 import { DEFAULT_FORMAT_CONFIG, sortEntries } from "./mockApp.shared";
 import { buildExportBody, parseImportedEntries } from "./mockApp.io-formats";
-import { fulfillJson, readQueryFlag, type RouteContext } from "./mockApp.route-utils";
+import { isMockCsv, parseMockCsv } from "./mockApp.io-csv";
+import { diaryOf } from "./mockApp.routes.entry-diaries";
+import { fulfillApiError, fulfillJson, readQueryFlag, type RouteContext } from "./mockApp.route-utils";
 import { importedInlineImages } from "./mockApp.routes.attachments";
 import { exportedAlsoIn, linkImportedEntries } from "./mockApp.import-diaries";
 import type { MockEntry } from "./mockApp.shared";
@@ -28,9 +30,13 @@ export async function handleIoRoutes({
   }
 
   if (pathname === "/api/io/preview") {
-    const payload = request.postDataJSON() as { content: string };
+    const payload = request.postDataJSON() as { content: string; format?: "csv" };
     state.lastPreviewPayload = payload;
-    const importedEntries = parseImportedEntries(payload.content);
+    const importedEntries = readImportedFile(payload);
+    if (!importedEntries) {
+      await fulfillApiError(route, 400, "IMPORT_CSV_NOT_THOUGHTY", "This CSV file is not a Thoughty export");
+      return true;
+    }
 
     await fulfillJson(route, {
       entries: importedEntries.map((entry, index) => ({
@@ -52,9 +58,14 @@ export async function handleIoRoutes({
     const payload = request.postDataJSON() as {
       content: string;
       diaryId?: number | null;
+      format?: "csv";
     };
     state.lastImportPayload = payload;
-    const importedEntries = parseImportedEntries(payload.content);
+    const importedEntries = readImportedFile(payload);
+    if (!importedEntries) {
+      await fulfillApiError(route, 400, "IMPORT_CSV_NOT_THOUGHTY", "This CSV file is not a Thoughty export");
+      return true;
+    }
     const importedAt = new Date().toISOString();
     const named: { entry: MockEntry; names: string[] }[] = [];
 
@@ -70,6 +81,10 @@ export async function handleIoRoutes({
         format: imported.format || "plain",
         diaryId: payload.diaryId ?? 1,
         importedAt,
+        ...(imported.title ? { title: imported.title } : {}),
+        ...(imported.mood ? { mood: imported.mood } : {}),
+        ...(imported.is_favorite ? { is_favorite: true } : {}),
+        ...(imported.is_archived ? { is_archived: true } : {}),
       };
       state.entries.push(entry);
       named.push({ entry, names: imported.alsoInNames });
@@ -95,6 +110,7 @@ export async function handleIoRoutes({
       readQueryFlag(searchParams, "includeVisibility", false),
       readQueryFlag(searchParams, "includeLocation", false),
       (entry) => exportedAlsoIn(state, entry),
+      (entry) => (entry.diaryId ? diaryOf(state, entry.diaryId)?.name : undefined),
     );
 
     await route.fulfill({
@@ -110,4 +126,21 @@ export async function handleIoRoutes({
   }
 
   return false;
+}
+
+type ImportedFileEntry = ReturnType<typeof parseImportedEntries>[number];
+
+/** A file's entries: a Thoughty CSV export (by its header, and required for a file sent as CSV), else JSON; null for a CSV file that is not Thoughty's. */
+function readImportedFile(payload: { content: string; format?: "csv" }): ImportedFileEntry[] | null {
+  if (payload.format !== "csv" && !isMockCsv(payload.content)) {
+    return parseImportedEntries(payload.content);
+  }
+  return (
+    parseMockCsv(payload.content)?.map(({ alsoInNames, diaryName: _diaryName, favorite, archived, ...entry }) => ({
+      ...entry,
+      alsoInNames,
+      ...(favorite ? { is_favorite: true } : {}),
+      ...(archived ? { is_archived: true } : {}),
+    })) ?? null
+  );
 }

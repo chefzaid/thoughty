@@ -56,7 +56,7 @@ const article: HelpArticle = {
     {
       heading: 'Exporting and importing again',
       paragraphs: [
-        'An export lists every diary an entry is in. Importing a Thoughty JSON, Markdown or text export shows each entry in its other diaries again: they are matched by name among your diaries, then the diaries shared with you, and a private diary is made for a name you have none of.',
+        'An export lists every diary an entry is in. Importing any Thoughty export (JSON, Markdown, text, CSV or the Markdown archive) shows each entry in its other diaries again: they are matched by name among your diaries, then the diaries shared with you, and a private diary is made for a name you have none of.',
         'The import summary says how many of those links came back, how many were left out (the diary the entry is imported into, a locked diary, your memoir’s, a diary you cannot write in, or past 10) and which diaries it made.',
       ],
     },

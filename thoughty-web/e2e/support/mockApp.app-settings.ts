@@ -12,6 +12,7 @@ type SetMaintenance = Schemas["SetMaintenanceDto"];
 const LIMITS: readonly Omit<AdminLimit, "value" | "overridden" | "updatedAt" | "updatedBy">[] = [
   { key: "uploadFileMb", unit: "megabytes", default: 5, min: 1, max: 10 },
   { key: "uploadVideoMb", unit: "megabytes", default: 50, min: 5, max: 50 },
+  { key: "importArchiveMb", unit: "megabytes", default: 50, min: 5, max: 50 },
   { key: "pushDevices", unit: "count", default: 10, min: 1, max: 20 },
   { key: "groupMembers", unit: "count", default: 20, min: 3, max: 50 },
   { key: "sharedDiaryMembers", unit: "count", default: 20, min: 2, max: 50 },

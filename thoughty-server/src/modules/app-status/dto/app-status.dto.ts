@@ -45,6 +45,9 @@ export class AppLimitsDto {
   @ApiProperty({ example: 50, description: 'Largest new video, in megabytes' })
   uploadVideoMb!: number;
 
+  @ApiProperty({ example: 50, description: 'Largest ZIP file a Markdown archive import takes, in megabytes' })
+  importArchiveMb!: number;
+
   @ApiProperty({ example: 10, description: 'Devices with the writing reminder on, per writer' })
   pushDevices!: number;
 

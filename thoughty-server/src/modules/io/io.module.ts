@@ -14,6 +14,7 @@ import { IoService } from './io.service';
 import { AppImportService } from './app-import.service';
 import { MarkdownArchiveService } from './markdown-archive.service';
 import { ImportDiaryLinksService } from './import-diary-links.service';
+import { ArchiveImportService } from './archive-import.service';
 
 @Module({
   imports: [
@@ -28,7 +29,7 @@ import { ImportDiaryLinksService } from './import-diary-links.service';
     SharedDiariesModule,
   ],
   controllers: [IoController],
-  providers: [IoService, AppImportService, MarkdownArchiveService, ImportDiaryLinksService],
+  providers: [IoService, AppImportService, MarkdownArchiveService, ImportDiaryLinksService, ArchiveImportService],
   exports: [IoService],
 })
 export class IoModule {}

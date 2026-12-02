@@ -38,7 +38,7 @@ describe('AdminAppSettingsService', () => {
     expect(settings.cacheSeconds).toBe(30);
     expect(settings.announcement).toEqual(expect.objectContaining({ id: 'a1', showing: false, updatedBy: 'owner' }));
     expect(settings.maintenance).toEqual({ readOnly: true, message: 'Back at ten', since: '2026-12-01T09:00:00.000Z', updatedBy: null });
-    expect(settings.limits).toHaveLength(7);
+    expect(settings.limits).toHaveLength(8);
     expect(settings.limits.find((limit) => limit.key === 'pushDevices')).toEqual({
       key: 'pushDevices',
       unit: 'count',

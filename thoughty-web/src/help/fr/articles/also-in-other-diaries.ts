@@ -56,7 +56,7 @@ const article: HelpArticle = {
     {
       heading: 'Exporter puis importer de nouveau',
       paragraphs: [
-        'Un export cite chaque journal où se trouve une entrée. Importer un export Thoughty JSON, Markdown ou texte remet chaque entrée dans ses autres journaux : ils sont retrouvés par leur nom parmi vos journaux, puis les journaux partagés avec vous, et un journal privé est créé pour un nom que vous n’avez pas.',
+        'Un export cite chaque journal où se trouve une entrée. Importer n’importe quel export Thoughty (JSON, Markdown, texte, CSV ou l’archive Markdown) remet chaque entrée dans ses autres journaux : ils sont retrouvés par leur nom parmi vos journaux, puis les journaux partagés avec vous, et un journal privé est créé pour un nom que vous n’avez pas.',
         'Le résumé de l’import dit combien de ces liens sont revenus, combien ont été ignorés (le journal où l’entrée est importée, un journal verrouillé, celui de vos mémoires, un journal où vous ne pouvez pas écrire, ou au-delà de 10) et quels journaux il a créés.',
       ],
     },

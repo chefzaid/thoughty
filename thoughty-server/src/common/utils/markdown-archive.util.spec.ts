@@ -90,6 +90,20 @@ describe('renderArchiveEntry', () => {
     expect(markdown).not.toContain('attachment:');
   });
 
+  it('lists every file in the front matter with its name and type, and whether the text places it', () => {
+    const placed: ArchiveEntry = { ...entry, content: 'Pier ![The pier](attachment:5)' };
+    const markdown = renderArchiveEntry(placed, null, [
+      { id: 5, path: 'attachments/2024-03-05-pier.png', name: 'pier.png', mimetype: 'image/png' },
+      { id: 6, path: 'attachments/2024-03-05-voice.webm', name: 'voice.webm', mimetype: 'audio/webm', transcript: 'Hello' },
+    ]);
+
+    expect(markdown).toContain(
+      'attachments: [{"path":"attachments/2024-03-05-pier.png","name":"pier.png","type":"image/png","inline":true},' +
+        '{"path":"attachments/2024-03-05-voice.webm","name":"voice.webm","type":"audio/webm"}]\n---',
+    );
+    expect(renderArchiveEntry(entry, null, [])).not.toContain('attachments:');
+  });
+
   it('leaves plain-text entries and their attachment list as they are', () => {
     const plain: ArchiveEntry = { ...entry, format: 'plain', content: 'Raw ![x](attachment:5)' };
     const markdown = renderArchiveEntry(plain, null, [{ id: 5, path: 'attachments/a.png', name: 'a.png', mimetype: 'image/png' }]);

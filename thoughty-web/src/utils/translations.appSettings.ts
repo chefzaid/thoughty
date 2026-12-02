@@ -59,6 +59,7 @@ export type AppSettingsTranslationKey =
   | 'adminLimitsIntro'
   | 'adminLimit_uploadFileMb'
   | 'adminLimit_uploadVideoMb'
+  | 'adminLimit_importArchiveMb'
   | 'adminLimit_pushDevices'
   | 'adminLimit_groupMembers'
   | 'adminLimit_sharedDiaryMembers'
@@ -133,6 +134,7 @@ export const appSettingsTranslations: Record<Language, Record<AppSettingsTransla
     adminLimitsIntro: 'Each limit applies to new actions only: lowering one never deletes or hides what writers already have.',
     adminLimit_uploadFileMb: 'Largest file (images, audio, PDF, text)',
     adminLimit_uploadVideoMb: 'Largest video',
+    adminLimit_importArchiveMb: 'Largest Markdown archive (ZIP) to import',
     adminLimit_pushDevices: 'Devices with the writing reminder, per writer',
     adminLimit_groupMembers: 'Writers in a group conversation, its creator included',
     adminLimit_sharedDiaryMembers: 'Writers in a shared diary, its owner and invites included',
@@ -206,6 +208,7 @@ export const appSettingsTranslations: Record<Language, Record<AppSettingsTransla
     adminLimitsIntro: 'Chaque limite s’applique aux nouvelles actions seulement : en baisser une ne supprime ni ne cache rien de ce que les auteurs ont déjà.',
     adminLimit_uploadFileMb: 'Fichier le plus lourd (images, audio, PDF, texte)',
     adminLimit_uploadVideoMb: 'Vidéo la plus lourde',
+    adminLimit_importArchiveMb: 'Archive Markdown (ZIP) la plus lourde à importer',
     adminLimit_pushDevices: 'Appareils avec le rappel d’écriture, par auteur',
     adminLimit_groupMembers: 'Auteurs dans une conversation de groupe, son créateur compris',
     adminLimit_sharedDiaryMembers: 'Auteurs dans un journal partagé, son propriétaire et les invitations compris',

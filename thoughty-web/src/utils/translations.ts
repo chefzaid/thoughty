@@ -1,4 +1,5 @@
 import { apiErrorsTranslations, type ApiErrorTranslationKey } from "./translations.apiErrors";
+import { importApiErrorsTranslations } from "./translations.apiErrors.import";
 import { appImportTranslations, type AppImportTranslationKey } from "./translations.appImport";
 import { memoirTranslations, type MemoirTranslationKey } from "./translations.memoir";
 import { memoirSimpleTranslations, type MemoirSimpleTranslationKey } from "./translations.memoirSimple";
@@ -245,6 +246,7 @@ export type Translations = Record<Language, Record<TranslationKey, string>>;
 export const translations: Translations = {
   en: {
     ...apiErrorsTranslations.en,
+    ...importApiErrorsTranslations.en,
     ...appImportTranslations.en,
     ...readingNotesTranslations.en,
     ...memoirTranslations.en,
@@ -363,6 +365,7 @@ export const translations: Translations = {
   },
   fr: {
     ...apiErrorsTranslations.fr,
+    ...importApiErrorsTranslations.fr,
     ...appImportTranslations.fr,
     ...readingNotesTranslations.fr,
     ...memoirTranslations.fr,
@@ -481,11 +484,7 @@ export const translations: Translations = {
   },
 };
 
-export const getTranslation = (
-  lang: string,
-  key: string,
-  params: TranslationParams = {},
-): string => {
+export const getTranslation = (lang: string, key: string, params: TranslationParams = {}): string => {
   const language = translations[lang as Language] || translations["en"];
   const text = language[key as TranslationKey] || key;
   // A key read from data can be missing at run time (a diary without a visibility); it comes back as it was. Every
@@ -493,7 +492,4 @@ export const getTranslation = (
   return typeof text === "string" ? fillTranslationParams(text, { ...currentAppLimits(), ...params }) : text;
 };
 
-export type TranslationFunction = (
-  key: string,
-  params?: TranslationParams,
-) => string;
+export type TranslationFunction = (key: string, params?: TranslationParams) => string;

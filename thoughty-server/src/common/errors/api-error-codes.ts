@@ -170,6 +170,19 @@ export const API_ERROR_MESSAGES = {
   IMPORT_CONTENT_REQUIRED: 'File content is required',
   IMPORT_FILE_TOO_LARGE: 'File too large',
   IMPORT_TOO_MANY_ENTRIES: 'Too many entries',
+  // 400: a file sent as CSV whose first line is not the header of a Thoughty CSV export (generic CSV is not mapped).
+  IMPORT_CSV_NOT_THOUGHTY: 'This CSV file is not a Thoughty export: its first line is not Thoughty’s header',
+  // 400: a Thoughty CSV file with a quoted field that is never closed (cut short, or edited).
+  IMPORT_CSV_INVALID: 'This CSV file is damaged: a quoted field is never closed',
+  // 400: a Markdown archive import of a file that is not a ZIP archive the API reads (damaged, encrypted, or compressed
+  // another way than stored or deflated).
+  IMPORT_ARCHIVE_INVALID: 'This file is not a ZIP archive Thoughty can read',
+  // 400: a ZIP archive without one Markdown file with Thoughty's front matter (a `date`).
+  IMPORT_ARCHIVE_NOT_THOUGHTY: 'This ZIP file holds no Thoughty entry',
+  // 400: a ZIP archive with a path that would leave its folder (absolute, a drive, a backslash or `..`).
+  IMPORT_ARCHIVE_UNSAFE: 'This ZIP file holds a path outside its folder',
+  // 413: a ZIP archive past the import's limits on files and unpacked sizes (docs/security.md, "Archive imports").
+  IMPORT_ARCHIVE_TOO_LARGE: 'This ZIP file holds too many files or unpacks to too much',
   APP_IMPORT_IN_PROGRESS: 'These entries are already being imported',
   BOOK_COVER_INVALID: 'Cover image must be a PNG or JPEG file no larger than 2 MB.',
   BOOK_TOO_LARGE_FOR_VERSION: 'Generated book is too large to save as a version.',

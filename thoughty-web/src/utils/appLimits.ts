@@ -11,6 +11,7 @@ export type AppLimits = components['schemas']['AppLimitsDto'];
 export const DEFAULT_APP_LIMITS: AppLimits = {
   uploadFileMb: 5,
   uploadVideoMb: 50,
+  importArchiveMb: 50,
   pushDevices: 10,
   groupMembers: 20,
   sharedDiaryMembers: 20,

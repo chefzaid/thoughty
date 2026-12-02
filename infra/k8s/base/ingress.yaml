@@ -52,8 +52,9 @@ spec:
                 port:
                   number: 3001
 ---
-# The attachment upload route alone takes videos of up to 50 MiB (the API's limit); its body cap
-# leaves 1 MiB for the multipart framing. Being the longer, exact path, it wins over /api.
+# The attachment upload route takes videos of up to 50 MiB (the API's limit), and the Markdown archive
+# import routes take archives of up to 50 MiB (`importArchiveMb`); the body cap leaves 1 MiB for the
+# multipart framing. Being the longer, exact paths, they win over /api.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -74,6 +75,20 @@ spec:
       http:
         paths:
           - path: /api/attachments/upload
+            pathType: Exact
+            backend:
+              service:
+                name: thoughty-server
+                port:
+                  number: 3001
+          - path: /api/io/archive/preview
+            pathType: Exact
+            backend:
+              service:
+                name: thoughty-server
+                port:
+                  number: 3001
+          - path: /api/io/archive/import
             pathType: Exact
             backend:
               service:

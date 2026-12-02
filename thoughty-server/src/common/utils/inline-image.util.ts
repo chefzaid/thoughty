@@ -72,6 +72,15 @@ export function inlineImagesToAltText(content: string): string {
   return replaceInlineImages(content, (reference) => reference.alt);
 }
 
+/**
+ * The text of an entry an import brings in with its files: each inline image naming a file the import has yet to store
+ * (`attachment:<file name>`) is kept, to point at the file once it is stored; one naming an attachment ID, which belongs
+ * to another journal, keeps its alt text.
+ */
+export function keepInlineFileReferences(content: string): string {
+  return replaceInlineImages(content, (reference) => (reference.fileName === null ? reference.alt : reference.raw));
+}
+
 export type InlineContentSegment<TImage> =
   | { readonly type: 'text'; readonly text: string }
   | { readonly type: 'image'; readonly image: TImage; readonly alt: string };

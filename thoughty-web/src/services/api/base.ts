@@ -1,6 +1,6 @@
 // Base API utilities for making authenticated requests
 
-import { apiErrorsTranslations, type ApiErrorTranslationKey } from '../../utils/translations.apiErrors';
+import { isApiErrorTranslationKey, type ApiErrorTranslationKey } from '../../utils/translations.apiErrors';
 import { requestAppStatusCheck } from '../../utils/appStatusCheck';
 import { CONTENT_UNLOCK_HEADER, getContentUnlockToken } from './contentUnlockToken';
 
@@ -75,7 +75,7 @@ const codeKeyFromPayload = (payload: unknown): ApiErrorTranslationKey | null => 
     return null;
   }
   const key = `apiError_${code}`;
-  return Object.hasOwn(apiErrorsTranslations.en, key) ? (key as ApiErrorTranslationKey) : null;
+  return isApiErrorTranslationKey(key) ? key : null;
 };
 
 /** The translation key of a failed request's error `code` (`apiError_<CODE>`), when the app knows that code. */

@@ -6,6 +6,7 @@ import { IoController } from './io.controller';
 import { IoService } from './io.service';
 import { AppImportService } from './app-import.service';
 import { MarkdownArchiveService } from './markdown-archive.service';
+import { ArchiveImportService } from './archive-import.service';
 
 const utcToday = () => new Date().toISOString().slice(0, 10);
 
@@ -18,6 +19,7 @@ describe('IoController query flags over HTTP', () => {
       { provide: IoService, useValue: ioService },
       { provide: AppImportService, useValue: {} },
       { provide: MarkdownArchiveService, useValue: {} },
+      { provide: ArchiveImportService, useValue: {} },
       accountActivityProvider(),
     ]);
   });

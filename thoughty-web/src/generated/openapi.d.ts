@@ -1723,6 +1723,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/io/archive/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview the import of a Thoughty Markdown archive (the ZIP file the export makes)
+         * @description The archive goes to a temporary file as it arrives, up to 50 MB (`importArchiveMb` in Admin › Limits sets the limit in effect). Its directory is checked before anything is unpacked: at most 30,000 files, 512 MB unpacked in all, 50 MB per file and 5 MB per entry file, and no path outside its folder (docs/security.md, "Archive imports").
+         */
+        post: operations["IoController_previewArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/io/archive/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import a Thoughty Markdown archive (the ZIP file the export makes), its attachments included
+         * @description The archive goes to a temporary file as it arrives, up to 50 MB (`importArchiveMb` in Admin › Limits sets the limit in effect). Its directory is checked before anything is unpacked: at most 30,000 files, 512 MB unpacked in all, 50 MB per file and 5 MB per entry file, and no path outside its folder (docs/security.md, "Archive imports").
+         */
+        post: operations["IoController_importArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/attachments/upload": {
         parameters: {
             query?: never;
@@ -9828,12 +9868,18 @@ export interface components {
         /**
          * @example {
          *       "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+         *       "format": "csv",
          *       "diaryId": 1
          *     }
          */
         PreviewImportDto: {
             /** @description File content to preview */
             content: string;
+            /**
+             * @description The file is CSV (by its extension): it must then be a Thoughty CSV export, by its header. Every other file is recognized by its content
+             * @enum {string}
+             */
+            format?: "csv";
             /** @description Diary ID: one of the writer’s own, or one shared with them (its entries come in private, as the importer’s) */
             diaryId?: number;
         };
@@ -9861,7 +9907,9 @@ export interface components {
          *       "diaryName": "Daily Journal",
          *       "alsoIn": [
          *         "example"
-         *       ]
+         *       ],
+         *       "isFavorite": true,
+         *       "isArchived": true
          *     }
          */
         PreviewEntryDto: {
@@ -9889,6 +9937,10 @@ export interface components {
             diaryName?: string;
             /** @description The other diaries the file names for this entry (ADR 0027): the import shows it there again */
             alsoIn?: string[];
+            /** @description Marked as a favourite (a CSV export or a Markdown archive says so) */
+            isFavorite?: boolean;
+            /** @description Archived (a CSV export or a Markdown archive says so) */
+            isArchived?: boolean;
         };
         /**
          * @example {
@@ -9928,7 +9980,9 @@ export interface components {
          *           "diaryName": "Daily Journal",
          *           "alsoIn": [
          *             "example"
-         *           ]
+         *           ],
+         *           "isFavorite": true,
+         *           "isArchived": true
          *         }
          *       ],
          *       "totalCount": 3,
@@ -9950,6 +10004,7 @@ export interface components {
         /**
          * @example {
          *       "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+         *       "format": "csv",
          *       "skipDuplicates": true,
          *       "diaryId": 1
          *     }
@@ -9957,6 +10012,11 @@ export interface components {
         ImportDto: {
             /** @description File content to import */
             content: string;
+            /**
+             * @description The file is CSV (by its extension): it must then be a Thoughty CSV export, by its header. Every other file is recognized by its content
+             * @enum {string}
+             */
+            format?: "csv";
             /**
              * @description Skip duplicate entries
              * @default true
@@ -10172,6 +10232,107 @@ export interface components {
          */
         ImportAttachmentsResponseDto: {
             attachments: components["schemas"]["ImportedAttachmentDto"][];
+        };
+        /**
+         * @example {
+         *       "entries": [
+         *         {
+         *           "date": "2026-10-21",
+         *           "index": 1,
+         *           "title": "June reflections",
+         *           "timeOfDay": "08:30",
+         *           "mood": 1,
+         *           "feelings": [
+         *             "example"
+         *           ],
+         *           "location": {
+         *             "name": "Jardin du Luxembourg, Paris",
+         *             "latitude": 48.8462,
+         *             "longitude": 2.3372
+         *           },
+         *           "tags": [
+         *             "reflection"
+         *           ],
+         *           "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+         *           "format": "plain",
+         *           "visibility": "public",
+         *           "diaryName": "Daily Journal",
+         *           "alsoIn": [
+         *             "example"
+         *           ],
+         *           "isFavorite": true,
+         *           "isArchived": true
+         *         }
+         *       ],
+         *       "totalCount": 3,
+         *       "duplicates": [
+         *         {
+         *           "date": "2026-10-21",
+         *           "content": "Today I wrote a thoughtful journal entry about focus and calm."
+         *         }
+         *       ],
+         *       "duplicateCount": 3,
+         *       "fileCount": 3
+         *     }
+         */
+        ArchivePreviewResponseDto: {
+            entries: components["schemas"]["PreviewEntryDto"][];
+            totalCount: number;
+            duplicates: components["schemas"]["PreviewDuplicateDto"][];
+            duplicateCount: number;
+            /**
+             * @description Files of the archive its entries name, which the import attaches to them again
+             * @example 3
+             */
+            fileCount: number;
+        };
+        /**
+         * @example {
+         *       "success": true,
+         *       "importedCount": 3,
+         *       "skippedCount": 3,
+         *       "totalProcessed": 1,
+         *       "alsoInLinkedCount": 3,
+         *       "alsoInSkippedCount": 0,
+         *       "createdDiaries": [
+         *         "Family"
+         *       ],
+         *       "attachedCount": 3,
+         *       "attachmentsSkippedCount": 0
+         *     }
+         */
+        ArchiveImportResponseDto: {
+            success: boolean;
+            importedCount: number;
+            skippedCount: number;
+            totalProcessed: number;
+            /**
+             * @description Links to the other diaries the file named for its entries (`alsoIn`, ADR 0027) made again
+             * @example 3
+             */
+            alsoInLinkedCount: number;
+            /**
+             * @description Links to other diaries left out: the entry’s own home, a locked diary or home, the memoir’s diary, a diary you may not write in, or past the 10 other diaries an entry may be in
+             * @example 0
+             */
+            alsoInSkippedCount: number;
+            /**
+             * @description Diaries the import created for names the file gave that none of yours had
+             * @example [
+             *       "Family"
+             *     ]
+             */
+            createdDiaries: string[];
+            /**
+             * @description Files attached to the imported entries again
+             * @example 3
+             */
+            attachedCount: number;
+            /**
+             * @description Files left out: of a type Thoughty does not store, over the size limit in effect for their type (Admin › Limits), or a video whose bytes are not one
+             * @example 0
+             */
+            attachmentsSkippedCount: number;
         };
         /**
          * @example {
@@ -13339,7 +13500,7 @@ export interface components {
              * @example pushDevices
              * @enum {string}
              */
-            key: "uploadFileMb" | "uploadVideoMb" | "pushDevices" | "groupMembers" | "sharedDiaryMembers" | "diaryInvitesPerHour" | "messageRequestsPerHour";
+            key: "uploadFileMb" | "uploadVideoMb" | "importArchiveMb" | "pushDevices" | "groupMembers" | "sharedDiaryMembers" | "diaryInvitesPerHour" | "messageRequestsPerHour";
             /**
              * @description megabytes of one file, a number of writers or devices, or actions per hour per account
              * @example count
@@ -13572,6 +13733,7 @@ export interface components {
          * @example {
          *       "uploadFileMb": 5,
          *       "uploadVideoMb": 50,
+         *       "importArchiveMb": 50,
          *       "pushDevices": 10,
          *       "groupMembers": 20,
          *       "sharedDiaryMembers": 20,
@@ -13590,6 +13752,11 @@ export interface components {
              * @example 50
              */
             uploadVideoMb: number;
+            /**
+             * @description Largest ZIP file a Markdown archive import takes, in megabytes
+             * @example 50
+             */
+            importArchiveMb: number;
             /**
              * @description Devices with the writing reminder on, per writer
              * @example 10
@@ -13635,6 +13802,7 @@ export interface components {
          *       "limits": {
          *         "uploadFileMb": 5,
          *         "uploadVideoMb": 50,
+         *         "importArchiveMb": 50,
          *         "pushDevices": 10,
          *         "groupMembers": 20,
          *         "sharedDiaryMembers": 20,
@@ -17301,7 +17469,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
         /**
          * @example {
          *       "statusCode": 401,
@@ -25217,6 +25385,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+                 *       "format": "csv",
                  *       "diaryId": 1
                  *     }
                  */
@@ -25256,7 +25425,9 @@ export interface operations {
                      *           "diaryName": "Daily Journal",
                      *           "alsoIn": [
                      *             "example"
-                     *           ]
+                     *           ],
+                     *           "isFavorite": true,
+                     *           "isArchived": true
                      *         }
                      *       ],
                      *       "totalCount": 3,
@@ -25286,6 +25457,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+                 *       "format": "csv",
                  *       "skipDuplicates": true,
                  *       "diaryId": 1
                  *     }
@@ -25425,6 +25597,121 @@ export interface operations {
                      *     }
                      */
                     "application/json": components["schemas"]["ImportAttachmentsResponseDto"];
+                };
+            };
+        };
+    };
+    IoController_previewArchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    diaryId?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Entries found, duplicates and files to attach */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "entries": [
+                     *         {
+                     *           "date": "2026-10-21",
+                     *           "index": 1,
+                     *           "title": "June reflections",
+                     *           "timeOfDay": "08:30",
+                     *           "mood": 1,
+                     *           "feelings": [
+                     *             "example"
+                     *           ],
+                     *           "location": {
+                     *             "name": "Jardin du Luxembourg, Paris",
+                     *             "latitude": 48.8462,
+                     *             "longitude": 2.3372
+                     *           },
+                     *           "tags": [
+                     *             "reflection"
+                     *           ],
+                     *           "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+                     *           "format": "plain",
+                     *           "visibility": "public",
+                     *           "diaryName": "Daily Journal",
+                     *           "alsoIn": [
+                     *             "example"
+                     *           ],
+                     *           "isFavorite": true,
+                     *           "isArchived": true
+                     *         }
+                     *       ],
+                     *       "totalCount": 3,
+                     *       "duplicates": [
+                     *         {
+                     *           "date": "2026-10-21",
+                     *           "content": "Today I wrote a thoughtful journal entry about focus and calm."
+                     *         }
+                     *       ],
+                     *       "duplicateCount": 3,
+                     *       "fileCount": 3
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ArchivePreviewResponseDto"];
+                };
+            };
+        };
+    };
+    IoController_importArchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    diaryId?: number;
+                    /** @default true */
+                    skipDuplicates?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Import results, with the files attached again */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "importedCount": 3,
+                     *       "skippedCount": 3,
+                     *       "totalProcessed": 1,
+                     *       "alsoInLinkedCount": 3,
+                     *       "alsoInSkippedCount": 0,
+                     *       "createdDiaries": [
+                     *         "Family"
+                     *       ],
+                     *       "attachedCount": 3,
+                     *       "attachmentsSkippedCount": 0
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ArchiveImportResponseDto"];
                 };
             };
         };
@@ -31951,7 +32238,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                key: "uploadFileMb" | "uploadVideoMb" | "pushDevices" | "groupMembers" | "sharedDiaryMembers" | "diaryInvitesPerHour" | "messageRequestsPerHour";
+                key: "uploadFileMb" | "uploadVideoMb" | "importArchiveMb" | "pushDevices" | "groupMembers" | "sharedDiaryMembers" | "diaryInvitesPerHour" | "messageRequestsPerHour";
             };
             cookie?: never;
         };
@@ -32051,7 +32338,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                key: "uploadFileMb" | "uploadVideoMb" | "pushDevices" | "groupMembers" | "sharedDiaryMembers" | "diaryInvitesPerHour" | "messageRequestsPerHour";
+                key: "uploadFileMb" | "uploadVideoMb" | "importArchiveMb" | "pushDevices" | "groupMembers" | "sharedDiaryMembers" | "diaryInvitesPerHour" | "messageRequestsPerHour";
             };
             cookie?: never;
         };
@@ -32196,6 +32483,7 @@ export interface operations {
                      *       "limits": {
                      *         "uploadFileMb": 5,
                      *         "uploadVideoMb": 50,
+                     *         "importArchiveMb": 50,
                      *         "pushDevices": 10,
                      *         "groupMembers": 20,
                      *         "sharedDiaryMembers": 20,

@@ -104,6 +104,14 @@ export class PreviewImportDto {
   @IsString()
   content: string;
 
+  @ApiPropertyOptional({
+    enum: ['csv'],
+    description: 'The file is CSV (by its extension): it must then be a Thoughty CSV export, by its header. Every other file is recognized by its content',
+  })
+  @IsOptional()
+  @IsIn(['csv'])
+  format?: 'csv';
+
   @ApiPropertyOptional({ description: 'Diary ID: one of the writer’s own, or one shared with them (its entries come in private, as the importer’s)' })
   @IsOptional()
   @StrictInt()
@@ -114,6 +122,14 @@ export class ImportDto {
   @ApiProperty({ description: 'File content to import' })
   @IsString()
   content: string;
+
+  @ApiPropertyOptional({
+    enum: ['csv'],
+    description: 'The file is CSV (by its extension): it must then be a Thoughty CSV export, by its header. Every other file is recognized by its content',
+  })
+  @IsOptional()
+  @IsIn(['csv'])
+  format?: 'csv';
 
   @ApiPropertyOptional({ description: 'Skip duplicate entries', default: true })
   @IsOptional()
@@ -166,6 +182,12 @@ export class PreviewEntryDto {
 
   @ApiPropertyOptional({ type: [String], description: 'The other diaries the file names for this entry (ADR 0027): the import shows it there again' })
   alsoIn?: string[];
+
+  @ApiPropertyOptional({ description: 'Marked as a favourite (a CSV export or a Markdown archive says so)' })
+  isFavorite?: boolean;
+
+  @ApiPropertyOptional({ description: 'Archived (a CSV export or a Markdown archive says so)' })
+  isArchived?: boolean;
 }
 
 /** An entry in the file that is already in the journal. */

@@ -26,9 +26,9 @@ const article: HelpArticle = {
     {
       heading: 'Which format to choose',
       paragraphs: [
-        'Text, JSON, Markdown and CSV hold your entries as text, to keep or to import elsewhere; Thoughty can import the first three again. A picture placed in an entry stays a reference to the file, not the picture itself.',
+        'Text, JSON, Markdown and CSV hold your entries as text, to keep or to import elsewhere; Thoughty imports each of them again. A picture placed in an entry stays a reference to the file, not the picture itself. CSV keeps the most of them: with its favourite and archived columns, it brings every entry back as it was, apart from its files and place.',
         'PDF, EPUB and HTML make a document to read, grouped by month, with the pictures your entries place in their text.',
-        '**Markdown folder with attachments (.zip)** makes one Markdown file per entry, in a folder per diary and year, with your files beside them. It opens as it is in editors such as Obsidian.',
+        '**Markdown folder with attachments (.zip)** makes one Markdown file per entry, in a folder per diary and year, with your files beside them. It opens as it is in editors such as Obsidian, and Thoughty imports it back whole, files included.',
       ],
     },
   ],

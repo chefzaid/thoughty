@@ -1,6 +1,7 @@
 import type { components } from '../generated/openapi';
 import { PASSWORD_SYMBOLS } from './passwordRule';
 import type { Language } from './translations';
+import { importApiErrorsTranslations, type ImportApiErrorTranslationKey } from './translations.apiErrors.import';
 
 /** The stable `code` the API sends with each error (docs/architecture.md, "API error codes"). */
 export type ApiErrorCode = components['schemas']['ApiErrorCode'];
@@ -8,7 +9,8 @@ export type ApiErrorCode = components['schemas']['ApiErrorCode'];
 /** One key per API error code, so a code added on the server fails the type check until it is translated. */
 export type ApiErrorTranslationKey = `apiError_${ApiErrorCode}`;
 
-export const apiErrorsTranslations: Record<Language, Record<ApiErrorTranslationKey, string>> = {
+/** Every code but the imports', which `translations.apiErrors.import.ts` translates. */
+export const apiErrorsTranslations: Record<Language, Record<Exclude<ApiErrorTranslationKey, ImportApiErrorTranslationKey>, string>> = {
   en: {
     apiError_VALIDATION_FAILED: 'Some of the details sent are missing or invalid.',
     apiError_UNAUTHORIZED: 'Please sign in again.',
@@ -131,10 +133,6 @@ export const apiErrorsTranslations: Record<Language, Record<ApiErrorTranslationK
     apiError_TRANSCRIPTION_FAILED: 'The recording could not be transcribed. Try again later.',
     apiError_TRANSCRIPT_LOCAL_DIARY_ONLY: 'Only a recording in a diary set to your own model keeps a transcript made by it. Reload the page to see this diary’s AI setting.',
     apiError_TRANSCRIPT_TOO_LONG: 'This transcript is longer than Thoughty keeps (50,000 characters). Transcribe a shorter recording.',
-    apiError_IMPORT_CONTENT_REQUIRED: 'The file to import is empty.',
-    apiError_IMPORT_FILE_TOO_LARGE: 'This file is larger than the import limit.',
-    apiError_IMPORT_TOO_MANY_ENTRIES: 'This file has more entries than one import allows. Split it and try again.',
-    apiError_APP_IMPORT_IN_PROGRESS: 'These entries are already being imported.',
     apiError_BOOK_COVER_INVALID: 'The cover image must be a valid PNG or JPEG file within the size limits.',
     apiError_BOOK_TOO_LARGE_FOR_VERSION: 'This book is too large to save as a version.',
     apiError_BOOK_VERSION_NOT_FOUND: 'This book version could not be found.',
@@ -372,10 +370,6 @@ export const apiErrorsTranslations: Record<Language, Record<ApiErrorTranslationK
     apiError_TRANSCRIPTION_FAILED: 'L’enregistrement n’a pas pu être transcrit. Réessayez plus tard.',
     apiError_TRANSCRIPT_LOCAL_DIARY_ONLY: 'Seul un enregistrement d’un journal réglé sur votre propre modèle garde une transcription faite par celui-ci. Rechargez la page pour voir le réglage d’IA de ce journal.',
     apiError_TRANSCRIPT_TOO_LONG: 'Cette transcription dépasse ce que Thoughty conserve (50 000 caractères). Transcrivez un enregistrement plus court.',
-    apiError_IMPORT_CONTENT_REQUIRED: 'Le fichier à importer est vide.',
-    apiError_IMPORT_FILE_TOO_LARGE: 'Ce fichier dépasse la taille maximale d’import.',
-    apiError_IMPORT_TOO_MANY_ENTRIES: 'Ce fichier contient plus d’entrées qu’un seul import ne le permet. Divisez-le et réessayez.',
-    apiError_APP_IMPORT_IN_PROGRESS: 'Ces entrées sont déjà en cours d’import.',
     apiError_BOOK_COVER_INVALID: 'L’image de couverture doit être un fichier PNG ou JPEG valide, dans les limites de taille.',
     apiError_BOOK_TOO_LARGE_FOR_VERSION: 'Ce livre est trop volumineux pour être enregistré comme version.',
     apiError_BOOK_VERSION_NOT_FOUND: 'Cette version du livre est introuvable.',
@@ -492,3 +486,8 @@ export const apiErrorsTranslations: Record<Language, Record<ApiErrorTranslationK
     apiError_DIARY_DELETE_CHOICE_REQUIRED: 'Choisissez ce que deviennent vos entrées de ce journal avant de le supprimer.',
   },
 };
+
+/** Whether the app translates this key: an API error code it knows, from either table. */
+export function isApiErrorTranslationKey(key: string): key is ApiErrorTranslationKey {
+  return Object.hasOwn(apiErrorsTranslations.en, key) || Object.hasOwn(importApiErrorsTranslations.en, key);
+}

@@ -1,3 +1,5 @@
+import { buildMockArchive } from "./mockApp.io-archive";
+import { buildMockCsv } from "./mockApp.io-csv";
 import type { MockEntry } from "./mockApp.shared";
 
 // The journal file formats the mock API reads on import and writes on export.
@@ -47,9 +49,14 @@ export function buildExportBody(
   includeVisibility = false,
   includeLocation = false,
   alsoInOf: (entry: MockEntry) => string[] = () => [],
-): { contentType: string; body: string; extension: string } {
+  diaryNameOf: (entry: MockEntry) => string | undefined = () => undefined,
+): { contentType: string; body: string | Buffer; extension: string } {
   if (format === "zip") {
-    return { contentType: "application/zip", extension: "zip", body: "PK mock archive" };
+    return { contentType: "application/zip", extension: "zip", body: buildMockArchive(entries, diaryNameOf, alsoInOf) };
+  }
+
+  if (format === "csv") {
+    return { contentType: "text/csv; charset=utf-8", extension: "csv", body: buildMockCsv(entries, includeVisibility, diaryNameOf, alsoInOf) };
   }
 
   if (format === "json") {

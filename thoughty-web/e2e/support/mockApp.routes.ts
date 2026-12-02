@@ -5,6 +5,7 @@ import { handleCloudSyncRoutes } from "./mockApp.routes.cloud-sync";
 import { handleAiCredentialRoutes } from "./mockApp.routes.ai-credentials";
 import { handleEntriesRoutes } from "./mockApp.routes.entries";
 import { handleIoRoutes } from "./mockApp.routes.io";
+import { handleIoArchiveRoutes } from "./mockApp.routes.io-archive";
 import { handleBookRoutes } from "./mockApp.routes.books";
 import { handleReferenceRoutes } from "./mockApp.routes.reference";
 import { handleDiaryRoutes } from "./mockApp.routes.diaries";
@@ -414,7 +415,7 @@ export async function registerMockAppRoutes(page: Page, state: MockAppState) {
     if (await handleEntryChatRoutes(context)) {
       return;
     }
-    if (await handleIoRoutes(context)) {
+    if (await handleIoRoutes(context) || await handleIoArchiveRoutes(context)) {
       return;
     }
     if (await handleBookRoutes(context)) {

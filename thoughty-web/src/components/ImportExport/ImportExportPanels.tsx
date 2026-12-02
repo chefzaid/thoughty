@@ -1,6 +1,7 @@
 import type { ChangeEvent, ReactNode, RefObject } from 'react';
 import type { ImportExportFormat, ImportExportSection, TranslationFunction } from '../../types';
 import { EXPORT_FORMAT_OPTIONS, type FormatConfig, type PreviewData } from './ImportExport.types';
+import { useAppLimits } from '../../utils/appLimits';
 import './ImportExportPanels.css';
 
 const DATE_FORMAT_OPTIONS = ['YYYY-MM-DD', 'DD-MM-YYYY', 'MM-DD-YYYY', 'YYYY/MM/DD', 'DD/MM/YYYY'] as const;
@@ -145,13 +146,22 @@ export function ImportSection({
     cloudImportContent?: ReactNode;
     t: TranslationFunction;
 }>) {
+    const { importArchiveMb } = useAppLimits();
     return (
         <section ref={sectionRef} className={`io-section ${activeSection === 'import' ? 'is-route-target' : ''}`} id="import-section">
             <h2>{t('import')}</h2>
-            <p className="section-description">{t('importDescription', { diaryName: diaryName || '' })}</p>
+            <p className="section-description">
+                {t('importDescription', { diaryName: diaryName || '' })} <span id="file-input-types">{t('importFileTypes', { importArchiveMb })}</span>
+            </p>
 
             <div className="file-upload">
-                <input type="file" id="file-input" accept=".txt,.json,.md" onChange={onFileSelect} />
+                <input
+                    type="file"
+                    id="file-input"
+                    accept=".txt,.json,.md,.csv,.zip"
+                    aria-describedby="file-input-types"
+                    onChange={onFileSelect}
+                />
                 <label htmlFor="file-input" className="file-label">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -172,6 +182,12 @@ export function ImportSection({
                             <span className="stat-value">{preview.duplicateCount}</span>
                             <span className="stat-label">{t('duplicatesFound')}</span>
                         </div>
+                        {preview.fileCount !== undefined && (
+                            <div className="stat">
+                                <span className="stat-value">{preview.fileCount}</span>
+                                <span className="stat-label">{t('filesFound')}</span>
+                            </div>
+                        )}
                     </div>
 
                     {preview.duplicateCount > 0 && (

@@ -26,6 +26,7 @@ describe('app limits', () => {
     expect(effectiveLimits(new Map([['limit.groupMembers', '8'], ['limit.unknown', '3']]))).toEqual({
       uploadFileMb: 5,
       uploadVideoMb: 50,
+      importArchiveMb: 50,
       pushDevices: 10,
       groupMembers: 8,
       sharedDiaryMembers: 20,

@@ -9605,6 +9605,7 @@
               },
               "example": {
                 "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+                "format": "csv",
                 "diaryId": 1
               }
             }
@@ -9643,7 +9644,9 @@
                       "diaryName": "Daily Journal",
                       "alsoIn": [
                         "example"
-                      ]
+                      ],
+                      "isFavorite": true,
+                      "isArchived": true
                     }
                   ],
                   "totalCount": 3,
@@ -9683,6 +9686,7 @@
               },
               "example": {
                 "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+                "format": "csv",
                 "skipDuplicates": true,
                 "diaryId": 1
               }
@@ -9863,6 +9867,163 @@
           }
         ],
         "summary": "Attach photos and recordings from an app import to their entries",
+        "tags": [
+          "Import/Export"
+        ]
+      }
+    },
+    "/api/io/archive/preview": {
+      "post": {
+        "description": "The archive goes to a temporary file as it arrives, up to 50 MB (`importArchiveMb` in Admin › Limits sets the limit in effect). Its directory is checked before anything is unpacked: at most 30,000 files, 512 MB unpacked in all, 50 MB per file and 5 MB per entry file, and no path outside its folder (docs/security.md, \"Archive imports\").",
+        "operationId": "IoController_previewArchive",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "diaryId": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Entries found, duplicates and files to attach",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchivePreviewResponseDto"
+                },
+                "example": {
+                  "entries": [
+                    {
+                      "date": "2026-10-21",
+                      "index": 1,
+                      "title": "June reflections",
+                      "timeOfDay": "08:30",
+                      "mood": 1,
+                      "feelings": [
+                        "example"
+                      ],
+                      "location": {
+                        "name": "Jardin du Luxembourg, Paris",
+                        "latitude": 48.8462,
+                        "longitude": 2.3372
+                      },
+                      "tags": [
+                        "reflection"
+                      ],
+                      "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+                      "format": "plain",
+                      "visibility": "public",
+                      "diaryName": "Daily Journal",
+                      "alsoIn": [
+                        "example"
+                      ],
+                      "isFavorite": true,
+                      "isArchived": true
+                    }
+                  ],
+                  "totalCount": 3,
+                  "duplicates": [
+                    {
+                      "date": "2026-10-21",
+                      "content": "Today I wrote a thoughtful journal entry about focus and calm."
+                    }
+                  ],
+                  "duplicateCount": 3,
+                  "fileCount": 3
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Preview the import of a Thoughty Markdown archive (the ZIP file the export makes)",
+        "tags": [
+          "Import/Export"
+        ]
+      }
+    },
+    "/api/io/archive/import": {
+      "post": {
+        "description": "The archive goes to a temporary file as it arrives, up to 50 MB (`importArchiveMb` in Admin › Limits sets the limit in effect). Its directory is checked before anything is unpacked: at most 30,000 files, 512 MB unpacked in all, 50 MB per file and 5 MB per entry file, and no path outside its folder (docs/security.md, \"Archive imports\").",
+        "operationId": "IoController_importArchive",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "diaryId": {
+                    "type": "integer"
+                  },
+                  "skipDuplicates": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Import results, with the files attached again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveImportResponseDto"
+                },
+                "example": {
+                  "success": true,
+                  "importedCount": 3,
+                  "skippedCount": 3,
+                  "totalProcessed": 1,
+                  "alsoInLinkedCount": 3,
+                  "alsoInSkippedCount": 0,
+                  "createdDiaries": [
+                    "Family"
+                  ],
+                  "attachedCount": 3,
+                  "attachmentsSkippedCount": 0
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Import a Thoughty Markdown archive (the ZIP file the export makes), its attachments included",
         "tags": [
           "Import/Export"
         ]
@@ -18597,6 +18758,7 @@
               "enum": [
                 "uploadFileMb",
                 "uploadVideoMb",
+                "importArchiveMb",
                 "pushDevices",
                 "groupMembers",
                 "sharedDiaryMembers",
@@ -18721,6 +18883,7 @@
               "enum": [
                 "uploadFileMb",
                 "uploadVideoMb",
+                "importArchiveMb",
                 "pushDevices",
                 "groupMembers",
                 "sharedDiaryMembers",
@@ -18878,6 +19041,7 @@
                   "limits": {
                     "uploadFileMb": 5,
                     "uploadVideoMb": 50,
+                    "importArchiveMb": 50,
                     "pushDevices": 10,
                     "groupMembers": 20,
                     "sharedDiaryMembers": 20,
@@ -35761,6 +35925,13 @@
             "type": "string",
             "description": "File content to preview"
           },
+          "format": {
+            "type": "string",
+            "enum": [
+              "csv"
+            ],
+            "description": "The file is CSV (by its extension): it must then be a Thoughty CSV export, by its header. Every other file is recognized by its content"
+          },
           "diaryId": {
             "type": "number",
             "description": "Diary ID: one of the writer’s own, or one shared with them (its entries come in private, as the importer’s)"
@@ -35771,6 +35942,7 @@
         ],
         "example": {
           "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+          "format": "csv",
           "diaryId": 1
         }
       },
@@ -35845,6 +36017,14 @@
             "items": {
               "type": "string"
             }
+          },
+          "isFavorite": {
+            "type": "boolean",
+            "description": "Marked as a favourite (a CSV export or a Markdown archive says so)"
+          },
+          "isArchived": {
+            "type": "boolean",
+            "description": "Archived (a CSV export or a Markdown archive says so)"
           }
         },
         "required": [
@@ -35877,7 +36057,9 @@
           "diaryName": "Daily Journal",
           "alsoIn": [
             "example"
-          ]
+          ],
+          "isFavorite": true,
+          "isArchived": true
         }
       },
       "PreviewDuplicateDto": {
@@ -35954,7 +36136,9 @@
               "diaryName": "Daily Journal",
               "alsoIn": [
                 "example"
-              ]
+              ],
+              "isFavorite": true,
+              "isArchived": true
             }
           ],
           "totalCount": 3,
@@ -35974,6 +36158,13 @@
             "type": "string",
             "description": "File content to import"
           },
+          "format": {
+            "type": "string",
+            "enum": [
+              "csv"
+            ],
+            "description": "The file is CSV (by its extension): it must then be a Thoughty CSV export, by its header. Every other file is recognized by its content"
+          },
           "skipDuplicates": {
             "type": "boolean",
             "description": "Skip duplicate entries",
@@ -35989,6 +36180,7 @@
         ],
         "example": {
           "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+          "format": "csv",
           "skipDuplicates": true,
           "diaryId": 1
         }
@@ -36330,6 +36522,152 @@
               "originalFilename": "Daily Journal"
             }
           ]
+        }
+      },
+      "ArchivePreviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreviewEntryDto"
+            }
+          },
+          "totalCount": {
+            "type": "number"
+          },
+          "duplicates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreviewDuplicateDto"
+            }
+          },
+          "duplicateCount": {
+            "type": "number"
+          },
+          "fileCount": {
+            "type": "number",
+            "description": "Files of the archive its entries name, which the import attaches to them again",
+            "example": 3
+          }
+        },
+        "required": [
+          "entries",
+          "totalCount",
+          "duplicates",
+          "duplicateCount",
+          "fileCount"
+        ],
+        "example": {
+          "entries": [
+            {
+              "date": "2026-10-21",
+              "index": 1,
+              "title": "June reflections",
+              "timeOfDay": "08:30",
+              "mood": 1,
+              "feelings": [
+                "example"
+              ],
+              "location": {
+                "name": "Jardin du Luxembourg, Paris",
+                "latitude": 48.8462,
+                "longitude": 2.3372
+              },
+              "tags": [
+                "reflection"
+              ],
+              "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+              "format": "plain",
+              "visibility": "public",
+              "diaryName": "Daily Journal",
+              "alsoIn": [
+                "example"
+              ],
+              "isFavorite": true,
+              "isArchived": true
+            }
+          ],
+          "totalCount": 3,
+          "duplicates": [
+            {
+              "date": "2026-10-21",
+              "content": "Today I wrote a thoughtful journal entry about focus and calm."
+            }
+          ],
+          "duplicateCount": 3,
+          "fileCount": 3
+        }
+      },
+      "ArchiveImportResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "importedCount": {
+            "type": "number"
+          },
+          "skippedCount": {
+            "type": "number"
+          },
+          "totalProcessed": {
+            "type": "number"
+          },
+          "alsoInLinkedCount": {
+            "type": "number",
+            "description": "Links to the other diaries the file named for its entries (`alsoIn`, ADR 0027) made again",
+            "example": 3
+          },
+          "alsoInSkippedCount": {
+            "type": "number",
+            "description": "Links to other diaries left out: the entry’s own home, a locked diary or home, the memoir’s diary, a diary you may not write in, or past the 10 other diaries an entry may be in",
+            "example": 0
+          },
+          "createdDiaries": {
+            "description": "Diaries the import created for names the file gave that none of yours had",
+            "example": [
+              "Family"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attachedCount": {
+            "type": "number",
+            "description": "Files attached to the imported entries again",
+            "example": 3
+          },
+          "attachmentsSkippedCount": {
+            "type": "number",
+            "description": "Files left out: of a type Thoughty does not store, over the size limit in effect for their type (Admin › Limits), or a video whose bytes are not one",
+            "example": 0
+          }
+        },
+        "required": [
+          "success",
+          "importedCount",
+          "skippedCount",
+          "totalProcessed",
+          "alsoInLinkedCount",
+          "alsoInSkippedCount",
+          "createdDiaries",
+          "attachedCount",
+          "attachmentsSkippedCount"
+        ],
+        "example": {
+          "success": true,
+          "importedCount": 3,
+          "skippedCount": 3,
+          "totalProcessed": 1,
+          "alsoInLinkedCount": 3,
+          "alsoInSkippedCount": 0,
+          "createdDiaries": [
+            "Family"
+          ],
+          "attachedCount": 3,
+          "attachmentsSkippedCount": 0
         }
       },
       "LinkAttachmentDto": {
@@ -41397,6 +41735,7 @@
             "enum": [
               "uploadFileMb",
               "uploadVideoMb",
+              "importArchiveMb",
               "pushDevices",
               "groupMembers",
               "sharedDiaryMembers",
@@ -41763,6 +42102,11 @@
             "example": 50,
             "description": "Largest new video, in megabytes"
           },
+          "importArchiveMb": {
+            "type": "number",
+            "example": 50,
+            "description": "Largest ZIP file a Markdown archive import takes, in megabytes"
+          },
           "pushDevices": {
             "type": "number",
             "example": 10,
@@ -41792,6 +42136,7 @@
         "required": [
           "uploadFileMb",
           "uploadVideoMb",
+          "importArchiveMb",
           "pushDevices",
           "groupMembers",
           "sharedDiaryMembers",
@@ -41801,6 +42146,7 @@
         "example": {
           "uploadFileMb": 5,
           "uploadVideoMb": 50,
+          "importArchiveMb": 50,
           "pushDevices": 10,
           "groupMembers": 20,
           "sharedDiaryMembers": 20,
@@ -41851,6 +42197,7 @@
           "limits": {
             "uploadFileMb": 5,
             "uploadVideoMb": 50,
+            "importArchiveMb": 50,
             "pushDevices": 10,
             "groupMembers": 20,
             "sharedDiaryMembers": 20,
@@ -47534,6 +47881,12 @@
           "IMPORT_CONTENT_REQUIRED",
           "IMPORT_FILE_TOO_LARGE",
           "IMPORT_TOO_MANY_ENTRIES",
+          "IMPORT_CSV_NOT_THOUGHTY",
+          "IMPORT_CSV_INVALID",
+          "IMPORT_ARCHIVE_INVALID",
+          "IMPORT_ARCHIVE_NOT_THOUGHTY",
+          "IMPORT_ARCHIVE_UNSAFE",
+          "IMPORT_ARCHIVE_TOO_LARGE",
           "APP_IMPORT_IN_PROGRESS",
           "BOOK_COVER_INVALID",
           "BOOK_TOO_LARGE_FOR_VERSION",

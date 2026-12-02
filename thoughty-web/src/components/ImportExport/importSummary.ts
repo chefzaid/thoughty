@@ -3,11 +3,12 @@ import type { TranslationFunction } from '../../types';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { Language } from '../../utils/translations';
 
-export type ImportResult = components['schemas']['ImportResponseDto'];
+export type ImportResult = components['schemas']['ImportResponseDto'] | components['schemas']['ArchiveImportResponseDto'];
 
 /**
  * What a file import did, in one message: the entries imported and the duplicates skipped, then, for a Thoughty file
- * naming entries' other diaries (ADR 0027), the links restored and left out and the diaries it created.
+ * naming entries' other diaries (ADR 0027), the links restored and left out and the diaries it created, and, for a
+ * Markdown archive, the files attached again and those left out.
  */
 export function importSummary(result: ImportResult, t: TranslationFunction, language: Language): string {
   const imported = pluralPhrase(t, 'importSuccess', result.importedCount, language, {
@@ -20,5 +21,12 @@ export function importSummary(result: ImportResult, t: TranslationFunction, lang
       ? [pluralPhrase(t, 'importDiariesCreated', result.createdDiaries.length, language, { names: result.createdDiaries.join(', ') })]
       : []),
   ];
-  return diaries.length > 0 ? `${imported}. ${diaries.join(' ')}` : imported;
+  const files = 'attachedCount' in result
+    ? [
+        ...(result.attachedCount > 0 ? [pluralPhrase(t, 'importFilesAttached', result.attachedCount, language)] : []),
+        ...(result.attachmentsSkippedCount > 0 ? [pluralPhrase(t, 'importFilesSkipped', result.attachmentsSkippedCount, language)] : []),
+      ]
+    : [];
+  const details = [...diaries, ...files];
+  return details.length > 0 ? `${imported}. ${details.join(' ')}` : imported;
 }

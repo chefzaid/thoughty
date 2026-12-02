@@ -4,6 +4,7 @@ import { createMockReviewState, type MockReviewState } from "./mockApp.review";
 import type { MockSavedSearch } from "./mockApp.routes.saved-searches";
 import type { MockCalendarEvent } from "./mockApp.routes.calendar-events";
 import type { MockLifeEra } from "./mockApp.routes.life-eras";
+import type { MockArchiveRequest } from "./mockApp.routes.io-archive";
 import { createMockOptInEmail, type MockOptInEmail } from "./mockApp.routes.opt-in-emails";
 import type { MockDiaryWritingReminder } from "./mockApp.routes.diary-reminders";
 import { addMockMentionedPeople, type MockPerson } from "./mockApp.routes.people";
@@ -286,6 +287,7 @@ export interface MockAppState {
   lastTwoFactorCode: string | null;
   lastPreviewPayload: unknown;
   lastImportPayload: unknown;
+  lastArchiveRequest: MockArchiveRequest | null;
   lastFormatPayload: unknown;
   lastDeleteAllRequestUrl: URL | null;
   lastExportRequestUrl: URL | null;
@@ -461,6 +463,7 @@ export function createMockAppState(given: SetupMockAppOptions = {}): MockAppStat
     lastTwoFactorCode: null,
     lastPreviewPayload: null,
     lastImportPayload: null,
+    lastArchiveRequest: null,
     lastFormatPayload: null,
     lastDeleteAllRequestUrl: null,
     lastExportRequestUrl: null,

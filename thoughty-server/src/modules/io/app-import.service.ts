@@ -3,7 +3,7 @@ import { apiError } from '@/common/errors';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Attachment, Diary, Entry } from '@/database/entities';
-import { entryLocationColumns, normalizeEntryTitle, normalizeMood, normalizeTimeOfDay, replaceInlineImages, sanitizeString } from '@/common/utils';
+import { entryLocationColumns, keepInlineFileReferences, normalizeEntryTitle, normalizeMood, normalizeTimeOfDay, sanitizeString } from '@/common/utils';
 import { AttachmentsService } from '@/modules/attachments';
 import { ConfigService } from '@/modules/config';
 import { DiariesService, diaryNameKey, findOrCreateDiaries, type NamedDiaries } from '@/modules/diaries';
@@ -18,14 +18,6 @@ import {
   AppImportedEntryDto,
   ImportAttachmentsResponseDto,
 } from './dto';
-
-/**
- * An imported entry's inline photos name the files the browser sends next (`attachment:<file name>`)
- * and become references to them as they are stored; a reference to an attachment ID keeps its alt text.
- */
-function keepImportedFileReferences(content: string): string {
-  return replaceInlineImages(content, (reference) => (reference.fileName === null ? reference.alt : reference.raw));
-}
 
 function cleanTags(tags: string[]): string[] {
   return [...new Set(tags.map((tag) => sanitizeString(tag.trim()).substring(0, 50)).filter(Boolean))];
@@ -91,7 +83,8 @@ export class AppImportService {
         mood: normalizeMood(entry.mood),
         ...entryLocationColumns(entry.location),
         tags: cleanTags(entry.tags),
-        content: keepImportedFileReferences(entry.content),
+        // Inline photos name the files the browser sends next and point at them as they are stored
+        content: keepInlineFileReferences(entry.content),
         format: 'markdown',
         visibility: 'private',
         isFavorite: entry.favorite === true,

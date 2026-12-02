@@ -25,6 +25,9 @@ export function generateCsvFile(entries: EntryData[], includeVisibility = false)
   const includeAuthor = sorted.some((entry) => entry.author !== undefined);
   // And the other diaries only when an entry is in more than one (ADR 0027)
   const includeAlsoIn = sorted.some((entry) => entry.alsoIn?.length);
+  // And the favourite and archived marks only when an entry has one, so a CSV import brings them back
+  const includeFavorite = sorted.some((entry) => entry.isFavorite);
+  const includeArchived = sorted.some((entry) => entry.isArchived);
   const headers = [
     'date',
     'index',
@@ -38,6 +41,8 @@ export function generateCsvFile(entries: EntryData[], includeVisibility = false)
     'tags',
     ...(includeVisibility ? ['visibility'] : []),
     ...(includeSealed ? ['sealed_until'] : []),
+    ...(includeFavorite ? ['favorite'] : []),
+    ...(includeArchived ? ['archived'] : []),
     'format',
     'word_count',
     'reading_time_minutes',
@@ -61,6 +66,8 @@ export function generateCsvFile(entries: EntryData[], includeVisibility = false)
       (entry.tags || []).join(';'),
       ...(includeVisibility ? [entry.visibility || 'private'] : []),
       ...(includeSealed ? [sealedUntilText(entry) ?? undefined] : []),
+      ...(includeFavorite ? [String(entry.isFavorite === true)] : []),
+      ...(includeArchived ? [String(entry.isArchived === true)] : []),
       entry.format || 'plain',
       wordCount,
       readingTimeMinutes,

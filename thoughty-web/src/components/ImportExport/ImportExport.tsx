@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type ChangeEvent } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import './ImportExport.css';
 import { useAuth } from '../../contexts/AuthContext';
 import type { ImportExportFormat, ImportExportSection } from '../../types';
@@ -15,7 +15,7 @@ import PageHeader from '../PageHeader/PageHeader';
 import { useTransientMessage } from '../../hooks/useTransientMessage';
 import { downloadBlob } from '../../utils/downloadFile';
 import { writersToday } from '../../utils/entryDate';
-import { importSummary, type ImportResult } from './importSummary';
+import { useFileImport } from './useFileImport';
 import { scrollBehavior } from '../../utils/motion';
 import { readApiErrorMessage } from '../../services/api/base';
 import {
@@ -24,7 +24,6 @@ import {
     type ImportExportProps,
     type ImportExportRouteState,
     type MessageState,
-    type PreviewData,
 } from './ImportExport.types';
 
 function ImportExport({
@@ -45,12 +44,8 @@ function ImportExport({
     const { authFetch } = useAuth();
     const [formatConfig, setFormatConfig] = useState<FormatConfig>(DEFAULT_FORMAT_CONFIG);
     const [loading, setLoading] = useState(true);
-    const [importing, setImporting] = useState(false);
-    const [preview, setPreview] = useState<PreviewData | null>(null);
-    const [fileContent, setFileContent] = useState('');
     const [message, setMessage] = useState<MessageState | null>(null);
     const messageToast = useTransientMessage();
-    const [skipDuplicates, setSkipDuplicates] = useState(true);
     const [includeVisibility, setIncludeVisibility] = useState(initialIncludeVisibility);
     const [includeLocation, setIncludeLocation] = useState(false);
     const [exportFormat, setExportFormat] = useState<ImportExportFormat>(initialExportFormat);
@@ -128,33 +123,18 @@ function ImportExport({
         })();
     }, [authFetch]);
 
-    async function previewImportContent(content: string, successText?: string): Promise<void> {
-        setFileContent(content);
-        try {
-            const response = await authFetch('/api/io/preview', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ content, diaryId }),
-            });
-            if (!response.ok) {
-                showMessage('error', t(await readApiErrorMessage(response, 'previewError')));
-                return;
-            }
-
-            setPreview(await response.json());
-            if (successText) {
-                showMessage('success', successText);
-            }
-        } catch (error) {
-            console.error('Preview failed:', error);
-            showMessage('error', t('previewError'));
-        }
-    }
-
     // A switched-off feature's part of the page says so instead of asking the API for it
     const cloudSyncOn = useFeatureFlag('cloudSync');
     const bookConverterOn = useFeatureFlag('bookConverter');
-    const cloud = useImportExportCloud({ diaryId, showMessage, previewImportContent, t, enabled: cloudSyncOn });
+    const fileImport = useFileImport({
+        authFetch,
+        diaryId,
+        language,
+        t,
+        showMessage,
+        showSummary: (text) => setMessage({ type: 'success', text }),
+    });
+    const cloud = useImportExportCloud({ diaryId, showMessage, previewImportContent: fileImport.previewImportContent, t, enabled: cloudSyncOn });
 
     async function saveFormatSettings(): Promise<void> {
         try {
@@ -207,48 +187,6 @@ function ImportExport({
         } catch (error) {
             console.error('Export failed:', error);
             showMessage('error', t('exportError'));
-        }
-    }
-
-    async function handleFileSelect(event: ChangeEvent<HTMLInputElement>): Promise<void> {
-        const file = event.target.files?.[0];
-        if (!file) {
-            return;
-        }
-
-        try {
-            await previewImportContent(await file.text());
-        } catch (error) {
-            console.error('Preview failed:', error);
-            showMessage('error', t('previewError'));
-        }
-    }
-
-    async function handleImport(): Promise<void> {
-        if (!fileContent) {
-            return;
-        }
-
-        setImporting(true);
-        try {
-            const response = await authFetch('/api/io/import', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ content: fileContent, skipDuplicates, diaryId }),
-            });
-            if (!response.ok) {
-                showMessage('error', t(await readApiErrorMessage(response, 'importError')));
-                return;
-            }
-
-            setMessage({ type: 'success', text: importSummary((await response.json()) as ImportResult, t, language) });
-            setPreview(null);
-            setFileContent('');
-        } catch (error) {
-            console.error('Import failed:', error);
-            showMessage('error', t('importError'));
-        } finally {
-            setImporting(false);
         }
     }
 
@@ -348,12 +286,12 @@ function ImportExport({
                     activeSection={activeSection}
                     sectionRef={importSectionRef}
                     diaryName={diaryName}
-                    preview={preview}
-                    skipDuplicates={skipDuplicates}
-                    importing={importing}
-                    onFileSelect={handleFileSelect}
-                    onSetSkipDuplicates={setSkipDuplicates}
-                    onImport={handleImport}
+                    preview={fileImport.preview}
+                    skipDuplicates={fileImport.skipDuplicates}
+                    importing={fileImport.importing}
+                    onFileSelect={fileImport.handleFileSelect}
+                    onSetSkipDuplicates={fileImport.setSkipDuplicates}
+                    onImport={fileImport.handleImport}
                     appImportContent={(
                         <AppImportPanel
                             diaryId={diaryId}
