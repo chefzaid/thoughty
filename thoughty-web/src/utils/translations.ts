@@ -115,7 +115,6 @@ import { writingStreakTranslations } from "./translations.writingStreak";
 import { comfortReadsTranslations } from "./translations.comfortReads";
 import { entryLocationTranslations } from "./translations.entryLocation";
 import { readingNotesTranslations } from "./translations.readingNotes";
-import { supportResourcesTranslations } from "./translations.supportResources";
 import { shareImageTranslations } from "./translations.shareImage";
 import { subscriptionTranslations } from "./translations.subscription";
 import { cloudSyncTranslations } from "./translations.cloudSync";
@@ -250,7 +249,6 @@ const FEATURE_TABLES = [
   writingStreakTranslations,
   comfortReadsTranslations,
   entryLocationTranslations,
-  supportResourcesTranslations,
   shareImageTranslations,
   subscriptionTranslations,
   cloudSyncTranslations,

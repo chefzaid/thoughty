@@ -37,7 +37,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'Elle est proposée au plus une fois par jour sur chaque navigateur, et seulement si vous avez des entrées favorites ou de gratitude.',
-    'Elle ne donne aucun conseil. Si vous traversez un moment difficile, la page **Nous contacter** liste des lignes d’écoute sous **En cas de crise**.',
+    'Elle ne donne aucun conseil.',
   ],
 };
 

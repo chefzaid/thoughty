@@ -24,9 +24,6 @@ const article: HelpArticle = {
       ],
     },
   ],
-  tips: [
-    'La page Contact liste aussi des lignes d’écoute, si vous traversez un moment difficile.',
-  ],
   limits: [
     'Un message compte de 10 à 5 000 caractères. N’y mettez ni mot de passe ni rien que vous n’écririez pas dans un e-mail.',
     'Une même adresse peut envoyer 5 messages par heure. Si la page dit « Les messages ne peuvent pas être envoyés depuis cette page pour le moment. Partagez plutôt vos idées sur le tableau de la communauté. », votre serveur ne peut pas les envoyer ; « Votre message n’a pas pu être envoyé. Réessayez dans quelques minutes. » veut dire que le serveur de messagerie l’a refusé pour l’instant. Ce que vous avez écrit reste dans le formulaire.',

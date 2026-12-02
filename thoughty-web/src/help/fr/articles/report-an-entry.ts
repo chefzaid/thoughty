@@ -31,7 +31,6 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'Pour **Automutilation**, la fenêtre liste aussi des lignes d’écoute à appeler tout de suite, pour l’auteur ou pour vous.',
     'Pour ne plus voir un auteur tout de suite, masquez-le ou bloquez-le depuis le même menu.',
     'Pour signaler la discussion IA qu’un auteur a partagée sous une entrée, ouvrez-la avec **Discussion IA partagée** et appuyez sur **Signaler cette discussion IA** : les mêmes motifs, une fois par discussion, en plus d’un éventuel signalement de l’entrée.',
   ],

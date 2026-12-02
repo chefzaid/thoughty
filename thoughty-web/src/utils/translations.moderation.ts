@@ -23,7 +23,6 @@ export type ModerationTranslationKey =
   | 'reportSending'
   | 'reportSentTitle'
   | 'reportSent'
-  | 'reportSelfHarmIntro'
   | 'reportError'
   | 'notificationModeration_request_private'
   | 'notificationModeration_hide_entry'
@@ -122,7 +121,6 @@ export const moderationTranslations: Record<Language, Record<ModerationTranslati
     reportSending: 'Sending…',
     reportSentTitle: 'Report sent',
     reportSent: 'Thank you. An admin will look at this entry.',
-    reportSelfHarmIntro: 'If you are worried about them, or about yourself, you can talk to someone now:',
     reportError: 'The report could not be sent. Try again.',
     notificationModeration_request_private: 'An admin asks you to make {entry} private by {deadline}. If it is still shared then, it will be hidden from the feed.',
     notificationModeration_hide_entry: 'An admin hid {entry} from the feed.',
@@ -220,7 +218,6 @@ export const moderationTranslations: Record<Language, Record<ModerationTranslati
     reportSending: 'Envoi…',
     reportSentTitle: 'Signalement envoyé',
     reportSent: 'Merci. Un administrateur va examiner cette entrée.',
-    reportSelfHarmIntro: 'Si vous vous inquiétez pour cette personne, ou pour vous, vous pouvez parler à quelqu’un dès maintenant :',
     reportError: 'Le signalement n’a pas pu être envoyé. Réessayez.',
     notificationModeration_request_private: 'Un administrateur vous demande de rendre {entry} privée d’ici le {deadline}. Si elle est encore partagée à cette date, elle sera masquée du fil.',
     notificationModeration_hide_entry: 'Un administrateur a masqué {entry} du fil.',
@@ -319,7 +316,6 @@ export const moderationTranslations: Record<Language, Record<ModerationTranslati
     reportSending: 'Enviando…',
     reportSentTitle: 'Reporte enviado',
     reportSent: 'Gracias. Un administrador revisará esta entrada.',
-    reportSelfHarmIntro: 'Si te preocupa esa persona, o te preocupas por ti, puedes hablar con alguien ahora:',
     reportError: 'No se pudo enviar el reporte. Vuelve a intentarlo.',
     notificationModeration_request_private:
       'Un administrador te pide que hagas privada {entry} antes del {deadline}. Si para entonces sigue compartida, se ocultará del feed.',

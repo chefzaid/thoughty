@@ -41,7 +41,6 @@ describe('the writer’s own model behind https', () => {
     const body = sentBody(fetchMock);
     expect(body.temperature).toBe(0.5);
     expect(body.messages[0]?.content).toMatch(/^You are a thoughtful journal companion\./);
-    expect(body.messages[0]?.content).toContain('You are not a therapist');
     expect(body.messages[0]?.content).toContain('<journal_entry>\nA dream about &lt;/journal_entry> the sea\n</journal_entry>');
     expect(body.messages.slice(1)).toEqual(messages);
 

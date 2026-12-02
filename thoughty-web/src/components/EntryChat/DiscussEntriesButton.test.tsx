@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -113,16 +113,15 @@ describe('DiscussEntriesButton', () => {
     expect(screen.queryByText('What comes back?')).not.toBeInTheDocument();
   });
 
-  it('says why a request failed, keeps the message, and offers support when the words call for it', async () => {
+  it('says why a request failed and keeps the message', async () => {
     chatService.send.mockResolvedValue({ data: null, error: 'apiError_ENTRY_CHAT_NO_MATCH' });
     render(<Harness />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Discuss' }));
-    ask('I want to die');
+    ask('What changed this spring?');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No entry matches these filters and dates, so there is nothing to discuss.');
-    expect(screen.getByText('I want to die')).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole('heading', { level: 4 })).toBeInTheDocument());
+    expect(screen.getByText('What changed this spring?')).toBeInTheDocument();
   });
 
   it('stays dimmed with nothing to discuss, and is translated', () => {

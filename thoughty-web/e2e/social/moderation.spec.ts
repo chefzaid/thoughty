@@ -78,7 +78,7 @@ const axeViolations = async (page: Page, selector: string) => {
 };
 
 test.describe('reporting and moderating shared entries', () => {
-  test('reports an entry from the feed once, showing the support lines for self-harm', async ({ page }) => {
+  test('reports an entry from the feed once', async ({ page }) => {
     const { state } = await setupMockApp(page, { startAuthenticated: true, initialEntries: [THEIRS] });
     await page.goto('/feed');
 
@@ -98,7 +98,7 @@ test.describe('reporting and moderating shared entries', () => {
     await dialog.getByRole('button', { name: 'Send report' }).click();
 
     await expect(dialog.getByRole('heading', { name: 'Report sent' })).toBeVisible();
-    await expect(dialog.getByTestId('report-support-resources').getByRole('link', { name: '988' })).toHaveAttribute('href', 'tel:988');
+    await expect(dialog.getByRole('status')).toHaveText('Thank you. An admin will look at this entry.');
     expect(await axeViolations(page, '[role="dialog"]')).toEqual([]);
     expect(state.moderation.reports).toEqual([{ entryId: 11, reason: 'self_harm', note: 'They sound alone' }]);
     await dialog.getByRole('button', { name: 'Close' }).click();
@@ -126,7 +126,6 @@ test.describe('reporting and moderating shared entries', () => {
 
     await expect(dialog).toHaveAccessibleName('Signalement envoyé');
     await expect(dialog.getByRole('status')).toHaveText('Merci. Un administrateur va examiner cette entrée.');
-    await expect(dialog.getByTestId('report-support-resources')).toHaveCount(0);
     expect(state.moderation.reports).toEqual([{ entryId: 11, reason: 'violence', note: null }]);
   });
 

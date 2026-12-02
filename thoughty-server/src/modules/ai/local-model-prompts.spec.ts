@@ -9,10 +9,10 @@ describe('local model prompts', () => {
     expect(webModule).toBe(renderLocalModelPromptsModule());
   });
 
-  it('carry every rephrasing mode, the chat’s safety rules and a diagnosis filter the browser can rebuild', () => {
+  it('carry every rephrasing mode, the chat’s companion and a diagnosis filter the browser can rebuild', () => {
     expect(Object.keys(LOCAL_MODEL_PROMPTS.fixWriting)).toEqual(['grammar', 'polish', 'rewrite']);
     expect(LOCAL_MODEL_PROMPTS.fixWriting.grammar).toMatch(/^You are a proofreader\..*<text> block/);
-    expect(LOCAL_MODEL_PROMPTS.entryChat).toContain('You are not a therapist');
+    expect(LOCAL_MODEL_PROMPTS.entryChat).toMatch(/^You are a thoughtful journal companion\./);
     const clinical = new RegExp(LOCAL_MODEL_PROMPTS.clinicalTerms.source, LOCAL_MODEL_PROMPTS.clinicalTerms.flags);
     expect(clinical.source).toBe(CLINICAL_TERMS.source);
     expect(clinical.test('Is this depression?')).toBe(true);

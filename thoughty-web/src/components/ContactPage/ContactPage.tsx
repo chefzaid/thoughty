@@ -1,6 +1,5 @@
 import Footer from '../Footer/Footer';
 import ContactForm from './ContactForm';
-import SupportResourceList from '../SupportResources/SupportResourceList';
 import '../IntroPage/IntroPage.css';
 import './ContactPage.css';
 
@@ -25,7 +24,7 @@ const FAQ_ITEMS = [
 
 /**
  * The support page: a form whose messages the API emails to the deployment's inbox, the community board for
- * feature ideas, the crisis lines, guides and answers.
+ * feature ideas, guides and answers.
  */
 function ContactPage({ theme, t, onBackHome, onOpenFeedback }: Readonly<ContactPageProps>) {
   const isLight = theme === 'light';
@@ -51,18 +50,6 @@ function ContactPage({ theme, t, onBackHome, onOpenFeedback }: Readonly<ContactP
                 {t('contactOpenFeedback')}
               </button>
             </section>
-          </div>
-        </section>
-
-        <section className="landing-section contact-support" aria-labelledby="contact-support-title">
-          <div className="section-heading">
-            <p className="section-kicker">{t('contactSupportKicker')}</p>
-            <h2 id="contact-support-title">{t('supportTitle')}</h2>
-          </div>
-          <div className="contact-panel">
-            <p>{t('supportIntro')}</p>
-            <SupportResourceList t={t} className="contact-support-list" />
-            <p className="contact-support-note">{t('supportNotTherapy')}</p>
           </div>
         </section>
 

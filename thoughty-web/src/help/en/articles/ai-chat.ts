@@ -55,9 +55,6 @@ const article: HelpArticle = {
       ],
     },
   ],
-  tips: [
-    'The AI is a companion, not a therapist. If you write about being in danger, it says it is an AI and points you to people who can help, and Thoughty shows crisis lines beside the chat as soon as your words call for them.',
-  ],
   limits: [
     'One entry’s chat sends the entry and the conversation so far. **Discuss** sends up to your 50 newest matching entries, each cut to 1,500 characters.',
     'Sealed time capsules, the recycle bin and locked entries (unless unlocked) are never read.',

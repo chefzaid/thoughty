@@ -74,7 +74,6 @@ test.describe('Contact and support page', () => {
     expect(state.contact.sent).toHaveLength(1);
 
     await expect(page.getByRole('button', { name: 'Ouvrir le tableau de la communauté' })).toBeVisible();
-    await expect(page.getByRole('region', { name: "De l'aide est là pour vous" })).toContainText('Royaume-Uni et Irlande');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 

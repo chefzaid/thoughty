@@ -31,7 +31,6 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'For **Self-harm**, the dialog also lists support lines you can call now, for the writer or for yourself.',
     'To stop seeing a writer straight away, mute or block them from the same menu.',
     'To report the AI chat a writer shared under an entry, open it with **AI chat shared** and press **Report this AI chat**: the same reasons, once per chat, besides any report of the entry.',
   ],

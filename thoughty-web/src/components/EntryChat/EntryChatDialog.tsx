@@ -3,11 +3,9 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
-import { hasCrisisSignal } from '../../utils/crisisSignals';
 import { scrollBehavior } from '../../utils/motion';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import { mutedTextClass } from '../../utils/tintedText';
-import SupportResourcesCard from '../SupportResources/SupportResourcesCard';
 import EntryChatTurns from './EntryChatTurns';
 import type { EntryChatState } from './useEntryChat';
 
@@ -34,7 +32,6 @@ interface EntryChatDialogProps {
  */
 export default function EntryChatDialog({ chat, aiOffLeftOut = false, onClose, onOpenEntry, language, theme, t }: EntryChatDialogProps) {
   const [input, setInput] = useState('');
-  const [supportClosed, setSupportClosed] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -45,13 +42,9 @@ export default function EntryChatDialog({ chat, aiOffLeftOut = false, onClose, o
 
   useDialogFocus({ isOpen: true, dialogRef, initialFocusRef: inputRef, onClose });
 
-  // The writer's own words, never the AI's, call for the support resources
-  const supportCalledFor = !supportClosed
-    && hasCrisisSignal(...chat.turns.filter((turn) => turn.role === 'user').map((turn) => turn.content));
-
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ behavior: scrollBehavior() });
-  }, [chat.turns, chat.loading, supportCalledFor]);
+  }, [chat.turns, chat.loading]);
 
   const send = () => {
     if (!input.trim() || chat.loading) return;
@@ -66,7 +59,6 @@ export default function EntryChatDialog({ chat, aiOffLeftOut = false, onClose, o
   };
   const startOver = () => {
     chat.reset();
-    setSupportClosed(false);
     inputRef.current?.focus();
   };
 
@@ -160,9 +152,6 @@ export default function EntryChatDialog({ chat, aiOffLeftOut = false, onClose, o
             <div role="alert" className={`px-4 py-2.5 rounded-lg text-sm bg-red-500/10 border border-red-500/30 ${isLight ? 'text-red-700' : 'text-red-300'}`}>
               {t(chat.error)}
             </div>
-          )}
-          {supportCalledFor && (
-            <SupportResourcesCard onClose={() => setSupportClosed(true)} theme={theme} t={t} headingLevel={4} />
           )}
           <div ref={endRef} />
         </div>

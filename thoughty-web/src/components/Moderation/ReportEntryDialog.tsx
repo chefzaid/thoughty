@@ -6,7 +6,6 @@ import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { createModerationService } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { mutedTextClass } from '../../utils/tintedText';
-import SupportResourceList from '../SupportResources/SupportResourceList';
 import { REPORT_REASON_LABELS, REPORT_REASONS, type ReportReason } from './reportReasons';
 
 /** The API's limit on a reporter's note (`REPORT_NOTE_MAX_LENGTH`). */
@@ -24,8 +23,7 @@ interface ReportEntryDialogProps {
 
 /**
  * **Report this entry** from a writer's menu in the feed (or **Report this AI chat** from the chat a writer shared
- * under it): a reason from the list and an optional note for the admin, sent once. The writer is never told who reported. Once sent it thanks the reader, and for self-harm lists the
- * support lines.
+ * under it): a reason from the list and an optional note for the admin, sent once. The writer is never told who reported. Once sent it thanks the reader.
  */
 export default function ReportEntryDialog({ entryId, username, subject = 'entry', isDark, onClose, t }: ReportEntryDialogProps) {
     const service = useAuthenticatedService(createModerationService);
@@ -33,7 +31,7 @@ export default function ReportEntryDialog({ entryId, username, subject = 'entry'
     const [note, setNote] = useState('');
     const [error, setError] = useState('');
     const [sending, setSending] = useState(false);
-    const [sent, setSent] = useState<ReportReason | null>(null);
+    const [sent, setSent] = useState(false);
     const dialogRef = useRef<HTMLFormElement>(null);
     const firstRef = useRef<HTMLInputElement>(null);
     const titleId = useId();
@@ -63,7 +61,7 @@ export default function ReportEntryDialog({ entryId, username, subject = 'entry'
             setError(t(result.error ?? 'reportError'));
             return;
         }
-        setSent(reason);
+        setSent(true);
     };
 
     const panelClass = isDark ? 'border-gray-700 bg-gray-800 text-gray-100' : 'border-gray-200 bg-white text-gray-900';
@@ -71,7 +69,6 @@ export default function ReportEntryDialog({ entryId, username, subject = 'entry'
     const secondaryButtonClass = isDark ? 'border-gray-600 text-gray-200 hover:bg-gray-700' : 'border-gray-300 text-gray-700 hover:bg-gray-100';
     const fieldClass = isDark ? 'border-gray-600 bg-gray-900' : 'border-gray-300 bg-white';
     const errorClass = isDark ? 'text-red-300' : 'text-red-700';
-    const linkClass = `font-semibold underline underline-offset-2 ${isDark ? 'text-sky-300' : 'text-sky-800'}`;
 
     // Portaled to the body, so no transformed ancestor in the feed confines the overlay.
     return createPortal(
@@ -97,12 +94,6 @@ export default function ReportEntryDialog({ entryId, username, subject = 'entry'
                     </p>
                 </header>
                 <div className="space-y-3 overflow-y-auto px-5 py-4 text-sm">
-                    {sent === 'self_harm' && (
-                        <section aria-label={t('supportTitle')} data-testid="report-support-resources">
-                            <p>{t('reportSelfHarmIntro')}</p>
-                            <SupportResourceList t={t} className="mt-2 space-y-1" linkClassName={linkClass} />
-                        </section>
-                    )}
                     {!sent && (
                         <>
                             <fieldset aria-describedby={error && !reason ? errorId : undefined}>

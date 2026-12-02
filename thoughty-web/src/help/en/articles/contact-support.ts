@@ -24,9 +24,6 @@ const article: HelpArticle = {
       ],
     },
   ],
-  tips: [
-    'The Contact page also lists crisis lines, if you are going through something hard.',
-  ],
   limits: [
     'A message takes 10 to 5,000 characters. Leave out passwords and anything you would not put in an email.',
     'One address can send 5 messages an hour. If the page says “Messages cannot be sent from this page right now. Share ideas on the community board instead.”, your server cannot send them; “Your message could not be sent. Try again in a few minutes.” means the mail server refused it for now. What you wrote stays in the form.',

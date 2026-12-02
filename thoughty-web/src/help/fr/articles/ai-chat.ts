@@ -55,9 +55,6 @@ const article: HelpArticle = {
       ],
     },
   ],
-  tips: [
-    'L’IA est une compagne d’écriture, pas une thérapeute. Si vous écrivez être en danger, elle dit qu’elle est une IA et vous oriente vers des personnes qui peuvent aider, et Thoughty affiche des lignes d’écoute à côté de la discussion dès que vos mots l’appellent.',
-  ],
   limits: [
     'La discussion sur une entrée envoie l’entrée et la conversation jusque-là. **Discuter** envoie au plus vos 50 entrées correspondantes les plus récentes, chacune coupée à 1 500 caractères.',
     'Les capsules temporelles scellées, la corbeille et les entrées verrouillées (sauf déverrouillées) ne sont jamais lues.',

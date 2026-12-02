@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -51,23 +51,8 @@ describe('ReportEntryDialog', () => {
     expect(services.report).toHaveBeenCalledWith(42, { reason: 'violence', note: 'A place and a day' }, 'entry');
     expect(await screen.findByRole('heading', { name: 'Report sent' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Thank you. An admin will look at this entry.');
-    expect(screen.queryByTestId('report-support-resources')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows the support lines once a self-harm report is sent, in French too', async () => {
-    const user = userEvent.setup();
-    services.report.mockResolvedValue({ data: { entryId: 42, reason: 'self_harm', reportedAt: 'now' }, error: null });
-    renderDialog('fr', false);
-
-    await user.click(screen.getByRole('radio', { name: 'Automutilation' }));
-    await user.click(screen.getByRole('button', { name: 'Envoyer le signalement' }));
-
-    const support = await screen.findByTestId('report-support-resources');
-    expect(support).toHaveTextContent('vous pouvez parler à quelqu’un dès maintenant');
-    expect(within(support).getByRole('link', { name: '3114' })).toHaveAttribute('href', 'tel:3114');
-    expect(services.report).toHaveBeenCalledWith(42, { reason: 'self_harm', note: null }, 'entry');
   });
 
   it('says why a report was refused and lets the reader cancel', async () => {

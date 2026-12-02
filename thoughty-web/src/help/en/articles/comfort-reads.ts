@@ -37,7 +37,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'It is offered at most once a day on each browser, and only when you have favorite or gratitude entries.',
-    'It gives no advice. If you are struggling, the **Contact Us** page lists crisis lines under **In a crisis**.',
+    'It gives no advice.',
   ],
 };
 
