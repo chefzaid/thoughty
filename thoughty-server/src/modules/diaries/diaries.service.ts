@@ -4,8 +4,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Raw, Repository } from 'typeorm';
 import { Diary, DIARY_NAME_UNIQUE_INDEX } from '@/database/entities';
 import { getDefaultDiaryColor, normalizeDiaryColor, sanitizeString } from '@/common/utils';
-import { CreateDiaryDto, UpdateDiaryDto, type DiaryDeletionChoice, type DiaryDeletionPreviewDto } from './dto';
-import { countDiaryEntries, settleEntriesShownElsewhere } from './diary-linked-entries';
+import { CreateDiaryDto, UpdateDiaryDto, type DiaryDeletionChoices, type DiaryDeletionPreviewDto } from './dto';
+import { binEntriesOnlyHere, countDiaryEntries, settleEntriesShownElsewhere } from './diary-linked-entries';
 import { DiaryEntryTransferService } from './diary-entry-transfer.service';
 import { ContentLockedException, isContentUnlocked } from '@/common/content-lock';
 import { diaryIsSharedSql } from '@/common/shared-diaries';
@@ -148,10 +148,11 @@ export class DiariesService {
   }
 
   /**
-   * Deletes the diary. The writer's entries only in it move to their default diary; those also in other diaries
-   * stay in them or go to the recycle bin, as `alsoElsewhere` says, which is required while there are any (ADR 0027).
+   * Deletes the diary. The writer's entries only in it move to their default diary or go to the recycle bin, as
+   * `onlyHere` says; those also in other diaries stay in them or go to the recycle bin, as `alsoElsewhere` says. Each
+   * answer is required while there are entries of its kind (ADR 0027).
    */
-  async delete(userId: number, id: number, alsoElsewhere?: DiaryDeletionChoice): Promise<{ success: boolean }> {
+  async delete(userId: number, id: number, choices: DiaryDeletionChoices = {}): Promise<{ success: boolean }> {
     const diary = await this.findOwnDiary(userId, id);
 
     if (diary.isDefault) {
@@ -169,13 +170,16 @@ export class DiariesService {
 
     await this.diaryRepository.manager.transaction(async (manager) => {
       const counts = await countDiaryEntries(manager, id, userId);
-      if (counts.alsoElsewhere > 0 && !alsoElsewhere) {
+      if ((counts.onlyHere > 0 && !choices.onlyHere) || (counts.alsoElsewhere > 0 && !choices.alsoElsewhere)) {
         throw apiError(ConflictException, 'DIARY_DELETE_CHOICE_REQUIRED');
       }
       // Each co-writer's entries go to their own default diary (ADR 0026)
       await returnCoWritersEntries(manager, id);
-      if (defaultDiary && alsoElsewhere && counts.alsoElsewhere > 0) {
-        await settleEntriesShownElsewhere(manager, id, userId, defaultDiary.id, alsoElsewhere);
+      if (counts.onlyHere > 0 && choices.onlyHere === 'bin') {
+        await binEntriesOnlyHere(manager, id, userId);
+      }
+      if (defaultDiary && choices.alsoElsewhere && counts.alsoElsewhere > 0) {
+        await settleEntriesShownElsewhere(manager, id, userId, defaultDiary.id, choices.alsoElsewhere);
       }
     });
     if (defaultDiary) {

@@ -16,6 +16,8 @@ export interface ParsedEntry {
   /** Never `selected`: a file does not say who an entry was shared with (see {@link importedVisibility}). */
   visibility?: 'public' | 'private';
   diaryName?: string;
+  /** The other diaries the file says the entry was shown in (ADR 0027), by name: the import shows it there again. */
+  alsoIn?: string[];
 }
 
 export type EntryFormat = 'plain' | 'markdown';
@@ -56,7 +58,7 @@ export interface EntryData {
   author?: string;
   /**
    * The other diaries the writer's entry is shown in besides its home `diaryName` (ADR 0027); files list them, and an
-   * import reads past them for now.
+   * import shows the entry in the importer's diaries of those names.
    */
   alsoIn?: string[];
 }
@@ -116,4 +118,10 @@ export function findDuplicates(
   }
 
   return duplicates;
+}
+
+/** The other diaries a file names for an entry (ADR 0027): the distinct names, trimmed, none empty. */
+export function importedAlsoIn(names: readonly unknown[]): Pick<ParsedEntry, 'alsoIn'> {
+  const alsoIn = [...new Set(names.filter((name): name is string => typeof name === 'string').map((name) => name.trim()).filter(Boolean))];
+  return alsoIn.length > 0 ? { alsoIn } : {};
 }

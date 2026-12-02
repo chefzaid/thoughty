@@ -21,6 +21,7 @@ import { PeopleService } from './people.service';
 import { timeCapsuleServiceOn } from '@/modules/time-capsules/time-capsules.test-helpers';
 import { featureFlagsWith } from '@/common/feature-flags/feature-flags.test-helpers';
 import { entryListOn } from '@/modules/entries/entry-list.test-helpers';
+import { importDiaryLinksOn } from '@/modules/io/import-diary-links.test-helpers';
 
 const anyFilters = {
   search: '',
@@ -76,7 +77,7 @@ describePostgres('PostgreSQL people', () => {
       configService as never,
       sharedDiaryAccessOn(dataSource),
     );
-    io = new IoService(entries, dataSource.getRepository(Setting), dataSource.getRepository(Diary), dataSource.getRepository(User), mentions, timeCapsuleServiceOn(dataSource), { getFileBuffer: jest.fn() } as never, { getConfig: async () => ({}) } as never, featureFlagsWith(), sharedDiaryAccessOn(dataSource));
+    io = new IoService(entries, dataSource.getRepository(Setting), dataSource.getRepository(Diary), dataSource.getRepository(User), mentions, timeCapsuleServiceOn(dataSource), { getFileBuffer: jest.fn() } as never, { getConfig: async () => ({}) } as never, featureFlagsWith(), sharedDiaryAccessOn(dataSource), importDiaryLinksOn(dataSource));
     savedSearches = new SavedSearchesService(dataSource.getRepository(SavedSearch), dataSource.getRepository(BookVersion));
     people = new PeopleService(dataSource.getRepository(Person));
   }, POSTGRES_SETUP_TIMEOUT_MS);

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Import entries from a file',
   summary: 'Bring in entries from a text, JSON or Markdown file, and see the duplicates before anything is saved.',
   route: '/import-export?section=import',
-  related: ['export-entries', 'import-day-one', 'import-daily-notes', 'cloud-sync', 'import-problems', 'shared-diaries'],
+  related: ['export-entries', 'import-day-one', 'import-daily-notes', 'cloud-sync', 'import-problems', 'shared-diaries', 'also-in-other-diaries'],
   sections: [
     {
       heading: 'Import a file',
@@ -33,6 +33,7 @@ const article: HelpArticle = {
   tips: [
     'You can import into a diary shared with you: the entries you import are yours, and start private.',
     'A JSON export from Thoughty brings entries back with their dates, tags and format.',
+    'A Thoughty export brings an entry back into the other diaries it was shown in, making any diary you lack; the summary says how many.',
   ],
   limits: [
     'A file can be up to 5 MB.',

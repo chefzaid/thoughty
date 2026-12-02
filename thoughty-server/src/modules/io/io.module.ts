@@ -6,12 +6,14 @@ import { AuthModule } from '@/modules/auth/auth.module';
 import { UserConfigModule } from '@/modules/config';
 import { DiariesModule } from '@/modules/diaries';
 import { EntriesModule } from '@/modules/entries';
+import { EntryDiariesModule } from '@/modules/entry-diaries';
 import { TimeCapsulesModule } from '@/modules/time-capsules/time-capsules.module';
 import { SharedDiariesModule } from '@/modules/shared-diaries/shared-diaries.module';
 import { IoController } from './io.controller';
 import { IoService } from './io.service';
 import { AppImportService } from './app-import.service';
 import { MarkdownArchiveService } from './markdown-archive.service';
+import { ImportDiaryLinksService } from './import-diary-links.service';
 
 @Module({
   imports: [
@@ -21,11 +23,12 @@ import { MarkdownArchiveService } from './markdown-archive.service';
     DiariesModule,
     UserConfigModule,
     EntriesModule,
+    EntryDiariesModule,
     TimeCapsulesModule,
     SharedDiariesModule,
   ],
   controllers: [IoController],
-  providers: [IoService, AppImportService, MarkdownArchiveService],
+  providers: [IoService, AppImportService, MarkdownArchiveService, ImportDiaryLinksService],
   exports: [IoService],
 })
 export class IoModule {}

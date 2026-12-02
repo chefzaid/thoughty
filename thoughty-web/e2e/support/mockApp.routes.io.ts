@@ -2,6 +2,8 @@ import { DEFAULT_FORMAT_CONFIG, sortEntries } from "./mockApp.shared";
 import { buildExportBody, parseImportedEntries } from "./mockApp.io-formats";
 import { fulfillJson, readQueryFlag, type RouteContext } from "./mockApp.route-utils";
 import { importedInlineImages } from "./mockApp.routes.attachments";
+import { exportedAlsoIn, linkImportedEntries } from "./mockApp.import-diaries";
+import type { MockEntry } from "./mockApp.shared";
 import { ownEntries, ownEntriesOn } from "./mockApp.social-shared";
 
 export async function handleIoRoutes({
@@ -54,10 +56,11 @@ export async function handleIoRoutes({
     state.lastImportPayload = payload;
     const importedEntries = parseImportedEntries(payload.content);
     const importedAt = new Date().toISOString();
+    const named: { entry: MockEntry; names: string[] }[] = [];
 
     for (const imported of importedEntries) {
       const sameDayEntries = ownEntriesOn(state, imported.date);
-      state.entries.push({
+      const entry: MockEntry = {
         id: state.nextEntryId++,
         date: imported.date,
         index: sameDayEntries.length + 1,
@@ -67,7 +70,9 @@ export async function handleIoRoutes({
         format: imported.format || "plain",
         diaryId: payload.diaryId ?? 1,
         importedAt,
-      });
+      };
+      state.entries.push(entry);
+      named.push({ entry, names: imported.alsoInNames });
     }
 
     state.entries = sortEntries(state.entries);
@@ -77,6 +82,7 @@ export async function handleIoRoutes({
       importedCount: importedEntries.length,
       skippedCount: 0,
       totalProcessed: importedEntries.length,
+      ...linkImportedEntries(state, named),
     });
     return true;
   }
@@ -88,6 +94,7 @@ export async function handleIoRoutes({
       searchParams.get("format"),
       readQueryFlag(searchParams, "includeVisibility", false),
       readQueryFlag(searchParams, "includeLocation", false),
+      (entry) => exportedAlsoIn(state, entry),
     );
 
     await route.fulfill({

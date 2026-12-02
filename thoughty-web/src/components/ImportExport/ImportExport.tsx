@@ -15,7 +15,7 @@ import PageHeader from '../PageHeader/PageHeader';
 import { useTransientMessage } from '../../hooks/useTransientMessage';
 import { downloadBlob } from '../../utils/downloadFile';
 import { writersToday } from '../../utils/entryDate';
-import { pluralPhrase } from '../../utils/pluralPhrase';
+import { importSummary, type ImportResult } from './importSummary';
 import { scrollBehavior } from '../../utils/motion';
 import { readApiErrorMessage } from '../../services/api/base';
 import {
@@ -241,13 +241,7 @@ function ImportExport({
                 return;
             }
 
-            const data = await response.json();
-            setMessage({
-                type: 'success',
-                text: pluralPhrase(t, 'importSuccess', data.importedCount, language, {
-                    skipped: pluralPhrase(t, 'importDuplicatesSkipped', data.skippedCount, language),
-                }),
-            });
+            setMessage({ type: 'success', text: importSummary((await response.json()) as ImportResult, t, language) });
             setPreview(null);
             setFileContent('');
         } catch (error) {

@@ -286,7 +286,7 @@ export function buildAuthenticatedRoutesProps({
         await diariesState.handleUpdateDiary(id, data);
         await entriesState.fetchEntries();
       },
-      onDeleteDiary: (id, alsoElsewhere) => diariesState.handleDeleteDiary(id, () => entriesState.fetchEntries(), alsoElsewhere),
+      onDeleteDiary: (id, choices) => diariesState.handleDeleteDiary(id, () => entriesState.fetchEntries(), choices),
       onSetDefault: diariesState.handleSetDefaultDiary,
       onReorderDiaries: diariesState.handleReorderDiaries,
       onBack: routingState.handleBackFromDiaries,

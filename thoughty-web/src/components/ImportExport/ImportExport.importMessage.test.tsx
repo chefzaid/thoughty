@@ -64,11 +64,14 @@ function refusal(status: number, body: Record<string, unknown>) {
     return { ok: false, status, json: async () => ({ statusCode: status, ...body }) };
 }
 
-async function importFile(language: Language, importedCount: number, skippedCount: number) {
+async function importFile(language: Language, importedCount: number, skippedCount: number, diaries: Record<string, unknown> = {}) {
     (globalThis.fetch as Mock)
         .mockResolvedValueOnce({ ok: true, json: async () => formatConfig })
         .mockResolvedValueOnce({ ok: true, json: async () => ({ totalCount: importedCount + skippedCount, duplicateCount: skippedCount }) })
-        .mockResolvedValueOnce({ ok: true, json: async () => ({ importedCount, skippedCount }) });
+        .mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({ importedCount, skippedCount, alsoInLinkedCount: 0, alsoInSkippedCount: 0, createdDiaries: [], ...diaries }),
+        });
     const t = (key: string, params?: Record<string, string | number>) => getTranslation(language, key, params);
     render(<ImportExport theme="dark" language={language} t={t} />);
 
@@ -94,6 +97,21 @@ describe('ImportExport import message', () => {
         ['fr', 2, 0, '2 entrées importées avec succès (0 doublon ignoré)'],
     ] as const)('counts imported and skipped entries in %s (%i, %i)', async (language, imported, skipped, expected) => {
         await importFile(language, imported, skipped);
+
+        expect(await screen.findByText(expected)).toBeInTheDocument();
+    });
+
+    it.each([
+        ['en', { alsoInLinkedCount: 3, alsoInSkippedCount: 1, createdDiaries: ['Family', 'Notes'] },
+            'Successfully imported 2 entries (0 duplicates skipped). 3 links to other diaries restored. 1 link to another diary was left out: '
+            + 'the entry’s own diary, a locked diary, your memoir’s, one you cannot write in, or past 10. New diaries: Family, Notes.'],
+        ['fr', { alsoInLinkedCount: 1, createdDiaries: ['Famille'] },
+            '2 entrées importées avec succès (0 doublon ignoré). 1 lien vers un autre journal rétabli. Nouveau journal : Famille.'],
+        ['fr', { alsoInSkippedCount: 2 },
+            '2 entrées importées avec succès (0 doublon ignoré). 2 liens vers d’autres journaux ont été ignorés : le journal de l’entrée, '
+            + 'un journal verrouillé, celui de vos mémoires, un journal où vous ne pouvez pas écrire, ou au-delà de 10.'],
+    ] as const)('says which entries are in their other diaries again, in %s', async (language, diaries, expected) => {
+        await importFile(language, 2, 0, diaries);
 
         expect(await screen.findByText(expected)).toBeInTheDocument();
     });

@@ -1,7 +1,7 @@
 # ADR 0027: An Entry in Several Diaries, With One Home
 
 - Status: Accepted
-- Date: 2026-12-01
+- Date: 2026-12-01 (slice 2: 2026-12-02)
 
 ## Context
 
@@ -11,6 +11,7 @@ The owner decided on 2026-12-01:
 
 - **The home diary rules.** An entry has one **home** diary, the one it was written in. The home diary's settings apply: default visibility, AI mode, lock, default template, sharing. The other diaries only show the entry.
 - **Deleting a diary.** When the writer deletes a diary that holds entries also shown in other diaries, the writer is asked whether to remove those entries from this diary only (they stay in the others) or to delete them everywhere (to the recycle bin), told how many entries each choice affects. Entries only in the deleted diary are handled as today.
+- **Entries only in a deleted diary (answered 2026-12-02): "Ask each time".** The dialog also offers, for the entries only in that diary, to move them to the default diary (today's behaviour) or to send them to the recycle bin, apart from the question on the entries also in other diaries. Each question shows only when it applies, with its count, and starts on the safest choice (move, keep), so a quick confirm loses nothing.
 
 Every decision the owner left open below takes, as ADR 0026 did, the option that shows the fewest people the least.
 
@@ -47,11 +48,12 @@ Every decision the owner left open below takes, as ADR 0026 did, the option that
 - **Moving an entry changes its home**; its link to the new home is dropped as redundant, and its other links stay. Only the author moves an entry (ADR 0026).
 - **Deleting an entry** sends it to the recycle bin from all its diaries together (it is one row); its links stay with it, so **restoring** brings every one back. Purging it, or deleting one of its diaries meanwhile, drops those links.
 - **Delete all entries of a diary** deletes the entries homed there (from every diary) and only removes the others from that diary.
-- **Deleting a diary** (`GET /api/diaries/{id}/deletion` says how many of the writer's entries are only in it and how many are also elsewhere; `DELETE /api/diaries/{id}?alsoElsewhere=keep|delete`):
-  - entries only in it move to the default diary, as today (the owner's answer said "to the recycle bin as today"; today they move to the default diary, so that behaviour is kept and the question is in TODO.md › Needs Input);
+- **Deleting a diary** (`GET /api/diaries/{id}/deletion` says how many of the writer's entries are only in it and how many are also elsewhere; `DELETE /api/diaries/{id}?onlyHere=move|bin&alsoElsewhere=keep|delete`):
+  - entries only in it move to the default diary with **move**, as before; with **bin** they go to the recycle bin, and then move to the default diary with the diary's other entries in the bin, so a restore finds a diary;
   - with **keep** (remove from this diary only), an entry shown there from another home stays in its home, and an entry homed there with other diaries gets as its new home the first of those that is the writer's own (in their order), or, if those are only shared diaries, the default diary, still shown in them, so their members still only read it;
   - with **delete** (everywhere), those entries go to the recycle bin, homed in the default diary first so a restore finds a diary, as the bin's other entries of the diary do;
-  - without a choice while such entries exist, `409 DIARY_DELETE_CHOICE_REQUIRED`, so no client deletes them silently; co-writers' entries go to their own default diaries as before (ADR 0026), and their links to the diary go with it.
+  - each answer is required while the writer has entries of its kind there: without it, `409 DIARY_DELETE_CHOICE_REQUIRED`, so no client deletes or moves them silently; an answer that does not apply is ignored. Co-writers' entries go to their own default diaries as before (ADR 0026), and their links to the diary go with it.
+  - The web asks one question per kind of entry there is, each with its count, and starts on **move** and **keep**, so pressing **Delete** at once keeps every entry; it sends both answers, the safe ones when the count could not be read.
 
 ### Shared diaries
 
@@ -63,7 +65,7 @@ Every decision the owner left open below takes, as ADR 0026 did, the option that
 ### Import and export
 
 - **Exports list every diary of an entry:** its home as before (`diary`) and its other diaries (`alsoIn` in JSON, an `also_in` column in CSV, `**Also in:**` in Markdown, `--{alsoIn:…}` in the text format, `also_in` in the Markdown archive's front matter), for the writer's own entries; another member's entry in the owner's whole-diary export names no other diary.
-- **Imports keep them where the format can** (JSON, the text format, the Markdown archive): the slice 1 parsers read past them, and turning them back into links to the importer's diaries of those names is a later slice (TODO.md).
+- **Imports turn them back into links** (slice 2) for the formats Thoughty imports, JSON, Markdown (`**Also in:**`, names split on `, ` as written) and the text format; the CSV file and the Markdown archive are not imported at all (TODO.md › Needs Input). Each name is the importer's diary of that name (ignoring case and surrounding spaces), their own first, then one shared with them as an active member, and a private diary is created for a name none matches, as app imports create diaries for their journals (`findOrCreateDiaries`); the missing names are created before the entries' homes are matched, so a home of the same name goes there too, only for entries not skipped as duplicates and for no more than the first 10 names of an entry, so a file cannot make diaries no entry goes to. `EntryDiariesService.linkImported` then applies this ADR's rules link by link, leaving out and counting each one refused: to the entry's own home (an export of one diary names the entry's home among its other diaries), a locked diary or from a locked home, the memoir's diary or from it, a diary the importer may not write in (one shared with them while sharing is off), and past the 10 other diaries; an imported entry is never locked or sealed. The answer says `alsoInLinkedCount`, `alsoInSkippedCount` and `createdDiaries`, which the web adds to its import message. Links to a shared diary come back as the writer had them: the file is their own record of their choice.
 
 ### Every read path
 
@@ -82,4 +84,4 @@ Every decision the owner left open below takes, as ADR 0026 did, the option that
 - Every statement that does not opt in keeps reading the home, so the PIN lock, AI modes and ADR 0026's access rule hold for every entry without change; a read that should show other diaries opts in through `entryInDiarySql` or the read scope, and a PostgreSQL spec checks the lock, shared-diary and co-writer cases cannot leak.
 - One more table and four triggers on writes to `entries`, `entry_diaries` and `diary_members`; a diary-narrowed read adds an indexed `EXISTS`.
 - The web shows "Also in" on the writer's own entries, an **Also in…** picker in the composer, the entry's **More actions** and the bulk actions, and asks the deletion question in **Manage Diaries**.
-- Turning imported `alsoIn` names back into links is left for a later slice.
+- A re-imported Thoughty export (JSON, Markdown, text) shows its entries in their other diaries again, which may create diaries; the import summary counts what was linked and left out.

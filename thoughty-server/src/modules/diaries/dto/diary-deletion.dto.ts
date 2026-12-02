@@ -5,7 +5,27 @@ import { IsIn, IsOptional } from 'class-validator';
 export const DIARY_DELETION_CHOICES = ['keep', 'delete'] as const;
 export type DiaryDeletionChoice = (typeof DIARY_DELETION_CHOICES)[number];
 
+/** What deleting a diary does with your entries only in it (ADR 0027). */
+export const DIARY_ONLY_HERE_CHOICES = ['move', 'bin'] as const;
+export type DiaryOnlyHereChoice = (typeof DIARY_ONLY_HERE_CHOICES)[number];
+
+/** The writer's answers for both kinds of entries; each is required only while there are entries of its kind. */
+export interface DiaryDeletionChoices {
+  readonly onlyHere?: DiaryOnlyHereChoice;
+  readonly alsoElsewhere?: DiaryDeletionChoice;
+}
+
 export class DeleteDiaryQueryDto {
+  @ApiPropertyOptional({
+    enum: DIARY_ONLY_HERE_CHOICES,
+    description:
+      'Your entries only in this diary: `move` moves them to your default diary, `bin` sends them to the recycle bin. ' +
+      'Required while there are any.',
+  })
+  @IsOptional()
+  @IsIn(DIARY_ONLY_HERE_CHOICES)
+  onlyHere?: DiaryOnlyHereChoice;
+
   @ApiPropertyOptional({
     enum: DIARY_DELETION_CHOICES,
     description:
@@ -17,9 +37,9 @@ export class DeleteDiaryQueryDto {
   alsoElsewhere?: DiaryDeletionChoice;
 }
 
-/** How many of your entries deleting the diary touches, for the question it asks first. */
+/** How many of your entries deleting the diary touches, for the questions it asks first. */
 export class DiaryDeletionPreviewDto {
-  @ApiProperty({ description: 'Your entries only in this diary: they move to your default diary', example: 12 })
+  @ApiProperty({ description: 'Your entries only in this diary: what `onlyHere` decides', example: 12 })
   onlyHere!: number;
 
   @ApiProperty({

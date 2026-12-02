@@ -2,6 +2,7 @@ import { normalizeEntryTitle, normalizeTimeOfDay } from './entry-order.util';
 import { normalizeFeelings, normalizeMood } from './entry-mood.util';
 import {
   type EntryData,
+  importedAlsoIn,
   importedVisibility,
   moodFields,
   normalizeEntryDate,
@@ -20,6 +21,7 @@ interface MarkdownParseState {
   currentTags: string[];
   currentVisibility?: 'public' | 'private';
   currentDiaryName?: string;
+  currentAlsoIn?: string[];
   contentLines: string[];
   inEntry: boolean;
 }
@@ -32,6 +34,7 @@ interface MarkdownMetadata {
   tags: string[];
   visibility?: 'public' | 'private';
   diaryName?: string;
+  alsoIn?: string[];
 }
 
 function buildMarkdownMetaLines(entry: EntryData, includeVisibility: boolean): string[] {
@@ -67,6 +70,7 @@ function createMarkdownParseState(): MarkdownParseState {
     currentTags: [],
     currentVisibility: undefined,
     currentDiaryName: undefined,
+    currentAlsoIn: undefined,
     contentLines: [],
     inEntry: false,
   };
@@ -87,6 +91,7 @@ function finalizeMarkdownEntry(entries: ParsedEntry[], state: MarkdownParseState
         format: 'markdown',
         ...(state.currentVisibility && { visibility: state.currentVisibility }),
         ...(state.currentDiaryName && { diaryName: state.currentDiaryName }),
+        ...(state.currentAlsoIn && { alsoIn: state.currentAlsoIn }),
       });
     }
   }
@@ -100,6 +105,7 @@ function finalizeMarkdownEntry(entries: ParsedEntry[], state: MarkdownParseState
     currentTags: [],
     currentVisibility: undefined,
     currentDiaryName: undefined,
+    currentAlsoIn: undefined,
     contentLines: [],
     inEntry: false,
   };
@@ -150,7 +156,10 @@ function applyMarkdownMetadataSection(section: string, result: MarkdownMetadata)
   } else if (section.startsWith('**Author:**')) {
     // Written so the file says who wrote the entry; the importer writes it once imported
   } else if (section.startsWith('**Also in:**')) {
-    // Written so the file says which other diaries showed the entry (ADR 0027); an import reads past it for now
+    // The other diaries that showed the entry (ADR 0027), joined as the export joins them
+    const { alsoIn } = importedAlsoIn(section.slice('**Also in:**'.length).split(', '));
+    if (!alsoIn) return false;
+    result.alsoIn = alsoIn;
   } else if (section.startsWith('**Diary:**')) {
     const diary = section.slice('**Diary:**'.length).trim();
     if (!diary) return false;
@@ -228,6 +237,7 @@ export function parseMarkdownFile(content: string): ParsedEntry[] {
         currentTags: metadata.tags,
         currentVisibility: metadata.visibility,
         currentDiaryName: metadata.diaryName,
+        currentAlsoIn: metadata.alsoIn,
         contentLines: [],
       };
       continue;

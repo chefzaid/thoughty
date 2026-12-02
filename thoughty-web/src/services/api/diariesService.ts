@@ -1,8 +1,15 @@
 import { readApiErrorMessage, safeJsonParse } from './base';
 import type { Diary, DiaryFormData, DiaryUpdateData } from '../../types';
 
+/** Whether the writer's entries only in a deleted diary move to their default diary (`move`) or go to the recycle bin (`bin`). */
+export type DiaryOnlyHereChoice = 'move' | 'bin';
 /** Whether the writer's entries also in other diaries stay there (`keep`) or go to the recycle bin (`delete`). */
 export type DiaryDeletionChoice = 'keep' | 'delete';
+/** The writer's answers on deleting a diary (ADR 0027); the server needs each one while there are entries of its kind. */
+export interface DiaryDeletionChoices {
+  readonly onlyHere?: DiaryOnlyHereChoice;
+  readonly alsoElsewhere?: DiaryDeletionChoice;
+}
 
 export const createDiariesService = (authFetch: (url: string, options?: RequestInit) => Promise<Response>) => {
   /**
@@ -61,13 +68,15 @@ export const createDiariesService = (authFetch: (url: string, options?: RequestI
   };
 
   /**
-   * Delete a diary; `alsoElsewhere` says what becomes of the writer's entries also in other diaries
+   * Delete a diary; `choices` say what becomes of the writer's entries only in it and of those also in other diaries
    */
-  const deleteDiary = async (id: number, alsoElsewhere?: DiaryDeletionChoice): Promise<{ success: boolean; error?: string }> => {
+  const deleteDiary = async (id: number, choices: DiaryDeletionChoices = {}): Promise<{ success: boolean; error?: string }> => {
     try {
-      const response = alsoElsewhere
-        ? await authFetch(`/api/diaries/${id}?alsoElsewhere=${alsoElsewhere}`, { method: 'DELETE' })
-        : await authFetch(`/api/diaries/${id}`, { method: 'DELETE' });
+      const query = new URLSearchParams();
+      if (choices.onlyHere) query.set('onlyHere', choices.onlyHere);
+      if (choices.alsoElsewhere) query.set('alsoElsewhere', choices.alsoElsewhere);
+      const search = query.toString();
+      const response = await authFetch(search ? `/api/diaries/${id}?${search}` : `/api/diaries/${id}`, { method: 'DELETE' });
       if (!response.ok) {
         return { success: false, error: await readApiErrorMessage(response, 'diaryDeleteFailed') };
       }

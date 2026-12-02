@@ -32,13 +32,15 @@ describe('entryDiariesService', () => {
     await expect(service.set(4, [3])).resolves.toEqual({ data: null, error: 'apiError_ENTRY_DIARIES_LOCKED' });
   });
 
-  it('deletes a diary with the writer’s choice for the entries also elsewhere', async () => {
+  it('deletes a diary with the writer’s choices for the entries only in it and also elsewhere', async () => {
     const authFetch = vi.fn().mockResolvedValue(ok({ success: true }));
     const diaries = createDiariesService(authFetch);
 
-    await expect(diaries.deleteDiary(3, 'keep')).resolves.toEqual({ success: true });
+    await expect(diaries.deleteDiary(3, { onlyHere: 'bin', alsoElsewhere: 'keep' })).resolves.toEqual({ success: true });
+    await diaries.deleteDiary(3, { alsoElsewhere: 'delete' });
     await diaries.deleteDiary(3);
-    expect(authFetch).toHaveBeenNthCalledWith(1, '/api/diaries/3?alsoElsewhere=keep', { method: 'DELETE' });
-    expect(authFetch).toHaveBeenNthCalledWith(2, '/api/diaries/3', { method: 'DELETE' });
+    expect(authFetch).toHaveBeenNthCalledWith(1, '/api/diaries/3?onlyHere=bin&alsoElsewhere=keep', { method: 'DELETE' });
+    expect(authFetch).toHaveBeenNthCalledWith(2, '/api/diaries/3?alsoElsewhere=delete', { method: 'DELETE' });
+    expect(authFetch).toHaveBeenNthCalledWith(3, '/api/diaries/3', { method: 'DELETE' });
   });
 });

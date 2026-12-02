@@ -8660,7 +8660,7 @@
         ]
       },
       "delete": {
-        "description": "Your entries also in other diaries stay there or go to the recycle bin, as `alsoElsewhere` says (ADR 0027).",
+        "description": "Your entries only in it move to your default diary or go to the recycle bin, as `onlyHere` says; those also in other diaries stay there or go to the recycle bin, as `alsoElsewhere` says (ADR 0027).",
         "operationId": "DiariesController_delete",
         "parameters": [
           {
@@ -8669,6 +8669,19 @@
             "in": "path",
             "schema": {
               "type": "number"
+            }
+          },
+          {
+            "name": "onlyHere",
+            "required": false,
+            "in": "query",
+            "description": "Your entries only in this diary: `move` moves them to your default diary, `bin` sends them to the recycle bin. Required while there are any.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "move",
+                "bin"
+              ]
             }
           },
           {
@@ -8732,7 +8745,7 @@
             }
           },
           "409": {
-            "description": "Some of your entries are also in other diaries and `alsoElsewhere` is missing (`DIARY_DELETE_CHOICE_REQUIRED`)",
+            "description": "Some of your entries are in the diary and the choice for them (`onlyHere` or `alsoElsewhere`) is missing (`DIARY_DELETE_CHOICE_REQUIRED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -8740,7 +8753,7 @@
                 },
                 "example": {
                   "statusCode": 409,
-                  "message": "Some of your entries are also in other diaries and `alsoElsewhere` is missing (`DIARY_DELETE_CHOICE_REQUIRED`)",
+                  "message": "Some of your entries are in the diary and the choice for them (`onlyHere` or `alsoElsewhere`) is missing (`DIARY_DELETE_CHOICE_REQUIRED`)",
                   "error": "Conflict",
                   "code": "CONFLICT"
                 }
@@ -8769,7 +8782,7 @@
             "bearer": []
           }
         ],
-        "summary": "Delete a diary (your entries only in it move to your default diary, and each co-writer’s to theirs)",
+        "summary": "Delete a diary (each co-writer’s entries in it move to their default diary)",
         "tags": [
           "Diaries"
         ]
@@ -9627,7 +9640,10 @@
                       "content": "Today I wrote a thoughtful journal entry about focus and calm.",
                       "format": "plain",
                       "visibility": "public",
-                      "diaryName": "Daily Journal"
+                      "diaryName": "Daily Journal",
+                      "alsoIn": [
+                        "example"
+                      ]
                     }
                   ],
                   "totalCount": 3,
@@ -9685,7 +9701,12 @@
                   "success": true,
                   "importedCount": 3,
                   "skippedCount": 3,
-                  "totalProcessed": 1
+                  "totalProcessed": 1,
+                  "alsoInLinkedCount": 3,
+                  "alsoInSkippedCount": 0,
+                  "createdDiaries": [
+                    "Family"
+                  ]
                 }
               }
             }
@@ -33821,7 +33842,7 @@
         "properties": {
           "onlyHere": {
             "type": "number",
-            "description": "Your entries only in this diary: they move to your default diary",
+            "description": "Your entries only in this diary: what `onlyHere` decides",
             "example": 12
           },
           "alsoElsewhere": {
@@ -35817,6 +35838,13 @@
           "diaryName": {
             "type": "string",
             "description": "The diary the file names for this entry"
+          },
+          "alsoIn": {
+            "description": "The other diaries the file names for this entry (ADR 0027): the import shows it there again",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -35846,7 +35874,10 @@
           "content": "Today I wrote a thoughtful journal entry about focus and calm.",
           "format": "plain",
           "visibility": "public",
-          "diaryName": "Daily Journal"
+          "diaryName": "Daily Journal",
+          "alsoIn": [
+            "example"
+          ]
         }
       },
       "PreviewDuplicateDto": {
@@ -35920,7 +35951,10 @@
               "content": "Today I wrote a thoughtful journal entry about focus and calm.",
               "format": "plain",
               "visibility": "public",
-              "diaryName": "Daily Journal"
+              "diaryName": "Daily Journal",
+              "alsoIn": [
+                "example"
+              ]
             }
           ],
           "totalCount": 3,
@@ -35973,19 +36007,47 @@
           },
           "totalProcessed": {
             "type": "number"
+          },
+          "alsoInLinkedCount": {
+            "type": "number",
+            "description": "Links to the other diaries the file named for its entries (`alsoIn`, ADR 0027) made again",
+            "example": 3
+          },
+          "alsoInSkippedCount": {
+            "type": "number",
+            "description": "Links to other diaries left out: the entry’s own home, a locked diary or home, the memoir’s diary, a diary you may not write in, or past the 10 other diaries an entry may be in",
+            "example": 0
+          },
+          "createdDiaries": {
+            "description": "Diaries the import created for names the file gave that none of yours had",
+            "example": [
+              "Family"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "success",
           "importedCount",
           "skippedCount",
-          "totalProcessed"
+          "totalProcessed",
+          "alsoInLinkedCount",
+          "alsoInSkippedCount",
+          "createdDiaries"
         ],
         "example": {
           "success": true,
           "importedCount": 3,
           "skippedCount": 3,
-          "totalProcessed": 1
+          "totalProcessed": 1,
+          "alsoInLinkedCount": 3,
+          "alsoInSkippedCount": 0,
+          "createdDiaries": [
+            "Family"
+          ]
         }
       },
       "AppImportEntryDto": {

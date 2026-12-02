@@ -61,8 +61,34 @@ describeContract('entry-diaries', (context) => {
     const preview = await call('GET /api/diaries/{id}/deletion', { as: alice, params: { id: plans }, status: 200 });
     expect(preview.body).toEqual({ onlyHere: 1, alsoElsewhere: 1 });
     await call('DELETE /api/diaries/{id}', { as: alice, params: { id: plans }, status: 409, code: 'DIARY_DELETE_CHOICE_REQUIRED' });
+    await call('DELETE /api/diaries/{id}', { as: alice, params: { id: plans }, query: { alsoElsewhere: 'keep' }, status: 409, code: 'DIARY_DELETE_CHOICE_REQUIRED' });
+    await call('DELETE /api/diaries/{id}', { as: alice, params: { id: plans }, query: { onlyHere: 'move' }, status: 409, code: 'DIARY_DELETE_CHOICE_REQUIRED' });
     await call('DELETE /api/diaries/{id}', { as: alice, params: { id: plans }, query: { alsoElsewhere: 'everywhere' }, status: 400, code: 'VALIDATION_FAILED' });
-    await call('DELETE /api/diaries/{id}', { as: alice, params: { id: plans }, query: { alsoElsewhere: 'keep' }, status: 200 });
+    await call('DELETE /api/diaries/{id}', { as: alice, params: { id: plans }, query: { onlyHere: 'trash', alsoElsewhere: 'keep' }, status: 400, code: 'VALIDATION_FAILED' });
+    await call('DELETE /api/diaries/{id}', { as: alice, params: { id: plans }, query: { onlyHere: 'bin', alsoElsewhere: 'keep' }, status: 200 });
     expect((await listed(alice, keep)).map((entry) => [entry.id, entry.diary_id, entry.also_in])).toEqual([[both, keep, []]]);
+    const bin = (await call('GET /api/recycle-bin', { as: alice, status: 200 })).body as { entries: { content: string }[] };
+    expect(bin.entries.map((entry) => entry.content)).toEqual(['Only in plans']);
+  });
+
+  it('shows re-imported entries in their other diaries again, creating the diaries another writer lacks', async () => {
+    const { alice, bob } = context;
+    const travel = await diaryOf(alice, 'Trips');
+    const family = await diaryOf(alice, 'Kin');
+    await call('POST /api/entries', { as: alice, json: { text: 'The coast', tags: [], diaryId: travel, alsoInDiaryIds: [family] }, status: 201 });
+    // Kin's export names the entry's home among its other diaries
+    const exported = await call('GET /api/io/export', { as: alice, query: { format: 'json', diaryId: String(family) }, status: 200, contentType: /^application\/json/ });
+    const file = exported.text;
+    expect(JSON.parse(file)).toEqual({ entries: [expect.objectContaining({ content: 'The coast', alsoIn: ['Trips'] })] });
+    await call('DELETE /api/entries/all', { as: alice, status: 200 });
+
+    const again = await call('POST /api/io/import', { as: alice, json: { content: file, skipDuplicates: true, diaryId: family }, status: 200 });
+    expect(again.body).toEqual({
+      success: true, importedCount: 1, skippedCount: 0, totalProcessed: 1, alsoInLinkedCount: 1, alsoInSkippedCount: 0, createdDiaries: [],
+    });
+    expect((await listed(alice, travel)).map((entry) => [entry.diary_id, entry.also_in])).toEqual([[family, [travel]]]);
+
+    const theirs = await call('POST /api/io/import', { as: bob, json: { content: file }, status: 200 });
+    expect(theirs.body).toMatchObject({ importedCount: 1, alsoInLinkedCount: 1, alsoInSkippedCount: 0, createdDiaries: ['Trips'] });
   });
 });

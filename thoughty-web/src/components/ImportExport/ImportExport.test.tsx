@@ -216,7 +216,7 @@ describe('ImportExport', () => {
         (globalThis.fetch as Mock)
             .mockResolvedValueOnce({ ok: true, json: async () => mockFormatConfig })
             .mockResolvedValueOnce({ ok: true, json: async () => ({ totalCount: 3, duplicateCount: 1 }) })
-            .mockResolvedValueOnce({ ok: true, json: async () => ({ importedCount: 2, skippedCount: 1 }) });
+            .mockResolvedValueOnce({ ok: true, json: async () => ({ importedCount: 2, skippedCount: 1, alsoInLinkedCount: 0, alsoInSkippedCount: 0, createdDiaries: [] }) });
 
         render(<ImportExport theme="dark" t={mockT} />);
 

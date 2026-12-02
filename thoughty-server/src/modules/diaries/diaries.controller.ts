@@ -72,21 +72,26 @@ export class DiariesController {
 
   @Delete(':id')
   @ApiOperation({
-    summary: 'Delete a diary (your entries only in it move to your default diary, and each co-writer’s to theirs)',
-    description: 'Your entries also in other diaries stay there or go to the recycle bin, as `alsoElsewhere` says (ADR 0027).',
+    summary: 'Delete a diary (each co-writer’s entries in it move to their default diary)',
+    description:
+      'Your entries only in it move to your default diary or go to the recycle bin, as `onlyHere` says; those also in ' +
+      'other diaries stay there or go to the recycle bin, as `alsoElsewhere` says (ADR 0027).',
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Diary deleted', type: SuccessResponseDto })
   @ApiResponse({ status: 400, description: 'Cannot delete default diary' })
   @ApiResponse({ status: 404, description: 'Diary not found' })
-  @ApiResponse({ status: 409, description: 'Some of your entries are also in other diaries and `alsoElsewhere` is missing (`DIARY_DELETE_CHOICE_REQUIRED`)' })
+  @ApiResponse({
+    status: 409,
+    description: 'Some of your entries are in the diary and the choice for them (`onlyHere` or `alsoElsewhere`) is missing (`DIARY_DELETE_CHOICE_REQUIRED`)',
+  })
   @ApiResponse({ status: 423, description: 'The diary is locked and the request is not unlocked' })
   async delete(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseIntPipe) id: number,
     @Query() query: DeleteDiaryQueryDto,
   ): Promise<SuccessResponseDto> {
-    return this.diariesService.delete(user.userId, id, query.alsoElsewhere);
+    return this.diariesService.delete(user.userId, id, { onlyHere: query.onlyHere, alsoElsewhere: query.alsoElsewhere });
   }
 
   @Patch(':id/default')

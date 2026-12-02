@@ -3,6 +3,7 @@ import { normalizeFeelings, normalizeMood } from './entry-mood.util';
 import { type FormatConfig, formatDate, parseDate, validateFormatConfig } from './file-converter-format.util';
 import {
   type EntryData,
+  importedAlsoIn,
   importedVisibility,
   type EntryFormat,
   moodFields,
@@ -79,20 +80,21 @@ function createParsedTextEntry(
   const timeOfDay = normalizeTimeOfDay(match[2]);
   const visibility = importedVisibility(match[4]);
   const diaryName = match[5] || undefined;
-  const format: EntryFormat = match[6] ? 'markdown' : 'plain';
-  const title = normalizeEntryTitle(match[9]);
+  const format: EntryFormat = match[7] ? 'markdown' : 'plain';
+  const title = normalizeEntryTitle(match[10]);
 
   return {
     date,
     index,
     ...(title && { title }),
     ...(timeOfDay && { timeOfDay }),
-    ...moodFields(match[7], match[8]),
+    ...moodFields(match[8], match[9]),
     tags: parseTagList(match[3], config.tagSeparator),
     content: '',
     format,
     ...(visibility && { visibility }),
     ...(diaryName && { diaryName }),
+    ...importedAlsoIn(match[6]?.split('|') ?? []),
   };
 }
 
@@ -178,9 +180,9 @@ export function parseTextFile(
   const escapedTagClose = escapeRegex(config.tagCloseBracket);
 
   // A header holds the date (or the same-day number), an optional time, the tags, and the optional
-  // visibility, diary, writer (read and left out: the importer writes what they import), Markdown flag, mood,
-  // feelings, and title, in that order
-  const metadataPattern = String.raw`(?: (\d{1,2}:\d{2}))?${escapedSuffix}${escapedTagOpen}([^\]]*?)${escapedTagClose}(?:--${escapedTagOpen}(public|private|selected)${escapedTagClose})?(?:--\{diary:([^}]+)\})?(?:--\{alsoIn:[^}]*\})?(?:--\{author:[^}]*\})?(\{md\})?(?:--\{mood:([1-5])\})?(?:--\{feelings:([^}]*)\})?(?:--\{title:(.*)\})?$`;
+  // visibility, diary, other diaries, writer (read and left out: the importer writes what they import), Markdown flag,
+  // mood, feelings, and title, in that order
+  const metadataPattern = String.raw`(?: (\d{1,2}:\d{2}))?${escapedSuffix}${escapedTagOpen}([^\]]*?)${escapedTagClose}(?:--${escapedTagOpen}(public|private|selected)${escapedTagClose})?(?:--\{diary:([^}]+)\})?(?:--\{alsoIn:([^}]*)\})?(?:--\{author:[^}]*\})?(\{md\})?(?:--\{mood:([1-5])\})?(?:--\{feelings:([^}]*)\})?(?:--\{title:(.*)\})?$`;
   const datePattern = new RegExp(String.raw`^${escapedPrefix}(\d{4}[-./]\d{2}[-./]\d{2})${metadataPattern}`);
   const indexPattern = new RegExp(String.raw`^${escapedPrefix}(\d+)${metadataPattern}`);
   let awaitingTitleLine = false;

@@ -42,13 +42,23 @@ const article: HelpArticle = {
     {
       heading: 'Supprimer un journal',
       paragraphs: [
-        'Quand certaines entrées d’un journal que vous supprimez sont aussi dans d’autres journaux, **Supprimer le journal** demande ce qu’elles deviennent, en disant combien chaque choix en touche : les retirer de ce journal seulement, pour qu’elles restent dans leurs autres journaux, ou les supprimer partout, vers la corbeille. Les entrées qui ne sont que dans ce journal vont dans votre journal par défaut, comme avant.',
+        '**Supprimer le journal** compte d’abord vos entrées de ce journal, puis demande ce qu’elles deviennent, chaque choix disant combien d’entrées il touche. Seules les questions utiles sont posées.',
+        'Les entrées qui ne sont que dans ce journal : les déplacer vers votre journal par défaut, ou les supprimer, vers la corbeille.',
+        'Les entrées aussi dans d’autres journaux : les retirer de ce journal seulement, pour qu’elles restent dans leurs autres journaux, ou les supprimer partout, vers la corbeille.',
+        'Chaque question commence sur le choix qui ne perd rien (déplacer, et retirer de ce journal seulement) : appuyer tout de suite sur **Supprimer** garde toutes les entrées. Les entrées envoyées à la corbeille reviennent dans votre journal par défaut quand vous les restaurez.',
       ],
       screenshot: {
         id: 'also-in-delete-diary',
-        alt: 'La fenêtre Supprimer le journal pour Voyages : une entrée est aussi dans d’autres journaux, avec les deux choix, la retirer de Voyages seulement ou la supprimer partout.',
-        caption: 'Choisissez ce que deviennent les entrées aussi dans d’autres journaux.',
+        alt: 'La fenêtre Supprimer le journal pour Voyages : une question pour les entrées qui ne sont que dans Voyages, les déplacer vers le journal par défaut ou les supprimer, et une pour l’entrée aussi dans d’autres journaux, la retirer de Voyages seulement ou la supprimer partout ; le premier choix de chacune est sélectionné.',
+        caption: 'Choisissez ce que devient chaque sorte d’entrée ; les choix sélectionnés les gardent toutes.',
       },
+    },
+    {
+      heading: 'Exporter puis importer de nouveau',
+      paragraphs: [
+        'Un export cite chaque journal où se trouve une entrée. Importer un export Thoughty JSON, Markdown ou texte remet chaque entrée dans ses autres journaux : ils sont retrouvés par leur nom parmi vos journaux, puis les journaux partagés avec vous, et un journal privé est créé pour un nom que vous n’avez pas.',
+        'Le résumé de l’import dit combien de ces liens sont revenus, combien ont été ignorés (le journal où l’entrée est importée, un journal verrouillé, celui de vos mémoires, un journal où vous ne pouvez pas écrire, ou au-delà de 10) et quels journaux il a créés.',
+      ],
     },
   ],
   tips: [

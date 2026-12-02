@@ -72,15 +72,15 @@ describe('DiariesController', () => {
       diariesService.delete!.mockResolvedValue(expected);
 
       const result = await controller.delete(mockUser as any, 3, {});
-      expect(diariesService.delete).toHaveBeenCalledWith(1, 3, undefined);
+      expect(diariesService.delete).toHaveBeenCalledWith(1, 3, { onlyHere: undefined, alsoElsewhere: undefined });
       expect(result).toBe(expected);
     });
 
-    it('passes the writer’s choice for their entries also in other diaries', async () => {
+    it('passes the writer’s choices for their entries only in the diary and also in others', async () => {
       diariesService.delete!.mockResolvedValue({ success: true });
 
-      await controller.delete(mockUser as any, 3, { alsoElsewhere: 'keep' });
-      expect(diariesService.delete).toHaveBeenCalledWith(1, 3, 'keep');
+      await controller.delete(mockUser as any, 3, { onlyHere: 'bin', alsoElsewhere: 'keep' });
+      expect(diariesService.delete).toHaveBeenCalledWith(1, 3, { onlyHere: 'bin', alsoElsewhere: 'keep' });
     });
   });
 

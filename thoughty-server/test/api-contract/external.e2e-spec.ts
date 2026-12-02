@@ -341,7 +341,7 @@ describeContract('external', (context) => {
     await call('POST /api/ai/fix-writing', { as: alice, json: rephrase, status: 400, code: 'AI_KEY_NOT_CONFIGURED' });
     await call('POST /api/ai/suggest-tags', { as: alice, json: autoTag, status: 400, code: 'AI_KEY_NOT_CONFIGURED' });
     await call('POST /api/attachments/{id}/transcribe', { ...transcribe, json: { diaryId: diary.id }, status: 400, code: 'AI_KEY_NOT_CONFIGURED' });
-    await call('DELETE /api/diaries/{id}', { as: alice, params: { id: diary.id }, status: 200 });
+    await call('DELETE /api/diaries/{id}', { as: alice, params: { id: diary.id }, query: { onlyHere: 'move' }, status: 200 });
   });
 
   it('sends nothing from a diary that asks each time without the writer’s consent, and leaves it out of the whole journal', async () => {
@@ -382,7 +382,7 @@ describeContract('external', (context) => {
     expect(scan.body).toMatchObject({ analyzedEntries: 0, totalEntries: 0 });
     const retag = { mode: 'add', assignments: [{ entryId, tags: ['ai'] }] };
     await call('POST /api/ai/journal-retag/apply', { as: alice, json: retag, status: 400, code: 'ENTRIES_NOT_FOUND' });
-    await call('DELETE /api/diaries/{id}', { as: alice, params: { id: diary.id }, status: 200 });
+    await call('DELETE /api/diaries/{id}', { as: alice, params: { id: diary.id }, query: { onlyHere: 'move' }, status: 200 });
   });
 
   it('never sends a diary on the writer’s own model to Thoughty’s provider, and leaves it out of the whole journal', async () => {
@@ -421,6 +421,6 @@ describeContract('external', (context) => {
     // Back on, the same requests reach the provider, which this writer has no key for
     await call('PUT /api/diaries/{id}', { as: alice, params: { id: diary.id }, json: { name: 'Letters', icon: '✉️', visibility: 'private', aiMode: 'on' }, status: 200 });
     await call('POST /api/ai/summarize', { as: alice, json: { entryId }, status: 400, code: 'AI_KEY_NOT_CONFIGURED' });
-    await call('DELETE /api/diaries/{id}', { as: alice, params: { id: diary.id }, status: 200 });
+    await call('DELETE /api/diaries/{id}', { as: alice, params: { id: diary.id }, query: { onlyHere: 'move' }, status: 200 });
   });
 });

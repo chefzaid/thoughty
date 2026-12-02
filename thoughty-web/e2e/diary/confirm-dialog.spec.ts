@@ -2,7 +2,8 @@ import AxeBuilder from '../support/axe';
 import { test, expect } from '../support/test';
 import { setupMockApp } from '../support/mockApp';
 
-const DELETE_MESSAGE = '“Personal” will be deleted. Its entries will be moved to your default diary.';
+// Personal holds none of the writer's entries, so the dialog asks nothing about them (ADR 0027)
+const DELETE_MESSAGE = '“Personal” will be deleted.';
 
 test.describe('Confirm dialog', () => {
   test('cancels and confirms with the keyboard alone, keeping focus inside', async ({ page }) => {

@@ -39,6 +39,7 @@ import { joinEntryAuthors } from '@/modules/entries/entry-author';
 import { entryReadScope, SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 import { renderJournalDocument } from './io-export-document';
 import { withExportDiaries } from './io-export-diaries';
+import { ImportDiaryLinksService, type ImportedEntryLinks } from './import-diary-links.service';
 
 const MAX_IMPORT_SIZE = 5 * 1024 * 1024; // 5MB
 const MAX_ENTRIES_PER_IMPORT = 10000;
@@ -79,6 +80,7 @@ export class IoService {
     private readonly configService: ConfigService,
     private readonly featureFlags: FeatureFlagsService,
     private readonly sharedDiaries: SharedDiaryAccessService,
+    private readonly importLinks: ImportDiaryLinksService,
   ) {}
 
   private async getFormatConfig(userId: number): Promise<FormatConfig> {
@@ -205,13 +207,13 @@ export class IoService {
     visibility: 'public' | 'private',
     diaryId: number | undefined,
     importedAt: Date,
-  ): Promise<void> {
+  ): Promise<number> {
     const countResult = await this.entryRepository.count({
       where: { userId, date: entry.date },
     });
     const nextIndex = countResult + 1;
 
-    await this.entryMentions.save(userId, {
+    const saved = await this.entryMentions.save(userId, {
       userId,
       date: entry.date,
       index: nextIndex,
@@ -228,6 +230,7 @@ export class IoService {
       diaryId,
       importedAt,
     });
+    return saved.id;
   }
 
   async getFormat(userId: number): Promise<FormatConfig> {
@@ -438,9 +441,11 @@ export class IoService {
 
     const skipDuplicates = dto.skipDuplicates !== false;
     const targetDiaryId = await this.getTargetDiaryId(userId, dto.diaryId);
-    const [diaryNameMap, duplicatesToSkip, defaultVisibility] = await Promise.all([
+    const duplicatesToSkip = await this.buildDuplicatesToSkip(userId, parsedEntries, skipDuplicates, dto.diaryId);
+    // The other diaries the entries name come first, so an entry whose home is a diary just created goes there too
+    const otherDiaries = await this.importLinks.resolve(userId, parsedEntries.filter((_, i) => !duplicatesToSkip.has(i)));
+    const [diaryNameMap, defaultVisibility] = await Promise.all([
       this.buildDiaryNameMap(userId, parsedEntries, dto.diaryId),
-      this.buildDuplicatesToSkip(userId, parsedEntries, skipDuplicates, dto.diaryId),
       this.getDefaultVisibility(userId, targetDiaryId),
     ]);
     // While public sharing is off, or moderation keeps the writer from sharing, every imported entry comes in private
@@ -450,6 +455,7 @@ export class IoService {
 
     let importedCount = 0;
     let skippedCount = 0;
+    const linked: ImportedEntryLinks[] = [];
     // Every entry of one import shares its moment, which also tells When you write to read only typed times
     const importedAt = new Date();
 
@@ -463,7 +469,10 @@ export class IoService {
       const entryDiaryId = this.resolveEntryDiaryId(entry, targetDiaryId, diaryNameMap);
       // Every entry imported into a diary shared with the writer comes in private, as their new entries there do
       const visibility = mayPublish && intoOwnDiary ? entry.visibility || defaultVisibility : 'private';
-      await this.saveImportedEntry(userId, entry, visibility, entryDiaryId, importedAt);
+      const entryId = await this.saveImportedEntry(userId, entry, visibility, entryDiaryId, importedAt);
+      if (entry.alsoIn) {
+        linked.push({ entryId, homeDiaryId: entryDiaryId ?? null, alsoIn: entry.alsoIn });
+      }
 
       importedCount++;
     }
@@ -473,6 +482,7 @@ export class IoService {
       importedCount,
       skippedCount,
       totalProcessed: parsedEntries.length,
+      ...(await this.importLinks.link(userId, linked, otherDiaries)),
     };
   }
 }

@@ -328,8 +328,8 @@ export const API_ERROR_MESSAGES = {
   ENTRY_DIARIES_LOCKED: 'A locked diary’s entries show only in it, and a locked or sealed entry cannot go to a shared diary',
   ENTRY_DIARIES_MEMOIR: 'Your memoir’s diary keeps only the memoir’s entries',
   ENTRY_DIARIES_LIMIT: 'An entry can be shown in at most 10 other diaries',
-  // 409: deleting a diary whose entries are also in other diaries needs the writer's choice.
-  DIARY_DELETE_CHOICE_REQUIRED: 'Choose whether the entries also in other diaries stay there or go to the recycle bin',
+  // 409: deleting a diary that holds the writer's entries needs their choice for them (`onlyHere`, `alsoElsewhere`).
+  DIARY_DELETE_CHOICE_REQUIRED: 'Choose what happens to your entries in this diary before deleting it',
 } as const;
 
 export type ApiErrorCode = keyof typeof API_ERROR_MESSAGES;

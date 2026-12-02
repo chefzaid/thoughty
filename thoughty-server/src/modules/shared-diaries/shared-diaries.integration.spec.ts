@@ -24,6 +24,7 @@ import { EntryMentionsService } from '@/modules/entries/entry-mentions.service';
 import { timeCapsuleServiceOn } from '@/modules/time-capsules/time-capsules.test-helpers';
 import { featureFlagsWith } from '@/common/feature-flags/feature-flags.test-helpers';
 import { sharedDiaryAccessOn } from './shared-diaries.test-helpers';
+import { importDiaryLinksOn } from '@/modules/io/import-diary-links.test-helpers';
 
 /**
  * Shared diaries end to end on PostgreSQL (ADR 0026): ana owns the Family diary and shares it with ben, who follows
@@ -202,7 +203,7 @@ describePostgres('PostgreSQL shared diaries', () => {
     const io = new IoService(
       dataSource.getRepository(Entry), dataSource.getRepository(Setting), dataSource.getRepository(Diary), dataSource.getRepository(User),
       new EntryMentionsService(dataSource.getRepository(Entry)), timeCapsuleServiceOn(dataSource), { getFileBuffer: jest.fn() } as never,
-      { getConfig: async () => ({}) } as never, featureFlagsWith(), sharedDiaryAccessOn(dataSource),
+      { getConfig: async () => ({}) } as never, featureFlagsWith(), sharedDiaryAccessOn(dataSource), importDiaryLinksOn(dataSource),
     );
 
     // A writer's stats of all their diaries count their own entries; a shared diary picked counts it whole (slice 4)

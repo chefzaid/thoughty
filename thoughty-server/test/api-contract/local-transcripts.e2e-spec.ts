@@ -44,7 +44,7 @@ describeContract('local-transcripts', (context) => {
 
     const picture = await upload(alice, entryId, { buffer: PNG_PIXEL, filename: 'lake.png', contentType: 'image/png' });
     await call('PUT /api/attachments/{id}/transcript', { as: alice, params: { id: picture }, json: { transcript: 'A lake' }, status: 400, code: 'ATTACHMENT_NOT_AUDIO' });
-    await call('DELETE /api/diaries/{id}', { as: alice, params: { id: diaryId }, status: 200 });
+    await call('DELETE /api/diaries/{id}', { as: alice, params: { id: diaryId }, query: { onlyHere: 'move' }, status: 200 });
   });
 
   it('refuses a transcript for a recording of any other diary, or on no entry yet', async () => {

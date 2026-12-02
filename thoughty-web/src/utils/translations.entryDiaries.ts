@@ -36,12 +36,14 @@ export type EntryDiariesTranslationKey =
   | "deleteDiaryAlsoElsewhere_other"
   | "deleteDiaryOnlyHere_one"
   | "deleteDiaryOnlyHere_other"
-  | "deleteDiaryChoices"
+  | "deleteDiaryMove_one"
+  | "deleteDiaryMove_other"
+  | "deleteDiaryBin_one"
+  | "deleteDiaryBin_other"
   | "deleteDiaryKeep_one"
   | "deleteDiaryKeep_other"
   | "deleteDiaryEverywhere_one"
-  | "deleteDiaryEverywhere_other"
-  | "deleteDiaryChoiceRequired";
+  | "deleteDiaryEverywhere_other";
 
 export const entryDiariesTranslations: Record<Language, Record<EntryDiariesTranslationKey, string>> = {
   en: {
@@ -77,14 +79,16 @@ export const entryDiariesTranslations: Record<Language, Record<EntryDiariesTrans
     deleteDiaryNamed: "“{name}” will be deleted.",
     deleteDiaryAlsoElsewhere_one: "{count} of your entries in “{name}” is also in other diaries.",
     deleteDiaryAlsoElsewhere_other: "{count} of your entries in “{name}” are also in other diaries.",
-    deleteDiaryOnlyHere_one: "{count} entry only in it moves to your default diary.",
-    deleteDiaryOnlyHere_other: "{count} entries only in it move to your default diary.",
-    deleteDiaryChoices: "What happens to the entries also in other diaries",
+    deleteDiaryOnlyHere_one: "{count} of your entries is only in “{name}”.",
+    deleteDiaryOnlyHere_other: "{count} of your entries are only in “{name}”.",
+    deleteDiaryMove_one: "Move it to your default diary: {count} entry is kept",
+    deleteDiaryMove_other: "Move them to your default diary: {count} entries are kept",
+    deleteDiaryBin_one: "Delete it: {count} entry goes to the recycle bin",
+    deleteDiaryBin_other: "Delete them: {count} entries go to the recycle bin",
     deleteDiaryKeep_one: "Remove it from “{name}” only: {count} entry stays in its other diaries",
     deleteDiaryKeep_other: "Remove them from “{name}” only: {count} entries stay in their other diaries",
     deleteDiaryEverywhere_one: "Delete it everywhere: {count} entry goes to the recycle bin",
     deleteDiaryEverywhere_other: "Delete them everywhere: {count} entries go to the recycle bin",
-    deleteDiaryChoiceRequired: "Choose what happens to the entries also in other diaries.",
   },
   fr: {
     alsoInAction: "Aussi dans…",
@@ -119,13 +123,15 @@ export const entryDiariesTranslations: Record<Language, Record<EntryDiariesTrans
     deleteDiaryNamed: "« {name} » sera supprimé.",
     deleteDiaryAlsoElsewhere_one: "{count} de vos entrées de « {name} » est aussi dans d’autres journaux.",
     deleteDiaryAlsoElsewhere_other: "{count} de vos entrées de « {name} » sont aussi dans d’autres journaux.",
-    deleteDiaryOnlyHere_one: "{count} entrée qui n’est que dans ce journal va dans votre journal par défaut.",
-    deleteDiaryOnlyHere_other: "{count} entrées qui ne sont que dans ce journal vont dans votre journal par défaut.",
-    deleteDiaryChoices: "Ce que deviennent les entrées aussi dans d’autres journaux",
+    deleteDiaryOnlyHere_one: "{count} de vos entrées n’est que dans « {name} ».",
+    deleteDiaryOnlyHere_other: "{count} de vos entrées ne sont que dans « {name} ».",
+    deleteDiaryMove_one: "La déplacer vers votre journal par défaut : {count} entrée est conservée",
+    deleteDiaryMove_other: "Les déplacer vers votre journal par défaut : {count} entrées sont conservées",
+    deleteDiaryBin_one: "La supprimer : {count} entrée va dans la corbeille",
+    deleteDiaryBin_other: "Les supprimer : {count} entrées vont dans la corbeille",
     deleteDiaryKeep_one: "La retirer de « {name} » seulement : {count} entrée reste dans ses autres journaux",
     deleteDiaryKeep_other: "Les retirer de « {name} » seulement : {count} entrées restent dans leurs autres journaux",
     deleteDiaryEverywhere_one: "La supprimer partout : {count} entrée va dans la corbeille",
     deleteDiaryEverywhere_other: "Les supprimer partout : {count} entrées vont dans la corbeille",
-    deleteDiaryChoiceRequired: "Choisissez ce que deviennent les entrées aussi dans d’autres journaux.",
   },
 };

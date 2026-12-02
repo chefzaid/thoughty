@@ -27,6 +27,7 @@ import { StatsService } from '@/modules/stats/stats.service';
 import { buildTimeCapsuleBed } from '@/modules/time-capsules/time-capsules.integration.test-helpers';
 import { timeCapsuleServiceOn } from '@/modules/time-capsules/time-capsules.test-helpers';
 import { EntryDiariesService } from './entry-diaries.service';
+import { importDiaryLinksOn } from '@/modules/io/import-diary-links.test-helpers';
 
 const DAY = '2026-11-20';
 
@@ -210,9 +211,12 @@ describePostgres('PostgreSQL entries in several diaries', () => {
 
     await expect(diariesService.deletionPreview(ana, plans)).resolves.toEqual({ onlyHere: 1, alsoElsewhere: 2 });
     await expectApiError(diariesService.delete(ana, plans), ConflictException, 'DIARY_DELETE_CHOICE_REQUIRED');
+    // Each kind of entry needs its own answer
+    await expectApiError(diariesService.delete(ana, plans, { alsoElsewhere: 'keep' }), ConflictException, 'DIARY_DELETE_CHOICE_REQUIRED');
+    await expectApiError(diariesService.delete(ana, plans, { onlyHere: 'move' }), ConflictException, 'DIARY_DELETE_CHOICE_REQUIRED');
     expect(await idsIn(plans)).toEqual([only, shown, visiting].sort((a, b) => a - b));
 
-    await diariesService.delete(ana, plans, 'keep');
+    await diariesService.delete(ana, plans, { onlyHere: 'move', alsoElsewhere: 'keep' });
     const homes = (await query('SELECT id, diary_id FROM entries WHERE id = ANY($1::int[]) ORDER BY id', [[only, shown, visiting]])) as {
       id: number; diary_id: number;
     }[];
@@ -224,12 +228,22 @@ describePostgres('PostgreSQL entries in several diaries', () => {
     plans = await plan();
     const gone = await write('Homed in plans again', plans, [diary.notes]);
     const goneToo = await write('Homed in Travel, in plans again', diary.travel, [plans]);
-    await diariesService.delete(ana, plans, 'delete');
+    await diariesService.delete(ana, plans, { alsoElsewhere: 'delete' });
     expect((await bed.bin.list(ana)).entries.map((entry) => entry.id).sort((a, b) => a - b)).toEqual([gone, goneToo]);
     await bed.bin.restore(ana, [gone]);
     expect((await listed(diary.notes)).map((entry) => [entry.id, entry.diary_id])).toEqual(
       expect.arrayContaining([[gone, diary.mine]]),
     );
+
+    // Entries only in the diary go to the recycle bin when asked, and a restore finds the default diary
+    plans = await plan();
+    const binned = await write('Only in plans, then binned', plans);
+    const kept = await write('Homed in plans, kept in Notes', plans, [diary.notes]);
+    await diariesService.delete(ana, plans, { onlyHere: 'bin', alsoElsewhere: 'keep' });
+    expect((await bed.bin.list(ana)).entries.map((entry) => entry.id)).toContain(binned);
+    expect(await idsIn(diary.notes)).toContain(kept);
+    await bed.bin.restore(ana, [binned]);
+    expect((await listed(diary.mine)).map((entry) => [entry.id, entry.diary_id])).toEqual(expect.arrayContaining([[binned, diary.mine]]));
   });
 
   it('lists every diary of an entry in its exports', async () => {
@@ -239,7 +253,7 @@ describePostgres('PostgreSQL entries in several diaries', () => {
     const io = new IoService(
       entries, dataSource.getRepository(Setting), dataSource.getRepository(Diary), dataSource.getRepository(User),
       new EntryMentionsService(entries), timeCapsuleServiceOn(dataSource), { getFileBuffer: jest.fn() } as never, config as never,
-      featureFlagsWith(), sharedDiaryAccessOn(dataSource),
+      featureFlagsWith(), sharedDiaryAccessOn(dataSource), importDiaryLinksOn(dataSource),
     );
 
     const all = JSON.parse(String((await io.export(ana, undefined, false, 'json')).content)) as { entries: Record<string, unknown>[] };

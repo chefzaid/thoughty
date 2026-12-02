@@ -6,7 +6,7 @@ import { Attachment, Diary, Entry } from '@/database/entities';
 import { entryLocationColumns, normalizeEntryTitle, normalizeMood, normalizeTimeOfDay, replaceInlineImages, sanitizeString } from '@/common/utils';
 import { AttachmentsService } from '@/modules/attachments';
 import { ConfigService } from '@/modules/config';
-import { DiariesService } from '@/modules/diaries';
+import { DiariesService, diaryNameKey, findOrCreateDiaries, type NamedDiaries } from '@/modules/diaries';
 import { resolveMaxPinnedEntries } from '@/modules/entries/entries-command.service';
 import { EntryMentionsService } from '@/modules/entries/entry-mentions.service';
 import { EntryInlineImagesService } from '@/modules/entries/entry-inline-images.service';
@@ -18,10 +18,6 @@ import {
   AppImportedEntryDto,
   ImportAttachmentsResponseDto,
 } from './dto';
-
-function journalKey(name: string): string {
-  return name.trim().toLowerCase();
-}
 
 /**
  * An imported entry's inline photos name the files the browser sends next (`attachment:<file name>`)
@@ -87,7 +83,7 @@ export class AppImportService {
       nextIndex.set(entry.date, index);
       return this.entryRepository.create({
         userId,
-        diaryId: (entry.journal && journals.ids.get(journalKey(entry.journal))) || fallbackDiaryId || null,
+        diaryId: (entry.journal && journals.ids.get(diaryNameKey(entry.journal))) || fallbackDiaryId || null,
         date: entry.date,
         index,
         title: normalizeEntryTitle(entry.title),
@@ -202,48 +198,9 @@ export class AppImportService {
   }
 
   /** Matches journals to diaries by name, ignoring case, and creates private diaries for the rest. */
-  private async resolveJournalDiaries(
-    userId: number,
-    entries: AppImportEntryDto[],
-  ): Promise<{ ids: Map<string, number>; created: string[] }> {
-    const journalNames = new Map<string, string>();
-    for (const entry of entries) {
-      const name = entry.journal?.trim();
-      if (name && !journalNames.has(journalKey(name))) {
-        journalNames.set(journalKey(name), name);
-      }
-    }
-
-    const ids = new Map<string, number>();
-    const created: string[] = [];
-    if (journalNames.size === 0) {
-      return { ids, created };
-    }
-
-    const loadDiaries = async () => {
-      for (const diary of await this.diaryRepository.find({ where: { userId } })) {
-        ids.set(journalKey(diary.name), diary.id);
-      }
-    };
-    await loadDiaries();
-
-    for (const [key, name] of journalNames) {
-      if (ids.has(key)) {
-        continue;
-      }
-      try {
-        const diary = await this.diariesService.create(userId, { name, visibility: 'private' });
-        ids.set(key, diary.id);
-        created.push(diary.name);
-      } catch (error) {
-        if (!(error instanceof ConflictException)) {
-          throw error;
-        }
-        // A parallel request created it first
-        await loadDiaries();
-      }
-    }
-    return { ids, created };
+  private async resolveJournalDiaries(userId: number, entries: AppImportEntryDto[]): Promise<NamedDiaries> {
+    const names = entries.map((entry) => entry.journal ?? '');
+    return findOrCreateDiaries(userId, names, () => this.diaryRepository.find({ where: { userId } }), this.diariesService);
   }
 
   private async attachedFileNames(userId: number, entryIds: number[]): Promise<Map<number, string[]>> {

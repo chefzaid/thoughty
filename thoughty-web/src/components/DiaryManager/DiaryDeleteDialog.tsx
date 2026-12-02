@@ -1,7 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
-import { createEntryDiariesService, type DiaryDeletionChoice, type DiaryDeletionPreview } from '../../services/api';
+import {
+    createEntryDiariesService,
+    type DiaryDeletionChoice,
+    type DiaryDeletionChoices,
+    type DiaryDeletionPreview,
+    type DiaryOnlyHereChoice,
+} from '../../services/api';
 import type { Diary, TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 import { pluralPhrase } from '../../utils/pluralPhrase';
@@ -11,38 +17,67 @@ interface DiaryDeleteDialogProps {
     readonly theme: 'light' | 'dark';
     readonly language: Language;
     readonly onClose: () => void;
-    /** Deletes the diary, with the writer's choice for their entries also in other diaries when there are any. */
-    readonly onConfirm: (alsoElsewhere?: DiaryDeletionChoice) => void;
+    /** Deletes the diary, with the writer's choices for their entries only in it and for those also in other diaries. */
+    readonly onConfirm: (choices: Required<DiaryDeletionChoices>) => void;
     readonly t: TranslationFunction;
 }
 
+interface ChoiceGroupProps<T extends string> {
+    readonly name: string;
+    readonly legend: string;
+    readonly options: ReadonlyArray<readonly [T, string]>;
+    readonly value: T;
+    readonly onChange: (value: T) => void;
+    readonly isLight: boolean;
+}
+
+/** One question of the dialog: a group of radio cards, its legend saying how many entries it is about. */
+function ChoiceGroup<T extends string>({ name, legend, options, value, onChange, isLight }: ChoiceGroupProps<T>) {
+    const choiceClass = isLight
+        ? 'border-gray-300 hover:bg-gray-100 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50'
+        : 'border-gray-600 hover:bg-gray-700 has-[:checked]:border-blue-400 has-[:checked]:bg-blue-500/15';
+    return (
+        <fieldset className="mb-4 space-y-2 border-0 p-0 text-sm">
+            <legend className="mb-2 font-medium">{legend}</legend>
+            {options.map(([option, label]) => (
+                <label key={option} className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2 transition-colors ${choiceClass}`}>
+                    <input
+                        type="radio"
+                        name={name}
+                        checked={value === option}
+                        onChange={() => onChange(option)}
+                        className="mt-0.5 h-4 w-4 accent-blue-600"
+                    />
+                    <span>{label}</span>
+                </label>
+            ))}
+        </fieldset>
+    );
+}
+
 /**
- * Asks before deleting a diary (ADR 0027). It first counts the writer's entries in it: those only in it move to the
- * default diary, as before; when some are also in other diaries, it asks whether to remove them from this diary only
- * or delete them everywhere, saying how many each choice touches, and deletes nothing until one is picked. Focus
- * starts on Cancel; Tab stays inside and Escape cancels.
+ * Asks before deleting a diary (ADR 0027). It counts the writer's entries in it and asks, for each kind there is,
+ * what becomes of them: those only in it move to the default diary or go to the recycle bin; those also in other
+ * diaries are removed from this diary only or deleted everywhere. Each choice says how many entries it touches, and
+ * starts on the one that loses nothing (move, keep), so a quick Delete keeps every entry. Focus starts on Cancel; Tab
+ * stays inside and Escape cancels.
  */
 export default function DiaryDeleteDialog({ diary, theme, language, onClose, onConfirm, t }: DiaryDeleteDialogProps) {
     const service = useAuthenticatedService(createEntryDiariesService);
     const [preview, setPreview] = useState<DiaryDeletionPreview | 'loading' | null>('loading');
-    const [choice, setChoice] = useState<DiaryDeletionChoice | null>(null);
-    const [error, setError] = useState('');
+    const [onlyHere, setOnlyHere] = useState<DiaryOnlyHereChoice>('move');
+    const [alsoElsewhere, setAlsoElsewhere] = useState<DiaryDeletionChoice>('keep');
     const dialogRef = useRef<HTMLDivElement>(null);
     const cancelButtonRef = useRef<HTMLButtonElement>(null);
     const titleId = useId();
     const messageId = useId();
-    const errorId = useId();
 
     useDialogFocus({ isOpen: true, dialogRef, initialFocusRef: cancelButtonRef, onClose });
 
-    // Delete may be pressed before the count arrives (Tab and Enter at once): it then waits for it
-    const counting = useRef<Promise<DiaryDeletionPreview | null> | null>(null);
     useEffect(() => {
         let current = true;
-        const request = service.diaryDeletion(diary.id).then((result) => result.data);
-        counting.current = request;
-        void request.then((data) => {
-            if (current) setPreview(data);
+        void service.diaryDeletion(diary.id).then((result) => {
+            if (current) setPreview(result.data);
         });
         return () => {
             current = false;
@@ -51,23 +86,7 @@ export default function DiaryDeleteDialog({ diary, theme, language, onClose, onC
 
     const isLight = theme === 'light';
     const counted = preview !== 'loading' && preview !== null ? preview : null;
-    const asks = (counted?.alsoElsewhere ?? 0) > 0;
     const count = (key: string, value: number) => pluralPhrase(t, key, value, language, { name: diary.name });
-
-    const confirm = async () => {
-        const known = preview === 'loading' ? await counting.current : preview;
-        const mustChoose = (known?.alsoElsewhere ?? 0) > 0;
-        if (mustChoose && !choice) {
-            setError(t('deleteDiaryChoiceRequired'));
-            return;
-        }
-        onConfirm(mustChoose && choice ? choice : undefined);
-    };
-
-    const mutedClass = isLight ? 'text-gray-600' : 'text-gray-400';
-    const choiceClass = isLight
-        ? 'border-gray-300 hover:bg-gray-100 has-[:checked]:border-red-600 has-[:checked]:bg-red-50'
-        : 'border-gray-600 hover:bg-gray-700 has-[:checked]:border-red-400 has-[:checked]:bg-red-500/15';
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -83,36 +102,30 @@ export default function DiaryDeleteDialog({ diary, theme, language, onClose, onC
                 className={`relative z-10 mx-4 w-full max-w-md rounded-xl border p-6 shadow-2xl ${isLight ? 'bg-white border-gray-200 text-gray-900' : 'bg-gray-800 border-gray-700 text-gray-100'}`}
             >
                 <h3 id={titleId} className="mb-3 text-lg font-semibold">{t('deleteDiary')}</h3>
-                <div id={messageId} className={`mb-4 space-y-2 ${mutedClass}`}>
-                    <p>{t(asks ? 'deleteDiaryNamed' : 'deleteDiaryMessage', { name: diary.name })}</p>
+                <div id={messageId} className={`mb-4 space-y-2 ${isLight ? 'text-gray-600' : 'text-gray-400'}`}>
+                    {/* Without the count, it says what the safe choices it sends do */}
+                    <p>{t(preview === null ? 'deleteDiaryMessage' : 'deleteDiaryNamed', { name: diary.name })}</p>
                     {preview === 'loading' && <p role="status">{t('deleteDiaryCounting')}</p>}
-                    {asks && counted && (
-                        <>
-                            <p>{count('deleteDiaryAlsoElsewhere', counted.alsoElsewhere)}</p>
-                            {counted.onlyHere > 0 && <p>{count('deleteDiaryOnlyHere', counted.onlyHere)}</p>}
-                        </>
-                    )}
                 </div>
-                {asks && counted && (
-                    <fieldset className="mb-4 space-y-2 border-0 p-0 text-sm" aria-describedby={error ? errorId : undefined}>
-                        <legend className="mb-2 font-medium">{t('deleteDiaryChoices')}</legend>
-                        {(['keep', 'delete'] as const).map((option) => (
-                            <label key={option} className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2 transition-colors ${choiceClass}`}>
-                                <input
-                                    type="radio"
-                                    name={`${titleId}-choice`}
-                                    checked={choice === option}
-                                    onChange={() => {
-                                        setChoice(option);
-                                        setError('');
-                                    }}
-                                    className="mt-0.5 h-4 w-4 accent-red-600"
-                                />
-                                <span>{count(option === 'keep' ? 'deleteDiaryKeep' : 'deleteDiaryEverywhere', counted.alsoElsewhere)}</span>
-                            </label>
-                        ))}
-                        {error && <p id={errorId} role="alert" className={isLight ? 'text-red-700' : 'text-red-300'}>{error}</p>}
-                    </fieldset>
+                {counted && counted.onlyHere > 0 && (
+                    <ChoiceGroup
+                        name={`${titleId}-only-here`}
+                        legend={count('deleteDiaryOnlyHere', counted.onlyHere)}
+                        options={[['move', count('deleteDiaryMove', counted.onlyHere)], ['bin', count('deleteDiaryBin', counted.onlyHere)]]}
+                        value={onlyHere}
+                        onChange={setOnlyHere}
+                        isLight={isLight}
+                    />
+                )}
+                {counted && counted.alsoElsewhere > 0 && (
+                    <ChoiceGroup
+                        name={`${titleId}-also-elsewhere`}
+                        legend={count('deleteDiaryAlsoElsewhere', counted.alsoElsewhere)}
+                        options={[['keep', count('deleteDiaryKeep', counted.alsoElsewhere)], ['delete', count('deleteDiaryEverywhere', counted.alsoElsewhere)]]}
+                        value={alsoElsewhere}
+                        onChange={setAlsoElsewhere}
+                        isLight={isLight}
+                    />
                 )}
                 <div className="flex justify-end gap-3">
                     <button
@@ -125,9 +138,8 @@ export default function DiaryDeleteDialog({ diary, theme, language, onClose, onC
                     </button>
                     <button
                         type="button"
-                        onClick={() => void confirm()}
-                        aria-busy={preview === 'loading'}
-                        className="rounded-lg bg-red-600 px-4 py-2 font-medium text-white transition-colors hover:bg-red-700 aria-busy:cursor-wait"
+                        onClick={() => onConfirm({ onlyHere, alsoElsewhere })}
+                        className="rounded-lg bg-red-600 px-4 py-2 font-medium text-white transition-colors hover:bg-red-700"
                     >
                         {t('delete')}
                     </button>

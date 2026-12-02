@@ -163,6 +163,9 @@ export class PreviewEntryDto {
 
   @ApiPropertyOptional({ description: 'The diary the file names for this entry' })
   diaryName?: string;
+
+  @ApiPropertyOptional({ type: [String], description: 'The other diaries the file names for this entry (ADR 0027): the import shows it there again' })
+  alsoIn?: string[];
 }
 
 /** An entry in the file that is already in the journal. */
@@ -200,6 +203,20 @@ export class ImportResponseDto {
 
   @ApiProperty()
   totalProcessed: number;
+
+  @ApiProperty({ description: 'Links to the other diaries the file named for its entries (`alsoIn`, ADR 0027) made again', example: 3 })
+  alsoInLinkedCount: number;
+
+  @ApiProperty({
+    description:
+      'Links to other diaries left out: the entry’s own home, a locked diary or home, the memoir’s diary, a diary you may ' +
+      'not write in, or past the 10 other diaries an entry may be in',
+    example: 0,
+  })
+  alsoInSkippedCount: number;
+
+  @ApiProperty({ description: 'Diaries the import created for names the file gave that none of yours had', type: [String], example: ['Family'] })
+  createdDiaries: string[];
 }
 
 /** The TXT file layout in use: the saved settings, with defaults for the ones never saved. */

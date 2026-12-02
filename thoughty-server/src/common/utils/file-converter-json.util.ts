@@ -1,6 +1,7 @@
 import { normalizeEntryTitle, normalizeTimeOfDay } from './entry-order.util';
 import {
   type EntryData,
+  importedAlsoIn,
   importedVisibility,
   moodFields,
   normalizeEntryDate,
@@ -98,6 +99,7 @@ export function parseJsonFile(content: string): ParsedEntry[] {
       if (typeof e.diary === 'string' && e.diary.trim()) {
         entry.diaryName = e.diary.trim();
       }
+      Object.assign(entry, importedAlsoIn(Array.isArray(e.alsoIn) ? e.alsoIn : []));
       return entry;
     });
 }

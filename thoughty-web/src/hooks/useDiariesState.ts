@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Diary, DiaryFormData, DiaryUpdateData } from '../types';
-import type { DiaryDeletionChoice } from '../services/api';
+import type { DiaryDeletionChoices } from '../services/api';
 import { useApiServices } from './useApiServices';
 import { useSharedWithMeQuery } from '../components/SharedDiaries/useSharedDiaries';
 
@@ -88,8 +88,8 @@ export const useDiaries = (isAuthenticated: boolean, suppressDefaultDiarySelecti
     await queryClient.invalidateQueries({ queryKey: DIARIES_QUERY_KEY });
   }, [diariesService, queryClient]);
 
-  const handleDeleteDiary = useCallback(async (id: number, refreshEntries: () => void, alsoElsewhere?: DiaryDeletionChoice) => {
-    const result = await diariesService.deleteDiary(id, alsoElsewhere);
+  const handleDeleteDiary = useCallback(async (id: number, refreshEntries: () => void, choices?: DiaryDeletionChoices) => {
+    const result = await diariesService.deleteDiary(id, choices);
     if (!result.success) throw new Error(result.error);
     if (currentDiaryId === id) {
       const defaultDiary = diaries.find(d => d.isDefault);

@@ -26,7 +26,7 @@ export async function countDiaryEntries(manager: EntityManager, diaryId: number,
  * `keep` gives each entry homed here a new home, the first of its other diaries that is the writer's own and unlocked
  * (in their order), else `defaultDiaryId`, still shown in the others; an entry shown here from another home just leaves
  * with the diary. `delete` sends both to the recycle bin, those homed here homed first in `defaultDiaryId`, so a restore
- * finds a diary. Entries only here are left for the caller, which moves them to the default diary as before.
+ * finds a diary. Entries only here are left for `binEntriesOnlyHere` and the caller.
  */
 export async function settleEntriesShownElsewhere(
   manager: EntityManager,
@@ -56,4 +56,13 @@ export async function settleEntriesShownElsewhere(
   if (ids.length > 0) {
     await manager.query('UPDATE entries SET deleted_at = NOW() WHERE id = ANY($1::int[]) AND user_id = $2', [ids, userId]);
   }
+}
+
+/**
+ * Sends the writer's entries only in the diary to the recycle bin, when they chose so on deleting it (ADR 0027). They
+ * stay homed there for the caller, which then moves every entry of the diary, the recycle bin's too, to the default
+ * diary, so a restore finds a diary.
+ */
+export async function binEntriesOnlyHere(manager: EntityManager, diaryId: number, userId: number): Promise<void> {
+  await manager.query(`UPDATE entries e SET deleted_at = NOW() WHERE ${HOMED_HERE_SQL} AND NOT ${SHOWN_ELSEWHERE_SQL}`, [diaryId, userId]);
 }

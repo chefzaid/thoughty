@@ -166,15 +166,15 @@ describe('DiaryManager', () => {
         render(<DiaryManager {...baseProps} onDeleteDiary={onDeleteDiary} />);
         fireEvent.click(screen.getByTitle('delete'));
 
-        expect(screen.getByText('deleteDiaryMessage')).toBeInTheDocument();
+        expect(screen.getByText('deleteDiaryNamed')).toBeInTheDocument();
         await waitFor(() => expect(screen.queryByText('deleteDiaryCounting')).not.toBeInTheDocument());
         expect(onDeleteDiary).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole('button', { name: 'delete' }));
 
         await waitFor(() => {
-            expect(onDeleteDiary).toHaveBeenCalledWith(2, undefined);
+            expect(onDeleteDiary).toHaveBeenCalledWith(2, { onlyHere: 'move', alsoElsewhere: 'keep' });
         });
-        expect(screen.queryByText('deleteDiaryMessage')).not.toBeInTheDocument();
+        expect(screen.queryByText('deleteDiaryNamed')).not.toBeInTheDocument();
     });
 
     it('keeps the diary when the delete dialog is cancelled', async () => {
@@ -184,7 +184,7 @@ describe('DiaryManager', () => {
         await waitFor(() => expect(screen.queryByText('deleteDiaryCounting')).not.toBeInTheDocument());
         fireEvent.click(screen.getByRole('button', { name: 'cancel' }));
 
-        expect(screen.queryByText('deleteDiaryMessage')).not.toBeInTheDocument();
+        expect(screen.queryByText('deleteDiaryNamed')).not.toBeInTheDocument();
         expect(onDeleteDiary).not.toHaveBeenCalled();
     });
 
@@ -195,14 +195,15 @@ describe('DiaryManager', () => {
         fireEvent.click(screen.getByTitle('Supprimer'));
 
         expect(screen.getByRole('heading', { name: 'Supprimer le journal' })).toBeInTheDocument();
-        expect(screen.getByText('« Work » sera supprimé. Ses entrées seront déplacées vers votre journal par défaut.')).toBeInTheDocument();
+        expect(screen.getByText('« Work » sera supprimé.')).toBeInTheDocument();
         await waitFor(() => expect(screen.queryByText(getTranslation('fr', 'deleteDiaryCounting'))).not.toBeInTheDocument());
+        fireEvent.click(screen.getByRole('radio', { name: 'Les supprimer : 2 entrées vont dans la corbeille' }));
         fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
 
         await waitFor(() => {
             expect(screen.getByText(getTranslation('fr', 'diaryDeleteFailed'))).toBeInTheDocument();
         });
-        expect(onDeleteDiary).toHaveBeenCalledWith(2, undefined);
+        expect(onDeleteDiary).toHaveBeenCalledWith(2, { onlyHere: 'bin', alsoElsewhere: 'keep' });
     });
 
     it('calls onBack when back button clicked', () => {

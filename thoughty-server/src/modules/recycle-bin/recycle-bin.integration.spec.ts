@@ -160,7 +160,7 @@ describePostgres('PostgreSQL recycle bin', () => {
 
     // Importing the same export again is allowed while the first copy is in the bin
     await write('Imported again', { importRef: 'dayone:abc', diaryId: defaultDiary.id, date: '2026-10-22' });
-    await diariesService.delete(userId, travelDiary.id);
+    await diariesService.delete(userId, travelDiary.id, { onlyHere: 'move' });
 
     await expect(bin.restore(userId)).resolves.toEqual({ success: true, restoredCount: 2, movedToDefaultCount: 1 });
 

@@ -42,7 +42,10 @@ test.describe('Diary management', () => {
 
     const personalCard = page.locator('.diary-card', { hasText: 'Personal' });
     await personalCard.getByTitle('Delete').click();
-    await expect(page.getByText('“Personal” will be deleted. Its entries will be moved to your default diary.')).toBeVisible();
+    await expect(page.getByText('“Personal” will be deleted.')).toBeVisible();
+    // Its one entry moves to the default diary unless the writer chooses the recycle bin (ADR 0027)
+    await expect(page.getByRole('group', { name: '1 of your entries is only in “Personal”.' })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Move it to your default diary: 1 entry is kept' })).toBeChecked();
     await page.locator('div.fixed.inset-0.z-50').getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(page.getByText('Personal')).toHaveCount(0);
     await expect.poll(() => state.entries.find((entry) => entry.id === 301)?.diaryId).toBe(3);

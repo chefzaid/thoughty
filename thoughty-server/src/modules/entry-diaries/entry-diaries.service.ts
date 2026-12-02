@@ -28,6 +28,13 @@ function refusalFor(entry: ShownEntry, target: ShowTarget, memoirHome: boolean):
   return null;
 }
 
+/** An imported entry and the other diaries its file named, as the importer's diaries (its home may be among them). */
+export interface ImportedEntryDiaries {
+  readonly entryId: number;
+  readonly homeDiaryId: number | null;
+  readonly diaryIds: readonly number[];
+}
+
 /** The distinct diaries asked for, without the entry's home. */
 function wantedBesides(home: number | null, diaryIds: readonly number[]): number[] {
   return [...new Set(diaryIds)].filter((id) => id !== home).sort((a, b) => a - b);
@@ -118,6 +125,44 @@ export class EntryDiariesService {
     return { success: true, affectedCount: eligible.length, skippedCount: entries.length - eligible.length };
   }
 
+  /**
+   * Shows each imported entry in the other diaries its file named (ADR 0027). A link the rules refuse (to its own home,
+   * a diary the writer may not write in, a locked diary or from a locked home, the memoir's diary or from it, or past
+   * the limit of other diaries) is left out and counted as skipped; an imported entry is never locked or sealed.
+   */
+  async linkImported(userId: number, imported: readonly ImportedEntryDiaries[]): Promise<{ linkedCount: number; skippedCount: number }> {
+    const named = imported.filter((entry) => entry.diaryIds.length > 0);
+    if (named.length === 0) return { linkedCount: 0, skippedCount: 0 };
+    const diaryIds = [...new Set(named.flatMap((entry) => (entry.homeDiaryId === null ? entry.diaryIds : [entry.homeDiaryId, ...entry.diaryIds])))];
+    const [targets, memoirHomes] = await Promise.all([this.writableTargets(userId, diaryIds, this.dataSource.manager), this.memoirDiaryIds(userId)]);
+    const byId = new Map(targets.map((target) => [target.id, target]));
+    const entryIds: number[] = [];
+    const linkedIds: number[] = [];
+    let skippedCount = 0;
+    for (const { entryId, homeDiaryId, diaryIds: wanted } of named) {
+      const entry: ShownEntry = { diaryId: homeDiaryId, diaryLocked: homeDiaryId !== null && byId.get(homeDiaryId)?.locked === true, isLocked: false, sealedUntil: null };
+      const memoirHome = homeDiaryId !== null && memoirHomes.has(homeDiaryId);
+      let shown = 0;
+      for (const diaryId of new Set(wanted)) {
+        const target = byId.get(diaryId);
+        if (diaryId === homeDiaryId || !target || refusalFor(entry, target, memoirHome) !== null || shown >= ENTRY_EXTRA_DIARY_LIMIT) {
+          skippedCount++;
+          continue;
+        }
+        entryIds.push(entryId);
+        linkedIds.push(diaryId);
+        shown++;
+      }
+    }
+    if (entryIds.length > 0) {
+      await this.dataSource.query(
+        'INSERT INTO entry_diaries (entry_id, diary_id) SELECT * FROM unnest($1::int[], $2::int[]) ON CONFLICT DO NOTHING',
+        [entryIds, linkedIds],
+      );
+    }
+    return { linkedCount: entryIds.length, skippedCount };
+  }
+
   /** The writer's own entry; another member's answers that only its writer may, any other as missing. */
   private async findAuthored(userId: number, entryId: number): Promise<Entry> {
     const entry = await this.dataSource.getRepository(Entry).findOne({ where: { id: entryId, userId } });
@@ -141,6 +186,15 @@ export class EntryDiariesService {
 
   /** The diaries, each one the writer may write in (their own, or shared with them); `404 DIARY_NOT_FOUND` otherwise. */
   private async targets(userId: number, diaryIds: readonly number[], manager: EntityManager): Promise<ShowTarget[]> {
+    const targets = await this.writableTargets(userId, diaryIds, manager);
+    if (targets.length !== new Set(diaryIds).size) {
+      throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
+    }
+    return targets;
+  }
+
+  /** Those of the diaries the writer may write in: their own, or shared with them while sharing is on. */
+  private async writableTargets(userId: number, diaryIds: readonly number[], manager: EntityManager): Promise<ShowTarget[]> {
     const shared = await this.sharedDiaries.enabled();
     const rows = (await manager.query(
       `SELECT d.id, d.is_locked AS locked,
@@ -152,9 +206,6 @@ export class EntryDiariesService {
                OR ($3 AND EXISTS (SELECT 1 FROM diary_members m WHERE m.diary_id = d.id AND m.user_id = $1 AND m.status = 'active')))`,
       [userId, diaryIds, shared],
     )) as { id: number; locked: boolean; memoir: boolean; shared: boolean }[];
-    if (rows.length !== new Set(diaryIds).size) {
-      throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
-    }
     return rows.map((row) => ({ id: Number(row.id), locked: row.locked, memoir: row.memoir, shared: row.shared }));
   }
 

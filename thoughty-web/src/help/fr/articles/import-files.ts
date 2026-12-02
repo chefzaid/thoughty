@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Importer des entrées depuis un fichier',
   summary: 'Importez les entrées d’un fichier texte, JSON ou Markdown, et voyez les doublons avant que rien ne soit enregistré.',
   route: '/import-export?section=import',
-  related: ['export-entries', 'import-day-one', 'import-daily-notes', 'cloud-sync', 'import-problems', 'shared-diaries'],
+  related: ['export-entries', 'import-day-one', 'import-daily-notes', 'cloud-sync', 'import-problems', 'shared-diaries', 'also-in-other-diaries'],
   sections: [
     {
       heading: 'Importer un fichier',
@@ -33,6 +33,7 @@ const article: HelpArticle = {
   tips: [
     'Vous pouvez importer dans un journal partagé avec vous : les entrées que vous importez sont les vôtres et commencent privées.',
     'Un export JSON de Thoughty revient avec les dates, les tags et le format des entrées.',
+    'Un export Thoughty remet une entrée dans les autres journaux où elle était montrée, en créant les journaux qui vous manquent ; le résumé dit combien.',
   ],
   limits: [
     'Un fichier fait jusqu’à 5 Mo.',

@@ -6,7 +6,7 @@ import type { MockEntry } from "./mockApp.shared";
 export function parseImportedEntries(
   content: string,
 ): Array<
-  Partial<MockEntry> & { date: string; content: string; tags: string[] }
+  Partial<MockEntry> & { date: string; content: string; tags: string[]; alsoInNames: string[] }
 > {
   try {
     const parsed = JSON.parse(content) as
@@ -32,6 +32,9 @@ export function parseImportedEntries(
           : [],
         visibility: entry.visibility === "public" ? "public" : "private",
         format: entry.format === "markdown" ? "markdown" : "plain",
+        alsoInNames: Array.isArray(entry.alsoIn)
+          ? entry.alsoIn.filter((name): name is string => typeof name === "string")
+          : [],
       }));
   } catch {
     return [];
@@ -43,6 +46,7 @@ export function buildExportBody(
   format: string | null,
   includeVisibility = false,
   includeLocation = false,
+  alsoInOf: (entry: MockEntry) => string[] = () => [],
 ): { contentType: string; body: string; extension: string } {
   if (format === "zip") {
     return { contentType: "application/zip", extension: "zip", body: "PK mock archive" };
@@ -61,6 +65,7 @@ export function buildExportBody(
           ...(includeVisibility ? { visibility: entry.visibility } : {}),
           ...(includeLocation && entry.location ? { location: entry.location } : {}),
           format: entry.format || "plain",
+          ...(alsoInOf(entry).length > 0 ? { alsoIn: alsoInOf(entry) } : {}),
         })),
       }),
     };

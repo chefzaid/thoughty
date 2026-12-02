@@ -31,6 +31,7 @@ import { timeCapsuleServiceOn } from '@/modules/time-capsules/time-capsules.test
 import { DiaryInvitesService } from './diary-invites.service';
 import { DiaryMembersService } from './diary-members.service';
 import { sharedDiaryAccessOn } from './shared-diaries.test-helpers';
+import { importDiaryLinksOn } from '@/modules/io/import-diary-links.test-helpers';
 
 const DAY = '2026-11-20';
 
@@ -111,7 +112,7 @@ describePostgres('PostgreSQL books, exports and stats of a shared diary', () => 
     io = new IoService(
       entries, dataSource.getRepository(Setting), dataSource.getRepository(Diary), dataSource.getRepository(User),
       new EntryMentionsService(entries), timeCapsuleServiceOn(dataSource), { getFileBuffer: jest.fn() } as never, config as never,
-      featureFlagsWith(), shared,
+      featureFlagsWith(), shared, importDiaryLinksOn(dataSource, shared),
     );
     archive = new MarkdownArchiveService(entries, dataSource.getRepository(Diary), { getFileBuffer: jest.fn() } as never, config as never, timeCapsuleServiceOn(dataSource), shared);
     stats = new StatsService(

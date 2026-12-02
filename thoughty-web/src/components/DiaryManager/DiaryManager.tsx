@@ -13,7 +13,7 @@ import DiaryMembersPanel from '../SharedDiaries/DiaryMembersPanel';
 import SharedDiariesSection from '../SharedDiaries/SharedDiariesSection';
 import { describeDiaryTemplate, type EntryTemplate } from '../../utils/entryTemplates';
 import type { Diary as ApiDiary, DiaryFormData } from '../../types';
-import type { DiaryDeletionChoice } from '../../services/api';
+import type { DiaryDeletionChoices } from '../../services/api';
 import { DEFAULT_DIARY_COLORS, normalizeDiaryColor, resolveDiaryColor, withAlpha } from '../../utils/diaryColors';
 import { describeDiaryGoal, diaryGoalDraft, NO_DIARY_GOAL, readDiaryGoal } from '../../utils/diaryGoals';
 import { resolveLanguage } from '../../utils/language';
@@ -38,7 +38,7 @@ interface DiaryManagerProps {
     readonly diaries: Diary[];
     readonly onCreateDiary: (data: DiaryFormData) => Promise<void>;
     readonly onUpdateDiary: (id: number, data: DiaryFormData) => Promise<void>;
-    readonly onDeleteDiary: (id: number, alsoElsewhere?: DiaryDeletionChoice) => Promise<void>;
+    readonly onDeleteDiary: (id: number, choices?: DiaryDeletionChoices) => Promise<void>;
     readonly onSetDefault: (id: number) => Promise<void>;
     readonly onReorderDiaries: (orderedIds: number[]) => Promise<void>;
     readonly onBack: () => void;
@@ -187,12 +187,12 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
         setDiaryPendingDelete(diary);
     };
 
-    const confirmDelete = async (alsoElsewhere?: DiaryDeletionChoice): Promise<void> => {
+    const confirmDelete = async (choices: DiaryDeletionChoices): Promise<void> => {
         if (!diaryPendingDelete) return;
         const { id } = diaryPendingDelete;
         setDiaryPendingDelete(null);
         try {
-            await onDeleteDiary(id, alsoElsewhere);
+            await onDeleteDiary(id, choices);
         } catch (err) {
             setError((err as Error).message || 'diaryDeleteFailed');
         }
@@ -463,7 +463,7 @@ function DiaryManager({ diaries, onCreateDiary, onUpdateDiary, onDeleteDiary, on
                     theme={isLight ? 'light' : 'dark'}
                     language={uiLanguage}
                     onClose={() => setDiaryPendingDelete(null)}
-                    onConfirm={(alsoElsewhere) => void confirmDelete(alsoElsewhere)}
+                    onConfirm={(choices) => void confirmDelete(choices)}
                     t={t}
                 />
             )}

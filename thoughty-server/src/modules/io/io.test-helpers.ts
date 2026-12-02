@@ -11,6 +11,9 @@ import { FeatureFlagsService } from '@/common/feature-flags';
 import { featureFlagsWith } from '@/common/feature-flags/feature-flags.test-helpers';
 import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 import { sharedDiaryAccessStub } from '@/modules/shared-diaries/shared-diaries.test-helpers';
+import { DiariesService } from '@/modules/diaries/diaries.service';
+import { EntryDiariesService } from '@/modules/entry-diaries/entry-diaries.service';
+import { ImportDiaryLinksService } from './import-diary-links.service';
 
 export const mockEntry = {
   id: 1,
@@ -48,7 +51,7 @@ export async function createIoServiceTestBed(flags: Parameters<typeof featureFla
   const entryRepository = {
     findOne: jest.fn(),
     find: jest.fn(),
-    save: jest.fn(),
+    save: jest.fn().mockResolvedValue(mockEntry),
     count: jest.fn(),
     query: jest.fn().mockResolvedValue([]),
     createQueryBuilder: jest.fn(() => mockQueryBuilder),
@@ -85,6 +88,15 @@ export async function createIoServiceTestBed(flags: Parameters<typeof featureFla
     getConfig: jest.fn().mockResolvedValue({ language: 'en' }),
   };
 
+  // A diary an import names and the writer lacks is created as the next id; every link is made unless a spec says
+  const diariesService = { create: jest.fn(async (_userId: number, dto: { name: string }) => ({ id: 50, name: dto.name })) };
+  const entryDiaries = {
+    linkImported: jest.fn(async (_userId: number, imported: { diaryIds: readonly number[] }[]) => ({
+      linkedCount: imported.reduce((sum, entry) => sum + entry.diaryIds.length, 0),
+      skippedCount: 0,
+    })),
+  };
+
   const module: TestingModule = await Test.createTestingModule({
     providers: [
       IoService,
@@ -99,6 +111,9 @@ export async function createIoServiceTestBed(flags: Parameters<typeof featureFla
       { provide: ConfigService, useValue: configService },
       { provide: FeatureFlagsService, useValue: featureFlagsWith(flags) },
       { provide: SharedDiaryAccessService, useValue: sharedDiaries },
+      ImportDiaryLinksService,
+      { provide: DiariesService, useValue: diariesService },
+      { provide: EntryDiariesService, useValue: entryDiaries },
     ],
   }).compile();
 
@@ -112,5 +127,7 @@ export async function createIoServiceTestBed(flags: Parameters<typeof featureFla
     attachmentsService,
     configService,
     sharedDiaries,
+    diariesService,
+    entryDiaries,
   };
 }

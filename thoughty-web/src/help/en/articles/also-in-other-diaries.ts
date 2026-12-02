@@ -42,13 +42,23 @@ const article: HelpArticle = {
     {
       heading: 'Deleting a diary',
       paragraphs: [
-        'When some of the entries of a diary you delete are also in other diaries, **Delete Diary** asks what becomes of them, and says how many each choice touches: remove them from this diary only, so they stay in their other diaries, or delete them everywhere, to the recycle bin. Entries only in that diary move to your default diary, as before.',
+        '**Delete Diary** first counts your entries in the diary, then asks what becomes of them, each choice saying how many entries it touches. Only the questions that apply are asked.',
+        'Entries only in that diary: move them to your default diary, or delete them, to the recycle bin.',
+        'Entries also in other diaries: remove them from this diary only, so they stay in their other diaries, or delete them everywhere, to the recycle bin.',
+        'Each question starts on the choice that loses nothing (move, and remove from this diary only), so pressing **Delete** at once keeps every entry. Entries sent to the recycle bin come back to your default diary when restored.',
       ],
       screenshot: {
         id: 'also-in-delete-diary',
-        alt: 'The Delete Diary dialog for Travel: one entry is also in other diaries, with the two choices, remove it from Travel only or delete it everywhere.',
-        caption: 'Choose what becomes of the entries also in other diaries.',
+        alt: 'The Delete Diary dialog for Travel: one question for the entries only in Travel, move them to the default diary or delete them, and one for the entry also in other diaries, remove it from Travel only or delete it everywhere; the first choice of each is selected.',
+        caption: 'Choose what becomes of each kind of entry; the selected choices keep them all.',
       },
+    },
+    {
+      heading: 'Exporting and importing again',
+      paragraphs: [
+        'An export lists every diary an entry is in. Importing a Thoughty JSON, Markdown or text export shows each entry in its other diaries again: they are matched by name among your diaries, then the diaries shared with you, and a private diary is made for a name you have none of.',
+        'The import summary says how many of those links came back, how many were left out (the diary the entry is imported into, a locked diary, your memoir’s, a diary you cannot write in, or past 10) and which diaries it made.',
+      ],
     },
   ],
   tips: [

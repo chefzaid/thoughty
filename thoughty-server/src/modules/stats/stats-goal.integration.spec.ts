@@ -89,7 +89,7 @@ describePostgres('PostgreSQL diary writing goals', () => {
       new DiaryEntryTransferService(dataSource.getRepository(Entry)),
     );
 
-    await diaries.delete(writerId, work.id);
+    await diaries.delete(writerId, work.id, { onlyHere: 'move' });
 
     const goals = await service.analyze(writerId, undefined, '2026-10-27');
     expect(goals.map((goal) => goal.diaryId)).toEqual([journal.id, pages.id]);

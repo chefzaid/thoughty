@@ -7,9 +7,9 @@ import { isOwnEntry } from './mockApp.social-shared';
 type Schemas = components['schemas'];
 
 /** At most this many other diaries an entry is shown in (`ENTRY_EXTRA_DIARY_LIMIT`). */
-const LIMIT = 10;
+export const ENTRY_EXTRA_DIARY_LIMIT = 10;
 
-const diaryOf = (state: MockAppState, id: number | null | undefined) =>
+export const diaryOf = (state: MockAppState, id: number | null | undefined) =>
   state.diaries.find((diary) => diary.id === id) ?? state.sharedDiaries.sharedWithMe.find((diary) => diary.id === id);
 
 /** Whether the entry is in the diary, homed or shown there while neither is locked, as `entryInDiarySql` reads it. */
@@ -41,7 +41,7 @@ export function linkedEntryResponse(state: MockAppState, entry: MockEntry): Part
 }
 
 /** Why the entry may not be shown in the diary, as `EntryDiariesService` refuses it; null when it may. */
-function refusal(state: MockAppState, entry: MockEntry, diaryId: number): Schemas['ApiErrorCode'] | null {
+export function refusal(state: MockAppState, entry: MockEntry, diaryId: number): Schemas['ApiErrorCode'] | null {
   const target = diaryOf(state, diaryId);
   if (!target) return 'DIARY_NOT_FOUND';
   if (target.isLocked || diaryOf(state, entry.diaryId ?? 1)?.isLocked) return 'ENTRY_DIARIES_LOCKED';
@@ -50,8 +50,8 @@ function refusal(state: MockAppState, entry: MockEntry, diaryId: number): Schema
 
 /**
  * An entry in several diaries in the mock API (ADR 0027): `PUT /api/entries/{id}/diaries`, `POST /api/entries/bulk/diaries`,
- * `GET /api/diaries/{id}/deletion` and the writer's choice on `DELETE /api/diaries/{id}`, which then deletes the diary
- * as `handleDiaryRoutes` does.
+ * `GET /api/diaries/{id}/deletion` and the writer's choices on `DELETE /api/diaries/{id}` (`onlyHere`, `alsoElsewhere`),
+ * which then deletes the diary as `handleDiaryRoutes` does.
  */
 export async function handleEntryDiaryRoutes({ route, request, pathname, searchParams, state }: RouteContext): Promise<boolean> {
   const one = /^\/api\/entries\/(\d+)\/diaries$/.exec(pathname);
@@ -63,8 +63,8 @@ export async function handleEntryDiaryRoutes({ route, request, pathname, searchP
     }
     const wanted = mockAlsoIn(entry, (request.postDataJSON() as Schemas['SetEntryDiariesDto']).diaryIds);
     const refused = wanted.filter((id) => !entry.alsoIn?.includes(id)).map((id) => refusal(state, entry, id)).find(Boolean);
-    if (wanted.length > LIMIT || refused) {
-      await fulfillApiError(route, refused === 'DIARY_NOT_FOUND' ? 404 : wanted.length > LIMIT ? 400 : 409, refused ?? 'ENTRY_DIARIES_LIMIT', 'Refused');
+    if (wanted.length > ENTRY_EXTRA_DIARY_LIMIT || refused) {
+      await fulfillApiError(route, refused === 'DIARY_NOT_FOUND' ? 404 : wanted.length > ENTRY_EXTRA_DIARY_LIMIT ? 400 : 409, refused ?? 'ENTRY_DIARIES_LIMIT', 'Refused');
       return true;
     }
     entry.alsoIn = wanted;
@@ -90,14 +90,18 @@ export async function handleEntryDiaryRoutes({ route, request, pathname, searchP
   const diaryId = Number(diaryMatch[1]);
   const own = state.entries.filter((entry) => isOwnEntry(entry, state));
   const homedHere = own.filter((entry) => (entry.diaryId ?? 1) === diaryId);
+  const onlyHere = homedHere.filter((entry) => !entry.alsoIn?.length);
   const elsewhere = [...homedHere.filter((entry) => entry.alsoIn?.length), ...own.filter((entry) => entry.alsoIn?.includes(diaryId))];
   if (diaryMatch[2] && request.method() === 'GET') {
-    await fulfillJson(route, { onlyHere: homedHere.length - homedHere.filter((entry) => entry.alsoIn?.length).length, alsoElsewhere: elsewhere.length });
+    await fulfillJson(route, { onlyHere: onlyHere.length, alsoElsewhere: elsewhere.length });
     return true;
   }
-  if (diaryMatch[2] || request.method() !== 'DELETE' || elsewhere.length === 0) return false;
+  if (diaryMatch[2] || request.method() !== 'DELETE') return false;
+  const onlyHereChoice = searchParams.get('onlyHere');
   const choice = searchParams.get('alsoElsewhere');
-  if (choice !== 'keep' && choice !== 'delete') {
+  const answered = (onlyHere.length === 0 || onlyHereChoice === 'move' || onlyHereChoice === 'bin')
+    && (elsewhere.length === 0 || choice === 'keep' || choice === 'delete');
+  if (!answered) {
     await fulfillApiError(route, 409, 'DIARY_DELETE_CHOICE_REQUIRED', 'Choose');
     return true;
   }
@@ -110,6 +114,8 @@ export async function handleEntryDiaryRoutes({ route, request, pathname, searchP
     }
     entry.alsoIn = entry.alsoIn?.filter((id) => id !== diaryId && id !== entry.diaryId);
   }
-  if (choice === 'delete') moveToTrash(state, (entry) => elsewhere.includes(entry));
+  // Those still homed here then move to the default diary with the diary's recycle bin, as `handleDiaryRoutes` does
+  const binned = [...(onlyHereChoice === 'bin' ? onlyHere : []), ...(choice === 'delete' ? elsewhere : [])];
+  if (binned.length > 0) moveToTrash(state, (entry) => binned.includes(entry));
   return false;
 }

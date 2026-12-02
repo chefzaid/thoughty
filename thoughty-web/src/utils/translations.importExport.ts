@@ -26,6 +26,12 @@ export type ImportExportTranslationKey =
   | "importSuccess_other"
   | "importDuplicatesSkipped_one"
   | "importDuplicatesSkipped_other"
+  | "importAlsoInLinked_one"
+  | "importAlsoInLinked_other"
+  | "importAlsoInSkipped_one"
+  | "importAlsoInSkipped_other"
+  | "importDiariesCreated_one"
+  | "importDiariesCreated_other"
   | "importError"
   | "exportSuccess"
   | "exportError"
@@ -83,6 +89,12 @@ export const importExportTranslations: Record<Language, Record<ImportExportTrans
     importSuccess_other: "Successfully imported {count} entries ({skipped})",
     importDuplicatesSkipped_one: "{count} duplicate skipped",
     importDuplicatesSkipped_other: "{count} duplicates skipped",
+    importAlsoInLinked_one: "{count} link to another diary restored.",
+    importAlsoInLinked_other: "{count} links to other diaries restored.",
+    importAlsoInSkipped_one: "{count} link to another diary was left out: the entry’s own diary, a locked diary, your memoir’s, one you cannot write in, or past 10.",
+    importAlsoInSkipped_other: "{count} links to other diaries were left out: the entry’s own diary, a locked diary, your memoir’s, one you cannot write in, or past 10.",
+    importDiariesCreated_one: "New diary: {names}.",
+    importDiariesCreated_other: "New diaries: {names}.",
     importError: "Failed to import entries",
     exportSuccess: "Export downloaded successfully",
     exportError: "Failed to export entries",
@@ -141,6 +153,12 @@ export const importExportTranslations: Record<Language, Record<ImportExportTrans
     importSuccess_other: "{count} entrées importées avec succès ({skipped})",
     importDuplicatesSkipped_one: "{count} doublon ignoré",
     importDuplicatesSkipped_other: "{count} doublons ignorés",
+    importAlsoInLinked_one: "{count} lien vers un autre journal rétabli.",
+    importAlsoInLinked_other: "{count} liens vers d’autres journaux rétablis.",
+    importAlsoInSkipped_one: "{count} lien vers un autre journal a été ignoré : le journal de l’entrée, un journal verrouillé, celui de vos mémoires, un journal où vous ne pouvez pas écrire, ou au-delà de 10.",
+    importAlsoInSkipped_other: "{count} liens vers d’autres journaux ont été ignorés : le journal de l’entrée, un journal verrouillé, celui de vos mémoires, un journal où vous ne pouvez pas écrire, ou au-delà de 10.",
+    importDiariesCreated_one: "Nouveau journal : {names}.",
+    importDiariesCreated_other: "Nouveaux journaux : {names}.",
     importError: "Échec de l'importation des entrées",
     exportSuccess: "Export téléchargé avec succès",
     exportError: "Échec de l'exportation des entrées",

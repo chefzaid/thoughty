@@ -248,7 +248,7 @@ export const apiErrorsTranslations: Record<Language, Record<ApiErrorTranslationK
     apiError_ENTRY_DIARIES_LOCKED: 'A locked diary’s entries show only in it, and a locked or sealed entry stays out of shared diaries.',
     apiError_ENTRY_DIARIES_MEMOIR: 'Your memoir’s diary keeps only the memoir’s entries.',
     apiError_ENTRY_DIARIES_LIMIT: 'An entry can be in at most 10 other diaries.',
-    apiError_DIARY_DELETE_CHOICE_REQUIRED: 'Choose what happens to the entries also in other diaries.',
+    apiError_DIARY_DELETE_CHOICE_REQUIRED: 'Choose what happens to your entries in this diary before deleting it.',
   },
   fr: {
     apiError_VALIDATION_FAILED: 'Certaines informations envoyées sont manquantes ou invalides.',
@@ -489,6 +489,6 @@ export const apiErrorsTranslations: Record<Language, Record<ApiErrorTranslationK
     apiError_ENTRY_DIARIES_LOCKED: 'Les entrées d’un journal verrouillé ne s’affichent que dans celui-ci, et une entrée verrouillée ou scellée reste hors des journaux partagés.',
     apiError_ENTRY_DIARIES_MEMOIR: 'Le journal de vos mémoires ne garde que les entrées des mémoires.',
     apiError_ENTRY_DIARIES_LIMIT: 'Une entrée peut être dans 10 autres journaux au plus.',
-    apiError_DIARY_DELETE_CHOICE_REQUIRED: 'Choisissez ce que deviennent les entrées aussi dans d’autres journaux.',
+    apiError_DIARY_DELETE_CHOICE_REQUIRED: 'Choisissez ce que deviennent vos entrées de ce journal avant de le supprimer.',
   },
 };

@@ -1509,8 +1509,8 @@ export interface paths {
         put: operations["DiariesController_update"];
         post?: never;
         /**
-         * Delete a diary (your entries only in it move to your default diary, and each co-writer’s to theirs)
-         * @description Your entries also in other diaries stay there or go to the recycle bin, as `alsoElsewhere` says (ADR 0027).
+         * Delete a diary (each co-writer’s entries in it move to their default diary)
+         * @description Your entries only in it move to your default diary or go to the recycle bin, as `onlyHere` says; those also in other diaries stay there or go to the recycle bin, as `alsoElsewhere` says (ADR 0027).
          */
         delete: operations["DiariesController_delete"];
         options?: never;
@@ -8524,7 +8524,7 @@ export interface components {
          */
         DiaryDeletionPreviewDto: {
             /**
-             * @description Your entries only in this diary: they move to your default diary
+             * @description Your entries only in this diary: what `onlyHere` decides
              * @example 12
              */
             onlyHere: number;
@@ -9858,7 +9858,10 @@ export interface components {
          *       "content": "Today I wrote a thoughtful journal entry about focus and calm.",
          *       "format": "plain",
          *       "visibility": "public",
-         *       "diaryName": "Daily Journal"
+         *       "diaryName": "Daily Journal",
+         *       "alsoIn": [
+         *         "example"
+         *       ]
          *     }
          */
         PreviewEntryDto: {
@@ -9884,6 +9887,8 @@ export interface components {
             visibility?: "public" | "private";
             /** @description The diary the file names for this entry */
             diaryName?: string;
+            /** @description The other diaries the file names for this entry (ADR 0027): the import shows it there again */
+            alsoIn?: string[];
         };
         /**
          * @example {
@@ -9920,7 +9925,10 @@ export interface components {
          *           "content": "Today I wrote a thoughtful journal entry about focus and calm.",
          *           "format": "plain",
          *           "visibility": "public",
-         *           "diaryName": "Daily Journal"
+         *           "diaryName": "Daily Journal",
+         *           "alsoIn": [
+         *             "example"
+         *           ]
          *         }
          *       ],
          *       "totalCount": 3,
@@ -9962,7 +9970,12 @@ export interface components {
          *       "success": true,
          *       "importedCount": 3,
          *       "skippedCount": 3,
-         *       "totalProcessed": 1
+         *       "totalProcessed": 1,
+         *       "alsoInLinkedCount": 3,
+         *       "alsoInSkippedCount": 0,
+         *       "createdDiaries": [
+         *         "Family"
+         *       ]
          *     }
          */
         ImportResponseDto: {
@@ -9970,6 +9983,23 @@ export interface components {
             importedCount: number;
             skippedCount: number;
             totalProcessed: number;
+            /**
+             * @description Links to the other diaries the file named for its entries (`alsoIn`, ADR 0027) made again
+             * @example 3
+             */
+            alsoInLinkedCount: number;
+            /**
+             * @description Links to other diaries left out: the entry’s own home, a locked diary or home, the memoir’s diary, a diary you may not write in, or past the 10 other diaries an entry may be in
+             * @example 0
+             */
+            alsoInSkippedCount: number;
+            /**
+             * @description Diaries the import created for names the file gave that none of yours had
+             * @example [
+             *       "Family"
+             *     ]
+             */
+            createdDiaries: string[];
         };
         /**
          * @example {
@@ -24431,6 +24461,8 @@ export interface operations {
     DiariesController_delete: {
         parameters: {
             query?: {
+                /** @description Your entries only in this diary: `move` moves them to your default diary, `bin` sends them to the recycle bin. Required while there are any. */
+                onlyHere?: "move" | "bin";
                 /** @description Your entries also in other diaries: `keep` removes them from this diary only (they stay in the others), `delete` sends them to the recycle bin from every diary. Required while there are any. */
                 alsoElsewhere?: "keep" | "delete";
             };
@@ -24490,7 +24522,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description Some of your entries are also in other diaries and `alsoElsewhere` is missing (`DIARY_DELETE_CHOICE_REQUIRED`) */
+            /** @description Some of your entries are in the diary and the choice for them (`onlyHere` or `alsoElsewhere`) is missing (`DIARY_DELETE_CHOICE_REQUIRED`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -24499,7 +24531,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 409,
-                     *       "message": "Some of your entries are also in other diaries and `alsoElsewhere` is missing (`DIARY_DELETE_CHOICE_REQUIRED`)",
+                     *       "message": "Some of your entries are in the diary and the choice for them (`onlyHere` or `alsoElsewhere`) is missing (`DIARY_DELETE_CHOICE_REQUIRED`)",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
                      *     }
@@ -25221,7 +25253,10 @@ export interface operations {
                      *           "content": "Today I wrote a thoughtful journal entry about focus and calm.",
                      *           "format": "plain",
                      *           "visibility": "public",
-                     *           "diaryName": "Daily Journal"
+                     *           "diaryName": "Daily Journal",
+                     *           "alsoIn": [
+                     *             "example"
+                     *           ]
                      *         }
                      *       ],
                      *       "totalCount": 3,
@@ -25270,7 +25305,12 @@ export interface operations {
                      *       "success": true,
                      *       "importedCount": 3,
                      *       "skippedCount": 3,
-                     *       "totalProcessed": 1
+                     *       "totalProcessed": 1,
+                     *       "alsoInLinkedCount": 3,
+                     *       "alsoInSkippedCount": 0,
+                     *       "createdDiaries": [
+                     *         "Family"
+                     *       ]
                      *     }
                      */
                     "application/json": components["schemas"]["ImportResponseDto"];
