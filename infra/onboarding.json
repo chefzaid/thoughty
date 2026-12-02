@@ -214,6 +214,11 @@
       "{{APP_HOST}}"
     ]
   },
+  "postgres": {
+    "adoptRoles": [
+      "thoughty"
+    ]
+  },
   "pipeline": {
     "variables": {
       "APP_ONBOARDING": "true"
