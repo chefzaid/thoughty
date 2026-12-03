@@ -150,6 +150,46 @@ export function getLocalizedPagePath(page: Pick<LocalizedPublicPage, 'view' | 's
   return getPublicPathForView(page.view, language) + (page.subpath ?? '');
 }
 
+/**
+ * The query parameter by which an address asks for its page in a language (`/help?lang=en`). The English
+ * address is also every other language's, so without it a reader whose language is another is sent to theirs.
+ */
+export const PAGE_LANGUAGE_PARAM = 'lang';
+
+/** The history state of a click on a language switch, which asks for the page's language like the parameter. */
+export interface PageLanguageState {
+  readonly pageLanguage: PageLanguage;
+}
+
+function asPageLanguage(value: unknown): PageLanguage | null {
+  return (PAGE_LANGUAGES as readonly unknown[]).includes(value) ? value as PageLanguage : null;
+}
+
+/**
+ * The language the reader explicitly asked a page in: a click on a language switch (its history state), or
+ * else the address's `lang` parameter; null when they asked for none.
+ */
+export function getChosenPageLanguage(search: string, state: unknown): PageLanguage | null {
+  const clicked = typeof state === 'object' && state !== null
+    ? asPageLanguage((state as Partial<PageLanguageState>).pageLanguage)
+    : null;
+  return clicked ?? asPageLanguage(new URLSearchParams(search).get(PAGE_LANGUAGE_PARAM));
+}
+
+/** The address a language link opens a localized page at: the English one names its language, being every language's. */
+export function getChosenLanguagePath(page: Pick<LocalizedPublicPage, 'view' | 'subpath'>, language: PageLanguage): string {
+  const path = getLocalizedPagePath(page, language);
+  return language === DEFAULT_PAGE_LANGUAGE ? `${path}?${PAGE_LANGUAGE_PARAM}=${language}` : path;
+}
+
+/** A query string without its `lang` parameter, for the page opened in another language. */
+export function withoutPageLanguageParam(search: string): string {
+  const params = new URLSearchParams(search);
+  params.delete(PAGE_LANGUAGE_PARAM);
+  const rest = params.toString();
+  return rest ? `?${rest}` : '';
+}
+
 /** A localized page's address in each language, and the one for every other language (`x-default`). */
 export function getPublicPageAlternates(
   view: LocalizedPublicView,

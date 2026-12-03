@@ -91,7 +91,7 @@ describe('HelpCentrePage', () => {
     expect(within(results).getAllByRole('link')[0]).toHaveTextContent('Dicter au lieu de taper');
     expect(within(results).getAllByRole('link')[0]).toHaveAttribute('href', '/fr/help/writing/dictation');
     expect(screen.getByRole('status')).toHaveTextContent('3 articles trouvés');
-    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/help');
+    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/help?lang=en');
 
     await user.click(within(results).getAllByRole('link')[0] as HTMLElement);
     expect(await screen.findByRole('heading', { level: 1, name: 'Dicter au lieu de taper' })).toBeInTheDocument();
@@ -104,7 +104,7 @@ describe('HelpCentrePage', () => {
     const results = await screen.findByRole('region', { name: 'Resultados de la búsqueda' });
     const first = within(results).getAllByRole('link')[0] as HTMLElement;
     expect(first).toHaveAttribute('href', expect.stringMatching(/^\/es\/help\//));
-    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/help');
+    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/help?lang=en');
     expect(screen.getByRole('link', { name: 'Français' })).toHaveAttribute('href', '/fr/help');
     expect(screen.queryByRole('link', { name: 'Español' })).not.toBeInTheDocument();
 

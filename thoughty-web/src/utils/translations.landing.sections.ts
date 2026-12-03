@@ -94,7 +94,7 @@ export const landingSectionsTranslations: Record<Language, Record<LandingSection
     landingMoreDiariesBody: 'Separate diaries with their own emoji and color, or read them all together.',
     landingMoreSearchTitle: 'Search that understands you',
     landingMoreSearchBody:
-      'Full-text search in English and French with exact phrases, exclusions, and OR, or search by meaning with AI.',
+      'Full-text search in English, French and Spanish with exact phrases, exclusions, and OR, or search by meaning with AI.',
     landingMoreLinksTitle: 'Entries that link up',
     landingMoreLinksBody: 'Link to any day with [[2024-01-15]] and see which entries point back.',
     landingMoreMediaTitle: 'Photos and voice notes',
@@ -154,7 +154,7 @@ export const landingSectionsTranslations: Record<Language, Record<LandingSection
     landingMoreDiariesBody: 'Des journaux séparés, chacun avec son emoji et sa couleur, ou tous réunis.',
     landingMoreSearchTitle: 'Une recherche qui vous comprend',
     landingMoreSearchBody:
-      'Recherche plein texte en français et en anglais, avec phrases exactes, exclusions et OU, ou recherche par le sens avec l’IA.',
+      'Recherche plein texte en français, en anglais et en espagnol, avec phrases exactes, exclusions et OU, ou recherche par le sens avec l’IA.',
     landingMoreLinksTitle: 'Des entrées reliées',
     landingMoreLinksBody: 'Liez n’importe quel jour avec [[2024-01-15]] et voyez quelles entrées y renvoient.',
     landingMoreMediaTitle: 'Photos et notes vocales',
@@ -216,7 +216,7 @@ export const landingSectionsTranslations: Record<Language, Record<LandingSection
     landingMoreDiariesBody: 'Diarios separados con su propio emoji y su propio color, o léelos todos juntos.',
     landingMoreSearchTitle: 'Una búsqueda que te entiende',
     landingMoreSearchBody:
-      'Búsqueda de texto completo en inglés y en francés con frases exactas, exclusiones y OR, o búsqueda por significado con IA.',
+      'Búsqueda de texto completo en español, inglés y francés con frases exactas, exclusiones y OR, o búsqueda por significado con IA.',
     landingMoreLinksTitle: 'Entradas que se enlazan',
     landingMoreLinksBody: 'Enlaza a cualquier día con [[2024-01-15]] y mira qué entradas apuntan hacia él.',
     landingMoreMediaTitle: 'Fotos y notas de voz',

@@ -25,7 +25,7 @@ describe('StatsTopWords', () => {
         render(<StatsTopWords topWords={topWords} themeClass="dark" language="en" t={t} />);
 
         const card = screen.getByRole('region', { name: 'Words you use most' });
-        expect(card).toHaveTextContent('The words you used most in November, leaving out common English and French words.');
+        expect(card).toHaveTextContent('The words you used most in November, leaving out common English, French and Spanish words.');
         const list = within(card).getByRole('list', { name: 'Words you use most' });
         expect(within(list).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['jardin5 times', 'garden3 times', 'été2 times']);
         expect(within(list).getByText('jardin')).toHaveClass('privacy-text');

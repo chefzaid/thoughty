@@ -104,6 +104,22 @@ test.describe('Help center', () => {
     await page.goto('/es/help/privacy-and-account/what-is-encrypted');
     await expect(page.getByRole('link', { name: 'Dónde se alojan tus datos' })).toHaveAttribute('href', '/es/privacy#privacy-hosting');
     await expect(page.getByRole('link', { name: 'Français' })).toHaveAttribute('href', '/fr/help/privacy-and-account/what-is-encrypted');
+
+    // English, asked for, wins over the settings: on the article, the pages after it, and a reload
+    await page.getByRole('link', { name: 'English' }).click();
+    await expect(page).toHaveURL(/\/help\/privacy-and-account\/what-is-encrypted\?lang=en$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'What is encrypted, and what is not' })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.getByRole('navigation', { name: 'You are here' }).getByRole('link', { name: 'Privacy, security and account' }).click();
+    await expect(page).toHaveURL(/\/help\/privacy-and-account$/);
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacy, security and account' })).toBeVisible();
+    await expect(page).toHaveURL(/\/help\/privacy-and-account$/);
+
+    await page.getByRole('link', { name: 'Español' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacidad, seguridad y cuenta' })).toBeVisible();
+    await page.goto('/help');
+    await expect(page).toHaveURL(/\/es\/help$/);
   });
 
   test('finds articles of every kind in Spanish, with their Spanish screenshots', async ({ page }) => {

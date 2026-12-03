@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   browserLanguage,
+  rememberReadingLanguage,
   rememberVisitorLanguage,
   rememberVisitorTheme,
+  storedReadingLanguage,
   storedVisitorLanguage,
   storedVisitorTheme,
   systemTheme,
@@ -83,7 +85,21 @@ describe('visitorPreferences', () => {
     });
     expect(() => rememberVisitorLanguage('fr')).not.toThrow();
     expect(() => rememberVisitorTheme('light')).not.toThrow();
+    expect(() => rememberReadingLanguage('es')).not.toThrow();
     expect(storedVisitorLanguage()).toBeNull();
     expect(storedVisitorTheme()).toBeNull();
+    expect(storedReadingLanguage()).toBeNull();
+  });
+
+  it('remembers the language a reader asked a public page in for the tab only, and ignores anything else stored', () => {
+    expect(storedReadingLanguage()).toBeNull();
+    rememberReadingLanguage('en');
+    expect(storedReadingLanguage()).toBe('en');
+    expect(sessionStorage.getItem('thoughty.readingLanguage')).toBe('en');
+    expect(localStorage.getItem('thoughty.readingLanguage')).toBeNull();
+
+    sessionStorage.setItem('thoughty.readingLanguage', 'de');
+    expect(storedReadingLanguage()).toBeNull();
+    sessionStorage.clear();
   });
 });

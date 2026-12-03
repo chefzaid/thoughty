@@ -101,6 +101,7 @@ export function useAppShellModel(): AppShellModel {
     currentView,
     publicView,
     pageLanguage,
+    chosenPageLanguage,
     routeDiaryId,
     routeEntryId,
     routePersonId,
@@ -125,7 +126,7 @@ export function useAppShellModel(): AppShellModel {
     preferredLanguage,
     visitor,
     t,
-  } = useConfig(isAuthenticated, offline, pageLanguage);
+  } = useConfig(isAuthenticated, offline, pageLanguage, chosenPageLanguage);
   const appNotice = useAppNotice(t, display.language);
   const { notifier } = appNotice;
   // Settings the reader changes on purpose say so when they could not be saved

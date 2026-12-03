@@ -9,6 +9,8 @@ import {
   DEFAULT_PAGE_LANGUAGE,
   getLocalizedPagePath,
   getLocalizedPublicPage,
+  withoutPageLanguageParam,
+  type PageLanguageState,
   type TranslationFunction,
 } from '../types';
 import type { Language } from '../utils/translations';
@@ -20,8 +22,9 @@ interface PublicAppLayoutProps {
   /** The visitor's language and theme, with their switch; null for a signed-in writer, whose settings apply. */
   readonly visitorPreferences?: VisitorPreferences | null;
   /**
-   * The language the reader reads in when the path says none (a visitor's pick or browser language, a
-   * writer's settings), to which a localized page's English address sends them; null to stay.
+   * The language the reader reads in when the path says none (the one they last asked a public page in, or
+   * else a visitor's pick or browser language, a writer's settings), to which a localized page's English
+   * address sends them; null to stay.
    */
   readonly preferredLanguage?: Language | null;
 }
@@ -53,7 +56,11 @@ function PublicAppLayout({ children, t, visitorPreferences, preferredLanguage = 
       chooseLanguage: (language: Language) => {
         visitorPreferences.chooseLanguage(language);
         if (language !== page.language) {
-          navigate({ pathname: getLocalizedPagePath(page, language), search: location.search, hash: location.hash });
+          const state: PageLanguageState = { pageLanguage: language };
+          navigate(
+            { pathname: getLocalizedPagePath(page, language), search: withoutPageLanguageParam(location.search), hash: location.hash },
+            { state },
+          );
         }
       },
     }

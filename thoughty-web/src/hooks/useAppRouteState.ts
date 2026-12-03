@@ -3,6 +3,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { parseJournalPersonParam } from '../utils/appRouting';
 
 import {
+  getChosenPageLanguage,
   getLocalizedPublicPage,
   getPublicViewForPath,
   getViewForPath,
@@ -22,6 +23,8 @@ export function useAppRouteState() {
   const publicView = getPublicViewForPath(location.pathname);
   // A localized public page is read in its path's language: English as it is, French under /fr/
   const pageLanguage = getLocalizedPublicPage(location.pathname)?.language ?? null;
+  // The language the reader asked such a page in (a language link, `?lang=`), which wins over their saved one
+  const chosenPageLanguage = pageLanguage ? getChosenPageLanguage(location.search, location.state) : null;
   const routeDiaryId = currentView && viewSupportsDiarySearch(currentView)
     ? parseDiarySearchParam(searchParams)
     : undefined;
@@ -36,6 +39,7 @@ export function useAppRouteState() {
     currentView,
     publicView,
     pageLanguage,
+    chosenPageLanguage,
     routeDiaryId,
     routeEntryId,
     routePersonId,

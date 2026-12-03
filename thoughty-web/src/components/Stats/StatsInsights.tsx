@@ -22,13 +22,13 @@ function LeftOutNote({ shown, t }: Readonly<{ shown: boolean; t: StatsInsightsPr
     return shown ? <p className="tone-mood-description">{t('diaryAiOffLeftOut')}</p> : null;
 }
 
+/**
+ * An AI theme or mood as a label: separators read as spaces, and only its first letter capitalized, the
+ * sentence case English, French and Spanish all write such a label in ("Planes de viaje", not "Planes De Viaje").
+ */
 function formatInsightLabel(label: string): string {
-    return label
-        .replaceAll(/[_-]+/g, ' ')
-        .split(' ')
-        .filter(Boolean)
-        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-        .join(' ');
+    const words = label.replaceAll(/[_-]+/g, ' ').split(' ').filter(Boolean).join(' ');
+    return words.charAt(0).toLocaleUpperCase() + words.slice(1);
 }
 
 function InsightBreakdown({

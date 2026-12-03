@@ -225,6 +225,7 @@ export function setMockAuthState(overrides: Partial<MockAuthState>) {
 export function resetAppTestHarness() {
   vi.clearAllMocks();
   localStorage.clear();
+  sessionStorage.clear();
   globalThis.history.replaceState({}, '', '/journal');
   document.body.classList.remove('light-mode', 'dark-mode');
   HTMLElement.prototype.scrollIntoView = vi.fn();
@@ -238,6 +239,7 @@ export function resetAppTestHarness() {
 export function cleanupAppTestHarness() {
   vi.restoreAllMocks();
   localStorage.clear();
+  sessionStorage.clear();
   globalThis.history.replaceState({}, '', '/');
   document.body.classList.remove('light-mode', 'dark-mode');
 }

@@ -4,6 +4,7 @@ export type Theme = 'light' | 'dark';
 
 const LANGUAGE_STORAGE_KEY = 'thoughty.visitorLanguage';
 const THEME_STORAGE_KEY = 'thoughty.visitorTheme';
+const READING_LANGUAGE_STORAGE_KEY = 'thoughty.readingLanguage';
 const LIGHT_SCHEME_QUERY = '(prefers-color-scheme: light)';
 
 /** The interface language a browser language tag names (`es-MX` is Spanish), or null for another language. */
@@ -74,4 +75,26 @@ export function rememberVisitorLanguage(language: Language): void {
 
 export function rememberVisitorTheme(theme: Theme): void {
   writeStored(THEME_STORAGE_KEY, theme);
+}
+
+/**
+ * The language the reader last asked a public page in (a language link, or `?lang=` in the address), for
+ * this tab: kept for its visit only, so a new visit goes back to their own language. Null when they asked none.
+ */
+export function storedReadingLanguage(): Language | null {
+  let stored: string | null = null;
+  try {
+    stored = globalThis.sessionStorage?.getItem(READING_LANGUAGE_STORAGE_KEY) ?? null;
+  } catch {
+    // Not readable here: the language asked for applies until the page is left
+  }
+  return LANGUAGES.find((language) => language === stored) ?? null;
+}
+
+export function rememberReadingLanguage(language: Language): void {
+  try {
+    globalThis.sessionStorage?.setItem(READING_LANGUAGE_STORAGE_KEY, language);
+  } catch {
+    // Remembering it is a convenience; it still applies until the page is left.
+  }
 }

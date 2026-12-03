@@ -60,4 +60,23 @@ describe('useAppRouteState', () => {
     expect(result.current.importExportFormat).toBe('json');
     expect(result.current.importExportIncludeVisibility).toBe(true);
   });
+
+  it('reads the language the reader asked a localized public page in, and only there', () => {
+    const chosen = (entry: string) => renderHook(() => useAppRouteState(), { wrapper: createWrapper(entry) }).result.current.chosenPageLanguage;
+
+    expect(chosen('/help/writing?lang=en')).toBe('en');
+    expect(chosen('/about?lang=es')).toBe('es');
+    expect(chosen('/help/writing')).toBeNull();
+    expect(chosen('/help?lang=klingon')).toBeNull();
+    expect(chosen('/journal?lang=en')).toBeNull();
+  });
+
+  it('reads a click on a language switch from the history state', () => {
+    const { result } = renderHook(() => useAppRouteState(), {
+      wrapper: ({ children }: Readonly<{ children: ReactNode }>) => (
+        <MemoryRouter initialEntries={[{ pathname: '/help', state: { pageLanguage: 'en' } }]}>{children}</MemoryRouter>
+      ),
+    });
+    expect(result.current.chosenPageLanguage).toBe('en');
+  });
 });

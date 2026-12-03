@@ -34,9 +34,27 @@ describe('StatsInsights', () => {
         );
 
         expect(screen.getByText('Tone unavailable')).toBeInTheDocument();
-        expect(screen.getByText('Creative Projects')).toBeInTheDocument();
+        expect(screen.getByText('Creative projects')).toBeInTheDocument();
         expect(screen.getByText('Creative projects and family recur.')).toBeInTheDocument();
         expect(screen.queryByText('Subjects unavailable')).not.toBeInTheDocument();
+    });
+
+    it('writes each AI theme in sentence case, as French and Spanish write it too', () => {
+        render(
+            <StatsInsights
+                themeClass="dark"
+                toneMoodAnalysis={{ moodBreakdown: { 'très calme': 2 }, toneBreakdown: { reflexivo: 2 }, analyzedEntries: 2, dominantMood: 'très calme', dominantTone: 'muy_reflexivo', summary: '' }}
+                subjectAnalysis={{ subjectBreakdown: { 'planes de viaje': 2, 'projets-de-voyage': 1, 'New York trips': 1 }, analyzedEntries: 2, summary: '' }}
+                t={t}
+            />,
+        );
+
+        expect(screen.getByText('Planes de viaje')).toBeInTheDocument();
+        expect(screen.getByText('Projets de voyage')).toBeInTheDocument();
+        expect(screen.getByText('New York trips')).toBeInTheDocument();
+        expect(screen.getAllByText('Très calme')).toHaveLength(2);
+        expect(screen.getByText('Muy reflexivo')).toBeInTheDocument();
+        expect(screen.getByText('Reflexivo')).toBeInTheDocument();
     });
 
     it('caps visual percentages even when API counts are unexpected', () => {

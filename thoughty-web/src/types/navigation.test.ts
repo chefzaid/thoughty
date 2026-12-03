@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  getChosenLanguagePath,
+  getChosenPageLanguage,
   getLocalizedPagePath,
   getLocalizedPublicPage,
   getPublicPageAlternates,
@@ -8,6 +10,7 @@ import {
   getPublicViewForPath,
   getPathForView,
   getViewForPath,
+  withoutPageLanguageParam,
 } from './navigation';
 
 describe('localized public paths', () => {
@@ -71,6 +74,29 @@ describe('localized public paths', () => {
       { hreflang: 'es', path: '/es/help/writing/markdown' },
       { hreflang: 'x-default', path: '/help/writing/markdown' },
     ]);
+  });
+});
+
+describe('a language the reader asks a page in', () => {
+  it('reads a click on a language switch first, then the address’s lang parameter, and nothing else', () => {
+    expect(getChosenPageLanguage('?lang=en', { pageLanguage: 'es' })).toBe('es');
+    expect(getChosenPageLanguage('?q=x&lang=fr', null)).toBe('fr');
+    expect(getChosenPageLanguage('?lang=en', { pageLanguage: 'de' })).toBe('en');
+    expect(getChosenPageLanguage('?lang=de', { other: true })).toBeNull();
+    expect(getChosenPageLanguage('', 'es')).toBeNull();
+    expect(getChosenPageLanguage('?lang=EN', undefined)).toBeNull();
+  });
+
+  it('names English in the address a language link opens, being every language’s, and no other', () => {
+    expect(getChosenLanguagePath({ view: 'help', subpath: '/writing/composer' }, 'en')).toBe('/help/writing/composer?lang=en');
+    expect(getChosenLanguagePath({ view: 'help', subpath: '/writing/composer' }, 'fr')).toBe('/fr/help/writing/composer');
+    expect(getChosenLanguagePath({ view: 'intro' }, 'es')).toBe('/es/');
+  });
+
+  it('leaves the lang parameter out of the query of a page opened in another language', () => {
+    expect(withoutPageLanguageParam('?q=diary&lang=en')).toBe('?q=diary');
+    expect(withoutPageLanguageParam('?lang=en')).toBe('');
+    expect(withoutPageLanguageParam('')).toBe('');
   });
 });
 

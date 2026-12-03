@@ -23,6 +23,7 @@ describe('useConfig display', () => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     localStorage.clear();
+    sessionStorage.clear();
     document.body.className = '';
     document.documentElement.lang = 'en';
   });
@@ -82,5 +83,59 @@ describe('useConfig display', () => {
     await waitFor(() => expect(writer.result.current.display).toEqual({ language: 'fr', theme: 'light' }));
     expect(writer.result.current.preferredLanguage).toBe('en');
     expect(writer.result.current.t('signIn')).toBe('Se connecter');
+  });
+
+  it('sends the reader to the language they asked a public page in, over their saved one, until they ask another', async () => {
+    mocks.fetchConfig.mockResolvedValue({ language: 'es' });
+    mocks.fetchProfileStats.mockResolvedValue(null);
+    type PageLanguage = 'en' | 'fr' | 'es' | null;
+    let route: { page: PageLanguage; chosen: PageLanguage } = { page: 'es', chosen: null };
+    const { result, rerender } = renderHook(() => useConfig(true, false, route.page, route.chosen));
+    await waitFor(() => expect(result.current.preferredLanguage).toBe('es'));
+
+    // English asked for: it stays on the English pages after it, which ask for none
+    route = { page: 'en', chosen: 'en' };
+    rerender();
+    expect(result.current.preferredLanguage).toBe('en');
+    route = { page: 'en', chosen: null };
+    rerender();
+    expect(result.current.preferredLanguage).toBe('en');
+    expect(result.current.display.language).toBe('en');
+
+    route = { page: 'fr', chosen: 'fr' };
+    rerender();
+    route = { page: null, chosen: null };
+    rerender();
+    expect(result.current.preferredLanguage).toBe('fr');
+    // The writer's own pages still follow their settings
+    expect(result.current.display.language).toBe('es');
+
+    // And so does the next load of the tab, until the visit ends
+    const reloaded = renderHook(() => useConfig(true, false, 'en', null));
+    expect(reloaded.result.current.preferredLanguage).toBe('fr');
+    sessionStorage.clear();
+    const nextVisit = renderHook(() => useConfig(true, false, 'en', null));
+    await waitFor(() => expect(nextVisit.result.current.preferredLanguage).toBe('es'));
+  });
+
+  it('keeps sending a visitor who asked for no language to their pick or browser language', () => {
+    stubBrowserLanguages(['fr-FR']);
+    const { result } = renderHook(() => useConfig(false, false, 'en', null));
+    expect(result.current.preferredLanguage).toBe('fr');
+  });
+
+  it('takes a visitor’s pick on the switch, on any page, over a language they asked for before', () => {
+    stubBrowserLanguages(['fr-FR']);
+    let chosen: 'en' | null = 'en';
+    const { result, rerender } = renderHook(() => useConfig(false, false, null, chosen));
+    expect(result.current.preferredLanguage).toBe('en');
+    chosen = null;
+    rerender();
+    expect(result.current.preferredLanguage).toBe('en');
+
+    act(() => result.current.visitor.chooseLanguage('es'));
+    expect(result.current.preferredLanguage).toBe('es');
+    expect(result.current.visitor.preferredLanguage).toBe('es');
+    expect(sessionStorage.getItem('thoughty.readingLanguage')).toBe('es');
   });
 });

@@ -19,8 +19,8 @@ interface StatsTopWordsProps {
 }
 
 /**
- * The words used most in this month's entries, a ranked list without the common English and French
- * words, each one a search of the journal. The words come from entry text, so the privacy blur hides
+ * The words used most in this month's entries, a ranked list without the common English, French and
+ * Spanish words, each one a search of the journal. The words come from entry text, so the privacy blur hides
  * them; quiet mode keeps them in their order without how many times each is used.
  */
 function StatsTopWords({ topWords, themeClass, language, t, onSearchJournal }: StatsTopWordsProps) {

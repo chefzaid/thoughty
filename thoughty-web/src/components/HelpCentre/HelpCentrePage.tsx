@@ -3,7 +3,13 @@ import { Link, useLocation } from 'react-router-dom';
 
 import { loadHelpContent, resolveHelpLocation } from '../../help/content';
 import type { HelpContent } from '../../help/types';
-import { getLocalizedPublicPage, getPublicPathForView, type TranslationFunction } from '../../types';
+import {
+  getChosenLanguagePath,
+  getLocalizedPublicPage,
+  getPublicPathForView,
+  type PageLanguageState,
+  type TranslationFunction,
+} from '../../types';
 import { LANGUAGE_CHOICES } from '../../utils/language';
 import type { Language } from '../../utils/translations';
 import Footer from '../Footer/Footer';
@@ -94,7 +100,15 @@ function HelpCentrePage({ theme = 'dark', t, language, isAuthenticated = false, 
         <nav className="help-header-links" aria-label={t('helpHeaderNavLabel')}>
           {/* The same page in each other language, named in that language */}
           {LANGUAGE_CHOICES.filter(({ code }) => code !== language).map(({ code, name }) => (
-            <Link key={code} to={helpPath(code, subpath)} hrefLang={code} lang={code}>{name}</Link>
+            <Link
+              key={code}
+              to={getChosenLanguagePath({ view: 'help', subpath }, code)}
+              state={{ pageLanguage: code } satisfies PageLanguageState}
+              hrefLang={code}
+              lang={code}
+            >
+              {name}
+            </Link>
           ))}
           {isAuthenticated
             ? <button type="button" className="intro-btn primary" onClick={onOpenJournal}>{t('helpBackToApp')}</button>

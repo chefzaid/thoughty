@@ -69,7 +69,12 @@ describe('PublicAppLayout', () => {
 
     function PathProbe() {
       const location = useLocation();
-      return <p data-testid="path">{location.pathname + location.search + location.hash}</p>;
+      return (
+        <>
+          <p data-testid="path">{location.pathname + location.search + location.hash}</p>
+          <p data-testid="state">{JSON.stringify(location.state)}</p>
+        </>
+      );
     }
 
     function renderAt(path: string, visitor: ReturnType<typeof visitorReading> | null, writerLanguage: 'en' | 'fr' | 'es' | null = null) {
@@ -181,6 +186,23 @@ describe('PublicAppLayout', () => {
       await user.click(screen.getByRole('button', { name: 'English' }));
       expect(visitor.chooseLanguage).toHaveBeenLastCalledWith('en');
       expect(screen.getByTestId('path')).toHaveTextContent(/^\/blog$/);
+      // The click is the reader's pick of the page's language, which wins over their saved one
+      expect(screen.getByTestId('state')).toHaveTextContent('{"pageLanguage":"en"}');
+    });
+
+    it('opens the page in the language picked without the lang its address asked for', async () => {
+      const user = userEvent.setup();
+      renderAt('/help/writing?q=tags&lang=en#top', visitorReading('en'));
+
+      await user.click(screen.getByRole('button', { name: 'Español' }));
+      expect(screen.getByTestId('path')).toHaveTextContent(/^\/es\/help\/writing\?q=tags#top$/);
+      expect(screen.getByTestId('state')).toHaveTextContent('{"pageLanguage":"es"}');
+    });
+
+    it('leaves a reader on the English address when English is what they asked for, the address’s or their own', () => {
+      // `preferredLanguage` follows the language asked for (see useConfig): the page stays, with the address as it is
+      renderAt('/help/privacy-and-account?lang=en', null, 'en');
+      expect(screen.getByTestId('path')).toHaveTextContent('/help/privacy-and-account?lang=en');
     });
   });
 });

@@ -13,7 +13,7 @@ export function carriesFollowedTopic(entry: MockEntry, state: MockAppState): boo
 
 /**
  * A rough stand-in for the API's word search: every word of the search appears in the entry's title,
- * text or tags, ignoring case (the API also reads word forms in English and French).
+ * text or tags, ignoring case (the API also reads word forms in English, French and Spanish).
  */
 export function matchesFeedSearch(entry: MockEntry, search: string): boolean {
   const text = [entry.title ?? '', entry.content, ...entry.tags].join(' ').toLowerCase();

@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import {
@@ -17,6 +17,7 @@ import { getTranslation } from './utils/translations';
 
 const fr = (key: string) => getTranslation('fr', key);
 const en = (key: string) => getTranslation('en', key);
+const es = (key: string) => getTranslation('es', key);
 
 const INTRO_TITLE = { en: 'A private journal that becomes your life story.', fr: 'Un journal privé qui devient l’histoire de votre vie.' };
 
@@ -138,5 +139,34 @@ describe('AppShell localized public pages', () => {
     expect(await screen.findByRole('heading', { level: 1, name: en('helpHomeTitle') })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: en('helpBackToApp') })).toBeInTheDocument();
     expect(screen.getByRole('contentinfo').querySelector('a[href="/help"]')).toHaveTextContent(en('helpCenterTitle'));
+  });
+
+  it('lets a writer whose settings say Spanish read the English help, and the help pages after it, until they pick Spanish again', async () => {
+    const user = userEvent.setup();
+    setDefaultMockFetch((url) => (url === '/api/config' ? createJsonResponse({ ...mockConfig, language: 'es' }) : undefined));
+    setMockAuthState({ isAuthenticated: true });
+    globalThis.history.replaceState({}, '', '/help/writing/composer');
+    renderAppShell();
+    // A plain English address still sends them to their language
+    expect(await screen.findByRole('heading', { level: 1, name: 'El editor, campo por campo' })).toBeInTheDocument();
+    expect(globalThis.location.pathname).toBe('/es/help/writing/composer');
+
+    await user.click(screen.getByRole('link', { name: 'English' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'The composer, field by field' })).toBeInTheDocument();
+    expect(globalThis.location.pathname + globalThis.location.search).toBe('/help/writing/composer?lang=en');
+
+    await user.click(within(screen.getByRole('navigation', { name: en('helpBreadcrumbLabel') })).getByRole('link', { name: en('helpCenterTitle') }));
+    expect(await screen.findByRole('heading', { level: 1, name: en('helpHomeTitle') })).toBeInTheDocument();
+    expect(globalThis.location.pathname).toBe('/help');
+
+    await user.click(screen.getByRole('link', { name: 'Español' }));
+    expect(globalThis.location.pathname).toBe('/es/help');
+    // Back to a plain English address (the browser's history), which now sends them to Spanish again
+    await act(async () => {
+      globalThis.history.pushState({}, '', '/help');
+      globalThis.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    expect(await screen.findByRole('heading', { level: 1, name: es('helpHomeTitle') })).toBeInTheDocument();
+    expect(globalThis.location.pathname).toBe('/es/help');
   });
 });
