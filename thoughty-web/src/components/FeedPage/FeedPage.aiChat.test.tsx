@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getTranslation } from '../../utils/translations';
@@ -73,6 +73,7 @@ describe('FeedPage with shared AI chats', () => {
     render(<FeedPage t={t} filters={{ entry: 1, aiChat: true }} />);
 
     expect(await screen.findByRole('dialog', { name: 'AI chat shared by maya' })).toBeInTheDocument();
-    expect(sharedAiChatService.fetchChat).toHaveBeenCalledWith(1);
+    // The chat is fetched from an effect, which React may run just after the dialog's DOM appears.
+    await waitFor(() => expect(sharedAiChatService.fetchChat).toHaveBeenCalledWith(1));
   });
 });
