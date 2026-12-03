@@ -73,6 +73,7 @@
     "xss": "^1.0.17"
   },
   "overrides": {
+    "cross-spawn": "^7.1.2",
     "multer": "$multer"
   },
   "devDependencies": {
