@@ -153,6 +153,7 @@ function AuthenticatedAppLayout({
               quickCapture={quickCapture}
               notifications={notifications}
               unreadMessages={unreadMessages}
+              lifeTracking={config.lifeTracking === true}
             />}
 
             {quickCapture && !chromeless && <QuickCaptureDialog quickCapture={quickCapture} theme={config.theme} t={t} />}

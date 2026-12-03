@@ -3,6 +3,9 @@ import { journalApiErrorsTranslations } from "./translations.apiErrors.journal";
 import { featureApiErrorsTranslations } from "./translations.apiErrors.features";
 import { socialApiErrorsTranslations } from "./translations.apiErrors.social";
 import { importApiErrorsTranslations } from "./translations.apiErrors.import";
+import { lifeApiErrorsTranslations } from "./translations.apiErrors.life";
+import { lifeTranslations } from "./translations.life";
+import { lifeMetricsTranslations } from "./translations.lifeMetrics";
 import { appImportTranslations } from "./translations.appImport";
 import { memoirTranslations } from "./translations.memoir";
 import { memoirSimpleTranslations } from "./translations.memoirSimple";
@@ -137,6 +140,7 @@ const FEATURE_TABLES = [
   featureApiErrorsTranslations,
   socialApiErrorsTranslations,
   importApiErrorsTranslations,
+  lifeApiErrorsTranslations,
   appImportTranslations,
   readingNotesTranslations,
   memoirTranslations,
@@ -222,6 +226,8 @@ const FEATURE_TABLES = [
   searchFiltersTranslations,
   savedSearchesTranslations,
   lifeErasTranslations,
+  lifeTranslations,
+  lifeMetricsTranslations,
   onThisDayEmailTranslations,
   monthlyRecapEmailTranslations,
   writingReminderEmailTranslations,

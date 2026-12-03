@@ -101,6 +101,14 @@ describePostgres('PostgreSQL account purge', () => {
     );
     await dataSource.query(`INSERT INTO saved_searches (user_id, name, diary_id, filters) VALUES ($1, 'Family', $2, '{}')`, [userId, diaryId]);
     await dataSource.query(`INSERT INTO life_eras (user_id, name, start_date) VALUES ($1, 'University', '2010-09-01')`, [userId]);
+    // Life ERP (ADR 0029): an area with a sub-area, a metric and a value, gone with the account through the area
+    const lifeAreaId = await one(`INSERT INTO life_areas (user_id, name) VALUES ($1, 'Health') RETURNING id`, [userId]);
+    const subAreaId = await one(`INSERT INTO life_sub_areas (area_id, name) VALUES ($1, 'Sleep') RETURNING id`, [lifeAreaId]);
+    const metricId = await one(
+      `INSERT INTO life_metrics (area_id, sub_area_id, name, type, frequency, min_value, max_value) VALUES ($1, $2, 'Rest', 'rating', 'month', 1, 5) RETURNING id`,
+      [lifeAreaId, subAreaId],
+    );
+    await dataSource.query(`INSERT INTO life_metric_values (metric_id, period_start, number_value) VALUES ($1, '2026-01-01', 4)`, [metricId]);
     await dataSource.query(
       `INSERT INTO calendar_events (user_id, uid, summary, all_day, start_date, end_date) VALUES ($1, 'trip@example', 'Trip', TRUE, '2026-01-02', '2026-01-03')`,
       [userId],
@@ -203,6 +211,12 @@ describePostgres('PostgreSQL account purge', () => {
     ]);
     expect(await dataSource.query('SELECT id FROM users WHERE id = $1', [goneId])).toEqual([]);
     expect(await remainingRows(goneId)).toEqual({});
+    // Life ERP's sub-areas, metrics and values went with the writer's areas; the friend's stay
+    const [lifeLeft] = await dataSource.query(
+      `SELECT (SELECT COUNT(*) FROM life_sub_areas)::int AS "subAreas", (SELECT COUNT(*) FROM life_metrics)::int AS metrics,
+              (SELECT COUNT(*) FROM life_metric_values)::int AS "values"`,
+    );
+    expect(lifeLeft).toEqual({ subAreas: 1, metrics: 1, values: 1 });
 
     // Nothing of the writer is left behind on what others own: their comment and the friend's
     // comment on the writer's entry, likes both ways, and votes on the writer's feature request.

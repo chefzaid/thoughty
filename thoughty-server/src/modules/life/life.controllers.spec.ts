@@ -1,0 +1,60 @@
+import { LifeAreasController } from './life-areas.controller';
+import { LifeMetricsController } from './life-metrics.controller';
+
+const user = { userId: 7 } as never;
+
+describe('Life ERP controllers', () => {
+  it('passes the writer and the request to the areas and sub-areas', async () => {
+    const areas = {
+      list: jest.fn().mockResolvedValue('list'),
+      create: jest.fn().mockResolvedValue('created'),
+      reorder: jest.fn().mockResolvedValue('ordered'),
+      update: jest.fn().mockResolvedValue('updated'),
+      delete: jest.fn().mockResolvedValue('deleted'),
+      createSubArea: jest.fn().mockResolvedValue('sub-created'),
+      updateSubArea: jest.fn().mockResolvedValue('sub-updated'),
+      deleteSubArea: jest.fn().mockResolvedValue('sub-deleted'),
+    };
+    const metrics = { describeArea: jest.fn().mockResolvedValue('detail') };
+    const controller = new LifeAreasController(areas as never, metrics as never);
+
+    await expect(controller.list(user)).resolves.toBe('list');
+    await expect(controller.create(user, { name: 'Health' })).resolves.toBe('created');
+    await expect(controller.reorder(user, { ids: [2, 1] })).resolves.toBe('ordered');
+    await expect(controller.describe(user, 3)).resolves.toBe('detail');
+    await expect(controller.update(user, 3, { archived: true })).resolves.toBe('updated');
+    await expect(controller.delete(user, 3)).resolves.toBe('deleted');
+    await expect(controller.createSubArea(user, 3, { name: 'Sleep' })).resolves.toBe('sub-created');
+    await expect(controller.updateSubArea(user, 1, { name: 'Rest' })).resolves.toBe('sub-updated');
+    await expect(controller.deleteSubArea(user, 1)).resolves.toBe('sub-deleted');
+    expect(areas.reorder).toHaveBeenCalledWith(7, [2, 1]);
+    expect(metrics.describeArea).toHaveBeenCalledWith(7, 3);
+    expect(areas.updateSubArea).toHaveBeenCalledWith(7, 1, { name: 'Rest' });
+  });
+
+  it('passes the writer and the request to the metrics and values', async () => {
+    const metrics = {
+      create: jest.fn().mockResolvedValue('created'),
+      reorder: jest.fn().mockResolvedValue('ordered'),
+      update: jest.fn().mockResolvedValue('updated'),
+      delete: jest.fn().mockResolvedValue('deleted'),
+    };
+    const values = {
+      list: jest.fn().mockResolvedValue('values'),
+      set: jest.fn().mockResolvedValue('set'),
+      clear: jest.fn().mockResolvedValue('cleared'),
+    };
+    const controller = new LifeMetricsController(metrics as never, values as never);
+
+    await expect(controller.create(user, 3, { name: 'Mood', type: 'rating', frequency: 'month' })).resolves.toBe('created');
+    await expect(controller.reorder(user, 3, { ids: [12] })).resolves.toBe('ordered');
+    await expect(controller.listValues(user, 3)).resolves.toBe('values');
+    await expect(controller.update(user, 12, { name: 'Joy' })).resolves.toBe('updated');
+    await expect(controller.delete(user, 12)).resolves.toBe('deleted');
+    await expect(controller.setValue(user, 12, '2026-03', { value: 4 })).resolves.toBe('set');
+    await expect(controller.clearValue(user, 12, '2026-03')).resolves.toBe('cleared');
+    expect(metrics.reorder).toHaveBeenCalledWith(7, 3, [12]);
+    expect(values.set).toHaveBeenCalledWith(7, 12, '2026-03', { value: 4 });
+    expect(values.clear).toHaveBeenCalledWith(7, 12, '2026-03');
+  });
+});

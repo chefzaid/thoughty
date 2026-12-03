@@ -1,0 +1,102 @@
+import { useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
+import {
+  createLifeService,
+  type LifeAreaChanges,
+  type LifeAreaDraft,
+  type LifeMetric,
+  type LifeMetricChanges,
+  type LifeMetricDraft,
+  type LifeValueList,
+  type ServiceResult,
+} from '../../services/api';
+import { lifeCellKey, type LifeCellValue } from './lifeValues';
+
+export const LIFE_QUERY_KEY = ['life'] as const;
+const LIFE_AREAS_KEY = ['life', 'areas'] as const;
+const lifeAreaKey = (areaId: number) => ['life', 'area', areaId] as const;
+const lifeValuesKey = (areaId: number) => ['life', 'values', areaId] as const;
+
+/** Resolves to null once done, or to the translation key of why it was not. */
+export type LifeOutcome = Promise<string | null>;
+
+function loaded<T>(result: ServiceResult<T>): T {
+  if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
+  return result.data;
+}
+
+/** The writer's areas, archived ones included, in their order. */
+export function useLifeAreas() {
+  const service = useAuthenticatedService(createLifeService);
+  return useQuery({ queryKey: LIFE_AREAS_KEY, queryFn: async () => loaded(await service.areas()) });
+}
+
+/** One area with its sub-areas and metrics. */
+export function useLifeArea(areaId: number) {
+  const service = useAuthenticatedService(createLifeService);
+  return useQuery({ queryKey: lifeAreaKey(areaId), queryFn: async () => loaded(await service.area(areaId)) });
+}
+
+/** Every value recorded for an area's metrics, by metric and period. */
+export function useLifeValues(areaId: number) {
+  const service = useAuthenticatedService(createLifeService);
+  return useQuery({
+    queryKey: lifeValuesKey(areaId),
+    queryFn: async () => loaded(await service.values(areaId)),
+    select: (data: LifeValueList) => new Map(data.values.map((value) => [lifeCellKey(value.metricId, value.period), value])),
+  });
+}
+
+/**
+ * What the writer changes in Life tracking. Each change reads the lists again (an area's metric count shows on the
+ * overview, a metric's value count on its area), so every page shows what the API now holds.
+ */
+export function useLifeActions() {
+  const service = useAuthenticatedService(createLifeService);
+  const queryClient = useQueryClient();
+
+  const run = useCallback(async <T,>(request: Promise<ServiceResult<T>>, fallback: string): LifeOutcome => {
+    const result = await request;
+    await queryClient.invalidateQueries({ queryKey: LIFE_QUERY_KEY });
+    return result.data ? null : result.error ?? fallback;
+  }, [queryClient]);
+
+  return {
+    createArea: useCallback((draft: LifeAreaDraft) => run(service.createArea(draft), 'lifeSaveFailed'), [run, service]),
+    updateArea: useCallback((id: number, changes: LifeAreaChanges) => run(service.updateArea(id, changes), 'lifeSaveFailed'), [run, service]),
+    reorderAreas: useCallback((ids: number[]) => run(service.reorderAreas(ids), 'lifeReorderFailed'), [run, service]),
+    deleteArea: useCallback((id: number) => run(service.deleteArea(id), 'lifeDeleteFailed'), [run, service]),
+    createSubArea: useCallback((areaId: number, name: string) => run(service.createSubArea(areaId, name), 'lifeSaveFailed'), [run, service]),
+    updateSubArea: useCallback((id: number, name: string) => run(service.updateSubArea(id, name), 'lifeSaveFailed'), [run, service]),
+    deleteSubArea: useCallback((id: number) => run(service.deleteSubArea(id), 'lifeDeleteFailed'), [run, service]),
+    createMetric: useCallback((areaId: number, draft: LifeMetricDraft) => run(service.createMetric(areaId, draft), 'lifeSaveFailed'), [run, service]),
+    updateMetric: useCallback((id: number, changes: LifeMetricChanges) => run(service.updateMetric(id, changes), 'lifeSaveFailed'), [run, service]),
+    reorderMetrics: useCallback((areaId: number, ids: number[]) => run(service.reorderMetrics(areaId, ids), 'lifeReorderFailed'), [run, service]),
+    deleteMetric: useCallback((id: number) => run(service.deleteMetric(id), 'lifeDeleteFailed'), [run, service]),
+  };
+}
+
+/**
+ * Saves one period of a metric: a number or not applicable (`value` set), or no data (`value` undefined). The saved
+ * value goes straight into the area's values, so the grid does not wait for them to be read again.
+ */
+export function useLifeValueSave(areaId: number) {
+  const service = useAuthenticatedService(createLifeService);
+  const queryClient = useQueryClient();
+
+  return useCallback(async (metric: LifeMetric, period: string, value: LifeCellValue | undefined): LifeOutcome => {
+    const result = value
+      ? await service.setValue(metric.id, period, value.notApplicable ? { notApplicable: true } : { value: value.value })
+      : await service.clearValue(metric.id, period);
+    if (!result.data) return result.error ?? 'lifeValueSaveFailed';
+    queryClient.setQueryData<LifeValueList>(lifeValuesKey(areaId), (current) => {
+      const others = (current?.values ?? []).filter((item) => item.metricId !== metric.id || item.period !== period);
+      return { values: value ? [...others, { metricId: metric.id, period, ...value }] : others };
+    });
+    // The metric's value count changes with it
+    await queryClient.invalidateQueries({ queryKey: lifeAreaKey(areaId) });
+    return null;
+  }, [areaId, queryClient, service]);
+}

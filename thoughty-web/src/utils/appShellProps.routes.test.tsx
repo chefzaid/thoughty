@@ -62,6 +62,12 @@ describe('appShellProps', () => {
     expect(on.setLocation).toEqual(expect.any(Function));
   });
 
+  it('opens Life tracking once the settings are read and its switch is on', () => {
+    expect(buildAuthenticatedRoutesProps(createRoutesParams({ configLoaded: false })).lifeRouteProps).toMatchObject({ tracking: false, ready: false });
+    const on = buildAuthenticatedRoutesProps(createRoutesParams({ config: { theme: 'light', lifeTracking: true } })).lifeRouteProps;
+    expect(on).toMatchObject({ tracking: true, theme: 'light' });
+  });
+
   it('keeps the prompt cards drawn in user config, quietly', () => {
     const updateConfig = vi.fn().mockResolvedValue(false);
     const saveConfig = vi.fn();

@@ -8,6 +8,7 @@ export type NavigationTranslationKey =
   | 'navGroupData'
   | 'navGroupAdmin'
   | 'navYearInReview'
+  | 'navLifeTracking'
   | 'navBrandHome';
 
 export const navigationTranslations: Record<Language, Record<NavigationTranslationKey, string>> = {
@@ -18,6 +19,7 @@ export const navigationTranslations: Record<Language, Record<NavigationTranslati
     navGroupData: 'Data',
     navGroupAdmin: 'Admin',
     navYearInReview: 'Year in review',
+    navLifeTracking: 'Life tracking',
     navBrandHome: 'Thoughty, go to journal',
   },
   fr: {
@@ -27,6 +29,7 @@ export const navigationTranslations: Record<Language, Record<NavigationTranslati
     navGroupData: 'Données',
     navGroupAdmin: 'Administration',
     navYearInReview: 'Bilan de l’année',
+    navLifeTracking: 'Suivi de vie',
     navBrandHome: 'Thoughty, aller au journal',
   },
   es: {
@@ -36,6 +39,7 @@ export const navigationTranslations: Record<Language, Record<NavigationTranslati
     navGroupData: 'Datos',
     navGroupAdmin: 'Administración',
     navYearInReview: 'Resumen del año',
+    navLifeTracking: 'Seguimiento vital',
     navBrandHome: 'Thoughty, ir al diario',
   },
 };

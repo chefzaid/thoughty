@@ -33,6 +33,8 @@ export interface Config {
   entryLocation?: boolean;
   /** Simple memoir mode: signing in and the weekly question link open one large question with a record button; off unless true. */
   memoirSimpleMode?: boolean;
+  /** Life tracking (Life ERP, ADR 0029): the navigation offers it and its pages open; off unless true. */
+  lifeTracking?: boolean;
   /** The first-run welcome page was answered or skipped; false for a new account, which then lands on it. */
   onboardingDone?: boolean;
   openRouterModel?: string;

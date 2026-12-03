@@ -1,0 +1,35 @@
+/** Anything that runs a query: a data source, a repository or a query runner. */
+interface DownloadQueryRunner {
+  query(sql: string, parameters?: unknown[]): Promise<unknown>;
+}
+
+/**
+ * The writer's Life ERP data for their data download (ADR 0029): every area in their order, archived ones included,
+ * with its sub-areas and its metrics, each metric with its definition and every value it holds. A period without a
+ * value has no data and is not listed; `notApplicable` marks a period that does not apply.
+ */
+export async function collectLifeErpForDownload(runner: DownloadQueryRunner, userId: number) {
+  return (await runner.query(
+    `SELECT a.id, a.name, a.icon, a.color, a.description, a.position, a.archived_at AS "archivedAt",
+            a.created_at AS "createdAt", a.updated_at AS "updatedAt",
+            (SELECT COALESCE(json_agg(json_build_object('id', s.id, 'name', s.name, 'position', s.position, 'createdAt', s.created_at)
+                                      ORDER BY s.position, s.id), '[]'::json)
+               FROM life_sub_areas s WHERE s.area_id = a.id) AS "subAreas",
+            (SELECT COALESCE(json_agg(json_build_object(
+                      'id', m.id, 'subAreaId', m.sub_area_id, 'name', m.name, 'helpText', m.help_text, 'type', m.type,
+                      'frequency', m.frequency, 'direction', m.direction, 'minValue', m.min_value, 'maxValue', m.max_value,
+                      'unit', m.unit, 'labels', m.labels, 'position', m.position, 'archivedAt', m.archived_at,
+                      'createdAt', m.created_at, 'updatedAt', m.updated_at,
+                      'values', (SELECT COALESCE(json_agg(json_build_object(
+                                          'periodStart', to_char(v.period_start, 'YYYY-MM-DD'), 'value', v.number_value,
+                                          'notApplicable', v.not_applicable, 'updatedAt', v.updated_at)
+                                        ORDER BY v.period_start), '[]'::json)
+                                   FROM life_metric_values v WHERE v.metric_id = m.id))
+                    ORDER BY m.position, m.id), '[]'::json)
+               FROM life_metrics m WHERE m.area_id = a.id) AS "metrics"
+       FROM life_areas a
+      WHERE a.user_id = $1
+      ORDER BY a.position, a.id`,
+    [userId],
+  )) as Array<Record<string, unknown>>;
+}

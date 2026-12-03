@@ -4,6 +4,7 @@ import { createMockReviewState, type MockReviewState } from "./mockApp.review";
 import type { MockSavedSearch } from "./mockApp.routes.saved-searches";
 import type { MockCalendarEvent } from "./mockApp.routes.calendar-events";
 import type { MockLifeEra } from "./mockApp.routes.life-eras";
+import { createMockLifeState, type MockLifeOptions, type MockLifeState } from "./mockApp.routes.life";
 import type { MockArchiveRequest } from "./mockApp.routes.io-archive";
 import { createMockOptInEmail, type MockOptInEmail } from "./mockApp.routes.opt-in-emails";
 import type { MockDiaryWritingReminder } from "./mockApp.routes.diary-reminders";
@@ -26,12 +27,7 @@ import { createMockSharedDiariesState, type MockSharedDiariesState } from "./moc
 
 export type { MockCloudFile, MockCloudProvider, MockCloudProviderStatus, MockCloudSchedule } from "./mockApp.cloud";
 
-type AuthPayload = {
-  email?: string;
-  password?: string;
-  username?: string;
-  identifier?: string;
-};
+type AuthPayload = { email?: string; password?: string; username?: string; identifier?: string };
 
 export interface MockEntry {
   id: number;
@@ -161,6 +157,8 @@ export interface SetupMockAppOptions {
   memoirProgram?: Partial<MockMemoirProgram> | null;
   savedSearches?: MockSavedSearch[];
   lifeEras?: MockLifeEra[];
+  /** Life tracking's areas, sub-areas, metrics and values (ADR 0029); none by default. */
+  life?: MockLifeOptions;
   /** Events of imported calendar files, each with its UID. */
   calendarEvents?: MockCalendarEvent[];
   /** The saved "On this day" email setting; off and never saved by default. */
@@ -213,6 +211,8 @@ export interface MockAppState {
     entryLocation?: boolean;
     /** Simple memoir mode: signing in and the weekly email link open the simple screen; off unless true. */
     memoirSimpleMode?: boolean;
+    /** Life tracking in the navigation (ADR 0029); off unless true. */
+    lifeTracking?: boolean;
     /** The welcome page was done; left out (the journal opens) unless a spec or a sign-up, a new account, sets it. */
     onboardingDone?: boolean;
     defaultCommentPolicy?: "everyone" | "followers" | "closed";
@@ -260,6 +260,7 @@ export interface MockAppState {
   bookVersionManifests: Record<number, { entryIds: number[]; chapterTitles: string[] }>;
   savedSearches: MockSavedSearch[];
   lifeEras: MockLifeEra[];
+  life: MockLifeState;
   calendarEvents: MockCalendarEvent[];
   /** When a calendar was last imported. */
   calendarImportedAt: string;
@@ -438,6 +439,7 @@ export function createMockAppState(given: SetupMockAppOptions = {}): MockAppStat
     bookVersionManifests: {},
     savedSearches: options.savedSearches || [],
     lifeEras: options.lifeEras || [],
+    life: createMockLifeState(options.life),
     calendarEvents: options.calendarEvents || [],
     calendarImportedAt: new Date().toISOString(),
     onThisDayEmail: createMockOptInEmail(options.onThisDayEmail),

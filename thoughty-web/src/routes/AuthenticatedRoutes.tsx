@@ -6,6 +6,7 @@ import DiariesRoute from './DiariesRoute';
 import FeedRoute from './FeedRoute';
 import ImportExportRoute from './ImportExportRoute';
 import JournalRoute from './JournalRoute';
+import LifeRoute from './LifeRoute';
 import MemoirRoute from './MemoirRoute';
 import ModerationPage from '../components/Moderation/ModerationPage';
 import AdminAiAccessPage from '../components/Admin/AdminAiAccessPage';
@@ -29,6 +30,7 @@ interface AuthenticatedRoutesProps {
   feedRouteProps: ComponentProps<typeof FeedRoute>;
   importExportRouteProps: ComponentProps<typeof ImportExportRoute>;
   journalRouteProps: ComponentProps<typeof JournalRoute>;
+  lifeRouteProps: ComponentProps<typeof LifeRoute>;
   memoirRouteProps: ComponentProps<typeof MemoirRoute>;
   messagesRouteProps: ComponentProps<typeof MessagesRoute>;
   /** The Admin area's pages, which take the theme, the language and the words alone. */
@@ -48,6 +50,7 @@ function AuthenticatedRoutes({
   feedRouteProps,
   importExportRouteProps,
   journalRouteProps,
+  lifeRouteProps,
   memoirRouteProps,
   messagesRouteProps,
   adminRouteProps,
@@ -82,6 +85,8 @@ function AuthenticatedRoutes({
       <Route path={getPathForView('memoirSimple')} element={<SimpleMemoirRoute {...memoirRouteProps} />} />
       <Route path={getPathForView('stats')} element={<StatsRoute {...statsRouteProps} />} />
       <Route path={getPathForView('review')} element={<ReviewRoute {...reviewRouteProps} />} />
+      <Route path={getPathForView('life')} element={<LifeRoute {...lifeRouteProps} />} />
+      <Route path={`${getPathForView('life')}/:areaId`} element={<LifeRoute {...lifeRouteProps} />} />
       <Route path={getPathForView('recycleBin')} element={<RecycleBinRoute {...recycleBinRouteProps} />} />
       <Route path={getPathForView('importExport')} element={<ImportExportRoute {...importExportRouteProps} />} />
       <Route path={getPathForView('journal')} element={<JournalRoute {...journalRouteProps} />} />

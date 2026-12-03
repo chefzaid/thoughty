@@ -1,0 +1,125 @@
+import { useId, useRef, useState } from 'react';
+
+import type { LifeMetric } from '../../services/api';
+import LifeValueCell, { type GridMove } from './LifeValueCell';
+
+/** A cell of the grid: one metric's value for one period. */
+export interface GridCell {
+  readonly metric: LifeMetric;
+  readonly period: string;
+  /** The metric and the period, as read out (Happiness, March 2026). */
+  readonly label: string;
+  /** What the cell holds as saved: empty for no data. */
+  readonly saved: string;
+  readonly hint?: string | null;
+}
+
+export interface GridRow {
+  readonly key: string;
+  readonly header: string;
+  readonly cells: readonly GridCell[];
+}
+
+export interface GridColumn {
+  readonly key: string;
+  readonly label: string;
+  /** The column's full name, read out in place of a short label (March for Mar). */
+  readonly fullLabel?: string;
+}
+
+interface LifeValueGridProps {
+  readonly caption: string;
+  /** The name of the column of row headers (Year, Metric). */
+  readonly cornerLabel: string;
+  readonly columns: readonly GridColumn[];
+  readonly rows: readonly GridRow[];
+  /** Saves a cell's text; resolves to why it was refused, or null once saved. */
+  readonly onSave: (cell: GridCell, text: string) => Promise<string | null>;
+  readonly disabled?: boolean;
+}
+
+const MOVES: Record<GridMove, [number, number]> = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+
+/**
+ * A table of periods to fill in, which screen readers follow by its row and column headers. One cell takes Tab
+ * (the one last used), and the arrow keys move between cells; each cell saves when left. A refused value stays in its
+ * cell, marked, with why under the table.
+ */
+function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled = false }: LifeValueGridProps) {
+  const [active, setActive] = useState<[number, number]>([0, 0]);
+  const [problem, setProblem] = useState<{ row: number; col: number; text: string } | null>(null);
+  const inputs = useRef(new Map<string, HTMLInputElement>());
+  const id = useId();
+  const errorId = `${id}-error`;
+  // Rows or columns gone since (a metric archived, say): the last cell left takes Tab
+  const activeRow = Math.min(active[0], rows.length - 1);
+  const activeCol = Math.min(active[1], columns.length - 1);
+
+  const move = (row: number, col: number, direction: GridMove): boolean => {
+    const [rowStep, colStep] = MOVES[direction];
+    const target = inputs.current.get(`${row + rowStep}:${col + colStep}`);
+    target?.focus();
+    return target !== undefined;
+  };
+
+  const commit = async (row: number, col: number, cell: GridCell, text: string): Promise<boolean> => {
+    const refused = await onSave(cell, text);
+    setProblem((current) => {
+      if (refused) return { row, col, text: `${cell.label}: ${refused}` };
+      return current?.row === row && current.col === col ? null : current;
+    });
+    return refused === null;
+  };
+
+  return (
+    <>
+      <div className="life-grid-scroll">
+        <table className="life-grid">
+          <caption>{caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{cornerLabel}</th>
+              {columns.map((column) => (
+                <th key={column.key} scope="col" abbr={column.fullLabel} title={column.fullLabel}>{column.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, rowIndex) => (
+              <tr key={row.key}>
+                <th scope="row">{row.header}</th>
+                {row.cells.map((cell, colIndex) => {
+                  const invalid = problem?.row === rowIndex && problem.col === colIndex;
+                  return (
+                    <td key={cell.period + cell.metric.id}>
+                      <LifeValueCell
+                        saved={cell.saved}
+                        label={cell.label}
+                        hint={cell.hint}
+                        active={activeRow === rowIndex && activeCol === colIndex}
+                        disabled={disabled}
+                        errorId={invalid ? errorId : undefined}
+                        registerInput={(input) => {
+                          const key = `${rowIndex}:${colIndex}`;
+                          if (input) inputs.current.set(key, input);
+                          else inputs.current.delete(key);
+                        }}
+                        onFocus={() => setActive([rowIndex, colIndex])}
+                        onMove={(direction) => move(rowIndex, colIndex, direction)}
+                        onCommit={(text) => commit(rowIndex, colIndex, cell, text)}
+                        onRevert={() => invalid && setProblem(null)}
+                      />
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p id={errorId} className="life-error life-grid-error" role="alert">{problem?.text}</p>
+    </>
+  );
+}
+
+export default LifeValueGrid;

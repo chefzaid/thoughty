@@ -54,6 +54,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   highContrast: 'false',
   quietMode: 'false',
   entryLocation: 'false',
+  lifeTracking: 'false',
   memoirSimpleMode: 'false',
   onboardingDone: 'false',
   maxPinnedEntries: '3',

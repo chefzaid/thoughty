@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import NavMenu from './NavMenu';
 import { DisplayLanguageContext } from '../../contexts/displayLanguage';
 import type { ViewType } from '../../types';
+import { FeatureFlagsContext } from '../FeatureFlags/featureFlags';
 
 describe('NavMenu', () => {
   const mockT = (key: string) => key;
@@ -102,6 +103,21 @@ describe('NavMenu', () => {
       fireEvent.click(screen.getByRole('button', { name: item }));
       expect(mockOnViewChange).toHaveBeenLastCalledWith(view);
     }
+  });
+
+  it('offers Life tracking once the writer turned it on, while the server has it on', () => {
+    const { rerender } = render(<NavMenu {...defaultProps} />);
+    openGroup('navGroupInsights');
+    expect(screen.queryByRole('button', { name: 'navLifeTracking' })).not.toBeInTheDocument();
+
+    rerender(<FeatureFlagsContext.Provider value={{ lifeErp: false }}><NavMenu {...defaultProps} lifeTracking /></FeatureFlagsContext.Provider>);
+    if (screen.getByRole('button', { name: 'navGroupInsights' }).getAttribute('aria-expanded') !== 'true') openGroup('navGroupInsights');
+    expect(screen.queryByRole('button', { name: 'navLifeTracking' })).not.toBeInTheDocument();
+
+    rerender(<FeatureFlagsContext.Provider value={{ lifeErp: true }}><NavMenu {...defaultProps} lifeTracking /></FeatureFlagsContext.Provider>);
+    if (screen.getByRole('button', { name: 'navGroupInsights' }).getAttribute('aria-expanded') !== 'true') openGroup('navGroupInsights');
+    fireEvent.click(screen.getByRole('button', { name: 'navLifeTracking' }));
+    expect(mockOnViewChange).toHaveBeenCalledWith('life');
   });
 
   it.each([

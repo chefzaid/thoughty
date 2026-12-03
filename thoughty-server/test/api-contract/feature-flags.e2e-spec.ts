@@ -23,10 +23,10 @@ describeContract('featureFlags', (context) => {
   it('serves every flag, on by default, and a change on the next request', async () => {
     const { alice } = context;
     const on = await call('GET /api/config/feature-flags', { as: alice, status: 200 });
-    expect(on.body).toEqual({ ai: true, bookConverter: true, cloudSync: true, publicSharing: true, sharedDiaries: true });
+    expect(on.body).toEqual({ ai: true, bookConverter: true, cloudSync: true, lifeErp: true, publicSharing: true, sharedDiaries: true });
     switchOff('ai', 'cloudSync');
     const off = await call('GET /api/config/feature-flags', { as: alice, status: 200 });
-    expect(off.body).toEqual({ ai: false, bookConverter: true, cloudSync: false, publicSharing: true, sharedDiaries: true });
+    expect(off.body).toEqual({ ai: false, bookConverter: true, cloudSync: false, lifeErp: true, publicSharing: true, sharedDiaries: true });
   });
 
   it('refuses the AI routes while ai is off, keeps the key removable, and saves entries without AI', async () => {

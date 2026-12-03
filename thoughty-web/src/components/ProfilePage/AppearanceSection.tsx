@@ -14,6 +14,7 @@ import AppearanceAccessibilitySettings from './AppearanceAccessibilitySettings';
 import SettingSwitch from './SettingSwitch';
 import FontSettings from './FontSettings';
 import { MoonIcon, SunIcon } from '../ThemeIcons/ThemeIcons';
+import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 
 interface AppearanceSectionProps {
   localConfig: ProfileConfig;
@@ -275,6 +276,8 @@ function AppearanceSection({
   const selectedLineSpacing = localConfig.lineSpacing ?? DEFAULT_LINE_SPACING;
   const selectedLetterSpacing = localConfig.letterSpacing ?? DEFAULT_LETTER_SPACING;
   const selectedLanguage = localConfig.language ?? 'en';
+  // Life tracking is offered while the server has it on (ADR 0029)
+  const lifeErp = useFeatureFlag('lifeErp');
   const {
     previewingVoice,
     previewVoice,
@@ -360,6 +363,16 @@ function AppearanceSection({
         enabled={localConfig.entryLocation === true}
         handleChange={handleChange}
       />
+
+      {lifeErp && (
+        <SettingSwitch
+          name="lifeTracking"
+          label={t('lifeTrackingSetting')}
+          description={t('lifeTrackingSettingDescription')}
+          enabled={localConfig.lifeTracking === true}
+          handleChange={handleChange}
+        />
+      )}
 
       <SpeechSettings
         handleChange={handleChange}

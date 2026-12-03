@@ -14,6 +14,7 @@ const PATH_OF_PAGE: Record<NavPage, string> = {
   People: '/people',
   Stats: '/stats',
   'Year in review': '/review',
+  'Life tracking': '/life',
   'Manage Diaries': '/diaries',
   Tags: '/tags',
   'Import/Export': '/import-export',
@@ -30,7 +31,8 @@ const GROUPS = ['Journaling', 'Social', 'Insights', 'Data', 'Admin'] as const;
 async function signIn(page: Page, config: { theme?: 'dark' | 'light'; language?: 'en' | 'fr' | 'es' } = {}, isAdmin = true) {
   const { state } = await setupMockApp(page, {
     startAuthenticated: true,
-    config: { name: LONG_NAME, ...config },
+    // Life tracking turned on, so the navigation offers every page
+    config: { name: LONG_NAME, lifeTracking: true, ...config },
     // An admin, whom the navigation offers every page, the Admin area included, unless the test says otherwise
     moderation: { isAdmin },
   });
@@ -202,6 +204,8 @@ test.describe('Navigation groups', () => {
     await expect(page.getByRole('navigation').getByRole('button', { name: 'Stats', exact: true })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('navigation').getByRole('button', { name: 'Year in review', exact: true })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('navigation').getByRole('button', { name: 'Life tracking', exact: true })).toBeFocused();
     // Tabbing out of the group closes it
     await page.keyboard.press('Tab');
     await expect(navGroupButton(page, 'Data')).toBeFocused();
@@ -236,6 +240,8 @@ test.describe('Navigation groups', () => {
     await expect(navGroupButton(page, 'Analyses')).toHaveClass(/\bactive\b/);
     await goToView(page, 'Bilan de l’année', 'fr');
     await expect(page).toHaveURL(/\/review(\?|$)/);
+    await goToView(page, 'Suivi de vie', 'fr');
+    await expect(page).toHaveURL(/\/life(\?|$)/);
     await goToView(page, 'Corbeille', 'fr');
     await expect(page.getByRole('heading', { level: 1, name: 'Corbeille' })).toBeVisible();
   });
@@ -254,7 +260,7 @@ test.describe('Navigation groups', () => {
 
     for (const [label, path] of [
       ['Memorias', '/memoir'], ['Tareas', '/tasks'], ['Feed', '/feed'], ['Mensajes', '/messages'], ['Personas', '/people'],
-      ['Estadísticas', '/stats'], ['Resumen del año', '/review'], ['Gestionar diarios', '/diaries'],
+      ['Estadísticas', '/stats'], ['Resumen del año', '/review'], ['Seguimiento vital', '/life'], ['Gestionar diarios', '/diaries'],
       ['Importar/Exportar', '/import-export'], ['Configuración de la aplicación', '/admin/settings'],
     ] as const) {
       await goToView(page, label, 'es');

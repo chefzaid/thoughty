@@ -242,22 +242,14 @@ export function buildAuthenticatedRoutesProps({
       }),
       t,
     },
-    reviewRouteProps: {
-      theme: config.theme,
-      language: config.language,
-      diaries: diariesState.diaries,
-      t,
-    },
+    reviewRouteProps: { ...pageProps, diaries: diariesState.diaries },
     // The pages that need only the theme, the language and the words
     peopleRouteProps: pageProps,
     messagesRouteProps: pageProps,
     adminRouteProps: pageProps,
-    recycleBinRouteProps: {
-      theme: config.theme,
-      language: config.language,
-      diaries: diariesState.diaries,
-      t,
-    },
+    // Life tracking, once its switch is read (ADR 0029)
+    lifeRouteProps: { ...pageProps, tracking: config.lifeTracking === true, ready: configLoaded },
+    recycleBinRouteProps: { ...pageProps, diaries: diariesState.diaries },
     profileRouteProps: {
       config,
       onUpdateConfig: saveOverStoredConfig,

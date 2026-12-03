@@ -5,6 +5,7 @@ import { importApiErrorsTranslations, type ImportApiErrorTranslationKey } from '
 import { journalApiErrorsTranslations, type JournalApiErrorTranslationKey } from './translations.apiErrors.journal';
 import { featureApiErrorsTranslations, type FeatureApiErrorTranslationKey } from './translations.apiErrors.features';
 import { socialApiErrorsTranslations, type SocialApiErrorTranslationKey } from './translations.apiErrors.social';
+import { lifeApiErrorsTranslations, type LifeApiErrorTranslationKey } from './translations.apiErrors.life';
 
 /** The stable `code` the API sends with each error (docs/architecture.md, "API error codes"). */
 export type ApiErrorCode = components['schemas']['ApiErrorCode'];
@@ -17,7 +18,8 @@ type GroupedApiErrorTranslationKey =
   | ImportApiErrorTranslationKey
   | JournalApiErrorTranslationKey
   | FeatureApiErrorTranslationKey
-  | SocialApiErrorTranslationKey;
+  | SocialApiErrorTranslationKey
+  | LifeApiErrorTranslationKey;
 
 /** The general codes and those of signing in and the account; a new code lands here until it joins a group. */
 export const apiErrorsTranslations: Record<Language, Record<Exclude<ApiErrorTranslationKey, GroupedApiErrorTranslationKey>, string>> = {
@@ -198,6 +200,7 @@ const API_ERROR_TABLES = [
   journalApiErrorsTranslations,
   featureApiErrorsTranslations,
   socialApiErrorsTranslations,
+  lifeApiErrorsTranslations,
 ];
 
 /** Whether the app translates this key: an API error code it knows, from any of the tables. */

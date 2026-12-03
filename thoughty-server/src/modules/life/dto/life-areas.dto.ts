@@ -1,0 +1,127 @@
+import { ApiProperty, PartialType } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import { ArrayMaxSize, IsArray, IsOptional, IsString, Matches, MaxLength, MinLength, ValidateIf } from 'class-validator';
+import { StrictBoolean, StrictInt } from '@/common/validation';
+import { COLOR_PATTERN, isSet, optionalText, trim, upperColor } from './life-text';
+
+/** How many areas one writer can keep, archived ones included. */
+export const LIFE_AREA_LIMIT = 50;
+/** How many sub-areas one area can hold. */
+export const LIFE_SUB_AREA_LIMIT = 20;
+export const LIFE_AREA_NAME_MAX_LENGTH = 50;
+export const LIFE_AREA_DESCRIPTION_MAX_LENGTH = 500;
+export const LIFE_AREA_ICON_MAX_LENGTH = 16;
+
+export class CreateLifeAreaDto {
+  @ApiProperty({ example: 'Health', minLength: 1, maxLength: LIFE_AREA_NAME_MAX_LENGTH })
+  @Transform(trim)
+  @IsString()
+  @MinLength(1)
+  @MaxLength(LIFE_AREA_NAME_MAX_LENGTH)
+  name!: string;
+
+  @ApiProperty({ type: String, nullable: true, required: false, example: '🏃', maxLength: LIFE_AREA_ICON_MAX_LENGTH, description: 'An emoji; null for the default one' })
+  @IsOptional()
+  @Transform(optionalText)
+  @ValidateIf(isSet)
+  @IsString()
+  @MaxLength(LIFE_AREA_ICON_MAX_LENGTH)
+  icon?: string | null;
+
+  @ApiProperty({ type: String, nullable: true, required: false, example: '#2A9D8F', description: 'Accent colour (#RRGGBB)' })
+  @IsOptional()
+  @Transform(upperColor)
+  @ValidateIf(isSet)
+  @IsString()
+  @Matches(COLOR_PATTERN, { message: 'color must be a hex colour such as #2A9D8F' })
+  color?: string | null;
+
+  @ApiProperty({ type: String, nullable: true, required: false, example: 'Body and mind', maxLength: LIFE_AREA_DESCRIPTION_MAX_LENGTH })
+  @IsOptional()
+  @Transform(optionalText)
+  @ValidateIf(isSet)
+  @IsString()
+  @MaxLength(LIFE_AREA_DESCRIPTION_MAX_LENGTH)
+  description?: string | null;
+}
+
+/** The fields to change, and whether the area is archived; the others stay as they are. */
+export class UpdateLifeAreaDto extends PartialType(CreateLifeAreaDto) {
+  @ApiProperty({ required: false, description: 'True archives the area (its metrics and values are kept), false brings it back' })
+  @IsOptional()
+  @StrictBoolean()
+  archived?: boolean;
+}
+
+export class ReorderLifeItemsDto {
+  @ApiProperty({ type: [Number], example: [3, 1, 2], description: 'Every id of the list, in their new order' })
+  @IsArray()
+  @ArrayMaxSize(1000)
+  @StrictInt({ each: true })
+  ids!: number[];
+}
+
+export class CreateLifeSubAreaDto {
+  @ApiProperty({ example: 'Friends', minLength: 1, maxLength: LIFE_AREA_NAME_MAX_LENGTH })
+  @Transform(trim)
+  @IsString()
+  @MinLength(1)
+  @MaxLength(LIFE_AREA_NAME_MAX_LENGTH)
+  name!: string;
+}
+
+export class UpdateLifeSubAreaDto extends CreateLifeSubAreaDto {}
+
+export class LifeAreaResponseDto {
+  @ApiProperty({ example: 3 })
+  id!: number;
+
+  @ApiProperty({ example: 'Health' })
+  name!: string;
+
+  @ApiProperty({ type: String, nullable: true, example: '🏃' })
+  icon!: string | null;
+
+  @ApiProperty({ type: String, nullable: true, example: '#2A9D8F' })
+  color!: string | null;
+
+  @ApiProperty({ type: String, nullable: true, example: 'Body and mind' })
+  description!: string | null;
+
+  @ApiProperty({ example: 0, description: 'Its place among the writer’s areas, from 0' })
+  position!: number;
+
+  @ApiProperty({ example: false })
+  archived!: boolean;
+
+  @ApiProperty({ example: 4, description: 'Its metrics still tracked (not archived)' })
+  metricCount!: number;
+
+  @ApiProperty({ example: '2026-12-03T09:30:00.000Z' })
+  createdAt!: Date;
+
+  @ApiProperty({ example: '2026-12-03T09:30:00.000Z' })
+  updatedAt!: Date;
+}
+
+export class LifeAreaListResponseDto {
+  @ApiProperty({ type: [LifeAreaResponseDto], description: 'In the writer’s order, archived areas included' })
+  areas!: LifeAreaResponseDto[];
+
+  @ApiProperty({ example: LIFE_AREA_LIMIT, description: 'How many areas a writer can keep' })
+  limit!: number;
+}
+
+export class LifeSubAreaResponseDto {
+  @ApiProperty({ example: 7 })
+  id!: number;
+
+  @ApiProperty({ example: 3 })
+  areaId!: number;
+
+  @ApiProperty({ example: 'Friends' })
+  name!: string;
+
+  @ApiProperty({ example: 0 })
+  position!: number;
+}

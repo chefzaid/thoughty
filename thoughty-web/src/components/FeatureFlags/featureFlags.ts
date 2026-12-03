@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import type { FeatureFlags } from '../../services/api/configService';
 
 /** The features a runtime flag can switch off; GET /api/config/feature-flags answers each. */
-export type FeatureName = 'ai' | 'bookConverter' | 'cloudSync' | 'publicSharing' | 'sharedDiaries';
+export type FeatureName = 'ai' | 'bookConverter' | 'cloudSync' | 'lifeErp' | 'publicSharing' | 'sharedDiaries';
 
 /**
  * What the API documents for a flag it does not name: on. The app uses these while the flags load and when
@@ -12,6 +12,7 @@ export const FEATURE_FLAG_DEFAULTS: Readonly<Record<FeatureName, boolean>> = {
   ai: true,
   bookConverter: true,
   cloudSync: true,
+  lifeErp: true,
   publicSharing: true,
   sharedDiaries: true,
 };

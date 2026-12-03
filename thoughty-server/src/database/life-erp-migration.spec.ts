@@ -1,0 +1,113 @@
+import type { QueryRunner } from 'typeorm';
+import { LifeErp1792454400000 } from './migrations/1792454400000-life-erp';
+import {
+  createPostgresTestDatabase,
+  describePostgres,
+  POSTGRES_SETUP_TIMEOUT_MS,
+  type PostgresTestDatabase,
+} from './postgres-test-database.test-helpers';
+
+describe('LifeErp1792454400000', () => {
+  const queryRunner = { query: jest.fn() } as unknown as QueryRunner;
+  const sql = () => (queryRunner.query as jest.Mock).mock.calls[0][0] as string;
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('keeps areas per writer, gone with the account, with one name each whatever its case', async () => {
+    await new LifeErp1792454400000().up(queryRunner);
+
+    expect(queryRunner.query).toHaveBeenCalledTimes(1);
+    expect(sql()).toContain('CREATE TABLE life_areas');
+    expect(sql()).toContain('user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE');
+    expect(sql()).toContain('CREATE UNIQUE INDEX uq_life_areas_user_name ON life_areas(user_id, LOWER(name))');
+  });
+
+  it('groups metrics in sub-areas, which leave their metrics in the area when deleted', async () => {
+    await new LifeErp1792454400000().up(queryRunner);
+
+    expect(sql()).toContain('area_id INTEGER NOT NULL REFERENCES life_areas(id) ON DELETE CASCADE');
+    expect(sql()).toContain('sub_area_id INTEGER NULL REFERENCES life_sub_areas(id) ON DELETE SET NULL');
+    expect(sql()).toContain('CREATE UNIQUE INDEX uq_life_sub_areas_area_name ON life_sub_areas(area_id, LOWER(name))');
+    expect(sql()).toContain('CREATE UNIQUE INDEX uq_life_metrics_area_name ON life_metrics(area_id, LOWER(name))');
+  });
+
+  it('checks every metric type, frequency and direction the epic plans, and a range that is not upside down', async () => {
+    await new LifeErp1792454400000().up(queryRunner);
+
+    expect(sql()).toContain("CHECK (frequency IN ('day', 'week', 'month', 'quarter', 'year'))");
+    expect(sql()).toContain("CHECK (direction IN ('higher', 'lower', 'neutral'))");
+    expect(sql()).toMatch(/CHECK \(type IN \('rating', 'number', 'duration'/);
+    expect(sql()).toContain('CHECK (min_value IS NULL OR max_value IS NULL OR min_value <= max_value)');
+  });
+
+  it('types each value, one per metric and period, a number or not applicable', async () => {
+    await new LifeErp1792454400000().up(queryRunner);
+
+    expect(sql()).toContain('metric_id INTEGER NOT NULL REFERENCES life_metrics(id) ON DELETE CASCADE');
+    expect(sql()).toContain('number_value NUMERIC(20, 6) NULL');
+    expect(sql()).toContain('CONSTRAINT uq_life_metric_values_metric_period UNIQUE (metric_id, period_start)');
+    expect(sql()).toContain('CHECK (not_applicable = (number_value IS NULL))');
+  });
+
+  it('drops the tables, children first, on the way down', async () => {
+    await new LifeErp1792454400000().down(queryRunner);
+
+    const order = ['life_metric_values', 'life_metrics', 'life_sub_areas', 'life_areas'].map((table) => sql().indexOf(`DROP TABLE IF EXISTS ${table};`));
+    expect(order.every((position) => position >= 0)).toBe(true);
+    expect([...order].sort((left, right) => left - right)).toEqual(order);
+  });
+});
+
+describePostgres('LifeErp1792454400000 on PostgreSQL', () => {
+  let database: PostgresTestDatabase;
+
+  beforeAll(async () => {
+    database = await createPostgresTestDatabase();
+  }, POSTGRES_SETUP_TIMEOUT_MS);
+  afterAll(async () => { await database?.drop(); });
+
+  const one = async (sql: string, parameters: unknown[]) => ((await database.dataSource.query(sql, parameters)) as { id: number }[])[0].id;
+
+  it('refuses a value that is both a number and not applicable, or neither, and a second value for a period', async () => {
+    const { dataSource } = database;
+    const userId = await one(`INSERT INTO users (username, email) VALUES ('life', 'life@example.com') RETURNING id`, []);
+    const areaId = await one(`INSERT INTO life_areas (user_id, name) VALUES ($1, 'Health') RETURNING id`, [userId]);
+    await expect(dataSource.query(`INSERT INTO life_areas (user_id, name) VALUES ($1, 'HEALTH')`, [userId])).rejects.toThrow(/uq_life_areas_user_name/);
+    const metricId = await one(
+      `INSERT INTO life_metrics (area_id, name, type, frequency, min_value, max_value) VALUES ($1, 'Sleep', 'rating', 'month', 1, 5) RETURNING id`,
+      [areaId],
+    );
+    await expect(dataSource.query(
+      `INSERT INTO life_metrics (area_id, name, type, frequency) VALUES ($1, 'Mood', 'stars', 'month')`, [areaId],
+    )).rejects.toThrow(/chk_life_metrics_type/);
+    await expect(dataSource.query(
+      `INSERT INTO life_metrics (area_id, name, type, frequency, min_value, max_value) VALUES ($1, 'Upside', 'number', 'year', 5, 1)`, [areaId],
+    )).rejects.toThrow(/chk_life_metrics_range/);
+
+    await dataSource.query(`INSERT INTO life_metric_values (metric_id, period_start, number_value) VALUES ($1, '2026-01-01', 0)`, [metricId]);
+    await dataSource.query(`INSERT INTO life_metric_values (metric_id, period_start, not_applicable) VALUES ($1, '2026-02-01', TRUE)`, [metricId]);
+    await expect(dataSource.query(
+      `INSERT INTO life_metric_values (metric_id, period_start, number_value, not_applicable) VALUES ($1, '2026-03-01', 2, TRUE)`, [metricId],
+    )).rejects.toThrow(/chk_life_metric_values_kind/);
+    await expect(dataSource.query(`INSERT INTO life_metric_values (metric_id, period_start) VALUES ($1, '2026-04-01')`, [metricId]))
+      .rejects.toThrow(/chk_life_metric_values_kind/);
+    await expect(dataSource.query(`INSERT INTO life_metric_values (metric_id, period_start, number_value) VALUES ($1, '2026-01-01', 3)`, [metricId]))
+      .rejects.toThrow(/uq_life_metric_values_metric_period/);
+
+    await dataSource.query('DELETE FROM users WHERE id = $1', [userId]);
+    const [{ count }] = await dataSource.query('SELECT COUNT(*)::int AS count FROM life_metric_values');
+    expect(count).toBe(0);
+  });
+
+  it('goes down and up again', async () => {
+    const runner = database.dataSource.createQueryRunner();
+    try {
+      await new LifeErp1792454400000().down(runner);
+      expect(await runner.hasTable('life_areas')).toBe(false);
+      await new LifeErp1792454400000().up(runner);
+      expect(await runner.hasTable('life_metric_values')).toBe(true);
+    } finally {
+      await runner.release();
+    }
+  });
+});

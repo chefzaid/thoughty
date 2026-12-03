@@ -2,7 +2,7 @@ import { requiredFeature } from './mockApp.contract';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 
 /** The runtime feature flags the API has (`FeatureFlag` in thoughty-server's `feature-flags.service.ts`). */
-export const MOCK_FEATURE_FLAGS = ['ai', 'bookConverter', 'cloudSync', 'publicSharing', 'sharedDiaries'] as const;
+export const MOCK_FEATURE_FLAGS = ['ai', 'bookConverter', 'cloudSync', 'lifeErp', 'publicSharing', 'sharedDiaries'] as const;
 export type MockFeatureFlag = typeof MOCK_FEATURE_FLAGS[number];
 /** The runtime feature flags the mock API answers; a flag left out is on, as the API documents. */
 export type MockFeatureFlags = Partial<Record<MockFeatureFlag, boolean>>;

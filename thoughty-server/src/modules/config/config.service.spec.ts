@@ -46,6 +46,7 @@ describe('ConfigService', () => {
         highContrast: 'false',
         quietMode: 'false',
         entryLocation: 'false',
+        lifeTracking: 'false',
         memoirSimpleMode: 'false',
         onboardingDone: 'false',
         maxPinnedEntries: '3',
@@ -76,6 +77,7 @@ describe('ConfigService', () => {
       expect(result.autoTagMaxTags).toBe('0');
       expect(result.quietMode).toBe('false'); // off by default
       expect(result.memoirSimpleMode).toBe('false'); // off by default
+      expect(result.lifeTracking).toBe('false'); // Life ERP stays out of the menu until turned on
       expect(result.onboardingDone).toBe('false'); // a new account is asked what it is here for
     });
 
@@ -90,6 +92,7 @@ describe('ConfigService', () => {
         { key: 'highContrast', value: 'true' },
         { key: 'quietMode', value: 'true' },
         { key: 'entryLocation', value: 'true' },
+        { key: 'lifeTracking', value: 'true' },
         { key: 'memoirSimpleMode', value: 'true' },
         { key: 'onboardingDone', value: 'true' },
         // A retired setting left in the table is not answered
@@ -111,6 +114,7 @@ describe('ConfigService', () => {
         highContrast: 'true',
         quietMode: 'true',
         entryLocation: 'true',
+        lifeTracking: 'true',
         memoirSimpleMode: 'true',
         onboardingDone: 'true',
         maxPinnedEntries: '3',

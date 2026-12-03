@@ -51,6 +51,7 @@ import { collectAiChatsForDownload } from '@/modules/ai/ai-chat-download';
 import { collectPushDevicesForDownload } from '@/modules/push-notifications/push-download';
 import { collectSharedDiariesForDownload } from '@/modules/shared-diaries/shared-diaries-download';
 import { collectEntryDiariesForDownload } from '@/modules/entry-diaries/entry-diaries-download';
+import { collectLifeErpForDownload } from '@/modules/life/life-download';
 
 @Injectable()
 export class UserDataExportService {
@@ -131,7 +132,7 @@ export class UserDataExportService {
     if (!isContentUnlocked(userId) && (await holdsLockedContent(this.entryRepository, userId))) {
       throw apiError(ContentLockedException, 'CONTENT_LOCKED');
     }
-    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail, audiences, aiAccess, pushDevices, aiChats, sharedDiaries, entryDiaries] = await Promise.all([
+    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail, audiences, aiAccess, pushDevices, aiChats, sharedDiaries, entryDiaries, lifeErp] = await Promise.all([
       this.userRepository.findOne({ where: { id: userId } }),
       // With each diary's own writing reminder hour, when it has one
       this.diaryRepository.find({ where: { userId }, order: { position: 'ASC' }, relations: { writingReminder: true } }),
@@ -170,6 +171,7 @@ export class UserDataExportService {
       collectAiChatsForDownload(this.entryRepository, userId),
       collectSharedDiariesForDownload(this.entryRepository, userId),
       collectEntryDiariesForDownload(this.entryRepository, userId),
+      collectLifeErpForDownload(this.entryRepository, userId),
     ]);
 
     const safeUser = user
@@ -322,6 +324,8 @@ export class UserDataExportService {
         createdAt: era.createdAt,
         updatedAt: era.updatedAt,
       })),
+      // Life ERP: areas, sub-areas, metrics and their values (ADR 0029)
+      lifeErp,
       people,
       onThisDayEmail: exportOptInEmail(onThisDayEmail),
       monthlyRecapEmail: exportOptInEmail(monthlyRecapEmail),

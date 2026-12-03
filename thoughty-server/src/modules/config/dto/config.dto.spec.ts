@@ -39,6 +39,7 @@ describe('UpdateConfigDto', () => {
       quietMode: true,
       comfortReads: false,
       entryLocation: true,
+      lifeTracking: true,
       memoirSimpleMode: true,
       onboardingDone: true,
       openRouterModel: 'anthropic/claude-sonnet-4:beta',
@@ -66,6 +67,7 @@ describe('UpdateConfigDto', () => {
       quietMode: 'true',
       comfortReads: 'false',
       entryLocation: 'true',
+      lifeTracking: 'true',
       memoirSimpleMode: 'true',
       onboardingDone: 'true',
     });
@@ -117,6 +119,7 @@ describe('UpdateConfigDto', () => {
     ['comfortReads', 'no'],
     ['entryLocation', 'gps'],
     ['memoirSimpleMode', 'yes'],
+    ['lifeTracking', 'on'],
     ['onboardingDone', 'done'],
     ['fontColor', 'red'],
     ['fontSize', '1e9'],

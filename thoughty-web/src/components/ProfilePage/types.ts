@@ -29,6 +29,7 @@ export interface ProfileConfig {
   quietMode?: boolean;
   comfortReads?: boolean;
   entryLocation?: boolean;
+  lifeTracking?: boolean;
   openRouterModel?: string;
   openRouterTagModel?: string;
   openRouterWritingModel?: string;

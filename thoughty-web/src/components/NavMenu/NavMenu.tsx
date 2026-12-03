@@ -30,14 +30,17 @@ interface NavMenuProps {
     readonly notifications?: ReactNode;
     /** Unread messages, counted beside Messages (a dot alone in quiet mode). */
     readonly unreadMessages?: number;
+    /** The writer turned Life tracking on in Profile; offered while the server has it on too. */
+    readonly lifeTracking?: boolean;
 }
 
-function NavMenu({ currentView, onViewChange, theme, name, avatarUrl, isEmailVerified, isAdmin = false, t, onLogout, privacyBlur, quickCapture, notifications, unreadMessages = 0 }: NavMenuProps) {
+function NavMenu({ currentView, onViewChange, theme, name, avatarUrl, isEmailVerified, isAdmin = false, t, onLogout, privacyBlur, quickCapture, notifications, unreadMessages = 0, lifeTracking = false }: NavMenuProps) {
     const isLight = theme === 'light';
     const displayName = name || t('user');
     const initial = displayName.charAt(0).toUpperCase();
     // The feed and messages are left out while public sharing is switched off
     const publicSharing = useFeatureFlag('publicSharing');
+    const lifeErp = useFeatureFlag('lifeErp');
     const quiet = useQuietMode();
     const language = useDisplayLanguage();
     const groups = useMemo(() => {
@@ -48,9 +51,13 @@ function NavMenu({ currentView, onViewChange, theme, name, avatarUrl, isEmailVer
                     : { text: unreadMessages.toLocaleString(language), label: pluralPhrase(t, 'messagesNavUnread', unreadMessages, language) },
             }
             : {};
-        const hidden: ViewType[] = [...(publicSharing ? [] : ['feed', 'messages'] as const), ...(isAdmin ? [] : ADMIN_VIEWS)];
+        const hidden: ViewType[] = [
+            ...(publicSharing ? [] : ['feed', 'messages'] as const),
+            ...(lifeErp && lifeTracking ? [] : ['life'] as const),
+            ...(isAdmin ? [] : ADMIN_VIEWS),
+        ];
         return buildNavGroups(t, hidden, badges);
-    }, [isAdmin, language, publicSharing, quiet, t, unreadMessages]);
+    }, [isAdmin, language, lifeErp, lifeTracking, publicSharing, quiet, t, unreadMessages]);
     const [openGroup, setOpenGroup] = useState<NavGroupId | null>(null);
     const closeGroup = useCallback(() => setOpenGroup(null), []);
     const selectView = useCallback((view: ViewType) => {

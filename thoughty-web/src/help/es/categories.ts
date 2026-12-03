@@ -51,6 +51,7 @@ const categories: Record<HelpCategoryId, HelpCategory> = {
     intro: [
       '**Análisis** › **Estadísticas** muestra cuánto y cuándo escribes, tus rachas y récords, las etiquetas que usas, las palabras que más usas y tus estados de ánimo a lo largo del tiempo. Los estados de ánimo salen de lo que anotas en tus entradas, sin IA.',
       '**Análisis** › **Resumen del año** compara un año de escritura con el anterior.',
+      '**Análisis** › **Seguimiento vital**, una vez activado en **Perfil** › **Apariencia**, sigue los ámbitos de tu vida con tus propias puntuaciones y cifras.',
       'El modo tranquilo (**Perfil** › **Apariencia**) oculta las cifras que miden cuánto escribes.',
     ],
   },

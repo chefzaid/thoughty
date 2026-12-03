@@ -19,6 +19,7 @@ export class UserConfigDto extends OmitType(UpdateConfigDto, [
   'quietMode',
   'comfortReads',
   'entryLocation',
+  'lifeTracking',
   'memoirSimpleMode',
   'onboardingDone',
 ] as const) {
@@ -49,6 +50,9 @@ export class UserConfigDto extends OmitType(UpdateConfigDto, [
   @BooleanText('Places on entries: the composer offers a place field (typed, or from the browser\'s location when asked); off unless true')
   entryLocation?: string;
 
+  @BooleanText('Life tracking: the Life ERP pages (areas of life, their metrics and values) in the menu; off unless true')
+  lifeTracking?: string;
+
   @BooleanText('Simple memoir mode: signing in and the weekly question link open one large question with a record button; off unless true')
   memoirSimpleMode?: string;
 
@@ -56,9 +60,9 @@ export class UserConfigDto extends OmitType(UpdateConfigDto, [
   onboardingDone?: string;
 }
 
-/** The runtime feature flags by name: `ai`, `bookConverter`, `cloudSync`, `publicSharing`, `sharedDiaries`, and any the provider adds; a missing one is on. */
+/** The runtime feature flags by name: `ai`, `bookConverter`, `cloudSync`, `lifeErp`, `publicSharing`, `sharedDiaries`, and any the provider adds; a missing one is on. */
 export const FEATURE_FLAGS_SCHEMA = {
   type: 'object',
   additionalProperties: { type: 'boolean' },
-  example: { ai: true, bookConverter: true, cloudSync: true, publicSharing: true, sharedDiaries: true },
+  example: { ai: true, bookConverter: true, cloudSync: true, lifeErp: true, publicSharing: true, sharedDiaries: true },
 };

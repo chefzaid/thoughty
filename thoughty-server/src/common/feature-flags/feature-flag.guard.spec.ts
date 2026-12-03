@@ -17,6 +17,8 @@ import { LikesController } from '@/modules/social/likes.controller';
 import { StatsController } from '@/modules/stats/stats.controller';
 import { DiaryInvitesController } from '@/modules/shared-diaries/diary-invites.controller';
 import { DiaryMembersController } from '@/modules/shared-diaries/diary-members.controller';
+import { LifeAreasController } from '@/modules/life/life-areas.controller';
+import { LifeMetricsController } from '@/modules/life/life-metrics.controller';
 import { FeatureFlagGuard } from './feature-flag.guard';
 import { DEFAULT_FEATURE_FLAGS, type FeatureFlag } from './feature-flags.service';
 import { featureFlagsWith } from './feature-flags.test-helpers';
@@ -95,6 +97,24 @@ const GUARDED_ROUTES: Record<FeatureFlag, Array<[Controller, string]>> = {
     [SharedContentController, 'downloadBook'],
     [SharedContentController, 'attachment'],
     [SharedContentController, 'poster'],
+  ],
+  lifeErp: [
+    [LifeAreasController, 'list'],
+    [LifeAreasController, 'create'],
+    [LifeAreasController, 'reorder'],
+    [LifeAreasController, 'describe'],
+    [LifeAreasController, 'update'],
+    [LifeAreasController, 'delete'],
+    [LifeAreasController, 'createSubArea'],
+    [LifeAreasController, 'updateSubArea'],
+    [LifeAreasController, 'deleteSubArea'],
+    [LifeMetricsController, 'create'],
+    [LifeMetricsController, 'reorder'],
+    [LifeMetricsController, 'listValues'],
+    [LifeMetricsController, 'update'],
+    [LifeMetricsController, 'delete'],
+    [LifeMetricsController, 'setValue'],
+    [LifeMetricsController, 'clearValue'],
   ],
   sharedDiaries: [
     [DiaryMembersController, 'sharedWithMe'],

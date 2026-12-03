@@ -51,6 +51,7 @@ const categories: Record<HelpCategoryId, HelpCategory> = {
     intro: [
       '**Insights** › **Stats** shows how much and when you write, your streaks and records, the tags you use, the words you use most and your moods over time. Moods come from what you record on your entries, without AI.',
       '**Insights** › **Year in review** compares a year of writing with the year before.',
+      '**Insights** › **Life tracking**, once turned on in **Profile** › **Appearance**, follows the areas of your life with your own ratings and numbers.',
       'Quiet mode (**Profile** › **Appearance**) hides the numbers that measure how much you write.',
     ],
   },

@@ -1,0 +1,102 @@
+import { useState, type CSSProperties } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+import PageHeader from '../PageHeader/PageHeader';
+import type { LifeMetricChanges } from '../../services/api';
+import { getPathForView } from '../../types';
+import { resolveLanguage } from '../../utils/language';
+import LifeMetricList from './LifeMetricList';
+import type { LifePageProps } from './LifeOverviewPage';
+import LifeSubAreas from './LifeSubAreas';
+import LifeValuesSection from './LifeValuesSection';
+import { useLifeActions, useLifeArea, useLifeValueSave, useLifeValues } from './useLife';
+import './Life.css';
+
+interface LifeAreaPageProps extends LifePageProps {
+  readonly areaId: number;
+}
+
+/** `/life/<area>`: one area's sub-areas and metrics, set up here, and the grids of their values. */
+function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: LifeAreaPageProps) {
+  const language = resolveLanguage(rawLanguage);
+  const navigate = useNavigate();
+  const detail = useLifeArea(areaId);
+  const values = useLifeValues(areaId);
+  const actions = useLifeActions();
+  const saveValue = useLifeValueSave(areaId);
+  const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
+  const back = { label: t('lifeAllAreas'), onClick: () => navigate(getPathForView('life')) };
+
+  const report = (outcome: string | null, done: string) => {
+    setError(outcome ? t(outcome) : '');
+    setStatus(outcome ? '' : done);
+  };
+
+  if (detail.isPending) {
+    return <div className={`life-page ${theme}`}><PageHeader title={t('lifeTitle')} back={back} theme={theme} /><p className="life-muted" role="status">{t('lifeLoading')}</p></div>;
+  }
+  if (detail.isError) {
+    const missing = detail.error.message === 'apiError_LIFE_AREA_NOT_FOUND';
+    return (
+      <div className={`life-page ${theme}`}>
+        <PageHeader title={t('lifeTitle')} back={back} theme={theme} />
+        <div className="life-error" role="alert">
+          <p>{t(missing ? 'lifeAreaMissing' : 'lifeLoadFailed')}</p>
+          {!missing && <button type="button" className="life-button" onClick={() => void detail.refetch()}>{t('lifeRetry')}</button>}
+        </div>
+      </div>
+    );
+  }
+
+  const { area, subAreas, metrics, limits } = detail.data;
+  const accent = area.color ? ({ '--life-accent': area.color } as CSSProperties) : undefined;
+  return (
+    <div className={`life-page ${theme}`} style={accent}>
+      <PageHeader
+        className="life-area-header"
+        title={<><span aria-hidden="true">{area.icon || '🧭'}</span> {area.name}</>}
+        subtitle={area.description ? <span className="privacy-text">{area.description}</span> : undefined}
+        back={back}
+        theme={theme}
+      />
+      {area.archived && <p className="life-muted">{t('lifeAreaArchivedNote')}</p>}
+      <p className="sr-only" role="status" aria-live="polite">{status}</p>
+      {error && <p className="life-error" role="alert">{error}</p>}
+
+      {values.isError ? (
+        <div className="life-error" role="alert">
+          <p>{t('lifeLoadFailed')}</p>
+          <button type="button" className="life-button" onClick={() => void values.refetch()}>{t('lifeRetry')}</button>
+        </div>
+      ) : values.data && (
+        <LifeValuesSection metrics={metrics} values={values.data} language={language} onSave={saveValue} onReport={report} t={t} />
+      )}
+      <LifeMetricList
+        metrics={metrics}
+        subAreas={subAreas}
+        limit={limits.metrics}
+        language={language}
+        onCreate={(draft) => actions.createMetric(area.id, draft)}
+        onUpdate={(id, changes: LifeMetricChanges) => actions.updateMetric(id, changes)}
+        onReorder={(ids) => actions.reorderMetrics(area.id, ids)}
+        onDelete={actions.deleteMetric}
+        onReport={report}
+        theme={theme}
+        t={t}
+      />
+      <LifeSubAreas
+        subAreas={subAreas}
+        limit={limits.subAreas}
+        onCreate={(name) => actions.createSubArea(area.id, name)}
+        onRename={actions.updateSubArea}
+        onDelete={actions.deleteSubArea}
+        onReport={report}
+        theme={theme}
+        t={t}
+      />
+    </div>
+  );
+}
+
+export default LifeAreaPage;

@@ -1,6 +1,6 @@
 // Navigation and view types
 
-export type ViewType = 'welcome' | 'journal' | 'feed' | 'messages' | 'memoir' | 'memoirSimple' | 'tags' | 'people' | 'tasks' | 'profile' | 'diaries' | 'stats' | 'review' | 'importExport' | 'recycleBin' | 'moderation' | 'adminAiModels' | 'adminAiUsage' | 'adminAiAccess' | 'adminSettings';
+export type ViewType = 'welcome' | 'journal' | 'feed' | 'messages' | 'memoir' | 'memoirSimple' | 'tags' | 'people' | 'tasks' | 'profile' | 'diaries' | 'stats' | 'review' | 'life' | 'importExport' | 'recycleBin' | 'moderation' | 'adminAiModels' | 'adminAiUsage' | 'adminAiAccess' | 'adminSettings';
 export type PublicViewType = 'intro' | 'login' | 'register' | 'completeSignUp' | 'resetPassword' | 'verifyEmail' | 'unsubscribe' | 'about' | 'privacy' | 'terms' | 'contact' | 'feedback' | 'blog' | 'memoirQuestions' | 'journalTemplates' | 'help';
 export type DiaryScopedViewType = 'journal' | 'diaries' | 'tasks' | 'stats' | 'importExport';
 export type DiaryReturnViewType = Exclude<DiaryScopedViewType, 'diaries'>;
@@ -41,6 +41,7 @@ export const VIEW_PATHS: Record<ViewType, string> = {
   diaries: '/diaries',
   stats: '/stats',
   review: '/review',
+  life: '/life',
   importExport: '/import-export',
   recycleBin: '/recycle-bin',
   moderation: '/admin/moderation',
@@ -79,9 +80,22 @@ export function getPathForView(view: ViewType): string {
   return VIEW_PATHS[view];
 }
 
-/** The page a path opens: its own, or the one that moved from it (whose route then redirects to its new address). */
+/** A Life tracking area's own page, `/life/<area id>` (ADR 0029). */
+const LIFE_AREA_PATH = /^\/life\/[1-9]\d*$/;
+
+/** The address of a Life tracking area's page. */
+export function getLifeAreaPath(areaId: number): string {
+  return `${VIEW_PATHS.life}/${areaId}`;
+}
+
+/**
+ * The page a path opens: its own, the one that moved from it (whose route then redirects to its new address),
+ * or Life tracking for one of its areas.
+ */
 export function getViewForPath(pathname: string): ViewType | null {
-  return getViewFromPath(VIEW_PATHS, pathname) ?? MOVED_VIEW_PATHS[normalizePath(pathname)] ?? null;
+  const path = normalizePath(pathname);
+  if (LIFE_AREA_PATH.test(path)) return 'life';
+  return getViewFromPath(VIEW_PATHS, pathname) ?? MOVED_VIEW_PATHS[path] ?? null;
 }
 
 /**

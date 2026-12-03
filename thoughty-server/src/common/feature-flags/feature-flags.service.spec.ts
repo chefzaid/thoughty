@@ -25,6 +25,7 @@ describe('FeatureFlagsService', () => {
       ai: false,
       bookConverter: true,
       cloudSync: true,
+      lifeErp: true,
       publicSharing: true,
       newEditor: true,
     });
@@ -134,6 +135,7 @@ describe('FeatureFlagsService', () => {
         ai: false,
         bookConverter: true,
         cloudSync: false,
+        lifeErp: true,
         publicSharing: true,
         sharedDiaries: true,
       });

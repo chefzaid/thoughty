@@ -51,6 +51,7 @@ const categories: Record<HelpCategoryId, HelpCategory> = {
     intro: [
       '**Analyses** › **Statistiques** montre combien et quand vous écrivez, vos séries et vos records, les tags utilisés, vos mots les plus fréquents et vos humeurs au fil du temps. Les humeurs viennent de ce que vous notez sur vos entrées, sans IA.',
       '**Analyses** › **Bilan de l’année** compare une année d’écriture à la précédente.',
+      '**Analyses** › **Suivi de vie**, une fois activé dans **Profil** › **Apparence**, suit les domaines de votre vie avec vos propres notes et chiffres.',
       'Le mode calme (**Profil** › **Apparence**) masque les chiffres qui mesurent combien vous écrivez.',
     ],
   },

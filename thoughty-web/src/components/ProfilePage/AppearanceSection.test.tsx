@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AppearanceSection from './AppearanceSection';
 import type { ProfileConfig } from './types';
+import { withFeatureFlags } from '../../test/featureFlags';
 
 describe('AppearanceSection', () => {
   const defaultProps = {
@@ -190,6 +191,24 @@ describe('AppearanceSection', () => {
     rerender(<AppearanceSection {...defaultProps} localConfig={{ ...defaultProps.localConfig, quietMode: true }} />);
     await user.click(screen.getByRole('switch', { name: 'quietModeSetting' }));
     expect(defaultProps.handleChange).toHaveBeenLastCalledWith({ target: { name: 'quietMode', value: 'false' } });
+  });
+
+  it('turns Life tracking on and off, off by default, while the server offers it', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<AppearanceSection {...defaultProps} />, { wrapper: withFeatureFlags({ lifeErp: true }) });
+
+    const toggle = screen.getByRole('switch', { name: 'lifeTrackingSetting' });
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+    await user.click(toggle);
+    expect(defaultProps.handleChange).toHaveBeenLastCalledWith({ target: { name: 'lifeTracking', value: 'true' } });
+
+    rerender(<AppearanceSection {...defaultProps} localConfig={{ ...defaultProps.localConfig, lifeTracking: true }} />);
+    expect(screen.getByRole('switch', { name: 'lifeTrackingSetting' })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('offers no Life tracking switch while the server has it off', () => {
+    render(<AppearanceSection {...defaultProps} />, { wrapper: withFeatureFlags({ lifeErp: false }) });
+    expect(screen.queryByRole('switch', { name: 'lifeTrackingSetting' })).not.toBeInTheDocument();
   });
 
   it('turns the gentle rereads off and on, on by default', async () => {

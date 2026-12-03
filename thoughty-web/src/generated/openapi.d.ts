@@ -3738,6 +3738,182 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/life/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the writer’s Life ERP areas, in their order, archived ones included */
+        get: operations["LifeAreasController_list"];
+        put?: never;
+        /** Add an area of life to track, last in the order */
+        post: operations["LifeAreasController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/areas/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put the writer’s areas in a new order */
+        put: operations["LifeAreasController_reorder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/areas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One area with its sub-areas and metrics, archived metrics included */
+        get: operations["LifeAreasController_describe"];
+        put?: never;
+        post?: never;
+        /** Delete an area with its sub-areas, metrics and values */
+        delete: operations["LifeAreasController_delete"];
+        options?: never;
+        head?: never;
+        /** Rename an area, change its icon, colour or description, or archive it */
+        patch: operations["LifeAreasController_update"];
+        trace?: never;
+    };
+    "/api/life/areas/{id}/sub-areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a sub-area to group the area’s metrics */
+        post: operations["LifeAreasController_createSubArea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/sub-areas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a sub-area; its metrics stay in the area with their values */
+        delete: operations["LifeAreasController_deleteSubArea"];
+        options?: never;
+        head?: never;
+        /** Rename a sub-area */
+        patch: operations["LifeAreasController_updateSubArea"];
+        trace?: never;
+    };
+    "/api/life/areas/{id}/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a metric to an area, last in its order */
+        post: operations["LifeMetricsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/areas/{id}/metrics/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put an area’s metrics in a new order */
+        put: operations["LifeMetricsController_reorder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/areas/{id}/values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every value of an area’s metrics */
+        get: operations["LifeMetricsController_listValues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/metrics/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a metric with its values */
+        delete: operations["LifeMetricsController_delete"];
+        options?: never;
+        head?: never;
+        /** Change a metric, or archive it keeping its values */
+        patch: operations["LifeMetricsController_update"];
+        trace?: never;
+    };
+    "/api/life/metrics/{id}/values/{period}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record a period’s value: a number (zero included) or not applicable */
+        put: operations["LifeMetricsController_setValue"];
+        post?: never;
+        /** Leave a period without data */
+        delete: operations["LifeMetricsController_clearValue"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/calendar": {
         parameters: {
             query?: never;
@@ -7122,6 +7298,7 @@ export interface components {
          *       "quietMode": "true",
          *       "comfortReads": "true",
          *       "entryLocation": "true",
+         *       "lifeTracking": "true",
          *       "memoirSimpleMode": "true",
          *       "onboardingDone": "true"
          *     }
@@ -7239,6 +7416,11 @@ export interface components {
              */
             entryLocation?: "true" | "false";
             /**
+             * @description Life tracking: the Life ERP pages (areas of life, their metrics and values) in the menu; off unless true
+             * @enum {string}
+             */
+            lifeTracking?: "true" | "false";
+            /**
              * @description Simple memoir mode: signing in and the weekly question link open one large question with a record button; off unless true
              * @enum {string}
              */
@@ -7273,6 +7455,7 @@ export interface components {
          *       "quietMode": "true",
          *       "comfortReads": "true",
          *       "entryLocation": "true",
+         *       "lifeTracking": "true",
          *       "memoirSimpleMode": "true",
          *       "onboardingDone": "true",
          *       "openRouterModel": "example",
@@ -7354,6 +7537,8 @@ export interface components {
             comfortReads?: ("true" | "false") | boolean;
             /** @description Places on entries: the composer offers a place field (typed, or from the browser's location when asked); off unless true */
             entryLocation?: ("true" | "false") | boolean;
+            /** @description Life tracking: the Life ERP pages (areas of life, their metrics and values) in the menu; off unless true */
+            lifeTracking?: ("true" | "false") | boolean;
             /** @description Simple memoir mode: signing in and the weekly question link open one large question with a record button; off unless true */
             memoirSimpleMode?: ("true" | "false") | boolean;
             /** @description First-run onboarding answered or skipped: until true, signing in opens the welcome page that asks what the writer is here for */
@@ -15668,6 +15853,546 @@ export interface components {
         };
         /**
          * @example {
+         *       "id": 3,
+         *       "name": "Health",
+         *       "icon": "🏃",
+         *       "color": "#2A9D8F",
+         *       "description": "Body and mind",
+         *       "position": 0,
+         *       "archived": false,
+         *       "metricCount": 4,
+         *       "createdAt": "2026-12-03T09:30:00.000Z",
+         *       "updatedAt": "2026-12-03T09:30:00.000Z"
+         *     }
+         */
+        LifeAreaResponseDto: {
+            /** @example 3 */
+            id: number;
+            /** @example Health */
+            name: string;
+            /** @example 🏃 */
+            icon: string | null;
+            /** @example #2A9D8F */
+            color: string | null;
+            /** @example Body and mind */
+            description: string | null;
+            /**
+             * @description Its place among the writer’s areas, from 0
+             * @example 0
+             */
+            position: number;
+            /** @example false */
+            archived: boolean;
+            /**
+             * @description Its metrics still tracked (not archived)
+             * @example 4
+             */
+            metricCount: number;
+            /**
+             * Format: date-time
+             * @example 2026-12-03T09:30:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-03T09:30:00.000Z
+             */
+            updatedAt: string;
+        };
+        /**
+         * @example {
+         *       "areas": [
+         *         {
+         *           "id": 3,
+         *           "name": "Health",
+         *           "icon": "🏃",
+         *           "color": "#2A9D8F",
+         *           "description": "Body and mind",
+         *           "position": 0,
+         *           "archived": false,
+         *           "metricCount": 4,
+         *           "createdAt": "2026-12-03T09:30:00.000Z",
+         *           "updatedAt": "2026-12-03T09:30:00.000Z"
+         *         }
+         *       ],
+         *       "limit": 50
+         *     }
+         */
+        LifeAreaListResponseDto: {
+            /** @description In the writer’s order, archived areas included */
+            areas: components["schemas"]["LifeAreaResponseDto"][];
+            /**
+             * @description How many areas a writer can keep
+             * @example 50
+             */
+            limit: number;
+        };
+        /**
+         * @example {
+         *       "name": "Health",
+         *       "icon": "🏃",
+         *       "color": "#2A9D8F",
+         *       "description": "Body and mind"
+         *     }
+         */
+        CreateLifeAreaDto: {
+            /** @example Health */
+            name: string;
+            /**
+             * @description An emoji; null for the default one
+             * @example 🏃
+             */
+            icon?: string | null;
+            /**
+             * @description Accent colour (#RRGGBB)
+             * @example #2A9D8F
+             */
+            color?: string | null;
+            /** @example Body and mind */
+            description?: string | null;
+        };
+        /**
+         * @example {
+         *       "ids": [
+         *         3,
+         *         1,
+         *         2
+         *       ]
+         *     }
+         */
+        ReorderLifeItemsDto: {
+            /**
+             * @description Every id of the list, in their new order
+             * @example [
+             *       3,
+             *       1,
+             *       2
+             *     ]
+             */
+            ids: number[];
+        };
+        /**
+         * @example {
+         *       "id": 7,
+         *       "areaId": 3,
+         *       "name": "Friends",
+         *       "position": 0
+         *     }
+         */
+        LifeSubAreaResponseDto: {
+            /** @example 7 */
+            id: number;
+            /** @example 3 */
+            areaId: number;
+            /** @example Friends */
+            name: string;
+            /** @example 0 */
+            position: number;
+        };
+        /**
+         * @example {
+         *       "value": 5,
+         *       "label": "Excellent"
+         *     }
+         */
+        LifeMetricLabelDto: {
+            /**
+             * @description A value of the rating’s scale
+             * @example 5
+             */
+            value: number;
+            /** @example Excellent */
+            label: string;
+        };
+        /**
+         * @example {
+         *       "id": 12,
+         *       "areaId": 3,
+         *       "subAreaId": 7,
+         *       "name": "Happiness",
+         *       "helpText": "5 = a great month",
+         *       "type": "rating",
+         *       "frequency": "month",
+         *       "direction": "higher",
+         *       "minValue": 1,
+         *       "maxValue": 5,
+         *       "unit": null,
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ],
+         *       "position": 0,
+         *       "archived": false,
+         *       "valueCount": 24
+         *     }
+         */
+        LifeMetricResponseDto: {
+            /** @example 12 */
+            id: number;
+            /** @example 3 */
+            areaId: number;
+            /** @example 7 */
+            subAreaId: number | null;
+            /** @example Happiness */
+            name: string;
+            /** @example 5 = a great month */
+            helpText: string | null;
+            /**
+             * @example rating
+             * @enum {string}
+             */
+            type: "rating" | "number";
+            /**
+             * @example month
+             * @enum {string}
+             */
+            frequency: "month" | "year";
+            /**
+             * @example higher
+             * @enum {string}
+             */
+            direction: "higher" | "lower" | "neutral";
+            /**
+             * Format: double
+             * @example 1
+             */
+            minValue: number | null;
+            /**
+             * Format: double
+             * @example 5
+             */
+            maxValue: number | null;
+            /** @example null */
+            unit: string | null;
+            /** @description By value */
+            labels: components["schemas"]["LifeMetricLabelDto"][];
+            /**
+             * @description Its place in the area, from 0
+             * @example 0
+             */
+            position: number;
+            /** @example false */
+            archived: boolean;
+            /**
+             * @description How many periods hold a value (a number or not applicable)
+             * @example 24
+             */
+            valueCount: number;
+        };
+        /**
+         * @example {
+         *       "subAreas": 20,
+         *       "metrics": 100
+         *     }
+         */
+        LifeAreaLimitsDto: {
+            /** @example 20 */
+            subAreas: number;
+            /** @example 100 */
+            metrics: number;
+        };
+        /**
+         * @example {
+         *       "area": {
+         *         "id": 3,
+         *         "name": "Health",
+         *         "icon": "🏃",
+         *         "color": "#2A9D8F",
+         *         "description": "Body and mind",
+         *         "position": 0,
+         *         "archived": false,
+         *         "metricCount": 4,
+         *         "createdAt": "2026-12-03T09:30:00.000Z",
+         *         "updatedAt": "2026-12-03T09:30:00.000Z"
+         *       },
+         *       "subAreas": [
+         *         {
+         *           "id": 7,
+         *           "areaId": 3,
+         *           "name": "Friends",
+         *           "position": 0
+         *         }
+         *       ],
+         *       "metrics": [
+         *         {
+         *           "id": 12,
+         *           "areaId": 3,
+         *           "subAreaId": 7,
+         *           "name": "Happiness",
+         *           "helpText": "5 = a great month",
+         *           "type": "rating",
+         *           "frequency": "month",
+         *           "direction": "higher",
+         *           "minValue": 1,
+         *           "maxValue": 5,
+         *           "unit": null,
+         *           "labels": [
+         *             {
+         *               "value": 5,
+         *               "label": "Excellent"
+         *             }
+         *           ],
+         *           "position": 0,
+         *           "archived": false,
+         *           "valueCount": 24
+         *         }
+         *       ],
+         *       "limits": {
+         *         "subAreas": 20,
+         *         "metrics": 100
+         *       }
+         *     }
+         */
+        LifeAreaDetailResponseDto: {
+            area: components["schemas"]["LifeAreaResponseDto"];
+            /** @description In their order */
+            subAreas: components["schemas"]["LifeSubAreaResponseDto"][];
+            /** @description In the writer’s order, archived metrics included */
+            metrics: components["schemas"]["LifeMetricResponseDto"][];
+            limits: components["schemas"]["LifeAreaLimitsDto"];
+        };
+        /**
+         * @example {
+         *       "name": "Health",
+         *       "icon": "🏃",
+         *       "color": "#2A9D8F",
+         *       "description": "Body and mind",
+         *       "archived": true
+         *     }
+         */
+        UpdateLifeAreaDto: {
+            /** @example Health */
+            name?: string;
+            /**
+             * @description An emoji; null for the default one
+             * @example 🏃
+             */
+            icon?: string | null;
+            /**
+             * @description Accent colour (#RRGGBB)
+             * @example #2A9D8F
+             */
+            color?: string | null;
+            /** @example Body and mind */
+            description?: string | null;
+            /** @description True archives the area (its metrics and values are kept), false brings it back */
+            archived?: boolean;
+        };
+        /**
+         * @example {
+         *       "name": "Friends"
+         *     }
+         */
+        CreateLifeSubAreaDto: {
+            /** @example Friends */
+            name: string;
+        };
+        /**
+         * @example {
+         *       "name": "Friends"
+         *     }
+         */
+        UpdateLifeSubAreaDto: {
+            /** @example Friends */
+            name: string;
+        };
+        /**
+         * @example {
+         *       "name": "Happiness",
+         *       "type": "rating",
+         *       "frequency": "month",
+         *       "subAreaId": 7,
+         *       "helpText": "5 = a great month",
+         *       "direction": "higher",
+         *       "minValue": 1,
+         *       "maxValue": 1,
+         *       "unit": "kg",
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ]
+         *     }
+         */
+        CreateLifeMetricDto: {
+            /** @example Happiness */
+            name: string;
+            /**
+             * @example rating
+             * @enum {string}
+             */
+            type: "rating" | "number";
+            /**
+             * @example month
+             * @enum {string}
+             */
+            frequency: "month" | "year";
+            /**
+             * @description The area’s sub-area it is grouped under; null for none
+             * @example 7
+             */
+            subAreaId?: number | null;
+            /** @example 5 = a great month */
+            helpText?: string | null;
+            /**
+             * @description Whether a higher value is better (`higher`, the default), worse (`lower`) or neither
+             * @example higher
+             * @enum {string}
+             */
+            direction?: "higher" | "lower" | "neutral";
+            /**
+             * Format: double
+             * @description The lowest value: a rating’s scale starts there (1 when left out), whole; a number’s is optional
+             * @example 1
+             */
+            minValue?: number | null;
+            /**
+             * Format: double
+             * @description The highest value: a rating’s scale ends there (5 when left out), whole; a number’s is optional
+             * @example 1
+             */
+            maxValue?: number | null;
+            /**
+             * @description A number’s unit; a rating has none
+             * @example kg
+             */
+            unit?: string | null;
+            /** @description A rating’s words for some values of its scale, one each; a number has none */
+            labels?: components["schemas"]["LifeMetricLabelDto"][];
+        };
+        /**
+         * @example {
+         *       "metricId": 12,
+         *       "period": "2026-03",
+         *       "value": 4,
+         *       "notApplicable": false
+         *     }
+         */
+        LifeValueResponseDto: {
+            /** @example 12 */
+            metricId: number;
+            /**
+             * @description `YYYY-MM` for a monthly metric, `YYYY` for a yearly one
+             * @example 2026-03
+             */
+            period: string;
+            /**
+             * Format: double
+             * @description Null when not applicable
+             * @example 4
+             */
+            value: number | null;
+            /** @example false */
+            notApplicable: boolean;
+        };
+        /**
+         * @example {
+         *       "values": [
+         *         {
+         *           "metricId": 12,
+         *           "period": "2026-03",
+         *           "value": 4,
+         *           "notApplicable": false
+         *         }
+         *       ]
+         *     }
+         */
+        LifeValueListResponseDto: {
+            /** @description Every value of the area’s metrics, archived ones included, by metric and period; a period without one has no data */
+            values: components["schemas"]["LifeValueResponseDto"][];
+        };
+        /**
+         * @example {
+         *       "name": "Happiness",
+         *       "type": "rating",
+         *       "frequency": "month",
+         *       "subAreaId": 7,
+         *       "helpText": "5 = a great month",
+         *       "direction": "higher",
+         *       "minValue": 1,
+         *       "maxValue": 1,
+         *       "unit": "kg",
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ],
+         *       "archived": true
+         *     }
+         */
+        UpdateLifeMetricDto: {
+            /** @example Happiness */
+            name?: string;
+            /**
+             * @example rating
+             * @enum {string}
+             */
+            type?: "rating" | "number";
+            /**
+             * @example month
+             * @enum {string}
+             */
+            frequency?: "month" | "year";
+            /**
+             * @description The area’s sub-area it is grouped under; null for none
+             * @example 7
+             */
+            subAreaId?: number | null;
+            /** @example 5 = a great month */
+            helpText?: string | null;
+            /**
+             * @description Whether a higher value is better (`higher`, the default), worse (`lower`) or neither
+             * @example higher
+             * @enum {string}
+             */
+            direction?: "higher" | "lower" | "neutral";
+            /**
+             * Format: double
+             * @description The lowest value: a rating’s scale starts there (1 when left out), whole; a number’s is optional
+             * @example 1
+             */
+            minValue?: number | null;
+            /**
+             * Format: double
+             * @description The highest value: a rating’s scale ends there (5 when left out), whole; a number’s is optional
+             * @example 1
+             */
+            maxValue?: number | null;
+            /**
+             * @description A number’s unit; a rating has none
+             * @example kg
+             */
+            unit?: string | null;
+            /** @description A rating’s words for some values of its scale, one each; a number has none */
+            labels?: components["schemas"]["LifeMetricLabelDto"][];
+            /** @description True archives the metric (its values are kept), false tracks it again */
+            archived?: boolean;
+        };
+        /**
+         * @example {
+         *       "value": 4,
+         *       "notApplicable": false
+         *     }
+         */
+        SetLifeValueDto: {
+            /**
+             * Format: double
+             * @description The number recorded, up to 6 decimals: a whole value of a rating’s scale, or a number within its range; required unless not applicable
+             * @example 4
+             */
+            value?: number | null;
+            /**
+             * @description True: the period does not apply (no value). Not the same as no data or zero
+             * @example false
+             */
+            notApplicable?: boolean;
+        };
+        /**
+         * @example {
          *       "eventCount": 312,
          *       "lastImportedAt": "2026-11-22T09:30:00.000Z",
          *       "limit": 10000
@@ -17538,7 +18263,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "LIFE_AREA_NOT_FOUND" | "LIFE_AREA_NAME_TAKEN" | "LIFE_AREA_LIMIT_REACHED" | "LIFE_SUB_AREA_NOT_FOUND" | "LIFE_SUB_AREA_NAME_TAKEN" | "LIFE_SUB_AREA_LIMIT_REACHED" | "LIFE_METRIC_NOT_FOUND" | "LIFE_METRIC_NAME_TAKEN" | "LIFE_METRIC_LIMIT_REACHED" | "LIFE_METRIC_SCALE_INVALID" | "LIFE_METRIC_HAS_VALUES" | "LIFE_METRIC_VALUES_OUT_OF_RANGE" | "LIFE_METRIC_ARCHIVED" | "LIFE_ORDER_INVALID" | "LIFE_PERIOD_INVALID" | "LIFE_VALUE_OUT_OF_RANGE" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
         /**
          * @example {
          *       "statusCode": 401,
@@ -21956,6 +22681,7 @@ export interface operations {
                      *       "quietMode": "true",
                      *       "comfortReads": "true",
                      *       "entryLocation": "true",
+                     *       "lifeTracking": "true",
                      *       "memoirSimpleMode": "true",
                      *       "onboardingDone": "true"
                      *     }
@@ -21998,6 +22724,7 @@ export interface operations {
                  *       "quietMode": "true",
                  *       "comfortReads": "true",
                  *       "entryLocation": "true",
+                 *       "lifeTracking": "true",
                  *       "memoirSimpleMode": "true",
                  *       "onboardingDone": "true",
                  *       "openRouterModel": "example",
@@ -22073,6 +22800,7 @@ export interface operations {
                      *       "ai": true,
                      *       "bookConverter": true,
                      *       "cloudSync": true,
+                     *       "lifeErp": true,
                      *       "publicSharing": true,
                      *       "sharedDiaries": true
                      *     }
@@ -36923,6 +37651,1521 @@ export interface operations {
                      *       "message": "None of the entries are in the recycle bin",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeAreasController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The areas and the limit */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "areas": [
+                     *         {
+                     *           "id": 3,
+                     *           "name": "Health",
+                     *           "icon": "🏃",
+                     *           "color": "#2A9D8F",
+                     *           "description": "Body and mind",
+                     *           "position": 0,
+                     *           "archived": false,
+                     *           "metricCount": 4,
+                     *           "createdAt": "2026-12-03T09:30:00.000Z",
+                     *           "updatedAt": "2026-12-03T09:30:00.000Z"
+                     *         }
+                     *       ],
+                     *       "limit": 50
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeAreaListResponseDto"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeAreasController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Health",
+                 *       "icon": "🏃",
+                 *       "color": "#2A9D8F",
+                 *       "description": "Body and mind"
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateLifeAreaDto"];
+            };
+        };
+        responses: {
+            /** @description Area added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 3,
+                     *       "name": "Health",
+                     *       "icon": "🏃",
+                     *       "color": "#2A9D8F",
+                     *       "description": "Body and mind",
+                     *       "position": 0,
+                     *       "archived": false,
+                     *       "metricCount": 4,
+                     *       "createdAt": "2026-12-03T09:30:00.000Z",
+                     *       "updatedAt": "2026-12-03T09:30:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeAreaResponseDto"];
+                };
+            };
+            /** @description Invalid area, or the area limit is reached (`LIFE_AREA_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "Invalid area, or the area limit is reached (`LIFE_AREA_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description An area with this name already exists (`LIFE_AREA_NAME_TAKEN`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "An area with this name already exists (`LIFE_AREA_NAME_TAKEN`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeAreasController_reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "ids": [
+                 *         3,
+                 *         1,
+                 *         2
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["ReorderLifeItemsDto"];
+            };
+        };
+        responses: {
+            /** @description The areas in their new order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "areas": [
+                     *         {
+                     *           "id": 3,
+                     *           "name": "Health",
+                     *           "icon": "🏃",
+                     *           "color": "#2A9D8F",
+                     *           "description": "Body and mind",
+                     *           "position": 0,
+                     *           "archived": false,
+                     *           "metricCount": 4,
+                     *           "createdAt": "2026-12-03T09:30:00.000Z",
+                     *           "updatedAt": "2026-12-03T09:30:00.000Z"
+                     *         }
+                     *       ],
+                     *       "limit": 50
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeAreaListResponseDto"];
+                };
+            };
+            /** @description The ids are not every area once (`LIFE_ORDER_INVALID`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "The ids are not every area once (`LIFE_ORDER_INVALID`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeAreasController_describe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The area */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "area": {
+                     *         "id": 3,
+                     *         "name": "Health",
+                     *         "icon": "🏃",
+                     *         "color": "#2A9D8F",
+                     *         "description": "Body and mind",
+                     *         "position": 0,
+                     *         "archived": false,
+                     *         "metricCount": 4,
+                     *         "createdAt": "2026-12-03T09:30:00.000Z",
+                     *         "updatedAt": "2026-12-03T09:30:00.000Z"
+                     *       },
+                     *       "subAreas": [
+                     *         {
+                     *           "id": 7,
+                     *           "areaId": 3,
+                     *           "name": "Friends",
+                     *           "position": 0
+                     *         }
+                     *       ],
+                     *       "metrics": [
+                     *         {
+                     *           "id": 12,
+                     *           "areaId": 3,
+                     *           "subAreaId": 7,
+                     *           "name": "Happiness",
+                     *           "helpText": "5 = a great month",
+                     *           "type": "rating",
+                     *           "frequency": "month",
+                     *           "direction": "higher",
+                     *           "minValue": 1,
+                     *           "maxValue": 5,
+                     *           "unit": null,
+                     *           "labels": [
+                     *             {
+                     *               "value": 5,
+                     *               "label": "Excellent"
+                     *             }
+                     *           ],
+                     *           "position": 0,
+                     *           "archived": false,
+                     *           "valueCount": 24
+                     *         }
+                     *       ],
+                     *       "limits": {
+                     *         "subAreas": 20,
+                     *         "metrics": 100
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeAreaDetailResponseDto"];
+                };
+            };
+            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeAreasController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Area deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeAreasController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Health",
+                 *       "icon": "🏃",
+                 *       "color": "#2A9D8F",
+                 *       "description": "Body and mind",
+                 *       "archived": true
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateLifeAreaDto"];
+            };
+        };
+        responses: {
+            /** @description Area changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 3,
+                     *       "name": "Health",
+                     *       "icon": "🏃",
+                     *       "color": "#2A9D8F",
+                     *       "description": "Body and mind",
+                     *       "position": 0,
+                     *       "archived": false,
+                     *       "metricCount": 4,
+                     *       "createdAt": "2026-12-03T09:30:00.000Z",
+                     *       "updatedAt": "2026-12-03T09:30:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeAreaResponseDto"];
+                };
+            };
+            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description An area with this name already exists (`LIFE_AREA_NAME_TAKEN`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "An area with this name already exists (`LIFE_AREA_NAME_TAKEN`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeAreasController_createSubArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Friends"
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateLifeSubAreaDto"];
+            };
+        };
+        responses: {
+            /** @description Sub-area added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 7,
+                     *       "areaId": 3,
+                     *       "name": "Friends",
+                     *       "position": 0
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeSubAreaResponseDto"];
+                };
+            };
+            /** @description Invalid name, or the sub-area limit is reached (`LIFE_SUB_AREA_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "Invalid name, or the sub-area limit is reached (`LIFE_SUB_AREA_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description A sub-area with this name already exists in the area (`LIFE_SUB_AREA_NAME_TAKEN`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "A sub-area with this name already exists in the area (`LIFE_SUB_AREA_NAME_TAKEN`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeAreasController_deleteSubArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sub-area deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description Sub-area not found (`LIFE_SUB_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Sub-area not found (`LIFE_SUB_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeAreasController_updateSubArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Friends"
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateLifeSubAreaDto"];
+            };
+        };
+        responses: {
+            /** @description Sub-area renamed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 7,
+                     *       "areaId": 3,
+                     *       "name": "Friends",
+                     *       "position": 0
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeSubAreaResponseDto"];
+                };
+            };
+            /** @description Sub-area not found (`LIFE_SUB_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Sub-area not found (`LIFE_SUB_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description A sub-area with this name already exists in the area (`LIFE_SUB_AREA_NAME_TAKEN`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "A sub-area with this name already exists in the area (`LIFE_SUB_AREA_NAME_TAKEN`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeMetricsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Happiness",
+                 *       "type": "rating",
+                 *       "frequency": "month",
+                 *       "subAreaId": 7,
+                 *       "helpText": "5 = a great month",
+                 *       "direction": "higher",
+                 *       "minValue": 1,
+                 *       "maxValue": 1,
+                 *       "unit": "kg",
+                 *       "labels": [
+                 *         {
+                 *           "value": 5,
+                 *           "label": "Excellent"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateLifeMetricDto"];
+            };
+        };
+        responses: {
+            /** @description Metric added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 12,
+                     *       "areaId": 3,
+                     *       "subAreaId": 7,
+                     *       "name": "Happiness",
+                     *       "helpText": "5 = a great month",
+                     *       "type": "rating",
+                     *       "frequency": "month",
+                     *       "direction": "higher",
+                     *       "minValue": 1,
+                     *       "maxValue": 5,
+                     *       "unit": null,
+                     *       "labels": [
+                     *         {
+                     *           "value": 5,
+                     *           "label": "Excellent"
+                     *         }
+                     *       ],
+                     *       "position": 0,
+                     *       "archived": false,
+                     *       "valueCount": 24
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeMetricResponseDto"];
+                };
+            };
+            /** @description Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeMetricsController_reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "ids": [
+                 *         3,
+                 *         1,
+                 *         2
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["ReorderLifeItemsDto"];
+            };
+        };
+        responses: {
+            /** @description The area with its metrics in their new order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "area": {
+                     *         "id": 3,
+                     *         "name": "Health",
+                     *         "icon": "🏃",
+                     *         "color": "#2A9D8F",
+                     *         "description": "Body and mind",
+                     *         "position": 0,
+                     *         "archived": false,
+                     *         "metricCount": 4,
+                     *         "createdAt": "2026-12-03T09:30:00.000Z",
+                     *         "updatedAt": "2026-12-03T09:30:00.000Z"
+                     *       },
+                     *       "subAreas": [
+                     *         {
+                     *           "id": 7,
+                     *           "areaId": 3,
+                     *           "name": "Friends",
+                     *           "position": 0
+                     *         }
+                     *       ],
+                     *       "metrics": [
+                     *         {
+                     *           "id": 12,
+                     *           "areaId": 3,
+                     *           "subAreaId": 7,
+                     *           "name": "Happiness",
+                     *           "helpText": "5 = a great month",
+                     *           "type": "rating",
+                     *           "frequency": "month",
+                     *           "direction": "higher",
+                     *           "minValue": 1,
+                     *           "maxValue": 5,
+                     *           "unit": null,
+                     *           "labels": [
+                     *             {
+                     *               "value": 5,
+                     *               "label": "Excellent"
+                     *             }
+                     *           ],
+                     *           "position": 0,
+                     *           "archived": false,
+                     *           "valueCount": 24
+                     *         }
+                     *       ],
+                     *       "limits": {
+                     *         "subAreas": 20,
+                     *         "metrics": 100
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeAreaDetailResponseDto"];
+                };
+            };
+            /** @description The ids are not every metric of the area once (`LIFE_ORDER_INVALID`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "The ids are not every metric of the area once (`LIFE_ORDER_INVALID`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeMetricsController_listValues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The values */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "values": [
+                     *         {
+                     *           "metricId": 12,
+                     *           "period": "2026-03",
+                     *           "value": 4,
+                     *           "notApplicable": false
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeValueListResponseDto"];
+                };
+            };
+            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeMetricsController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Metric deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description Metric not found (`LIFE_METRIC_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeMetricsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Happiness",
+                 *       "type": "rating",
+                 *       "frequency": "month",
+                 *       "subAreaId": 7,
+                 *       "helpText": "5 = a great month",
+                 *       "direction": "higher",
+                 *       "minValue": 1,
+                 *       "maxValue": 1,
+                 *       "unit": "kg",
+                 *       "labels": [
+                 *         {
+                 *           "value": 5,
+                 *           "label": "Excellent"
+                 *         }
+                 *       ],
+                 *       "archived": true
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateLifeMetricDto"];
+            };
+        };
+        responses: {
+            /** @description Metric changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 12,
+                     *       "areaId": 3,
+                     *       "subAreaId": 7,
+                     *       "name": "Happiness",
+                     *       "helpText": "5 = a great month",
+                     *       "type": "rating",
+                     *       "frequency": "month",
+                     *       "direction": "higher",
+                     *       "minValue": 1,
+                     *       "maxValue": 5,
+                     *       "unit": null,
+                     *       "labels": [
+                     *         {
+                     *           "value": 5,
+                     *           "label": "Excellent"
+                     *         }
+                     *       ],
+                     *       "position": 0,
+                     *       "archived": false,
+                     *       "valueCount": 24
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeMetricResponseDto"];
+                };
+            };
+            /** @description Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), or some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), or some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeMetricsController_setValue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                /** @description `YYYY-MM` for a monthly metric, `YYYY` for a yearly one, 1900 to 2100 */
+                period: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "value": 4,
+                 *       "notApplicable": false
+                 *     }
+                 */
+                "application/json": components["schemas"]["SetLifeValueDto"];
+            };
+        };
+        responses: {
+            /** @description The value recorded */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "metricId": 12,
+                     *       "period": "2026-03",
+                     *       "value": 4,
+                     *       "notApplicable": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeValueResponseDto"];
+                };
+            };
+            /** @description A period of another shape (`LIFE_PERIOD_INVALID`) or a value off the scale or range (`LIFE_VALUE_OUT_OF_RANGE`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A period of another shape (`LIFE_PERIOD_INVALID`) or a value off the scale or range (`LIFE_VALUE_OUT_OF_RANGE`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Metric not found (`LIFE_METRIC_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The metric is archived (`LIFE_METRIC_ARCHIVED`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeMetricsController_clearValue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                /** @description `YYYY-MM` for a monthly metric, `YYYY` for a yearly one, 1900 to 2100 */
+                period: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The period has no data */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description A period of another shape (`LIFE_PERIOD_INVALID`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A period of another shape (`LIFE_PERIOD_INVALID`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Metric not found (`LIFE_METRIC_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The metric is archived (`LIFE_METRIC_ARCHIVED`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
                      *     }
                      */
                     "application/json": components["schemas"]["ApiErrorResponse"];

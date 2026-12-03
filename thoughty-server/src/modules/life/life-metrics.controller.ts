@@ -1,0 +1,130 @@
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Put } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { AuthenticatedUser, CurrentUser } from '@/common/decorators';
+import { SuccessResponseDto } from '@/common/dto';
+import { RequireFeature } from '@/common/feature-flags';
+import {
+  CreateLifeMetricDto,
+  LifeAreaDetailResponseDto,
+  LifeMetricResponseDto,
+  LifeValueListResponseDto,
+  LifeValueResponseDto,
+  ReorderLifeItemsDto,
+  SetLifeValueDto,
+  UpdateLifeMetricDto,
+} from './dto';
+import { LifeMetricsService } from './life-metrics.service';
+import { LifeValuesService } from './life-values.service';
+
+const AREA_NOT_FOUND = 'Life area not found (`LIFE_AREA_NOT_FOUND`)';
+const METRIC_NOT_FOUND = 'Metric not found (`LIFE_METRIC_NOT_FOUND`)';
+const PERIOD = { name: 'period', type: String, example: '2026-03', description: '`YYYY-MM` for a monthly metric, `YYYY` for a yearly one, 1900 to 2100' };
+
+@ApiTags('Life ERP')
+@ApiBearerAuth()
+@RequireFeature('lifeErp')
+@Controller('life')
+export class LifeMetricsController {
+  constructor(
+    private readonly metrics: LifeMetricsService,
+    private readonly values: LifeValuesService,
+  ) {}
+
+  @Post('areas/:id/metrics')
+  @ApiOperation({ summary: 'Add a metric to an area, last in its order' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiResponse({ status: 201, description: 'Metric added', type: LifeMetricResponseDto })
+  @ApiResponse({ status: 400, description: 'Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)' })
+  @ApiResponse({ status: 404, description: `${AREA_NOT_FOUND}, or a sub-area of another area (\`LIFE_SUB_AREA_NOT_FOUND\`)` })
+  @ApiResponse({ status: 409, description: 'A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`)' })
+  create(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateLifeMetricDto,
+  ): Promise<LifeMetricResponseDto> {
+    return this.metrics.create(user.userId, id, dto);
+  }
+
+  @Put('areas/:id/metrics/order')
+  @ApiOperation({ summary: 'Put an area’s metrics in a new order' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiResponse({ status: 200, description: 'The area with its metrics in their new order', type: LifeAreaDetailResponseDto })
+  @ApiResponse({ status: 400, description: 'The ids are not every metric of the area once (`LIFE_ORDER_INVALID`)' })
+  @ApiResponse({ status: 404, description: AREA_NOT_FOUND })
+  reorder(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ReorderLifeItemsDto,
+  ): Promise<LifeAreaDetailResponseDto> {
+    return this.metrics.reorder(user.userId, id, dto.ids);
+  }
+
+  @Get('areas/:id/values')
+  @ApiOperation({ summary: 'Every value of an area’s metrics' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiResponse({ status: 200, description: 'The values', type: LifeValueListResponseDto })
+  @ApiResponse({ status: 404, description: AREA_NOT_FOUND })
+  listValues(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseIntPipe) id: number): Promise<LifeValueListResponseDto> {
+    return this.values.list(user.userId, id);
+  }
+
+  @Patch('metrics/:id')
+  @ApiOperation({ summary: 'Change a metric, or archive it keeping its values' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiResponse({ status: 200, description: 'Metric changed', type: LifeMetricResponseDto })
+  @ApiResponse({ status: 400, description: 'Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`)' })
+  @ApiResponse({ status: 404, description: `${METRIC_NOT_FOUND}, or a sub-area of another area (\`LIFE_SUB_AREA_NOT_FOUND\`)` })
+  @ApiResponse({
+    status: 409,
+    description: 'A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), or some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)',
+  })
+  update(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateLifeMetricDto,
+  ): Promise<LifeMetricResponseDto> {
+    return this.metrics.update(user.userId, id, dto);
+  }
+
+  @Delete('metrics/:id')
+  @ApiOperation({ summary: 'Delete a metric with its values' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiResponse({ status: 200, description: 'Metric deleted', type: SuccessResponseDto })
+  @ApiResponse({ status: 404, description: METRIC_NOT_FOUND })
+  delete(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseIntPipe) id: number): Promise<SuccessResponseDto> {
+    return this.metrics.delete(user.userId, id);
+  }
+
+  @Put('metrics/:id/values/:period')
+  @ApiOperation({ summary: 'Record a period’s value: a number (zero included) or not applicable' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiParam(PERIOD)
+  @ApiResponse({ status: 200, description: 'The value recorded', type: LifeValueResponseDto })
+  @ApiResponse({ status: 400, description: 'A period of another shape (`LIFE_PERIOD_INVALID`) or a value off the scale or range (`LIFE_VALUE_OUT_OF_RANGE`)' })
+  @ApiResponse({ status: 404, description: METRIC_NOT_FOUND })
+  @ApiResponse({ status: 409, description: 'The metric is archived (`LIFE_METRIC_ARCHIVED`)' })
+  setValue(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('period') period: string,
+    @Body() dto: SetLifeValueDto,
+  ): Promise<LifeValueResponseDto> {
+    return this.values.set(user.userId, id, period, dto);
+  }
+
+  @Delete('metrics/:id/values/:period')
+  @ApiOperation({ summary: 'Leave a period without data' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiParam(PERIOD)
+  @ApiResponse({ status: 200, description: 'The period has no data', type: SuccessResponseDto })
+  @ApiResponse({ status: 400, description: 'A period of another shape (`LIFE_PERIOD_INVALID`)' })
+  @ApiResponse({ status: 404, description: METRIC_NOT_FOUND })
+  @ApiResponse({ status: 409, description: 'The metric is archived (`LIFE_METRIC_ARCHIVED`)' })
+  clearValue(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('period') period: string,
+  ): Promise<SuccessResponseDto> {
+    return this.values.clear(user.userId, id, period);
+  }
+}

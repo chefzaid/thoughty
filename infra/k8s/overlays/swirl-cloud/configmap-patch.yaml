@@ -21,6 +21,10 @@ data:
   KEYCLOAK_JWKS_URI: http://keycloak.swirl.internal:8080/auth/realms/swirl/protocol/openid-connect/certs
   KEYCLOAK_AUDIENCE: oauth2-proxy
   # Runtime feature flags from the in-cluster Unleash (unleash.yaml); its client token is
-  # FEATURE_FLAG_PROVIDER_TOKEN in Vault apps/thoughty/app. Until it answers, every feature stays on.
+  # FEATURE_FLAG_PROVIDER_TOKEN in Vault apps/thoughty/app. Until it answers, every feature but those
+  # FEATURE_FLAGS turns off stays on.
   FEATURE_FLAG_PROVIDER: unleash
   FEATURE_FLAG_PROVIDER_URL: http://thoughty-unleash:4242/api
+  # Life tracking (ADR 0029) stays off while the Life ERP slices land; an enabled `lifeErp`
+  # toggle in Unleash wins over this once the owner wants it on.
+  FEATURE_FLAGS: "lifeErp=false"

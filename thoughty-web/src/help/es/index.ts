@@ -56,6 +56,7 @@ import installThoughty from './articles/install-thoughty.ts';
 import languageAndTheme from './articles/language-and-theme.ts';
 import leaderboard from './articles/leaderboard.ts';
 import lifeEras from './articles/life-eras.ts';
+import lifeTracking from './articles/life-tracking.ts';
 import likesAndComments from './articles/likes-and-comments.ts';
 import liveUpdates from './articles/live-updates.ts';
 import localModelProblems from './articles/local-model-problems.ts';
@@ -168,6 +169,7 @@ const content: HelpContent = {
     moods,
     recordsAndHabits,
     yearInReview,
+    lifeTracking,
     quietMode,
     aiOverview,
     autoTag,

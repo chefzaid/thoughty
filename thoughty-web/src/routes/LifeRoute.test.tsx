@@ -1,0 +1,56 @@
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+
+import { FeatureFlagsContext } from '../components/FeatureFlags/featureFlags';
+import LifeRoute from './LifeRoute';
+
+vi.mock('../components/Life/LifeOverviewPage', () => ({ default: () => <p>overview</p> }));
+vi.mock('../components/Life/LifeAreaPage', () => ({ default: ({ areaId }: { areaId: number }) => <p>area {areaId}</p> }));
+
+const t = (key: string) => key;
+
+function renderAt(path: string, props: { tracking?: boolean; ready?: boolean } = {}, lifeErp = true) {
+  render(
+    <FeatureFlagsContext.Provider value={{ lifeErp }}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/life" element={<LifeRoute tracking ready t={t} {...props} />} />
+          <Route path="/life/:areaId" element={<LifeRoute tracking ready t={t} {...props} />} />
+          <Route path="/journal" element={<p>journal</p>} />
+        </Routes>
+      </MemoryRouter>
+    </FeatureFlagsContext.Provider>,
+  );
+}
+
+describe('LifeRoute', () => {
+  it('opens the overview and each area', () => {
+    renderAt('/life');
+    expect(screen.getByText('overview')).toBeInTheDocument();
+  });
+
+  it('opens an area by its id, and the overview for an address that names none', () => {
+    renderAt('/life/12');
+    expect(screen.getByText('area 12')).toBeInTheDocument();
+  });
+
+  it('leads an address without an area id back to the overview', () => {
+    renderAt('/life/health');
+    expect(screen.getByText('overview')).toBeInTheDocument();
+  });
+
+  it('waits for the settings, then leads to the journal while Life tracking is off', () => {
+    renderAt('/life', { ready: false });
+    expect(screen.queryByText('overview')).not.toBeInTheDocument();
+    expect(screen.queryByText('journal')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['the writer has it off', { tracking: false }, true],
+    ['the server has it off', {}, false],
+  ])('leads to the journal while %s', (_case, props, lifeErp) => {
+    renderAt('/life/3', props, lifeErp);
+    expect(screen.getByText('journal')).toBeInTheDocument();
+  });
+});

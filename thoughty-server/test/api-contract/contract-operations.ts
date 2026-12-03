@@ -326,6 +326,25 @@ export const CONTRACT_SUITES = {
   ],
   // An entry in several diaries (ADR 0027): its other diaries, alone and in bulk, and the question before deleting a diary
   'entry-diaries': ['PUT /api/entries/{id}/diaries', 'POST /api/entries/bulk/diaries', 'GET /api/diaries/{id}/deletion'],
+  // Life ERP (ADR 0029): areas, sub-areas, metrics and their values, each writer's own, behind the lifeErp flag
+  life: [
+    'GET /api/life/areas',
+    'POST /api/life/areas',
+    'PUT /api/life/areas/order',
+    'GET /api/life/areas/{id}',
+    'PATCH /api/life/areas/{id}',
+    'DELETE /api/life/areas/{id}',
+    'POST /api/life/areas/{id}/sub-areas',
+    'PATCH /api/life/sub-areas/{id}',
+    'DELETE /api/life/sub-areas/{id}',
+    'POST /api/life/areas/{id}/metrics',
+    'PUT /api/life/areas/{id}/metrics/order',
+    'GET /api/life/areas/{id}/values',
+    'PATCH /api/life/metrics/{id}',
+    'DELETE /api/life/metrics/{id}',
+    'PUT /api/life/metrics/{id}/values/{period}',
+    'DELETE /api/life/metrics/{id}/values/{period}',
+  ],
   calendar: ['GET /api/calendar', 'GET /api/calendar/events', 'GET /api/calendar/days', 'POST /api/calendar/import', 'DELETE /api/calendar'],
   featureFlags: ['GET /api/config/feature-flags'],
   // The flags read from an Unleash client API instead of FEATURE_FLAGS; its route is listed above

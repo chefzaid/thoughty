@@ -24,6 +24,7 @@ import { handleComfortReadsRoutes } from "./mockApp.routes.comfort-reads";
 import { handleReaderRoutes } from "./mockApp.routes.reader";
 import { handleEntryChatRoutes } from "./mockApp.routes.entry-chat";
 import { handleLifeEraRoutes } from "./mockApp.routes.life-eras";
+import { handleLifeRoutes } from "./mockApp.routes.life";
 import { handleCalendarEventRoutes } from "./mockApp.routes.calendar-events";
 import { handleOptInEmailRoutes } from "./mockApp.routes.opt-in-emails";
 import { handleDiaryReminderRoutes } from "./mockApp.routes.diary-reminders";
@@ -386,6 +387,9 @@ export async function registerMockAppRoutes(page: Page, state: MockAppState) {
       return;
     }
     if (await handleLifeEraRoutes(context)) {
+      return;
+    }
+    if (await handleLifeRoutes(context)) {
       return;
     }
     if (await handleOptInEmailRoutes(context)) {

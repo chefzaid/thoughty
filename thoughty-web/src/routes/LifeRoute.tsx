@@ -1,0 +1,32 @@
+import { useParams } from 'react-router-dom';
+
+import { useFeatureFlag } from '../components/FeatureFlags/featureFlags';
+import LifeAreaPage from '../components/Life/LifeAreaPage';
+import LifeOverviewPage, { type LifePageProps } from '../components/Life/LifeOverviewPage';
+import LoadingSpinner from '../components/LoadingSpinner/LoadingSpinner';
+import { getPathForView } from '../types';
+import Redirect from './Redirect';
+
+export interface LifeRouteProps extends LifePageProps {
+  /** The writer turned Life tracking on in Profile. */
+  readonly tracking: boolean;
+  /** The settings were read, so `tracking` is the writer's own choice. */
+  readonly ready: boolean;
+}
+
+/**
+ * `/life` and `/life/<area>` (ADR 0029): open while the server has Life tracking on and the writer turned it on in
+ * Profile; otherwise these addresses lead to the journal, as any unknown one does.
+ */
+function LifeRoute({ tracking, ready, ...pageProps }: Readonly<LifeRouteProps>) {
+  const { areaId } = useParams();
+  const enabled = useFeatureFlag('lifeErp');
+  if (!ready) return <LoadingSpinner />;
+  if (!enabled || !tracking) return <Redirect to={getPathForView('journal')} replace />;
+  const id = Number(areaId);
+  if (areaId === undefined) return <LifeOverviewPage {...pageProps} />;
+  if (!Number.isSafeInteger(id) || id < 1) return <Redirect to={getPathForView('life')} replace />;
+  return <LifeAreaPage key={id} areaId={id} {...pageProps} />;
+}
+
+export default LifeRoute;

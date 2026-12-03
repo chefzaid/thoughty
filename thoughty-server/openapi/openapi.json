@@ -5594,6 +5594,7 @@
                   "quietMode": "true",
                   "comfortReads": "true",
                   "entryLocation": "true",
+                  "lifeTracking": "true",
                   "memoirSimpleMode": "true",
                   "onboardingDone": "true"
                 }
@@ -5645,6 +5646,7 @@
                 "quietMode": "true",
                 "comfortReads": "true",
                 "entryLocation": "true",
+                "lifeTracking": "true",
                 "memoirSimpleMode": "true",
                 "onboardingDone": "true",
                 "openRouterModel": "example",
@@ -5726,6 +5728,7 @@
                     "ai": true,
                     "bookConverter": true,
                     "cloudSync": true,
+                    "lifeErp": true,
                     "publicSharing": true,
                     "sharedDiaries": true
                   }
@@ -5734,6 +5737,7 @@
                   "ai": true,
                   "bookConverter": true,
                   "cloudSync": true,
+                  "lifeErp": true,
                   "publicSharing": true,
                   "sharedDiaries": true
                 }
@@ -23819,6 +23823,1687 @@
         ]
       }
     },
+    "/api/life/areas": {
+      "get": {
+        "operationId": "LifeAreasController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The areas and the limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeAreaListResponseDto"
+                },
+                "example": {
+                  "areas": [
+                    {
+                      "id": 3,
+                      "name": "Health",
+                      "icon": "🏃",
+                      "color": "#2A9D8F",
+                      "description": "Body and mind",
+                      "position": 0,
+                      "archived": false,
+                      "metricCount": 4,
+                      "createdAt": "2026-12-03T09:30:00.000Z",
+                      "updatedAt": "2026-12-03T09:30:00.000Z"
+                    }
+                  ],
+                  "limit": 50
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the writer’s Life ERP areas, in their order, archived ones included",
+        "tags": [
+          "Life ERP"
+        ]
+      },
+      "post": {
+        "operationId": "LifeAreasController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLifeAreaDto"
+              },
+              "example": {
+                "name": "Health",
+                "icon": "🏃",
+                "color": "#2A9D8F",
+                "description": "Body and mind"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Area added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeAreaResponseDto"
+                },
+                "example": {
+                  "id": 3,
+                  "name": "Health",
+                  "icon": "🏃",
+                  "color": "#2A9D8F",
+                  "description": "Body and mind",
+                  "position": 0,
+                  "archived": false,
+                  "metricCount": 4,
+                  "createdAt": "2026-12-03T09:30:00.000Z",
+                  "updatedAt": "2026-12-03T09:30:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid area, or the area limit is reached (`LIFE_AREA_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Invalid area, or the area limit is reached (`LIFE_AREA_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "An area with this name already exists (`LIFE_AREA_NAME_TAKEN`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "An area with this name already exists (`LIFE_AREA_NAME_TAKEN`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an area of life to track, last in the order",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/areas/order": {
+      "put": {
+        "operationId": "LifeAreasController_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderLifeItemsDto"
+              },
+              "example": {
+                "ids": [
+                  3,
+                  1,
+                  2
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The areas in their new order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeAreaListResponseDto"
+                },
+                "example": {
+                  "areas": [
+                    {
+                      "id": 3,
+                      "name": "Health",
+                      "icon": "🏃",
+                      "color": "#2A9D8F",
+                      "description": "Body and mind",
+                      "position": 0,
+                      "archived": false,
+                      "metricCount": 4,
+                      "createdAt": "2026-12-03T09:30:00.000Z",
+                      "updatedAt": "2026-12-03T09:30:00.000Z"
+                    }
+                  ],
+                  "limit": 50
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The ids are not every area once (`LIFE_ORDER_INVALID`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "The ids are not every area once (`LIFE_ORDER_INVALID`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Put the writer’s areas in a new order",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/areas/{id}": {
+      "get": {
+        "operationId": "LifeAreasController_describe",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The area",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeAreaDetailResponseDto"
+                },
+                "example": {
+                  "area": {
+                    "id": 3,
+                    "name": "Health",
+                    "icon": "🏃",
+                    "color": "#2A9D8F",
+                    "description": "Body and mind",
+                    "position": 0,
+                    "archived": false,
+                    "metricCount": 4,
+                    "createdAt": "2026-12-03T09:30:00.000Z",
+                    "updatedAt": "2026-12-03T09:30:00.000Z"
+                  },
+                  "subAreas": [
+                    {
+                      "id": 7,
+                      "areaId": 3,
+                      "name": "Friends",
+                      "position": 0
+                    }
+                  ],
+                  "metrics": [
+                    {
+                      "id": 12,
+                      "areaId": 3,
+                      "subAreaId": 7,
+                      "name": "Happiness",
+                      "helpText": "5 = a great month",
+                      "type": "rating",
+                      "frequency": "month",
+                      "direction": "higher",
+                      "minValue": 1,
+                      "maxValue": 5,
+                      "unit": null,
+                      "labels": [
+                        {
+                          "value": 5,
+                          "label": "Excellent"
+                        }
+                      ],
+                      "position": 0,
+                      "archived": false,
+                      "valueCount": 24
+                    }
+                  ],
+                  "limits": {
+                    "subAreas": 20,
+                    "metrics": 100
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One area with its sub-areas and metrics, archived metrics included",
+        "tags": [
+          "Life ERP"
+        ]
+      },
+      "patch": {
+        "operationId": "LifeAreasController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLifeAreaDto"
+              },
+              "example": {
+                "name": "Health",
+                "icon": "🏃",
+                "color": "#2A9D8F",
+                "description": "Body and mind",
+                "archived": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Area changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeAreaResponseDto"
+                },
+                "example": {
+                  "id": 3,
+                  "name": "Health",
+                  "icon": "🏃",
+                  "color": "#2A9D8F",
+                  "description": "Body and mind",
+                  "position": 0,
+                  "archived": false,
+                  "metricCount": 4,
+                  "createdAt": "2026-12-03T09:30:00.000Z",
+                  "updatedAt": "2026-12-03T09:30:00.000Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "An area with this name already exists (`LIFE_AREA_NAME_TAKEN`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "An area with this name already exists (`LIFE_AREA_NAME_TAKEN`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename an area, change its icon, colour or description, or archive it",
+        "tags": [
+          "Life ERP"
+        ]
+      },
+      "delete": {
+        "operationId": "LifeAreasController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Area deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an area with its sub-areas, metrics and values",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/areas/{id}/sub-areas": {
+      "post": {
+        "operationId": "LifeAreasController_createSubArea",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLifeSubAreaDto"
+              },
+              "example": {
+                "name": "Friends"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sub-area added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeSubAreaResponseDto"
+                },
+                "example": {
+                  "id": 7,
+                  "areaId": 3,
+                  "name": "Friends",
+                  "position": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid name, or the sub-area limit is reached (`LIFE_SUB_AREA_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Invalid name, or the sub-area limit is reached (`LIFE_SUB_AREA_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A sub-area with this name already exists in the area (`LIFE_SUB_AREA_NAME_TAKEN`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "A sub-area with this name already exists in the area (`LIFE_SUB_AREA_NAME_TAKEN`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a sub-area to group the area’s metrics",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/sub-areas/{id}": {
+      "patch": {
+        "operationId": "LifeAreasController_updateSubArea",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLifeSubAreaDto"
+              },
+              "example": {
+                "name": "Friends"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sub-area renamed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeSubAreaResponseDto"
+                },
+                "example": {
+                  "id": 7,
+                  "areaId": 3,
+                  "name": "Friends",
+                  "position": 0
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sub-area not found (`LIFE_SUB_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Sub-area not found (`LIFE_SUB_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A sub-area with this name already exists in the area (`LIFE_SUB_AREA_NAME_TAKEN`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "A sub-area with this name already exists in the area (`LIFE_SUB_AREA_NAME_TAKEN`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a sub-area",
+        "tags": [
+          "Life ERP"
+        ]
+      },
+      "delete": {
+        "operationId": "LifeAreasController_deleteSubArea",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sub-area deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sub-area not found (`LIFE_SUB_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Sub-area not found (`LIFE_SUB_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a sub-area; its metrics stay in the area with their values",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/areas/{id}/metrics": {
+      "post": {
+        "operationId": "LifeMetricsController_create",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLifeMetricDto"
+              },
+              "example": {
+                "name": "Happiness",
+                "type": "rating",
+                "frequency": "month",
+                "subAreaId": 7,
+                "helpText": "5 = a great month",
+                "direction": "higher",
+                "minValue": 1,
+                "maxValue": 1,
+                "unit": "kg",
+                "labels": [
+                  {
+                    "value": 5,
+                    "label": "Excellent"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Metric added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeMetricResponseDto"
+                },
+                "example": {
+                  "id": 12,
+                  "areaId": 3,
+                  "subAreaId": 7,
+                  "name": "Happiness",
+                  "helpText": "5 = a great month",
+                  "type": "rating",
+                  "frequency": "month",
+                  "direction": "higher",
+                  "minValue": 1,
+                  "maxValue": 5,
+                  "unit": null,
+                  "labels": [
+                    {
+                      "value": 5,
+                      "label": "Excellent"
+                    }
+                  ],
+                  "position": 0,
+                  "archived": false,
+                  "valueCount": 24
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a metric to an area, last in its order",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/areas/{id}/metrics/order": {
+      "put": {
+        "operationId": "LifeMetricsController_reorder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderLifeItemsDto"
+              },
+              "example": {
+                "ids": [
+                  3,
+                  1,
+                  2
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The area with its metrics in their new order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeAreaDetailResponseDto"
+                },
+                "example": {
+                  "area": {
+                    "id": 3,
+                    "name": "Health",
+                    "icon": "🏃",
+                    "color": "#2A9D8F",
+                    "description": "Body and mind",
+                    "position": 0,
+                    "archived": false,
+                    "metricCount": 4,
+                    "createdAt": "2026-12-03T09:30:00.000Z",
+                    "updatedAt": "2026-12-03T09:30:00.000Z"
+                  },
+                  "subAreas": [
+                    {
+                      "id": 7,
+                      "areaId": 3,
+                      "name": "Friends",
+                      "position": 0
+                    }
+                  ],
+                  "metrics": [
+                    {
+                      "id": 12,
+                      "areaId": 3,
+                      "subAreaId": 7,
+                      "name": "Happiness",
+                      "helpText": "5 = a great month",
+                      "type": "rating",
+                      "frequency": "month",
+                      "direction": "higher",
+                      "minValue": 1,
+                      "maxValue": 5,
+                      "unit": null,
+                      "labels": [
+                        {
+                          "value": 5,
+                          "label": "Excellent"
+                        }
+                      ],
+                      "position": 0,
+                      "archived": false,
+                      "valueCount": 24
+                    }
+                  ],
+                  "limits": {
+                    "subAreas": 20,
+                    "metrics": 100
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The ids are not every metric of the area once (`LIFE_ORDER_INVALID`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "The ids are not every metric of the area once (`LIFE_ORDER_INVALID`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Put an area’s metrics in a new order",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/areas/{id}/values": {
+      "get": {
+        "operationId": "LifeMetricsController_listValues",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeValueListResponseDto"
+                },
+                "example": {
+                  "values": [
+                    {
+                      "metricId": 12,
+                      "period": "2026-03",
+                      "value": 4,
+                      "notApplicable": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Every value of an area’s metrics",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/metrics/{id}": {
+      "patch": {
+        "operationId": "LifeMetricsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLifeMetricDto"
+              },
+              "example": {
+                "name": "Happiness",
+                "type": "rating",
+                "frequency": "month",
+                "subAreaId": 7,
+                "helpText": "5 = a great month",
+                "direction": "higher",
+                "minValue": 1,
+                "maxValue": 1,
+                "unit": "kg",
+                "labels": [
+                  {
+                    "value": 5,
+                    "label": "Excellent"
+                  }
+                ],
+                "archived": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Metric changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeMetricResponseDto"
+                },
+                "example": {
+                  "id": 12,
+                  "areaId": 3,
+                  "subAreaId": 7,
+                  "name": "Happiness",
+                  "helpText": "5 = a great month",
+                  "type": "rating",
+                  "frequency": "month",
+                  "direction": "higher",
+                  "minValue": 1,
+                  "maxValue": 5,
+                  "unit": null,
+                  "labels": [
+                    {
+                      "value": 5,
+                      "label": "Excellent"
+                    }
+                  ],
+                  "position": 0,
+                  "archived": false,
+                  "valueCount": 24
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), or some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), or some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a metric, or archive it keeping its values",
+        "tags": [
+          "Life ERP"
+        ]
+      },
+      "delete": {
+        "operationId": "LifeMetricsController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metric deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Metric not found (`LIFE_METRIC_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a metric with its values",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/metrics/{id}/values/{period}": {
+      "put": {
+        "operationId": "LifeMetricsController_setValue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "period",
+            "required": true,
+            "in": "path",
+            "description": "`YYYY-MM` for a monthly metric, `YYYY` for a yearly one, 1900 to 2100",
+            "schema": {
+              "example": "2026-03",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetLifeValueDto"
+              },
+              "example": {
+                "value": 4,
+                "notApplicable": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The value recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeValueResponseDto"
+                },
+                "example": {
+                  "metricId": 12,
+                  "period": "2026-03",
+                  "value": 4,
+                  "notApplicable": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A period of another shape (`LIFE_PERIOD_INVALID`) or a value off the scale or range (`LIFE_VALUE_OUT_OF_RANGE`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A period of another shape (`LIFE_PERIOD_INVALID`) or a value off the scale or range (`LIFE_VALUE_OUT_OF_RANGE`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Metric not found (`LIFE_METRIC_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a period’s value: a number (zero included) or not applicable",
+        "tags": [
+          "Life ERP"
+        ]
+      },
+      "delete": {
+        "operationId": "LifeMetricsController_clearValue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "period",
+            "required": true,
+            "in": "path",
+            "description": "`YYYY-MM` for a monthly metric, `YYYY` for a yearly one, 1900 to 2100",
+            "schema": {
+              "example": "2026-03",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The period has no data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A period of another shape (`LIFE_PERIOD_INVALID`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A period of another shape (`LIFE_PERIOD_INVALID`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Metric not found (`LIFE_METRIC_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave a period without data",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
     "/api/calendar": {
       "get": {
         "operationId": "CalendarController_summary",
@@ -31812,6 +33497,14 @@
             ],
             "description": "Places on entries: the composer offers a place field (typed, or from the browser's location when asked); off unless true"
           },
+          "lifeTracking": {
+            "type": "string",
+            "enum": [
+              "true",
+              "false"
+            ],
+            "description": "Life tracking: the Life ERP pages (areas of life, their metrics and values) in the menu; off unless true"
+          },
           "memoirSimpleMode": {
             "type": "string",
             "enum": [
@@ -31866,6 +33559,7 @@
           "quietMode": "true",
           "comfortReads": "true",
           "entryLocation": "true",
+          "lifeTracking": "true",
           "memoirSimpleMode": "true",
           "onboardingDone": "true"
         }
@@ -32091,6 +33785,21 @@
             ],
             "description": "Places on entries: the composer offers a place field (typed, or from the browser's location when asked); off unless true"
           },
+          "lifeTracking": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "true",
+                  "false"
+                ]
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "Life tracking: the Life ERP pages (areas of life, their metrics and values) in the menu; off unless true"
+          },
           "memoirSimpleMode": {
             "oneOf": [
               {
@@ -32230,6 +33939,7 @@
           "quietMode": "true",
           "comfortReads": "true",
           "entryLocation": "true",
+          "lifeTracking": "true",
           "memoirSimpleMode": "true",
           "onboardingDone": "true",
           "openRouterModel": "example",
@@ -45303,6 +47013,830 @@
           "deletedCount": 2
         }
       },
+      "LifeAreaResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 3
+          },
+          "name": {
+            "type": "string",
+            "example": "Health"
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true,
+            "example": "🏃"
+          },
+          "color": {
+            "type": "string",
+            "nullable": true,
+            "example": "#2A9D8F"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "Body and mind"
+          },
+          "position": {
+            "type": "number",
+            "example": 0,
+            "description": "Its place among the writer’s areas, from 0"
+          },
+          "archived": {
+            "type": "boolean",
+            "example": false
+          },
+          "metricCount": {
+            "type": "number",
+            "example": 4,
+            "description": "Its metrics still tracked (not archived)"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-03T09:30:00.000Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-03T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "icon",
+          "color",
+          "description",
+          "position",
+          "archived",
+          "metricCount",
+          "createdAt",
+          "updatedAt"
+        ],
+        "example": {
+          "id": 3,
+          "name": "Health",
+          "icon": "🏃",
+          "color": "#2A9D8F",
+          "description": "Body and mind",
+          "position": 0,
+          "archived": false,
+          "metricCount": 4,
+          "createdAt": "2026-12-03T09:30:00.000Z",
+          "updatedAt": "2026-12-03T09:30:00.000Z"
+        }
+      },
+      "LifeAreaListResponseDto": {
+        "type": "object",
+        "properties": {
+          "areas": {
+            "description": "In the writer’s order, archived areas included",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeAreaResponseDto"
+            }
+          },
+          "limit": {
+            "type": "number",
+            "example": 50,
+            "description": "How many areas a writer can keep"
+          }
+        },
+        "required": [
+          "areas",
+          "limit"
+        ],
+        "example": {
+          "areas": [
+            {
+              "id": 3,
+              "name": "Health",
+              "icon": "🏃",
+              "color": "#2A9D8F",
+              "description": "Body and mind",
+              "position": 0,
+              "archived": false,
+              "metricCount": 4,
+              "createdAt": "2026-12-03T09:30:00.000Z",
+              "updatedAt": "2026-12-03T09:30:00.000Z"
+            }
+          ],
+          "limit": 50
+        }
+      },
+      "CreateLifeAreaDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Health",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true,
+            "example": "🏃",
+            "maxLength": 16,
+            "description": "An emoji; null for the default one"
+          },
+          "color": {
+            "type": "string",
+            "nullable": true,
+            "example": "#2A9D8F",
+            "description": "Accent colour (#RRGGBB)"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "Body and mind",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "example": {
+          "name": "Health",
+          "icon": "🏃",
+          "color": "#2A9D8F",
+          "description": "Body and mind"
+        }
+      },
+      "ReorderLifeItemsDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "example": [
+              3,
+              1,
+              2
+            ],
+            "description": "Every id of the list, in their new order",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "example": {
+          "ids": [
+            3,
+            1,
+            2
+          ]
+        }
+      },
+      "LifeSubAreaResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 7
+          },
+          "areaId": {
+            "type": "number",
+            "example": 3
+          },
+          "name": {
+            "type": "string",
+            "example": "Friends"
+          },
+          "position": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "id",
+          "areaId",
+          "name",
+          "position"
+        ],
+        "example": {
+          "id": 7,
+          "areaId": 3,
+          "name": "Friends",
+          "position": 0
+        }
+      },
+      "LifeMetricLabelDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "example": 5,
+            "description": "A value of the rating’s scale"
+          },
+          "label": {
+            "type": "string",
+            "example": "Excellent",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "example": {
+          "value": 5,
+          "label": "Excellent"
+        }
+      },
+      "LifeMetricResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 12
+          },
+          "areaId": {
+            "type": "number",
+            "example": 3
+          },
+          "subAreaId": {
+            "type": "number",
+            "nullable": true,
+            "example": 7
+          },
+          "name": {
+            "type": "string",
+            "example": "Happiness"
+          },
+          "helpText": {
+            "type": "string",
+            "nullable": true,
+            "example": "5 = a great month"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "rating",
+              "number"
+            ],
+            "example": "rating"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year"
+            ],
+            "example": "month"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "higher",
+              "lower",
+              "neutral"
+            ],
+            "example": "higher"
+          },
+          "minValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 1
+          },
+          "maxValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 5
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "labels": {
+            "description": "By value",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeMetricLabelDto"
+            }
+          },
+          "position": {
+            "type": "number",
+            "example": 0,
+            "description": "Its place in the area, from 0"
+          },
+          "archived": {
+            "type": "boolean",
+            "example": false
+          },
+          "valueCount": {
+            "type": "number",
+            "example": 24,
+            "description": "How many periods hold a value (a number or not applicable)"
+          }
+        },
+        "required": [
+          "id",
+          "areaId",
+          "subAreaId",
+          "name",
+          "helpText",
+          "type",
+          "frequency",
+          "direction",
+          "minValue",
+          "maxValue",
+          "unit",
+          "labels",
+          "position",
+          "archived",
+          "valueCount"
+        ],
+        "example": {
+          "id": 12,
+          "areaId": 3,
+          "subAreaId": 7,
+          "name": "Happiness",
+          "helpText": "5 = a great month",
+          "type": "rating",
+          "frequency": "month",
+          "direction": "higher",
+          "minValue": 1,
+          "maxValue": 5,
+          "unit": null,
+          "labels": [
+            {
+              "value": 5,
+              "label": "Excellent"
+            }
+          ],
+          "position": 0,
+          "archived": false,
+          "valueCount": 24
+        }
+      },
+      "LifeAreaLimitsDto": {
+        "type": "object",
+        "properties": {
+          "subAreas": {
+            "type": "number",
+            "example": 20
+          },
+          "metrics": {
+            "type": "number",
+            "example": 100
+          }
+        },
+        "required": [
+          "subAreas",
+          "metrics"
+        ],
+        "example": {
+          "subAreas": 20,
+          "metrics": 100
+        }
+      },
+      "LifeAreaDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "$ref": "#/components/schemas/LifeAreaResponseDto"
+          },
+          "subAreas": {
+            "description": "In their order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeSubAreaResponseDto"
+            }
+          },
+          "metrics": {
+            "description": "In the writer’s order, archived metrics included",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeMetricResponseDto"
+            }
+          },
+          "limits": {
+            "$ref": "#/components/schemas/LifeAreaLimitsDto"
+          }
+        },
+        "required": [
+          "area",
+          "subAreas",
+          "metrics",
+          "limits"
+        ],
+        "example": {
+          "area": {
+            "id": 3,
+            "name": "Health",
+            "icon": "🏃",
+            "color": "#2A9D8F",
+            "description": "Body and mind",
+            "position": 0,
+            "archived": false,
+            "metricCount": 4,
+            "createdAt": "2026-12-03T09:30:00.000Z",
+            "updatedAt": "2026-12-03T09:30:00.000Z"
+          },
+          "subAreas": [
+            {
+              "id": 7,
+              "areaId": 3,
+              "name": "Friends",
+              "position": 0
+            }
+          ],
+          "metrics": [
+            {
+              "id": 12,
+              "areaId": 3,
+              "subAreaId": 7,
+              "name": "Happiness",
+              "helpText": "5 = a great month",
+              "type": "rating",
+              "frequency": "month",
+              "direction": "higher",
+              "minValue": 1,
+              "maxValue": 5,
+              "unit": null,
+              "labels": [
+                {
+                  "value": 5,
+                  "label": "Excellent"
+                }
+              ],
+              "position": 0,
+              "archived": false,
+              "valueCount": 24
+            }
+          ],
+          "limits": {
+            "subAreas": 20,
+            "metrics": 100
+          }
+        }
+      },
+      "UpdateLifeAreaDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Health",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true,
+            "example": "🏃",
+            "maxLength": 16,
+            "description": "An emoji; null for the default one"
+          },
+          "color": {
+            "type": "string",
+            "nullable": true,
+            "example": "#2A9D8F",
+            "description": "Accent colour (#RRGGBB)"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "Body and mind",
+            "maxLength": 500
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "True archives the area (its metrics and values are kept), false brings it back"
+          }
+        },
+        "example": {
+          "name": "Health",
+          "icon": "🏃",
+          "color": "#2A9D8F",
+          "description": "Body and mind",
+          "archived": true
+        }
+      },
+      "CreateLifeSubAreaDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Friends",
+            "minLength": 1,
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "example": {
+          "name": "Friends"
+        }
+      },
+      "UpdateLifeSubAreaDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Friends",
+            "minLength": 1,
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "example": {
+          "name": "Friends"
+        }
+      },
+      "CreateLifeMetricDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Happiness",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "rating",
+              "number"
+            ],
+            "example": "rating"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year"
+            ],
+            "example": "month"
+          },
+          "subAreaId": {
+            "type": "number",
+            "nullable": true,
+            "example": 7,
+            "description": "The area’s sub-area it is grouped under; null for none"
+          },
+          "helpText": {
+            "type": "string",
+            "nullable": true,
+            "example": "5 = a great month",
+            "maxLength": 500
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "higher",
+              "lower",
+              "neutral"
+            ],
+            "example": "higher",
+            "description": "Whether a higher value is better (`higher`, the default), worse (`lower`) or neither"
+          },
+          "minValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 1,
+            "description": "The lowest value: a rating’s scale starts there (1 when left out), whole; a number’s is optional"
+          },
+          "maxValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 1,
+            "description": "The highest value: a rating’s scale ends there (5 when left out), whole; a number’s is optional"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": "kg",
+            "maxLength": 20,
+            "description": "A number’s unit; a rating has none"
+          },
+          "labels": {
+            "description": "A rating’s words for some values of its scale, one each; a number has none",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeMetricLabelDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "frequency"
+        ],
+        "example": {
+          "name": "Happiness",
+          "type": "rating",
+          "frequency": "month",
+          "subAreaId": 7,
+          "helpText": "5 = a great month",
+          "direction": "higher",
+          "minValue": 1,
+          "maxValue": 1,
+          "unit": "kg",
+          "labels": [
+            {
+              "value": 5,
+              "label": "Excellent"
+            }
+          ]
+        }
+      },
+      "LifeValueResponseDto": {
+        "type": "object",
+        "properties": {
+          "metricId": {
+            "type": "number",
+            "example": 12
+          },
+          "period": {
+            "type": "string",
+            "example": "2026-03",
+            "description": "`YYYY-MM` for a monthly metric, `YYYY` for a yearly one"
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 4,
+            "description": "Null when not applicable"
+          },
+          "notApplicable": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "metricId",
+          "period",
+          "value",
+          "notApplicable"
+        ],
+        "example": {
+          "metricId": 12,
+          "period": "2026-03",
+          "value": 4,
+          "notApplicable": false
+        }
+      },
+      "LifeValueListResponseDto": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "description": "Every value of the area’s metrics, archived ones included, by metric and period; a period without one has no data",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeValueResponseDto"
+            }
+          }
+        },
+        "required": [
+          "values"
+        ],
+        "example": {
+          "values": [
+            {
+              "metricId": 12,
+              "period": "2026-03",
+              "value": 4,
+              "notApplicable": false
+            }
+          ]
+        }
+      },
+      "UpdateLifeMetricDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Happiness",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "rating",
+              "number"
+            ],
+            "example": "rating"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year"
+            ],
+            "example": "month"
+          },
+          "subAreaId": {
+            "type": "number",
+            "nullable": true,
+            "example": 7,
+            "description": "The area’s sub-area it is grouped under; null for none"
+          },
+          "helpText": {
+            "type": "string",
+            "nullable": true,
+            "example": "5 = a great month",
+            "maxLength": 500
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "higher",
+              "lower",
+              "neutral"
+            ],
+            "example": "higher",
+            "description": "Whether a higher value is better (`higher`, the default), worse (`lower`) or neither"
+          },
+          "minValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 1,
+            "description": "The lowest value: a rating’s scale starts there (1 when left out), whole; a number’s is optional"
+          },
+          "maxValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 1,
+            "description": "The highest value: a rating’s scale ends there (5 when left out), whole; a number’s is optional"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": "kg",
+            "maxLength": 20,
+            "description": "A number’s unit; a rating has none"
+          },
+          "labels": {
+            "description": "A rating’s words for some values of its scale, one each; a number has none",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeMetricLabelDto"
+            }
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "True archives the metric (its values are kept), false tracks it again"
+          }
+        },
+        "example": {
+          "name": "Happiness",
+          "type": "rating",
+          "frequency": "month",
+          "subAreaId": 7,
+          "helpText": "5 = a great month",
+          "direction": "higher",
+          "minValue": 1,
+          "maxValue": 1,
+          "unit": "kg",
+          "labels": [
+            {
+              "value": 5,
+              "label": "Excellent"
+            }
+          ],
+          "archived": true
+        }
+      },
+      "SetLifeValueDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 4,
+            "description": "The number recorded, up to 6 decimals: a whole value of a rating’s scale, or a number within its range; required unless not applicable"
+          },
+          "notApplicable": {
+            "type": "boolean",
+            "example": false,
+            "description": "True: the period does not apply (no value). Not the same as no data or zero"
+          }
+        },
+        "example": {
+          "value": 4,
+          "notApplicable": false
+        }
+      },
       "CalendarSummaryResponseDto": {
         "type": "object",
         "properties": {
@@ -48163,6 +50697,22 @@
           "LIFE_ERA_NAME_TAKEN",
           "LIFE_ERA_LIMIT_REACHED",
           "LIFE_ERA_DATES_INVALID",
+          "LIFE_AREA_NOT_FOUND",
+          "LIFE_AREA_NAME_TAKEN",
+          "LIFE_AREA_LIMIT_REACHED",
+          "LIFE_SUB_AREA_NOT_FOUND",
+          "LIFE_SUB_AREA_NAME_TAKEN",
+          "LIFE_SUB_AREA_LIMIT_REACHED",
+          "LIFE_METRIC_NOT_FOUND",
+          "LIFE_METRIC_NAME_TAKEN",
+          "LIFE_METRIC_LIMIT_REACHED",
+          "LIFE_METRIC_SCALE_INVALID",
+          "LIFE_METRIC_HAS_VALUES",
+          "LIFE_METRIC_VALUES_OUT_OF_RANGE",
+          "LIFE_METRIC_ARCHIVED",
+          "LIFE_ORDER_INVALID",
+          "LIFE_PERIOD_INVALID",
+          "LIFE_VALUE_OUT_OF_RANGE",
           "CALENDAR_FILE_INVALID",
           "CALENDAR_EVENT_LIMIT_REACHED",
           "PERSON_NOT_FOUND",

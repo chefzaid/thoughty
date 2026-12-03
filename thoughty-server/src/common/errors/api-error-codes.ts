@@ -16,7 +16,7 @@ export const API_ERROR_MESSAGES = {
   SERVICE_UNAVAILABLE: 'Service unavailable',
   BAD_GATEWAY: 'Bad gateway',
   INTERNAL_ERROR: 'Internal server error',
-  // A feature switched off by its runtime flag (`ai`, `bookConverter`, `cloudSync`, `publicSharing`, `sharedDiaries`); 503.
+  // A feature switched off by its runtime flag (`ai`, `bookConverter`, `cloudSync`, `lifeErp`, `publicSharing`, `sharedDiaries`); 503.
   FEATURE_DISABLED: 'This feature is turned off for now',
 
   // Sign-in, registration and sessions.
@@ -134,6 +134,24 @@ export const API_ERROR_MESSAGES = {
   LIFE_ERA_NAME_TAKEN: 'A life era with this name already exists',
   LIFE_ERA_LIMIT_REACHED: 'Life era limit reached',
   LIFE_ERA_DATES_INVALID: 'A life era cannot end before it starts',
+
+  // Life ERP (ADR 0029): areas, sub-areas, metrics and their values.
+  LIFE_AREA_NOT_FOUND: 'Life area not found',
+  LIFE_AREA_NAME_TAKEN: 'An area with this name already exists',
+  LIFE_AREA_LIMIT_REACHED: 'Area limit reached',
+  LIFE_SUB_AREA_NOT_FOUND: 'Sub-area not found in this area',
+  LIFE_SUB_AREA_NAME_TAKEN: 'A sub-area with this name already exists in this area',
+  LIFE_SUB_AREA_LIMIT_REACHED: 'Sub-area limit reached for this area',
+  LIFE_METRIC_NOT_FOUND: 'Metric not found',
+  LIFE_METRIC_NAME_TAKEN: 'A metric with this name already exists in this area',
+  LIFE_METRIC_LIMIT_REACHED: 'Metric limit reached for this area',
+  LIFE_METRIC_SCALE_INVALID: 'This scale or range is not valid for the metric',
+  LIFE_METRIC_HAS_VALUES: 'A metric with values cannot change its type or frequency',
+  LIFE_METRIC_VALUES_OUT_OF_RANGE: 'Some of the metric’s values fall outside this range',
+  LIFE_METRIC_ARCHIVED: 'An archived metric keeps its values as they are',
+  LIFE_ORDER_INVALID: 'The new order must list every item once',
+  LIFE_PERIOD_INVALID: 'This period does not match the metric’s frequency',
+  LIFE_VALUE_OUT_OF_RANGE: 'This value is outside the metric’s scale or range',
 
   // Imported calendars.
   CALENDAR_FILE_INVALID: 'This file is not a calendar (.ics)',

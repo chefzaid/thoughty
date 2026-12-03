@@ -10,6 +10,7 @@ import {
   getPublicViewForPath,
   getPathForView,
   getViewForPath,
+  getLifeAreaPath,
   withoutPageLanguageParam,
 } from './navigation';
 
@@ -110,5 +111,15 @@ describe('signed-in paths', () => {
     expect(getViewForPath('/moderation/')).toBe('moderation');
     expect(getViewForPath('/admin')).toBeNull();
     expect(getViewForPath('/constructor')).toBeNull();
+  });
+
+  it('opens Life tracking at /life and each of its areas below it', () => {
+    expect(getPathForView('life')).toBe('/life');
+    expect(getLifeAreaPath(12)).toBe('/life/12');
+    expect(getViewForPath('/life')).toBe('life');
+    expect(getViewForPath('/life/12')).toBe('life');
+    expect(getViewForPath('/life/12/')).toBe('life');
+    expect(getViewForPath('/life/0')).toBeNull();
+    expect(getViewForPath('/life/health')).toBeNull();
   });
 });

@@ -1,0 +1,182 @@
+# ADR 0029: Life ERP Data Model
+
+- Status: Accepted
+- Date: 2026-12-03
+
+## Context
+
+The epic **Aeons - Life ERP** (TODO.md) grows Thoughty from a journal into a record of the whole life. Each writer defines three layers:
+
+1. periodic ratings and values, such as Happiness from 1 to 5 every month;
+2. logs of events and items with custom fields, such as trips, books and purchases;
+3. calculations over the first two, such as formulas, rollups and simulators.
+
+Everything is the writer's own configuration. The Example Setup in the epic (Life, Health, Work, Socials, Finances and others) is one person's configuration that will ship as a template. It is not a schema.
+
+Slice 1 ships the first layer end to end, with ratings and numbers, monthly and yearly. This ADR fixes the model for the whole epic, so later slices add tables and types without rewriting the ones shipped here.
+
+The writer-facing name is **Life tracking** (« Suivi de vie », « Seguimiento vital »). "Life ERP" stays internal: the code, the flag, the API's tags and this ADR use it. "Aeons" is not shown to writers.
+
+## Decision
+
+### Writer-defined tables, not hardcoded ones
+
+Areas, metrics, logs and formulas are rows the writer creates, not columns or enums in the code. The alternatives were:
+
+- a fixed set of life areas;
+- one table per kind of data, such as a `workouts` table or a `trips` table.
+
+Both would bake one life into the schema. They would also need a migration for every new thing a writer wants to follow, and they could not honour "nothing is hardcoded to one person's life". Writer-defined tables do carry costs:
+
+- the meaning lives in data, so the API checks each value against its metric's definition;
+- templates become data too, and they are seeded rather than migrated.
+
+Both are cheap compared with a schema per life.
+
+### Areas, sub-areas and metrics (shipped)
+
+- **`life_areas`**:
+  - columns: `user_id`, `name` (unique per writer, ignoring case), `icon` (an emoji), `color` (`#RRGGBB`), `description`, `position`, `archived_at`;
+  - an area is the only row with `user_id`, and everything below it goes with it.
+- **`life_sub_areas`**:
+  - columns: `area_id`, `name` (unique per area), `position`;
+  - they only group metrics inside an area, as Socials groups Dating, Friends and Family;
+  - deleting a sub-area keeps its metrics in the area (`ON DELETE SET NULL`).
+- **`life_metrics`**:
+  - columns: `area_id`, optional `sub_area_id`, `name` (unique per area), `help_text`, `type`, `frequency`, `direction` (`higher`, `lower` or `neutral` is better), `min_value`, `max_value`, `unit`, `labels`, `position`, `archived_at`;
+  - the database check already lists every type the epic plans: `rating`, `number`, `duration`, `boolean`, `choice`, `frequency`, `trend`, `text`, `counter`, `formula`;
+  - it also lists every frequency: `day`, `week`, `month`, `quarter`, `year`;
+  - so a later slice adds a type by teaching the API, not by changing the table;
+  - slice 1's API accepts `rating` and `number`, monthly and yearly.
+- **Limits**: 50 areas per writer, and 20 sub-areas and 100 metrics per area. A create past a limit is refused (`400 LIFE_*_LIMIT_REACHED`), checked inside the insert's transaction so concurrent requests cannot pass it.
+- **Order**: `PUT …/order` takes every id of the list once and rewrites `position`. Anything else is `400 LIFE_ORDER_INVALID`.
+
+### Scales and labels
+
+- A **rating** has a whole scale, from `min_value` to `max_value`, 1 to 5 by default, at most 100 steps. Its `labels` hold the words for its values, one per value at most, such as `[{"value": 5, "label": "Excellent"}]`.
+- A **number** has an optional range and a unit, and no labels.
+- Labels are a small JSONB array on the metric:
+  - they are read with the metric, never queried alone, and are bounded by the scale;
+  - the web edits them on scales of up to 11 values, where one word per value is practical;
+  - longer scales keep only the labels they already have.
+- Reusable **scale presets** shared between metrics (a later slice) become a `life_scales` table that a metric points to, with its own labels. A metric then reads its labels from the preset unless it has its own.
+
+### Periods
+
+- A value belongs to one **period** of its metric's frequency. It is stored as the period's first day, `period_start DATE`:
+  - a month is `2026-03-01`;
+  - a year is `2026-01-01`;
+  - a quarter is its first month's first day;
+  - a week is its first day;
+  - a day is itself.
+- The API names periods as people do: `2026-03` and `2026` now, then `2026-Q1`, `2026-03-02` and so on. One `periodStartOf` and `periodNameOf` pair converts, and refuses any other shape or a year outside 1900 to 2100 (`400 LIFE_PERIOD_INVALID`).
+- Periods are **calendar periods in the writer's own calendar**, not instants, so a stored period never moves with a time zone. The zone decides only which period is *current*: the grid's latest year, and later what a check-in asks for. It uses the writer's day: today, the browser's zone through `writersToday`, as the rest of the app does; once the profile has a time zone, that zone. A `DATE` was chosen over a timestamp for exactly this.
+- **Week start**: a week is keyed by the day it starts on, Monday until the profile gains a week-start setting (planned with the epic's settings). Changing the week start later does not rekey stored weeks; they keep the day they began. The first month of the year (a later setting) works the same way: it is a grouping for averages, not a key.
+
+### Values: no data, zero and not applicable
+
+- `life_metric_values` holds one row per metric and period (`UNIQUE (metric_id, period_start)`).
+- **Typed columns** are used rather than one JSON value:
+  - `number_value NUMERIC(20,6)` carries ratings, numbers, durations (in a base unit), yes/no (0/1) and counters;
+  - `not_applicable BOOLEAN` marks a period that does not apply;
+  - a check keeps the two apart (`not_applicable = (number_value IS NULL)`).
+- Later types add their own nullable column next to these, each with a check tied to the metric's type:
+  - `text_value` for text metrics and free notes;
+  - `choice_value` for choice, frequency and trend metrics, keyed to the metric's options;
+  - `covered_share` for partial periods.
+- **Why typed columns, not one JSON blob:**
+  - averages, distributions, min and max, correlations, formulas and rollups all run in SQL over `number_value` with ordinary indexes and `NUMERIC` precision, with no casting out of JSON on every read;
+  - the database enforces the shape: one value per period, a number or not applicable, never both;
+  - a JSON blob cannot carry those checks;
+  - adding a column for a new type is one cheap migration;
+  - an EAV table (one row per value per type) would spread one value over several rows for no gain.
+- The three states never mix:
+  - **No data**: no row. An empty cell, typed as nothing, `-` or `?`, removes the row (`DELETE …/values/:period`). Averages and counts leave it out.
+  - **Zero**: a row with `number_value = 0`. It is a real measurement and counts.
+  - **Not applicable**: a row with `not_applicable = true`, typed `n/a`, `na` or the language's own word (« s.o. » in French). An example is a job rating in a month without a job. It is left out of averages, like no data, but it is not *missing*, so a later check-in will not ask for it. Start and end dates on metrics and areas (a later slice) will do the same for whole spans.
+- A value outside the metric's range, a rating that is not a whole step, or more than six decimals is refused (`400 LIFE_VALUE_OUT_OF_RANGE`), and so is anything beyond ±10¹² (`400 VALIDATION_FAILED`). The web catches the same cases first and says why, in the writer's language.
+
+### Versioning a metric
+
+A change that would make recorded values mean something else is not an edit.
+
+- **Cosmetic changes** apply in place. These are the name, help text, labels, unit, direction and sub-area. Past values read the same, and a rename keeps the whole history.
+- **Type and frequency** stay as they are once a metric has values (`409 LIFE_METRIC_HAS_VALUES`); the web disables both fields and says why. Turning a monthly 1 to 5 rating into a weekly number would leave every stored value wrong.
+- **Scale and range** may change only if every value still fits (`409 LIFE_METRIC_VALUES_OUT_OF_RANGE`). Widening 1 to 5 into 1 to 10 is allowed. Narrowing it under recorded values is not.
+- **A real change of definition** (a later slice) is a new metric that **succeeds** the old one:
+  - the old metric is archived with its values and its definition;
+  - a new metric gets `replaces_metric_id` pointing to it;
+  - charts and averages join the two series end to end, each read with its own definition;
+  - a rescale, such as mapping 1 to 10 onto 1 to 5, happens only when the writer asks for it, with the rule stated, and is never silent.
+  This keeps every stored value tied to the definition it was recorded under without a history table of definitions.
+- **Archive and delete**:
+  - an archived metric keeps its values and is read-only (`409 LIFE_METRIC_ARCHIVED` on a value write), left out of the grids and listed under its area's archived metrics;
+  - an archived area is only filed away: it keeps its metrics and values, still opens, and is listed apart;
+  - deleting a metric or an area removes its values, after the web asks first.
+
+### Logs, fields and items (design only)
+
+- **`life_logs`**: belongs to an area. Columns: name, icon, position, archived_at, and an optional template key.
+- **`life_log_fields`**: belongs to a log. Columns: name, position, and `type`, which reuses the metric types plus `date`, `date_range`, `location`, `money` (amount and currency), `link` and `people`. It has the same options column as metrics: scale, unit, choice options.
+- **`life_log_items`**: belongs to a log. Columns: `occurred_on DATE`, optional `ended_on`, `status` (wishlist, planned, in progress, done, abandoned) and position.
+- **`life_log_item_values`**: one row per item and field, with the **same typed columns as `life_metric_values`**. A log item's rating and a metric's rating are then stored, checked and summed the same way, and the year × month matrices and rollups are plain `GROUP BY`s.
+- Item photos and files use the existing attachments, linked by item.
+
+### Formulas and templates (design only)
+
+- A **formula metric** is a `life_metrics` row of type `formula` whose expression is stored as text with references by id, never by name. Renames cannot break it, and the editor shows names.
+- A formula has no stored values of its own. They are computed from its inputs for a period, and cached in `life_metric_values` only if measuring shows a need.
+- The parser is a small whitelisted grammar: numbers, references, `+ - × ÷`, and named functions such as sum, average, min, max, count, ratio, change and running total. It is never `eval`.
+- A dependency table (`life_metric_inputs`) refuses cycles on save.
+- **Setup templates** are versioned JSON documents in the code: areas, sub-areas, metrics with scales and labels, and logs with fields, without values.
+  - Applying one creates ordinary rows and merges by name: it adds what is missing and never overwrites what the writer has.
+  - A shared template file is the same document, exported from a writer's setup with no data.
+  - The Example Setup is the first template, and the development seed (slice 2) applies it with several years of values.
+
+### Links to the rest of Thoughty
+
+What already exists is linked, not copied:
+
+- **Entries** stay the place for words. A note on a value or a period, a reflection after a check-in, or the story of a trip is an entry linked through `life_entry_links (entry_id, metric_id | log_item_id, period_start)`. The entry keeps its diary's privacy, lock and sharing, and the link is removed with either side.
+- **Tags**: an area can name tags whose entries show beside its metrics. Log items use the journal's tags, one tag concept. Tag counters are `counter` metrics computed from entries.
+- **People**: a `people` log field and person counters refer to `people` rows. Merging people moves the links.
+- **Life eras**: an era can carry an area and a state for state spans, and metrics and areas take start and end dates from an era. In both cases the era is referenced, not duplicated.
+- **Diaries**: an area can be linked to one diary, whose entries it shows. Life data itself belongs to the writer, not to a diary, so it is never shared with a diary's co-writers. Shared areas, if they come, get their own membership as in ADR 0026.
+
+### Privacy, the data download and account erase
+
+- Life data is always private:
+  - it never reaches the public feed, share text, a shared diary or another writer;
+  - every route resolves the area or metric through `life_areas.user_id = caller`, and another writer's id is `404`.
+- **Privacy blur** covers what the writer recorded or wrote about it: values, area descriptions and help text. Names of areas and metrics and a scale's labels are definitions, not records, and stay readable, like diary names, so the page can still be found.
+- **Quiet mode** hides the numbers that measure the writer's activity: how many values a metric holds. It does not hide the values themselves, which are the writer's own data, as moods are.
+- Later, a sensitive area will be left off dashboards and the year in review.
+- The **data download** carries `lifeErp`: every area, archived ones included, with its sub-areas and metrics, each with its definition and every value (`periodStart`, `value`, `notApplicable`). A period with no data has no entry.
+- **Account erase** removes everything through `life_areas.user_id … ON DELETE CASCADE` and the cascades below it. The account purge spec checks it.
+- Life data is never sent to AI in slice 1. Later AI features follow the entry consent rules.
+
+### Turning it on
+
+- **Feature flag `lifeErp`**: an operator switch, on unless turned off, as in ADR 0017. Production can hide the feature while slices land. Off, every `/api/life` route answers `503 FEATURE_DISABLED` and the web shows nothing of it.
+- **Profile › Appearance › Life tracking**: the writer's own switch (`lifeTracking`, a user setting, off by default). Off, there is no nav entry, and `/life` and `/life/:areaId` lead back to the journal.
+- The switch is a display preference: turning it off keeps every value, and the API stays usable, so a download or a later re-enable loses nothing. A writer who never turns it on sees the journal exactly as before.
+
+## Consequences
+
+- Later slices add types, frequencies, logs and formulas as rows, checks and columns next to the ones shipped. Nothing shipped needs rewriting:
+  - the type and frequency checks already allow them;
+  - `period_start` already keys every frequency;
+  - the value columns are shared with log items.
+- The writer cannot reshape a metric that has values. They archive it and start another until succession lands. The web says so where the fields are disabled.
+- One `NUMERIC(20,6)` column carries every numeric value. The API returns numbers as JSON `double`s, and precision beyond six decimals is refused, not rounded.
+- `labels` as JSONB on the metric suits per-metric words. Shared presets will be a table, not a rewrite.
+- Weeks keyed by start day and periods as dates keep the model free of time zones. Only "what is due now" depends on the writer's zone.
+
+## Slice plan
+
+1. **Foundation (this ADR):** the Profile switch and flag; areas, sub-areas, rating and number metrics, monthly and yearly; grid entry; the download and erase.
+2. The development seed with the Example Setup, and the Life tracking onboarding with setup templates.
+3. More types and frequencies: weekly, quarterly and daily grids; duration, yes/no, choice, frequency and trend metrics; scale presets; start and end dates; metric succession.
+4. Scores and charts: averages, distributions and trend charts per metric and area.
+5. Logs and collections.
+6. Links to entries, tags and people, and the check-in screen.

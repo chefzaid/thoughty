@@ -1,0 +1,151 @@
+import { useRef, useState } from 'react';
+
+import ConfirmModal from '../ConfirmModal/ConfirmModal';
+import PageHeader from '../PageHeader/PageHeader';
+import type { LifeArea, LifeAreaDraft } from '../../services/api';
+import type { TranslationFunction } from '../../types';
+import { resolveLanguage } from '../../utils/language';
+import LifeAreaCard from './LifeAreaCard';
+import LifeAreaForm from './LifeAreaForm';
+import { reorderWithin } from './lifeOrder';
+import LifeReorderHandle, { LifeReorderHelp } from './LifeReorder';
+import { useDragOrder } from './useDragOrder';
+import { useLifeActions, useLifeAreas } from './useLife';
+import './Life.css';
+
+export interface LifePageProps {
+  readonly theme?: 'light' | 'dark';
+  readonly language?: string;
+  readonly t: TranslationFunction;
+}
+
+/**
+ * `/life`: the writer's areas of life in their order, each opening its own page. Areas are added, edited, moved
+ * (dragged, or with the arrow keys on their handle), archived and deleted here; archived ones wait in their own list.
+ */
+function LifeOverviewPage({ theme = 'dark', language: rawLanguage, t }: LifePageProps) {
+  const language = resolveLanguage(rawLanguage);
+  const areas = useLifeAreas();
+  const actions = useLifeActions();
+  const [form, setForm] = useState<'add' | number | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<LifeArea | null>(null);
+  const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const all = areas.data?.areas ?? [];
+  const active = all.filter((area) => !area.archived);
+  const archived = all.filter((area) => area.archived);
+  const isFull = areas.data !== undefined && all.length >= areas.data.limit;
+
+  const report = (outcome: string | null, done: string) => {
+    setError(outcome ? t(outcome) : '');
+    setStatus(outcome ? '' : done);
+    return outcome;
+  };
+
+  const save = async (draft: LifeAreaDraft, area?: LifeArea): Promise<string | null> => {
+    const outcome = area ? await actions.updateArea(area.id, draft) : await actions.createArea(draft);
+    if (outcome) return t(outcome);
+    setForm(null);
+    report(null, t(area ? 'lifeAreaSaved' : 'lifeAreaAdded', { name: draft.name }));
+    return null;
+  };
+
+  const move = (from: number, to: number) => {
+    const name = active[from]?.name ?? '';
+    const ids = reorderWithin(all.map((area) => area.id), active.map((area) => area.id), from, to);
+    void actions.reorderAreas(ids).then((outcome) => report(outcome, t('lifeMoved', { name, position: to + 1, count: active.length })));
+  };
+  const dragProps = useDragOrder(move);
+
+  const archive = async (area: LifeArea, value: boolean) => {
+    report(await actions.updateArea(area.id, { archived: value }), t(value ? 'lifeAreaArchived' : 'lifeAreaRestored', { name: area.name }));
+  };
+
+  const confirmDelete = async () => {
+    const area = pendingDelete;
+    setPendingDelete(null);
+    if (!area) return;
+    report(await actions.deleteArea(area.id), t('lifeAreaDeleted', { name: area.name }));
+    titleRef.current?.focus();
+  };
+
+  const card = (area: LifeArea, index?: number) => (
+    <LifeAreaCard
+      area={area}
+      language={language}
+      handle={index === undefined ? undefined : <LifeReorderHandle name={area.name} index={index} count={active.length} onMove={move} t={t} />}
+      onEdit={index === undefined ? undefined : () => setForm(area.id)}
+      onArchive={(value) => void archive(area, value)}
+      onDelete={() => setPendingDelete(area)}
+      t={t}
+    />
+  );
+
+  return (
+    <div className={`life-page ${theme}`}>
+      <PageHeader
+        title={t('lifeTitle')}
+        subtitle={t('lifeIntro')}
+        theme={theme}
+        titleRef={titleRef}
+        actions={form === null && !isFull && areas.isSuccess && (
+          <button type="button" className="life-button life-button--primary" onClick={() => setForm('add')}>
+            <span className="codicon codicon-add" aria-hidden="true" /> {t('lifeAreaAddTitle')}
+          </button>
+        )}
+      />
+      <p className="sr-only" role="status" aria-live="polite">{status}</p>
+      {error && <p className="life-error" role="alert">{error}</p>}
+      {isFull && <p className="life-muted">{t('lifeAreaLimit', { limit: areas.data.limit })}</p>}
+      {form === 'add' && <LifeAreaForm onSubmit={(draft) => save(draft)} onCancel={() => setForm(null)} t={t} />}
+
+      {areas.isPending && <p className="life-muted" role="status">{t('lifeLoading')}</p>}
+      {areas.isError && (
+        <div className="life-error" role="alert">
+          <p>{t('lifeLoadFailed')}</p>
+          <button type="button" className="life-button" onClick={() => void areas.refetch()}>{t('lifeRetry')}</button>
+        </div>
+      )}
+      {areas.isSuccess && active.length === 0 && form !== 'add' && <p className="life-empty">{t('lifeAreasEmpty')}</p>}
+
+      {active.length > 0 && (
+        <section aria-labelledby="life-areas-title">
+          <h2 id="life-areas-title" className="life-section-title">{t('lifeAreas')}</h2>
+          <LifeReorderHelp t={t} />
+          <ul className="life-list">
+            {active.map((area, index) => (
+              <li key={area.id} {...(form === area.id ? {} : dragProps(index))}>
+                {form === area.id
+                  ? <LifeAreaForm area={area} onSubmit={(draft) => save(draft, area)} onCancel={() => setForm(null)} t={t} />
+                  : card(area, index)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {archived.length > 0 && (
+        <section aria-labelledby="life-archived-title">
+          <h2 id="life-archived-title" className="life-section-title">{t('lifeArchivedAreas')}</h2>
+          <p className="life-muted">{t('lifeArchivedAreasHelp')}</p>
+          <ul className="life-list">
+            {archived.map((area) => <li key={area.id}>{card(area)}</li>)}
+          </ul>
+        </section>
+      )}
+
+      <ConfirmModal
+        isOpen={pendingDelete !== null}
+        onClose={() => setPendingDelete(null)}
+        onConfirm={() => void confirmDelete()}
+        title={t('lifeAreaDeleteTitle', { name: pendingDelete?.name ?? '' })}
+        message={t('lifeAreaDeleteMessage')}
+        theme={theme}
+        t={t}
+      />
+    </div>
+  );
+}
+
+export default LifeOverviewPage;

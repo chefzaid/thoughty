@@ -383,10 +383,11 @@ describe('ProfilePage', () => {
             expect(screen.getByRole('region', { name: 'achievements' })).toBeInTheDocument();
             await user.click(quiet);
             await user.click(screen.getByRole('switch', { name: 'comfortReadsSetting' }));
+            await user.click(screen.getByRole('switch', { name: 'lifeTrackingSetting' }));
             await user.click(screen.getByText('saveSettings'));
 
             expect(defaultProps.onUpdateConfig).toHaveBeenCalledWith(
-                expect.objectContaining({ quietMode: true, comfortReads: false })
+                expect.objectContaining({ quietMode: true, comfortReads: false, lifeTracking: true })
             );
         });
 

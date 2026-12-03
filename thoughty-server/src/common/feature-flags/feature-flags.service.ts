@@ -11,6 +11,7 @@ export const DEFAULT_FEATURE_FLAGS = {
   ai: true,
   bookConverter: true,
   cloudSync: true,
+  lifeErp: true,
   publicSharing: true,
   sharedDiaries: true,
 } as const satisfies Record<string, boolean>;

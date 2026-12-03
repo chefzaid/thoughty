@@ -322,6 +322,17 @@ Progress is computed on request (`StatsGoalService`, in `GET /api/stats` as `goa
 - A memoir answer can name an era (`eraId`): the entry is tagged with the era's name besides its chapter tag. The tag is a copy; renaming or deleting the era leaves it.
 - Life eras are private, read only by their owner, part of the data download (with their IDs, which saved searches refer to), and erased with the account.
 
+## Life Tracking
+
+Life ERP's first layer ([ADR 0029](./adr/0029-life-erp-data-model.md)), migration `1792454400000-life-erp` (`LifeModule`, `/api/life`, behind `lifeErp`; the writer's `lifeTracking` setting only shows or hides it):
+
+- **`life_areas`**: `user_id` (cascades with the account), `name` (`VARCHAR(50)`, unique per writer ignoring case: `uq_life_areas_user_name` on `(user_id, LOWER(name))`, `409 LIFE_AREA_NAME_TAKEN`), optional `icon` (16 characters), `color` (`#RRGGBB`) and `description` (500), `position`, `archived_at`. At most 50 per writer.
+- **`life_sub_areas`**: `area_id` (cascades), `name` (`VARCHAR(50)`, unique per area ignoring case), `position`. At most 20 per area. They only group metrics.
+- **`life_metrics`**: `area_id` (cascades), `sub_area_id` (`ON DELETE SET NULL`: deleting a sub-area keeps its metrics), `name` (`VARCHAR(80)`, unique per area ignoring case), `help_text` (500), `type`, `frequency`, `direction` (`higher`, `lower`, `neutral`), `min_value` and `max_value` (`NUMERIC(20,6)`, `chk_life_metrics_range`), `unit` (20), `labels` (`JSONB`, `[{value, label}]`, one per rating value at most, 40 characters each), `position`, `archived_at`. At most 100 per area. The checks on `type` (`rating`, `number`, `duration`, `boolean`, `choice`, `frequency`, `trend`, `text`, `counter`, `formula`) and `frequency` (`day`, `week`, `month`, `quarter`, `year`) already list what later slices add; the API accepts `rating` (a whole scale, 1 to 5 by default, at most 100 steps) and `number` (an optional range and a unit), `month` and `year`.
+- **`life_metric_values`**: `metric_id` (cascades), `period_start` (`DATE`, the period's first day in the writer's calendar: `2026-03-01` for March 2026, `2026-01-01` for 2026; the API names them `2026-03` and `2026`), `number_value` (`NUMERIC(20,6)`) and `not_applicable`, with `uq_life_metric_values_metric_period` (one row per metric and period) and `chk_life_metric_values_kind` (`not_applicable = (number_value IS NULL)`). **No data** is no row; **zero** is `number_value = 0`; **not applicable** is `not_applicable = true`.
+- A metric with values keeps its type and frequency (`409 LIFE_METRIC_HAS_VALUES`), and a new range must hold every value (`409 LIFE_METRIC_VALUES_OUT_OF_RANGE`); an archived metric keeps its values read-only (`409 LIFE_METRIC_ARCHIVED`). Orders are rewritten whole (`PUT …/order`, `400 LIFE_ORDER_INVALID` unless every id appears once). The limits are counted inside the insert's transaction.
+- Private to the writer, in the data download (`lifeErp`: areas with their sub-areas and metrics, each metric with its values as `periodStart`, `value`, `notApplicable`), and erased with the account by cascade.
+
 ## People
 
 People are the writer's own records of someone they mention with `@handle` in an entry (`PeopleModule`, `/api/people`); they are never platform users and are never linked to accounts.

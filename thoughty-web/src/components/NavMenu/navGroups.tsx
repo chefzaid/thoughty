@@ -96,6 +96,7 @@ export function buildNavGroups(
             items: [
                 { view: 'stats', label: t('stats'), icon: statsIcon },
                 { view: 'review', label: t('navYearInReview'), icon: codicon('calendar') },
+                { view: 'life', label: t('navLifeTracking'), icon: codicon('compass') },
             ],
         },
         {

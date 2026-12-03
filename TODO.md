@@ -690,42 +690,51 @@ It works in three layers, all defined by the writer:
 2. **Event and item logs**: records with custom fields (trips, books, purchases, workouts, festivals…).
 3. **Calculations**: formulas, rollups and simulators over the two layers above (savings rate, net worth, loan amortization…).
 
-What already exists becomes an input instead of being rebuilt: entries and templates, tags, the mood check-in, people, life eras, tasks, attachments, Stats, Highlights, the year in review, quick capture, dictation, imports and exports, and the data download. Like the rest of the app, every feature works in English and French, follows the privacy blur and quiet mode, is in the data download and is erased with the account.
+What already exists becomes an input instead of being rebuilt: entries and templates, tags, the mood check-in, people, life eras, tasks, attachments, Stats, Highlights, the year in review, quick capture, dictation, imports and exports, and the data download. Like the rest of the app, every feature works in English, French and Spanish, follows the privacy blur and quiet mode, is in the data download and is erased with the account.
 
 ### Foundation
 
-- [ ] **ADR — Life ERP data model:** areas, sub-areas, metrics, scales, periods, values, logs, log fields and items, formulas and setup templates, all defined by the writer, with how they link to entries, tags, people, life eras and diaries, and how they are versioned when a metric changes.
-- [ ] Life ERP navigation entry and routes (`/life`, one page per area), shown only once the writer turns Life ERP on in Profile, so the journal stays as simple as today for those who never use it.
-- [ ] Development seed: the [Example Setup](#example-setup) with several years of values and log items, alongside the existing journal seed.
+Slice plan (2026-12-03; each slice ships something usable and tested, in English, French and Spanish):
+
+1. [x] **Foundation** (2026-12-03): ADR 0029, the `lifeErp` flag and the **Life tracking** Profile switch, `/life` and `/life/:areaId`, areas and sub-areas, rating and number metrics (monthly and yearly), the year × month and year grids, the data download and account erase.
+2. [ ] **Seed and setup templates**: the development seed with the [Example Setup](#example-setup) and several years of values (logged here from slice 1, which left it out to keep the slice end to end), setup templates applied by merging, and the Life tracking onboarding (pick areas and metrics from a template).
+3. [ ] **More metric types and frequencies**: weekly, quarterly and daily grids (week start from the profile), duration, yes/no, choice, frequency and trend metrics, scale presets, start and end dates on metrics and areas, and metric succession for a change of type, scale or frequency (ADR 0029 › Versioning).
+4. [ ] **Scores and charts**: averages per year and all time, distributions, min/max and streaks, trend charts per metric and per area, with table views and heatmap colours in the grids.
+5. [ ] **Logs and collections**: logs with typed fields and items, table and card views, status and wishlists, the year × month count matrix.
+6. [ ] **Links and check-ins**: notes on values as linked entries, area ↔ diary and tags, tag and people counters, and the periodic check-in screen with its reminder.
+
+- [x] **ADR — Life ERP data model:** areas, sub-areas, metrics, scales, periods, values, logs, log fields and items, formulas and setup templates, all defined by the writer, with how they link to entries, tags, people, life eras and diaries, and how they are versioned when a metric changes. Done: [ADR 0029](docs/adr/0029-life-erp-data-model.md) (typed value columns, periods as their first day, no data / zero / not applicable, succession for definition changes, logs, formulas and templates at design level).
+- [x] Life ERP navigation entry and routes (`/life`, one page per area), shown only once the writer turns Life ERP on in Profile, so the journal stays as simple as today for those who never use it. Done: **Profile › Appearance › Life tracking** (off by default) shows **Insights › Life tracking** and the routes `/life` and `/life/:areaId`; the `lifeErp` flag (on by default, off in the production overlay while slices land) hides it all.
+- [ ] Development seed: the [Example Setup](#example-setup) with several years of values and log items, alongside the existing journal seed. Planned for slice 2.
 
 ### Areas & Configuration
 
-- [ ] Create, rename, reorder (drag or keyboard), archive and delete **areas** (e.g. Life, Health, Work, Passions, Socials, Finances), each with a name, emoji icon, accent colour and description, like diaries; an area can be linked to a diary and to tags so its entries show next to its metrics.
-- [ ] Sub-areas to group metrics inside an area (e.g. Socials → Dating, Friends, Family).
-- [ ] Add, edit, reorder, archive and delete **metrics** in an area, keeping their history when a metric is archived or renamed.
-- [ ] Per-metric settings: type, frequency, scale, unit, labels, direction (higher is better or worse), target, whether it is asked in check-ins, and help text explaining what each score means.
+- [ ] Create, rename, reorder (drag or keyboard), archive and delete **areas** (e.g. Life, Health, Work, Passions, Socials, Finances), each with a name, emoji icon, accent colour and description, like diaries; an area can be linked to a diary and to tags so its entries show next to its metrics. Done (slice 1): create, rename, reorder by drag or keyboard, archive and delete, with name, emoji, accent colour and description. Remaining: linking an area to a diary and tags (slice 6).
+- [x] Sub-areas to group metrics inside an area (e.g. Socials → Dating, Friends, Family). Done (slice 1): add, rename and delete in the area's page (a deleted sub-area's metrics stay in the area), and a sub-area per metric.
+- [x] Add, edit, reorder, archive and delete **metrics** in an area, keeping their history when a metric is archived or renamed. Done (slice 1): archived metrics keep their values read-only, a rename keeps every value, and deleting asks first with the count of values.
+- [ ] Per-metric settings: type, frequency, scale, unit, labels, direction (higher is better or worse), target, whether it is asked in check-ins, and help text explaining what each score means. Done (slice 1): type (rating, number), frequency (monthly, yearly), scale, unit, labels, direction and help text; a metric with values keeps its type and frequency. Remaining: target and check-ins.
 - [ ] Start and end dates on metrics and areas, picked by hand or from a life era (e.g. a past job's metrics only during the "Company X" era), so values outside that range don't count as missing.
 - [ ] Settings for the first month of the year and the currency, reusing the profile's time zone, language and week start.
 - [ ] Life ERP onboarding: pick areas from a list or a template, then pick or add metrics in each, so a writer tracks something within a few minutes; "Track my life" is also one of the choices of the first-run onboarding (see Activation and Retention).
 
 ### Metric Types & Scales
 
-- [ ] **Rating** metrics on a configurable scale (1–5 by default, also 1–10, 0–100 or any min/max/step). The entry mood check-in (five points, Very low to Very good, set per entry) becomes a built-in rating metric, averaged per day from that day's entries, so its existing charts and filters keep working and it can be rolled up per month like the others.
-- [ ] **Label scales** editable per metric, e.g. 5 = Excellent, 4 = Good, 3 = Average, 2 = Bad, 1 = Abysmal, or a metric's own words (Stress 5 = Stressful, Work 5 = Overtime), with reusable scale presets shared between metrics and edited in one place.
-- [ ] **Number** metrics with a unit (kg, %, km, hours, count, currency) and optional min/max, and **duration** metrics ("12 months", "3 weeks", hours slept).
+- [ ] **Rating** metrics on a configurable scale (1–5 by default, also 1–10, 0–100 or any min/max/step). Done (slice 1): any whole min/max scale (1–5 by default, up to 100 steps). Remaining: a step other than 1, and the mood check-in as a built-in rating metric. The entry mood check-in (five points, Very low to Very good, set per entry) becomes a built-in rating metric, averaged per day from that day's entries, so its existing charts and filters keep working and it can be rolled up per month like the others.
+- [ ] **Label scales** editable per metric, e.g. 5 = Excellent, 4 = Good, 3 = Average, 2 = Bad, 1 = Abysmal, or a metric's own words (Stress 5 = Stressful, Work 5 = Overtime), with reusable scale presets shared between metrics and edited in one place. Done (slice 1): labels per value, edited on each rating metric. Remaining: scale presets (slice 3).
+- [ ] **Number** metrics with a unit (kg, %, km, hours, count, currency) and optional min/max, and **duration** metrics ("12 months", "3 weeks", hours slept). Done (slice 1): number metrics with a unit and optional min/max. Remaining: duration metrics (slice 3).
 - [ ] **Yes/No**, **choice** (a fixed list, e.g. Bad / Average / Good, Solo / Partner / Friends / Family) and **frequency** (Never, Rarely, Sometimes, Often, Many) metrics.
 - [ ] **Trend markers** (`--`, `-`, `=`, `+`, `++`) for "worse than / same as / better than before".
 - [ ] **Text** metrics for free-text notes and conditions.
 - [ ] **Tag and people counters**: a metric that counts the period's entries carrying a tag or mentioning a person or a group of people (e.g. friend events = entries tagged `friends`), instead of codes typed in a cell; manual counts stay possible for periods without entries.
 - [ ] **State spans** built on life eras: an era gets an optional area and state (in a relationship, living with roommates, employed at a company, injured), shown as bands on charts, so the app can compute the share of a year spent in each state.
 - [ ] **Markers** inside a period for one-off events (e.g. `|` for a breakup in a dating month).
-- [ ] "No data" (`-` or `?`) kept separate from zero and from "not applicable", and left out of averages; partial periods (a period that started mid-month) record the share of the period covered.
+- [ ] "No data" (`-` or `?`) kept separate from zero and from "not applicable", and left out of averages; partial periods (a period that started mid-month) record the share of the period covered. Done (slice 1): no data (empty, `-` or `?`: no row), zero and not applicable (`n/a`, `s.o.`) are stored apart. Remaining: averages (slice 4) and partial periods.
 
 ### Frequencies & Grids
 
-- [ ] Metrics tracked **daily, weekly, monthly, quarterly or yearly**, each shown in a matching grid (year × Jan–Dec for monthly, year × week for weekly, the journal's calendar view for daily).
+- [ ] Metrics tracked **daily, weekly, monthly, quarterly or yearly**, each shown in a matching grid (year × Jan–Dec for monthly, year × week for weekly, the journal's calendar view for daily). Done (slice 1): monthly (year × Jan–Dec) and yearly (a row of years). Remaining: daily, weekly and quarterly (slice 3).
 - [ ] Roll daily or weekly values up into monthly and yearly values (average, sum, min, max, last, count), chosen per metric.
-- [ ] Spreadsheet-style grid editing with keyboard navigation, copy and paste, fill down and fill right, and a table that screen readers can follow.
+- [ ] Spreadsheet-style grid editing with keyboard navigation, copy and paste, fill down and fill right, and a table that screen readers can follow. Done (slice 1): arrow keys, Enter and Escape, save on leaving a cell with errors linked to it, and a captioned table with row and column headers. Remaining: copy and paste, fill down and fill right.
 - [ ] Notes on any value or period are journal entries linked to it (written from the cell, listed under it, and back-linked from the entry), so the context of a score lives in the journal.
 - [ ] Colour-scale heatmaps in grids, in the activity heatmap's style, using the metric's direction so "good" is always the same colour, with colour-blind-safe and high-contrast palettes.
 
@@ -839,7 +848,7 @@ What already exists becomes an input instead of being rebuilt: entries and templ
 ### Import & Export
 
 - [ ] Spreadsheet import (CSV and Excel) of existing history through the preview-first import, with column-to-metric mapping, a year × month grid read as-is (rows = years, columns = months), and CSV templates for finances, subscriptions, health logs and mood tracking.
-- [ ] Life ERP data in the exports (CSV, JSON and Excel, per area or everything), in cloud sync and in the data download, and erased with the account.
+- [ ] Life ERP data in the exports (CSV, JSON and Excel, per area or everything), in cloud sync and in the data download, and erased with the account. Done (slice 1): in the data download (`lifeErp`) and erased with the account. Remaining: the exports and cloud sync.
 - [ ] Import from other trackers (mood apps, habit apps, Goodreads, fitness apps).
 
 ### Integrations
