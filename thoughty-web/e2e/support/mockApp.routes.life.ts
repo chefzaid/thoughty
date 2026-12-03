@@ -1,4 +1,5 @@
 import type { components } from '../../src/generated/openapi';
+import { definitionOf, fits, periodFits, type MetricDraft } from './mockApp.life-definitions';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import { handleLifeTemplateRoutes } from './mockApp.routes.lifeTemplates';
 
@@ -8,7 +9,6 @@ export type MockLifeArea = Omit<LifeArea, 'metricCount'>;
 export type MockLifeSubArea = Schemas['LifeSubAreaResponseDto'];
 export type MockLifeMetric = Omit<Schemas['LifeMetricResponseDto'], 'valueCount'>;
 export type MockLifeValue = Schemas['LifeValueResponseDto'];
-type MetricDraft = Schemas['CreateLifeMetricDto'] & { archived?: boolean };
 
 /** The writer's Life tracking (ADR 0029), as the API keeps it; counts are worked out when answered. */
 export interface MockLifeState {
@@ -51,32 +51,6 @@ function detailOf(life: MockLifeState, area: MockLifeArea): Schemas['LifeAreaDet
 /** Whether `ids` holds each of `existing` once, as the API asks of a new order. */
 const exactOrder = (existing: readonly number[], ids: readonly number[]) =>
   ids.length === existing.length && new Set(ids).size === ids.length && ids.every((id) => existing.includes(id));
-
-/** The definition the API settles on: a rating has a whole scale (1 to 5 by default) and no unit; a number has no labels. */
-function definitionOf(draft: MetricDraft, base?: MockLifeMetric): Pick<MockLifeMetric, 'type' | 'minValue' | 'maxValue' | 'unit' | 'labels'> | null {
-  const type = draft.type ?? base?.type ?? 'rating';
-  const keep = base?.type === type;
-  const pick = <K extends 'minValue' | 'maxValue' | 'unit'>(key: K, fallback: MockLifeMetric[K]) =>
-    (draft[key] === undefined ? (keep ? base[key] : fallback) : draft[key]) as MockLifeMetric[K];
-  if (type === 'rating') {
-    const minValue = pick('minValue', 1) ?? 1;
-    const maxValue = pick('maxValue', 5) ?? 5;
-    const labels = (draft.labels ?? (keep ? base.labels : [])).filter((label) => label.value >= minValue && label.value <= maxValue);
-    const valid = Number.isInteger(minValue) && Number.isInteger(maxValue) && minValue < maxValue && maxValue - minValue <= 100;
-    return valid ? { type, minValue, maxValue, unit: null, labels: [...labels].sort((a, b) => a.value - b.value) } : null;
-  }
-  const minValue = pick('minValue', null);
-  const maxValue = pick('maxValue', null);
-  if ((draft.labels?.length ?? 0) > 0 || (minValue !== null && maxValue !== null && minValue > maxValue)) return null;
-  return { type, minValue, maxValue, unit: clean(pick('unit', null)), labels: [] };
-}
-
-const fits = (metric: Pick<MockLifeMetric, 'type' | 'minValue' | 'maxValue'>, value: number) =>
-  (metric.type !== 'rating' || Number.isInteger(value))
-  && (metric.minValue === null || value >= metric.minValue)
-  && (metric.maxValue === null || value <= metric.maxValue);
-
-const PERIOD = { month: /^\d{4}-(0[1-9]|1[0-2])$/, year: /^\d{4}$/ } as const;
 
 type Handler = (context: RouteContext, match: RegExpExecArray) => Promise<void>;
 
@@ -192,14 +166,14 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
   const changes = request.postDataJSON() as Partial<MetricDraft>;
   const life = state.life;
   const values = life.values.filter((value) => value.metricId === metric.id);
-  const typeChanges = changes.type !== undefined && changes.type !== metric.type;
-  if (values.length > 0 && (typeChanges || (changes.frequency !== undefined && changes.frequency !== metric.frequency))) {
-    return fulfillApiError(route, 409, 'LIFE_METRIC_HAS_VALUES', 'A metric with values cannot change its type or frequency');
-  }
-  const definition = definitionOf({ ...changes, type: changes.type ?? metric.type } as MetricDraft, metric);
+  const definition = definitionOf({ ...changes, type: changes.type ?? metric.type }, metric);
   if (!definition) return fulfillApiError(route, 400, 'LIFE_METRIC_SCALE_INVALID', 'This scale or range is not valid for the metric');
+  const typeChanges = definition.type !== metric.type || (definition.type === 'duration' && definition.unit !== metric.unit);
+  if (values.length > 0 && (typeChanges || (changes.frequency !== undefined && changes.frequency !== metric.frequency))) {
+    return fulfillApiError(route, 409, 'LIFE_METRIC_HAS_VALUES', 'A metric with values cannot change its type, frequency or unit of time');
+  }
   if (values.some((value) => value.value !== null && !fits(definition, value.value))) {
-    return fulfillApiError(route, 409, 'LIFE_METRIC_VALUES_OUT_OF_RANGE', 'Some of the metric’s values fall outside this range');
+    return fulfillApiError(route, 409, 'LIFE_METRIC_VALUES_OUT_OF_RANGE', 'Some of the metric’s values fall outside this range or these options');
   }
   const name = changes.name?.trim() ?? metric.name;
   if (life.metrics.some((other) => other.areaId === metric.areaId && other.id !== metric.id && sameName(other.name, name))) {
@@ -219,12 +193,17 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
 
 async function setValue({ route, request, state }: RouteContext, metric: MockLifeMetric, period: string): Promise<void> {
   if (metric.archived) return fulfillApiError(route, 409, 'LIFE_METRIC_ARCHIVED', 'An archived metric keeps its values as they are');
-  if (!PERIOD[metric.frequency].test(period)) return fulfillApiError(route, 400, 'LIFE_PERIOD_INVALID', 'This period does not match the metric’s frequency');
+  if (!periodFits(metric.frequency, period)) return fulfillApiError(route, 400, 'LIFE_PERIOD_INVALID', 'This period does not match the metric’s frequency');
   const body = request.postDataJSON() as Schemas['SetLifeValueDto'];
   const notApplicable = body.notApplicable === true;
-  const value = notApplicable ? null : body.value ?? null;
-  if (value !== null && !fits(metric, value)) return fulfillApiError(route, 400, 'LIFE_VALUE_OUT_OF_RANGE', 'This value is outside the metric’s scale or range');
-  const saved = { metricId: metric.id, period, value, notApplicable };
+  const value = body.value ?? null;
+  const text = body.text?.trim() || null;
+  if ([value, text, notApplicable || null].filter((given) => given !== null).length !== 1) {
+    return fulfillApiError(route, 400, 'VALIDATION_FAILED', 'A period has one value, a text or not applicable');
+  }
+  const wrongKind = metric.type === 'text' ? value !== null : text !== null;
+  if (wrongKind || (value !== null && !fits(metric, value))) return fulfillApiError(route, 400, 'LIFE_VALUE_OUT_OF_RANGE', 'This value is not one the metric takes');
+  const saved = { metricId: metric.id, period, value, text, notApplicable };
   state.life.values = [...state.life.values.filter((item) => item.metricId !== metric.id || item.period !== period), saved];
   await fulfillJson(route, saved);
 }

@@ -1,9 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, Max, Min, ValidateIf } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 import { StrictBoolean, StrictNumber } from '@/common/validation';
-import { LIFE_NUMBER_LIMIT } from './life-metrics.dto';
+import { LIFE_NUMBER_LIMIT, LIFE_TEXT_VALUE_MAX_LENGTH } from './life-metrics.dto';
+import { trim } from './life-text';
 
-/** A period's value: a number (zero included), or not applicable. Leaving a period without data is `DELETE`. */
+/**
+ * A period's value: a number (zero included) or a choice's option in `value`, a text metric's words in `text`, or not
+ * applicable. Leaving a period without data is `DELETE`.
+ */
 export class SetLifeValueDto {
   @ApiProperty({
     type: Number,
@@ -11,13 +16,24 @@ export class SetLifeValueDto {
     nullable: true,
     required: false,
     example: 4,
-    description: 'The number recorded, up to 6 decimals: a whole value of a rating’s scale, or a number within its range; required unless not applicable',
+    description: 'Up to 6 decimals: a whole value of a rating’s scale, a number or a duration (in the metric’s unit) within its range, '
+      + '1 for yes and 0 for no, how often from 0 (Never) to 4 (Many), a trend from -2 (`--`) to 2 (`++`), or a choice’s option key; '
+      + 'required unless not applicable or a text',
   })
-  @ValidateIf((dto: SetLifeValueDto) => dto.notApplicable !== true || isGiven(dto.value))
+  @ValidateIf((dto: SetLifeValueDto) => (dto.notApplicable !== true && !isGiven(dto.text)) || isGiven(dto.value))
   @StrictNumber()
   @Min(-LIFE_NUMBER_LIMIT)
   @Max(LIFE_NUMBER_LIMIT)
   value?: number | null;
+
+  @ApiProperty({ type: String, nullable: true, required: false, example: 'Moved to Lisbon', maxLength: LIFE_TEXT_VALUE_MAX_LENGTH, description: 'A text metric’s words, trimmed' })
+  @IsOptional()
+  @Transform(trim)
+  @ValidateIf((dto: SetLifeValueDto) => isGiven(dto.text))
+  @IsString()
+  @MinLength(1)
+  @MaxLength(LIFE_TEXT_VALUE_MAX_LENGTH)
+  text?: string | null;
 
   @ApiProperty({ required: false, example: false, description: 'True: the period does not apply (no value). Not the same as no data or zero' })
   @IsOptional()
@@ -33,11 +49,18 @@ export class LifeValueResponseDto {
   @ApiProperty({ example: 12 })
   metricId!: number;
 
-  @ApiProperty({ example: '2026-03', description: '`YYYY-MM` for a monthly metric, `YYYY` for a yearly one' })
+  @ApiProperty({
+    example: '2026-03',
+    description: '`YYYY-MM-DD` for a daily metric, the Monday a week starts on (`YYYY-MM-DD`) for a weekly one, `YYYY-MM` for a monthly one, '
+      + '`YYYY-Qn` for a quarterly one, `YYYY` for a yearly one',
+  })
   period!: string;
 
-  @ApiProperty({ type: Number, format: 'double', nullable: true, example: 4, description: 'Null when not applicable' })
+  @ApiProperty({ type: Number, format: 'double', nullable: true, example: 4, description: 'The number or the choice’s option key; null for a text or when not applicable' })
   value!: number | null;
+
+  @ApiProperty({ type: String, nullable: true, example: null, description: 'A text metric’s words; null otherwise' })
+  text!: string | null;
 
   @ApiProperty({ example: false })
   notApplicable!: boolean;

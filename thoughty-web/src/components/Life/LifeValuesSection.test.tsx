@@ -14,10 +14,10 @@ vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService:
 const happiness = metric();
 const weight = metric({ id: 7, name: 'Weight', type: 'number', frequency: 'year', unit: 'kg', minValue: 0, maxValue: null, labels: [], helpText: 'Each January' });
 const recorded: LifeValue[] = [
-  { metricId: 6, period: '2026-03', value: 4, notApplicable: false },
-  { metricId: 6, period: '2026-04', value: null, notApplicable: true },
-  { metricId: 6, period: '2026-05', value: 5, notApplicable: false },
-  { metricId: 7, period: '2023', value: 0, notApplicable: false },
+  { metricId: 6, period: '2026-03', value: 4, text: null, notApplicable: false },
+  { metricId: 6, period: '2026-04', value: null, text: null, notApplicable: true },
+  { metricId: 6, period: '2026-05', value: 5, text: null, notApplicable: false },
+  { metricId: 7, period: '2023', value: 0, text: null, notApplicable: false },
 ];
 const valueMap = (values: LifeValue[]) => new Map(values.map((value) => [lifeCellKey(value.metricId, value.period), value]));
 
@@ -61,6 +61,9 @@ describe('LifeValuesSection', () => {
     expect(cell('Weight, 2024')).toHaveValue('');
     expect(screen.getByText('5 = Excellent')).toBeInTheDocument();
     expect(screen.getByText('Each January')).toHaveClass('privacy-text');
+    // Each cell is read with its metric's words and help
+    expect(cell('Happiness, June 2026')).toHaveAccessibleDescription('5 = Excellent');
+    expect(cell('Weight, 2024')).toHaveAccessibleDescription('Weight Each January');
   });
 
   it('moves between cells with the arrow keys, one cell taking Tab', async () => {
@@ -92,7 +95,7 @@ describe('LifeValuesSection', () => {
 
     await user.click(cell('Happiness, June 2026'));
     await user.keyboard('3{Enter}');
-    expect(onSave).toHaveBeenCalledWith(happiness, '2026-06', { value: 3, notApplicable: false });
+    expect(onSave).toHaveBeenCalledWith(happiness, '2026-06', { value: 3, text: null, notApplicable: false });
     expect(onReport).toHaveBeenCalledWith(null, 'Happiness, June 2026 saved.');
 
     await user.click(cell('Happiness, March 2026'));
@@ -102,11 +105,11 @@ describe('LifeValuesSection', () => {
 
     await user.click(cell('Weight, 2024'));
     await user.keyboard('0{Enter}');
-    expect(onSave).toHaveBeenLastCalledWith(weight, '2024', { value: 0, notApplicable: false });
+    expect(onSave).toHaveBeenLastCalledWith(weight, '2024', { value: 0, text: null, notApplicable: false });
 
     await user.click(cell('Weight, 2025'));
     await user.keyboard('N/A{Enter}');
-    expect(onSave).toHaveBeenLastCalledWith(weight, '2025', { value: null, notApplicable: true });
+    expect(onSave).toHaveBeenLastCalledWith(weight, '2025', { value: null, text: null, notApplicable: true });
 
     // Emptying a cell without data saves nothing
     onSave.mockClear();
@@ -127,7 +130,7 @@ describe('LifeValuesSection', () => {
     expect(error).toHaveTextContent('Happiness, June 2026: Type a whole number from 1 to 5.');
     expect(june).toHaveValue('7');
     expect(june).toHaveAttribute('aria-invalid', 'true');
-    expect(june).toHaveAccessibleDescription('Happiness, June 2026: Type a whole number from 1 to 5.');
+    expect(june).toHaveAccessibleDescription('Happiness, June 2026: Type a whole number from 1 to 5. 5 = Excellent');
 
     await user.click(june);
     await user.keyboard('lots{Tab}');
@@ -176,7 +179,7 @@ describe('LifeAreaPage values', () => {
     service.current = life;
     life.area.mockResolvedValue(ok(detailOf([happiness])));
     life.values.mockResolvedValue(valuesOf(recorded.slice(0, 1)));
-    life.setValue.mockImplementation(async (metricId, period, value) => ok({ metricId, period, value: value.value ?? null, notApplicable: value.notApplicable ?? false }));
+    life.setValue.mockImplementation(async (metricId, period, value) => ok({ metricId, period, value: value.value ?? null, text: value.text ?? null, notApplicable: value.notApplicable ?? false }));
     life.clearValue.mockResolvedValue(ok({ success: true }));
   });
 

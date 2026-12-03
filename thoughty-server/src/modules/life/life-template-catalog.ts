@@ -2,7 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import type { LifeMetricDirection, LifeMetricLabel } from '@/database/entities';
 import { APP_LANGUAGES, type AppLanguage } from '@/modules/config/dto/config.dto';
-import type { LIFE_METRIC_API_FREQUENCIES, LIFE_METRIC_API_TYPES } from './dto/life-metrics.dto';
+import { LIFE_FIXED_SCALES, type LifeMetricApiFrequency, type LifeMetricApiType } from './dto/life-metrics.dto';
 import catalogDocument from './templates/life-templates.json';
 
 /** The languages a template is written in: the interface languages. */
@@ -21,15 +21,20 @@ interface CatalogScale {
 interface CatalogMetric {
   key: string;
   subArea?: string;
-  type: (typeof LIFE_METRIC_API_TYPES)[number];
-  frequency: (typeof LIFE_METRIC_API_FREQUENCIES)[number];
+  type: LifeMetricApiType;
+  frequency: LifeMetricApiFrequency;
   direction: LifeMetricDirection;
   /** A rating's scale, by key. */
   scale?: string;
-  /** A number's range. */
+  /** A choice's options, by key of the catalogue's `choices`. */
+  options?: string;
+  /** A number's or a duration's range. */
   min?: number;
   max?: number;
-  /** A number's unit: a key of the catalogue's `units` (written in each language), or the unit itself (`kg`). */
+  /**
+   * A number's unit: a key of the catalogue's `units` (written in each language), or the unit itself (`kg`). A
+   * duration's unit of time, as the API names it (`days`).
+   */
   unit?: string;
   name: Localized;
   help?: Localized;
@@ -63,6 +68,8 @@ export interface LifeTemplateCatalog {
   version: number;
   scales: Record<string, CatalogScale>;
   units: Record<string, Localized>;
+  /** The options of choice metrics, in each language, in their order. */
+  choices?: Record<string, Record<LifeTemplateLanguage, string[]>>;
   areas: CatalogArea[];
   templates: CatalogTemplate[];
 }
@@ -114,9 +121,19 @@ export interface LocalizedLifeTemplateCatalog {
   templates: LifeTemplate[];
 }
 
+/** A metric's words: a rating's scale labels, or a choice's options keyed from 1. */
+function labelsOf(catalog: LifeTemplateCatalog, metric: CatalogMetric, language: LifeTemplateLanguage): LifeMetricLabel[] {
+  const scale = metric.scale === undefined ? undefined : catalog.scales[metric.scale];
+  if (scale) return scale.labels[language].map((label, index) => ({ value: scale.min + index, label }));
+  const options = metric.options === undefined ? undefined : catalog.choices?.[metric.options]?.[language];
+  return (options ?? []).map((label, index) => ({ value: index + 1, label }));
+}
+
 function localizeMetric(catalog: LifeTemplateCatalog, metric: CatalogMetric, language: LifeTemplateLanguage): LifeTemplateMetric {
   const scale = metric.scale === undefined ? undefined : catalog.scales[metric.scale];
-  const unit = metric.unit === undefined ? null : (catalog.units[metric.unit]?.[language] ?? metric.unit);
+  const fixed = metric.type === 'boolean' || metric.type === 'frequency' || metric.type === 'trend' ? LIFE_FIXED_SCALES[metric.type] : undefined;
+  let unit = metric.unit ?? null;
+  if (unit !== null && metric.type !== 'duration') unit = catalog.units[unit]?.[language] ?? unit;
   return {
     key: metric.key,
     name: metric.name[language],
@@ -125,10 +142,10 @@ function localizeMetric(catalog: LifeTemplateCatalog, metric: CatalogMetric, lan
     type: metric.type,
     frequency: metric.frequency,
     direction: metric.direction,
-    minValue: scale?.min ?? metric.min ?? null,
-    maxValue: scale?.max ?? metric.max ?? null,
+    minValue: scale?.min ?? fixed?.min ?? metric.min ?? null,
+    maxValue: scale?.max ?? fixed?.max ?? metric.max ?? null,
     unit,
-    labels: scale ? scale.labels[language].map((label, index) => ({ value: scale.min + index, label })) : [],
+    labels: labelsOf(catalog, metric, language),
   };
 }
 

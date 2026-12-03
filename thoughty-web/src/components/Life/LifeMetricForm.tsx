@@ -2,15 +2,14 @@ import { useId, useRef, useState, type FormEvent } from 'react';
 
 import type { LifeMetric, LifeMetricDraft, LifeSubArea } from '../../services/api';
 import type { TranslationFunction } from '../../types';
+import LifeMetricTypeFields from './LifeMetricTypeFields';
+import { FREQUENCY_KEYS, LIFE_TYPE_KEYS } from './lifeMetricSummary';
 import {
-  MAX_LABELLED_VALUES,
+  hasDirection,
   METRIC_HELP_MAX_LENGTH,
-  METRIC_LABEL_MAX_LENGTH,
   METRIC_NAME_MAX_LENGTH,
-  METRIC_UNIT_MAX_LENGTH,
   metricDraft,
   metricFields,
-  scaleValues,
   type MetricFields,
   type MetricProblem,
 } from './lifeMetricDraft';
@@ -25,10 +24,14 @@ interface LifeMetricFormProps {
   readonly t: TranslationFunction;
 }
 
+const TYPES = Object.keys(LIFE_TYPE_KEYS) as MetricFields['type'][];
+const FREQUENCIES = Object.keys(FREQUENCY_KEYS) as MetricFields['frequency'][];
+
 /**
- * A metric's settings: its name, type (a rating on a scale with a label per value, or a number with a unit and an
- * optional range), how often it is tracked, its sub-area, which way is better and its help text. Once values are
- * recorded, the type and the frequency stay as they are (ADR 0029).
+ * A metric's settings: its name, type (a rating, a number, a duration, yes or no, a choice, how often, a trend or a
+ * text) with what the type needs, how often it is tracked (each day, week, month, quarter or year), its sub-area,
+ * which way is better and its help text. Once values are recorded, the type, the frequency and a duration's unit stay
+ * as they are (ADR 0029).
  */
 function LifeMetricForm({ metric, subAreas, onSubmit, onCancel, t }: LifeMetricFormProps) {
   const [fields, setFields] = useState<MetricFields>(() => metricFields(metric, subAreas));
@@ -39,12 +42,12 @@ function LifeMetricForm({ metric, subAreas, onSubmit, onCancel, t }: LifeMetricF
   const errorId = `${id}-error`;
   const fixed = (metric?.valueCount ?? 0) > 0;
   const set = <K extends keyof MetricFields>(key: K, value: MetricFields[K]) => setFields((current) => ({ ...current, [key]: value }));
-  const values = fields.type === 'rating' ? scaleValues(fields) : [];
   const invalid = (field: MetricProblem['field']) => (problem?.field === field ? { 'aria-invalid': true as const, 'aria-describedby': errorId } : {});
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const checked = metricDraft(fields);
+    const known = metric?.type === 'choice' ? metric.labels.map((option) => option.value) : [];
+    const checked = metricDraft(fields, known);
     if ('problem' in checked) {
       setProblem(checked.problem);
       firstFieldOf.current[checked.problem.field]?.focus();
@@ -56,23 +59,6 @@ function LifeMetricForm({ metric, subAreas, onSubmit, onCancel, t }: LifeMetricF
     setSaving(false);
     if (error) setProblem({ field: 'name', key: '', message: error });
   };
-
-  const numberField = (key: 'scaleMin' | 'scaleMax' | 'minValue' | 'maxValue', label: string, group: MetricProblem['field']) => (
-    <label className="life-field" htmlFor={`${id}-${key}`}>
-      <span>{label}</span>
-      <input
-        ref={(element) => {
-          if (key === 'scaleMin' || key === 'minValue') firstFieldOf.current[group] = element;
-        }}
-        id={`${id}-${key}`}
-        className="life-input"
-        inputMode="decimal"
-        value={fields[key]}
-        onChange={(event) => set(key, event.target.value)}
-        {...invalid(group)}
-      />
-    </label>
-  );
 
   return (
     <form className="life-form" onSubmit={(event) => void submit(event)} noValidate>
@@ -96,15 +82,13 @@ function LifeMetricForm({ metric, subAreas, onSubmit, onCancel, t }: LifeMetricF
           <label className="life-field" htmlFor={`${id}-type`}>
             <span>{t('lifeMetricType')}</span>
             <select id={`${id}-type`} className="life-input" value={fields.type} disabled={fixed} onChange={(event) => set('type', event.target.value as MetricFields['type'])}>
-              <option value="rating">{t('lifeMetricTypeRating')}</option>
-              <option value="number">{t('lifeMetricTypeNumber')}</option>
+              {TYPES.map((type) => <option key={type} value={type}>{t(LIFE_TYPE_KEYS[type])}</option>)}
             </select>
           </label>
           <label className="life-field" htmlFor={`${id}-frequency`}>
             <span>{t('lifeMetricFrequency')}</span>
             <select id={`${id}-frequency`} className="life-input" value={fields.frequency} disabled={fixed} onChange={(event) => set('frequency', event.target.value as MetricFields['frequency'])}>
-              <option value="month">{t('lifeFrequencyMonth')}</option>
-              <option value="year">{t('lifeFrequencyYear')}</option>
+              {FREQUENCIES.map((frequency) => <option key={frequency} value={frequency}>{t(FREQUENCY_KEYS[frequency])}</option>)}
             </select>
           </label>
           {fixed && <p className="life-muted life-field--full">{t('lifeMetricFixedHelp')}</p>}
@@ -115,51 +99,26 @@ function LifeMetricForm({ metric, subAreas, onSubmit, onCancel, t }: LifeMetricF
               {subAreas.map((subArea) => <option key={subArea.id} value={String(subArea.id)}>{subArea.name}</option>)}
             </select>
           </label>
-          <label className="life-field" htmlFor={`${id}-direction`}>
-            <span>{t('lifeMetricDirection')}</span>
-            <select id={`${id}-direction`} className="life-input" value={fields.direction} onChange={(event) => set('direction', event.target.value as MetricFields['direction'])}>
-              <option value="higher">{t('lifeDirectionHigher')}</option>
-              <option value="lower">{t('lifeDirectionLower')}</option>
-              <option value="neutral">{t('lifeDirectionNeutral')}</option>
-            </select>
-          </label>
-          {fields.type === 'rating' ? (
-            <>
-              {numberField('scaleMin', t('lifeMetricScaleMin'), 'scale')}
-              {numberField('scaleMax', t('lifeMetricScaleMax'), 'scale')}
-            </>
-          ) : (
-            <>
-              <label className="life-field" htmlFor={`${id}-unit`}>
-                <span>{t('lifeMetricUnit')}</span>
-                <input id={`${id}-unit`} className="life-input" value={fields.unit} maxLength={METRIC_UNIT_MAX_LENGTH} placeholder={t('lifeMetricUnitPlaceholder')} onChange={(event) => set('unit', event.target.value)} />
-              </label>
-              {numberField('minValue', t('lifeMetricMin'), 'range')}
-              {numberField('maxValue', t('lifeMetricMax'), 'range')}
-            </>
+          {hasDirection(fields.type) && (
+            <label className="life-field" htmlFor={`${id}-direction`}>
+              <span>{t('lifeMetricDirection')}</span>
+              <select id={`${id}-direction`} className="life-input" value={fields.direction} onChange={(event) => set('direction', event.target.value as MetricFields['direction'])}>
+                <option value="higher">{t('lifeDirectionHigher')}</option>
+                <option value="lower">{t('lifeDirectionLower')}</option>
+                <option value="neutral">{t('lifeDirectionNeutral')}</option>
+              </select>
+            </label>
           )}
         </div>
-        {fields.type === 'rating' && values.length > 0 && (
-          <fieldset className="life-labels">
-            <legend>{t('lifeMetricLabels')}</legend>
-            {values.length > MAX_LABELLED_VALUES ? <p className="life-muted">{t('lifeMetricLabelsTooMany', { count: MAX_LABELLED_VALUES })}</p> : (
-              <div className="life-labels-grid">
-                {[...values].reverse().map((value) => (
-                  <label key={value} className="life-label-field">
-                    <span>{value}</span>
-                    <input
-                      className="life-input"
-                      value={fields.labels[String(value)] ?? ''}
-                      maxLength={METRIC_LABEL_MAX_LENGTH}
-                      aria-label={t('lifeMetricLabelFor', { value })}
-                      onChange={(event) => set('labels', { ...fields.labels, [String(value)]: event.target.value })}
-                    />
-                  </label>
-                ))}
-              </div>
-            )}
-          </fieldset>
-        )}
+        <LifeMetricTypeFields
+          id={id}
+          fields={fields}
+          fixed={fixed}
+          set={set}
+          invalid={invalid}
+          register={(field, element) => { firstFieldOf.current[field] = element; }}
+          t={t}
+        />
         <label className="life-field life-field--full" htmlFor={`${id}-help`}>
           <span>{t('lifeMetricHelpText')}</span>
           <textarea

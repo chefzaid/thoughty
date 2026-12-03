@@ -74,10 +74,10 @@ describePostgres('PostgreSQL Life ERP', () => {
     await expectApiError(values.set(otherId, mood.id, '2026-03', { value: 3 }), NotFoundException, 'LIFE_METRIC_NOT_FOUND');
 
     expect((await values.list(writerId, health.id)).values).toEqual([
-      { metricId: mood.id, period: '2026-01', value: 5, notApplicable: false },
-      { metricId: mood.id, period: '2026-02', value: null, notApplicable: true },
-      { metricId: hours.id, period: '2025', value: 0, notApplicable: false },
-      { metricId: hours.id, period: '2026', value: 7.25, notApplicable: false },
+      { metricId: mood.id, period: '2026-01', value: 5, text: null, notApplicable: false },
+      { metricId: mood.id, period: '2026-02', value: null, text: null, notApplicable: true },
+      { metricId: hours.id, period: '2025', value: 0, text: null, notApplicable: false },
+      { metricId: hours.id, period: '2026', value: 7.25, text: null, notApplicable: false },
     ]);
 
     await values.clear(writerId, mood.id, '2026-02');
@@ -85,6 +85,42 @@ describePostgres('PostgreSQL Life ERP', () => {
     expect(detail.metrics.map((metric) => [metric.name, metric.valueCount, metric.subAreaId])).toEqual([['Mood', 1, null], ['Hours slept', 2, sleep.id]]);
     expect(detail.metrics[0].labels).toEqual([{ value: 1, label: 'Abysmal' }, { value: 5, label: 'Excellent' }]);
     expect(detail.area.metricCount).toBe(2);
+  });
+
+  it('records every type by day, week, quarter and year, a choice and a text in their own columns', async () => {
+    const workout = await areas.create(writerId, { name: 'Workout' });
+    const create = (name: string, type: 'duration' | 'boolean' | 'choice' | 'frequency' | 'trend' | 'text', frequency: 'day' | 'week' | 'quarter' | 'year', extra = {}) =>
+      metrics.create(writerId, workout.id, { name, type, frequency, ...extra });
+    const sleep = await create('Sleep', 'duration', 'day', { maxValue: 24 });
+    const gym = await create('Gym', 'boolean', 'day');
+    const program = await create('Program', 'choice', 'week', { labels: [{ value: 1, label: 'Push' }, { value: 2, label: 'Pull' }] });
+    const often = await create('Rest days', 'frequency', 'quarter');
+    const strength = await create('Strength', 'trend', 'year');
+    const notes = await create('Notes', 'text', 'week');
+    expect([sleep, gym, often, strength].map((metric) => [metric.unit, metric.minValue, metric.maxValue]))
+      .toEqual([['hours', null, 24], [null, 0, 1], [null, 0, 4], [null, -2, 2]]);
+
+    await values.set(writerId, sleep.id, '2026-03-05', { value: 7.5 });
+    await values.set(writerId, gym.id, '2026-03-05', { value: 1 });
+    await values.set(writerId, program.id, '2026-03-02', { value: 2 });
+    await values.set(writerId, often.id, '2026-Q2', { value: 4 });
+    await values.set(writerId, strength.id, '2026', { value: -2 });
+    await values.set(writerId, notes.id, '2026-03-02', { text: 'Deload week' });
+    await expectApiError(values.set(writerId, program.id, '2026-03-03', { value: 1 }), BadRequestException, 'LIFE_PERIOD_INVALID');
+    await expectApiError(values.set(writerId, program.id, '2026-03-09', { value: 3 }), BadRequestException, 'LIFE_VALUE_OUT_OF_RANGE');
+    await expectApiError(values.set(writerId, gym.id, '2026-03-06', { value: 2 }), BadRequestException, 'LIFE_VALUE_OUT_OF_RANGE');
+    await expectApiError(values.set(writerId, notes.id, '2026-03-09', { value: 2 }), BadRequestException, 'LIFE_VALUE_OUT_OF_RANGE');
+
+    expect((await values.list(writerId, workout.id)).values.map((value) => [value.period, value.value, value.text])).toEqual([
+      ['2026-03-05', 7.5, null], ['2026-03-05', 1, null], ['2026-03-02', 2, null], ['2026-Q2', 4, null], ['2026', -2, null], ['2026-03-02', null, 'Deload week'],
+    ]);
+    const [stored] = await dataSource.query(`SELECT number_value, choice_value FROM life_metric_values WHERE metric_id = $1`, [program.id]);
+    expect(stored).toEqual({ number_value: null, choice_value: 2 });
+
+    await expectApiError(metrics.update(writerId, program.id, { labels: [{ value: 1, label: 'Push' }, { value: 3, label: 'Legs' }] }), ConflictException, 'LIFE_METRIC_VALUES_OUT_OF_RANGE');
+    await expect(metrics.update(writerId, program.id, { labels: [{ value: 2, label: 'Pull day' }, { value: 3, label: 'Legs' }] }))
+      .resolves.toMatchObject({ labels: [{ value: 2, label: 'Pull day' }, { value: 3, label: 'Legs' }] });
+    await expectApiError(metrics.update(writerId, sleep.id, { unit: 'minutes' }), ConflictException, 'LIFE_METRIC_HAS_VALUES');
   });
 
   it('keeps how recorded values read: type and frequency stay while values exist, and the range holds them', async () => {

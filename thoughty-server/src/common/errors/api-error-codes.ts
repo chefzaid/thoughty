@@ -146,12 +146,12 @@ export const API_ERROR_MESSAGES = {
   LIFE_METRIC_NAME_TAKEN: 'A metric with this name already exists in this area',
   LIFE_METRIC_LIMIT_REACHED: 'Metric limit reached for this area',
   LIFE_METRIC_SCALE_INVALID: 'This scale or range is not valid for the metric',
-  LIFE_METRIC_HAS_VALUES: 'A metric with values cannot change its type or frequency',
-  LIFE_METRIC_VALUES_OUT_OF_RANGE: 'Some of the metric’s values fall outside this range',
+  LIFE_METRIC_HAS_VALUES: 'A metric with values cannot change its type, frequency or unit of time',
+  LIFE_METRIC_VALUES_OUT_OF_RANGE: 'Some of the metric’s values fall outside this range or these options',
   LIFE_METRIC_ARCHIVED: 'An archived metric keeps its values as they are',
   LIFE_ORDER_INVALID: 'The new order must list every item once',
   LIFE_PERIOD_INVALID: 'This period does not match the metric’s frequency',
-  LIFE_VALUE_OUT_OF_RANGE: 'This value is outside the metric’s scale or range',
+  LIFE_VALUE_OUT_OF_RANGE: 'This value is not one the metric takes',
   LIFE_TEMPLATE_UNKNOWN: 'This area or metric is not in the templates',
 
   // Imported calendars.

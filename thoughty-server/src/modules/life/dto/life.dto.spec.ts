@@ -50,9 +50,10 @@ describe('life metric DTOs', () => {
 
   it.each([
     ['type', 'stars'],
-    ['type', 'text'],
-    ['frequency', 'week'],
-    ['frequency', 'day'],
+    ['type', 'counter'],
+    ['type', 'formula'],
+    ['frequency', 'hour'],
+    ['frequency', 'decade'],
     ['direction', 'up'],
     ['minValue', ''],
     ['maxValue', 'ten'],
@@ -90,6 +91,14 @@ describe('life value DTO', () => {
     await expect(invalidPropertiesLikeApi(SetLifeValueDto, { value: '' })).resolves.toEqual(['value']);
     await expect(invalidPropertiesLikeApi(SetLifeValueDto, { value: 4, notApplicable: 'no' })).resolves.toEqual(['notApplicable']);
   });
+
+  it('takes a text metric’s words, trimmed, in place of a value', async () => {
+    await expect(parseLikeApi(SetLifeValueDto, { text: '  New job ' })).resolves.toMatchObject({ text: 'New job' });
+    await expect(invalidPropertiesLikeApi(SetLifeValueDto, { text: 'Moved' })).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(SetLifeValueDto, { text: '   ' })).resolves.toEqual(['text']);
+    await expect(invalidPropertiesLikeApi(SetLifeValueDto, { text: 'x'.repeat(501) })).resolves.toEqual(['text']);
+    await expect(invalidPropertiesLikeApi(SetLifeValueDto, { text: 3 })).resolves.toEqual(['text']);
+  });
 });
 
 describe('life template DTOs', () => {
@@ -115,7 +124,8 @@ describe('life template DTOs', () => {
     [{ language: 'en', areas: [{ key: 'Life!', metrics: [] }] }, ['areas.0.key']],
     [{ language: 'en', areas: [{ key: 'life', metrics: ['x'.repeat(41)] }] }, ['areas.0.metrics']],
     [{ language: 'en', areas: [{ ...choice, newMetrics: [{ name: '', type: 'rating', frequency: 'month' }] }] }, ['areas.0.newMetrics.0.name']],
-    [{ language: 'en', areas: [{ ...choice, newMetrics: [{ name: 'Steps', type: 'counter', frequency: 'day' }] }] }, ['areas.0.newMetrics.0.type', 'areas.0.newMetrics.0.frequency']],
+    [{ language: 'en', areas: [{ ...choice, newMetrics: [{ name: 'Steps', type: 'counter', frequency: 'hour' }] }] }, ['areas.0.newMetrics.0.type', 'areas.0.newMetrics.0.frequency']],
+    [{ language: 'en', areas: [{ ...choice, newMetrics: [{ name: 'Program', type: 'choice', frequency: 'week' }] }] }, ['areas.0.newMetrics.0.type']],
   ])('refuses %j', async (body, invalid) => {
     await expect(invalidPropertiesLikeApi(ApplyLifeTemplateDto, body)).resolves.toEqual(invalid);
   });

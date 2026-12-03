@@ -8,8 +8,12 @@ interface LifeValueCellProps {
   readonly saved: string;
   /** Read out with the cell: the metric and the period. */
   readonly label: string;
-  /** The rating's label of the value, shown on hover. */
+  /** The value in words (a rating's label, a trend's word), shown on hover. */
   readonly hint?: string | null;
+  /** The cell takes words: phones show their full keyboard. */
+  readonly words?: boolean;
+  /** The id of what explains the words the cell takes, read after its label. */
+  readonly describedBy?: string;
   /** The one cell of the grid that Tab reaches. */
   readonly active: boolean;
   readonly disabled: boolean;
@@ -28,7 +32,7 @@ interface LifeValueCellProps {
  * One period of the grid, edited as typed: the arrow keys move between cells (left and right once the caret
  * reaches the edge of the text), Enter saves and goes down, Escape puts back what was saved, and leaving the cell saves it.
  */
-function LifeValueCell({ saved, label, hint, active, disabled, errorId, registerInput, onFocus, onMove, onCommit, onRevert }: LifeValueCellProps) {
+function LifeValueCell({ saved, label, hint, words = false, describedBy, active, disabled, errorId, registerInput, onFocus, onMove, onCommit, onRevert }: LifeValueCellProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const text = draft ?? saved;
@@ -69,15 +73,15 @@ function LifeValueCell({ saved, label, hint, active, disabled, errorId, register
     <input
       ref={registerInput}
       type="text"
-      inputMode="decimal"
+      inputMode={words ? 'text' : 'decimal'}
       autoComplete="off"
-      className={`life-cell privacy-text${errorId ? ' is-invalid' : ''}`}
+      className={`life-cell privacy-text${words ? ' life-cell--words' : ''}${errorId ? ' is-invalid' : ''}`}
       value={text}
       tabIndex={active ? 0 : -1}
       disabled={disabled}
       aria-label={label}
       aria-invalid={errorId ? true : undefined}
-      aria-describedby={errorId}
+      aria-describedby={[errorId, describedBy].filter(Boolean).join(' ') || undefined}
       aria-busy={saving || undefined}
       title={hint ?? undefined}
       onFocus={(event) => {

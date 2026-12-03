@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import type { LifeMetric } from '../../services/api';
-import { metricDraft, metricFields, scaleValues } from './lifeMetricDraft';
+import { getTranslation } from '../../utils/translations';
+import { t } from './life.test-helpers';
+import { choiceOptions, metricDraft, metricFields, scaleValues } from './lifeMetricDraft';
+import { lifeMetricSummary, metricCaption } from './lifeMetricSummary';
+
+const tFr = (key: string, params?: Record<string, string | number>) => getTranslation('fr', key, params);
+const tEs = (key: string, params?: Record<string, string | number>) => getTranslation('es', key, params);
 
 const happiness: LifeMetric = {
   id: 6, areaId: 1, subAreaId: 3, name: 'Happiness', helpText: '5 = great', type: 'rating', frequency: 'month', direction: 'higher',
@@ -47,5 +53,28 @@ describe('lifeMetricDraft', () => {
   it('lists a valid scale’s values', () => {
     expect(scaleValues({ scaleMin: '0', scaleMax: '3' })).toEqual([0, 1, 2, 3]);
     expect(scaleValues({ scaleMin: '', scaleMax: '3' })).toEqual([]);
+  });
+});
+
+describe('lifeMetricSummary', () => {
+  const shape = (overrides: Partial<LifeMetric>) => ({ ...happiness, minValue: null, maxValue: null, unit: null, labels: [], ...overrides });
+
+  it('sums each type up in a line, without a better way for a choice or a text', () => {
+    expect(lifeMetricSummary(shape({ type: 'duration', frequency: 'day', unit: 'hours', maxValue: 24 }), 'en', t)).toBe('Duration in hours · –24 · Daily · Higher is better');
+    expect(lifeMetricSummary(shape({ type: 'boolean', frequency: 'week', direction: 'neutral' }), 'en', t)).toBe('Yes or no · Weekly · Neither is better');
+    expect(lifeMetricSummary(shape({ type: 'choice', frequency: 'quarter', labels: [{ value: 1, label: 'Solo' }, { value: 2, label: 'Friends' }] }), 'fr', tFr))
+      .toBe('Choix : Solo, Friends · Trimestriel');
+    expect(lifeMetricSummary(shape({ type: 'trend', frequency: 'year' }), 'en', t)).toBe('Trend · Yearly · Higher is better');
+    expect(lifeMetricSummary(shape({ type: 'text', frequency: 'year' }), 'es', tEs)).toBe('Texto · Anual');
+    expect(metricCaption({ name: 'Sleep', type: 'duration', unit: 'minutes' }, t)).toBe('Sleep (minutes)');
+    expect(metricCaption({ name: 'Rest', type: 'duration', unit: 'fortnights' }, t)).toBe('Rest (fortnights)');
+    expect(metricCaption({ name: 'Mood', type: 'rating', unit: null }, t)).toBe('Mood');
+  });
+});
+
+describe('choiceOptions', () => {
+  it('skips empty options and gives new ones keys after any the metric has had', () => {
+    expect(choiceOptions([{ key: null, label: ' A ' }, { key: null, label: '' }, { key: 2, label: 'B' }], [7])).toEqual([{ value: 8, label: 'A' }, { value: 2, label: 'B' }]);
+    expect(choiceOptions(Array.from({ length: 21 }, (_, index) => ({ key: null, label: `O${index}` })), [])).toBeNull();
   });
 });

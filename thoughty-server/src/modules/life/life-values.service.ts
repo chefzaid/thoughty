@@ -5,7 +5,7 @@ import { apiError } from '@/common/errors';
 import { LifeMetricValue, type LifeMetricFrequency } from '@/database/entities';
 import { LifeValueListResponseDto, LifeValueResponseDto, SetLifeValueDto } from './dto';
 import { LifeAreasService } from './life-areas.service';
-import { definitionOf, valueFits } from './life-metric-definition';
+import { definitionOf, holdsNumbers, valueFits } from './life-metric-definition';
 import { LifeMetricsService } from './life-metrics.service';
 import { periodNameOf, periodStartOf } from './life-periods';
 
@@ -14,13 +14,17 @@ interface StoredValueRow {
   frequency: LifeMetricFrequency;
   periodStart: string;
   numberValue: string | null;
+  choiceValue: number | null;
+  textValue: string | null;
   notApplicable: boolean;
 }
 
+const VALUE_COLUMNS = `v.number_value AS "numberValue", v.choice_value AS "choiceValue", v.text_value AS "textValue", v.not_applicable AS "notApplicable"`;
+
 /**
  * The values of the writer's metrics, one per metric and period (ADR 0029). A period without a row has no data; a row
- * holds a number (zero is a number) or says the period does not apply. An archived metric keeps its values as they are
- * (`409 LIFE_METRIC_ARCHIVED`).
+ * holds a number (zero is a number), a choice's option or a text, or says the period does not apply. An archived
+ * metric keeps its values as they are (`409 LIFE_METRIC_ARCHIVED`).
  */
 @Injectable()
 export class LifeValuesService {
@@ -34,8 +38,7 @@ export class LifeValuesService {
   async list(userId: number, areaId: number): Promise<LifeValueListResponseDto> {
     const area = await this.areas.findOwn(userId, areaId);
     const rows = (await this.valueRepository.query(
-      `SELECT v.metric_id AS "metricId", m.frequency, to_char(v.period_start, 'YYYY-MM-DD') AS "periodStart",
-              v.number_value AS "numberValue", v.not_applicable AS "notApplicable"
+      `SELECT v.metric_id AS "metricId", m.frequency, to_char(v.period_start, 'YYYY-MM-DD') AS "periodStart", ${VALUE_COLUMNS}
          FROM life_metric_values v JOIN life_metrics m ON m.id = v.metric_id
         WHERE m.area_id = $1
         ORDER BY m.position, m.id, v.period_start`,
@@ -52,20 +55,26 @@ export class LifeValuesService {
     }
     const notApplicable = dto.notApplicable === true;
     const value = dto.value ?? null;
-    if (notApplicable && value !== null) {
-      throw apiError(BadRequestException, 'VALIDATION_FAILED', 'A period is either not applicable or has a value');
+    const text = dto.text ?? null;
+    if ([value, text, notApplicable || null].filter((given) => given !== null).length !== 1) {
+      throw apiError(BadRequestException, 'VALIDATION_FAILED', 'A period has one value, a text or not applicable');
     }
-    if (value !== null && !valueFits(definitionOf(metric), value)) {
+    const definition = definitionOf(metric);
+    // A text metric takes words, every other type a number (a choice its option's key)
+    const wrongKind = definition.type === 'text' ? value !== null : text !== null;
+    if (wrongKind || (value !== null && !valueFits(definition, value))) {
       throw apiError(BadRequestException, 'LIFE_VALUE_OUT_OF_RANGE');
     }
+    const numberValue = value !== null && holdsNumbers(definition.type) ? String(value) : null;
+    const choiceValue = value !== null && definition.type === 'choice' ? value : null;
     const [row] = (await this.valueRepository.query(
-      `INSERT INTO life_metric_values (metric_id, period_start, number_value, not_applicable)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO life_metric_values AS v (metric_id, period_start, number_value, choice_value, text_value, not_applicable)
+       VALUES ($1, $2, $3, $4, $5, $6)
        ON CONFLICT (metric_id, period_start)
-       DO UPDATE SET number_value = EXCLUDED.number_value, not_applicable = EXCLUDED.not_applicable, updated_at = CURRENT_TIMESTAMP
-       RETURNING metric_id AS "metricId", to_char(period_start, 'YYYY-MM-DD') AS "periodStart",
-                 number_value AS "numberValue", not_applicable AS "notApplicable"`,
-      [metric.id, periodStart, value === null ? null : String(value), notApplicable],
+       DO UPDATE SET number_value = EXCLUDED.number_value, choice_value = EXCLUDED.choice_value, text_value = EXCLUDED.text_value,
+                     not_applicable = EXCLUDED.not_applicable, updated_at = CURRENT_TIMESTAMP
+       RETURNING v.metric_id AS "metricId", to_char(v.period_start, 'YYYY-MM-DD') AS "periodStart", ${VALUE_COLUMNS}`,
+      [metric.id, periodStart, numberValue, choiceValue, text, notApplicable],
     )) as Omit<StoredValueRow, 'frequency'>[];
     return toLifeValueResponse({ ...row, frequency: metric.frequency });
   }
@@ -86,7 +95,8 @@ function toLifeValueResponse(row: StoredValueRow): LifeValueResponseDto {
   return {
     metricId: row.metricId,
     period: periodNameOf(row.frequency, row.periodStart),
-    value: row.numberValue === null ? null : Number(row.numberValue),
+    value: row.choiceValue ?? (row.numberValue === null ? null : Number(row.numberValue)),
+    text: row.textValue,
     notApplicable: row.notApplicable,
   };
 }

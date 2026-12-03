@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Suivre les domaines de votre vie',
-  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes et chiffres chaque mois ou chaque année.',
+  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -37,7 +37,7 @@ const article: HelpArticle = {
     {
       heading: 'Choisir les indicateurs et commencer',
       steps: [
-        'Décochez les indicateurs que vous ne voulez pas. Chacun dit ce qu’il est : une note ou un nombre, à quelle fréquence il est suivi et dans quel sens c’est mieux.',
+        'Décochez les indicateurs que vous ne voulez pas. Chacun dit ce qu’il est : son type, à quelle fréquence il est suivi et dans quel sens c’est mieux.',
         'Pour suivre quelque chose à vous, tapez son nom sous **Votre propre indicateur**, choisissez une note de 1 à 5 ou un nombre, mensuel ou annuel, et appuyez sur **Ajouter**.',
         'Appuyez sur **Commencer le suivi**.',
       ],
@@ -71,18 +71,25 @@ const article: HelpArticle = {
       heading: 'Choisir ce que vous suivez',
       steps: [
         'Ouvrez un domaine et appuyez sur **Ajouter un indicateur**.',
-        'Choisissez une **Note**, sur une échelle de 1 à 5 sauf si vous en choisissez une autre, avec un libellé par note si vous le souhaitez, ou un **Nombre**, avec une **Unité** et des valeurs minimale et maximale facultatives.',
-        'Choisissez s’il est **Mensuel** ou **Annuel**, dans quel sens c’est mieux, et écrivez une **Aide (facultative)** qui dit ce que veut dire chaque note.',
+        'Choisissez son **Type** : une **Note**, sur une échelle de 1 à 5 sauf si vous en choisissez une autre, avec un libellé par note si vous le souhaitez ; un **Nombre**, avec une **Unité** et des valeurs minimale et maximale facultatives ; une **Durée**, **Compté en** minutes, heures, jours, semaines, mois ou années ; **Oui ou non** ; un **Choix** parmi des **Options** que vous écrivez ; une **Fréquence**, de Jamais à Beaucoup ; une **Tendance**, de `--` (bien moins bien qu’avant) à `++` (bien mieux) ; ou un **Texte**, quelques mots pour chaque période.',
+        'Choisissez s’il est **Quotidien**, **Hebdomadaire**, **Mensuel**, **Trimestriel** ou **Annuel**, dans quel sens c’est mieux, et écrivez une **Aide (facultative)** qui dit ce que veut dire chaque valeur.',
         'Appuyez sur **Ajouter l’indicateur**.',
       ],
+      screenshot: {
+        id: 'life-tracking-choice',
+        alt: 'Le formulaire d’un indicateur Choix hebdomadaire nommé Compagnie, avec ses quatre options, Seul, En couple, Amis et Famille, chacune avec un bouton pour la retirer, et Ajouter une option en dessous.',
+        caption: 'Un choix, avec vos propres options.',
+      },
       paragraphs: [
-        'Dès qu’un indicateur a des valeurs, son type et sa fréquence ne changent plus. Archivez un indicateur que vous ne suivez plus : ses valeurs sont conservées.',
+        'Renommer une option garde les valeurs saisies avec elle. Une option utilisée ne peut pas être retirée tant que ses valeurs ne sont pas changées.',
+        'Dès qu’un indicateur a des valeurs, son type, sa fréquence et l’unité d’une durée ne changent plus. Archivez un indicateur que vous ne suivez plus : ses valeurs sont conservées.',
       ],
     },
     {
       heading: 'Remplir la grille',
       paragraphs: [
-        'Chaque indicateur mensuel a une grille avec une ligne par année et une colonne par mois ; les indicateurs annuels partagent une ligne d’années. Tapez une valeur puis passez à la suivante pour l’enregistrer.',
+        'Chaque indicateur a une grille qui suit sa fréquence. Les indicateurs quotidiens partagent une grille d’un mois, une ligne par jour, avec des boutons pour aller au mois précédent ou suivant. Un indicateur hebdomadaire a une ligne par année et une colonne par semaine (les semaines commencent le lundi) ; un mensuel une colonne par mois ; un trimestriel une colonne par trimestre. Les indicateurs annuels partagent une ligne d’années. Tapez une valeur puis passez à la suivante pour l’enregistrer.',
+        'Tapez un nombre pour une note, un nombre ou une durée : une durée en heures prend aussi des heures et des minutes, comme `7:30` ou `7h30`. Pour les autres types, tapez le mot, son début ou son numéro dans la liste sous la grille : `oui` ou `non`, `souvent`, `2` pour la deuxième option d’un choix, ou le signe d’une tendance, `--`, `-`, `=`, `+` ou `++`. Un texte prend jusqu’à 500 caractères.',
         'Laissez une case vide quand il n’y a pas de donnée : ce n’est pas zéro. Tapez `s.o.` (ou `n/a`) quand la période ne s’applique pas, comme un indicateur de travail un mois sans emploi.',
         'Passez d’une case à l’autre avec les flèches. Entrée enregistre et descend, Échap remet ce qui était enregistré. Une valeur qui ne convient pas reste dans sa case, signalée, avec la raison sous la grille.',
       ],
@@ -92,6 +99,17 @@ const article: HelpArticle = {
         caption: 'Une note mensuelle : les cases vides n’ont pas de donnée.',
       },
     },
+    {
+      heading: 'Suivre quelque chose chaque jour',
+      paragraphs: [
+        'Les indicateurs quotidiens, comme les heures de sommeil ou une marche dehors, se remplissent un mois à la fois : les valeurs d’un jour en ligne, celles d’un indicateur en colonne. La ligne d’aujourd’hui attend la fin de la journée.',
+      ],
+      screenshot: {
+        id: 'life-tracking-daily',
+        alt: 'La grille quotidienne de mai 2026 avec deux indicateurs, Nuits en heures et Marche dehors : les treize premiers jours ont des heures comme 7:30 et Oui ou Non, et le 14 est encore vide.',
+        caption: 'Les indicateurs quotidiens, un mois à la fois.',
+      },
+    },
   ],
   tips: [
     'Les modèles sont écrits dans la langue de l’application au moment où vous les ajoutez. Leurs indicateurs d’argent sont en € en français et en espagnol, et en $ en anglais : changez l’unité de l’indicateur si vous utilisez une autre devise.',
@@ -99,7 +117,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'Vous pouvez avoir jusqu’à 50 domaines, et 20 sous-domaines et 100 indicateurs par domaine.',
-    'Les notes et les nombres, mensuels ou annuels, viennent d’abord ; les autres types, les bilans et les graphiques viendront ensuite.',
+    'Les échelles partagées entre indicateurs, les dates de début et de fin, la redéfinition d’un indicateur, les bilans et les graphiques viendront ensuite.',
   ],
 };
 

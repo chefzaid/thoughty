@@ -4,9 +4,10 @@ import { LifeSubArea } from './life-sub-area.entity';
 
 /**
  * What a metric records (ADR 0029). The database takes every type the epic plans for; the API offers those built so
- * far: a rating on a scale and a number with a unit.
+ * far: a rating on a scale, a number with a unit, a duration, yes or no, a choice from the writer's list, how often
+ * (Never to Many), a trend (`--` to `++`) and a text.
  */
-export const LIFE_METRIC_TYPES = ['rating', 'number'] as const;
+export const LIFE_METRIC_TYPES = ['rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text'] as const;
 export type LifeMetricType = (typeof LIFE_METRIC_TYPES)[number];
 
 /** How often a metric is recorded: one value per day, week, month, quarter or year. */
@@ -17,7 +18,7 @@ export type LifeMetricFrequency = (typeof LIFE_METRIC_FREQUENCIES)[number];
 export const LIFE_METRIC_DIRECTIONS = ['higher', 'lower', 'neutral'] as const;
 export type LifeMetricDirection = (typeof LIFE_METRIC_DIRECTIONS)[number];
 
-/** The words the writer gives a value of a rating's scale (5 = Excellent). */
+/** The words the writer gives a value of a rating's scale (5 = Excellent), or a choice's options by their key. */
 export interface LifeMetricLabel {
   value: number;
   label: string;
@@ -66,11 +67,11 @@ export class LifeMetric {
   @Column({ name: 'max_value', type: 'numeric', precision: 20, scale: 6, nullable: true })
   maxValue: string | null;
 
-  /** A number's unit (kg, km, hours); null for a rating. */
+  /** A number's unit (kg, km), or the unit of time a duration counts in (`hours`); null for the other types. */
   @Column({ type: 'varchar', length: 20, nullable: true })
   unit: string | null;
 
-  /** A rating's words for some of its values, by value. */
+  /** A rating's words for some of its values, by value; a choice's options, by their key. */
   @Column({ type: 'jsonb', default: () => "'[]'::jsonb" })
   labels: LifeMetricLabel[];
 

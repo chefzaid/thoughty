@@ -17,9 +17,9 @@ import { applyOrder, lockList, nextPosition, withNameCheck } from './life-writes
 
 /**
  * The metrics the writer defines in an area (ADR 0029). A change that would read recorded values differently is not
- * an edit: a metric with values keeps its type and frequency (`409 LIFE_METRIC_HAS_VALUES`) and a range that still
- * holds every value (`409 LIFE_METRIC_VALUES_OUT_OF_RANGE`); its name, words, unit, help, direction, sub-area and
- * place change freely.
+ * an edit: a metric with values keeps its type, frequency and a duration's unit of time (`409
+ * LIFE_METRIC_HAS_VALUES`), and a range or options that still hold every value (`409 LIFE_METRIC_VALUES_OUT_OF_RANGE`);
+ * its name, words, a number's unit, help, direction, sub-area and place change freely.
  */
 @Injectable()
 export class LifeMetricsService {
@@ -87,7 +87,8 @@ export class LifeMetricsService {
     const frequency = dto.frequency ?? metric.frequency;
     const valueCount = (await this.valueCounts([metric.id])).get(metric.id) ?? 0;
     if (valueCount > 0) {
-      if (definition.type !== current.type || frequency !== metric.frequency) {
+      const unitOfTime = definition.type === 'duration' && definition.unit !== current.unit;
+      if (definition.type !== current.type || frequency !== metric.frequency || unitOfTime) {
         throw apiError(ConflictException, 'LIFE_METRIC_HAS_VALUES');
       }
       await this.assertValuesFit(metric.id, definition);
@@ -140,16 +141,17 @@ export class LifeMetricsService {
     return subAreaId;
   }
 
-  /** Refuses a range that would leave a recorded number outside it, or a rating's value off its whole scale. */
+  /** Refuses a range that would leave a recorded number outside it, or options that leave out a recorded choice. */
   private async assertValuesFit(metricId: number, definition: LifeMetricDefinition): Promise<void> {
     const [{ outside }] = (await this.metricRepository.query(
       `SELECT COUNT(*)::int AS outside FROM life_metric_values
-        WHERE metric_id = $1 AND number_value IS NOT NULL
-          AND (($2::numeric IS NOT NULL AND number_value < $2::numeric) OR ($3::numeric IS NOT NULL AND number_value > $3::numeric))`,
-      [metricId, definition.minValue, definition.maxValue],
+        WHERE metric_id = $1 AND (
+          (number_value IS NOT NULL AND (($2::numeric IS NOT NULL AND number_value < $2::numeric) OR ($3::numeric IS NOT NULL AND number_value > $3::numeric)))
+          OR (choice_value IS NOT NULL AND NOT choice_value = ANY($4::int[])))`,
+      [metricId, definition.minValue, definition.maxValue, definition.labels.map((option) => option.value)],
     )) as { outside: number }[];
     if (outside > 0) {
-      throw apiError(ConflictException, 'LIFE_METRIC_VALUES_OUT_OF_RANGE', `${outside} value(s) fall outside this range`);
+      throw apiError(ConflictException, 'LIFE_METRIC_VALUES_OUT_OF_RANGE', `${outside} value(s) fall outside this range or these options`);
     }
   }
 }

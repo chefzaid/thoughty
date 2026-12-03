@@ -27,7 +27,7 @@ interface LifeSetupMetricsProps {
 /** A metric the writer adds, as its summary reads: a 1 to 5 rating or a number, higher being better. */
 const ownShape = (metric: LifeTemplateNewMetric) => ({
   type: metric.type, frequency: metric.frequency, direction: 'higher' as const,
-  minValue: metric.type === 'rating' ? 1 : null, maxValue: metric.type === 'rating' ? 5 : null, unit: null,
+  minValue: metric.type === 'rating' ? 1 : null, maxValue: metric.type === 'rating' ? 5 : null, unit: null, labels: [],
 });
 
 /** The setup's second step: the metrics of each chosen area, ticked or not, and metrics of the writer's own. */

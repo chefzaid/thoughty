@@ -11,6 +11,7 @@ describe('collectLifeErpForDownload', () => {
     expect(sql).toContain('FROM life_sub_areas s WHERE s.area_id = a.id');
     expect(sql).toContain('FROM life_metric_values v WHERE v.metric_id = m.id');
     expect(sql).toContain("'notApplicable', v.not_applicable");
+    expect(sql).toContain("'value', COALESCE(v.number_value, v.choice_value), 'text', v.text_value");
     expect(parameters).toEqual([7]);
   });
 });

@@ -11,6 +11,7 @@ import {
   type LifeMetricDraft,
   type LifeTemplateAdded,
   type LifeTemplateApplication,
+  type LifeValueInput,
   type LifeValueList,
   type ServiceResult,
 } from '../../services/api';
@@ -103,9 +104,15 @@ export function useLifeActions() {
   };
 }
 
+/** What a period's value is sent as: not applicable, a text metric's words, or a number (a choice's option key). */
+function valueInput(value: LifeCellValue): LifeValueInput {
+  if (value.notApplicable) return { notApplicable: true };
+  return value.text === null ? { value: value.value } : { text: value.text };
+}
+
 /**
- * Saves one period of a metric: a number or not applicable (`value` set), or no data (`value` undefined). The saved
- * value goes straight into the area's values, so the grid does not wait for them to be read again.
+ * Saves one period of a metric: a value, a text or not applicable (`value` set), or no data (`value` undefined). The
+ * saved value goes straight into the area's values, so the grid does not wait for them to be read again.
  */
 export function useLifeValueSave(areaId: number) {
   const service = useAuthenticatedService(createLifeService);
@@ -113,7 +120,7 @@ export function useLifeValueSave(areaId: number) {
 
   return useCallback(async (metric: LifeMetric, period: string, value: LifeCellValue | undefined): LifeOutcome => {
     const result = value
-      ? await service.setValue(metric.id, period, value.notApplicable ? { notApplicable: true } : { value: value.value })
+      ? await service.setValue(metric.id, period, valueInput(value))
       : await service.clearValue(metric.id, period);
     if (!result.data) return result.error ?? 'lifeValueSaveFailed';
     queryClient.setQueryData<LifeValueList>(lifeValuesKey(areaId), (current) => {

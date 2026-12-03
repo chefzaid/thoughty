@@ -54,7 +54,7 @@ describePostgres('PostgreSQL Life ERP templates', () => {
     const socials = await metrics.describeArea(writerId, listed[4].id);
     expect(socials.subAreas.map((subArea) => subArea.name)).toEqual(['Dating', 'Friends and acquaintances', 'Family']);
     expect(socials.metrics.find((metric) => metric.name === 'Friendships')).toMatchObject({
-      type: 'rating', frequency: 'month', minValue: 1, maxValue: 5, subAreaId: socials.subAreas[1].id, position: 3,
+      type: 'rating', frequency: 'month', minValue: 1, maxValue: 5, subAreaId: socials.subAreas[1].id, position: 4,
     });
     await expect(values.set(writerId, result.metricIds[0], '2026-03', { value: 4 })).resolves.toMatchObject({ value: 4 });
     expect((await areas.list(otherId)).areas).toEqual([]);

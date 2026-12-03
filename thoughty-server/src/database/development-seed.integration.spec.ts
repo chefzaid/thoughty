@@ -52,10 +52,14 @@ describePostgres('Development seed on a migrated database', () => {
       (SELECT COUNT(*) FROM entries WHERE user_id = 1) AS entries,
       (SELECT COUNT(*) FROM user_follows) AS follows,
       (SELECT COUNT(*) FROM life_areas WHERE user_id = 1) AS areas,
-      (SELECT COUNT(*) FROM life_metric_values) AS life_values`);
+      (SELECT COUNT(*) FROM life_metric_values) AS life_values,
+      (SELECT COUNT(*) FROM life_metric_values WHERE choice_value IS NOT NULL) AS choices,
+      (SELECT COUNT(*) FROM life_metric_values WHERE text_value IS NOT NULL) AS texts`);
     expect(Number(counts.entries)).toBeGreaterThan(5000);
     expect(Number(counts.follows)).toBeGreaterThan(0);
     expect(Number(counts.areas)).toBe(8);
     expect(Number(counts.life_values)).toBeGreaterThan(1000);
+    expect(Number(counts.choices)).toBeGreaterThan(0);
+    expect(Number(counts.texts)).toBeGreaterThan(0);
   }, SEED_TIMEOUT_MS + 60_000);
 });

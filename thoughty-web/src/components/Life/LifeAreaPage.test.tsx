@@ -131,7 +131,7 @@ describe('LifeAreaPage', () => {
     expect(screen.getByLabelText('Tracked')).toBeDisabled();
     expect(screen.getByLabelText('Label for 5')).toHaveValue('Excellent');
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(formAlert('Edit Happiness')).toHaveTextContent('Some values already recorded fall outside this scale or range.'));
+    await waitFor(() => expect(formAlert('Edit Happiness')).toHaveTextContent('Some values already recorded fall outside this scale or range, or use an option you removed.'));
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(screen.getByText('Happiness saved.')).toBeInTheDocument());
   });

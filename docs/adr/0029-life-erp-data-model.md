@@ -47,7 +47,7 @@ Both are cheap compared with a schema per life.
   - the database check already lists every type the epic plans: `rating`, `number`, `duration`, `boolean`, `choice`, `frequency`, `trend`, `text`, `counter`, `formula`;
   - it also lists every frequency: `day`, `week`, `month`, `quarter`, `year`;
   - so a later slice adds a type by teaching the API, not by changing the table;
-  - slice 1's API accepts `rating` and `number`, monthly and yearly.
+  - slice 1's API accepted `rating` and `number`, monthly and yearly; slice 3's takes every type but `counter` and `formula`, at every frequency ([Metric types and frequencies](#metric-types-and-frequencies-shipped-in-slice-3)).
 - **Limits**: 50 areas per writer, and 20 sub-areas and 100 metrics per area. A create past a limit is refused (`400 LIFE_*_LIMIT_REACHED`), checked inside the insert's transaction so concurrent requests cannot pass it.
 - **Order**: `PUT …/order` takes every id of the list once and rewrites `position`. Anything else is `400 LIFE_ORDER_INVALID`.
 
@@ -59,7 +59,7 @@ Both are cheap compared with a schema per life.
   - they are read with the metric, never queried alone, and are bounded by the scale;
   - the web edits them on scales of up to 11 values, where one word per value is practical;
   - longer scales keep only the labels they already have.
-- Reusable **scale presets** shared between metrics (a later slice) become a `life_scales` table that a metric points to, with its own labels. A metric then reads its labels from the preset unless it has its own.
+- Reusable **scale presets** shared between metrics (slice 4) become a `life_scales` table that a metric points to, with its own labels. A metric then reads its labels from the preset unless it has its own.
 
 ### Periods
 
@@ -72,6 +72,7 @@ Both are cheap compared with a schema per life.
 - The API names periods as people do: `2026-03` and `2026` now, then `2026-Q1`, `2026-03-02` and so on. One `periodStartOf` and `periodNameOf` pair converts, and refuses any other shape or a year outside 1900 to 2100 (`400 LIFE_PERIOD_INVALID`).
 - Periods are **calendar periods in the writer's own calendar**, not instants, so a stored period never moves with a time zone. The zone decides only which period is *current*: the grid's latest year, and later what a check-in asks for. It uses the writer's day: today, the browser's zone through `writersToday`, as the rest of the app does; once the profile has a time zone, that zone. A `DATE` was chosen over a timestamp for exactly this.
 - **Week start**: a week is keyed by the day it starts on, Monday until the profile gains a week-start setting (planned with the epic's settings). Changing the week start later does not rekey stored weeks; they keep the day they began. The first month of the year (a later setting) works the same way: it is a grouping for averages, not a key.
+- **Names** (slice 3): a day is `2026-03-05`, a week the Monday it starts on (`2026-03-02`; any other day is `400 LIFE_PERIOD_INVALID`), a month `2026-03`, a quarter `2026-Q1`, a year `2026`.
 
 ### Values: no data, zero and not applicable
 
@@ -81,8 +82,8 @@ Both are cheap compared with a schema per life.
   - `not_applicable BOOLEAN` marks a period that does not apply;
   - a check keeps the two apart (`not_applicable = (number_value IS NULL)`).
 - Later types add their own nullable column next to these, each with a check tied to the metric's type:
-  - `text_value` for text metrics and free notes;
-  - `choice_value` for choice, frequency and trend metrics, keyed to the metric's options;
+  - `text_value` for text metrics and free notes (slice 3);
+  - `choice_value` for choice metrics, keyed to the metric's options (slice 3; frequency and trend went to `number_value` instead, see below);
   - `covered_share` for partial periods.
 - **Why typed columns, not one JSON blob:**
   - averages, distributions, min and max, correlations, formulas and rollups all run in SQL over `number_value` with ordinary indexes and `NUMERIC` precision, with no casting out of JSON on every read;
@@ -93,7 +94,7 @@ Both are cheap compared with a schema per life.
 - The three states never mix:
   - **No data**: no row. An empty cell, typed as nothing, `-` or `?`, removes the row (`DELETE …/values/:period`). Averages and counts leave it out.
   - **Zero**: a row with `number_value = 0`. It is a real measurement and counts.
-  - **Not applicable**: a row with `not_applicable = true`, typed `n/a`, `na` or the language's own word (« s.o. » in French). An example is a job rating in a month without a job. It is left out of averages, like no data, but it is not *missing*, so a later check-in will not ask for it. Start and end dates on metrics and areas (a later slice) will do the same for whole spans.
+  - **Not applicable**: a row with `not_applicable = true`, typed `n/a`, `na` or the language's own word (« s.o. » in French). An example is a job rating in a month without a job. It is left out of averages, like no data, but it is not *missing*, so a later check-in will not ask for it. Start and end dates on metrics and areas (slice 4) will do the same for whole spans.
 - A value outside the metric's range, a rating that is not a whole step, or more than six decimals is refused (`400 LIFE_VALUE_OUT_OF_RANGE`), and so is anything beyond ±10¹² (`400 VALIDATION_FAILED`). The web catches the same cases first and says why, in the writer's language.
 
 ### Versioning a metric
@@ -103,7 +104,7 @@ A change that would make recorded values mean something else is not an edit.
 - **Cosmetic changes** apply in place. These are the name, help text, labels, unit, direction and sub-area. Past values read the same, and a rename keeps the whole history.
 - **Type and frequency** stay as they are once a metric has values (`409 LIFE_METRIC_HAS_VALUES`); the web disables both fields and says why. Turning a monthly 1 to 5 rating into a weekly number would leave every stored value wrong.
 - **Scale and range** may change only if every value still fits (`409 LIFE_METRIC_VALUES_OUT_OF_RANGE`). Widening 1 to 5 into 1 to 10 is allowed. Narrowing it under recorded values is not.
-- **A real change of definition** (a later slice) is a new metric that **succeeds** the old one:
+- **A real change of definition** (slice 4) is a new metric that **succeeds** the old one:
   - the old metric is archived with its values and its definition;
   - a new metric gets `replaces_metric_id` pointing to it;
   - charts and averages join the two series end to end, each read with its own definition;
@@ -113,6 +114,21 @@ A change that would make recorded values mean something else is not an edit.
   - an archived metric keeps its values and is read-only (`409 LIFE_METRIC_ARCHIVED` on a value write), left out of the grids and listed under its area's archived metrics;
   - an archived area is only filed away: it keeps its metrics and values, still opens, and is listed apart;
   - deleting a metric or an area removes its values, after the web asks first.
+
+### Metric types and frequencies (shipped in slice 3)
+
+- **Frequencies**: every one the table allows: `day`, `week`, `month`, `quarter` and `year`.
+- **Types**, each with what its definition holds (checked by `resolveDefinition`, `400 LIFE_METRIC_SCALE_INVALID` otherwise):
+  - `duration`: its **unit of time** in `unit` (`minutes`, `hours`, `days`, `weeks`, `months` or `years`, hours unless given) and an optional range from zero. The value is the amount in that unit, so "12 months" stays 12 and a night of 7 h 30 is 7.5. The unit is the base unit the ADR asked for: a fixed base such as minutes would make months and years inexact. Like the type, the unit stays as it is once the metric has values (`409 LIFE_METRIC_HAS_VALUES`).
+  - `boolean` (yes or no): 1 or 0 in `number_value`, so a share of yes is an average.
+  - `frequency` (how often): a fixed scale from 0 (Never) to 4 (Many) in `number_value`.
+  - `trend`: a fixed scale from -2 (`--`, much worse than before) to 2 (`++`, much better) in `number_value`.
+  - `choice`: 2 to 20 **options** the writer writes, kept in `labels` as `{ value, label }` where `value` is the option's **key**, a whole number from 1 that never changes: renaming an option keeps every value recorded with it. The value is that key, in `choice_value`. Options keep the order given. Removing an option that values still use is `409 LIFE_METRIC_VALUES_OUT_OF_RANGE`, like a narrower range.
+  - `text`: up to 500 characters per period in `text_value`, under the privacy blur like every value.
+- **Why frequency and trend are numbers, not choices** (a change from the plan above): their scales are fixed and ordered, the same for every metric of the type, so they need no options of their own, and an average or a distribution of "how often" or of a trend means something. In `number_value`, slice 4's averages, distributions and charts take them as they take ratings. A choice is nominal (Solo, Partner, Friends): its keys are kept out of `number_value` so no sum or average ever takes them in. The words of yes or no, how often and the trends come from the reader's language, not from the metric, so a metric reads in French and in Spanish alike.
+- **The value columns**: `choice_value INTEGER` and `text_value VARCHAR(500)`, and the check now reads: a row that does not apply holds none of `number_value`, `choice_value` and `text_value`; any other row holds exactly one (`LifeErpValueTypes1792540800000`). Which column suits the metric's type is the API's check (`400 LIFE_VALUE_OUT_OF_RANGE`): a check cannot read the metric's row.
+- **The API**: `PUT …/values/:period` takes `value` (a number, or a choice's key) or `text`, or `notApplicable`; the answer and the list carry `value` and `text`. A metric of the writer's own added while applying a template stays a rating or a number, the types with nothing else to set.
+- **The grids** (web): the daily metrics share one month at a time, a row per day and a column per metric, with the months before and after a button away; a weekly metric has a row per ISO year and a column per ISO week (1 to 53, starting on Monday; week 53 only in the years that have one); a monthly one a column per month; a quarterly one a column per quarter; the yearly ones share one row of years. Every cell is a text field read out with its metric and period in full (Sleep, week 10 of 2026, from 2 March 2026) and described by its metric's legend, the words it takes (1 Push · 2 Pull, Yes · No, -- Much worse…), so a screen reader hears what to type. A cell takes a number (a duration in hours also `7:30` or `7h30`), or a word: an option's word, the start of only one, or its number in the list; yes and no in English, French or Spanish; a trend's mark, a number from -2 to 2 or its word. A trend's lone `-` is its mark for worse, not no data.
 
 ### Logs, fields and items (design only)
 
@@ -150,7 +166,7 @@ A change that would make recorded values mean something else is not an edit.
 - **Undo**: applying answers the ids it created (and how many areas and metrics it kept). `POST /api/life/templates/undo` takes those ids back, among the writer's own only: first the metrics without values, then the sub-areas and areas left with no metric. A metric with values recorded since, or an area the writer added a metric to, stays. Nothing is stored about an application, so no migration is needed; after the notice is closed, the writer removes areas one by one as usual.
 - **Onboarding**: `/life` with no area at all is the setup (a template, or areas picked one by one, then their metrics, untick some or add one's own). `/life/setup` offers the same later, with a note on each area the writer already has. It is also the place the first-run onboarding's "Track my life" choice can open once that choice exists.
 - **Development seed**: `npm run seed` applies the full example in English for `test`, with Life tracking on and values from January 2019 to last month (yearly metrics from 2016), deterministic, a few cells without data and the Work ratings not applicable for five months between two jobs (`scripts/lib/seed-life.ts`). `db:validate-seed` checks every value against its metric.
-- **What the Example Setup needs later**: the full example approximates the Example Setup with ratings and numbers. Quality levels, frequencies (Never to Very often) and hope scores are 1 to 5 ratings with those words; counts, money and body measures are numbers. Durations, markers, trends, free text, state spans, formulas (savings rate, lean mass, net worth), logs (trips, festivals, books, purchases, past relationships) and the salary simulator come with their slices; TODO.md › Example Setup says which.
+- **What the Example Setup needs later**: slice 2's full example approximated the Example Setup with ratings and numbers. Quality levels and hope scores stay 1 to 5 ratings with those words; counts, money and body measures are numbers. Version 2 (slice 3) uses the new types where the Example Setup asked: how often for alcohol, cigarettes and time with friends, trends for eyesight, skin and hair, a duration for time ill, yes or no for being in a relationship, a choice for the training program, and texts for a typical week and other health notes. Markers, state spans, formulas (savings rate, lean mass, net worth), logs (trips, festivals, books, purchases, past relationships) and the salary simulator come with their slices; TODO.md › Example Setup says which.
 
 ### Links to the rest of Thoughty
 
@@ -170,7 +186,7 @@ What already exists is linked, not copied:
 - **Privacy blur** covers what the writer recorded or wrote about it: values, area descriptions and help text. Names of areas and metrics and a scale's labels are definitions, not records, and stay readable, like diary names, so the page can still be found.
 - **Quiet mode** hides the numbers that measure the writer's activity: how many values a metric holds. It does not hide the values themselves, which are the writer's own data, as moods are.
 - Later, a sensitive area will be left off dashboards and the year in review.
-- The **data download** carries `lifeErp`: every area, archived ones included, with its sub-areas and metrics, each with its definition and every value (`periodStart`, `value`, `notApplicable`). A period with no data has no entry.
+- The **data download** carries `lifeErp`: every area, archived ones included, with its sub-areas and metrics, each with its definition (a choice's options in `labels`) and every value (`periodStart`, the period's first day; `value`, a number or a choice's key; `text`; `notApplicable`). A period with no data has no entry.
 - **Account erase** removes everything through `life_areas.user_id … ON DELETE CASCADE` and the cascades below it. The account purge spec checks it.
 - Life data is never sent to AI in slice 1. Later AI features follow the entry consent rules.
 
@@ -195,7 +211,8 @@ What already exists is linked, not copied:
 
 1. **Foundation (this ADR):** the Profile switch and flag; areas, sub-areas, rating and number metrics, monthly and yearly; grid entry; the download and erase.
 2. The development seed with the Example Setup, and the Life tracking onboarding with setup templates.
-3. More types and frequencies: weekly, quarterly and daily grids; duration, yes/no, choice, frequency and trend metrics; scale presets; start and end dates; metric succession.
-4. Scores and charts: averages, distributions and trend charts per metric and area.
-5. Logs and collections.
-6. Links to entries, tags and people, and the check-in screen.
+3. More types and frequencies (shipped): daily, weekly and quarterly grids; duration, yes/no, choice, frequency, trend and text metrics, with the templates and the seed using them.
+4. Scale presets, start and end dates on metrics and areas (by hand or from a life era), and metric succession. Split from slice 3 on 2026-12-03 to ship the types first.
+5. Scores and charts: averages, distributions and trend charts per metric and area.
+6. Logs and collections.
+7. Links to entries, tags and people, and the check-in screen.

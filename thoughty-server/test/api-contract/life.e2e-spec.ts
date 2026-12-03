@@ -1,8 +1,9 @@
 import { describeContract } from './contract-suite';
+import type { ApiErrorCode } from '@/common/errors';
 import type { ContractUser } from './contract-client';
 
 interface Area { id: number; name: string; position: number; archived: boolean; metricCount: number }
-interface Metric { id: number; name: string; valueCount: number; subAreaId: number | null; archived: boolean }
+interface Metric { id: number; name: string; valueCount: number; subAreaId: number | null; archived: boolean; minValue: number | null; maxValue: number | null }
 
 /** Life ERP over HTTP (ADR 0029): alice tracks her areas of life; bob is another writer, who never reaches them. */
 describeContract('life', (context) => {
@@ -63,12 +64,12 @@ describeContract('life', (context) => {
       as: alice, params: { id: health.id }, json: { name: 'Stress', type: 'rating', frequency: 'month', minValue: 5, maxValue: 1 }, status: 400, code: 'LIFE_METRIC_SCALE_INVALID',
     });
     await call('POST /api/life/areas/{id}/metrics', {
-      as: alice, params: { id: health.id }, json: { name: 'Steps', type: 'number', frequency: 'week' }, status: 400, code: 'VALIDATION_FAILED',
+      as: alice, params: { id: health.id }, json: { name: 'Steps', type: 'number', frequency: 'hour' }, status: 400, code: 'VALIDATION_FAILED',
     });
 
     const put = (id: number, period: string, json: object, status = 200) =>
       call('PUT /api/life/metrics/{id}/values/{period}', { as: alice, params: { id, period }, json, status });
-    expect((await put(mood.id, '2026-03', { value: 4 })).body).toEqual({ metricId: mood.id, period: '2026-03', value: 4, notApplicable: false });
+    expect((await put(mood.id, '2026-03', { value: 4 })).body).toEqual({ metricId: mood.id, period: '2026-03', value: 4, text: null, notApplicable: false });
     await put(mood.id, '2026-04', { notApplicable: true });
     await put(weight.id, '2026', { value: 0 });
     await call('PUT /api/life/metrics/{id}/values/{period}', { as: alice, params: { id: mood.id, period: '2026-05' }, json: { value: 9 }, status: 400, code: 'LIFE_VALUE_OUT_OF_RANGE' });
@@ -79,8 +80,8 @@ describeContract('life', (context) => {
     const listed = await call('GET /api/life/areas/{id}/values', { as: alice, params: { id: health.id }, status: 200 });
     expect(listed.body).toEqual({
       values: [
-        { metricId: mood.id, period: '2026-03', value: 4, notApplicable: false },
-        { metricId: weight.id, period: '2026', value: 0, notApplicable: false },
+        { metricId: mood.id, period: '2026-03', value: 4, text: null, notApplicable: false },
+        { metricId: weight.id, period: '2026', value: 0, text: null, notApplicable: false },
       ],
     });
 
@@ -99,8 +100,49 @@ describeContract('life', (context) => {
     const download = await call('GET /api/config/download-data', { as: alice, status: 200, contentType: /^application\/json/ });
     const downloaded = (download.body as { lifeErp: Array<{ name: string; metrics: unknown[] }> }).lifeErp.find((item) => item.name === 'Body');
     expect(downloaded?.metrics).toEqual([
-      expect.objectContaining({ name: 'Happiness', archivedAt: expect.any(String), values: [{ periodStart: '2026-03-01', value: 4, notApplicable: false, updatedAt: expect.any(String) }] }),
+      expect.objectContaining({ name: 'Happiness', archivedAt: expect.any(String), values: [{ periodStart: '2026-03-01', value: 4, text: null, notApplicable: false, updatedAt: expect.any(String) }] }),
     ]);
+  });
+
+  it('records durations, yes or no, choices, how often, trends and texts by day, week, quarter and year', async () => {
+    const { alice } = context;
+    const area = await areaOf(alice, 'Training');
+    const metric = async (json: object) => (await call('POST /api/life/areas/{id}/metrics', { as: alice, params: { id: area.id }, json, status: 201 })).body as Metric;
+    const sleep = await metric({ name: 'Sleep', type: 'duration', frequency: 'day', unit: 'hours', maxValue: 24 });
+    const gym = await metric({ name: 'Gym', type: 'boolean', frequency: 'day' });
+    const program = await metric({ name: 'Program', type: 'choice', frequency: 'week', labels: [{ value: 1, label: 'Push' }, { value: 2, label: 'Pull' }] });
+    const rest = await metric({ name: 'Rest', type: 'frequency', frequency: 'quarter' });
+    const form = await metric({ name: 'Form', type: 'trend', frequency: 'year' });
+    const notes = await metric({ name: 'Notes', type: 'text', frequency: 'week' });
+    expect([gym, rest, form].map((item) => [item.minValue, item.maxValue])).toEqual([[0, 1], [0, 4], [-2, 2]]);
+    await call('POST /api/life/areas/{id}/metrics', {
+      as: alice, params: { id: area.id }, json: { name: 'Mode', type: 'choice', frequency: 'month', labels: [{ value: 1, label: 'Solo' }] }, status: 400, code: 'LIFE_METRIC_SCALE_INVALID',
+    });
+
+    const put = (id: number, period: string, json: object, status = 200, code?: ApiErrorCode) =>
+      call('PUT /api/life/metrics/{id}/values/{period}', { as: alice, params: { id, period }, json, status, code });
+    await put(sleep.id, '2026-03-05', { value: 7.5 });
+    await put(gym.id, '2026-03-05', { value: 1 });
+    await put(program.id, '2026-03-02', { value: 2 });
+    await put(rest.id, '2026-Q1', { value: 3 });
+    await put(form.id, '2026', { value: -1 });
+    expect((await put(notes.id, '2026-03-02', { text: ' Deload week ' })).body).toMatchObject({ period: '2026-03-02', value: null, text: 'Deload week' });
+    await put(program.id, '2026-03-04', { value: 1 }, 400, 'LIFE_PERIOD_INVALID');
+    await put(program.id, '2026-03-09', { value: 7 }, 400, 'LIFE_VALUE_OUT_OF_RANGE');
+    await put(notes.id, '2026-03-09', { value: 7 }, 400, 'LIFE_VALUE_OUT_OF_RANGE');
+    await put(rest.id, '2026-Q5', { value: 1 }, 400, 'LIFE_PERIOD_INVALID');
+
+    const listed = (await call('GET /api/life/areas/{id}/values', { as: alice, params: { id: area.id }, status: 200 })).body as { values: Array<{ period: string; value: number | null; text: string | null }> };
+    expect(listed.values.map((value) => [value.period, value.value, value.text])).toEqual([
+      ['2026-03-05', 7.5, null], ['2026-03-05', 1, null], ['2026-03-02', 2, null], ['2026-Q1', 3, null], ['2026', -1, null], ['2026-03-02', null, 'Deload week'],
+    ]);
+    await call('PATCH /api/life/metrics/{id}', { as: alice, params: { id: program.id }, json: { labels: [{ value: 1, label: 'Push' }, { value: 3, label: 'Legs' }] }, status: 409, code: 'LIFE_METRIC_VALUES_OUT_OF_RANGE' });
+
+    const download = await call('GET /api/config/download-data', { as: alice, status: 200, contentType: /^application\/json/ });
+    const metrics = (download.body as { lifeErp: Array<{ name: string; metrics: Array<{ name: string; values: unknown[] }> }> }).lifeErp
+      .find((item) => item.name === 'Training')?.metrics ?? [];
+    expect(metrics.find((item) => item.name === 'Program')?.values).toEqual([expect.objectContaining({ periodStart: '2026-03-02', value: 2, text: null })]);
+    expect(metrics.find((item) => item.name === 'Notes')?.values).toEqual([expect.objectContaining({ periodStart: '2026-03-02', value: null, text: 'Deload week' })]);
   });
 
   it('offers setup templates in the writer’s language, applies a choice by merging and takes it back', async () => {

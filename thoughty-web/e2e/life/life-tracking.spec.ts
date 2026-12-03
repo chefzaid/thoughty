@@ -27,7 +27,7 @@ const LIFE: MockLifeOptions = {
       minValue: 0, maxValue: null, unit: 'kg', labels: [], position: 1, archived: false,
     },
   ],
-  values: [{ metricId: 1, period: '2026-03', value: 4, notApplicable: false }],
+  values: [{ metricId: 1, period: '2026-03', value: 4, text: null, notApplicable: false }],
 };
 
 async function openLife(page: Page, options: { language?: 'en' | 'fr' | 'es'; theme?: 'dark' | 'light'; life?: MockLifeOptions; tracking?: boolean } = {}) {

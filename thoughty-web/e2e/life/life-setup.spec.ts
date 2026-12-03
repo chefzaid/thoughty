@@ -16,7 +16,7 @@ const WORK: MockLifeOptions = {
     id: 1, areaId: 1, subAreaId: null, name: 'Stress', helpText: null, type: 'number', frequency: 'year', direction: 'lower',
     minValue: null, maxValue: null, unit: 'h', labels: [], position: 0, archived: false,
   }],
-  values: [{ metricId: 1, period: '2025', value: 40, notApplicable: false }],
+  values: [{ metricId: 1, period: '2025', value: 40, text: null, notApplicable: false }],
 };
 
 async function openLife(page: Page, options: { language?: 'en' | 'fr' | 'es'; theme?: 'dark' | 'light'; life?: MockLifeOptions } = {}) {
@@ -109,14 +109,14 @@ test.describe('Life tracking setup', () => {
     await page.getByRole('checkbox', { name: /Santé/ }).check();
     await page.getByRole('button', { name: 'Suivant : choisir les indicateurs' }).click();
     const health = page.getByRole('group', { name: 'Santé' });
-    await expect(health.getByRole('checkbox', { checked: true })).toHaveCount(15);
+    await expect(health.getByRole('checkbox', { checked: true })).toHaveCount(17);
     await expect(health.getByText('Corps · Note 1–5 · Annuel · Plus haut, c’est mieux').first()).toBeVisible();
     await health.getByRole('checkbox', { name: /Hallucinations/ }).uncheck();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Commencer le suivi' }).click();
 
-    await expect(page.getByText('Ajoutés : 1 domaine, 14 indicateurs.')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Domaines' }).getByText('14 indicateurs')).toBeVisible();
+    await expect(page.getByText('Ajoutés : 1 domaine, 16 indicateurs.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Domaines' }).getByText('16 indicateurs')).toBeVisible();
     expect(state.life.subAreas.map((subArea) => subArea.name)).toEqual(['Esprit', 'Corps', 'Substances']);
     await expectAccessible(page);
   });

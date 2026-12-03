@@ -5,8 +5,9 @@ interface DownloadQueryRunner {
 
 /**
  * The writer's Life ERP data for their data download (ADR 0029): every area in their order, archived ones included,
- * with its sub-areas and its metrics, each metric with its definition and every value it holds. A period without a
- * value has no data and is not listed; `notApplicable` marks a period that does not apply.
+ * with its sub-areas and its metrics, each metric with its definition (a choice's options in `labels`) and every value
+ * it holds: `value` (a number, or a choice's option key), `text` (a text metric's words) or `notApplicable`. A period
+ * without a value has no data and is not listed. `periodStart` is the period's first day (a week's Monday).
  */
 export async function collectLifeErpForDownload(runner: DownloadQueryRunner, userId: number) {
   return (await runner.query(
@@ -21,7 +22,8 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
                       'unit', m.unit, 'labels', m.labels, 'position', m.position, 'archivedAt', m.archived_at,
                       'createdAt', m.created_at, 'updatedAt', m.updated_at,
                       'values', (SELECT COALESCE(json_agg(json_build_object(
-                                          'periodStart', to_char(v.period_start, 'YYYY-MM-DD'), 'value', v.number_value,
+                                          'periodStart', to_char(v.period_start, 'YYYY-MM-DD'),
+                                          'value', COALESCE(v.number_value, v.choice_value), 'text', v.text_value,
                                           'notApplicable', v.not_applicable, 'updatedAt', v.updated_at)
                                         ORDER BY v.period_start), '[]'::json)
                                    FROM life_metric_values v WHERE v.metric_id = m.id))

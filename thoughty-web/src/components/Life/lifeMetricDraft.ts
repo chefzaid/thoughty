@@ -8,6 +8,16 @@ export const METRIC_LABEL_MAX_LENGTH = 40;
 export const MAX_SCALE_SPAN = 100;
 /** A scale with up to this many values offers a label field for each one. */
 export const MAX_LABELLED_VALUES = 11;
+/** How many options a choice offers. */
+export const CHOICE_OPTIONS = { min: 2, max: 20 } as const;
+/** The units of time a duration counts in, as the API names them; hours unless the writer chooses another. */
+export const DURATION_UNITS = ['minutes', 'hours', 'days', 'weeks', 'months', 'years'] as const;
+
+/** A choice's option as edited: its key once saved (null for a new one), and its word. */
+export interface OptionField {
+  readonly key: number | null;
+  readonly label: string;
+}
 
 /** The metric form's fields, as typed: numbers stay text until saved. */
 export interface MetricFields {
@@ -22,35 +32,45 @@ export interface MetricFields {
   minValue: string;
   maxValue: string;
   unit: string;
+  durationUnit: string;
   /** Each rating value's label, by value. */
   labels: Record<string, string>;
+  /** A choice's options, in their order. */
+  options: OptionField[];
 }
 
 /** A field the writer must fix, with the translation key of why. */
 export interface MetricProblem {
-  readonly field: 'name' | 'scale' | 'range';
+  readonly field: 'name' | 'scale' | 'range' | 'options';
   readonly key: string;
 }
 
 const text = (value: number | null) => (value === null ? '' : String(value));
+/** Types whose values have no better way: the form does not ask which way is better. */
+export const hasDirection = (type: LifeMetric['type']): boolean => type !== 'choice' && type !== 'text';
+/** Types with a range the writer may set. */
+export const hasRange = (type: LifeMetric['type']): boolean => type === 'number' || type === 'duration';
 
 /** The fields of a metric being edited, or a new rating from 1 to 5. */
 export function metricFields(metric: LifeMetric | undefined, subAreas: readonly LifeSubArea[]): MetricFields {
-  const rating = !metric || metric.type === 'rating';
+  const type = metric?.type ?? 'rating';
+  const rating = type === 'rating';
   const known = subAreas.some((subArea) => subArea.id === metric?.subAreaId);
   return {
     name: metric?.name ?? '',
-    type: metric?.type ?? 'rating',
+    type,
     frequency: metric?.frequency ?? 'month',
     subAreaId: known && metric?.subAreaId ? String(metric.subAreaId) : '',
     direction: metric?.direction ?? 'higher',
     helpText: metric?.helpText ?? '',
     scaleMin: rating ? text(metric?.minValue ?? 1) : '1',
     scaleMax: rating ? text(metric?.maxValue ?? 5) : '5',
-    minValue: rating ? '' : text(metric?.minValue ?? null),
-    maxValue: rating ? '' : text(metric?.maxValue ?? null),
-    unit: metric?.unit ?? '',
-    labels: Object.fromEntries((metric?.labels ?? []).map((label) => [String(label.value), label.label])),
+    minValue: hasRange(type) ? text(metric?.minValue ?? null) : '',
+    maxValue: hasRange(type) ? text(metric?.maxValue ?? null) : '',
+    unit: type === 'number' ? metric?.unit ?? '' : '',
+    durationUnit: type === 'duration' && metric?.unit ? metric.unit : 'hours',
+    labels: rating ? Object.fromEntries((metric?.labels ?? []).map((label) => [String(label.value), label.label])) : {},
+    options: type === 'choice' ? (metric?.labels ?? []).map((option) => ({ key: option.value, label: option.label })) : [{ key: null, label: '' }, { key: null, label: '' }],
   };
 }
 
@@ -68,8 +88,29 @@ export function scaleValues(fields: Pick<MetricFields, 'scaleMin' | 'scaleMax'>)
   return Array.from({ length: max - min + 1 }, (_, index) => min + index);
 }
 
-/** The first field the writer must fix, or the draft the API takes. */
-export function metricDraft(fields: MetricFields): { problem: MetricProblem } | { draft: LifeMetricDraft } {
+/**
+ * A choice's options as the API takes them: each kept option with its key, so its recorded values follow a rename;
+ * each new one with the next key after any the metric has had (`known`). Null when there are not 2 to 20 options with
+ * a word each, every word its own.
+ */
+export function choiceOptions(options: readonly OptionField[], known: readonly number[]): LifeMetricDraft['labels'] | null {
+  const filled = options.map((option) => ({ ...option, label: option.label.trim() })).filter((option) => option.label);
+  const words = new Set(filled.map((option) => option.label.toLocaleLowerCase()));
+  if (filled.length < CHOICE_OPTIONS.min || filled.length > CHOICE_OPTIONS.max || words.size !== filled.length) return null;
+  let next = Math.max(0, ...known, ...filled.map((option) => option.key ?? 0));
+  return filled.map((option) => ({ value: option.key ?? (next += 1), label: option.label }));
+}
+
+/** A range typed for a number or a duration: the bounds, or null when one is not a number or they are upside down. */
+function rangeOf(fields: MetricFields): { minValue: number | null; maxValue: number | null } | null {
+  const [minValue, maxValue] = [numberOf(fields.minValue), numberOf(fields.maxValue)];
+  if (Number.isNaN(minValue) || Number.isNaN(maxValue) || (minValue !== null && maxValue !== null && minValue > maxValue)) return null;
+  if (fields.type === 'duration' && [minValue, maxValue].some((bound) => bound !== null && bound < 0)) return null;
+  return { minValue, maxValue };
+}
+
+/** The first field the writer must fix, or the draft the API takes. `known` holds the option keys a choice has had. */
+export function metricDraft(fields: MetricFields, known: readonly number[] = []): { problem: MetricProblem } | { draft: LifeMetricDraft } {
   const name = fields.name.trim();
   if (!name) return { problem: { field: 'name', key: 'lifeMetricNameRequired' } };
   const common = {
@@ -77,20 +118,31 @@ export function metricDraft(fields: MetricFields): { problem: MetricProblem } | 
     type: fields.type,
     frequency: fields.frequency,
     subAreaId: fields.subAreaId ? Number(fields.subAreaId) : null,
-    direction: fields.direction,
+    direction: hasDirection(fields.type) ? fields.direction : 'neutral' as const,
     helpText: fields.helpText.trim() || null,
   };
-  if (fields.type === 'rating') {
-    const values = scaleValues(fields);
-    if (values.length === 0) return { problem: { field: 'scale', key: 'lifeMetricScaleInvalid' } };
-    const labels = values
-      .map((value) => ({ value, label: (fields.labels[String(value)] ?? '').trim() }))
-      .filter((label) => label.label);
-    return { draft: { ...common, minValue: values[0], maxValue: values.at(-1), unit: null, labels } };
+  const none = { minValue: null, maxValue: null, unit: null, labels: [] };
+  switch (fields.type) {
+    case 'rating': {
+      const values = scaleValues(fields);
+      if (values.length === 0) return { problem: { field: 'scale', key: 'lifeMetricScaleInvalid' } };
+      const labels = values
+        .map((value) => ({ value, label: (fields.labels[String(value)] ?? '').trim() }))
+        .filter((label) => label.label);
+      return { draft: { ...common, minValue: values[0], maxValue: values.at(-1), unit: null, labels } };
+    }
+    case 'number':
+    case 'duration': {
+      const range = rangeOf(fields);
+      if (!range) return { problem: { field: 'range', key: 'lifeMetricRangeInvalid' } };
+      const unit = fields.type === 'number' ? fields.unit.trim() || null : fields.durationUnit;
+      return { draft: { ...common, ...range, unit, labels: [] } };
+    }
+    case 'choice': {
+      const labels = choiceOptions(fields.options, known);
+      return labels ? { draft: { ...common, ...none, labels } } : { problem: { field: 'options', key: 'lifeMetricOptionsInvalid' } };
+    }
+    default:
+      return { draft: { ...common, ...none } };
   }
-  const [minValue, maxValue] = [numberOf(fields.minValue), numberOf(fields.maxValue)];
-  if (Number.isNaN(minValue) || Number.isNaN(maxValue) || (minValue !== null && maxValue !== null && minValue > maxValue)) {
-    return { problem: { field: 'range', key: 'lifeMetricRangeInvalid' } };
-  }
-  return { draft: { ...common, minValue, maxValue, unit: fields.unit.trim() || null, labels: [] } };
 }

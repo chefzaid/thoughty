@@ -1,20 +1,85 @@
 import type { LifeMetric } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
+import type { DURATION_UNITS } from './lifeMetricDraft';
 import { lifeNumberFormat } from './lifeValues';
 
 /** What decides a metric's summary: a metric of the writer's, or one a template offers. */
-export type LifeMetricShape = Pick<LifeMetric, 'type' | 'minValue' | 'maxValue' | 'unit' | 'direction' | 'frequency'>;
+export type LifeMetricShape = Pick<LifeMetric, 'type' | 'minValue' | 'maxValue' | 'unit' | 'direction' | 'frequency' | 'labels'>;
 
-/** What a metric is, in a line: its type and scale or unit, how often it is tracked, and which way is better. */
+/** Each type's name in the metric form and the summaries. */
+export const LIFE_TYPE_KEYS: Record<LifeMetric['type'], string> = {
+  rating: 'lifeMetricTypeRating',
+  number: 'lifeMetricTypeNumber',
+  duration: 'lifeMetricTypeDuration',
+  boolean: 'lifeMetricTypeBoolean',
+  choice: 'lifeMetricTypeChoice',
+  frequency: 'lifeMetricTypeFrequency',
+  trend: 'lifeMetricTypeTrend',
+  text: 'lifeMetricTypeText',
+};
+
+export const FREQUENCY_KEYS: Record<LifeMetric['frequency'], string> = {
+  day: 'lifeFrequencyDay',
+  week: 'lifeFrequencyWeek',
+  month: 'lifeFrequencyMonth',
+  quarter: 'lifeFrequencyQuarter',
+  year: 'lifeFrequencyYear',
+};
+
+/** The units of time a duration counts in, as the API names them, with their words. */
+export const DURATION_UNIT_KEYS: Record<(typeof DURATION_UNITS)[number], string> = {
+  minutes: 'lifeUnitMinutes',
+  hours: 'lifeUnitHours',
+  days: 'lifeUnitDays',
+  weeks: 'lifeUnitWeeks',
+  months: 'lifeUnitMonths',
+  years: 'lifeUnitYears',
+};
+
+/** A metric's unit as the reader reads it: a duration's unit of time in their words, a number's as written. */
+export function unitText(metric: Pick<LifeMetric, 'type' | 'unit'>, t: TranslationFunction): string | null {
+  if (metric.type === 'duration' && metric.unit) {
+    const key = (DURATION_UNIT_KEYS as Partial<Record<string, string>>)[metric.unit];
+    return key ? t(key).toLocaleLowerCase() : metric.unit;
+  }
+  return metric.type === 'number' ? metric.unit : null;
+}
+
+/** A metric's name with its unit, as a grid names it: Weight (kg), Sleep (hours). */
+export function metricCaption(metric: Pick<LifeMetric, 'name' | 'type' | 'unit'>, t: TranslationFunction): string {
+  const unit = unitText(metric, t);
+  return unit ? `${metric.name} (${unit})` : metric.name;
+}
+
+/**
+ * What a metric is, in a line: its type with its scale, unit or options, how often it is tracked, and which way is
+ * better (left out for a choice and a text, which have no better way).
+ */
 export function lifeMetricSummary(metric: LifeMetricShape, language: Language, t: TranslationFunction): string {
   const format = lifeNumberFormat(language);
   const range = metric.minValue !== null || metric.maxValue !== null
     ? `${metric.minValue === null ? '' : format(metric.minValue)}–${metric.maxValue === null ? '' : format(metric.maxValue)}`
     : '';
-  const kind = metric.type === 'rating'
-    ? t('lifeSummaryRating', { range })
-    : [t('lifeMetricTypeNumber'), metric.unit, range].filter(Boolean).join(' · ');
+  let kind: string;
+  switch (metric.type) {
+    case 'rating':
+      kind = t('lifeSummaryRating', { range });
+      break;
+    case 'number':
+      kind = [t('lifeMetricTypeNumber'), metric.unit, range].filter(Boolean).join(' · ');
+      break;
+    case 'duration':
+      kind = [t('lifeSummaryDuration', { unit: unitText(metric, t) ?? '' }), range].filter(Boolean).join(' · ');
+      break;
+    case 'choice':
+      kind = t('lifeSummaryChoice', { options: metric.labels.map((option) => option.label).join(', ') });
+      break;
+    default:
+      kind = t(LIFE_TYPE_KEYS[metric.type]);
+  }
   const direction = { higher: 'lifeDirectionHigher', lower: 'lifeDirectionLower', neutral: 'lifeDirectionNeutral' }[metric.direction];
-  return [kind, t(metric.frequency === 'month' ? 'lifeFrequencyMonth' : 'lifeFrequencyYear'), t(direction)].join(' · ');
+  const showsDirection = metric.type !== 'choice' && metric.type !== 'text';
+  return [kind, t(FREQUENCY_KEYS[metric.frequency]), ...(showsDirection ? [t(direction)] : [])].join(' · ');
 }
+

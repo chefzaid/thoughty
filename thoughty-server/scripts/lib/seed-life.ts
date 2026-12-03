@@ -3,8 +3,10 @@
  * of the catalogue, in English) applied to test (1), with values from January 2019 to last month for the monthly
  * metrics and from 2016 for the yearly ones. Values are deterministic: each metric follows its own slow trend with
  * some noise; about one cell in twenty is left without data, the Work ratings are not applicable for the five months
- * between two jobs in 2020, and the current month (and year) is left to fill in.
+ * between two jobs in 2020, and the current month (and year) is left to fill in. Every type has values: yes or no
+ * months in a relationship, how often, trends, days ill, the training program chosen each month, and a few texts.
  */
+import { LIFE_TEXT_VALUE_MAX_LENGTH } from '../../src/modules/life/dto';
 import { definitionOf, resolveDefinition, valueFits } from '../../src/modules/life/life-metric-definition';
 import { storedDefinition } from '../../src/modules/life/life-metrics.service';
 import {
@@ -26,7 +28,10 @@ const BETWEEN_JOBS = new Set(['2020-04', '2020-05', '2020-06', '2020-07', '2020-
 export interface LifeSeedValue {
     metric: string;
     period: string;
+    /** The number or the choice's option key; null with no text when the period does not apply. */
     value: number | null;
+    /** A text metric's words. */
+    text?: string;
 }
 
 export interface LifeSeed {
@@ -84,6 +89,37 @@ const NUMBERS: Record<string, NumberShape> = {
     'assets/real-estate': ({ year }) => (year < 2022 ? 0 : 245000 + (year - 2022) * 6000),
     'assets/money-lent': ({ year }, rng) => (year % 3 === 0 ? round(range(rng, 300, 2500), -2) : 0),
     'assets/debts': ({ year }) => (year < 2022 ? 0 : 210000 - (year - 2022) * 9000),
+};
+
+/** Months in a relationship, for yes or no: from the first month to the last, both included. */
+const RELATIONSHIPS = [['2019-03', '2020-06'], ['2021-09', '2023-02'], ['2024-05', '2099-12']];
+
+/** How the example's other types move: yes (1) or no (0), how often (0 to 4), a trend (-2 to 2), days, an option key. */
+const OTHERS: Record<string, (moment: Moment, rng: Rng, period: string) => number> = {
+    'socials/in-relationship': (_moment, _rng, period) => Number(RELATIONSHIPS.some(([from, to]) => period >= from && period <= to)),
+    'socials/friend-events': ({ month }, rng) => Math.min(4, Math.floor(range(rng, 1, month === 7 || month === 12 ? 5 : 4))),
+    'health/alcohol': ({ progress }, rng) => Math.max(0, Math.min(4, Math.round(3 - 2 * progress + spread(rng, 1)))),
+    'health/cigarettes': ({ year }) => (year < 2019 ? 3 : year < 2021 ? 1 : 0),
+    'health/eyesight': ({ year }) => (year % 3 === 0 ? -1 : 0),
+    'health/skin': (_moment, rng) => Math.round(spread(rng, 3)),
+    'health/hair': ({ year }, rng) => (year >= 2022 ? -1 : Math.round(spread(rng, 2))),
+    'health/time-ill': (_moment, rng) => Math.floor(range(rng, 0, 18)),
+    // Full body, then push, pull, legs; cardio in the summer, and a rest month each winter
+    'workout/program': ({ year, month }) => (month === 1 ? 5 : month === 7 || month === 8 ? 4 : year < 2022 ? 1 : 3),
+};
+
+/** A few years' texts; the others are left without data. */
+const TEXTS: Record<string, Record<string, string>> = {
+    'passions/typical-week': {
+        2019: 'Mon and Thu lifting, Wed band practice, Sat long run.',
+        2022: 'Mon, Wed, Fri lifting; Tue DJ practice; Sun hike.',
+        2025: 'Mon to Fri a short run before work, Sat climbing, Sun hike.',
+    },
+    'health/health-notes': {
+        2018: 'Started physiotherapy for the left knee.',
+        2021: 'Glasses for reading since March.',
+        2024: 'Hay fever worse than usual in May and June.',
+    },
 };
 
 /** Totals worked out from the month's other values, once those are known. */
@@ -152,12 +188,17 @@ export function buildLifeSeed(today: string): LifeSeed {
             }
             const shape = ratingShape(key, metric);
             let drift = 0;
+            if (metric.type === 'text') {
+                values.set(key, Object.entries(TEXTS[key] ?? {}).map(([period, text]) => ({ metric: key, period, value: null, text })));
+                continue;
+            }
             const series = periodsOf(metric, today).flatMap(({ period, moment }): LifeSeedValue[] => {
                 drift = Math.max(-0.2, Math.min(0.2, drift + spread(rng, 0.08)));
                 if (area.key === 'work' && BETWEEN_JOBS.has(period)) return [{ metric: key, period, value: null }];
-                const value = metric.type === 'rating'
-                    ? ratingValue(metric, shape, moment, drift, rng)
-                    : (NUMBERS[key] ?? ((_moment: Moment, random: Rng) => Math.floor(range(random, 0, 10))))(moment, rng);
+                let value: number;
+                if (metric.type === 'rating') value = ratingValue(metric, shape, moment, drift, rng);
+                else if (OTHERS[key]) value = OTHERS[key](moment, rng, period);
+                else value = (NUMBERS[key] ?? ((_moment: Moment, random: Rng) => Math.floor(range(random, 0, 10))))(moment, rng);
                 const totals = byPeriod.get(period) ?? new Map<string, number>();
                 totals.set(key, value);
                 byPeriod.set(period, totals);
@@ -178,13 +219,14 @@ export function buildLifeSeed(today: string): LifeSeed {
     return { areas, values };
 }
 
-/** Every seeded value that its metric would refuse, as `area/metric period value`. */
+/** Every seeded value that its metric would refuse, as `area/metric period value`: a number off its definition, or a text for another type. */
 export function findInvalidLifeValues(seed: LifeSeed): string[] {
     return seed.areas.flatMap((area) => area.metrics.flatMap((metric) => {
         const definition = definitionOf(storedDefinition(resolveDefinition(null, { ...metric, labels: metric.labels })));
-        return (seed.values.get(`${area.key}/${metric.key}`) ?? [])
-            .filter((item) => item.value !== null && !valueFits(definition, item.value))
-            .map((item) => `${item.metric} ${item.period} ${item.value}`);
+        const refused = (item: LifeSeedValue) => (item.text === undefined
+            ? item.value !== null && !valueFits(definition, item.value)
+            : metric.type !== 'text' || item.value !== null || item.text.length === 0 || item.text.length > LIFE_TEXT_VALUE_MAX_LENGTH);
+        return (seed.values.get(`${area.key}/${metric.key}`) ?? []).filter(refused).map((item) => `${item.metric} ${item.period} ${item.value ?? item.text}`);
     }));
 }
 
@@ -218,19 +260,22 @@ export async function insertLife(seed: LifeSeed): Promise<void> {
                 [areaId, metric.subArea ? subAreaIds.get(metric.subArea) ?? null : null, metric.name, metric.helpText, definition.type, metric.frequency,
                     metric.direction, definition.minValue, definition.maxValue, definition.unit, JSON.stringify(definition.labels), position],
             );
-            await insertValues(metricId, seed.values.get(`${area.key}/${metric.key}`) ?? []);
+            await insertValues(metricId, definition.type === 'choice', seed.values.get(`${area.key}/${metric.key}`) ?? []);
         }
     }
 }
 
-async function insertValues(metricId: number, values: readonly LifeSeedValue[]): Promise<void> {
+/** Writes a metric's values: numbers, a choice's option keys, or texts; neither for a period that does not apply. */
+async function insertValues(metricId: number, choice: boolean, values: readonly LifeSeedValue[]): Promise<void> {
+    const columns = ['metric_id', 'period_start', 'number_value', 'choice_value', 'text_value', 'not_applicable'];
     for (let start = 0; start < values.length; start += 500) {
         const batch = values.slice(start, start + 500);
         const parameters: unknown[] = [];
         const rows = batch.map((item, row) => {
-            parameters.push(metricId, periodStart(item.period), item.value === null ? null : String(item.value), item.value === null);
-            return `($${row * 4 + 1}, $${row * 4 + 2}, $${row * 4 + 3}, $${row * 4 + 4})`;
+            const number = item.value === null || choice ? null : String(item.value);
+            parameters.push(metricId, periodStart(item.period), number, choice ? item.value : null, item.text ?? null, item.value === null && item.text === undefined);
+            return `(${columns.map((_, column) => `$${row * columns.length + column + 1}`).join(', ')})`;
         });
-        await query(`INSERT INTO life_metric_values (metric_id, period_start, number_value, not_applicable) VALUES ${rows.join(', ')}`, parameters);
+        await query(`INSERT INTO life_metric_values (${columns.join(', ')}) VALUES ${rows.join(', ')}`, parameters);
     }
 }

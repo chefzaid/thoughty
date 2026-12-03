@@ -98,6 +98,17 @@ describe('localizeLifeTemplates', () => {
       .toMatchObject({ unit: 'kg', minValue: 0, maxValue: 500, helpText: null, subArea: 'body' });
   });
 
+  it('gives a choice its options keyed from 1, the fixed scales their range, and keeps a duration’s unit of time as the API names it', () => {
+    const spanish = localizeLifeTemplates('es');
+    const metric = (area: string, key: string) => spanish.areas.find((item) => item.key === area)?.metrics.find((item) => item.key === key);
+    expect(metric('workout', 'program')).toMatchObject({ type: 'choice', minValue: null, maxValue: null, labels: expect.arrayContaining([{ value: 5, label: 'Descanso' }]) });
+    expect(metric('health', 'time-ill')).toMatchObject({ type: 'duration', unit: 'days', minValue: 0 });
+    expect(metric('health', 'alcohol')).toMatchObject({ type: 'frequency', minValue: 0, maxValue: 4, labels: [] });
+    expect(metric('health', 'skin')).toMatchObject({ type: 'trend', minValue: -2, maxValue: 2 });
+    expect(metric('socials', 'in-relationship')).toMatchObject({ type: 'boolean', minValue: 0, maxValue: 1 });
+    expect(metric('passions', 'typical-week')).toMatchObject({ type: 'text', minValue: null, maxValue: null, unit: null });
+  });
+
   it('lists every metric of an area for a template that names none', () => {
     const english = localizeLifeTemplates('en');
     const example = lifeTemplateChoices(english, 'full-example');

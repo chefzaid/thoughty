@@ -14,7 +14,7 @@ export type LifeMetricLabel = Schemas['LifeMetricLabelDto'];
 export type LifeAreaDetail = Schemas['LifeAreaDetailResponseDto'];
 export type LifeValue = Schemas['LifeValueResponseDto'];
 export type LifeValueList = Schemas['LifeValueListResponseDto'];
-/** A period's value as sent: a number, or not applicable. No data is `clearValue`. */
+/** A period's value as sent: a number (a choice's option key), a text metric's words, or not applicable. No data is `clearValue`. */
 export type LifeValueInput = Schemas['SetLifeValueDto'];
 export type LifeTemplateCatalog = Schemas['LifeTemplateListResponseDto'];
 export type LifeTemplate = Schemas['LifeTemplateDto'];
@@ -33,7 +33,8 @@ const json = (body: unknown) => ({ headers: { 'Content-Type': 'application/json'
 
 /**
  * Life tracking (`/api/life`, ADR 0029): the writer's areas, their sub-areas and metrics, and the values recorded for
- * each period (`YYYY-MM` for a monthly metric, `YYYY` for a yearly one). Errors are translation keys, or the API's coded reason.
+ * each period (`YYYY-MM-DD` for a day or a week's Monday, `YYYY-MM` for a month, `YYYY-Qn` for a quarter, `YYYY` for a
+ * year). Errors are translation keys, or the API's coded reason.
  */
 export const createLifeService = (authFetch: AuthFetchFunction) => {
   return {

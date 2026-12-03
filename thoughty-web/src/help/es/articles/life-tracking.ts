@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Sigue los ámbitos de tu vida',
-  summary: 'Sigue los ámbitos de tu vida, como Salud, Trabajo o Amigos, con tus propias puntuaciones y cifras cada mes o cada año.',
+  summary: 'Sigue los ámbitos de tu vida, como Salud, Trabajo o Amigos, con tus propias puntuaciones, números, duraciones, sí o no, opciones, tendencias y textos, cada día, semana, mes, trimestre o año.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -37,7 +37,7 @@ const article: HelpArticle = {
     {
       heading: 'Elige los indicadores y empieza',
       steps: [
-        'Desmarca los indicadores que no quieras. Cada uno dice qué es: una puntuación o un número, con qué frecuencia se sigue y en qué sentido es mejor.',
+        'Desmarca los indicadores que no quieras. Cada uno dice qué es: su tipo, con qué frecuencia se sigue y en qué sentido es mejor.',
         'Para seguir algo tuyo, escribe su nombre en **Tu propio indicador**, elige una puntuación del 1 al 5 o un número, mensual o anual, y pulsa **Añadir**.',
         'Pulsa **Empezar el seguimiento**.',
       ],
@@ -71,18 +71,25 @@ const article: HelpArticle = {
       heading: 'Elige qué seguir',
       steps: [
         'Abre un ámbito y pulsa **Añadir un indicador**.',
-        'Elige una **Puntuación**, en una escala del 1 al 5 salvo que elijas otra, con una etiqueta por puntuación si quieres, o un **Número**, con una **Unidad** y valores mínimo y máximo opcionales.',
-        'Elige si es **Mensual** o **Anual**, en qué sentido es mejor, y escribe una **Ayuda (opcional)** que diga qué significa cada puntuación.',
+        'Elige su **Tipo**: una **Puntuación**, en una escala del 1 al 5 salvo que elijas otra, con una etiqueta por puntuación si quieres; un **Número**, con una **Unidad** y valores mínimo y máximo opcionales; una **Duración**, **Contado en** minutos, horas, días, semanas, meses o años; **Sí o no**; una **Opción** entre **Opciones** que escribes; una **Frecuencia**, de Nunca a Mucho; una **Tendencia**, de `--` (mucho peor que antes) a `++` (mucho mejor); o un **Texto**, unas palabras para cada periodo.',
+        'Elige si es **Diario**, **Semanal**, **Mensual**, **Trimestral** o **Anual**, en qué sentido es mejor, y escribe una **Ayuda (opcional)** que diga qué significa cada valor.',
         'Pulsa **Añadir indicador**.',
       ],
+      screenshot: {
+        id: 'life-tracking-choice',
+        alt: 'El formulario de un indicador Opción semanal llamado Compañía, con sus cuatro opciones, Solo, En pareja, Amigos y Familia, cada una con un botón para quitarla, y Añadir una opción debajo.',
+        caption: 'Una opción, con tus propias respuestas.',
+      },
       paragraphs: [
-        'En cuanto un indicador tiene valores, su tipo y su frecuencia ya no cambian. Archiva un indicador que dejes de seguir: sus valores se conservan.',
+        'Cambiar el nombre de una opción conserva los valores registrados con ella. Una opción en uso no se puede quitar hasta cambiar sus valores.',
+        'En cuanto un indicador tiene valores, su tipo, su frecuencia y la unidad de una duración ya no cambian. Archiva un indicador que dejes de seguir: sus valores se conservan.',
       ],
     },
     {
       heading: 'Rellena la cuadrícula',
       paragraphs: [
-        'Cada indicador mensual tiene una cuadrícula con una fila por año y una columna por mes; los indicadores anuales comparten una fila de años. Escribe un valor y pasa a otra celda para guardarlo.',
+        'Cada indicador tiene una cuadrícula que sigue su frecuencia. Los indicadores diarios comparten una cuadrícula de un mes, una fila por día, con botones para ir al mes anterior o siguiente. Un indicador semanal tiene una fila por año y una columna por semana (las semanas empiezan el lunes); uno mensual una columna por mes; uno trimestral una columna por trimestre. Los indicadores anuales comparten una fila de años. Escribe un valor y pasa a otra celda para guardarlo.',
+        'Escribe un número para una puntuación, un número o una duración: una duración en horas también admite horas y minutos, como `7:30` o `7h30`. Para los demás tipos, escribe la palabra, su comienzo o su número en la lista bajo la cuadrícula: `sí` o `no`, `a menudo`, `2` para la segunda opción, o el signo de una tendencia, `--`, `-`, `=`, `+` o `++`. Un texto admite hasta 500 caracteres.',
         'Deja una celda vacía cuando no haya datos: no es cero. Escribe `n/a` cuando el periodo no aplique, como un indicador de trabajo en un mes sin empleo.',
         'Muévete entre celdas con las flechas. Intro guarda y baja, y Escape vuelve a lo guardado. Un valor que no encaja se queda en su celda, marcado, con el motivo debajo de la cuadrícula.',
       ],
@@ -92,6 +99,17 @@ const article: HelpArticle = {
         caption: 'Una puntuación mensual: las celdas vacías no tienen datos.',
       },
     },
+    {
+      heading: 'Sigue algo cada día',
+      paragraphs: [
+        'Los indicadores diarios, como las horas de sueño o un paseo al aire libre, se rellenan un mes cada vez: los valores de un día en fila, los de un indicador en columna. La fila de hoy espera a que acabe el día.',
+      ],
+      screenshot: {
+        id: 'life-tracking-daily',
+        alt: 'La cuadrícula diaria de mayo de 2026 con dos indicadores, Noches en horas y Paseo al aire libre: los trece primeros días tienen horas como 7:30 y Sí o No, y el 14 sigue vacío.',
+        caption: 'Los indicadores diarios, un mes cada vez.',
+      },
+    },
   ],
   tips: [
     'Las plantillas se escriben en el idioma de la aplicación en el momento de añadirlas. Sus indicadores de dinero van en € en español y en francés, y en $ en inglés: cambia la unidad del indicador si usas otra moneda.',
@@ -99,7 +117,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'Puedes tener hasta 50 ámbitos, y 20 subámbitos y 100 indicadores en cada ámbito.',
-    'Primero llegan las puntuaciones y los números, mensuales o anuales; otros tipos, revisiones y gráficos llegarán después.',
+    'Las escalas compartidas entre indicadores, las fechas de inicio y fin, redefinir un indicador, las revisiones y los gráficos llegarán después.',
   ],
 };
 

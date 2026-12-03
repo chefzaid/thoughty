@@ -16048,7 +16048,7 @@ export interface components {
          */
         LifeMetricLabelDto: {
             /**
-             * @description A value of the rating’s scale
+             * @description A value of the rating’s scale, or a choice option’s key (a whole number from 1, kept when the option is renamed)
              * @example 5
              */
             value: number;
@@ -16094,12 +16094,12 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type: "rating" | "number";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text";
             /**
              * @example month
              * @enum {string}
              */
-            frequency: "month" | "year";
+            frequency: "day" | "week" | "month" | "quarter" | "year";
             /**
              * @example higher
              * @enum {string}
@@ -16117,7 +16117,7 @@ export interface components {
             maxValue: number | null;
             /** @example null */
             unit: string | null;
-            /** @description By value */
+            /** @description A rating’s words or a choice’s options, by value */
             labels: components["schemas"]["LifeMetricLabelDto"][];
             /**
              * @description Its place in the area, from 0
@@ -16275,12 +16275,12 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type: "rating" | "number";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text";
             /**
              * @example month
              * @enum {string}
              */
-            frequency: "month" | "year";
+            frequency: "day" | "week" | "month" | "quarter" | "year";
             /**
              * @description The area’s sub-area it is grouped under; null for none
              * @example 7
@@ -16296,22 +16296,22 @@ export interface components {
             direction?: "higher" | "lower" | "neutral";
             /**
              * Format: double
-             * @description The lowest value: a rating’s scale starts there (1 when left out), whole; a number’s is optional
+             * @description The lowest value: a rating’s scale starts there (1 when left out), whole; a number’s or a duration’s is optional; the other types have a fixed scale or none
              * @example 1
              */
             minValue?: number | null;
             /**
              * Format: double
-             * @description The highest value: a rating’s scale ends there (5 when left out), whole; a number’s is optional
+             * @description The highest value: a rating’s scale ends there (5 when left out), whole; a number’s or a duration’s is optional
              * @example 1
              */
             maxValue?: number | null;
             /**
-             * @description A number’s unit; a rating has none
+             * @description A number’s unit; a duration’s unit of time (minutes, hours, days, weeks, months, years; hours when left out); the other types have none
              * @example kg
              */
             unit?: string | null;
-            /** @description A rating’s words for some values of its scale, one each; a number has none */
+            /** @description A rating’s words for some values of its scale, one each; a choice’s options (2 to 20), each with its own key; the other types have none */
             labels?: components["schemas"]["LifeMetricLabelDto"][];
         };
         /**
@@ -16319,6 +16319,7 @@ export interface components {
          *       "metricId": 12,
          *       "period": "2026-03",
          *       "value": 4,
+         *       "text": null,
          *       "notApplicable": false
          *     }
          */
@@ -16326,16 +16327,21 @@ export interface components {
             /** @example 12 */
             metricId: number;
             /**
-             * @description `YYYY-MM` for a monthly metric, `YYYY` for a yearly one
+             * @description `YYYY-MM-DD` for a daily metric, the Monday a week starts on (`YYYY-MM-DD`) for a weekly one, `YYYY-MM` for a monthly one, `YYYY-Qn` for a quarterly one, `YYYY` for a yearly one
              * @example 2026-03
              */
             period: string;
             /**
              * Format: double
-             * @description Null when not applicable
+             * @description The number or the choice’s option key; null for a text or when not applicable
              * @example 4
              */
             value: number | null;
+            /**
+             * @description A text metric’s words; null otherwise
+             * @example null
+             */
+            text: string | null;
             /** @example false */
             notApplicable: boolean;
         };
@@ -16346,6 +16352,7 @@ export interface components {
          *           "metricId": 12,
          *           "period": "2026-03",
          *           "value": 4,
+         *           "text": null,
          *           "notApplicable": false
          *         }
          *       ]
@@ -16382,12 +16389,12 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type?: "rating" | "number";
+            type?: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text";
             /**
              * @example month
              * @enum {string}
              */
-            frequency?: "month" | "year";
+            frequency?: "day" | "week" | "month" | "quarter" | "year";
             /**
              * @description The area’s sub-area it is grouped under; null for none
              * @example 7
@@ -16403,22 +16410,22 @@ export interface components {
             direction?: "higher" | "lower" | "neutral";
             /**
              * Format: double
-             * @description The lowest value: a rating’s scale starts there (1 when left out), whole; a number’s is optional
+             * @description The lowest value: a rating’s scale starts there (1 when left out), whole; a number’s or a duration’s is optional; the other types have a fixed scale or none
              * @example 1
              */
             minValue?: number | null;
             /**
              * Format: double
-             * @description The highest value: a rating’s scale ends there (5 when left out), whole; a number’s is optional
+             * @description The highest value: a rating’s scale ends there (5 when left out), whole; a number’s or a duration’s is optional
              * @example 1
              */
             maxValue?: number | null;
             /**
-             * @description A number’s unit; a rating has none
+             * @description A number’s unit; a duration’s unit of time (minutes, hours, days, weeks, months, years; hours when left out); the other types have none
              * @example kg
              */
             unit?: string | null;
-            /** @description A rating’s words for some values of its scale, one each; a number has none */
+            /** @description A rating’s words for some values of its scale, one each; a choice’s options (2 to 20), each with its own key; the other types have none */
             labels?: components["schemas"]["LifeMetricLabelDto"][];
             /** @description True archives the metric (its values are kept), false tracks it again */
             archived?: boolean;
@@ -16426,16 +16433,22 @@ export interface components {
         /**
          * @example {
          *       "value": 4,
+         *       "text": "Moved to Lisbon",
          *       "notApplicable": false
          *     }
          */
         SetLifeValueDto: {
             /**
              * Format: double
-             * @description The number recorded, up to 6 decimals: a whole value of a rating’s scale, or a number within its range; required unless not applicable
+             * @description Up to 6 decimals: a whole value of a rating’s scale, a number or a duration (in the metric’s unit) within its range, 1 for yes and 0 for no, how often from 0 (Never) to 4 (Many), a trend from -2 (`--`) to 2 (`++`), or a choice’s option key; required unless not applicable or a text
              * @example 4
              */
             value?: number | null;
+            /**
+             * @description A text metric’s words, trimmed
+             * @example Moved to Lisbon
+             */
+            text?: string | null;
             /**
              * @description True: the period does not apply (no value). Not the same as no data or zero
              * @example false
@@ -16493,12 +16506,12 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type: "rating" | "number";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text";
             /**
              * @example month
              * @enum {string}
              */
-            frequency: "month" | "year";
+            frequency: "day" | "week" | "month" | "quarter" | "year";
             /**
              * @example higher
              * @enum {string}
@@ -16514,9 +16527,12 @@ export interface components {
              * @example 5
              */
             maxValue: number | null;
-            /** @example null */
+            /**
+             * @description A number’s unit, or a duration’s unit of time
+             * @example null
+             */
             unit: string | null;
-            /** @description By value */
+            /** @description A rating’s words or a choice’s options, by value */
             labels: components["schemas"]["LifeMetricLabelDto"][];
         };
         /**
@@ -16708,7 +16724,7 @@ export interface components {
              * @example month
              * @enum {string}
              */
-            frequency: "month" | "year";
+            frequency: "day" | "week" | "month" | "quarter" | "year";
         };
         /**
          * @example {
@@ -39210,6 +39226,7 @@ export interface operations {
                      *           "metricId": 12,
                      *           "period": "2026-03",
                      *           "value": 4,
+                     *           "text": null,
                      *           "notApplicable": false
                      *         }
                      *       ]
@@ -39469,6 +39486,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "value": 4,
+                 *       "text": "Moved to Lisbon",
                  *       "notApplicable": false
                  *     }
                  */
@@ -39487,6 +39505,7 @@ export interface operations {
                      *       "metricId": 12,
                      *       "period": "2026-03",
                      *       "value": 4,
+                     *       "text": null,
                      *       "notApplicable": false
                      *     }
                      */

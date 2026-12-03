@@ -1,17 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { LifeMetric } from '../../services/api';
-import {
-  checkLifeValue,
-  lifeCellKey,
-  lifeNumberFormat,
-  lifeValueText,
-  monthPeriod,
-  parseLifeValue,
-  periodYear,
-  ratingLabel,
-  yearPeriod,
-} from './lifeValues';
+import { checkLifeValue, lifeCellKey, lifeNumberFormat, parseLifeValue } from './lifeValues';
 
 const rating: LifeMetric = {
   id: 6, areaId: 1, subAreaId: null, name: 'Happiness', helpText: null, type: 'rating', frequency: 'month', direction: 'higher',
@@ -55,21 +45,10 @@ describe('lifeValues', () => {
     expect(checkLifeValue(weight, 2e12, format)).toEqual({ key: 'lifeValueTooLarge' });
   });
 
-  it('writes a cell as the reader reads numbers', () => {
-    expect(lifeValueText(undefined, format, 'n/a')).toBe('');
-    expect(lifeValueText({ value: null, notApplicable: true }, format, 'n/a')).toBe('n/a');
-    expect(lifeValueText({ value: 0, notApplicable: false }, format, 'n/a')).toBe('0');
-    expect(lifeValueText({ value: 1250.5, notApplicable: false }, lifeNumberFormat('fr'), 's.o.')).toBe('1250,5');
-  });
-
-  it('names periods and finds a rating’s label', () => {
-    expect(monthPeriod(2026, 3)).toBe('2026-03');
-    expect(yearPeriod(2026)).toBe('2026');
-    expect(periodYear('2026-03')).toBe(2026);
+  it('keys a metric’s value by its period, and checks a duration from zero up', () => {
     expect(lifeCellKey(6, '2026')).toBe('6:2026');
-    expect(ratingLabel(rating, 5)).toBe('Excellent');
-    expect(ratingLabel(rating, 4)).toBeNull();
-    expect(ratingLabel(rating, null)).toBeNull();
-    expect(ratingLabel(weight, 5)).toBeNull();
+    const sleep = { ...weight, type: 'duration' as const, minValue: null, unit: 'hours' };
+    expect(checkLifeValue(sleep, -1, format)).toEqual({ key: 'lifeValueAtLeast', params: { min: '0' } });
+    expect(checkLifeValue(sleep, 7.5, format)).toBeNull();
   });
 });

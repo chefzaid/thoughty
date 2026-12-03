@@ -1,0 +1,46 @@
+/* The grids of slice 3: cells that take words, periods a year does not have, the daily grid's months, choice options */
+/* A column a metric's name makes wider than its cells takes their colour */
+.life-grid td {
+  background: var(--life-input);
+}
+
+.life-grid .life-cell.life-cell--words {
+  width: 7.5rem;
+  text-align: left;
+}
+
+.life-grid td.life-grid-none {
+  background: var(--life-surface);
+}
+
+.life-month-nav {
+  display: flex;
+  justify-self: start;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.life-month-title {
+  min-width: 10rem;
+  margin: 0;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.life-options {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.life-options .life-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.life-labels > .life-button {
+  justify-self: start;
+  width: fit-content;
+}

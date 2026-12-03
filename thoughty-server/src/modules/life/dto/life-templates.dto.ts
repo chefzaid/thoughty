@@ -12,11 +12,15 @@ import {
   LIFE_METRIC_LIMIT,
   LIFE_METRIC_NAME_MAX_LENGTH,
   LifeMetricLabelDto,
+  type LifeMetricApiFrequency,
+  type LifeMetricApiType,
 } from './life-metrics.dto';
 import { trim } from './life-text';
 
 /** The metrics the writer adds by name to an area while applying a template. */
 export const LIFE_TEMPLATE_NEW_METRIC_LIMIT = 20;
+/** The types a metric of the writer's own can take while applying: those with nothing else to set. */
+export const LIFE_TEMPLATE_NEW_METRIC_TYPES = ['rating', 'number'] as const satisfies readonly LifeMetricApiType[];
 const KEY = /^[a-z0-9-]{1,40}$/;
 
 export class LifeTemplatesQueryDto {
@@ -40,10 +44,10 @@ export class LifeTemplateMetricDto {
   subArea!: string | null;
 
   @ApiProperty({ enum: LIFE_METRIC_API_TYPES, example: 'rating' })
-  type!: (typeof LIFE_METRIC_API_TYPES)[number];
+  type!: LifeMetricApiType;
 
   @ApiProperty({ enum: LIFE_METRIC_API_FREQUENCIES, example: 'month' })
-  frequency!: (typeof LIFE_METRIC_API_FREQUENCIES)[number];
+  frequency!: LifeMetricApiFrequency;
 
   @ApiProperty({ enum: LIFE_METRIC_DIRECTIONS, example: 'higher' })
   direction!: LifeMetricDirection;
@@ -54,10 +58,10 @@ export class LifeTemplateMetricDto {
   @ApiProperty({ type: Number, format: 'double', nullable: true, example: 5 })
   maxValue!: number | null;
 
-  @ApiProperty({ type: String, nullable: true, example: null })
+  @ApiProperty({ type: String, nullable: true, example: null, description: 'A number’s unit, or a duration’s unit of time' })
   unit!: string | null;
 
-  @ApiProperty({ type: [LifeMetricLabelDto], description: 'By value' })
+  @ApiProperty({ type: [LifeMetricLabelDto], description: 'A rating’s words or a choice’s options, by value' })
   labels!: LifeMetricLabelDto[];
 }
 
@@ -142,13 +146,13 @@ export class NewLifeTemplateMetricDto {
   @MaxLength(LIFE_METRIC_NAME_MAX_LENGTH)
   name!: string;
 
-  @ApiProperty({ enum: LIFE_METRIC_API_TYPES, example: 'rating', description: 'A rating from 1 to 5, or a number' })
-  @IsIn(LIFE_METRIC_API_TYPES)
-  type!: (typeof LIFE_METRIC_API_TYPES)[number];
+  @ApiProperty({ enum: LIFE_TEMPLATE_NEW_METRIC_TYPES, example: 'rating', description: 'A rating from 1 to 5, or a number' })
+  @IsIn(LIFE_TEMPLATE_NEW_METRIC_TYPES)
+  type!: (typeof LIFE_TEMPLATE_NEW_METRIC_TYPES)[number];
 
   @ApiProperty({ enum: LIFE_METRIC_API_FREQUENCIES, example: 'month' })
   @IsIn(LIFE_METRIC_API_FREQUENCIES)
-  frequency!: (typeof LIFE_METRIC_API_FREQUENCIES)[number];
+  frequency!: LifeMetricApiFrequency;
 }
 
 export class ApplyLifeTemplateAreaDto extends LifeTemplateAreaChoiceDto {

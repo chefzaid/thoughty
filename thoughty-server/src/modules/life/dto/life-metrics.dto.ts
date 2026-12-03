@@ -11,10 +11,32 @@ import {
 import { isSet, optionalText, trim } from './life-text';
 import { LifeAreaResponseDto, LifeSubAreaResponseDto } from './life-areas.dto';
 
-/** The metric types built so far (ADR 0029); the database already takes the others the epic plans. */
-export const LIFE_METRIC_API_TYPES = ['rating', 'number'] as const satisfies readonly LifeMetricType[];
-/** The frequencies built so far: one value a month or a year. */
-export const LIFE_METRIC_API_FREQUENCIES = ['month', 'year'] as const satisfies readonly LifeMetricFrequency[];
+/** The metric types built so far (ADR 0029); the database already takes the others the epic plans (counters, formulas). */
+export const LIFE_METRIC_API_TYPES = [
+  'rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text',
+] as const satisfies readonly LifeMetricType[];
+export type LifeMetricApiType = (typeof LIFE_METRIC_API_TYPES)[number];
+/** One value a day, a week (starting on Monday), a month, a quarter or a year. */
+export const LIFE_METRIC_API_FREQUENCIES = ['day', 'week', 'month', 'quarter', 'year'] as const satisfies readonly LifeMetricFrequency[];
+export type LifeMetricApiFrequency = (typeof LIFE_METRIC_API_FREQUENCIES)[number];
+/** The units of time a duration counts in; its values are kept in that unit. */
+export const LIFE_DURATION_UNITS = ['minutes', 'hours', 'days', 'weeks', 'months', 'years'] as const;
+export type LifeDurationUnit = (typeof LIFE_DURATION_UNITS)[number];
+/** A duration counts in hours unless the writer chooses another unit. */
+export const DEFAULT_DURATION_UNIT: LifeDurationUnit = 'hours';
+/**
+ * The fixed scales stored as numbers: yes (1) or no (0); how often, from Never (0) to Many (4); a trend, from `--` (-2)
+ * to `++` (2). Their words come from the reader's language, not from the metric.
+ */
+export const LIFE_FIXED_SCALES = {
+  boolean: { min: 0, max: 1 },
+  frequency: { min: 0, max: 4 },
+  trend: { min: -2, max: 2 },
+} as const satisfies Partial<Record<LifeMetricApiType, { min: number; max: number }>>;
+/** How many options a choice metric offers. */
+export const LIFE_CHOICE_OPTIONS = { min: 2, max: 20 } as const;
+/** The longest text a text metric holds for a period. */
+export const LIFE_TEXT_VALUE_MAX_LENGTH = 500;
 /** How many metrics one area can hold, archived ones included. */
 export const LIFE_METRIC_LIMIT = 100;
 export const LIFE_METRIC_NAME_MAX_LENGTH = 80;
@@ -29,7 +51,7 @@ export const MAX_RATING_SCALE_SPAN = 100;
 export const LIFE_NUMBER_LIMIT = 1_000_000_000_000;
 
 export class LifeMetricLabelDto {
-  @ApiProperty({ example: 5, description: 'A value of the rating’s scale' })
+  @ApiProperty({ example: 5, description: 'A value of the rating’s scale, or a choice option’s key (a whole number from 1, kept when the option is renamed)' })
   @StrictInt()
   value!: number;
 
@@ -54,11 +76,11 @@ export class CreateLifeMetricDto {
 
   @ApiProperty({ enum: LIFE_METRIC_API_TYPES, example: 'rating' })
   @IsIn(LIFE_METRIC_API_TYPES)
-  type!: (typeof LIFE_METRIC_API_TYPES)[number];
+  type!: LifeMetricApiType;
 
   @ApiProperty({ enum: LIFE_METRIC_API_FREQUENCIES, example: 'month' })
   @IsIn(LIFE_METRIC_API_FREQUENCIES)
-  frequency!: (typeof LIFE_METRIC_API_FREQUENCIES)[number];
+  frequency!: LifeMetricApiFrequency;
 
   @ApiProperty({ type: Number, nullable: true, required: false, example: 7, description: 'The area’s sub-area it is grouped under; null for none' })
   @IsOptional()
@@ -79,7 +101,7 @@ export class CreateLifeMetricDto {
   @IsIn(LIFE_METRIC_DIRECTIONS)
   direction?: LifeMetricDirection;
 
-  @bound('The lowest value: a rating’s scale starts there (1 when left out), whole; a number’s is optional')
+  @bound('The lowest value: a rating’s scale starts there (1 when left out), whole; a number’s or a duration’s is optional; the other types have a fixed scale or none')
   @IsOptional()
   @ValidateIf(isSet)
   @StrictNumber()
@@ -87,7 +109,7 @@ export class CreateLifeMetricDto {
   @Max(LIFE_NUMBER_LIMIT)
   minValue?: number | null;
 
-  @bound('The highest value: a rating’s scale ends there (5 when left out), whole; a number’s is optional')
+  @bound('The highest value: a rating’s scale ends there (5 when left out), whole; a number’s or a duration’s is optional')
   @IsOptional()
   @ValidateIf(isSet)
   @StrictNumber()
@@ -95,7 +117,14 @@ export class CreateLifeMetricDto {
   @Max(LIFE_NUMBER_LIMIT)
   maxValue?: number | null;
 
-  @ApiProperty({ type: String, nullable: true, required: false, example: 'kg', maxLength: LIFE_METRIC_UNIT_MAX_LENGTH, description: 'A number’s unit; a rating has none' })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    required: false,
+    example: 'kg',
+    maxLength: LIFE_METRIC_UNIT_MAX_LENGTH,
+    description: `A number’s unit; a duration’s unit of time (${LIFE_DURATION_UNITS.join(', ')}; hours when left out); the other types have none`,
+  })
   @IsOptional()
   @Transform(optionalText)
   @ValidateIf(isSet)
@@ -103,7 +132,11 @@ export class CreateLifeMetricDto {
   @MaxLength(LIFE_METRIC_UNIT_MAX_LENGTH)
   unit?: string | null;
 
-  @ApiProperty({ type: [LifeMetricLabelDto], required: false, description: 'A rating’s words for some values of its scale, one each; a number has none' })
+  @ApiProperty({
+    type: [LifeMetricLabelDto],
+    required: false,
+    description: `A rating’s words for some values of its scale, one each; a choice’s options (${LIFE_CHOICE_OPTIONS.min} to ${LIFE_CHOICE_OPTIONS.max}), each with its own key; the other types have none`,
+  })
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(MAX_RATING_SCALE_SPAN + 1)
@@ -140,10 +173,10 @@ export class LifeMetricResponseDto {
   helpText!: string | null;
 
   @ApiProperty({ enum: LIFE_METRIC_API_TYPES, example: 'rating' })
-  type!: (typeof LIFE_METRIC_API_TYPES)[number];
+  type!: LifeMetricApiType;
 
   @ApiProperty({ enum: LIFE_METRIC_API_FREQUENCIES, example: 'month' })
-  frequency!: (typeof LIFE_METRIC_API_FREQUENCIES)[number];
+  frequency!: LifeMetricApiFrequency;
 
   @ApiProperty({ enum: LIFE_METRIC_DIRECTIONS, example: 'higher' })
   direction!: LifeMetricDirection;
@@ -157,7 +190,7 @@ export class LifeMetricResponseDto {
   @ApiProperty({ type: String, nullable: true, example: null })
   unit!: string | null;
 
-  @ApiProperty({ type: [LifeMetricLabelDto], description: 'By value' })
+  @ApiProperty({ type: [LifeMetricLabelDto], description: 'A rating’s words or a choice’s options, by value' })
   labels!: LifeMetricLabelDto[];
 
   @ApiProperty({ example: 0, description: 'Its place in the area, from 0' })

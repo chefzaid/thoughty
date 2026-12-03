@@ -12,12 +12,19 @@ export interface GridCell {
   /** What the cell holds as saved: empty for no data. */
   readonly saved: string;
   readonly hint?: string | null;
+  /** The id of what explains the words the cell takes (the metric's legend). */
+  readonly describedBy?: string;
+  /** The cell takes words, not a number. */
+  readonly words?: boolean;
 }
 
 export interface GridRow {
   readonly key: string;
   readonly header: string;
-  readonly cells: readonly GridCell[];
+  /** The row's full name, read out in place of a short header (Monday 2 March for Mon 2). */
+  readonly fullHeader?: string;
+  /** Null where the row has no such period (week 53 of a year of 52 weeks). */
+  readonly cells: readonly (GridCell | null)[];
 }
 
 export interface GridColumn {
@@ -87,8 +94,9 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
           <tbody>
             {rows.map((row, rowIndex) => (
               <tr key={row.key}>
-                <th scope="row">{row.header}</th>
+                <th scope="row" abbr={row.fullHeader} title={row.fullHeader}>{row.header}</th>
                 {row.cells.map((cell, colIndex) => {
+                  if (!cell) return <td key={`none-${columns[colIndex]?.key}`} className="life-grid-none" />;
                   const invalid = problem?.row === rowIndex && problem.col === colIndex;
                   return (
                     <td key={cell.period + cell.metric.id}>
@@ -96,6 +104,8 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
                         saved={cell.saved}
                         label={cell.label}
                         hint={cell.hint}
+                        words={cell.words}
+                        describedBy={cell.describedBy}
                         active={activeRow === rowIndex && activeCol === colIndex}
                         disabled={disabled}
                         errorId={invalid ? errorId : undefined}

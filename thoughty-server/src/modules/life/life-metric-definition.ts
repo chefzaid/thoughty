@@ -1,9 +1,18 @@
 import { BadRequestException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import type { LifeMetric, LifeMetricLabel, LifeMetricType } from '@/database/entities';
-import { DEFAULT_RATING_SCALE, MAX_RATING_SCALE_SPAN, type CreateLifeMetricDto, type UpdateLifeMetricDto } from './dto';
+import {
+  DEFAULT_DURATION_UNIT,
+  DEFAULT_RATING_SCALE,
+  LIFE_CHOICE_OPTIONS,
+  LIFE_DURATION_UNITS,
+  LIFE_FIXED_SCALES,
+  MAX_RATING_SCALE_SPAN,
+  type CreateLifeMetricDto,
+  type UpdateLifeMetricDto,
+} from './dto';
 
-/** What decides how a metric's values are read: its type and range, with a number's unit and a rating's words. */
+/** What decides how a metric's values are read: its type and range, with a unit and a rating's words or a choice's options. */
 export interface LifeMetricDefinition {
   type: LifeMetricType;
   minValue: number | null;
@@ -15,6 +24,9 @@ export interface LifeMetricDefinition {
 type DefinitionChanges = Pick<UpdateLifeMetricDto, 'type' | 'minValue' | 'maxValue' | 'unit' | 'labels'>;
 
 const scaleInvalid = (message: string) => apiError(BadRequestException, 'LIFE_METRIC_SCALE_INVALID', message);
+
+/** Whether a metric of this type keeps its values in `number_value`: every type but a choice and a text. */
+export const holdsNumbers = (type: LifeMetricType): boolean => type !== 'choice' && type !== 'text';
 
 /** A stored bound (`pg` reads `NUMERIC` as text) as a number. */
 export function numberOf(stored: string | null): number | null {
@@ -34,9 +46,13 @@ export function definitionOf(metric: Pick<LifeMetric, 'type' | 'minValue' | 'max
 
 /**
  * The definition a new metric gets, or an existing one (`current`) after `changes`, checked (`400
- * LIFE_METRIC_SCALE_INVALID`): a rating has a whole scale of 1 to 100 steps (1 to 5 unless given) and words only for
- * its values, one each, and no unit; a number has an optional range, no words, and an optional unit. A metric that
- * changes type starts from that type's defaults for what the change does not give.
+ * LIFE_METRIC_SCALE_INVALID`):
+ * - a rating has a whole scale of 1 to 100 steps (1 to 5 unless given), words only for its values, one each, and no unit;
+ * - a number has an optional range, no words, and an optional unit;
+ * - a duration counts in a unit of time (hours unless given), with an optional range from zero up;
+ * - yes or no, how often and a trend have their fixed scale, and a text has none: none of them takes a range, a unit or words;
+ * - a choice has 2 to 20 options, each a word with its own whole key from 1.
+ * A metric that changes type starts from that type's defaults for what the change does not give.
  */
 export function resolveDefinition(
   current: LifeMetricDefinition | null,
@@ -45,30 +61,58 @@ export function resolveDefinition(
   const type = changes.type ?? current?.type ?? 'rating';
   const base = current && current.type === type ? current : null;
   const pick = <T>(given: T | undefined, kept: T, fallback: T): T => (given !== undefined ? given : base ? kept : fallback);
-
-  if (type === 'rating') {
-    const minValue = pick(changes.minValue, base?.minValue ?? null, DEFAULT_RATING_SCALE.min);
-    const maxValue = pick(changes.maxValue, base?.maxValue ?? null, DEFAULT_RATING_SCALE.max);
-    if (minValue === null || maxValue === null || !Number.isInteger(minValue) || !Number.isInteger(maxValue)) {
-      throw scaleInvalid('A rating’s scale needs whole numbers for its lowest and highest values');
-    }
-    if (minValue >= maxValue || maxValue - minValue > MAX_RATING_SCALE_SPAN) {
-      throw scaleInvalid(`A rating’s scale goes up from its lowest value, by ${MAX_RATING_SCALE_SPAN} at most`);
-    }
-    const labels = checkLabels(pick(changes.labels, base?.labels ?? [], []), minValue, maxValue);
-    return { type, minValue, maxValue, unit: null, labels };
-  }
-
   const minValue = pick(changes.minValue, base?.minValue ?? null, null);
   const maxValue = pick(changes.maxValue, base?.maxValue ?? null, null);
-  if (minValue !== null && maxValue !== null && minValue > maxValue) {
-    throw scaleInvalid('A number’s lowest value cannot be above its highest');
+  const labels = pick(changes.labels, base?.labels ?? [], []);
+  const unit = pick(changes.unit, base?.unit ?? null, null);
+
+  switch (type) {
+    case 'rating':
+      return ratingDefinition(
+        pick(changes.minValue, base?.minValue ?? null, DEFAULT_RATING_SCALE.min),
+        pick(changes.maxValue, base?.maxValue ?? null, DEFAULT_RATING_SCALE.max),
+        labels,
+      );
+    case 'number':
+    case 'duration': {
+      if (minValue !== null && maxValue !== null && minValue > maxValue) throw scaleInvalid('The lowest value cannot be above the highest');
+      if (labels.length > 0) throw scaleInvalid('Only a rating has words for its values, and a choice options');
+      if (type === 'number') return { type, minValue, maxValue, unit: changes.unit !== undefined ? changes.unit : (current?.unit ?? null), labels: [] };
+      if ((minValue ?? 0) < 0) throw scaleInvalid('A duration cannot be below zero');
+      const durationUnit = unit ?? DEFAULT_DURATION_UNIT;
+      if (!(LIFE_DURATION_UNITS as readonly string[]).includes(durationUnit)) {
+        throw scaleInvalid(`A duration counts in ${LIFE_DURATION_UNITS.join(', ')}`);
+      }
+      return { type, minValue, maxValue, unit: durationUnit, labels: [] };
+    }
+    case 'choice':
+      assertNoRange(changes, null, 'A choice has options, not a range or a unit');
+      return { type, minValue: null, maxValue: null, unit: null, labels: checkOptions(labels) };
+    default: {
+      const fixed = type === 'boolean' || type === 'frequency' || type === 'trend' ? LIFE_FIXED_SCALES[type] : null;
+      assertNoRange(changes, fixed, 'This type has a fixed scale or none');
+      if ((changes.labels?.length ?? 0) > 0) throw scaleInvalid('Only a rating has words for its values, and a choice options');
+      return { type, minValue: fixed?.min ?? null, maxValue: fixed?.max ?? null, unit: null, labels: [] };
+    }
   }
-  if ((changes.labels?.length ?? 0) > 0) {
-    throw scaleInvalid('Only a rating has words for its values');
+}
+
+function ratingDefinition(minValue: number | null, maxValue: number | null, labels: LifeMetricLabel[]): LifeMetricDefinition {
+  if (minValue === null || maxValue === null || !Number.isInteger(minValue) || !Number.isInteger(maxValue)) {
+    throw scaleInvalid('A rating’s scale needs whole numbers for its lowest and highest values');
   }
-  const unit = changes.unit !== undefined ? changes.unit : (current?.unit ?? null);
-  return { type, minValue, maxValue, unit, labels: [] };
+  if (minValue >= maxValue || maxValue - minValue > MAX_RATING_SCALE_SPAN) {
+    throw scaleInvalid(`A rating’s scale goes up from its lowest value, by ${MAX_RATING_SCALE_SPAN} at most`);
+  }
+  return { type: 'rating', minValue, maxValue, unit: null, labels: checkLabels(labels, minValue, maxValue) };
+}
+
+/** A type with a fixed scale or none refuses another range, and any unit; its own scale, or none, may be given back. */
+function assertNoRange(changes: CreateLifeMetricDto | DefinitionChanges, fixed: { min: number; max: number } | null, message: string): void {
+  const other = (given: number | string | null | undefined, own: number | undefined) => given !== undefined && given !== null && given !== own;
+  if (other(changes.minValue, fixed?.min) || other(changes.maxValue, fixed?.max) || other(changes.unit, undefined)) {
+    throw scaleInvalid(message);
+  }
 }
 
 function checkLabels(labels: LifeMetricLabel[], minValue: number, maxValue: number): LifeMetricLabel[] {
@@ -82,10 +126,37 @@ function checkLabels(labels: LifeMetricLabel[], minValue: number, maxValue: numb
   return [...labels].map(({ value, label }) => ({ value, label })).sort((left, right) => left.value - right.value);
 }
 
-/** Whether a value is one the metric takes: on a rating's scale and whole, or within a number's range, up to 6 decimals. */
-export function valueFits(definition: Pick<LifeMetricDefinition, 'type' | 'minValue' | 'maxValue'>, value: number): boolean {
+/** A choice's options, in the order given: 2 to 20, each with its own key from 1 and its own word, ignoring case. */
+function checkOptions(options: LifeMetricLabel[]): LifeMetricLabel[] {
+  if (options.length < LIFE_CHOICE_OPTIONS.min || options.length > LIFE_CHOICE_OPTIONS.max) {
+    throw scaleInvalid(`A choice offers ${LIFE_CHOICE_OPTIONS.min} to ${LIFE_CHOICE_OPTIONS.max} options`);
+  }
+  const keys = new Set(options.map((option) => option.value));
+  const words = new Set(options.map((option) => option.label.toLocaleLowerCase()));
+  if (keys.size !== options.length || words.size !== options.length || options.some((option) => option.value < 1)) {
+    throw scaleInvalid('Each option has its own word and its own key, a whole number from 1');
+  }
+  return options.map(({ value, label }) => ({ value, label }));
+}
+
+/**
+ * Whether a value is one the metric takes, up to 6 decimals: a whole value on a rating's or a fixed scale, within a
+ * number's or a duration's range, or one of a choice's option keys. A text metric takes no number.
+ */
+export function valueFits(definition: Pick<LifeMetricDefinition, 'type' | 'minValue' | 'maxValue' | 'labels'>, value: number): boolean {
   if (!Number.isFinite(value) || Number(value.toFixed(6)) !== value) return false;
-  if (definition.type === 'rating' && !Number.isInteger(value)) return false;
+  switch (definition.type) {
+    case 'text':
+      return false;
+    case 'choice':
+      return definition.labels.some((option) => option.value === value);
+    case 'number':
+    case 'duration':
+      break;
+    default:
+      if (!Number.isInteger(value)) return false;
+  }
+  if (definition.type === 'duration' && value < 0) return false;
   if (definition.minValue !== null && value < definition.minValue) return false;
   return definition.maxValue === null || value <= definition.maxValue;
 }

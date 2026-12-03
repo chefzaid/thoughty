@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "scales": {
     "quality": {
       "min": 1, "max": 5,
@@ -15,14 +15,6 @@
         "en": ["None", "Mild", "Moderate", "Strong", "Severe"],
         "fr": ["Absent", "Léger", "Modéré", "Fort", "Sévère"],
         "es": ["Nada", "Leve", "Moderado", "Fuerte", "Grave"]
-      }
-    },
-    "often": {
-      "min": 1, "max": 5,
-      "labels": {
-        "en": ["Never", "Rarely", "Sometimes", "Often", "Very often"],
-        "fr": ["Jamais", "Rarement", "Parfois", "Souvent", "Très souvent"],
-        "es": ["Nunca", "Rara vez", "A veces", "A menudo", "Muy a menudo"]
       }
     },
     "hope": {
@@ -86,6 +78,13 @@
     "money": { "en": "$", "fr": "€", "es": "€" },
     "days": { "en": "days", "fr": "jours", "es": "días" }
   },
+  "choices": {
+    "program": {
+      "en": ["Full body", "Upper and lower", "Push, pull, legs", "Cardio only", "Rest"],
+      "fr": ["Corps entier", "Haut et bas", "Poussée, tirage, jambes", "Cardio seulement", "Repos"],
+      "es": ["Cuerpo completo", "Torso y pierna", "Empuje, tirón, pierna", "Solo cardio", "Descanso"]
+    }
+  },
   "areas": [
     {
       "key": "life", "icon": "🌱", "color": "#2A9D8F",
@@ -134,11 +133,25 @@
         { "key": "sleep", "subArea": "body", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality", "name": { "en": "Sleep", "fr": "Sommeil", "es": "Sueño" } },
         { "key": "energy", "subArea": "body", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality", "name": { "en": "Energy", "fr": "Énergie", "es": "Energía" } },
         { "key": "sex", "subArea": "body", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality", "name": { "en": "Sex", "fr": "Sexualité", "es": "Sexualidad" } },
-        { "key": "eyesight", "subArea": "body", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality", "name": { "en": "Eyesight", "fr": "Vue", "es": "Vista" } },
-        { "key": "skin", "subArea": "body", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality", "name": { "en": "Skin", "fr": "Peau", "es": "Piel" } },
-        { "key": "hair", "subArea": "body", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality", "name": { "en": "Hair", "fr": "Cheveux", "es": "Cabello" } },
-        { "key": "alcohol", "subArea": "substances", "type": "rating", "frequency": "year", "direction": "lower", "scale": "often", "name": { "en": "Alcohol", "fr": "Alcool", "es": "Alcohol" } },
-        { "key": "cigarettes", "subArea": "substances", "type": "rating", "frequency": "year", "direction": "lower", "scale": "often", "name": { "en": "Cigarettes", "fr": "Cigarettes", "es": "Cigarrillos" } }
+        {
+          "key": "eyesight", "subArea": "body", "type": "trend", "frequency": "year", "direction": "higher",
+          "name": { "en": "Eyesight", "fr": "Vue", "es": "Vista" },
+          "help": { "en": "Better or worse than the year before, from -- to ++.", "fr": "Mieux ou moins bien que l’année d’avant, de -- à ++.", "es": "Mejor o peor que el año anterior, de -- a ++." }
+        },
+        { "key": "skin", "subArea": "body", "type": "trend", "frequency": "year", "direction": "higher", "name": { "en": "Skin", "fr": "Peau", "es": "Piel" } },
+        { "key": "hair", "subArea": "body", "type": "trend", "frequency": "year", "direction": "higher", "name": { "en": "Hair", "fr": "Cheveux", "es": "Cabello" } },
+        {
+          "key": "time-ill", "subArea": "body", "type": "duration", "frequency": "year", "direction": "lower", "min": 0, "unit": "days",
+          "name": { "en": "Time ill", "fr": "Temps malade", "es": "Tiempo enfermo" },
+          "help": { "en": "How many days illness kept you from your usual life.", "fr": "Combien de jours la maladie vous a tenu loin de votre vie habituelle.", "es": "Cuántos días la enfermedad te apartó de tu vida habitual." }
+        },
+        { "key": "alcohol", "subArea": "substances", "type": "frequency", "frequency": "year", "direction": "lower", "name": { "en": "Alcohol", "fr": "Alcool", "es": "Alcohol" } },
+        { "key": "cigarettes", "subArea": "substances", "type": "frequency", "frequency": "year", "direction": "lower", "name": { "en": "Cigarettes", "fr": "Cigarettes", "es": "Cigarrillos" } },
+        {
+          "key": "health-notes", "type": "text", "frequency": "year", "direction": "neutral",
+          "name": { "en": "Others", "fr": "Autres", "es": "Otros" },
+          "help": { "en": "Anything else about your health this year: a condition, a treatment, a change.", "fr": "Tout autre chose sur votre santé cette année : un trouble, un traitement, un changement.", "es": "Cualquier otra cosa sobre tu salud este año: una dolencia, un tratamiento, un cambio." }
+        }
       ]
     },
     {
@@ -173,7 +186,12 @@
         { "key": "writing", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "Writing", "fr": "Écriture", "es": "Escritura" } },
         { "key": "workout", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "Workout", "fr": "Sport", "es": "Deporte" } },
         { "key": "hikes", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "Hikes", "fr": "Randonnée", "es": "Senderismo" } },
-        { "key": "travels", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "Travels", "fr": "Voyages", "es": "Viajes" } }
+        { "key": "travels", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "Travels", "fr": "Voyages", "es": "Viajes" } },
+        {
+          "key": "typical-week", "type": "text", "frequency": "year", "direction": "neutral",
+          "name": { "en": "Typical week", "fr": "Semaine type", "es": "Semana tipo" },
+          "help": { "en": "Your usual week’s program, such as Mon lifting, Tue cardio, Sun hike.", "fr": "Le programme de votre semaine habituelle, comme lun. musculation, mar. cardio, dim. randonnée.", "es": "El programa de tu semana habitual, como lun. pesas, mar. cardio, dom. senderismo." }
+        }
       ]
     },
     {
@@ -187,6 +205,11 @@
       ],
       "metrics": [
         { "key": "love-life", "subArea": "dating", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Love life", "fr": "Vie amoureuse", "es": "Vida amorosa" } },
+        {
+          "key": "in-relationship", "subArea": "dating", "type": "boolean", "frequency": "month", "direction": "neutral",
+          "name": { "en": "In a relationship", "fr": "En couple", "es": "En pareja" },
+          "help": { "en": "Yes for a month spent in a relationship, even part of it.", "fr": "Oui pour un mois passé en couple, même en partie.", "es": "Sí para un mes pasado en pareja, aunque sea en parte." }
+        },
         { "key": "dates", "subArea": "dating", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "name": { "en": "Dates", "fr": "Rendez-vous", "es": "Citas del mes" } },
         { "key": "matches", "subArea": "dating", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "name": { "en": "Matches", "fr": "Matchs", "es": "Matches" } },
         {
@@ -194,7 +217,7 @@
           "name": { "en": "Friendships", "fr": "Amitiés", "es": "Amistades" },
           "help": { "en": "How close and present your friends felt this month.", "fr": "À quel point vos amis ont été proches et présents ce mois-ci.", "es": "Lo cerca y presentes que sentiste a tus amigos este mes." }
         },
-        { "key": "friend-events", "subArea": "friends", "type": "number", "frequency": "month", "direction": "higher", "min": 0, "name": { "en": "Time with friends", "fr": "Moments entre amis", "es": "Quedadas con amigos" } },
+        { "key": "friend-events", "subArea": "friends", "type": "frequency", "frequency": "month", "direction": "higher", "name": { "en": "Time with friends", "fr": "Moments entre amis", "es": "Quedadas con amigos" } },
         { "key": "social-events", "subArea": "friends", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "name": { "en": "Social events", "fr": "Événements sociaux", "es": "Eventos sociales" } },
         { "key": "family-life", "subArea": "family", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Family life", "fr": "Vie de famille", "es": "Vida familiar" } }
       ]
@@ -208,6 +231,11 @@
         { "key": "body", "name": { "en": "Body", "fr": "Corps", "es": "Cuerpo" } }
       ],
       "metrics": [
+        {
+          "key": "program", "subArea": "training", "type": "choice", "frequency": "month", "direction": "neutral", "options": "program",
+          "name": { "en": "Program", "fr": "Programme", "es": "Programa" },
+          "help": { "en": "The training pattern you mostly followed this month.", "fr": "Le programme d’entraînement suivi la plupart du mois.", "es": "El programa de entrenamiento que seguiste casi todo el mes." }
+        },
         { "key": "lifting-days", "subArea": "training", "type": "number", "frequency": "month", "direction": "higher", "min": 0, "max": 31, "unit": "days", "name": { "en": "Lifting days", "fr": "Jours de musculation", "es": "Días de pesas" } },
         { "key": "cardio-days", "subArea": "training", "type": "number", "frequency": "month", "direction": "higher", "min": 0, "max": 31, "unit": "days", "name": { "en": "Cardio days", "fr": "Jours de cardio", "es": "Días de cardio" } },
         { "key": "days-off", "subArea": "training", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "max": 31, "unit": "days", "name": { "en": "Days off", "fr": "Jours de repos", "es": "Días de descanso" } },
