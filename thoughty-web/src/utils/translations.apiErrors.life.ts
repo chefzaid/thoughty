@@ -20,6 +20,7 @@ export type LifeApiErrorTranslationKey = Extract<
   | 'apiError_LIFE_ORDER_INVALID'
   | 'apiError_LIFE_PERIOD_INVALID'
   | 'apiError_LIFE_VALUE_OUT_OF_RANGE'
+  | 'apiError_LIFE_TEMPLATE_UNKNOWN'
 >;
 
 export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTranslationKey, string>> = {
@@ -40,6 +41,7 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_ORDER_INVALID: 'The list changed elsewhere. Reload the page and try again.',
     apiError_LIFE_PERIOD_INVALID: 'This period does not match how often the metric is tracked.',
     apiError_LIFE_VALUE_OUT_OF_RANGE: 'This value is outside the metric’s scale or range.',
+    apiError_LIFE_TEMPLATE_UNKNOWN: 'This template has changed since the page was opened. Reload and try again.',
   },
   fr: {
     apiError_LIFE_AREA_NOT_FOUND: 'Ce domaine n’existe plus.',
@@ -58,6 +60,7 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_ORDER_INVALID: 'La liste a changé ailleurs. Rechargez la page et réessayez.',
     apiError_LIFE_PERIOD_INVALID: 'Cette période ne correspond pas à la fréquence de l’indicateur.',
     apiError_LIFE_VALUE_OUT_OF_RANGE: 'Cette valeur sort de l’échelle ou de la plage de l’indicateur.',
+    apiError_LIFE_TEMPLATE_UNKNOWN: 'Ce modèle a changé depuis l’ouverture de la page. Rechargez-la et réessayez.',
   },
   es: {
     apiError_LIFE_AREA_NOT_FOUND: 'Este ámbito ya no existe.',
@@ -76,5 +79,6 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_ORDER_INVALID: 'La lista cambió en otro lugar. Recarga la página y vuelve a intentarlo.',
     apiError_LIFE_PERIOD_INVALID: 'Este periodo no coincide con la frecuencia del indicador.',
     apiError_LIFE_VALUE_OUT_OF_RANGE: 'Este valor queda fuera de la escala o del rango del indicador.',
+    apiError_LIFE_TEMPLATE_UNKNOWN: 'Esta plantilla ha cambiado desde que se abrió la página. Vuelve a cargarla e inténtalo de nuevo.',
   },
 };

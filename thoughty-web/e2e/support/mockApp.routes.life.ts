@@ -1,5 +1,6 @@
 import type { components } from '../../src/generated/openapi';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
+import { handleLifeTemplateRoutes } from './mockApp.routes.lifeTemplates';
 
 type Schemas = components['schemas'];
 type LifeArea = Schemas['LifeAreaResponseDto'];
@@ -232,6 +233,7 @@ async function setValue({ route, request, state }: RouteContext, metric: MockLif
 export async function handleLifeRoutes(context: RouteContext): Promise<boolean> {
   const { route, request, pathname, state } = context;
   if (!pathname.startsWith('/api/life/')) return false;
+  if (await handleLifeTemplateRoutes(context)) return true;
   const method = request.method();
 
   for (const [verb, pattern, handle] of areaRoutes) {

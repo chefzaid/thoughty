@@ -1,0 +1,161 @@
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import type { components } from '../../src/generated/openapi';
+import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
+import { MOCK_LIFE_LIMITS, type MockLifeMetric, type MockLifeState } from './mockApp.routes.life';
+
+type Schemas = components['schemas'];
+type Language = 'en' | 'fr' | 'es';
+type Localized = Record<Language, string>;
+type Catalog = Schemas['LifeTemplateListResponseDto'];
+
+/** The API's own templates document (ADR 0029 › Templates), so the mock offers exactly what the API does. */
+interface TemplatesDocument {
+  version: number;
+  scales: Record<string, { min: number; max: number; labels: Record<Language, string[]> }>;
+  units: Record<string, Localized>;
+  areas: Array<{
+    key: string; icon: string; color: string; name: Localized; description: Localized;
+    subAreas?: Array<{ key: string; name: Localized }>;
+    metrics: Array<{
+      key: string; subArea?: string; type: 'rating' | 'number'; frequency: 'month' | 'year'; direction: 'higher' | 'lower' | 'neutral';
+      scale?: string; min?: number; max?: number; unit?: string; name: Localized; help?: Localized;
+    }>;
+  }>;
+  templates: Array<{ key: string; icon: string; name: Localized; description: Localized; areas: Array<{ area: string; metrics?: string[] }> }>;
+}
+
+const TEMPLATES_PATH = resolve(dirname(fileURLToPath(import.meta.url)), '../../../thoughty-server/src/modules/life/templates/life-templates.json');
+let documentCache: TemplatesDocument | null = null;
+const catalogs = new Map<Language, Catalog>();
+
+/** The catalogue in one language, as `GET /api/life/templates` answers it. */
+export function mockLifeTemplates(language: Language): Catalog {
+  const cached = catalogs.get(language);
+  if (cached) return cached;
+  documentCache ??= JSON.parse(readFileSync(TEMPLATES_PATH, 'utf8')) as TemplatesDocument;
+  const document = documentCache;
+  const catalog: Catalog = {
+    version: document.version,
+    areas: document.areas.map((area) => ({
+      key: area.key, name: area.name[language], icon: area.icon, color: area.color, description: area.description[language],
+      subAreas: (area.subAreas ?? []).map((subArea) => ({ key: subArea.key, name: subArea.name[language] })),
+      metrics: area.metrics.map((metric) => {
+        const scale = metric.scale ? document.scales[metric.scale] : undefined;
+        return {
+          key: metric.key, name: metric.name[language], helpText: metric.help?.[language] ?? null, subArea: metric.subArea ?? null,
+          type: metric.type, frequency: metric.frequency, direction: metric.direction,
+          minValue: scale?.min ?? metric.min ?? null, maxValue: scale?.max ?? metric.max ?? null,
+          unit: metric.unit === undefined ? null : (document.units[metric.unit]?.[language] ?? metric.unit),
+          labels: scale ? scale.labels[language].map((label, index) => ({ value: scale.min + index, label })) : [],
+        };
+      }),
+    })),
+    templates: document.templates.map((template) => ({
+      key: template.key, name: template.name[language], icon: template.icon, description: template.description[language],
+      areas: template.areas.map((choice) => ({
+        key: choice.area,
+        metrics: choice.metrics ?? document.areas.find((area) => area.key === choice.area)?.metrics.map((metric) => metric.key) ?? [],
+      })),
+    })),
+  };
+  catalogs.set(language, catalog);
+  return catalog;
+}
+
+const sameName = (left: string, right: string) => left.toLowerCase() === right.toLowerCase();
+const nextId = (items: readonly { id: number }[]) => Math.max(0, ...items.map((item) => item.id)) + 1;
+const nextPosition = (items: readonly { position: number }[]) => Math.max(-1, ...items.map((item) => item.position)) + 1;
+
+/** Applies a choice as the API does: in the catalogue's order, merging by name, refusing what would pass a limit. */
+function applyTemplate(life: MockLifeState, body: Schemas['ApplyLifeTemplateDto']): Schemas['LifeTemplateApplyResponseDto'] | 'LIFE_TEMPLATE_UNKNOWN' | 'LIFE_AREA_LIMIT_REACHED' {
+  const catalog = mockLifeTemplates(body.language);
+  if (body.areas.some((choice) => !catalog.areas.some((area) => area.key === choice.key && choice.metrics.every((key) => area.metrics.some((metric) => metric.key === key))))) {
+    return 'LIFE_TEMPLATE_UNKNOWN';
+  }
+  const chosen = catalog.areas.filter((area) => body.areas.some((choice) => choice.key === area.key));
+  if (life.areas.length + chosen.filter((area) => !life.areas.some((item) => sameName(item.name, area.name))).length > MOCK_LIFE_LIMITS.areas) return 'LIFE_AREA_LIMIT_REACHED';
+  const result = { areaIds: [] as number[], subAreaIds: [] as number[], metricIds: [] as number[], keptAreas: 0, keptMetrics: 0 };
+  const now = new Date().toISOString();
+  for (const area of chosen) {
+    const choices = body.areas.filter((choice) => choice.key === area.key);
+    let target = life.areas.find((item) => sameName(item.name, area.name));
+    if (target) result.keptAreas += 1;
+    else {
+      target = { id: nextId(life.areas), name: area.name, icon: area.icon, color: area.color, description: area.description, position: nextPosition(life.areas), archived: false, createdAt: now, updatedAt: now };
+      life.areas.push(target);
+      result.areaIds.push(target.id);
+    }
+    const areaId = target.id;
+    const drafts = [
+      ...area.metrics.filter((metric) => choices.some((choice) => choice.metrics.includes(metric.key)))
+        .map((metric) => ({ ...metric, subArea: area.subAreas.find((subArea) => subArea.key === metric.subArea)?.name ?? null })),
+      ...choices.flatMap((choice) => choice.newMetrics ?? []).map((metric) => ({
+        ...metric, name: metric.name.trim(), subArea: null, helpText: null, direction: 'higher' as const,
+        minValue: metric.type === 'rating' ? 1 : null, maxValue: metric.type === 'rating' ? 5 : null, unit: null, labels: [],
+      })),
+    ];
+    for (const draft of drafts) {
+      const siblings = life.metrics.filter((metric) => metric.areaId === areaId);
+      if (siblings.some((metric) => sameName(metric.name, draft.name))) {
+        result.keptMetrics += 1;
+        continue;
+      }
+      let subAreaId: number | null = null;
+      if (draft.subArea) {
+        let subArea = life.subAreas.find((item) => item.areaId === areaId && sameName(item.name, draft.subArea!));
+        if (!subArea) {
+          subArea = { id: nextId(life.subAreas), areaId, name: draft.subArea, position: nextPosition(life.subAreas.filter((item) => item.areaId === areaId)) };
+          life.subAreas.push(subArea);
+          result.subAreaIds.push(subArea.id);
+        }
+        subAreaId = subArea.id;
+      }
+      const metric: MockLifeMetric = {
+        id: nextId(life.metrics), areaId, subAreaId, name: draft.name, helpText: draft.helpText, type: draft.type, frequency: draft.frequency,
+        direction: draft.direction, minValue: draft.minValue, maxValue: draft.maxValue, unit: draft.unit, labels: draft.labels,
+        position: nextPosition(siblings), archived: false,
+      };
+      life.metrics.push(metric);
+      result.metricIds.push(metric.id);
+    }
+  }
+  return result;
+}
+
+/** Takes back what was created and is still empty: metrics without values, then sub-areas and areas left with none. */
+function undoTemplate(life: MockLifeState, body: Schemas['LifeTemplateAddedDto']): Schemas['LifeTemplateUndoResponseDto'] {
+  const hasValues = (id: number) => life.values.some((value) => value.metricId === id);
+  const requested = life.metrics.filter((metric) => body.metricIds.includes(metric.id));
+  const removable = new Set(requested.filter((metric) => !hasValues(metric.id)).map((metric) => metric.id));
+  life.metrics = life.metrics.filter((metric) => !removable.has(metric.id));
+  const subAreas = new Set(life.subAreas.filter((subArea) => body.subAreaIds.includes(subArea.id) && !life.metrics.some((metric) => metric.subAreaId === subArea.id)).map((subArea) => subArea.id));
+  life.subAreas = life.subAreas.filter((subArea) => !subAreas.has(subArea.id));
+  const areas = new Set(life.areas.filter((area) => body.areaIds.includes(area.id)
+    && !life.metrics.some((metric) => metric.areaId === area.id) && !life.subAreas.some((subArea) => subArea.areaId === area.id)).map((area) => area.id));
+  life.areas = life.areas.filter((area) => !areas.has(area.id));
+  return { removedAreas: areas.size, removedSubAreas: subAreas.size, removedMetrics: removable.size, keptMetrics: requested.length - removable.size };
+}
+
+/** `/api/life/templates`, `/apply` and `/undo` as the API answers them, over the mock writer's Life tracking. */
+export async function handleLifeTemplateRoutes({ route, request, pathname, url, state }: RouteContext): Promise<boolean> {
+  const method = request.method();
+  if (method === 'GET' && pathname === '/api/life/templates') {
+    const language = (url.searchParams.get('language') ?? 'en') as Language;
+    await fulfillJson(route, mockLifeTemplates(language));
+    return true;
+  }
+  if (method === 'POST' && pathname === '/api/life/templates/apply') {
+    const result = applyTemplate(state.life, request.postDataJSON() as Schemas['ApplyLifeTemplateDto']);
+    if (typeof result === 'string') await fulfillApiError(route, 400, result, 'The template cannot be applied');
+    else await fulfillJson(route, result);
+    return true;
+  }
+  if (method === 'POST' && pathname === '/api/life/templates/undo') {
+    await fulfillJson(route, undoTemplate(state.life, request.postDataJSON() as Schemas['LifeTemplateAddedDto']));
+    return true;
+  }
+  return false;
+}

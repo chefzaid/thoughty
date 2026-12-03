@@ -7,23 +7,28 @@ import { openDemo, type DemoLanguage } from './demoJournal';
 import { describeShots, label, type Shot } from './shots';
 
 /**
- * The help centre's screenshots for Life tracking (`npm run help:screenshots`): three areas of life, and the grid of a
- * monthly rating over three years, with empty months, one not applicable and the scale's labels.
+ * The help centre's screenshots for Life tracking (`npm run help:screenshots`): the first step of the setup a writer
+ * with nothing set up sees, with the templates; a template's metrics with one of the writer's own added; three areas
+ * of life; and the grid of a monthly rating over three years, with empty months, one not applicable and the scale's
+ * labels. The templates are the API's own (the mock reads its templates document).
  */
 
 const WORDS = {
   en: {
     areas: [['Health', 'Body, sleep and mind'], ['Work', 'Jobs, projects and what I learn'], ['Friends', 'The people I see and call']],
+    own: 'Gratitude', template: 'Life basics',
     sleep: 'Sleep', happiness: 'Happiness', help: '5 is a month I would live again, 1 one I would rather forget.', weight: 'Weight',
     labels: ['Abysmal', 'Hard', 'Fine', 'Good', 'Excellent'],
   },
   fr: {
     areas: [['Santé', 'Corps, sommeil et moral'], ['Travail', 'Emplois, projets et ce que j’apprends'], ['Amis', 'Les gens que je vois et que j’appelle']],
+    own: 'Gratitude', template: 'Vie : l’essentiel',
     sleep: 'Sommeil', happiness: 'Bonheur', help: '5 pour un mois que je revivrais, 1 pour un mois que je préfère oublier.', weight: 'Poids',
     labels: ['Abominable', 'Difficile', 'Correct', 'Bon', 'Excellent'],
   },
   es: {
     areas: [['Salud', 'Cuerpo, sueño y ánimo'], ['Trabajo', 'Empleos, proyectos y lo que aprendo'], ['Amigos', 'La gente que veo y llamo']],
+    own: 'Gratitud', template: 'Vida: lo básico',
     sleep: 'Sueño', happiness: 'Felicidad', help: '5 es un mes que volvería a vivir, 1 uno que prefiero olvidar.', weight: 'Peso',
     labels: ['Pésimo', 'Difícil', 'Normal', 'Bueno', 'Excelente'],
   },
@@ -72,7 +77,28 @@ function life(language: DemoLanguage): MockLifeOptions {
 const openLife = (page: Page, language: DemoLanguage, path: string) =>
   openDemo(page, language, path, { config: { lifeTracking: true }, life: life(language) });
 
+const openSetup = (page: Page, language: DemoLanguage) => openDemo(page, language, '/life', { config: { lifeTracking: true }, life: {} });
+
 const SHOTS: Record<string, Shot> = {
+  'life-tracking-start': async (page, language) => {
+    await openSetup(page, language);
+    const start = page.locator('.life-setup');
+    await expect(start.getByRole('radio')).toHaveCount(8);
+    await page.mouse.move(0, 0);
+    await saveHelpScreenshot(page, language, 'life-tracking-start', [page.locator('.life-page > p.life-muted'), start], { padding: 12 });
+  },
+  'life-tracking-pick-metrics': async (page, language) => {
+    await openSetup(page, language);
+    await page.getByRole('radio', { name: new RegExp(WORDS[language].template) }).check();
+    await page.getByRole('button', { name: label(language, 'lifeSetupNext') }).click();
+    const area = page.locator('.life-setup-area').first();
+    await area.getByRole('textbox', { name: label(language, 'lifeSetupOwnMetricName') }).fill(WORDS[language].own);
+    await area.getByRole('textbox', { name: label(language, 'lifeSetupOwnMetricName') }).press('Enter');
+    await expect(area.getByRole('checkbox', { name: new RegExp(WORDS[language].own) })).toBeChecked();
+    await page.locator(':focus').evaluate((element) => (element as HTMLElement).blur());
+    await page.mouse.move(0, 0);
+    await saveHelpScreenshot(page, language, 'life-tracking-pick-metrics', page.locator('.life-setup'), { padding: 12 });
+  },
   'life-tracking-areas': async (page, language) => {
     await openLife(page, language, '/life');
     const areas = page.locator('section[aria-labelledby="life-areas-title"]');

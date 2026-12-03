@@ -16,6 +16,16 @@ export type LifeValue = Schemas['LifeValueResponseDto'];
 export type LifeValueList = Schemas['LifeValueListResponseDto'];
 /** A period's value as sent: a number, or not applicable. No data is `clearValue`. */
 export type LifeValueInput = Schemas['SetLifeValueDto'];
+export type LifeTemplateCatalog = Schemas['LifeTemplateListResponseDto'];
+export type LifeTemplate = Schemas['LifeTemplateDto'];
+export type LifeTemplateArea = Schemas['LifeTemplateAreaDto'];
+export type LifeTemplateMetric = Schemas['LifeTemplateMetricDto'];
+/** The areas and metrics of the catalogue to add, with the writer's own metrics, in the language they are written in. */
+export type LifeTemplateApplication = Schemas['ApplyLifeTemplateDto'];
+export type LifeTemplateNewMetric = Schemas['NewLifeTemplateMetricDto'];
+export type LifeTemplateApplied = Schemas['LifeTemplateApplyResponseDto'];
+export type LifeTemplateAdded = Schemas['LifeTemplateAddedDto'];
+export type LifeTemplateUndone = Schemas['LifeTemplateUndoResponseDto'];
 type Success = Schemas['SuccessResponseDto'];
 
 /** A request's JSON body, with its header. */
@@ -73,6 +83,19 @@ export const createLifeService = (authFetch: AuthFetchFunction) => {
     },
     setValue(metricId: number, period: string, value: LifeValueInput): Promise<ServiceResult<LifeValue>> {
       return requestJson(authFetch(`/api/life/metrics/${metricId}/values/${encodeURIComponent(period)}`, { method: 'PUT', ...json(value) }), 'lifeValueSaveFailed');
+    },
+    /** The setup templates, written in `language`. */
+    templates(language: string): Promise<ServiceResult<LifeTemplateCatalog>> {
+      return requestJson(authFetch(`/api/life/templates?${new URLSearchParams({ language })}`), 'lifeLoadFailed');
+    },
+    /** Adds the chosen areas and metrics, merging by name with what the writer has. */
+    applyTemplate(application: LifeTemplateApplication): Promise<ServiceResult<LifeTemplateApplied>> {
+      return requestJson(authFetch('/api/life/templates/apply', { method: 'POST', ...json(application) }), 'lifeSetupFailed');
+    },
+    /** Takes back what applying created, keeping anything that holds values or metrics since. */
+    undoTemplate(added: LifeTemplateAdded): Promise<ServiceResult<LifeTemplateUndone>> {
+      const { areaIds, subAreaIds, metricIds } = added;
+      return requestJson(authFetch('/api/life/templates/undo', { method: 'POST', ...json({ areaIds, subAreaIds, metricIds }) }), 'lifeSetupUndoFailed');
     },
     /** Leaves the period without data. */
     clearValue(metricId: number, period: string): Promise<ServiceResult<Success>> {

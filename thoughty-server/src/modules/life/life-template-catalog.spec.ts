@@ -1,0 +1,141 @@
+import { BadRequestException } from '@nestjs/common';
+import { expectApiError } from '@/common/errors/api-error.test-helpers';
+import {
+  LIFE_AREA_DESCRIPTION_MAX_LENGTH,
+  LIFE_AREA_ICON_MAX_LENGTH,
+  LIFE_AREA_NAME_MAX_LENGTH,
+  LIFE_METRIC_API_FREQUENCIES,
+  LIFE_METRIC_API_TYPES,
+  LIFE_METRIC_HELP_MAX_LENGTH,
+  LIFE_METRIC_LABEL_MAX_LENGTH,
+  LIFE_METRIC_LIMIT,
+  LIFE_METRIC_NAME_MAX_LENGTH,
+  LIFE_METRIC_UNIT_MAX_LENGTH,
+  LIFE_SUB_AREA_LIMIT,
+} from './dto';
+import { COLOR_PATTERN } from './dto/life-text';
+import { resolveDefinition } from './life-metric-definition';
+import {
+  chooseLifeTemplateAreas,
+  LIFE_TEMPLATE_CATALOG,
+  LIFE_TEMPLATE_LANGUAGES,
+  lifeTemplateChoices,
+  localizeLifeTemplates,
+  type LifeTemplateCatalog,
+} from './life-template-catalog';
+
+const unique = (items: readonly string[]) => new Set(items.map((item) => item.toLowerCase())).size === items.length;
+
+describe('the setup templates document', () => {
+  const catalog: LifeTemplateCatalog = LIFE_TEMPLATE_CATALOG;
+
+  it('has a version and the eight areas of the example, each with a unique key', () => {
+    expect(catalog.version).toBeGreaterThanOrEqual(1);
+    expect(catalog.areas.map((area) => area.key)).toEqual(['life', 'health', 'work', 'passions', 'socials', 'workout', 'finances', 'assets']);
+    expect(unique(catalog.templates.map((template) => template.key))).toBe(true);
+  });
+
+  it('gives every scale one label per value, within the label limit, in every language', () => {
+    for (const scale of Object.values(catalog.scales)) {
+      for (const language of LIFE_TEMPLATE_LANGUAGES) {
+        expect(scale.labels[language]).toHaveLength(scale.max - scale.min + 1);
+        expect(scale.labels[language].every((label) => label.length > 0 && label.length <= LIFE_METRIC_LABEL_MAX_LENGTH)).toBe(true);
+      }
+    }
+  });
+
+  it.each(LIFE_TEMPLATE_LANGUAGES)('writes every area and metric in %s, within the API’s limits, each name once', (language) => {
+    const { areas } = localizeLifeTemplates(language);
+    expect(unique(areas.map((area) => area.name))).toBe(true);
+    for (const area of areas) {
+      expect(area.name.length).toBeGreaterThan(0);
+      expect(area.name.length).toBeLessThanOrEqual(LIFE_AREA_NAME_MAX_LENGTH);
+      expect(area.description.length).toBeLessThanOrEqual(LIFE_AREA_DESCRIPTION_MAX_LENGTH);
+      expect(area.icon.length).toBeLessThanOrEqual(LIFE_AREA_ICON_MAX_LENGTH);
+      expect(area.color).toMatch(COLOR_PATTERN);
+      expect(area.subAreas.length).toBeLessThanOrEqual(LIFE_SUB_AREA_LIMIT);
+      expect(area.metrics.length).toBeLessThanOrEqual(LIFE_METRIC_LIMIT);
+      expect(unique(area.subAreas.map((subArea) => subArea.name))).toBe(true);
+      expect(unique(area.metrics.map((metric) => metric.name))).toBe(true);
+      expect(unique(area.metrics.map((metric) => metric.key))).toBe(true);
+      for (const subArea of area.subAreas) {
+        expect(subArea.name.length).toBeLessThanOrEqual(LIFE_AREA_NAME_MAX_LENGTH);
+        expect(area.metrics.some((metric) => metric.subArea === subArea.key)).toBe(true);
+      }
+      for (const metric of area.metrics) {
+        expect(metric.name.length).toBeGreaterThan(0);
+        expect(metric.name.length).toBeLessThanOrEqual(LIFE_METRIC_NAME_MAX_LENGTH);
+        expect((metric.helpText ?? '').length).toBeLessThanOrEqual(LIFE_METRIC_HELP_MAX_LENGTH);
+        expect((metric.unit ?? '').length).toBeLessThanOrEqual(LIFE_METRIC_UNIT_MAX_LENGTH);
+        expect(LIFE_METRIC_API_TYPES).toContain(metric.type);
+        expect(LIFE_METRIC_API_FREQUENCIES).toContain(metric.frequency);
+        if (metric.subArea !== null) expect(area.subAreas.map((subArea) => subArea.key)).toContain(metric.subArea);
+        // Each definition is one the API takes as it is
+        expect(resolveDefinition(null, { ...metric, labels: metric.labels })).toEqual({
+          type: metric.type, minValue: metric.minValue, maxValue: metric.maxValue, unit: metric.unit, labels: metric.labels,
+        });
+      }
+    }
+  });
+
+  it('chooses only areas and metrics of the catalogue in every template', () => {
+    const localized = localizeLifeTemplates('en');
+    for (const template of localized.templates) {
+      expect(() => chooseLifeTemplateAreas(localized, template.areas)).not.toThrow();
+      expect(template.areas.every((choice) => choice.metrics.length > 0)).toBe(true);
+    }
+  });
+});
+
+describe('localizeLifeTemplates', () => {
+  it('writes a rating’s scale as its range and labels, and a money unit in the language’s currency', () => {
+    const french = localizeLifeTemplates('fr');
+    const happiness = french.areas[0].metrics[0];
+    expect(happiness).toMatchObject({ key: 'happiness', name: 'Bonheur', type: 'rating', minValue: 1, maxValue: 5, unit: null });
+    expect(happiness.labels[4]).toEqual({ value: 5, label: 'Excellent' });
+    expect(french.areas.find((area) => area.key === 'finances')?.metrics[0]).toMatchObject({ name: 'Revenus', unit: '€', labels: [] });
+    expect(localizeLifeTemplates('en').areas.find((area) => area.key === 'workout')?.metrics.find((metric) => metric.key === 'weight'))
+      .toMatchObject({ unit: 'kg', minValue: 0, maxValue: 500, helpText: null, subArea: 'body' });
+  });
+
+  it('lists every metric of an area for a template that names none', () => {
+    const english = localizeLifeTemplates('en');
+    const example = lifeTemplateChoices(english, 'full-example');
+    expect(example.map((choice) => choice.key)).toEqual(english.areas.map((area) => area.key));
+    expect(example[0].metrics).toEqual(english.areas[0].metrics.map((metric) => metric.key));
+    expect(lifeTemplateChoices(english, 'life-basics')).toEqual([{ key: 'life', metrics: ['happiness', 'outlook-general'] }]);
+  });
+
+  it('reads an unknown unit key as the unit itself and an area without metrics in a template as none', () => {
+    const tiny: LifeTemplateCatalog = {
+      version: 1, scales: {}, units: {},
+      areas: [{ key: 'a', icon: '🙂', color: '#000000', name: { en: 'A', fr: 'A', es: 'A' }, description: { en: '', fr: '', es: '' }, metrics: [
+        { key: 'm', type: 'number', frequency: 'year', direction: 'neutral', unit: 'km', name: { en: 'M', fr: 'M', es: 'M' } },
+      ] }],
+      templates: [{ key: 't', icon: '🙂', name: { en: 'T', fr: 'T', es: 'T' }, description: { en: '', fr: '', es: '' }, areas: [{ area: 'missing' }] }],
+    };
+    const localized = localizeLifeTemplates('es', tiny);
+    expect(localized.areas[0].metrics[0]).toMatchObject({ unit: 'km', minValue: null, maxValue: null });
+    expect(localized.templates[0].areas).toEqual([{ key: 'missing', metrics: [] }]);
+  });
+});
+
+describe('chooseLifeTemplateAreas', () => {
+  const english = localizeLifeTemplates('en');
+
+  it('keeps the catalogue’s order, each area and metric once, with only the metrics chosen', () => {
+    const chosen = chooseLifeTemplateAreas(english, [
+      { key: 'work', metrics: ['stress', 'productivity'] },
+      { key: 'life', metrics: [] },
+      { key: 'work', metrics: ['stress'] },
+    ]);
+    expect(chosen.map((area) => [area.key, area.metrics.map((metric) => metric.key)])).toEqual([['life', []], ['work', ['productivity', 'stress']]]);
+  });
+
+  it('refuses an area, a metric or a template the catalogue does not have', async () => {
+    const attempt = (work: () => unknown) => new Promise((resolve, reject) => { try { resolve(work()); } catch (error) { reject(error); } });
+    await expectApiError(attempt(() => chooseLifeTemplateAreas(english, [{ key: 'pets', metrics: [] }])), BadRequestException, 'LIFE_TEMPLATE_UNKNOWN');
+    await expectApiError(attempt(() => chooseLifeTemplateAreas(english, [{ key: 'life', metrics: ['weight'] }])), BadRequestException, 'LIFE_TEMPLATE_UNKNOWN');
+    await expectApiError(attempt(() => lifeTemplateChoices(english, 'nope')), BadRequestException, 'LIFE_TEMPLATE_UNKNOWN');
+  });
+});

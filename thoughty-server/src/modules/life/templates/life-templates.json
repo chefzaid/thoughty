@@ -1,0 +1,312 @@
+{
+  "version": 1,
+  "scales": {
+    "quality": {
+      "min": 1, "max": 5,
+      "labels": {
+        "en": ["Abysmal", "Bad", "Average", "Good", "Excellent"],
+        "fr": ["Exécrable", "Mauvais", "Moyen", "Bon", "Excellent"],
+        "es": ["Pésimo", "Malo", "Normal", "Bueno", "Excelente"]
+      }
+    },
+    "severity": {
+      "min": 1, "max": 5,
+      "labels": {
+        "en": ["None", "Mild", "Moderate", "Strong", "Severe"],
+        "fr": ["Absent", "Léger", "Modéré", "Fort", "Sévère"],
+        "es": ["Nada", "Leve", "Moderado", "Fuerte", "Grave"]
+      }
+    },
+    "often": {
+      "min": 1, "max": 5,
+      "labels": {
+        "en": ["Never", "Rarely", "Sometimes", "Often", "Very often"],
+        "fr": ["Jamais", "Rarement", "Parfois", "Souvent", "Très souvent"],
+        "es": ["Nunca", "Rara vez", "A veces", "A menudo", "Muy a menudo"]
+      }
+    },
+    "hope": {
+      "min": 1, "max": 5,
+      "labels": {
+        "en": ["Bleak", "Worried", "Unsure", "Hopeful", "Confident"],
+        "fr": ["Pessimisme", "Inquiétude", "Incertitude", "Espoir", "Confiance"],
+        "es": ["Pesimismo", "Inquietud", "Incertidumbre", "Esperanza", "Confianza"]
+      }
+    },
+    "amount": {
+      "min": 1, "max": 5,
+      "labels": {
+        "en": ["None", "A little", "Some", "A lot", "All the time"],
+        "fr": ["Pas du tout", "Un peu", "Moyennement", "Beaucoup", "Tout le temps"],
+        "es": ["Nada", "Un poco", "Algo", "Mucho", "Todo el tiempo"]
+      }
+    },
+    "passion": {
+      "min": 1, "max": 5,
+      "labels": {
+        "en": ["Not at all", "A little", "Some", "A lot", "Passionately"],
+        "fr": ["Pas du tout", "Un peu", "Moyennement", "Beaucoup", "Passionnément"],
+        "es": ["Nada", "Un poco", "Algo", "Mucho", "Con pasión"]
+      }
+    },
+    "stress": {
+      "min": 1, "max": 5,
+      "labels": {
+        "en": ["Relaxed", "Calm", "Busy", "Tense", "Stressful"],
+        "fr": ["Détendu", "Calme", "Chargé", "Tendu", "Stressant"],
+        "es": ["Relajado", "Tranquilo", "Ajetreado", "Tenso", "Estresante"]
+      }
+    },
+    "satisfaction": {
+      "min": 1, "max": 5,
+      "labels": {
+        "en": ["Miserable", "Disappointing", "Neutral", "Satisfying", "Fulfilling"],
+        "fr": ["Pénible", "Décevant", "Neutre", "Satisfaisant", "Épanouissant"],
+        "es": ["Penoso", "Decepcionante", "Neutro", "Satisfactorio", "Gratificante"]
+      }
+    },
+    "confidence": {
+      "min": 1, "max": 5,
+      "labels": {
+        "en": ["Lost", "Unsure", "Steady", "Confident", "On top of it"],
+        "fr": ["Perdu", "Hésitant", "Stable", "Confiant", "Au top"],
+        "es": ["Perdido", "Inseguro", "Estable", "Seguro", "En plena forma"]
+      }
+    },
+    "learning": {
+      "min": 1, "max": 5,
+      "labels": {
+        "en": ["Nothing new", "A little", "Some", "A lot", "A huge leap"],
+        "fr": ["Rien de neuf", "Un peu", "Moyennement", "Beaucoup", "Un grand bond"],
+        "es": ["Nada nuevo", "Un poco", "Algo", "Mucho", "Un gran salto"]
+      }
+    }
+  },
+  "units": {
+    "money": { "en": "$", "fr": "€", "es": "€" },
+    "days": { "en": "days", "fr": "jours", "es": "días" }
+  },
+  "areas": [
+    {
+      "key": "life", "icon": "🌱", "color": "#2A9D8F",
+      "name": { "en": "Life", "fr": "Vie", "es": "Vida" },
+      "description": { "en": "How life feels overall, month by month", "fr": "Comment va la vie, mois après mois", "es": "Cómo va la vida, mes a mes" },
+      "subAreas": [
+        { "key": "outlook", "name": { "en": "Outlook", "fr": "Perspectives", "es": "Perspectivas" } }
+      ],
+      "metrics": [
+        {
+          "key": "happiness", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality",
+          "name": { "en": "Happiness", "fr": "Bonheur", "es": "Felicidad" },
+          "help": { "en": "5 is a month you would live again, 1 one you would rather forget.", "fr": "5 pour un mois que vous revivriez, 1 pour un mois que vous préféreriez oublier.", "es": "5 es un mes que volverías a vivir, 1 uno que preferirías olvidar." }
+        },
+        {
+          "key": "outlook-general", "subArea": "outlook", "type": "rating", "frequency": "year", "direction": "higher", "scale": "hope",
+          "name": { "en": "General", "fr": "Général", "es": "General" },
+          "help": { "en": "How you feel about the year ahead, scored at its start.", "fr": "Ce que vous attendez de l’année qui vient, noté à son début.", "es": "Lo que esperas del año que empieza, puntuado al principio." }
+        },
+        { "key": "outlook-socials", "subArea": "outlook", "type": "rating", "frequency": "year", "direction": "higher", "scale": "hope", "name": { "en": "Socials", "fr": "Vie sociale", "es": "Vida social" } },
+        { "key": "outlook-career", "subArea": "outlook", "type": "rating", "frequency": "year", "direction": "higher", "scale": "hope", "name": { "en": "Career", "fr": "Carrière", "es": "Carrera" } },
+        { "key": "outlook-money", "subArea": "outlook", "type": "rating", "frequency": "year", "direction": "higher", "scale": "hope", "name": { "en": "Money", "fr": "Argent", "es": "Dinero" } }
+      ]
+    },
+    {
+      "key": "health", "icon": "🩺", "color": "#E76F51",
+      "name": { "en": "Health", "fr": "Santé", "es": "Salud" },
+      "description": { "en": "Body and mind, year by year", "fr": "Corps et esprit, année après année", "es": "Cuerpo y mente, año a año" },
+      "subAreas": [
+        { "key": "mind", "name": { "en": "Mind", "fr": "Esprit", "es": "Mente" } },
+        { "key": "body", "name": { "en": "Body", "fr": "Corps", "es": "Cuerpo" } },
+        { "key": "substances", "name": { "en": "Substances", "fr": "Substances", "es": "Sustancias" } }
+      ],
+      "metrics": [
+        {
+          "key": "overall", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality",
+          "name": { "en": "Overall", "fr": "Dans l’ensemble", "es": "En general" },
+          "help": { "en": "Your health over the whole year, body and mind together.", "fr": "Votre santé sur toute l’année, corps et esprit ensemble.", "es": "Tu salud durante todo el año, cuerpo y mente juntos." }
+        },
+        { "key": "depression", "subArea": "mind", "type": "rating", "frequency": "year", "direction": "lower", "scale": "severity", "name": { "en": "Depression", "fr": "Dépression", "es": "Depresión" } },
+        { "key": "acute-stress", "subArea": "mind", "type": "rating", "frequency": "year", "direction": "lower", "scale": "severity", "name": { "en": "Acute stress", "fr": "Stress aigu", "es": "Estrés agudo" } },
+        { "key": "loneliness", "subArea": "mind", "type": "rating", "frequency": "year", "direction": "lower", "scale": "severity", "name": { "en": "Loneliness", "fr": "Solitude", "es": "Soledad" } },
+        { "key": "dysregulation", "subArea": "mind", "type": "rating", "frequency": "year", "direction": "lower", "scale": "severity", "name": { "en": "Emotional dysregulation", "fr": "Dysrégulation émotionnelle", "es": "Desregulación emocional" } },
+        { "key": "hallucinations", "subArea": "mind", "type": "rating", "frequency": "year", "direction": "lower", "scale": "severity", "name": { "en": "Hallucinations", "fr": "Hallucinations", "es": "Alucinaciones" } },
+        { "key": "cognition", "subArea": "mind", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality", "name": { "en": "Cognition", "fr": "Cognition", "es": "Cognición" } },
+        { "key": "sleep", "subArea": "body", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality", "name": { "en": "Sleep", "fr": "Sommeil", "es": "Sueño" } },
+        { "key": "energy", "subArea": "body", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality", "name": { "en": "Energy", "fr": "Énergie", "es": "Energía" } },
+        { "key": "sex", "subArea": "body", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality", "name": { "en": "Sex", "fr": "Sexualité", "es": "Sexualidad" } },
+        { "key": "eyesight", "subArea": "body", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality", "name": { "en": "Eyesight", "fr": "Vue", "es": "Vista" } },
+        { "key": "skin", "subArea": "body", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality", "name": { "en": "Skin", "fr": "Peau", "es": "Piel" } },
+        { "key": "hair", "subArea": "body", "type": "rating", "frequency": "year", "direction": "higher", "scale": "quality", "name": { "en": "Hair", "fr": "Cheveux", "es": "Cabello" } },
+        { "key": "alcohol", "subArea": "substances", "type": "rating", "frequency": "year", "direction": "lower", "scale": "often", "name": { "en": "Alcohol", "fr": "Alcool", "es": "Alcohol" } },
+        { "key": "cigarettes", "subArea": "substances", "type": "rating", "frequency": "year", "direction": "lower", "scale": "often", "name": { "en": "Cigarettes", "fr": "Cigarettes", "es": "Cigarrillos" } }
+      ]
+    },
+    {
+      "key": "work", "icon": "💼", "color": "#264653",
+      "name": { "en": "Work", "fr": "Travail", "es": "Trabajo" },
+      "description": { "en": "Jobs and projects, month by month", "fr": "Emplois et projets, mois après mois", "es": "Empleos y proyectos, mes a mes" },
+      "metrics": [
+        { "key": "productivity", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Productivity", "fr": "Productivité", "es": "Productividad" } },
+        {
+          "key": "stress", "type": "rating", "frequency": "month", "direction": "lower", "scale": "stress",
+          "name": { "en": "Stress", "fr": "Stress", "es": "Estrés" },
+          "help": { "en": "How the month felt at work, from relaxed to stressful.", "fr": "Comment le mois s’est passé au travail, de détendu à stressant.", "es": "Cómo fue el mes en el trabajo, de relajado a estresante." }
+        },
+        { "key": "satisfaction", "type": "rating", "frequency": "month", "direction": "higher", "scale": "satisfaction", "name": { "en": "Satisfaction", "fr": "Satisfaction", "es": "Satisfacción" } },
+        { "key": "confidence", "type": "rating", "frequency": "month", "direction": "higher", "scale": "confidence", "name": { "en": "Confidence", "fr": "Confiance", "es": "Confianza" } },
+        { "key": "learning", "type": "rating", "frequency": "month", "direction": "higher", "scale": "learning", "name": { "en": "Learning", "fr": "Apprentissage", "es": "Aprendizaje" } },
+        { "key": "coding", "type": "rating", "frequency": "month", "direction": "neutral", "scale": "amount", "name": { "en": "Coding", "fr": "Programmation", "es": "Programación" } }
+      ]
+    },
+    {
+      "key": "passions", "icon": "🎨", "color": "#9B5DE5",
+      "name": { "en": "Passions", "fr": "Passions", "es": "Pasiones" },
+      "description": { "en": "What you love doing, year by year", "fr": "Ce que vous aimez faire, année après année", "es": "Lo que te gusta hacer, año a año" },
+      "metrics": [
+        { "key": "swe", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "Software engineering", "fr": "Développement logiciel", "es": "Desarrollo de software" } },
+        { "key": "games", "type": "rating", "frequency": "year", "direction": "neutral", "scale": "passion", "name": { "en": "Games", "fr": "Jeux vidéo", "es": "Videojuegos" } },
+        { "key": "music", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "Making music", "fr": "Faire de la musique", "es": "Hacer música" } },
+        { "key": "djing", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "DJing", "fr": "Mixer", "es": "Pinchar música" } },
+        { "key": "listening", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "Listening to music", "fr": "Écouter de la musique", "es": "Escuchar música" } },
+        { "key": "watching", "type": "rating", "frequency": "year", "direction": "neutral", "scale": "passion", "name": { "en": "Films and series", "fr": "Films et séries", "es": "Cine y series" } },
+        { "key": "reading", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "Reading", "fr": "Lecture", "es": "Lectura" } },
+        { "key": "writing", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "Writing", "fr": "Écriture", "es": "Escritura" } },
+        { "key": "workout", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "Workout", "fr": "Sport", "es": "Deporte" } },
+        { "key": "hikes", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "Hikes", "fr": "Randonnée", "es": "Senderismo" } },
+        { "key": "travels", "type": "rating", "frequency": "year", "direction": "higher", "scale": "passion", "name": { "en": "Travels", "fr": "Voyages", "es": "Viajes" } }
+      ]
+    },
+    {
+      "key": "socials", "icon": "🤝", "color": "#F4A261",
+      "name": { "en": "Socials", "fr": "Vie sociale", "es": "Vida social" },
+      "description": { "en": "Dating, friends and family", "fr": "Rencontres, amis et famille", "es": "Citas, amigos y familia" },
+      "subAreas": [
+        { "key": "dating", "name": { "en": "Dating", "fr": "Rencontres", "es": "Citas" } },
+        { "key": "friends", "name": { "en": "Friends and acquaintances", "fr": "Amis et connaissances", "es": "Amigos y conocidos" } },
+        { "key": "family", "name": { "en": "Family", "fr": "Famille", "es": "Familia" } }
+      ],
+      "metrics": [
+        { "key": "love-life", "subArea": "dating", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Love life", "fr": "Vie amoureuse", "es": "Vida amorosa" } },
+        { "key": "dates", "subArea": "dating", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "name": { "en": "Dates", "fr": "Rendez-vous", "es": "Citas del mes" } },
+        { "key": "matches", "subArea": "dating", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "name": { "en": "Matches", "fr": "Matchs", "es": "Matches" } },
+        {
+          "key": "friendships", "subArea": "friends", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality",
+          "name": { "en": "Friendships", "fr": "Amitiés", "es": "Amistades" },
+          "help": { "en": "How close and present your friends felt this month.", "fr": "À quel point vos amis ont été proches et présents ce mois-ci.", "es": "Lo cerca y presentes que sentiste a tus amigos este mes." }
+        },
+        { "key": "friend-events", "subArea": "friends", "type": "number", "frequency": "month", "direction": "higher", "min": 0, "name": { "en": "Time with friends", "fr": "Moments entre amis", "es": "Quedadas con amigos" } },
+        { "key": "social-events", "subArea": "friends", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "name": { "en": "Social events", "fr": "Événements sociaux", "es": "Eventos sociales" } },
+        { "key": "family-life", "subArea": "family", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Family life", "fr": "Vie de famille", "es": "Vida familiar" } }
+      ]
+    },
+    {
+      "key": "workout", "icon": "🏋️", "color": "#2B9348",
+      "name": { "en": "Workout", "fr": "Entraînement", "es": "Entrenamiento" },
+      "description": { "en": "Training, and what it does for the body", "fr": "Les séances, et ce qu’elles font au corps", "es": "Las sesiones, y lo que hacen por el cuerpo" },
+      "subAreas": [
+        { "key": "training", "name": { "en": "Training", "fr": "Séances", "es": "Sesiones" } },
+        { "key": "body", "name": { "en": "Body", "fr": "Corps", "es": "Cuerpo" } }
+      ],
+      "metrics": [
+        { "key": "lifting-days", "subArea": "training", "type": "number", "frequency": "month", "direction": "higher", "min": 0, "max": 31, "unit": "days", "name": { "en": "Lifting days", "fr": "Jours de musculation", "es": "Días de pesas" } },
+        { "key": "cardio-days", "subArea": "training", "type": "number", "frequency": "month", "direction": "higher", "min": 0, "max": 31, "unit": "days", "name": { "en": "Cardio days", "fr": "Jours de cardio", "es": "Días de cardio" } },
+        { "key": "days-off", "subArea": "training", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "max": 31, "unit": "days", "name": { "en": "Days off", "fr": "Jours de repos", "es": "Días de descanso" } },
+        { "key": "motivation", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Motivation", "fr": "Motivation", "es": "Motivación" } },
+        { "key": "strength", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Strength", "fr": "Force", "es": "Fuerza" } },
+        { "key": "stamina", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Stamina", "fr": "Endurance", "es": "Resistencia" } },
+        { "key": "weight", "subArea": "body", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "max": 500, "unit": "kg", "name": { "en": "Weight", "fr": "Poids", "es": "Peso" } },
+        { "key": "body-fat", "subArea": "body", "type": "number", "frequency": "month", "direction": "lower", "min": 0, "max": 100, "unit": "%", "name": { "en": "Body fat", "fr": "Masse grasse", "es": "Grasa corporal" } }
+      ]
+    },
+    {
+      "key": "finances", "icon": "💶", "color": "#E9C46A",
+      "name": { "en": "Finances", "fr": "Finances", "es": "Finanzas" },
+      "description": { "en": "Money in and out, month by month", "fr": "L’argent qui entre et qui sort, mois après mois", "es": "El dinero que entra y sale, mes a mes" },
+      "subAreas": [
+        { "key": "monthly-expenses", "name": { "en": "Monthly expenses", "fr": "Dépenses mensuelles", "es": "Gastos mensuales" } },
+        { "key": "yearly-expenses", "name": { "en": "Yearly expenses", "fr": "Dépenses annuelles", "es": "Gastos anuales" } }
+      ],
+      "metrics": [
+        { "key": "income", "type": "number", "frequency": "month", "direction": "higher", "min": 0, "unit": "money", "name": { "en": "Income", "fr": "Revenus", "es": "Ingresos" } },
+        { "key": "expenses", "type": "number", "frequency": "month", "direction": "lower", "min": 0, "unit": "money", "name": { "en": "Expenses", "fr": "Dépenses", "es": "Gastos" } },
+        {
+          "key": "savings", "type": "number", "frequency": "month", "direction": "higher", "unit": "money",
+          "name": { "en": "Savings", "fr": "Épargne", "es": "Ahorro" },
+          "help": { "en": "What was left once the month was paid, below zero when you spent more than you earned.", "fr": "Ce qui reste une fois le mois payé, en dessous de zéro quand vous avez dépensé plus que gagné.", "es": "Lo que queda una vez pagado el mes, por debajo de cero si gastaste más de lo que ganaste." }
+        },
+        { "key": "home", "subArea": "monthly-expenses", "type": "number", "frequency": "month", "direction": "lower", "min": 0, "unit": "money", "name": { "en": "Home", "fr": "Logement", "es": "Vivienda" } },
+        { "key": "food", "subArea": "monthly-expenses", "type": "number", "frequency": "month", "direction": "lower", "min": 0, "unit": "money", "name": { "en": "Food", "fr": "Alimentation", "es": "Comida" } },
+        { "key": "car", "subArea": "monthly-expenses", "type": "number", "frequency": "month", "direction": "lower", "min": 0, "unit": "money", "name": { "en": "Car", "fr": "Voiture", "es": "Coche" } },
+        { "key": "utilities", "subArea": "monthly-expenses", "type": "number", "frequency": "month", "direction": "lower", "min": 0, "unit": "money", "name": { "en": "Utilities", "fr": "Charges", "es": "Suministros" } },
+        { "key": "subscriptions", "subArea": "monthly-expenses", "type": "number", "frequency": "month", "direction": "lower", "min": 0, "unit": "money", "name": { "en": "Subscriptions", "fr": "Abonnements", "es": "Suscripciones" } },
+        { "key": "going-out", "subArea": "monthly-expenses", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Going out", "fr": "Sorties", "es": "Ocio" } },
+        { "key": "pension", "subArea": "monthly-expenses", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Pension", "fr": "Retraite", "es": "Pensión" } },
+        { "key": "other-expenses", "subArea": "monthly-expenses", "type": "number", "frequency": "month", "direction": "lower", "min": 0, "unit": "money", "name": { "en": "Other expenses", "fr": "Autres dépenses", "es": "Otros gastos" } },
+        { "key": "travel-spending", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Travels", "fr": "Voyages", "es": "Viajes" } },
+        { "key": "clothes", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Clothes", "fr": "Vêtements", "es": "Ropa" } },
+        { "key": "goods", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Goods", "fr": "Équipement", "es": "Compras" } },
+        { "key": "vehicles", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Vehicles", "fr": "Véhicules", "es": "Vehículos" } },
+        { "key": "gifts", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Gifts", "fr": "Cadeaux", "es": "Regalos" } }
+      ]
+    },
+    {
+      "key": "assets", "icon": "🏦", "color": "#6D597A",
+      "name": { "en": "Assets", "fr": "Patrimoine", "es": "Patrimonio" },
+      "description": { "en": "What you own and what you owe", "fr": "Ce que vous possédez et ce que vous devez", "es": "Lo que tienes y lo que debes" },
+      "metrics": [
+        { "key": "bank-accounts", "type": "number", "frequency": "month", "direction": "higher", "unit": "money", "name": { "en": "Bank accounts", "fr": "Comptes bancaires", "es": "Cuentas bancarias" } },
+        { "key": "savings-accounts", "type": "number", "frequency": "month", "direction": "higher", "min": 0, "unit": "money", "name": { "en": "Savings accounts", "fr": "Livrets d’épargne", "es": "Cuentas de ahorro" } },
+        { "key": "investments", "type": "number", "frequency": "month", "direction": "higher", "min": 0, "unit": "money", "name": { "en": "Investments", "fr": "Placements", "es": "Inversiones" } },
+        { "key": "life-insurance", "type": "number", "frequency": "year", "direction": "higher", "min": 0, "unit": "money", "name": { "en": "Life insurance", "fr": "Assurance vie", "es": "Seguro de vida" } },
+        { "key": "employee-savings", "type": "number", "frequency": "year", "direction": "higher", "min": 0, "unit": "money", "name": { "en": "Employee savings", "fr": "Épargne salariale", "es": "Ahorro de empresa" } },
+        { "key": "real-estate", "type": "number", "frequency": "year", "direction": "higher", "min": 0, "unit": "money", "name": { "en": "Real estate", "fr": "Immobilier", "es": "Inmuebles" } },
+        { "key": "money-lent", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Money lent", "fr": "Argent prêté", "es": "Dinero prestado" } },
+        { "key": "debts", "type": "number", "frequency": "year", "direction": "lower", "min": 0, "unit": "money", "name": { "en": "Debts", "fr": "Dettes", "es": "Deudas" } }
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "key": "life-basics", "icon": "🌱",
+      "name": { "en": "Life basics", "fr": "Vie : l’essentiel", "es": "Vida: lo básico" },
+      "description": { "en": "Happiness each month and your outlook each year.", "fr": "Le bonheur chaque mois et vos perspectives chaque année.", "es": "La felicidad cada mes y tus perspectivas cada año." },
+      "areas": [{ "area": "life", "metrics": ["happiness", "outlook-general"] }]
+    },
+    {
+      "key": "work-basics", "icon": "💼",
+      "name": { "en": "Work basics", "fr": "Travail : l’essentiel", "es": "Trabajo: lo básico" },
+      "description": { "en": "Productivity, stress and satisfaction each month.", "fr": "Productivité, stress et satisfaction chaque mois.", "es": "Productividad, estrés y satisfacción cada mes." },
+      "areas": [{ "area": "work", "metrics": ["productivity", "stress", "satisfaction"] }]
+    },
+    {
+      "key": "health-basics", "icon": "🩺",
+      "name": { "en": "Health basics", "fr": "Santé : l’essentiel", "es": "Salud: lo básico" },
+      "description": { "en": "Overall health, sleep, energy and stress each year.", "fr": "Santé globale, sommeil, énergie et stress chaque année.", "es": "Salud general, sueño, energía y estrés cada año." },
+      "areas": [{ "area": "health", "metrics": ["overall", "sleep", "energy", "acute-stress"] }]
+    },
+    {
+      "key": "socials-basics", "icon": "🤝",
+      "name": { "en": "Socials basics", "fr": "Vie sociale : l’essentiel", "es": "Vida social: lo básico" },
+      "description": { "en": "Love life, friends and family each month.", "fr": "Vie amoureuse, amis et famille chaque mois.", "es": "Vida amorosa, amigos y familia cada mes." },
+      "areas": [{ "area": "socials", "metrics": ["love-life", "friendships", "friend-events", "family-life"] }]
+    },
+    {
+      "key": "workout-basics", "icon": "🏋️",
+      "name": { "en": "Workout basics", "fr": "Entraînement : l’essentiel", "es": "Entrenamiento: lo básico" },
+      "description": { "en": "Training days, motivation and weight each month.", "fr": "Jours d’entraînement, motivation et poids chaque mois.", "es": "Días de entrenamiento, motivación y peso cada mes." },
+      "areas": [{ "area": "workout", "metrics": ["lifting-days", "cardio-days", "motivation", "weight"] }]
+    },
+    {
+      "key": "finances-basics", "icon": "💶",
+      "name": { "en": "Finances basics", "fr": "Finances : l’essentiel", "es": "Finanzas: lo básico" },
+      "description": { "en": "Income, expenses and savings each month.", "fr": "Revenus, dépenses et épargne chaque mois.", "es": "Ingresos, gastos y ahorro cada mes." },
+      "areas": [{ "area": "finances", "metrics": ["income", "expenses", "savings"] }]
+    },
+    {
+      "key": "full-example", "icon": "🧭",
+      "name": { "en": "The full example", "fr": "L’exemple complet", "es": "El ejemplo completo" },
+      "description": { "en": "One person’s whole setup: eight areas and every metric in them, to trim to your own life.", "fr": "La configuration complète d’une personne : huit domaines et tous leurs indicateurs, à adapter à votre vie.", "es": "La configuración completa de una persona: ocho ámbitos y todos sus indicadores, para adaptarla a tu vida." },
+      "areas": [{ "area": "life" }, { "area": "health" }, { "area": "work" }, { "area": "passions" }, { "area": "socials" }, { "area": "workout" }, { "area": "finances" }, { "area": "assets" }]
+    }
+  ]
+}

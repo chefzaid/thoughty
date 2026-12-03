@@ -116,10 +116,11 @@ describe('LifeOverviewPage', () => {
     expect(life.reorderAreas).toHaveBeenCalledTimes(2);
   });
 
-  it('says when there are no areas, when the limit is reached and when they cannot be read', async () => {
-    life.areas.mockResolvedValueOnce(ok({ areas: [], limit: 50 }));
+  it('says when every area is archived, when the limit is reached and when they cannot be read', async () => {
+    life.areas.mockResolvedValueOnce(ok({ areas: [old], limit: 50 }));
     const { unmount } = renderLife(<LifeOverviewPage t={t} />);
     expect(await screen.findByText(/No areas yet/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Add from a template' })).toHaveAttribute('href', '/life/setup');
     unmount();
 
     life.areas.mockResolvedValueOnce(ok({ areas: [health, work], limit: 2 }));

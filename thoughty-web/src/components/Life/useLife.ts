@@ -9,6 +9,8 @@ import {
   type LifeMetric,
   type LifeMetricChanges,
   type LifeMetricDraft,
+  type LifeTemplateAdded,
+  type LifeTemplateApplication,
   type LifeValueList,
   type ServiceResult,
 } from '../../services/api';
@@ -25,6 +27,29 @@ export type LifeOutcome = Promise<string | null>;
 function loaded<T>(result: ServiceResult<T>): T {
   if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
   return result.data;
+}
+
+/** The setup templates in the writer's language; they change only with a release, so they are read once. */
+export function useLifeTemplates(language: string) {
+  const service = useAuthenticatedService(createLifeService);
+  return useQuery({ queryKey: ['lifeTemplates', language], queryFn: async () => loaded(await service.templates(language)), staleTime: Infinity });
+}
+
+/**
+ * Applies a choice of template areas and metrics, and takes it back. Each resolves to what the API answered, or to the
+ * translation key of why it could not; either way the lists are read again.
+ */
+export function useLifeTemplateActions() {
+  const service = useAuthenticatedService(createLifeService);
+  const queryClient = useQueryClient();
+  const settle = useCallback(async <T,>(result: ServiceResult<T>, fallback: string) => {
+    await queryClient.invalidateQueries({ queryKey: LIFE_QUERY_KEY });
+    return result.data ? { data: result.data } : { error: result.error ?? fallback };
+  }, [queryClient]);
+  return {
+    apply: useCallback(async (application: LifeTemplateApplication) => settle(await service.applyTemplate(application), 'lifeSetupFailed'), [service, settle]),
+    undo: useCallback(async (added: LifeTemplateAdded) => settle(await service.undoTemplate(added), 'lifeSetupUndoFailed'), [service, settle]),
+  };
 }
 
 /** The writer's areas, archived ones included, in their order. */

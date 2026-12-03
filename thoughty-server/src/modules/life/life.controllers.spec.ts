@@ -1,5 +1,6 @@
 import { LifeAreasController } from './life-areas.controller';
 import { LifeMetricsController } from './life-metrics.controller';
+import { LifeTemplatesController } from './life-templates.controller';
 
 const user = { userId: 7 } as never;
 
@@ -56,5 +57,18 @@ describe('Life ERP controllers', () => {
     expect(metrics.reorder).toHaveBeenCalledWith(7, 3, [12]);
     expect(values.set).toHaveBeenCalledWith(7, 12, '2026-03', { value: 4 });
     expect(values.clear).toHaveBeenCalledWith(7, 12, '2026-03');
+  });
+
+  it('passes the writer and the request to the templates', async () => {
+    const templates = { list: jest.fn().mockReturnValue('catalogue'), apply: jest.fn().mockResolvedValue('applied'), undo: jest.fn().mockResolvedValue('undone') };
+    const controller = new LifeTemplatesController(templates as never);
+    const added = { areaIds: [3], subAreaIds: [], metricIds: [12] };
+
+    expect(controller.list({ language: 'fr' })).toBe('catalogue');
+    await expect(controller.apply(user, { language: 'en', areas: [{ key: 'life', metrics: ['happiness'] }] })).resolves.toBe('applied');
+    await expect(controller.undo(user, added)).resolves.toBe('undone');
+    expect(templates.list).toHaveBeenCalledWith('fr');
+    expect(templates.apply).toHaveBeenCalledWith(7, { language: 'en', areas: [{ key: 'life', metrics: ['happiness'] }] });
+    expect(templates.undo).toHaveBeenCalledWith(7, added);
   });
 });

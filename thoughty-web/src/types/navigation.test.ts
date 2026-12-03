@@ -11,6 +11,7 @@ import {
   getPathForView,
   getViewForPath,
   getLifeAreaPath,
+  getLifeSetupPath,
   withoutPageLanguageParam,
 } from './navigation';
 
@@ -121,5 +122,8 @@ describe('signed-in paths', () => {
     expect(getViewForPath('/life/12/')).toBe('life');
     expect(getViewForPath('/life/0')).toBeNull();
     expect(getViewForPath('/life/health')).toBeNull();
+    expect(getLifeSetupPath()).toBe('/life/setup');
+    expect(getViewForPath('/life/setup')).toBe('life');
+    expect(getViewForPath('/life/setup/2')).toBeNull();
   });
 });

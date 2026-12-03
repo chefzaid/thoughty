@@ -1,0 +1,129 @@
+import { BadRequestException } from '@nestjs/common';
+import { expectApiError } from '@/common/errors/api-error.test-helpers';
+import { LIFE_AREA_LIMIT, LIFE_METRIC_LIMIT, LIFE_SUB_AREA_LIMIT, type ApplyLifeTemplateDto } from './dto';
+import { LifeTemplatesService } from './life-templates.service';
+
+type Row = { id: number; name: string; areaId?: number; userId?: number } & Record<string, unknown>;
+
+/** A manager over three in-memory tables, enough for applying: finds by owner, saves with new ids, answers the locks and positions. */
+function managerDouble(tables: { LifeArea: Row[]; LifeSubArea: Row[]; LifeMetric: Row[] }) {
+  let nextId = 100;
+  const repository = (rows: Row[]) => ({
+    find: jest.fn(async ({ where }: { where: Partial<Row> }) => rows.filter((row) => Object.entries(where).every(([key, value]) => row[key] === value))),
+    create: jest.fn((value: object) => value),
+    save: jest.fn(async (value: Row | Row[]) => {
+      const saved = (Array.isArray(value) ? value : [value]).map((row) => ({ ...row, id: nextId++ }));
+      rows.push(...saved);
+      return Array.isArray(value) ? saved : saved[0];
+    }),
+  });
+  const repositories = { LifeArea: repository(tables.LifeArea), LifeSubArea: repository(tables.LifeSubArea), LifeMetric: repository(tables.LifeMetric) };
+  const manager = {
+    query: jest.fn(async (sql: string): Promise<unknown> => (sql.includes('COALESCE(MAX(position)') ? [{ next: 4 }] : [])),
+    getRepository: jest.fn((entity: { name: keyof typeof repositories }) => repositories[entity.name]),
+  };
+  const areaRepository = { manager: { transaction: jest.fn((work: (inner: typeof manager) => unknown) => work(manager)) } };
+  return { manager, repositories, service: new LifeTemplatesService(areaRepository as never) };
+}
+
+const apply = (areas: ApplyLifeTemplateDto['areas'], language: ApplyLifeTemplateDto['language'] = 'en'): ApplyLifeTemplateDto => ({ language, areas });
+
+describe('LifeTemplatesService', () => {
+  it('lists the catalogue in the language asked for, English by default, worked out once per language', () => {
+    const { service } = managerDouble({ LifeArea: [], LifeSubArea: [], LifeMetric: [] });
+    expect(service.list().areas[0].name).toBe('Life');
+    expect(service.list('es').areas[0].name).toBe('Vida');
+    expect(service.list('es')).toBe(service.list('es'));
+  });
+
+  it('creates the chosen areas last, their sub-areas as metrics need them, and the metrics with their definitions', async () => {
+    const tables = { LifeArea: [] as Row[], LifeSubArea: [] as Row[], LifeMetric: [] as Row[] };
+    const { manager, service } = managerDouble(tables);
+
+    const result = await service.apply(7, apply([
+      { key: 'life', metrics: ['happiness', 'outlook-general'] },
+      { key: 'work', metrics: [], newMetrics: [{ name: 'Commute', type: 'number', frequency: 'month' }] },
+    ]));
+
+    expect(tables.LifeArea.map((area) => [area.name, area.userId, area.position, area.icon])).toEqual([['Life', 7, 4, '🌱'], ['Work', 7, 5, '💼']]);
+    expect(tables.LifeSubArea.map((subArea) => [subArea.name, subArea.areaId])).toEqual([['Outlook', tables.LifeArea[0].id]]);
+    expect(tables.LifeMetric.map((metric) => [metric.name, metric.subAreaId, metric.type, metric.minValue, metric.maxValue, metric.position])).toEqual([
+      ['Happiness', null, 'rating', '1', '5', 4],
+      ['General', tables.LifeSubArea[0].id, 'rating', '1', '5', 5],
+      ['Commute', null, 'number', null, null, 4],
+    ]);
+    expect(tables.LifeMetric[0].labels).toEqual(expect.arrayContaining([{ value: 5, label: 'Excellent' }]));
+    expect(tables.LifeMetric[2]).toMatchObject({ direction: 'higher', helpText: null, frequency: 'month' });
+    expect(result).toEqual({
+      areaIds: tables.LifeArea.map((area) => area.id),
+      subAreaIds: [tables.LifeSubArea[0].id],
+      metricIds: tables.LifeMetric.map((metric) => metric.id),
+      keptAreas: 0,
+      keptMetrics: 0,
+    });
+    expect(manager.query).toHaveBeenCalledWith('SELECT pg_advisory_xact_lock(hashtext($1), $2)', ['life_areas', 7]);
+    expect(manager.query).toHaveBeenCalledWith('SELECT pg_advisory_xact_lock(hashtext($1), $2)', ['life_metrics', tables.LifeArea[0].id]);
+  });
+
+  it('merges by name, whatever the case: what the writer has stays as it is and only what is missing is added', async () => {
+    const tables = {
+      LifeArea: [{ id: 1, userId: 7, name: 'LIFE', icon: '🙂' }, { id: 2, userId: 8, name: 'Work' }] as Row[],
+      LifeSubArea: [{ id: 5, areaId: 1, name: 'outlook' }] as Row[],
+      LifeMetric: [{ id: 9, areaId: 1, name: 'happiness', type: 'number' }] as Row[],
+    };
+    const { service } = managerDouble(tables);
+
+    const result = await service.apply(7, apply([
+      { key: 'life', metrics: ['happiness', 'outlook-general'], newMetrics: [{ name: 'General', type: 'rating', frequency: 'year' }] },
+    ]));
+
+    expect(tables.LifeArea).toHaveLength(2);
+    expect(tables.LifeArea[0]).toEqual({ id: 1, userId: 7, name: 'LIFE', icon: '🙂' });
+    expect(tables.LifeSubArea).toHaveLength(1);
+    expect(tables.LifeMetric.map((metric) => [metric.name, metric.subAreaId ?? null])).toEqual([['happiness', null], ['General', 5]]);
+    expect(tables.LifeMetric[0]).toEqual({ id: 9, areaId: 1, name: 'happiness', type: 'number' });
+    expect(result).toMatchObject({ areaIds: [], subAreaIds: [], keptAreas: 1, keptMetrics: 2 });
+  });
+
+  it('adds no metric at all to an area that already has every one chosen', async () => {
+    const tables = { LifeArea: [{ id: 1, userId: 7, name: 'Life' }] as Row[], LifeSubArea: [] as Row[], LifeMetric: [{ id: 9, areaId: 1, name: 'Happiness' }] as Row[] };
+    const { repositories, service } = managerDouble(tables);
+    await expect(service.apply(7, apply([{ key: 'life', metrics: ['happiness'] }]))).resolves.toMatchObject({ metricIds: [], keptMetrics: 1 });
+    expect(repositories.LifeMetric.save).not.toHaveBeenCalled();
+  });
+
+  it('refuses the whole template when it would go past a limit', async () => {
+    const full = (count: number, row: (index: number) => Row) => Array.from({ length: count }, (_, index) => row(index));
+    const areas = managerDouble({ LifeArea: full(LIFE_AREA_LIMIT, (index) => ({ id: index + 1, userId: 7, name: `Area ${index}` })), LifeSubArea: [], LifeMetric: [] });
+    await expectApiError(areas.service.apply(7, apply([{ key: 'life', metrics: [] }])), BadRequestException, 'LIFE_AREA_LIMIT_REACHED');
+
+    const life = [{ id: 1, userId: 7, name: 'Life' }];
+    const metrics = managerDouble({ LifeArea: life, LifeSubArea: [], LifeMetric: full(LIFE_METRIC_LIMIT, (index) => ({ id: index + 10, areaId: 1, name: `M ${index}` })) });
+    await expectApiError(metrics.service.apply(7, apply([{ key: 'life', metrics: ['happiness'] }])), BadRequestException, 'LIFE_METRIC_LIMIT_REACHED');
+
+    const subAreas = managerDouble({ LifeArea: life, LifeSubArea: full(LIFE_SUB_AREA_LIMIT, (index) => ({ id: index + 10, areaId: 1, name: `S ${index}` })), LifeMetric: [] });
+    await expectApiError(subAreas.service.apply(7, apply([{ key: 'life', metrics: ['outlook-money'] }])), BadRequestException, 'LIFE_SUB_AREA_LIMIT_REACHED');
+  });
+
+  it('refuses an area or metric the templates do not have before writing anything', async () => {
+    const { manager, service } = managerDouble({ LifeArea: [], LifeSubArea: [], LifeMetric: [] });
+    await expectApiError(service.apply(7, apply([{ key: 'pets', metrics: [] }])), BadRequestException, 'LIFE_TEMPLATE_UNKNOWN');
+    expect(manager.query).not.toHaveBeenCalled();
+  });
+
+  it('takes back the writer’s own empty metrics, then empty sub-areas and areas, and says what stayed', async () => {
+    const { manager, service } = managerDouble({ LifeArea: [], LifeSubArea: [], LifeMetric: [] });
+    manager.query.mockImplementation(async (sql: string) => {
+      if (sql.startsWith('SELECT COUNT')) return [{ kept: 1 }];
+      if (sql.includes('DELETE FROM life_metrics')) return [[], 3];
+      if (sql.includes('DELETE FROM life_sub_areas')) return [[], 1];
+      if (sql.includes('DELETE FROM life_areas')) return [[], 2];
+      return [];
+    });
+
+    await expect(service.undo(7, { areaIds: [1, 2], subAreaIds: [5], metricIds: [9, 10, 11, 12] }))
+      .resolves.toEqual({ removedAreas: 2, removedSubAreas: 1, removedMetrics: 3, keptMetrics: 1 });
+    expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM life_metrics'), [[9, 10, 11, 12], 7]);
+    expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM life_areas'), [[1, 2], 7]);
+  });
+});

@@ -20,6 +20,38 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'Empieza desde una plantilla',
+      steps: [
+        'La primera vez que abras **Seguimiento vital**, elige una plantilla, como Vida: lo básico, Trabajo: lo básico o El ejemplo completo, o elige **Elegir los ámbitos yo** y marca los ámbitos que quieras.',
+        'Pulsa **Siguiente: elegir los indicadores**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-start',
+        alt: 'El primer paso de la configuración del seguimiento vital: siete plantillas, de Vida: lo básico a El ejemplo completo, cada una con su descripción, sus ámbitos y su número de indicadores, y después Elegir los ámbitos yo.',
+        caption: 'Empieza desde una plantilla, o desde los ámbitos que elijas.',
+      },
+      paragraphs: [
+        'El ejemplo completo es la configuración entera de una persona, con ocho ámbitos: Vida, Salud, Trabajo, Pasiones, Vida social, Entrenamiento, Finanzas y Patrimonio. Tómalo entero y recórtalo, o toma solo lo que encaje con tu vida.',
+      ],
+    },
+    {
+      heading: 'Elige los indicadores y empieza',
+      steps: [
+        'Desmarca los indicadores que no quieras. Cada uno dice qué es: una puntuación o un número, con qué frecuencia se sigue y en qué sentido es mejor.',
+        'Para seguir algo tuyo, escribe su nombre en **Tu propio indicador**, elige una puntuación del 1 al 5 o un número, mensual o anual, y pulsa **Añadir**.',
+        'Pulsa **Empezar el seguimiento**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-pick-metrics',
+        alt: 'El ámbito Vida en la configuración: Felicidad y General marcados, las demás puntuaciones de Perspectivas sin marcar, y Gratitud, un indicador propio, marcado, con un campo para añadir otro.',
+        caption: 'Los indicadores de una plantilla, con uno tuyo.',
+      },
+      paragraphs: [
+        'Un mensaje dice qué se añadió. Pulsa **Deshacer** para quitarlo: se va todo lo que añadió la plantilla, salvo los indicadores en los que hayas registrado valores desde entonces.',
+        'Más adelante, pulsa **Añadir desde una plantilla** arriba del seguimiento vital para añadir más. Una plantilla nunca cambia lo que tienes: un ámbito o indicador con el mismo nombre se queda como está, y solo se añade lo que falta.',
+      ],
+    },
+    {
       heading: 'Añade tus ámbitos',
       steps: [
         'Pulsa **Añadir un ámbito**, escribe un **Nombre** y, si quieres, un **Emoji**, un **Color de acento** y una **Descripción**.',
@@ -62,6 +94,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'Las plantillas se escriben en el idioma de la aplicación en el momento de añadirlas. Sus indicadores de dinero van en € en español y en francés, y en $ en inglés: cambia la unidad del indicador si usas otra moneda.',
     'Tus valores siguen el desenfoque de privacidad y forman parte de la descarga de tus datos.',
   ],
   limits: [

@@ -1,0 +1,167 @@
+/* Life tracking's setup from the templates: where to start, the metrics of each area, and the notice once applied. */
+.life-setup {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+}
+
+.life-setup .life-section-title:focus {
+  outline: none;
+}
+
+.life-setup .life-section-title:focus-visible {
+  outline: 2px solid var(--life-focus);
+  outline-offset: 2px;
+}
+
+.life-setup-group {
+  display: grid;
+  min-width: 0;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.life-setup-legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.life-setup-area {
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.75rem;
+}
+
+.life-setup-area .life-setup-legend {
+  margin-bottom: 0;
+  padding: 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.life-setup-options {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life-setup-options--grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+
+.life-setup-options > li {
+  display: grid;
+  min-width: 0;
+}
+
+.life-setup-option {
+  display: flex;
+  min-width: 0;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.75rem;
+  background: var(--life-surface);
+  cursor: pointer;
+}
+
+.life-setup-option:has(input:checked) {
+  border-color: var(--life-focus);
+  box-shadow: inset 0 0 0 1px var(--life-focus);
+}
+
+.life-setup-option input {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+  margin: 0.2rem 0 0;
+  accent-color: #0369a1;
+}
+
+.life-setup-option input:focus-visible {
+  outline: 2px solid var(--life-focus);
+  outline-offset: 2px;
+}
+
+.life-setup-option:has(input:disabled) {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.life-setup-icon {
+  font-size: 1.35rem;
+  line-height: 1.5rem;
+}
+
+.life-setup-option-text {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+}
+
+.life-setup-option-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.life-setup-badge {
+  padding: 0 0.4rem;
+  border: 1px solid var(--life-border);
+  border-radius: 999px;
+  color: var(--life-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.life-setup-own {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.life-setup-own-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.life-setup-own-fields .life-field {
+  flex: 0 1 10rem;
+}
+
+.life-setup-own-fields .life-setup-own-name {
+  flex: 1 1 14rem;
+}
+
+.life-setup-notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--life-focus);
+  border-radius: 0.75rem;
+  background: var(--life-surface);
+}
+
+.life-setup-notice-text {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 16rem;
+  gap: 0.25rem;
+}
+
+.life-setup-notice p {
+  margin: 0;
+}
+
+a.life-button {
+  text-decoration: none;
+}

@@ -128,10 +128,29 @@ A change that would make recorded values mean something else is not an edit.
 - A formula has no stored values of its own. They are computed from its inputs for a period, and cached in `life_metric_values` only if measuring shows a need.
 - The parser is a small whitelisted grammar: numbers, references, `+ - × ÷`, and named functions such as sum, average, min, max, count, ratio, change and running total. It is never `eval`.
 - A dependency table (`life_metric_inputs`) refuses cycles on save.
-- **Setup templates** are versioned JSON documents in the code: areas, sub-areas, metrics with scales and labels, and logs with fields, without values.
+- **Setup templates** are versioned JSON documents in the code: areas, sub-areas, metrics with scales and labels, and logs with fields, without values. Slice 2 shipped them as described under [Setup templates](#setup-templates-shipped-in-slice-2).
   - Applying one creates ordinary rows and merges by name: it adds what is missing and never overwrites what the writer has.
   - A shared template file is the same document, exported from a writer's setup with no data.
   - The Example Setup is the first template, and the development seed (slice 2) applies it with several years of values.
+
+### Setup templates (shipped in slice 2)
+
+- **Built-in, versioned data in the code**: one JSON document, `thoughty-server/src/modules/life/templates/life-templates.json`, with a `version` raised whenever a template changes. It holds:
+  - shared rating **scales** (1 to 5 with one word per value, such as quality, severity, how often, hope);
+  - **units** written per language (money is `$` in English and `€` in French and Spanish until the currency setting lands; the writer changes a unit like any cosmetic field);
+  - a **catalogue of areas**, each with its sub-areas and metrics, every text in English, French and Spanish;
+  - the **templates**, each a choice of those areas and metrics by key: Life, Work, Health, Socials, Workout and Finances basics, and the full example (every area and metric).
+- **Why not rows in the database**: a template is the product's content, not the writer's. Rows would need a migration for every wording change, and a writer's areas would then point to shared rows that could change under them. Applied templates become ordinary rows with no link back, so a new version never touches anything applied before; applying it again adds only what is new, by name.
+- **Why JSON rather than TypeScript**: it is the shape a shared template file will have (export and import, a later slice), and the web's end-to-end mock reads the same document, so the tests show exactly the templates the API serves. `life-template-catalog.ts` types and localizes it, and a spec checks every text, limit, key, scale and reference, and that each metric's definition is one the API takes as it is.
+- **The API**: `GET /api/life/templates?language=` returns the catalogue in one language. `POST /api/life/templates/apply` takes the areas by key, each with its metric keys and up to 20 metrics of the writer's own (a name, a 1 to 5 rating or a number, monthly or yearly), in the language they are written in; an unknown key is `400 LIFE_TEMPLATE_UNKNOWN`.
+- **Merging by name**, in one transaction under the same advisory locks as single creates:
+  - an area, sub-area or metric the writer already has with the same name, whatever its case and archived ones included, is kept exactly as it is (its icon, description, type, scale, unit and values), and only what is missing is created; an archived area stays archived and receives the missing metrics;
+  - sub-areas are created only when a created metric goes in them;
+  - the limits hold for the whole template: past one, nothing is created (`400 LIFE_*_LIMIT_REACHED`).
+- **Undo**: applying answers the ids it created (and how many areas and metrics it kept). `POST /api/life/templates/undo` takes those ids back, among the writer's own only: first the metrics without values, then the sub-areas and areas left with no metric. A metric with values recorded since, or an area the writer added a metric to, stays. Nothing is stored about an application, so no migration is needed; after the notice is closed, the writer removes areas one by one as usual.
+- **Onboarding**: `/life` with no area at all is the setup (a template, or areas picked one by one, then their metrics, untick some or add one's own). `/life/setup` offers the same later, with a note on each area the writer already has. It is also the place the first-run onboarding's "Track my life" choice can open once that choice exists.
+- **Development seed**: `npm run seed` applies the full example in English for `test`, with Life tracking on and values from January 2019 to last month (yearly metrics from 2016), deterministic, a few cells without data and the Work ratings not applicable for five months between two jobs (`scripts/lib/seed-life.ts`). `db:validate-seed` checks every value against its metric.
+- **What the Example Setup needs later**: the full example approximates the Example Setup with ratings and numbers. Quality levels, frequencies (Never to Very often) and hope scores are 1 to 5 ratings with those words; counts, money and body measures are numbers. Durations, markers, trends, free text, state spans, formulas (savings rate, lean mass, net worth), logs (trips, festivals, books, purchases, past relationships) and the salary simulator come with their slices; TODO.md › Example Setup says which.
 
 ### Links to the rest of Thoughty
 

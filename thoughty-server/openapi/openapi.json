@@ -25504,6 +25504,291 @@
         ]
       }
     },
+    "/api/life/templates": {
+      "get": {
+        "operationId": "LifeTemplatesController_list",
+        "parameters": [
+          {
+            "name": "language",
+            "required": false,
+            "in": "query",
+            "description": "The language the templates are written in; English when left out",
+            "schema": {
+              "example": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "fr",
+                "es"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The catalogue, in the language asked for",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeTemplateListResponseDto"
+                },
+                "example": {
+                  "version": 1,
+                  "areas": [
+                    {
+                      "key": "life",
+                      "name": "Life",
+                      "icon": "🌱",
+                      "color": "#2A9D8F",
+                      "description": "How life feels overall, month by month",
+                      "subAreas": [
+                        {
+                          "key": "outlook",
+                          "name": "Outlook"
+                        }
+                      ],
+                      "metrics": [
+                        {
+                          "key": "happiness",
+                          "name": "Happiness",
+                          "helpText": "5 is a month you would live again, 1 one you would rather forget.",
+                          "subArea": null,
+                          "type": "rating",
+                          "frequency": "month",
+                          "direction": "higher",
+                          "minValue": 1,
+                          "maxValue": 5,
+                          "unit": null,
+                          "labels": [
+                            {
+                              "value": 5,
+                              "label": "Excellent"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "templates": [
+                    {
+                      "key": "life-basics",
+                      "name": "Life basics",
+                      "icon": "🌱",
+                      "description": "Happiness each month and your outlook each year.",
+                      "areas": [
+                        {
+                          "key": "life",
+                          "metrics": [
+                            "happiness"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The setup templates: ready-made areas and metrics, and the templates that choose among them",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/templates/apply": {
+      "post": {
+        "operationId": "LifeTemplatesController_apply",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyLifeTemplateDto"
+              },
+              "example": {
+                "language": "en",
+                "areas": [
+                  {
+                    "key": "life",
+                    "metrics": [
+                      "happiness"
+                    ],
+                    "newMetrics": [
+                      {
+                        "name": "Gratitude",
+                        "type": "rating",
+                        "frequency": "month"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was created, to take back with `undo`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeTemplateApplyResponseDto"
+                },
+                "example": {
+                  "areaIds": [
+                    3
+                  ],
+                  "subAreaIds": [
+                    7
+                  ],
+                  "metricIds": [
+                    12,
+                    13
+                  ],
+                  "keptAreas": 1,
+                  "keptMetrics": 2
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An area or metric not in the templates (`LIFE_TEMPLATE_UNKNOWN`), or a limit would be passed (`LIFE_AREA_LIMIT_REACHED`, `LIFE_SUB_AREA_LIMIT_REACHED`, `LIFE_METRIC_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "An area or metric not in the templates (`LIFE_TEMPLATE_UNKNOWN`), or a limit would be passed (`LIFE_AREA_LIMIT_REACHED`, `LIFE_SUB_AREA_LIMIT_REACHED`, `LIFE_METRIC_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add the chosen areas and metrics, merging by name: what the writer already has is kept as it is",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/templates/undo": {
+      "post": {
+        "operationId": "LifeTemplatesController_undo",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LifeTemplateAddedDto"
+              },
+              "example": {
+                "areaIds": [
+                  3
+                ],
+                "subAreaIds": [
+                  7
+                ],
+                "metricIds": [
+                  12,
+                  13
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was removed and kept",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeTemplateUndoResponseDto"
+                },
+                "example": {
+                  "removedAreas": 1,
+                  "removedSubAreas": 1,
+                  "removedMetrics": 2,
+                  "keptMetrics": 0
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take back what applying a template created, keeping anything that holds values or metrics since",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
     "/api/calendar": {
       "get": {
         "operationId": "CalendarController_summary",
@@ -47837,6 +48122,652 @@
           "notApplicable": false
         }
       },
+      "LifeTemplateSubAreaDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "outlook"
+          },
+          "name": {
+            "type": "string",
+            "example": "Outlook"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "example": {
+          "key": "outlook",
+          "name": "Outlook"
+        }
+      },
+      "LifeTemplateMetricDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "happiness",
+            "description": "Its key in the catalogue"
+          },
+          "name": {
+            "type": "string",
+            "example": "Happiness"
+          },
+          "helpText": {
+            "type": "string",
+            "nullable": true,
+            "example": "5 is a month you would live again, 1 one you would rather forget."
+          },
+          "subArea": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The key of the area’s sub-area it goes in"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "rating",
+              "number"
+            ],
+            "example": "rating"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year"
+            ],
+            "example": "month"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "higher",
+              "lower",
+              "neutral"
+            ],
+            "example": "higher"
+          },
+          "minValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 1
+          },
+          "maxValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 5
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "labels": {
+            "description": "By value",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeMetricLabelDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "helpText",
+          "subArea",
+          "type",
+          "frequency",
+          "direction",
+          "minValue",
+          "maxValue",
+          "unit",
+          "labels"
+        ],
+        "example": {
+          "key": "happiness",
+          "name": "Happiness",
+          "helpText": "5 is a month you would live again, 1 one you would rather forget.",
+          "subArea": null,
+          "type": "rating",
+          "frequency": "month",
+          "direction": "higher",
+          "minValue": 1,
+          "maxValue": 5,
+          "unit": null,
+          "labels": [
+            {
+              "value": 5,
+              "label": "Excellent"
+            }
+          ]
+        }
+      },
+      "LifeTemplateAreaDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "life",
+            "description": "Its key in the catalogue"
+          },
+          "name": {
+            "type": "string",
+            "example": "Life"
+          },
+          "icon": {
+            "type": "string",
+            "example": "🌱"
+          },
+          "color": {
+            "type": "string",
+            "example": "#2A9D8F"
+          },
+          "description": {
+            "type": "string",
+            "example": "How life feels overall, month by month"
+          },
+          "subAreas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeTemplateSubAreaDto"
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeTemplateMetricDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "icon",
+          "color",
+          "description",
+          "subAreas",
+          "metrics"
+        ],
+        "example": {
+          "key": "life",
+          "name": "Life",
+          "icon": "🌱",
+          "color": "#2A9D8F",
+          "description": "How life feels overall, month by month",
+          "subAreas": [
+            {
+              "key": "outlook",
+              "name": "Outlook"
+            }
+          ],
+          "metrics": [
+            {
+              "key": "happiness",
+              "name": "Happiness",
+              "helpText": "5 is a month you would live again, 1 one you would rather forget.",
+              "subArea": null,
+              "type": "rating",
+              "frequency": "month",
+              "direction": "higher",
+              "minValue": 1,
+              "maxValue": 5,
+              "unit": null,
+              "labels": [
+                {
+                  "value": 5,
+                  "label": "Excellent"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "LifeTemplateAreaChoiceDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "life",
+            "description": "An area’s key in the catalogue"
+          },
+          "metrics": {
+            "example": [
+              "happiness"
+            ],
+            "description": "The keys of the area’s metrics chosen",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "metrics"
+        ],
+        "example": {
+          "key": "life",
+          "metrics": [
+            "happiness"
+          ]
+        }
+      },
+      "LifeTemplateDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "life-basics"
+          },
+          "name": {
+            "type": "string",
+            "example": "Life basics"
+          },
+          "icon": {
+            "type": "string",
+            "example": "🌱"
+          },
+          "description": {
+            "type": "string",
+            "example": "Happiness each month and your outlook each year."
+          },
+          "areas": {
+            "description": "The areas it adds, each with the metrics it adds in it",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeTemplateAreaChoiceDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "icon",
+          "description",
+          "areas"
+        ],
+        "example": {
+          "key": "life-basics",
+          "name": "Life basics",
+          "icon": "🌱",
+          "description": "Happiness each month and your outlook each year.",
+          "areas": [
+            {
+              "key": "life",
+              "metrics": [
+                "happiness"
+              ]
+            }
+          ]
+        }
+      },
+      "LifeTemplateListResponseDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "example": 1,
+            "description": "The catalogue’s version, raised when a template changes"
+          },
+          "areas": {
+            "description": "Every area a template can add, with every metric it offers",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeTemplateAreaDto"
+            }
+          },
+          "templates": {
+            "description": "The ready-made choices of those areas and metrics",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeTemplateDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "areas",
+          "templates"
+        ],
+        "example": {
+          "version": 1,
+          "areas": [
+            {
+              "key": "life",
+              "name": "Life",
+              "icon": "🌱",
+              "color": "#2A9D8F",
+              "description": "How life feels overall, month by month",
+              "subAreas": [
+                {
+                  "key": "outlook",
+                  "name": "Outlook"
+                }
+              ],
+              "metrics": [
+                {
+                  "key": "happiness",
+                  "name": "Happiness",
+                  "helpText": "5 is a month you would live again, 1 one you would rather forget.",
+                  "subArea": null,
+                  "type": "rating",
+                  "frequency": "month",
+                  "direction": "higher",
+                  "minValue": 1,
+                  "maxValue": 5,
+                  "unit": null,
+                  "labels": [
+                    {
+                      "value": 5,
+                      "label": "Excellent"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "templates": [
+            {
+              "key": "life-basics",
+              "name": "Life basics",
+              "icon": "🌱",
+              "description": "Happiness each month and your outlook each year.",
+              "areas": [
+                {
+                  "key": "life",
+                  "metrics": [
+                    "happiness"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "NewLifeTemplateMetricDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Gratitude",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "rating",
+              "number"
+            ],
+            "example": "rating",
+            "description": "A rating from 1 to 5, or a number"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year"
+            ],
+            "example": "month"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "frequency"
+        ],
+        "example": {
+          "name": "Gratitude",
+          "type": "rating",
+          "frequency": "month"
+        }
+      },
+      "ApplyLifeTemplateAreaDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "life",
+            "description": "An area’s key in the catalogue"
+          },
+          "metrics": {
+            "example": [
+              "happiness"
+            ],
+            "description": "The keys of the area’s metrics chosen",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "newMetrics": {
+            "description": "Metrics of the writer’s own to add to the area",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NewLifeTemplateMetricDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "metrics"
+        ],
+        "example": {
+          "key": "life",
+          "metrics": [
+            "happiness"
+          ],
+          "newMetrics": [
+            {
+              "name": "Gratitude",
+              "type": "rating",
+              "frequency": "month"
+            }
+          ]
+        }
+      },
+      "ApplyLifeTemplateDto": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr",
+              "es"
+            ],
+            "example": "en"
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApplyLifeTemplateAreaDto"
+            }
+          }
+        },
+        "required": [
+          "language",
+          "areas"
+        ],
+        "example": {
+          "language": "en",
+          "areas": [
+            {
+              "key": "life",
+              "metrics": [
+                "happiness"
+              ],
+              "newMetrics": [
+                {
+                  "name": "Gratitude",
+                  "type": "rating",
+                  "frequency": "month"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "LifeTemplateApplyResponseDto": {
+        "type": "object",
+        "properties": {
+          "areaIds": {
+            "example": [
+              3
+            ],
+            "description": "Areas it created",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "subAreaIds": {
+            "example": [
+              7
+            ],
+            "description": "Sub-areas it created",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "metricIds": {
+            "example": [
+              12,
+              13
+            ],
+            "description": "Metrics it created",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "keptAreas": {
+            "type": "number",
+            "example": 1,
+            "description": "Areas chosen that the writer already had: missing metrics were added to them"
+          },
+          "keptMetrics": {
+            "type": "number",
+            "example": 2,
+            "description": "Metrics chosen that the writer already had, left as they are"
+          }
+        },
+        "required": [
+          "areaIds",
+          "subAreaIds",
+          "metricIds",
+          "keptAreas",
+          "keptMetrics"
+        ],
+        "example": {
+          "areaIds": [
+            3
+          ],
+          "subAreaIds": [
+            7
+          ],
+          "metricIds": [
+            12,
+            13
+          ],
+          "keptAreas": 1,
+          "keptMetrics": 2
+        }
+      },
+      "LifeTemplateAddedDto": {
+        "type": "object",
+        "properties": {
+          "areaIds": {
+            "example": [
+              3
+            ],
+            "description": "Areas it created",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "subAreaIds": {
+            "example": [
+              7
+            ],
+            "description": "Sub-areas it created",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "metricIds": {
+            "example": [
+              12,
+              13
+            ],
+            "description": "Metrics it created",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "areaIds",
+          "subAreaIds",
+          "metricIds"
+        ],
+        "example": {
+          "areaIds": [
+            3
+          ],
+          "subAreaIds": [
+            7
+          ],
+          "metricIds": [
+            12,
+            13
+          ]
+        }
+      },
+      "LifeTemplateUndoResponseDto": {
+        "type": "object",
+        "properties": {
+          "removedAreas": {
+            "type": "number",
+            "example": 1
+          },
+          "removedSubAreas": {
+            "type": "number",
+            "example": 1
+          },
+          "removedMetrics": {
+            "type": "number",
+            "example": 2
+          },
+          "keptMetrics": {
+            "type": "number",
+            "example": 0,
+            "description": "Metrics kept because values were recorded in them since"
+          }
+        },
+        "required": [
+          "removedAreas",
+          "removedSubAreas",
+          "removedMetrics",
+          "keptMetrics"
+        ],
+        "example": {
+          "removedAreas": 1,
+          "removedSubAreas": 1,
+          "removedMetrics": 2,
+          "keptMetrics": 0
+        }
+      },
       "CalendarSummaryResponseDto": {
         "type": "object",
         "properties": {
@@ -50713,6 +51644,7 @@
           "LIFE_ORDER_INVALID",
           "LIFE_PERIOD_INVALID",
           "LIFE_VALUE_OUT_OF_RANGE",
+          "LIFE_TEMPLATE_UNKNOWN",
           "CALENDAR_FILE_INVALID",
           "CALENDAR_EVENT_LIMIT_REACHED",
           "PERSON_NOT_FOUND",

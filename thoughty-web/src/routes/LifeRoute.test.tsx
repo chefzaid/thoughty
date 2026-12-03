@@ -6,6 +6,7 @@ import { FeatureFlagsContext } from '../components/FeatureFlags/featureFlags';
 import LifeRoute from './LifeRoute';
 
 vi.mock('../components/Life/LifeOverviewPage', () => ({ default: () => <p>overview</p> }));
+vi.mock('../components/Life/LifeSetupPage', () => ({ default: () => <p>setup</p> }));
 vi.mock('../components/Life/LifeAreaPage', () => ({ default: ({ areaId }: { areaId: number }) => <p>area {areaId}</p> }));
 
 const t = (key: string) => key;
@@ -16,6 +17,7 @@ function renderAt(path: string, props: { tracking?: boolean; ready?: boolean } =
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/life" element={<LifeRoute tracking ready t={t} {...props} />} />
+          <Route path="/life/setup" element={<LifeRoute tracking ready setup t={t} {...props} />} />
           <Route path="/life/:areaId" element={<LifeRoute tracking ready t={t} {...props} />} />
           <Route path="/journal" element={<p>journal</p>} />
         </Routes>
@@ -33,6 +35,16 @@ describe('LifeRoute', () => {
   it('opens an area by its id, and the overview for an address that names none', () => {
     renderAt('/life/12');
     expect(screen.getByText('area 12')).toBeInTheDocument();
+  });
+
+  it('opens the templates’ page at /life/setup, and only while Life tracking is on', () => {
+    renderAt('/life/setup');
+    expect(screen.getByText('setup')).toBeInTheDocument();
+  });
+
+  it('leads /life/setup to the journal while the writer has Life tracking off', () => {
+    renderAt('/life/setup', { tracking: false });
+    expect(screen.getByText('journal')).toBeInTheDocument();
   });
 
   it('leads an address without an area id back to the overview', () => {

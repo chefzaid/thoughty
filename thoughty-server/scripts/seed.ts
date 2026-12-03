@@ -9,7 +9,8 @@
  * templates, extra sessions, community users for the public feed (with
  * moderated, archived, and deleted-author content), follows, comments, and
  * likes between test and the community users, a guided memoir in progress, an
- * unverified user, and feature requests with votes.
+ * unverified user, feature requests with votes, and Life tracking turned on with
+ * the full example template and years of values (scripts/lib/seed-life.ts).
  *
  * Every account uses the password Test1234!. The content is deterministic.
  * Run with --validate-only to check the data without touching the database.
@@ -42,6 +43,7 @@ import {
 import { createAssetUploader, createSeedAsset } from './lib/seed-assets';
 import { insertSessionsAndSocialData } from './lib/seed-social';
 import { insertMemoir } from './lib/seed-memoir';
+import { buildLifeSeed, countLifeValues, findInvalidLifeValues, insertLife } from './lib/seed-life';
 
 const JOURNAL_TEST_DATA_FILE = path.join(__dirname, '..', 'data', 'journal_test_data.txt');
 const DREAMS_TEST_DATA_FILE = path.join(__dirname, '..', 'data', 'dreams_test_data.txt');
@@ -87,6 +89,7 @@ const MAIN_USER: SeedUser = {
         language: 'en',
         // The seeded writers have used the app for years; only newbie is asked what it is here for
         onboardingDone: 'true',
+        lifeTracking: 'true',
         maxPinnedEntries: '3',
         readDates: 'true',
         autoTagMaxTags: '0',
@@ -350,6 +353,7 @@ async function seed(): Promise<void> {
         const communityEntries = buildCommunityEntries(today);
         const communityCount = [...communityEntries.values()].reduce((sum, entries) => sum + entries.length, 0);
         log.success(`Planned ${fmt.bold(String(mainEntries.length))} entries for ${MAIN_USER.username} and ${communityCount} for community users`);
+        const lifeSeed = buildLifeSeed(today);
 
         section('Validating');
         const broken = findBrokenReferences(mainEntries);
@@ -357,6 +361,9 @@ async function seed(): Promise<void> {
         const duplicateKeys = mainEntries.length - new Set(mainEntries.map((entry) => `${entry.diary}|${entry.date}#${entry.index}`)).size;
         if (duplicateKeys > 0) throw new Error(`Found ${duplicateKeys} entries sharing a diary, date, and index`);
         log.success('Cross-references and entry coordinates are valid');
+        const invalidLife = findInvalidLifeValues(lifeSeed);
+        if (invalidLife.length > 0) throw new Error(`Found ${invalidLife.length} Life tracking value(s) their metric refuses:\n  ${invalidLife.slice(0, 20).join('\n  ')}`);
+        log.success(`Life tracking values fit their metrics (${countLifeValues(lifeSeed)} values)`);
 
         if (validateOnlyFlag) {
             summaryBox('Seed Validation Complete', [
@@ -364,6 +371,7 @@ async function seed(): Promise<void> {
                 ['Entries (community)', String(communityCount)],
                 ['Date range', `${mainEntries.reduce((min, entry) => (entry.date < min ? entry.date : min), today)} to ${today}`],
                 ['Cross-references', 'Valid'],
+                ['Life tracking', `${lifeSeed.areas.length} areas, ${countLifeValues(lifeSeed)} values`],
             ]);
             process.exit(0);
         }
@@ -409,6 +417,8 @@ async function seed(): Promise<void> {
                 log.success('Inserted community journals, sessions, follows, comments, likes, and feature requests');
                 const memoirAnswers = await insertMemoir();
                 log.success(`Started the guided memoir with ${memoirAnswers} answered questions`);
+                await insertLife(lifeSeed);
+                log.success(`Set up Life tracking with ${lifeSeed.areas.length} areas and ${countLifeValues(lifeSeed)} values`);
             }
             return userId;
         });

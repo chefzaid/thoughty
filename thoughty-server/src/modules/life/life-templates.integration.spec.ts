@@ -1,0 +1,104 @@
+import { BadRequestException } from '@nestjs/common';
+import type { DataSource } from 'typeorm';
+import { expectApiError } from '@/common/errors/api-error.test-helpers';
+import {
+  createPostgresTestDatabase,
+  describePostgres,
+  POSTGRES_SETUP_TIMEOUT_MS,
+  type PostgresTestDatabase,
+} from '@/database/postgres-test-database.test-helpers';
+import { LifeArea, LifeMetric, LifeMetricValue, LifeSubArea, User } from '@/database/entities';
+import { LIFE_AREA_LIMIT } from './dto';
+import { LifeAreasService } from './life-areas.service';
+import { LifeMetricsService } from './life-metrics.service';
+import { LifeTemplatesService } from './life-templates.service';
+import { LifeValuesService } from './life-values.service';
+
+describePostgres('PostgreSQL Life ERP templates', () => {
+  let database: PostgresTestDatabase;
+  let dataSource: DataSource;
+  let areas: LifeAreasService;
+  let metrics: LifeMetricsService;
+  let values: LifeValuesService;
+  let templates: LifeTemplatesService;
+  let writerId: number;
+  let otherId: number;
+
+  beforeAll(async () => {
+    database = await createPostgresTestDatabase();
+    dataSource = database.dataSource;
+    areas = new LifeAreasService(dataSource.getRepository(LifeArea), dataSource.getRepository(LifeSubArea));
+    metrics = new LifeMetricsService(dataSource.getRepository(LifeMetric), areas);
+    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics);
+    templates = new LifeTemplatesService(dataSource.getRepository(LifeArea));
+  }, POSTGRES_SETUP_TIMEOUT_MS);
+  afterAll(async () => { await database?.drop(); });
+
+  beforeEach(async () => {
+    await dataSource.query('TRUNCATE users RESTART IDENTITY CASCADE');
+    const users = dataSource.getRepository(User);
+    writerId = (await users.save({ username: 'writer', email: 'writer@example.com' })).id;
+    otherId = (await users.save({ username: 'other', email: 'other@example.com' })).id;
+  });
+
+  const fullExample = () => templates.list('en').templates.find((template) => template.key === 'full-example')!.areas;
+
+  it('applies the full example as ordinary areas, sub-areas and metrics the API reads back', async () => {
+    const result = await templates.apply(writerId, { language: 'en', areas: fullExample() });
+
+    const { areas: listed } = await areas.list(writerId);
+    expect(listed.map((area) => area.name)).toEqual(['Life', 'Health', 'Work', 'Passions', 'Socials', 'Workout', 'Finances', 'Assets']);
+    expect(result.areaIds).toEqual(listed.map((area) => area.id));
+    const total = listed.reduce((sum, area) => sum + area.metricCount, 0);
+    expect(result.metricIds).toHaveLength(total);
+    const socials = await metrics.describeArea(writerId, listed[4].id);
+    expect(socials.subAreas.map((subArea) => subArea.name)).toEqual(['Dating', 'Friends and acquaintances', 'Family']);
+    expect(socials.metrics.find((metric) => metric.name === 'Friendships')).toMatchObject({
+      type: 'rating', frequency: 'month', minValue: 1, maxValue: 5, subAreaId: socials.subAreas[1].id, position: 3,
+    });
+    await expect(values.set(writerId, result.metricIds[0], '2026-03', { value: 4 })).resolves.toMatchObject({ value: 4 });
+    expect((await areas.list(otherId)).areas).toEqual([]);
+  });
+
+  it('merges by name a second time and in another case, never changing what the writer has', async () => {
+    const health = await areas.create(writerId, { name: 'HEALTH', icon: '❤️', description: 'Mine' });
+    const sleep = await metrics.create(writerId, health.id, { name: 'sleep', type: 'number', frequency: 'month', unit: 'h' });
+    const choice = [{ key: 'health', metrics: ['overall', 'sleep', 'energy'] }];
+
+    const first = await templates.apply(writerId, { language: 'en', areas: choice });
+    expect(first).toMatchObject({ areaIds: [], keptAreas: 1, keptMetrics: 1 });
+    const second = await templates.apply(writerId, { language: 'en', areas: choice });
+    expect(second).toEqual({ areaIds: [], subAreaIds: [], metricIds: [], keptAreas: 1, keptMetrics: 3 });
+
+    const detail = await metrics.describeArea(writerId, health.id);
+    expect(detail.area).toMatchObject({ name: 'HEALTH', icon: '❤️', description: 'Mine' });
+    expect(detail.metrics.map((metric) => metric.name)).toEqual(['sleep', 'Overall', 'Energy']);
+    expect(detail.metrics[0]).toMatchObject({ id: sleep.id, type: 'number', unit: 'h' });
+    expect(detail.subAreas.map((subArea) => subArea.name)).toEqual(['Body']);
+  });
+
+  it('refuses a template past the area limit and leaves everything as it was', async () => {
+    for (let index = 0; index < LIFE_AREA_LIMIT - 1; index += 1) await areas.create(writerId, { name: `Area ${index}` });
+    await expectApiError(templates.apply(writerId, { language: 'fr', areas: fullExample() }), BadRequestException, 'LIFE_AREA_LIMIT_REACHED');
+    expect((await areas.list(writerId)).areas).toHaveLength(LIFE_AREA_LIMIT - 1);
+  });
+
+  it('takes back what it created while empty, keeping metrics with values and anything added since', async () => {
+    const added = await templates.apply(writerId, { language: 'es', areas: [{ key: 'life', metrics: ['happiness', 'outlook-general'] }, { key: 'work', metrics: ['stress'] }] });
+    const { areas: [life, work] } = await areas.list(writerId);
+    expect([life.name, work.name]).toEqual(['Vida', 'Trabajo']);
+    await values.set(writerId, added.metricIds[0], '2026-01', { value: 3 });
+    await metrics.create(writerId, work.id, { name: 'Mine', type: 'rating', frequency: 'month' });
+
+    await expect(templates.undo(otherId, added)).resolves.toEqual({ removedAreas: 0, removedSubAreas: 0, removedMetrics: 0, keptMetrics: 0 });
+    await expect(templates.undo(writerId, added)).resolves.toEqual({ removedAreas: 0, removedSubAreas: 1, removedMetrics: 2, keptMetrics: 1 });
+
+    const left = await areas.list(writerId);
+    expect(left.areas.map((area) => [area.name, area.metricCount])).toEqual([['Vida', 1], ['Trabajo', 1]]);
+    expect((await metrics.describeArea(writerId, life.id)).subAreas).toEqual([]);
+
+    await expect(templates.undo(writerId, { ...added, metricIds: [] })).resolves.toMatchObject({ removedAreas: 0 });
+    const again = await templates.apply(writerId, { language: 'en', areas: [{ key: 'passions', metrics: [] }] });
+    await expect(templates.undo(writerId, again)).resolves.toEqual({ removedAreas: 1, removedSubAreas: 0, removedMetrics: 0, keptMetrics: 0 });
+  });
+});

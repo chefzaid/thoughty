@@ -2,6 +2,7 @@ import { invalidPropertiesLikeApi, parseLikeApi } from '@/common/validation/dto-
 import { CreateLifeAreaDto, CreateLifeSubAreaDto, ReorderLifeItemsDto, UpdateLifeAreaDto } from './life-areas.dto';
 import { CreateLifeMetricDto, UpdateLifeMetricDto } from './life-metrics.dto';
 import { SetLifeValueDto } from './life-values.dto';
+import { ApplyLifeTemplateDto, LifeTemplateAddedDto, LifeTemplatesQueryDto } from './life-templates.dto';
 
 describe('life area DTOs', () => {
   it('takes a name with an optional icon, colour and description, trimmed, empty text read as none', async () => {
@@ -88,5 +89,39 @@ describe('life value DTO', () => {
     await expect(invalidPropertiesLikeApi(SetLifeValueDto, { value: null })).resolves.toEqual(['value']);
     await expect(invalidPropertiesLikeApi(SetLifeValueDto, { value: '' })).resolves.toEqual(['value']);
     await expect(invalidPropertiesLikeApi(SetLifeValueDto, { value: 4, notApplicable: 'no' })).resolves.toEqual(['notApplicable']);
+  });
+});
+
+describe('life template DTOs', () => {
+  const choice = { key: 'life', metrics: ['happiness', 'outlook-general'] };
+
+  it('reads the language of the catalogue, English when left out', async () => {
+    await expect(invalidPropertiesLikeApi(LifeTemplatesQueryDto, {}, 'query')).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(LifeTemplatesQueryDto, { language: 'es' }, 'query')).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(LifeTemplatesQueryDto, { language: 'de' }, 'query')).resolves.toEqual(['language']);
+  });
+
+  it('applies areas by key, each with metric keys and metrics of the writer’s own, trimmed', async () => {
+    const parsed = await parseLikeApi(ApplyLifeTemplateDto, {
+      language: 'fr', areas: [{ ...choice, newMetrics: [{ name: ' Gratitude ', type: 'rating', frequency: 'month' }] }, { key: 'work', metrics: [] }],
+    });
+    expect(parsed.areas[0].newMetrics?.[0].name).toBe('Gratitude');
+    await expect(invalidPropertiesLikeApi(ApplyLifeTemplateDto, { language: 'en', areas: [choice] })).resolves.toEqual([]);
+  });
+
+  it.each([
+    [{ language: 'de', areas: [choice] }, ['language']],
+    [{ language: 'en', areas: [] }, ['areas']],
+    [{ language: 'en', areas: [{ key: 'Life!', metrics: [] }] }, ['areas.0.key']],
+    [{ language: 'en', areas: [{ key: 'life', metrics: ['x'.repeat(41)] }] }, ['areas.0.metrics']],
+    [{ language: 'en', areas: [{ ...choice, newMetrics: [{ name: '', type: 'rating', frequency: 'month' }] }] }, ['areas.0.newMetrics.0.name']],
+    [{ language: 'en', areas: [{ ...choice, newMetrics: [{ name: 'Steps', type: 'counter', frequency: 'day' }] }] }, ['areas.0.newMetrics.0.type', 'areas.0.newMetrics.0.frequency']],
+  ])('refuses %j', async (body, invalid) => {
+    await expect(invalidPropertiesLikeApi(ApplyLifeTemplateDto, body)).resolves.toEqual(invalid);
+  });
+
+  it('takes back whole ids only', async () => {
+    await expect(invalidPropertiesLikeApi(LifeTemplateAddedDto, { areaIds: [1], subAreaIds: [], metricIds: [2, 3] })).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(LifeTemplateAddedDto, { areaIds: ['one'], subAreaIds: [], metricIds: [1.5] })).resolves.toEqual(['areaIds', 'metricIds']);
   });
 });

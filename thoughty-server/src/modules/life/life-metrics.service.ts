@@ -154,7 +154,7 @@ export class LifeMetricsService {
   }
 }
 
-function storedDefinition(definition: LifeMetricDefinition): Pick<LifeMetric, 'type' | 'minValue' | 'maxValue' | 'unit' | 'labels'> {
+export function storedDefinition(definition: LifeMetricDefinition): Pick<LifeMetric, 'type' | 'minValue' | 'maxValue' | 'unit' | 'labels'> {
   return {
     type: definition.type,
     minValue: definition.minValue === null ? null : String(definition.minValue),

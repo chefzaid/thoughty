@@ -103,10 +103,45 @@ describeContract('life', (context) => {
     ]);
   });
 
+  it('offers setup templates in the writer’s language, applies a choice by merging and takes it back', async () => {
+    const { alice, bob } = context;
+    const catalogue = (await call('GET /api/life/templates', { as: alice, query: { language: 'fr' }, status: 200 })).body as {
+      areas: Array<{ key: string; name: string; metrics: Array<{ key: string; name: string }> }>;
+      templates: Array<{ key: string; areas: Array<{ key: string; metrics: string[] }> }>;
+    };
+    expect(catalogue.areas[0]).toMatchObject({ key: 'life', name: 'Vie', metrics: expect.arrayContaining([expect.objectContaining({ key: 'happiness', name: 'Bonheur' })]) });
+    await call('GET /api/life/templates', { as: alice, query: { language: 'de' }, status: 400, code: 'VALIDATION_FAILED' });
+    const lifeBasics = catalogue.templates.find((template) => template.key === 'life-basics')!.areas;
+
+    const mine = await areaOf(alice, 'vie');
+    const applied = await call('POST /api/life/templates/apply', {
+      as: alice, json: { language: 'fr', areas: [...lifeBasics, { key: 'work', metrics: [], newMetrics: [{ name: 'Trajets', type: 'number', frequency: 'month' }] }] }, status: 200,
+    });
+    const added = applied.body as { areaIds: number[]; subAreaIds: number[]; metricIds: number[]; keptAreas: number; keptMetrics: number };
+    expect(added).toMatchObject({ keptAreas: 1, keptMetrics: 0, subAreaIds: [expect.any(Number)] });
+    expect(added.areaIds).toHaveLength(1);
+    expect(added.metricIds).toHaveLength(3);
+    const created = { areaIds: added.areaIds, subAreaIds: added.subAreaIds, metricIds: added.metricIds };
+    const names = ((await call('GET /api/life/areas', { as: alice, status: 200 })).body as { areas: Area[] }).areas.map((area) => [area.name, area.metricCount]);
+    expect(names.slice(-2)).toEqual([['vie', 2], ['Travail', 1]]);
+    expect(((await call('GET /api/life/areas', { as: bob, status: 200 })).body as { areas: Area[] }).areas).toEqual([]);
+    await call('POST /api/life/templates/apply', { as: alice, json: { language: 'fr', areas: [{ key: 'pets', metrics: [] }] }, status: 400, code: 'LIFE_TEMPLATE_UNKNOWN' });
+
+    await expect(call('POST /api/life/templates/undo', { as: bob, json: created, status: 200 }).then((response) => response.body))
+      .resolves.toEqual({ removedAreas: 0, removedSubAreas: 0, removedMetrics: 0, keptMetrics: 0 });
+    const undone = await call('POST /api/life/templates/undo', { as: alice, json: created, status: 200 });
+    expect(undone.body).toEqual({ removedAreas: 1, removedSubAreas: 1, removedMetrics: 3, keptMetrics: 0 });
+    const left = ((await call('GET /api/life/areas', { as: alice, status: 200 })).body as { areas: Area[] }).areas;
+    expect(left.at(-1)).toMatchObject({ id: mine.id, metricCount: 0 });
+    expect(left.map((area) => area.name)).not.toContain('Travail');
+  });
+
   it('needs a signed-in writer', async () => {
     await call('GET /api/life/areas', { status: 401, code: 'UNAUTHORIZED' });
     await call('POST /api/life/areas', { json: { name: 'Health' }, status: 401, code: 'UNAUTHORIZED' });
     await call('PUT /api/life/metrics/{id}/values/{period}', { params: { id: 1, period: '2026-01' }, json: { value: 1 }, status: 401, code: 'UNAUTHORIZED' });
+    await call('GET /api/life/templates', { status: 401, code: 'UNAUTHORIZED' });
+    await call('POST /api/life/templates/undo', { json: { areaIds: [], subAreaIds: [], metricIds: [] }, status: 401, code: 'UNAUTHORIZED' });
   });
 
   it('refuses every route while lifeErp is off, and keeps what was recorded', async () => {
@@ -115,6 +150,7 @@ describeContract('life', (context) => {
     process.env.FEATURE_FLAGS = 'lifeErp=false';
     await call('GET /api/life/areas', { as: alice, status: 503, code: 'FEATURE_DISABLED' });
     await call('POST /api/life/areas', { as: alice, json: { name: 'New' }, status: 503, code: 'FEATURE_DISABLED' });
+    await call('POST /api/life/templates/apply', { as: alice, json: { language: 'en', areas: [{ key: 'life', metrics: [] }] }, status: 503, code: 'FEATURE_DISABLED' });
     delete process.env.FEATURE_FLAGS;
     expect(((await call('GET /api/life/areas', { as: alice, status: 200 })).body as { areas: Area[] }).areas.map((item) => item.id)).toContain(area.id);
   });

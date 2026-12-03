@@ -9,7 +9,7 @@ import type { Language } from '../../utils/translations';
 import LifeMetricForm from './LifeMetricForm';
 import { reorderWithin } from './lifeOrder';
 import LifeReorderHandle, { LifeReorderHelp } from './LifeReorder';
-import { lifeNumberFormat } from './lifeValues';
+import { lifeMetricSummary } from './lifeMetricSummary';
 import { useDragOrder } from './useDragOrder';
 import type { LifeOutcome } from './useLife';
 
@@ -25,19 +25,6 @@ interface LifeMetricListProps {
   readonly onReport: (outcome: string | null, done: string) => void;
   readonly theme: 'light' | 'dark';
   readonly t: TranslationFunction;
-}
-
-/** What a metric is, in a line: its type and scale or unit, how often it is tracked, and which way is better. */
-function metricSummary(metric: LifeMetric, language: Language, t: TranslationFunction): string {
-  const format = lifeNumberFormat(language);
-  const range = metric.minValue !== null || metric.maxValue !== null
-    ? `${metric.minValue === null ? '' : format(metric.minValue)}–${metric.maxValue === null ? '' : format(metric.maxValue)}`
-    : '';
-  const kind = metric.type === 'rating'
-    ? t('lifeSummaryRating', { range })
-    : [t('lifeMetricTypeNumber'), metric.unit, range].filter(Boolean).join(' · ');
-  const direction = { higher: 'lifeDirectionHigher', lower: 'lifeDirectionLower', neutral: 'lifeDirectionNeutral' }[metric.direction];
-  return [kind, t(metric.frequency === 'month' ? 'lifeFrequencyMonth' : 'lifeFrequencyYear'), t(direction)].join(' · ');
 }
 
 /**
@@ -71,7 +58,7 @@ function LifeMetricList({ metrics, subAreas, limit, language, onCreate, onUpdate
       {handle}
       <div className="life-card-text">
         <p className="life-metric-name">{metric.name}</p>
-        <p className="life-muted">{metricSummary(metric, language, t)}</p>
+        <p className="life-muted">{lifeMetricSummary(metric, language, t)}</p>
         {metric.helpText && <p className="life-muted privacy-text">{metric.helpText}</p>}
         {!quiet && metric.valueCount > 0 && <p className="life-muted">{pluralPhrase(t, 'lifeValueCount', metric.valueCount, language)}</p>}
       </div>

@@ -80,8 +80,8 @@ export function getPathForView(view: ViewType): string {
   return VIEW_PATHS[view];
 }
 
-/** A Life tracking area's own page, `/life/<area id>` (ADR 0029). */
-const LIFE_AREA_PATH = /^\/life\/[1-9]\d*$/;
+/** A Life tracking area's own page, `/life/<area id>`, and the templates' page, `/life/setup` (ADR 0029). */
+const LIFE_AREA_PATH = /^\/life\/(?:[1-9]\d*|setup)$/;
 
 /** The address of a Life tracking area's page. */
 export function getLifeAreaPath(areaId: number): string {
@@ -89,8 +89,16 @@ export function getLifeAreaPath(areaId: number): string {
 }
 
 /**
+ * The address of Life tracking's setup from the templates, `/life/setup`: where "Add from a template" leads, and where
+ * the first-run onboarding's "Track my life" choice can land once Life tracking is turned on.
+ */
+export function getLifeSetupPath(): string {
+  return `${VIEW_PATHS.life}/setup`;
+}
+
+/**
  * The page a path opens: its own, the one that moved from it (whose route then redirects to its new address),
- * or Life tracking for one of its areas.
+ * or Life tracking for one of its areas or its setup.
  */
 export function getViewForPath(pathname: string): ViewType | null {
   const path = normalizePath(pathname);

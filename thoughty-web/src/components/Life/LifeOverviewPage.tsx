@@ -1,14 +1,19 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import PageHeader from '../PageHeader/PageHeader';
-import type { LifeArea, LifeAreaDraft } from '../../services/api';
+import type { LifeArea, LifeAreaDraft, LifeTemplateApplied } from '../../services/api';
 import type { TranslationFunction } from '../../types';
+import { getLifeSetupPath } from '../../types/navigation';
 import { resolveLanguage } from '../../utils/language';
 import LifeAreaCard from './LifeAreaCard';
 import LifeAreaForm from './LifeAreaForm';
 import { reorderWithin } from './lifeOrder';
 import LifeReorderHandle, { LifeReorderHelp } from './LifeReorder';
+import LifeSetup from './LifeSetup';
+import LifeSetupNotice from './LifeSetupNotice';
+import type { LifeSetupLocationState } from './LifeSetupPage';
 import { useDragOrder } from './useDragOrder';
 import { useLifeActions, useLifeAreas } from './useLife';
 import './Life.css';
@@ -22,11 +27,16 @@ export interface LifePageProps {
 /**
  * `/life`: the writer's areas of life in their order, each opening its own page. Areas are added, edited, moved
  * (dragged, or with the arrow keys on their handle), archived and deleted here; archived ones wait in their own list.
+ * A writer with nothing set up is walked through the templates (`LifeSetup`); once one is applied, here or from
+ * `/life/setup`, a notice says what it added and can take it back.
  */
 function LifeOverviewPage({ theme = 'dark', language: rawLanguage, t }: LifePageProps) {
   const language = resolveLanguage(rawLanguage);
   const areas = useLifeAreas();
   const actions = useLifeActions();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [applied, setApplied] = useState<LifeTemplateApplied | null>(() => (location.state as LifeSetupLocationState | null)?.lifeApplied ?? null);
   const [form, setForm] = useState<'add' | number | null>(null);
   const [pendingDelete, setPendingDelete] = useState<LifeArea | null>(null);
   const [status, setStatus] = useState('');
@@ -36,6 +46,11 @@ function LifeOverviewPage({ theme = 'dark', language: rawLanguage, t }: LifePage
   const active = all.filter((area) => !area.archived);
   const archived = all.filter((area) => area.archived);
   const isFull = areas.data !== undefined && all.length >= areas.data.limit;
+
+  // The notice is read once from `/life/setup`'s hand-over, so going back or reloading does not show it again
+  useEffect(() => {
+    if ((location.state as LifeSetupLocationState | null)?.lifeApplied) void navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate]);
 
   const report = (outcome: string | null, done: string) => {
     setError(outcome ? t(outcome) : '');
@@ -90,13 +105,21 @@ function LifeOverviewPage({ theme = 'dark', language: rawLanguage, t }: LifePage
         theme={theme}
         titleRef={titleRef}
         actions={form === null && !isFull && areas.isSuccess && (
-          <button type="button" className="life-button life-button--primary" onClick={() => setForm('add')}>
-            <span className="codicon codicon-add" aria-hidden="true" /> {t('lifeAreaAddTitle')}
-          </button>
+          <>
+            {all.length > 0 && (
+              <Link className="life-button" to={getLifeSetupPath()}>
+                <span className="codicon codicon-library" aria-hidden="true" /> {t('lifeSetupAddTitle')}
+              </Link>
+            )}
+            <button type="button" className="life-button life-button--primary" onClick={() => setForm('add')}>
+              <span className="codicon codicon-add" aria-hidden="true" /> {t('lifeAreaAddTitle')}
+            </button>
+          </>
         )}
       />
       <p className="sr-only" role="status" aria-live="polite">{status}</p>
       {error && <p className="life-error" role="alert">{error}</p>}
+      {applied && <LifeSetupNotice applied={applied} onDismiss={() => setApplied(null)} language={language} t={t} />}
       {isFull && <p className="life-muted">{t('lifeAreaLimit', { limit: areas.data.limit })}</p>}
       {form === 'add' && <LifeAreaForm onSubmit={(draft) => save(draft)} onCancel={() => setForm(null)} t={t} />}
 
@@ -107,7 +130,13 @@ function LifeOverviewPage({ theme = 'dark', language: rawLanguage, t }: LifePage
           <button type="button" className="life-button" onClick={() => void areas.refetch()}>{t('lifeRetry')}</button>
         </div>
       )}
-      {areas.isSuccess && active.length === 0 && form !== 'add' && <p className="life-empty">{t('lifeAreasEmpty')}</p>}
+      {areas.isSuccess && all.length === 0 && form !== 'add' && (
+        <>
+          <p className="life-muted">{t('lifeSetupIntro')}</p>
+          <LifeSetup language={language} ownedAreaNames={[]} onApplied={setApplied} t={t} />
+        </>
+      )}
+      {areas.isSuccess && all.length > 0 && active.length === 0 && form !== 'add' && <p className="life-empty">{t('lifeAreasEmpty')}</p>}
 
       {active.length > 0 && (
         <section aria-labelledby="life-areas-title">

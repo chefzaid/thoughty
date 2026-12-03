@@ -20,6 +20,38 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'Partir d’un modèle',
+      steps: [
+        'La première fois que vous ouvrez **Suivi de vie**, choisissez un modèle, comme Vie : l’essentiel, Travail : l’essentiel ou L’exemple complet, ou choisissez **Choisir les domaines moi-même** et cochez les domaines voulus.',
+        'Appuyez sur **Suivant : choisir les indicateurs**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-start',
+        alt: 'La première étape de la configuration du suivi de vie : sept modèles, de Vie : l’essentiel à L’exemple complet, chacun avec sa description, ses domaines et son nombre d’indicateurs, puis Choisir les domaines moi-même.',
+        caption: 'Partez d’un modèle, ou des domaines que vous choisissez.',
+      },
+      paragraphs: [
+        'L’exemple complet est la configuration entière d’une personne, avec huit domaines : Vie, Santé, Travail, Passions, Vie sociale, Entraînement, Finances et Patrimoine. Prenez-le en entier et allégez-le, ou ne prenez que ce qui correspond à votre vie.',
+      ],
+    },
+    {
+      heading: 'Choisir les indicateurs et commencer',
+      steps: [
+        'Décochez les indicateurs que vous ne voulez pas. Chacun dit ce qu’il est : une note ou un nombre, à quelle fréquence il est suivi et dans quel sens c’est mieux.',
+        'Pour suivre quelque chose à vous, tapez son nom sous **Votre propre indicateur**, choisissez une note de 1 à 5 ou un nombre, mensuel ou annuel, et appuyez sur **Ajouter**.',
+        'Appuyez sur **Commencer le suivi**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-pick-metrics',
+        alt: 'Le domaine Vie dans la configuration : Bonheur et Général cochés, les autres notes de Perspectives laissées de côté, et Gratitude, un indicateur à soi, coché, avec un champ pour en ajouter un autre.',
+        caption: 'Les indicateurs d’un modèle, avec un des vôtres.',
+      },
+      paragraphs: [
+        'Un message dit ce qui a été ajouté. Appuyez sur **Annuler** pour le retirer : tout ce que le modèle a ajouté s’en va, sauf les indicateurs où vous avez saisi des valeurs depuis.',
+        'Plus tard, appuyez sur **Ajouter depuis un modèle** en haut du suivi de vie pour en ajouter d’autres. Un modèle ne change jamais ce que vous avez : un domaine ou un indicateur du même nom reste tel quel, et seul ce qui manque est ajouté.',
+      ],
+    },
+    {
       heading: 'Ajouter vos domaines',
       steps: [
         'Appuyez sur **Ajouter un domaine**, tapez un **Nom** et, si vous le souhaitez, un **Emoji**, une **Couleur d’accent** et une **Description**.',
@@ -62,6 +94,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'Les modèles sont écrits dans la langue de l’application au moment où vous les ajoutez. Leurs indicateurs d’argent sont en € en français et en espagnol, et en $ en anglais : changez l’unité de l’indicateur si vous utilisez une autre devise.',
     'Vos valeurs suivent le floutage de confidentialité, et elles font partie du téléchargement de vos données.',
   ],
   limits: [

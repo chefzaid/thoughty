@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 
-import type { LifeArea, LifeAreaDetail, LifeMetric, LifeSubArea, LifeValue } from '../../services/api';
+import type { LifeArea, LifeAreaDetail, LifeMetric, LifeSubArea, LifeTemplateCatalog, LifeTemplateMetric, LifeValue } from '../../services/api';
 import { createTestQueryClient } from '../../test/queryClient';
 import { getTranslation } from '../../utils/translations';
 
@@ -74,8 +74,37 @@ export function lifeServiceMock() {
     values: vi.fn(),
     setValue: vi.fn(),
     clearValue: vi.fn(),
+    templates: vi.fn(),
+    applyTemplate: vi.fn(),
+    undoTemplate: vi.fn(),
   };
 }
+
+const templateMetric = (overrides: Partial<LifeTemplateMetric> & Pick<LifeTemplateMetric, 'key' | 'name'>): LifeTemplateMetric => ({
+  helpText: null, subArea: null, type: 'rating', frequency: 'month', direction: 'higher', minValue: 1, maxValue: 5, unit: null, labels: [], ...overrides,
+});
+
+/** A small catalogue of templates: Life (Happiness, and Outlook's General) and Work (Stress), with two templates. */
+export const templateCatalog = (): LifeTemplateCatalog => ({
+  version: 1,
+  areas: [
+    {
+      key: 'life', name: 'Life', icon: '🌱', color: '#2A9D8F', description: 'How life feels', subAreas: [{ key: 'outlook', name: 'Outlook' }],
+      metrics: [
+        templateMetric({ key: 'happiness', name: 'Happiness' }),
+        templateMetric({ key: 'outlook-general', name: 'General', subArea: 'outlook', frequency: 'year' }),
+      ],
+    },
+    {
+      key: 'work', name: 'Work', icon: '💼', color: '#264653', description: 'Jobs and projects', subAreas: [],
+      metrics: [templateMetric({ key: 'stress', name: 'Stress', direction: 'lower' }), templateMetric({ key: 'income', name: 'Pay', type: 'number', minValue: 0, maxValue: null, unit: '€' })],
+    },
+  ],
+  templates: [
+    { key: 'life-basics', name: 'Life basics', icon: '🌱', description: 'Happiness each month.', areas: [{ key: 'life', metrics: ['happiness'] }] },
+    { key: 'full-example', name: 'The full example', icon: '🧭', description: 'Everything.', areas: [{ key: 'life', metrics: ['happiness', 'outlook-general'] }, { key: 'work', metrics: ['stress', 'income'] }] },
+  ],
+});
 
 export const valuesOf = (values: LifeValue[]) => ok({ values });
 

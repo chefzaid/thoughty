@@ -20,6 +20,38 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'Start from a template',
+      steps: [
+        'The first time you open **Life tracking**, pick a template, such as Life basics, Work basics or The full example, or pick **Choose the areas myself** and tick the areas you want.',
+        'Press **Next: choose the metrics**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-start',
+        alt: 'The first step of the Life tracking setup: seven templates, from Life basics to The full example, each with its description, its areas and its number of metrics, then Choose the areas myself.',
+        caption: 'Start from a template, or from the areas you pick.',
+      },
+      paragraphs: [
+        'The full example is one person’s whole setup, with eight areas: Life, Health, Work, Passions, Socials, Workout, Finances and Assets. Take it whole and trim it, or take only what fits your life.',
+      ],
+    },
+    {
+      heading: 'Choose the metrics and start',
+      steps: [
+        'Untick the metrics you do not want. Each one says what it is: a rating or a number, how often it is tracked and which way is better.',
+        'To track something of your own, type its name under **Your own metric**, pick a rating from 1 to 5 or a number, monthly or yearly, and press **Add**.',
+        'Press **Start tracking**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-pick-metrics',
+        alt: 'The Life area in the setup: Happiness and General ticked, the other Outlook ratings left out, and Gratitude, a metric of the writer’s own, ticked, with a field to add another.',
+        caption: 'A template’s metrics, with one of your own.',
+      },
+      paragraphs: [
+        'A message says what was added. Press **Undo** to take it back: everything the template added goes, except metrics you have recorded values in since.',
+        'Later, press **Add from a template** at the top of Life tracking to add more. A template never changes what you have: an area or a metric with the same name is kept as it is, and only what is missing is added.',
+      ],
+    },
+    {
       heading: 'Add your areas',
       steps: [
         'Press **Add an area**, type a **Name**, and if you like an **Emoji**, an **Accent colour** and a **Description**.',
@@ -62,6 +94,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'Templates are written in the app’s language when you add them. Their money metrics use $ in English and € in French and Spanish: change the unit in the metric if you use another currency.',
     'Your values follow the privacy blur, and they are in your data download.',
   ],
   limits: [

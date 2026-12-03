@@ -152,6 +152,7 @@ export const API_ERROR_MESSAGES = {
   LIFE_ORDER_INVALID: 'The new order must list every item once',
   LIFE_PERIOD_INVALID: 'This period does not match the metric’s frequency',
   LIFE_VALUE_OUT_OF_RANGE: 'This value is outside the metric’s scale or range',
+  LIFE_TEMPLATE_UNKNOWN: 'This area or metric is not in the templates',
 
   // Imported calendars.
   CALENDAR_FILE_INVALID: 'This file is not a calendar (.ics)',
