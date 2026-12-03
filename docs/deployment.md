@@ -34,7 +34,7 @@ Argo CD syncs `infra/k8s/overlays/swirl-cloud` from `main` of `swirl/thoughty` i
 3. Wave `0`: `thoughty-db-migrate` hook runs `node dist/scripts/migrate.js` from the release image.
 4. Wave `1`: API, web, and worker Deployments.
 5. Waves `2` to `4`: Unleash, after the app so it never holds back an API rollout: its ExternalSecret and NetworkPolicy, the `thoughty-unleash-db-setup` hook (its role and database, as wave `-1` does for the app's), then its Deployment and Service.
-6. PostSync: `thoughty-kibana-bootstrap` imports the log dashboard.
+6. The log dashboard ConfigMap is labeled `swirl-cloud.io/kibana-saved-objects`: the platform's application discovery imports it within a minute, and Thoughty holds no Kibana credential.
 
 The sync, and so the release pipeline's wait for a Healthy application, still needs Unleash healthy: create Vault `apps/thoughty/unleash` before the first sync that includes it ([Operations › Unleash](./operations.md#unleash)). Unleash runs `docker.io/unleashorg/unleash-server:8.3.1`, pinned by its multi-arch index digest under `images:` like the PostgreSQL client.
 
