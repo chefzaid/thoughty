@@ -2,6 +2,7 @@ import { useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../contexts/AuthContext';
+import { journalSituation, useAnswerStillWanted } from './useAnswerStillWanted';
 import { useAppNotice } from './useAppNotice';
 import { useAppQuickCapture } from './useAppQuickCapture';
 import { useAppRouteState } from './useAppRouteState';
@@ -180,10 +181,14 @@ export function useAppShellModel(): AppShellModel {
 
   const bulkSelectState = useBulkSelect(entriesState.fetchEntries, entriesState.entries, notifier, handleMakeBook, offerDeleteUndo, diariesState.journalDiaries, fetchDiaries);
 
-  /** Opens the list at the first entry of a year or month among the filters, leaving out the day filter. */
   const { entriesService, listQuery, openListAt, setFilterDateObj, setTargetEntryId } = entriesState;
+  // A jump's late answer is dropped once the writer has moved on (another layout, month, diary, filter or page)
+  const askJournal = useAnswerStillWanted(journalSituation(currentView, searchParams, listQuery));
+  /** Opens the list at the first entry of a year or month among the filters, leaving out the day filter. */
   const handleNavigateToFirst = useCallback(async (year: number, month: number | null) => {
+    const stillWanted = askJournal();
     const data = await entriesService.navigateToFirst(year, month, { ...listQuery, filterDate: '' });
+    if (!stillWanted()) return;
     if (data?.found && data.entryId) {
       setFilterDateObj(null);
       openListAt(data.entryId);
@@ -191,9 +196,10 @@ export function useAppShellModel(): AppShellModel {
     } else {
       entryToast.show();
     }
-  }, [entriesService, entryToast, listQuery, openListAt, setFilterDateObj, setTargetEntryId]);
+  }, [askJournal, entriesService, entryToast, listQuery, openListAt, setFilterDateObj, setTargetEntryId]);
 
   const entryNavigationState = useEntryNavigation({
+    askJournal,
     currentDiaryId,
     currentView,
     entriesService: entriesState.entriesService,

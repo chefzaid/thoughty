@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
 
 import RandomEntryButton from './RandomEntryButton';
 import type { EntryListQuery } from '../../services/api/entryListQuery';
@@ -24,6 +25,7 @@ function Harness({ listEmpty = false, language = 'en' as Language, onOpen, onNot
   onNotify: (message: string) => void;
 }) {
   const [query, setQuery] = useState(baseQuery);
+  const navigate = useNavigate();
   return (
     <>
       <RandomEntryButton
@@ -36,8 +38,25 @@ function Harness({ listEmpty = false, language = 'en' as Language, onOpen, onNot
         t={(key, params) => getTranslation(language, key, params)}
       />
       <button type="button" onClick={() => setQuery((current) => ({ ...current, filterTags: ['river'] }))}>Change filter</button>
+      <button type="button" onClick={() => navigate('/journal?diary=all&layout=calendar')}>Calendar</button>
+      <button type="button" onClick={() => navigate('/journal?diary=all', { replace: true })}>Clear entry link</button>
     </>
   );
+}
+
+function renderHarness(props: Parameters<typeof Harness>[0]) {
+  return render(
+    <MemoryRouter initialEntries={['/journal?diary=all&entry=3']}>
+      <Harness {...props} />
+    </MemoryRouter>,
+  );
+}
+
+/** A pick the test answers when it likes. */
+function deferredPick() {
+  let answer: (value: unknown) => void = () => undefined;
+  randomService.pick.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+  return (id: number) => answer({ data: { id, date: '2024-03-10', index: 1 }, error: null });
 }
 
 describe('RandomEntryButton', () => {
@@ -52,7 +71,7 @@ describe('RandomEntryButton', () => {
     randomService.pick
       .mockResolvedValueOnce({ data: { id: 7, date: '2024-03-10', index: 1 }, error: null })
       .mockResolvedValueOnce({ data: { id: 9, date: '2023-12-01', index: 2 }, error: null });
-    render(<Harness onOpen={onOpen} onNotify={onNotify} />);
+    renderHarness({ onOpen, onNotify });
 
     const button = screen.getByRole('button', { name: 'Random entry' });
     expect(button).toHaveAccessibleDescription('Open an entry picked at random among the current filters');
@@ -70,7 +89,7 @@ describe('RandomEntryButton', () => {
 
   it('starts afresh when the filters change', async () => {
     randomService.pick.mockResolvedValue({ data: { id: 7, date: '2024-03-10', index: 1 }, error: null });
-    render(<Harness onOpen={onOpen} onNotify={onNotify} />);
+    renderHarness({ onOpen, onNotify });
 
     fireEvent.click(screen.getByRole('button', { name: 'Random entry' }));
     await screen.findByRole('button', { name: 'Another one' });
@@ -81,8 +100,46 @@ describe('RandomEntryButton', () => {
     expect(randomService.pick).toHaveBeenLastCalledWith(expect.objectContaining({ filterTags: ['river'] }), null);
   });
 
+  it('drops an answer that comes after the writer moved on: another layout, other filters or another page', async () => {
+    const answerAfterLayout = deferredPick();
+    renderHarness({ onOpen, onNotify });
+    const button = screen.getByRole('button', { name: 'Random entry' });
+
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole('button', { name: 'Calendar' }));
+    answerAfterLayout(7);
+    await waitFor(() => expect(button).toHaveAttribute('aria-disabled', 'false'));
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Showing a random entry/)).not.toBeInTheDocument();
+    expect(button).toHaveTextContent('Random entry');
+
+    const answerAfterFilters = deferredPick();
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole('button', { name: 'Change filter' }));
+    answerAfterFilters(8);
+    await waitFor(() => expect(button).toHaveAttribute('aria-disabled', 'false'));
+    expect(onOpen).not.toHaveBeenCalled();
+
+    const answerAfterLeaving = deferredPick();
+    fireEvent.click(button);
+    cleanup();
+    answerAfterLeaving(9);
+    await Promise.resolve();
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('still opens an answer when only the entry link was cleared meanwhile, as a jump does itself', async () => {
+    const answer = deferredPick();
+    renderHarness({ onOpen, onNotify });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Random entry' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear entry link' }));
+    answer(7);
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith(7));
+  });
+
   it('says why it cannot pick when the filtered list is empty, and picks nothing', () => {
-    render(<Harness listEmpty onOpen={onOpen} onNotify={onNotify} language="fr" />);
+    renderHarness({ listEmpty: true, onOpen, onNotify, language: 'fr' });
 
     const button = screen.getByRole('button', { name: 'Entrée au hasard' });
     expect(button).toHaveAttribute('aria-disabled', 'true');
@@ -94,7 +151,7 @@ describe('RandomEntryButton', () => {
   it('shows the reason in the notice when nothing could be picked, and ignores clicks while it asks', async () => {
     let answer: (value: unknown) => void = () => undefined;
     randomService.pick.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
-    render(<Harness onOpen={onOpen} onNotify={onNotify} />);
+    renderHarness({ onOpen, onNotify });
 
     const button = screen.getByRole('button', { name: 'Random entry' });
     fireEvent.click(button);

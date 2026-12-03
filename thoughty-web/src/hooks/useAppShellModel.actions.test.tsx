@@ -91,6 +91,29 @@ describe('useAppShellModel', () => {
     expect(result.current.authenticatedLayoutProps).toMatchObject({ entryToast: expect.objectContaining({ visible: true }) });
   });
 
+  it('drops the first entry of a month that comes once the writer has moved on', async () => {
+    let answer: (value: unknown) => void = () => undefined;
+    navigateToFirst.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+    const { result, rerender } = renderHook(() => useAppShellModel());
+    const routesProps = result.current.authenticatedRoutesProps as MockedRoutesProps;
+
+    let asked: Promise<void> = Promise.resolve();
+    act(() => {
+      asked = routesProps.handleNavigateToFirst(2023, 4);
+    });
+    // The writer switches to the calendar while the answer is on its way
+    mocks.useAppRouteState.mockReturnValue({ ...mocks.useAppRouteState(), searchParams: new URLSearchParams('entry=5&layout=calendar') });
+    rerender();
+    await act(async () => {
+      answer({ found: true, entryId: 31 });
+      await asked;
+    });
+
+    expect(openListAt).not.toHaveBeenCalled();
+    expect(setTargetEntryId).not.toHaveBeenCalled();
+    expect(result.current.authenticatedLayoutProps).toMatchObject({ entryToast: expect.objectContaining({ visible: false }) });
+  });
+
   it('shows a notice and skips edit state updates when rephrasing returns null', async () => {
     fixWriting.mockResolvedValueOnce({ data: null, refusal: null });
     const { result } = renderHook(() => useAppShellModel());

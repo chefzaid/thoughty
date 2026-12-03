@@ -31,6 +31,7 @@ export function createSetterSpy<T>() {
 
 export function createParams(overrides: Partial<UseEntryNavigationParams> = {}): UseEntryNavigationParams {
   return {
+    askJournal: () => () => true,
     currentDiaryId: null,
     currentView: 'journal',
     entriesService: {

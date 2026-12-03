@@ -89,14 +89,10 @@ test.describe('Random entry', () => {
       await pickRandom(page, 'Random entry');
       await expect(page.locator('#entry-705')).toHaveClass(/highlight-entry/);
       await page.getByTitle('Show favorites only').click();
-      // The pick opens the list around its entry once answered: wait for that, or it may land after the switch to the calendar
-      const opened = page.waitForRequest((request) => {
-        const url = new URL(request.url());
-        return url.pathname === '/api/entries' && url.searchParams.get('around') === '705';
-      });
       const fresh = await pickRandom(page, 'Random entry');
       expect(fresh.has('excludeId')).toBe(false);
-      await opened;
+      // The pick lands before the switch: one answered after it would be dropped (see the test below)
+      await expect(randomButton(page, 'Another one')).toBeVisible();
 
       await page.getByRole('button', { name: 'Calendar', exact: true }).click();
       await expect(page.getByRole('grid', { name: 'October 2026' })).toBeVisible();
@@ -104,6 +100,59 @@ test.describe('Random entry', () => {
       await expect(page).toHaveURL(/\/journal\?diary=all$/);
       await expect(page.locator('#entry-703')).toHaveClass(/highlight-entry/);
       await expect(page.locator('#entry-702')).toHaveCount(0);
+    });
+  });
+
+  test('drops a pick answered once the writer has moved on, so it never takes them back to the list', async ({ page }) => {
+    await setupMockApp(page, { startAuthenticated: true, initialEntries: ENTRIES });
+    await page.clock.setFixedTime(new Date('2026-10-22T09:00:00'));
+    // Each answer waits until the test lets it go, as a slow network would
+    const held: Array<() => void> = [];
+    await page.route('**/api/entries/random?**', async (route) => {
+      await new Promise<void>((resolve) => held.push(resolve));
+      await route.fallback();
+    });
+    await page.goto('/journal?diary=all&layout=calendar');
+    await expect(page.getByRole('grid', { name: 'October 2026' })).toBeVisible();
+
+    await withLastPick(async () => {
+      // Asked from the calendar, then the writer moves to September before the answer comes
+      await pickRandom(page, 'Random entry');
+      await page.getByRole('button', { name: 'Previous month' }).click();
+      await expect(page.getByRole('grid', { name: 'September 2026' })).toBeVisible();
+      const listRequests: string[] = [];
+      page.on('request', (request) => {
+        const url = new URL(request.url());
+        if (url.pathname === '/api/entries' && url.searchParams.has('around')) listRequests.push(url.search);
+      });
+      const answered = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/entries/random');
+      held.shift()?.();
+      await answered;
+      await expect(randomButton(page, 'Random entry')).toHaveAttribute('aria-disabled', 'false');
+      await expect(page.getByRole('grid', { name: 'September 2026' })).toBeVisible();
+      await expect(page).toHaveURL(/layout=calendar&month=2026-09/);
+      await expect(filterTools(page).getByText(/Showing a random entry/)).toHaveCount(0);
+
+      // Asked in the list, then the writer turns on favorites: the answer from before is not opened among them
+      await page.getByRole('button', { name: 'List', exact: true }).click();
+      await expect(page.locator('#entry-701')).toBeVisible();
+      await pickRandom(page, 'Random entry');
+      await page.getByTitle('Show favorites only').click();
+      await expect(page.locator('#entry-702')).toHaveCount(0);
+      const answeredAgain = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/entries/random');
+      held.shift()?.();
+      await answeredAgain;
+      await expect(randomButton(page, 'Random entry')).toHaveAttribute('aria-disabled', 'false');
+      await expect(page.locator('.highlight-entry')).toHaveCount(0);
+      expect(listRequests).toEqual([]);
+
+      // Asked and left to land, it opens as before
+      await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+      await expect(page.getByRole('grid', { name: 'October 2026' })).toBeVisible();
+      await pickRandom(page, 'Random entry');
+      held.shift()?.();
+      await expect(page.locator('#entry-705')).toHaveClass(/highlight-entry/);
+      await expect(page).toHaveURL(/\/journal\?diary=all$/);
     });
   });
 

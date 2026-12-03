@@ -1,5 +1,7 @@
 import { useId, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
+import { journalSituation, useAnswerStillWanted } from '../../hooks/useAnswerStillWanted';
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import { createRandomEntryService } from '../../services/api/randomEntryService';
 import type { EntryListQuery } from '../../services/api/entryListQuery';
@@ -25,7 +27,8 @@ interface RandomEntryButtonProps {
 /**
  * "Random entry" in the journal filter tools: opens the list around an entry picked at random among the
  * current filters. Asked again with the same filters, it reads "Another one" and does not land on
- * the entry it just showed.
+ * the entry it just showed. An answer that comes after the writer has moved on (another layout, month, filter
+ * or page) is dropped, so it never takes them back to the list.
  */
 function RandomEntryButton({ query, listEmpty, onOpen, onNotify, language, theme, t }: RandomEntryButtonProps) {
   const service = useAuthenticatedService(createRandomEntryService);
@@ -36,12 +39,16 @@ function RandomEntryButton({ query, listEmpty, onOpen, onNotify, language, theme
   const filters = useMemo(() => JSON.stringify(query), [query]);
   const lastId = lastPick?.filters === filters ? lastPick.id : null;
   const unavailable = listEmpty || busy;
+  const { pathname, search } = useLocation();
+  const askNow = useAnswerStillWanted(journalSituation(pathname, new URLSearchParams(search), query));
 
   const pick = async () => {
     if (unavailable) return;
     setBusy(true);
+    const stillWanted = askNow();
     const result = await service.pick(query, lastId);
     setBusy(false);
+    if (!stillWanted()) return;
     if (!result.data) {
       onNotify(t(result.error ?? 'randomEntryFailed'));
       return;

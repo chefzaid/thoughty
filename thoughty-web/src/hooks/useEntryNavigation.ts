@@ -10,6 +10,8 @@ import { buildEntryPermalink, ENTRY_PERMALINK_PARAM, toSearchString } from '../u
 type EntriesState = ReturnType<typeof useEntries>;
 
 interface UseEntryNavigationParams {
+  /** Notes the journal as the writer asks for a jump; the check it gives drops the answer once they have moved on. */
+  askJournal: () => () => boolean;
   currentDiaryId: number | null;
   currentView: ViewType | null;
   entriesService: EntriesState['entriesService'];
@@ -73,6 +75,7 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
 }
 
 export function useEntryNavigation({
+  askJournal,
   currentDiaryId,
   currentView,
   entriesService,
@@ -290,10 +293,17 @@ export function useEntryNavigation({
   const executeEntryNavigation = useCallback(async (
     date: string,
     index: number,
-    author?: string | null,
+    author: string | null | undefined,
+    sourceEntryInfo: SourceEntryInfo | null,
   ) => {
+    // An answer that comes once the writer has moved on (another layout, diary, filter or page) is dropped
+    const stillWanted = askJournal();
     const data = await entriesService.navigateByDate(date, index, author);
+    if (!stillWanted()) return;
     if (data?.found && data.entryId) {
+      if (sourceEntryInfo) {
+        setSourceEntry({ id: sourceEntryInfo.id, date: sourceEntryInfo.date, index: sourceEntryInfo.index });
+      }
       const targetDiaryId = data.entry?.author ? data.entry.diary_id ?? null : null;
       if (needsJournalResetForPermalink(targetDiaryId)) {
         resetJournalFiltersForPermalink(targetDiaryId);
@@ -304,7 +314,7 @@ export function useEntryNavigation({
       setSourceEntry(null);
       setActiveTargetId(null);
     }
-  }, [entriesService, needsJournalResetForPermalink, openEntry, resetJournalFiltersForPermalink, setActiveTargetId, setSourceEntry, showEntryNotFoundToast]);
+  }, [askJournal, entriesService, needsJournalResetForPermalink, openEntry, resetJournalFiltersForPermalink, setActiveTargetId, setSourceEntry, showEntryNotFoundToast]);
 
   const handleBackToSource = useCallback(() => {
     if (!sourceEntry) {
@@ -355,17 +365,8 @@ export function useEntryNavigation({
     author?: string | null,
   ) => {
     clearJournalPermalink();
-
-    if (sourceEntryInfo) {
-      setSourceEntry({
-        id: sourceEntryInfo.id,
-        date: sourceEntryInfo.date,
-        index: sourceEntryInfo.index,
-      });
-    }
-
-    await executeEntryNavigation(date, index, author === undefined ? sourceEntryInfo?.author : author);
-  }, [clearJournalPermalink, executeEntryNavigation, setSourceEntry]);
+    await executeEntryNavigation(date, index, author === undefined ? sourceEntryInfo?.author : author, sourceEntryInfo);
+  }, [clearJournalPermalink, executeEntryNavigation]);
 
   /**
    * Opens the list around an entry as it is filtered now (the random entry), leaving the filters, the diary

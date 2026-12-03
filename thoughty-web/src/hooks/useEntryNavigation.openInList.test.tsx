@@ -45,4 +45,24 @@ describe('useEntryNavigation: opening an entry in the filtered list', () => {
     expect(navigate).toHaveBeenCalledWith({ pathname: '/journal', search: '?diary=all' }, { replace: true });
     expect(params.setTargetEntryId).toHaveBeenCalledWith(42);
   });
+
+  it('drops a link\'s answer that comes once the writer has moved on, leaving the journal as they left it', async () => {
+    const show = vi.fn();
+    const params = createParams({
+      askJournal: () => () => false,
+      entryToast: { visible: false, showCount: 0, show, hide: vi.fn() },
+      search: 'harbor',
+    });
+    const { result } = renderHook(() => useNavigation(params));
+
+    await act(async () => {
+      await result.current.handleNavigateToEntry('2024-01-16', 1, { id: 5, date: '2024-01-14', index: 1 });
+    });
+
+    expect(params.entriesService.navigateByDate).toHaveBeenCalledWith('2024-01-16', 1, undefined);
+    expect(params.setSourceEntry).not.toHaveBeenCalled();
+    expect(params.setSearch).not.toHaveBeenCalled();
+    expect(params.openListAt).not.toHaveBeenCalled();
+    expect(show).not.toHaveBeenCalled();
+  });
 });
