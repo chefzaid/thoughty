@@ -3788,7 +3788,7 @@ export interface paths {
         delete: operations["LifeAreasController_delete"];
         options?: never;
         head?: never;
-        /** Rename an area, change its icon, colour or description, or archive it */
+        /** Rename an area, change its icon, colour, description or dates, or archive it */
         patch: operations["LifeAreasController_update"];
         trace?: never;
     };
@@ -3896,6 +3896,23 @@ export interface paths {
         patch: operations["LifeMetricsController_update"];
         trace?: never;
     };
+    "/api/life/metrics/{id}/successor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Redefine a metric as a new one that succeeds it, keeping the old one archived with its values */
+        post: operations["LifeMetricsController_succeed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/life/metrics/{id}/values/{period}": {
         parameters: {
             query?: never;
@@ -3912,6 +3929,42 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/life/scales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The writer’s scale presets, by name */
+        get: operations["LifeScalesController_list"];
+        put?: never;
+        /** Add a scale preset that ratings can share */
+        post: operations["LifeScalesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/scales/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a scale preset; its ratings keep its scale and words as their own */
+        delete: operations["LifeScalesController_delete"];
+        options?: never;
+        head?: never;
+        /** Change a scale preset, and every rating that uses it */
+        patch: operations["LifeScalesController_update"];
         trace?: never;
     };
     "/api/life/templates": {
@@ -15910,6 +15963,9 @@ export interface components {
          *       "color": "#2A9D8F",
          *       "description": "Body and mind",
          *       "position": 0,
+         *       "startsOn": "2019-03-01",
+         *       "endsOn": null,
+         *       "eraId": null,
          *       "archived": false,
          *       "metricCount": 4,
          *       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -15932,6 +15988,23 @@ export interface components {
              * @example 0
              */
             position: number;
+            /**
+             * Format: date
+             * @description The first day it is tracked; null for no start
+             * @example 2019-03-01
+             */
+            startsOn: string | null;
+            /**
+             * Format: date
+             * @description The last day it is tracked; null while it goes on
+             * @example null
+             */
+            endsOn: string | null;
+            /**
+             * @description The life era its dates come from; null for dates of its own
+             * @example null
+             */
+            eraId: number | null;
             /** @example false */
             archived: boolean;
             /**
@@ -15960,6 +16033,9 @@ export interface components {
          *           "color": "#2A9D8F",
          *           "description": "Body and mind",
          *           "position": 0,
+         *           "startsOn": "2019-03-01",
+         *           "endsOn": null,
+         *           "eraId": null,
          *           "archived": false,
          *           "metricCount": 4,
          *           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -15983,7 +16059,10 @@ export interface components {
          *       "name": "Health",
          *       "icon": "🏃",
          *       "color": "#2A9D8F",
-         *       "description": "Body and mind"
+         *       "description": "Body and mind",
+         *       "startsOn": "2019-03-01",
+         *       "endsOn": "2019-03-01",
+         *       "eraId": 4
          *     }
          */
         CreateLifeAreaDto: {
@@ -16001,6 +16080,23 @@ export interface components {
             color?: string | null;
             /** @example Body and mind */
             description?: string | null;
+            /**
+             * Format: date
+             * @description The first day the area is tracked; null for no start. Its metrics’ periods before it are not missing
+             * @example 2019-03-01
+             */
+            startsOn?: string | null;
+            /**
+             * Format: date
+             * @description The last day the area is tracked; null while it goes on
+             * @example 2019-03-01
+             */
+            endsOn?: string | null;
+            /**
+             * @description A life era of the writer’s: its first and last days become the dates, kept in step when the era changes; null for dates of its own
+             * @example 4
+             */
+            eraId?: number | null;
         };
         /**
          * @example {
@@ -16074,6 +16170,12 @@ export interface components {
          *           "label": "Excellent"
          *         }
          *       ],
+         *       "scaleId": null,
+         *       "startsOn": "2019-03-01",
+         *       "endsOn": null,
+         *       "eraId": null,
+         *       "replacesMetricId": null,
+         *       "replacedByMetricId": null,
          *       "position": 0,
          *       "archived": false,
          *       "valueCount": 24
@@ -16120,6 +16222,38 @@ export interface components {
             /** @description A rating’s words or a choice’s options, by value */
             labels: components["schemas"]["LifeMetricLabelDto"][];
             /**
+             * @description The scale preset a rating takes its range and words from
+             * @example null
+             */
+            scaleId: number | null;
+            /**
+             * Format: date
+             * @description The first day it is tracked; null for no start
+             * @example 2019-03-01
+             */
+            startsOn: string | null;
+            /**
+             * Format: date
+             * @description The last day it is tracked; null while it goes on
+             * @example null
+             */
+            endsOn: string | null;
+            /**
+             * @description The life era its dates come from; null for dates of its own
+             * @example null
+             */
+            eraId: number | null;
+            /**
+             * @description The metric it succeeds, archived with its own definition and values
+             * @example null
+             */
+            replacesMetricId: number | null;
+            /**
+             * @description The metric that succeeds it, if it was redefined
+             * @example null
+             */
+            replacedByMetricId: number | null;
+            /**
              * @description Its place in the area, from 0
              * @example 0
              */
@@ -16153,6 +16287,9 @@ export interface components {
          *         "color": "#2A9D8F",
          *         "description": "Body and mind",
          *         "position": 0,
+         *         "startsOn": "2019-03-01",
+         *         "endsOn": null,
+         *         "eraId": null,
          *         "archived": false,
          *         "metricCount": 4,
          *         "createdAt": "2026-12-03T09:30:00.000Z",
@@ -16185,6 +16322,12 @@ export interface components {
          *               "label": "Excellent"
          *             }
          *           ],
+         *           "scaleId": null,
+         *           "startsOn": "2019-03-01",
+         *           "endsOn": null,
+         *           "eraId": null,
+         *           "replacesMetricId": null,
+         *           "replacedByMetricId": null,
          *           "position": 0,
          *           "archived": false,
          *           "valueCount": 24
@@ -16210,6 +16353,9 @@ export interface components {
          *       "icon": "🏃",
          *       "color": "#2A9D8F",
          *       "description": "Body and mind",
+         *       "startsOn": "2019-03-01",
+         *       "endsOn": "2019-03-01",
+         *       "eraId": 4,
          *       "archived": true
          *     }
          */
@@ -16228,6 +16374,23 @@ export interface components {
             color?: string | null;
             /** @example Body and mind */
             description?: string | null;
+            /**
+             * Format: date
+             * @description The first day the area is tracked; null for no start. Its metrics’ periods before it are not missing
+             * @example 2019-03-01
+             */
+            startsOn?: string | null;
+            /**
+             * Format: date
+             * @description The last day the area is tracked; null while it goes on
+             * @example 2019-03-01
+             */
+            endsOn?: string | null;
+            /**
+             * @description A life era of the writer’s: its first and last days become the dates, kept in step when the era changes; null for dates of its own
+             * @example 4
+             */
+            eraId?: number | null;
             /** @description True archives the area (its metrics and values are kept), false brings it back */
             archived?: boolean;
         };
@@ -16265,7 +16428,11 @@ export interface components {
          *           "value": 5,
          *           "label": "Excellent"
          *         }
-         *       ]
+         *       ],
+         *       "scaleId": 2,
+         *       "startsOn": "2019-03-01",
+         *       "endsOn": "2019-03-01",
+         *       "eraId": 4
          *     }
          */
         CreateLifeMetricDto: {
@@ -16313,6 +16480,28 @@ export interface components {
             unit?: string | null;
             /** @description A rating’s words for some values of its scale, one each; a choice’s options (2 to 20), each with its own key; the other types have none */
             labels?: components["schemas"]["LifeMetricLabelDto"][];
+            /**
+             * @description A rating only: the writer’s scale preset it takes its range and words from (its own range and words are then left aside); null for a scale of its own
+             * @example 2
+             */
+            scaleId?: number | null;
+            /**
+             * Format: date
+             * @description The first day the metric is tracked; null for no start. Its periods before it are not missing
+             * @example 2019-03-01
+             */
+            startsOn?: string | null;
+            /**
+             * Format: date
+             * @description The last day the metric is tracked; null while it goes on
+             * @example 2019-03-01
+             */
+            endsOn?: string | null;
+            /**
+             * @description A life era of the writer’s: its first and last days become the dates, kept in step when the era changes; null for dates of its own
+             * @example 4
+             */
+            eraId?: number | null;
         };
         /**
          * @example {
@@ -16379,6 +16568,10 @@ export interface components {
          *           "label": "Excellent"
          *         }
          *       ],
+         *       "scaleId": 2,
+         *       "startsOn": "2019-03-01",
+         *       "endsOn": "2019-03-01",
+         *       "eraId": 4,
          *       "archived": true
          *     }
          */
@@ -16427,8 +16620,181 @@ export interface components {
             unit?: string | null;
             /** @description A rating’s words for some values of its scale, one each; a choice’s options (2 to 20), each with its own key; the other types have none */
             labels?: components["schemas"]["LifeMetricLabelDto"][];
+            /**
+             * @description A rating only: the writer’s scale preset it takes its range and words from (its own range and words are then left aside); null for a scale of its own
+             * @example 2
+             */
+            scaleId?: number | null;
+            /**
+             * Format: date
+             * @description The first day the metric is tracked; null for no start. Its periods before it are not missing
+             * @example 2019-03-01
+             */
+            startsOn?: string | null;
+            /**
+             * Format: date
+             * @description The last day the metric is tracked; null while it goes on
+             * @example 2019-03-01
+             */
+            endsOn?: string | null;
+            /**
+             * @description A life era of the writer’s: its first and last days become the dates, kept in step when the era changes; null for dates of its own
+             * @example 4
+             */
+            eraId?: number | null;
             /** @description True archives the metric (its values are kept), false tracks it again */
             archived?: boolean;
+        };
+        /**
+         * @example {
+         *       "name": "Happiness",
+         *       "type": "rating",
+         *       "frequency": "month",
+         *       "subAreaId": 7,
+         *       "helpText": "5 = a great month",
+         *       "direction": "higher",
+         *       "minValue": 1,
+         *       "maxValue": 1,
+         *       "unit": "kg",
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ],
+         *       "scaleId": 2,
+         *       "endsOn": "2019-03-01",
+         *       "startsOn": "2019-03-01"
+         *     }
+         */
+        SucceedLifeMetricDto: {
+            /** @example Happiness */
+            name: string;
+            /**
+             * @example rating
+             * @enum {string}
+             */
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text";
+            /**
+             * @example month
+             * @enum {string}
+             */
+            frequency: "day" | "week" | "month" | "quarter" | "year";
+            /**
+             * @description The area’s sub-area it is grouped under; null for none
+             * @example 7
+             */
+            subAreaId?: number | null;
+            /** @example 5 = a great month */
+            helpText?: string | null;
+            /**
+             * @description Whether a higher value is better (`higher`, the default), worse (`lower`) or neither
+             * @example higher
+             * @enum {string}
+             */
+            direction?: "higher" | "lower" | "neutral";
+            /**
+             * Format: double
+             * @description The lowest value: a rating’s scale starts there (1 when left out), whole; a number’s or a duration’s is optional; the other types have a fixed scale or none
+             * @example 1
+             */
+            minValue?: number | null;
+            /**
+             * Format: double
+             * @description The highest value: a rating’s scale ends there (5 when left out), whole; a number’s or a duration’s is optional
+             * @example 1
+             */
+            maxValue?: number | null;
+            /**
+             * @description A number’s unit; a duration’s unit of time (minutes, hours, days, weeks, months, years; hours when left out); the other types have none
+             * @example kg
+             */
+            unit?: string | null;
+            /** @description A rating’s words for some values of its scale, one each; a choice’s options (2 to 20), each with its own key; the other types have none */
+            labels?: components["schemas"]["LifeMetricLabelDto"][];
+            /**
+             * @description A rating only: the writer’s scale preset it takes its range and words from (its own range and words are then left aside); null for a scale of its own
+             * @example 2
+             */
+            scaleId?: number | null;
+            /**
+             * Format: date
+             * @description The last day the metric is tracked; null while it goes on
+             * @example 2019-03-01
+             */
+            endsOn?: string | null;
+            /**
+             * Format: date
+             * @description The first day the new definition applies; the metric it succeeds ends the day before
+             * @example 2019-03-01
+             */
+            startsOn: string;
+        };
+        /**
+         * @example {
+         *       "predecessor": {
+         *         "id": 12,
+         *         "areaId": 3,
+         *         "subAreaId": 7,
+         *         "name": "Happiness",
+         *         "helpText": "5 = a great month",
+         *         "type": "rating",
+         *         "frequency": "month",
+         *         "direction": "higher",
+         *         "minValue": 1,
+         *         "maxValue": 5,
+         *         "unit": null,
+         *         "labels": [
+         *           {
+         *             "value": 5,
+         *             "label": "Excellent"
+         *           }
+         *         ],
+         *         "scaleId": null,
+         *         "startsOn": "2019-03-01",
+         *         "endsOn": null,
+         *         "eraId": null,
+         *         "replacesMetricId": null,
+         *         "replacedByMetricId": null,
+         *         "position": 0,
+         *         "archived": false,
+         *         "valueCount": 24
+         *       },
+         *       "successor": {
+         *         "id": 12,
+         *         "areaId": 3,
+         *         "subAreaId": 7,
+         *         "name": "Happiness",
+         *         "helpText": "5 = a great month",
+         *         "type": "rating",
+         *         "frequency": "month",
+         *         "direction": "higher",
+         *         "minValue": 1,
+         *         "maxValue": 5,
+         *         "unit": null,
+         *         "labels": [
+         *           {
+         *             "value": 5,
+         *             "label": "Excellent"
+         *           }
+         *         ],
+         *         "scaleId": null,
+         *         "startsOn": "2019-03-01",
+         *         "endsOn": null,
+         *         "eraId": null,
+         *         "replacesMetricId": null,
+         *         "replacedByMetricId": null,
+         *         "position": 0,
+         *         "archived": false,
+         *         "valueCount": 24
+         *       }
+         *     }
+         */
+        LifeMetricSuccessionResponseDto: {
+            /** @description The metric succeeded, now archived and ending the day before its successor starts */
+            predecessor: components["schemas"]["LifeMetricResponseDto"];
+            /** @description The new metric, in the place of the one it succeeds */
+            successor: components["schemas"]["LifeMetricResponseDto"];
         };
         /**
          * @example {
@@ -16454,6 +16820,125 @@ export interface components {
              * @example false
              */
             notApplicable?: boolean;
+        };
+        /**
+         * @example {
+         *       "id": 2,
+         *       "name": "Quality",
+         *       "minValue": 1,
+         *       "maxValue": 5,
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ],
+         *       "metricCount": 6
+         *     }
+         */
+        LifeScaleResponseDto: {
+            /** @example 2 */
+            id: number;
+            /** @example Quality */
+            name: string;
+            /** @example 1 */
+            minValue: number;
+            /** @example 5 */
+            maxValue: number;
+            /** @description Its words, by value */
+            labels: components["schemas"]["LifeMetricLabelDto"][];
+            /**
+             * @description How many metrics use it, archived ones included
+             * @example 6
+             */
+            metricCount: number;
+        };
+        /**
+         * @example {
+         *       "scales": [
+         *         {
+         *           "id": 2,
+         *           "name": "Quality",
+         *           "minValue": 1,
+         *           "maxValue": 5,
+         *           "labels": [
+         *             {
+         *               "value": 5,
+         *               "label": "Excellent"
+         *             }
+         *           ],
+         *           "metricCount": 6
+         *         }
+         *       ],
+         *       "limit": 50
+         *     }
+         */
+        LifeScaleListResponseDto: {
+            /** @description By name */
+            scales: components["schemas"]["LifeScaleResponseDto"][];
+            /**
+             * @description How many scale presets a writer can keep
+             * @example 50
+             */
+            limit: number;
+        };
+        /**
+         * @example {
+         *       "name": "Quality",
+         *       "minValue": 1,
+         *       "maxValue": 5,
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ]
+         *     }
+         */
+        CreateLifeScaleDto: {
+            /** @example Quality */
+            name: string;
+            /**
+             * @description The scale’s lowest value, whole
+             * @example 1
+             */
+            minValue: number;
+            /**
+             * @description The scale’s highest value, whole, 100 above the lowest at most
+             * @example 5
+             */
+            maxValue: number;
+            /** @description Words for some values of the scale, one each */
+            labels: components["schemas"]["LifeMetricLabelDto"][];
+        };
+        /**
+         * @example {
+         *       "name": "Quality",
+         *       "minValue": 1,
+         *       "maxValue": 5,
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ]
+         *     }
+         */
+        UpdateLifeScaleDto: {
+            /** @example Quality */
+            name?: string;
+            /**
+             * @description The scale’s lowest value, whole
+             * @example 1
+             */
+            minValue?: number;
+            /**
+             * @description The scale’s highest value, whole, 100 above the lowest at most
+             * @example 5
+             */
+            maxValue?: number;
+            /** @description Words for some values of the scale, one each */
+            labels?: components["schemas"]["LifeMetricLabelDto"][];
         };
         /**
          * @example {
@@ -16484,7 +16969,8 @@ export interface components {
          *           "value": 5,
          *           "label": "Excellent"
          *         }
-         *       ]
+         *       ],
+         *       "scale": "Quality"
          *     }
          */
         LifeTemplateMetricDto: {
@@ -16534,6 +17020,11 @@ export interface components {
             unit: string | null;
             /** @description A rating’s words or a choice’s options, by value */
             labels: components["schemas"]["LifeMetricLabelDto"][];
+            /**
+             * @description A rating’s shared scale: applying adds it to the writer’s scale presets (or uses theirs of this name and range) and the rating follows it
+             * @example Quality
+             */
+            scale: string | null;
         };
         /**
          * @example {
@@ -16565,7 +17056,8 @@ export interface components {
          *               "value": 5,
          *               "label": "Excellent"
          *             }
-         *           ]
+         *           ],
+         *           "scale": "Quality"
          *         }
          *       ]
          *     }
@@ -16670,7 +17162,8 @@ export interface components {
          *                   "value": 5,
          *                   "label": "Excellent"
          *                 }
-         *               ]
+         *               ],
+         *               "scale": "Quality"
          *             }
          *           ]
          *         }
@@ -16797,6 +17290,9 @@ export interface components {
          *         12,
          *         13
          *       ],
+         *       "scaleIds": [
+         *         2
+         *       ],
          *       "keptAreas": 1,
          *       "keptMetrics": 2
          *     }
@@ -16825,6 +17321,13 @@ export interface components {
              */
             metricIds: number[];
             /**
+             * @description Scale presets it created
+             * @example [
+             *       2
+             *     ]
+             */
+            scaleIds: number[];
+            /**
              * @description Areas chosen that the writer already had: missing metrics were added to them
              * @example 1
              */
@@ -16846,6 +17349,9 @@ export interface components {
          *       "metricIds": [
          *         12,
          *         13
+         *       ],
+         *       "scaleIds": [
+         *         2
          *       ]
          *     }
          */
@@ -16872,12 +17378,20 @@ export interface components {
              *     ]
              */
             metricIds: number[];
+            /**
+             * @description Scale presets it created
+             * @example [
+             *       2
+             *     ]
+             */
+            scaleIds: number[];
         };
         /**
          * @example {
          *       "removedAreas": 1,
          *       "removedSubAreas": 1,
          *       "removedMetrics": 2,
+         *       "removedScales": 1,
          *       "keptMetrics": 0
          *     }
          */
@@ -16888,6 +17402,11 @@ export interface components {
             removedSubAreas: number;
             /** @example 2 */
             removedMetrics: number;
+            /**
+             * @description Scale presets it created that no metric uses any more
+             * @example 1
+             */
+            removedScales: number;
             /**
              * @description Metrics kept because values were recorded in them since
              * @example 0
@@ -18766,7 +19285,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "LIFE_AREA_NOT_FOUND" | "LIFE_AREA_NAME_TAKEN" | "LIFE_AREA_LIMIT_REACHED" | "LIFE_SUB_AREA_NOT_FOUND" | "LIFE_SUB_AREA_NAME_TAKEN" | "LIFE_SUB_AREA_LIMIT_REACHED" | "LIFE_METRIC_NOT_FOUND" | "LIFE_METRIC_NAME_TAKEN" | "LIFE_METRIC_LIMIT_REACHED" | "LIFE_METRIC_SCALE_INVALID" | "LIFE_METRIC_HAS_VALUES" | "LIFE_METRIC_VALUES_OUT_OF_RANGE" | "LIFE_METRIC_ARCHIVED" | "LIFE_ORDER_INVALID" | "LIFE_PERIOD_INVALID" | "LIFE_VALUE_OUT_OF_RANGE" | "LIFE_TEMPLATE_UNKNOWN" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "LIFE_AREA_NOT_FOUND" | "LIFE_AREA_NAME_TAKEN" | "LIFE_AREA_LIMIT_REACHED" | "LIFE_SUB_AREA_NOT_FOUND" | "LIFE_SUB_AREA_NAME_TAKEN" | "LIFE_SUB_AREA_LIMIT_REACHED" | "LIFE_METRIC_NOT_FOUND" | "LIFE_METRIC_NAME_TAKEN" | "LIFE_METRIC_LIMIT_REACHED" | "LIFE_METRIC_SCALE_INVALID" | "LIFE_METRIC_HAS_VALUES" | "LIFE_METRIC_VALUES_OUT_OF_RANGE" | "LIFE_METRIC_ARCHIVED" | "LIFE_ORDER_INVALID" | "LIFE_PERIOD_INVALID" | "LIFE_VALUE_OUT_OF_RANGE" | "LIFE_TEMPLATE_UNKNOWN" | "LIFE_SCALE_NOT_FOUND" | "LIFE_SCALE_NAME_TAKEN" | "LIFE_SCALE_LIMIT_REACHED" | "LIFE_DATES_INVALID" | "LIFE_METRIC_SUCCEEDED" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
         /**
          * @example {
          *       "statusCode": 401,
@@ -38186,6 +38705,9 @@ export interface operations {
                      *           "color": "#2A9D8F",
                      *           "description": "Body and mind",
                      *           "position": 0,
+                     *           "startsOn": "2019-03-01",
+                     *           "endsOn": null,
+                     *           "eraId": null,
                      *           "archived": false,
                      *           "metricCount": 4,
                      *           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -38231,7 +38753,10 @@ export interface operations {
                  *       "name": "Health",
                  *       "icon": "🏃",
                  *       "color": "#2A9D8F",
-                 *       "description": "Body and mind"
+                 *       "description": "Body and mind",
+                 *       "startsOn": "2019-03-01",
+                 *       "endsOn": "2019-03-01",
+                 *       "eraId": 4
                  *     }
                  */
                 "application/json": components["schemas"]["CreateLifeAreaDto"];
@@ -38252,6 +38777,9 @@ export interface operations {
                      *       "color": "#2A9D8F",
                      *       "description": "Body and mind",
                      *       "position": 0,
+                     *       "startsOn": "2019-03-01",
+                     *       "endsOn": null,
+                     *       "eraId": null,
                      *       "archived": false,
                      *       "metricCount": 4,
                      *       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -38261,7 +38789,7 @@ export interface operations {
                     "application/json": components["schemas"]["LifeAreaResponseDto"];
                 };
             };
-            /** @description Invalid area, or the area limit is reached (`LIFE_AREA_LIMIT_REACHED`) */
+            /** @description Invalid area, dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or the area limit is reached (`LIFE_AREA_LIMIT_REACHED`) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -38270,9 +38798,26 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 400,
-                     *       "message": "Invalid area, or the area limit is reached (`LIFE_AREA_LIMIT_REACHED`)",
+                     *       "message": "Invalid area, dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or the area limit is reached (`LIFE_AREA_LIMIT_REACHED`)",
                      *       "error": "Bad Request",
                      *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Another writer’s life era (`LIFE_ERA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Another writer’s life era (`LIFE_ERA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
                      *     }
                      */
                     "application/json": components["schemas"]["ApiErrorResponse"];
@@ -38352,6 +38897,9 @@ export interface operations {
                      *           "color": "#2A9D8F",
                      *           "description": "Body and mind",
                      *           "position": 0,
+                     *           "startsOn": "2019-03-01",
+                     *           "endsOn": null,
+                     *           "eraId": null,
                      *           "archived": false,
                      *           "metricCount": 4,
                      *           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -38426,6 +38974,9 @@ export interface operations {
                      *         "color": "#2A9D8F",
                      *         "description": "Body and mind",
                      *         "position": 0,
+                     *         "startsOn": "2019-03-01",
+                     *         "endsOn": null,
+                     *         "eraId": null,
                      *         "archived": false,
                      *         "metricCount": 4,
                      *         "createdAt": "2026-12-03T09:30:00.000Z",
@@ -38458,6 +39009,12 @@ export interface operations {
                      *               "label": "Excellent"
                      *             }
                      *           ],
+                     *           "scaleId": null,
+                     *           "startsOn": "2019-03-01",
+                     *           "endsOn": null,
+                     *           "eraId": null,
+                     *           "replacesMetricId": null,
+                     *           "replacedByMetricId": null,
                      *           "position": 0,
                      *           "archived": false,
                      *           "valueCount": 24
@@ -38586,6 +39143,9 @@ export interface operations {
                  *       "icon": "🏃",
                  *       "color": "#2A9D8F",
                  *       "description": "Body and mind",
+                 *       "startsOn": "2019-03-01",
+                 *       "endsOn": "2019-03-01",
+                 *       "eraId": 4,
                  *       "archived": true
                  *     }
                  */
@@ -38607,6 +39167,9 @@ export interface operations {
                      *       "color": "#2A9D8F",
                      *       "description": "Body and mind",
                      *       "position": 0,
+                     *       "startsOn": "2019-03-01",
+                     *       "endsOn": null,
+                     *       "eraId": null,
                      *       "archived": false,
                      *       "metricCount": 4,
                      *       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -38616,7 +39179,24 @@ export interface operations {
                     "application/json": components["schemas"]["LifeAreaResponseDto"];
                 };
             };
-            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`) */
+            /** @description Dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "Dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`), or another writer’s life era (`LIFE_ERA_NOT_FOUND`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -38625,7 +39205,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 404,
-                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`), or another writer’s life era (`LIFE_ERA_NOT_FOUND`)",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
                      *     }
@@ -38954,7 +39534,11 @@ export interface operations {
                  *           "value": 5,
                  *           "label": "Excellent"
                  *         }
-                 *       ]
+                 *       ],
+                 *       "scaleId": 2,
+                 *       "startsOn": "2019-03-01",
+                 *       "endsOn": "2019-03-01",
+                 *       "eraId": 4
                  *     }
                  */
                 "application/json": components["schemas"]["CreateLifeMetricDto"];
@@ -38986,6 +39570,12 @@ export interface operations {
                      *           "label": "Excellent"
                      *         }
                      *       ],
+                     *       "scaleId": null,
+                     *       "startsOn": "2019-03-01",
+                     *       "endsOn": null,
+                     *       "eraId": null,
+                     *       "replacesMetricId": null,
+                     *       "replacedByMetricId": null,
                      *       "position": 0,
                      *       "archived": false,
                      *       "valueCount": 24
@@ -38994,7 +39584,7 @@ export interface operations {
                     "application/json": components["schemas"]["LifeMetricResponseDto"];
                 };
             };
-            /** @description Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`) */
+            /** @description Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -39003,7 +39593,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 400,
-                     *       "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+                     *       "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
                      *       "error": "Bad Request",
                      *       "code": "VALIDATION_FAILED"
                      *     }
@@ -39011,7 +39601,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`) */
+            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -39020,7 +39610,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 404,
-                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`)",
+                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
                      *     }
@@ -39103,6 +39693,9 @@ export interface operations {
                      *         "color": "#2A9D8F",
                      *         "description": "Body and mind",
                      *         "position": 0,
+                     *         "startsOn": "2019-03-01",
+                     *         "endsOn": null,
+                     *         "eraId": null,
                      *         "archived": false,
                      *         "metricCount": 4,
                      *         "createdAt": "2026-12-03T09:30:00.000Z",
@@ -39135,6 +39728,12 @@ export interface operations {
                      *               "label": "Excellent"
                      *             }
                      *           ],
+                     *           "scaleId": null,
+                     *           "startsOn": "2019-03-01",
+                     *           "endsOn": null,
+                     *           "eraId": null,
+                     *           "replacesMetricId": null,
+                     *           "replacedByMetricId": null,
                      *           "position": 0,
                      *           "archived": false,
                      *           "valueCount": 24
@@ -39360,6 +39959,10 @@ export interface operations {
                  *           "label": "Excellent"
                  *         }
                  *       ],
+                 *       "scaleId": 2,
+                 *       "startsOn": "2019-03-01",
+                 *       "endsOn": "2019-03-01",
+                 *       "eraId": 4,
                  *       "archived": true
                  *     }
                  */
@@ -39392,6 +39995,12 @@ export interface operations {
                      *           "label": "Excellent"
                      *         }
                      *       ],
+                     *       "scaleId": null,
+                     *       "startsOn": "2019-03-01",
+                     *       "endsOn": null,
+                     *       "eraId": null,
+                     *       "replacesMetricId": null,
+                     *       "replacedByMetricId": null,
                      *       "position": 0,
                      *       "archived": false,
                      *       "valueCount": 24
@@ -39400,7 +40009,7 @@ export interface operations {
                     "application/json": components["schemas"]["LifeMetricResponseDto"];
                 };
             };
-            /** @description Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`) */
+            /** @description Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), or dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -39409,7 +40018,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 400,
-                     *       "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`)",
+                     *       "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), or dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`)",
                      *       "error": "Bad Request",
                      *       "code": "VALIDATION_FAILED"
                      *     }
@@ -39417,7 +40026,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`) */
+            /** @description Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -39426,7 +40035,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 404,
-                     *       "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`)",
+                     *       "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
                      *     }
@@ -39444,6 +40053,182 @@ export interface operations {
                      * @example {
                      *       "statusCode": 409,
                      *       "message": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), or some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeMetricsController_succeed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Happiness",
+                 *       "type": "rating",
+                 *       "frequency": "month",
+                 *       "subAreaId": 7,
+                 *       "helpText": "5 = a great month",
+                 *       "direction": "higher",
+                 *       "minValue": 1,
+                 *       "maxValue": 1,
+                 *       "unit": "kg",
+                 *       "labels": [
+                 *         {
+                 *           "value": 5,
+                 *           "label": "Excellent"
+                 *         }
+                 *       ],
+                 *       "scaleId": 2,
+                 *       "endsOn": "2019-03-01",
+                 *       "startsOn": "2019-03-01"
+                 *     }
+                 */
+                "application/json": components["schemas"]["SucceedLifeMetricDto"];
+            };
+        };
+        responses: {
+            /** @description The metric succeeded and its successor */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "predecessor": {
+                     *         "id": 12,
+                     *         "areaId": 3,
+                     *         "subAreaId": 7,
+                     *         "name": "Happiness",
+                     *         "helpText": "5 = a great month",
+                     *         "type": "rating",
+                     *         "frequency": "month",
+                     *         "direction": "higher",
+                     *         "minValue": 1,
+                     *         "maxValue": 5,
+                     *         "unit": null,
+                     *         "labels": [
+                     *           {
+                     *             "value": 5,
+                     *             "label": "Excellent"
+                     *           }
+                     *         ],
+                     *         "scaleId": null,
+                     *         "startsOn": "2019-03-01",
+                     *         "endsOn": null,
+                     *         "eraId": null,
+                     *         "replacesMetricId": null,
+                     *         "replacedByMetricId": null,
+                     *         "position": 0,
+                     *         "archived": false,
+                     *         "valueCount": 24
+                     *       },
+                     *       "successor": {
+                     *         "id": 12,
+                     *         "areaId": 3,
+                     *         "subAreaId": 7,
+                     *         "name": "Happiness",
+                     *         "helpText": "5 = a great month",
+                     *         "type": "rating",
+                     *         "frequency": "month",
+                     *         "direction": "higher",
+                     *         "minValue": 1,
+                     *         "maxValue": 5,
+                     *         "unit": null,
+                     *         "labels": [
+                     *           {
+                     *             "value": 5,
+                     *             "label": "Excellent"
+                     *           }
+                     *         ],
+                     *         "scaleId": null,
+                     *         "startsOn": "2019-03-01",
+                     *         "endsOn": null,
+                     *         "eraId": null,
+                     *         "replacesMetricId": null,
+                     *         "replacedByMetricId": null,
+                     *         "position": 0,
+                     *         "archived": false,
+                     *         "valueCount": 24
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeMetricSuccessionResponseDto"];
+                };
+            };
+            /** @description Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The metric is archived (`LIFE_METRIC_ARCHIVED`) or already has a successor (`LIFE_METRIC_SUCCEEDED`), or another tracked metric has this name (`LIFE_METRIC_NAME_TAKEN`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`) or already has a successor (`LIFE_METRIC_SUCCEEDED`), or another tracked metric has this name (`LIFE_METRIC_NAME_TAKEN`)",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
                      *     }
@@ -39679,6 +40464,349 @@ export interface operations {
             };
         };
     };
+    LifeScalesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The scale presets */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "scales": [
+                     *         {
+                     *           "id": 2,
+                     *           "name": "Quality",
+                     *           "minValue": 1,
+                     *           "maxValue": 5,
+                     *           "labels": [
+                     *             {
+                     *               "value": 5,
+                     *               "label": "Excellent"
+                     *             }
+                     *           ],
+                     *           "metricCount": 6
+                     *         }
+                     *       ],
+                     *       "limit": 50
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeScaleListResponseDto"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeScalesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Quality",
+                 *       "minValue": 1,
+                 *       "maxValue": 5,
+                 *       "labels": [
+                 *         {
+                 *           "value": 5,
+                 *           "label": "Excellent"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateLifeScaleDto"];
+            };
+        };
+        responses: {
+            /** @description Scale added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 2,
+                     *       "name": "Quality",
+                     *       "minValue": 1,
+                     *       "maxValue": 5,
+                     *       "labels": [
+                     *         {
+                     *           "value": 5,
+                     *           "label": "Excellent"
+                     *         }
+                     *       ],
+                     *       "metricCount": 6
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeScaleResponseDto"];
+                };
+            };
+            /** @description A scale that is not whole, upside down or wider than 100 steps, or words off it (`LIFE_METRIC_SCALE_INVALID`), or the scale limit is reached (`LIFE_SCALE_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A scale that is not whole, upside down or wider than 100 steps, or words off it (`LIFE_METRIC_SCALE_INVALID`), or the scale limit is reached (`LIFE_SCALE_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description A scale with this name already exists (`LIFE_SCALE_NAME_TAKEN`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "A scale with this name already exists (`LIFE_SCALE_NAME_TAKEN`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeScalesController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scale deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description Scale not found (`LIFE_SCALE_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Scale not found (`LIFE_SCALE_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeScalesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Quality",
+                 *       "minValue": 1,
+                 *       "maxValue": 5,
+                 *       "labels": [
+                 *         {
+                 *           "value": 5,
+                 *           "label": "Excellent"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateLifeScaleDto"];
+            };
+        };
+        responses: {
+            /** @description Scale changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 2,
+                     *       "name": "Quality",
+                     *       "minValue": 1,
+                     *       "maxValue": 5,
+                     *       "labels": [
+                     *         {
+                     *           "value": 5,
+                     *           "label": "Excellent"
+                     *         }
+                     *       ],
+                     *       "metricCount": 6
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeScaleResponseDto"];
+                };
+            };
+            /** @description A scale that is not whole, upside down or wider than 100 steps, or words off it (`LIFE_METRIC_SCALE_INVALID`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A scale that is not whole, upside down or wider than 100 steps, or words off it (`LIFE_METRIC_SCALE_INVALID`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Scale not found (`LIFE_SCALE_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Scale not found (`LIFE_SCALE_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description A scale with this name already exists (`LIFE_SCALE_NAME_TAKEN`), or a value of a rating that uses it falls outside the new scale (`LIFE_METRIC_VALUES_OUT_OF_RANGE`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "A scale with this name already exists (`LIFE_SCALE_NAME_TAKEN`), or a value of a rating that uses it falls outside the new scale (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     LifeTemplatesController_list: {
         parameters: {
             query?: {
@@ -39730,7 +40858,8 @@ export interface operations {
                      *                   "value": 5,
                      *                   "label": "Excellent"
                      *                 }
-                     *               ]
+                     *               ],
+                     *               "scale": "Quality"
                      *             }
                      *           ]
                      *         }
@@ -39826,6 +40955,9 @@ export interface operations {
                      *         12,
                      *         13
                      *       ],
+                     *       "scaleIds": [
+                     *         2
+                     *       ],
                      *       "keptAreas": 1,
                      *       "keptMetrics": 2
                      *     }
@@ -39889,6 +41021,9 @@ export interface operations {
                  *       "metricIds": [
                  *         12,
                  *         13
+                 *       ],
+                 *       "scaleIds": [
+                 *         2
                  *       ]
                  *     }
                  */
@@ -39907,6 +41042,7 @@ export interface operations {
                      *       "removedAreas": 1,
                      *       "removedSubAreas": 1,
                      *       "removedMetrics": 2,
+                     *       "removedScales": 1,
                      *       "keptMetrics": 0
                      *     }
                      */

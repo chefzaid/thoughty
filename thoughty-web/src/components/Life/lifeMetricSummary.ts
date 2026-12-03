@@ -57,6 +57,13 @@ export function metricCaption(metric: Pick<LifeMetric, 'name' | 'type' | 'unit'>
  * better (left out for a choice and a text, which have no better way).
  */
 export function lifeMetricSummary(metric: LifeMetricShape, language: Language, t: TranslationFunction): string {
+  const direction = { higher: 'lifeDirectionHigher', lower: 'lifeDirectionLower', neutral: 'lifeDirectionNeutral' }[metric.direction];
+  const showsDirection = metric.type !== 'choice' && metric.type !== 'text';
+  return [lifeDefinitionSummary(metric, language, t), ...(showsDirection ? [t(direction)] : [])].join(' · ');
+}
+
+/** How a metric's values read: its type with its scale, unit or options, and how often it is tracked. */
+export function lifeDefinitionSummary(metric: LifeMetricShape, language: Language, t: TranslationFunction): string {
   const format = lifeNumberFormat(language);
   const range = metric.minValue !== null || metric.maxValue !== null
     ? `${metric.minValue === null ? '' : format(metric.minValue)}–${metric.maxValue === null ? '' : format(metric.maxValue)}`
@@ -78,8 +85,6 @@ export function lifeMetricSummary(metric: LifeMetricShape, language: Language, t
     default:
       kind = t(LIFE_TYPE_KEYS[metric.type]);
   }
-  const direction = { higher: 'lifeDirectionHigher', lower: 'lifeDirectionLower', neutral: 'lifeDirectionNeutral' }[metric.direction];
-  const showsDirection = metric.type !== 'choice' && metric.type !== 'text';
-  return [kind, t(FREQUENCY_KEYS[metric.frequency]), ...(showsDirection ? [t(direction)] : [])].join(' · ');
+  return [kind, t(FREQUENCY_KEYS[metric.frequency])].join(' · ');
 }
 

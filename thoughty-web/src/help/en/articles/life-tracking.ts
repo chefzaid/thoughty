@@ -82,7 +82,24 @@ const article: HelpArticle = {
       },
       paragraphs: [
         'Renaming an option keeps the values recorded with it. An option in use cannot be removed until its values are changed.',
-        'Once a metric has values, its type, how often it is tracked and a duration’s unit stay as they are. Archive a metric you stop tracking: its values are kept.',
+        'Once a metric has values, its type, how often it is tracked and a duration’s unit stay as they are: redefine it to change them. Archive a metric you stop tracking: its values are kept.',
+      ],
+    },
+    {
+      heading: 'Share a scale between ratings',
+      steps: [
+        'On the Life tracking page, under **Scales**, press **Add a scale**.',
+        'Type a **Name**, choose the **Lowest score** and the **Highest score**, write a word for each score if you like, and press **Add scale**.',
+        'In a rating’s form, pick the scale under **Scale**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-scales',
+        alt: 'The Scales section with two scales, Quality and Stress, each from 1 to 5 with a word for each score and followed by one metric, with edit and delete buttons.',
+        caption: 'Scales your ratings share.',
+      },
+      paragraphs: [
+        'A rating that follows a scale takes its scores and words. Edit the scale and every rating that follows it changes with it; a change that would leave out a score already recorded is refused. Delete a scale and its ratings keep its scores and words as their own.',
+        'Templates add the scales their ratings use, such as Quality or Stress, to your scales.',
       ],
     },
     {
@@ -110,14 +127,48 @@ const article: HelpArticle = {
         caption: 'Daily metrics, a month at a time.',
       },
     },
+    {
+      heading: 'Track between dates',
+      steps: [
+        'In an area’s or a metric’s form, under **When it is tracked**, pick **Between dates** and fill in **From**, **Until** or both, or pick **During a life era** and choose the **Life era**.',
+        'Press **Save**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-dates',
+        alt: 'The When it is tracked part of a metric’s form: During a life era is picked, with the Lisbon years era chosen.',
+        caption: 'A metric tracked during a life era.',
+      },
+      paragraphs: [
+        'Periods outside the dates are not missing: the grids show them hatched, without a field, and only the years the dates touch. A metric is tracked only while its area is.',
+        'Dates taken from a life era follow it: change the era in your profile and they move with it. If you delete the era, they keep its last dates.',
+        'A value already recorded outside the dates is kept, shown hatched, and can still be changed.',
+      ],
+    },
+    {
+      heading: 'Redefine a metric',
+      steps: [
+        'To give a metric with values a new scale, type or frequency, press its **Redefine** button.',
+        'Change what you need, and choose the day under **New definition from**.',
+        'Press **Redefine**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-redefined',
+        alt: 'The grid of Happiness, rated out of 5 since March 2026: the months of 2025 and January and February 2026 show greyed scores out of 10 from the earlier Happiness, and the legend says so.',
+        caption: 'The earlier scores, greyed, on their own scale.',
+      },
+      paragraphs: [
+        'The old metric is archived with its values, which keep their own scale and words, and ends the day before. The new one takes its place and can keep its name.',
+        'When both are tracked as often, the new grid shows the earlier values greyed, before the day it starts. They are never converted to the new scale.',
+      ],
+    },
   ],
   tips: [
     'Templates are written in the app’s language when you add them. Their money metrics use $ in English and € in French and Spanish: change the unit in the metric if you use another currency.',
     'Your values follow the privacy blur, and they are in your data download.',
   ],
   limits: [
-    'You can have up to 50 areas, 20 sub-areas and 100 metrics in each area.',
-    'Scales shared between metrics, start and end dates, redefining a metric, check-ins and charts come later.',
+    'You can have up to 50 areas, 20 sub-areas and 100 metrics in each area, and 50 scales.',
+    'Check-ins and charts come later.',
   ],
 };
 

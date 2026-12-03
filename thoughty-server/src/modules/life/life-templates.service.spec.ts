@@ -1,12 +1,12 @@
 import { BadRequestException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
-import { LIFE_AREA_LIMIT, LIFE_METRIC_LIMIT, LIFE_SUB_AREA_LIMIT, type ApplyLifeTemplateDto } from './dto';
+import { LIFE_AREA_LIMIT, LIFE_METRIC_LIMIT, LIFE_SCALE_LIMIT, LIFE_SUB_AREA_LIMIT, type ApplyLifeTemplateDto } from './dto';
 import { LifeTemplatesService } from './life-templates.service';
 
 type Row = { id: number; name: string; areaId?: number; userId?: number } & Record<string, unknown>;
 
-/** A manager over three in-memory tables, enough for applying: finds by owner, saves with new ids, answers the locks and positions. */
-function managerDouble(tables: { LifeArea: Row[]; LifeSubArea: Row[]; LifeMetric: Row[] }) {
+/** A manager over in-memory tables, enough for applying: finds by owner, saves with new ids, answers the locks and positions. */
+function managerDouble(tables: { LifeArea: Row[]; LifeSubArea: Row[]; LifeMetric: Row[]; LifeScale?: Row[] }) {
   let nextId = 100;
   const repository = (rows: Row[]) => ({
     find: jest.fn(async ({ where }: { where: Partial<Row> }) => rows.filter((row) => Object.entries(where).every(([key, value]) => row[key] === value))),
@@ -17,7 +17,12 @@ function managerDouble(tables: { LifeArea: Row[]; LifeSubArea: Row[]; LifeMetric
       return Array.isArray(value) ? saved : saved[0];
     }),
   });
-  const repositories = { LifeArea: repository(tables.LifeArea), LifeSubArea: repository(tables.LifeSubArea), LifeMetric: repository(tables.LifeMetric) };
+  const repositories = {
+    LifeArea: repository(tables.LifeArea),
+    LifeSubArea: repository(tables.LifeSubArea),
+    LifeMetric: repository(tables.LifeMetric),
+    LifeScale: repository(tables.LifeScale ?? []),
+  };
   const manager = {
     query: jest.fn(async (sql: string): Promise<unknown> => (sql.includes('COALESCE(MAX(position)') ? [{ next: 4 }] : [])),
     getRepository: jest.fn((entity: { name: keyof typeof repositories }) => repositories[entity.name]),
@@ -58,6 +63,7 @@ describe('LifeTemplatesService', () => {
       areaIds: tables.LifeArea.map((area) => area.id),
       subAreaIds: [tables.LifeSubArea[0].id],
       metricIds: tables.LifeMetric.map((metric) => metric.id),
+      scaleIds: expect.any(Array),
       keptAreas: 0,
       keptMetrics: 0,
     });
@@ -83,6 +89,30 @@ describe('LifeTemplatesService', () => {
     expect(tables.LifeMetric.map((metric) => [metric.name, metric.subAreaId ?? null])).toEqual([['happiness', null], ['General', 5]]);
     expect(tables.LifeMetric[0]).toEqual({ id: 9, areaId: 1, name: 'happiness', type: 'number' });
     expect(result).toMatchObject({ areaIds: [], subAreaIds: [], keptAreas: 1, keptMetrics: 2 });
+  });
+
+  it('adds the shared scales of its ratings to the writer’s presets, or uses theirs of the same name and range', async () => {
+    const quality = { id: 3, userId: 7, name: 'quality', minValue: 1, maxValue: 5, labels: [{ value: 5, label: 'Superb' }] };
+    const hope = { id: 4, userId: 7, name: 'Hope', minValue: 0, maxValue: 10, labels: [] };
+    const tables = { LifeArea: [] as Row[], LifeSubArea: [] as Row[], LifeMetric: [] as Row[], LifeScale: [quality, hope] as Row[] };
+    const { manager, service } = managerDouble(tables);
+
+    const result = await service.apply(7, apply([{ key: 'life', metrics: ['happiness', 'outlook-general'] }, { key: 'work', metrics: ['stress'] }]));
+
+    // Theirs of the same range, with its words; another range is left alone; a scale they lack is added
+    expect(tables.LifeMetric.map((metric) => [metric.name, metric.scaleId])).toEqual([['Happiness', 3], ['General', null], ['Stress', tables.LifeScale[2].id]]);
+    expect(tables.LifeMetric[0].labels).toEqual([{ value: 5, label: 'Superb' }]);
+    expect(tables.LifeMetric[1].labels).toEqual(expect.arrayContaining([{ value: 5, label: 'Confident' }]));
+    expect(tables.LifeScale[2]).toMatchObject({ userId: 7, name: 'Stress', minValue: 1, maxValue: 5, labels: expect.arrayContaining([{ value: 5, label: 'Stressful' }]) });
+    expect(result.scaleIds).toEqual([tables.LifeScale[2].id]);
+    expect(manager.query).toHaveBeenCalledWith('SELECT pg_advisory_xact_lock(hashtext($1), $2)', ['life_scales', 7]);
+
+    // Past the limit, ratings keep the template's words as their own
+    const full = managerDouble({
+      LifeArea: [], LifeSubArea: [], LifeMetric: [],
+      LifeScale: Array.from({ length: LIFE_SCALE_LIMIT }, (_, index) => ({ id: index + 1, userId: 7, name: `Scale ${index}`, minValue: 1, maxValue: 5 })),
+    });
+    await expect(full.service.apply(7, apply([{ key: 'life', metrics: ['happiness'] }]))).resolves.toMatchObject({ scaleIds: [] });
   });
 
   it('adds no metric at all to an area that already has every one chosen', async () => {
@@ -118,11 +148,13 @@ describe('LifeTemplatesService', () => {
       if (sql.includes('DELETE FROM life_metrics')) return [[], 3];
       if (sql.includes('DELETE FROM life_sub_areas')) return [[], 1];
       if (sql.includes('DELETE FROM life_areas')) return [[], 2];
+      if (sql.includes('DELETE FROM life_scales')) return [[], 1];
       return [];
     });
 
-    await expect(service.undo(7, { areaIds: [1, 2], subAreaIds: [5], metricIds: [9, 10, 11, 12] }))
-      .resolves.toEqual({ removedAreas: 2, removedSubAreas: 1, removedMetrics: 3, keptMetrics: 1 });
+    await expect(service.undo(7, { areaIds: [1, 2], subAreaIds: [5], metricIds: [9, 10, 11, 12], scaleIds: [4] }))
+      .resolves.toEqual({ removedAreas: 2, removedSubAreas: 1, removedMetrics: 3, removedScales: 1, keptMetrics: 1 });
+    expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM life_scales'), [[4], 7]);
     expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM life_metrics'), [[9, 10, 11, 12], 7]);
     expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM life_areas'), [[1, 2], 7]);
   });

@@ -11,8 +11,9 @@ export type LifeTemplateLanguage = AppLanguage;
 
 type Localized = Record<LifeTemplateLanguage, string>;
 
-/** A shared rating scale of the catalogue: its range and one word per value, in each language. */
+/** A shared rating scale of the catalogue: its name, range and one word per value, in each language. */
 interface CatalogScale {
+  name: Localized;
   min: number;
   max: number;
   labels: Record<LifeTemplateLanguage, string[]>;
@@ -89,6 +90,8 @@ export interface LifeTemplateMetric {
   maxValue: number | null;
   unit: string | null;
   labels: LifeMetricLabel[];
+  /** A rating's shared scale, by its name in this language: the writer's scale preset it follows once applied. */
+  scale: string | null;
 }
 
 export interface LifeTemplateArea {
@@ -146,6 +149,7 @@ function localizeMetric(catalog: LifeTemplateCatalog, metric: CatalogMetric, lan
     maxValue: scale?.max ?? fixed?.max ?? metric.max ?? null,
     unit,
     labels: labelsOf(catalog, metric, language),
+    scale: scale?.name[language] ?? null,
   };
 }
 

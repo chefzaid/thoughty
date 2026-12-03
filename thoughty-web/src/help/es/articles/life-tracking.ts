@@ -82,7 +82,24 @@ const article: HelpArticle = {
       },
       paragraphs: [
         'Cambiar el nombre de una opción conserva los valores registrados con ella. Una opción en uso no se puede quitar hasta cambiar sus valores.',
-        'En cuanto un indicador tiene valores, su tipo, su frecuencia y la unidad de una duración ya no cambian. Archiva un indicador que dejes de seguir: sus valores se conservan.',
+        'En cuanto un indicador tiene valores, su tipo, su frecuencia y la unidad de una duración ya no cambian: redefínelo para cambiarlos. Archiva un indicador que dejes de seguir: sus valores se conservan.',
+      ],
+    },
+    {
+      heading: 'Compartir una escala entre puntuaciones',
+      steps: [
+        'En la página de Seguimiento vital, en **Escalas**, pulsa **Añadir una escala**.',
+        'Escribe un **Nombre**, elige la **Puntuación más baja** y la **Puntuación más alta**, escribe una palabra para cada puntuación si quieres y pulsa **Añadir escala**.',
+        'En el formulario de una puntuación, elige la escala en **Escala**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-scales',
+        alt: 'La sección Escalas con dos escalas, Calidad y Estrés, cada una de 1 a 5 con una palabra para cada puntuación y seguida por un indicador, con los botones de editar y eliminar.',
+        caption: 'Las escalas que comparten tus puntuaciones.',
+      },
+      paragraphs: [
+        'Una puntuación que sigue una escala toma sus puntuaciones y sus palabras. Edita la escala y cada puntuación que la sigue cambia con ella; se rechaza un cambio que dejaría fuera una puntuación ya registrada. Elimina una escala y sus puntuaciones conservan su escala y sus palabras como propias.',
+        'Las plantillas añaden a tus escalas las que usan sus puntuaciones, como Calidad o Estrés.',
       ],
     },
     {
@@ -110,14 +127,48 @@ const article: HelpArticle = {
         caption: 'Los indicadores diarios, un mes cada vez.',
       },
     },
+    {
+      heading: 'Seguir entre dos fechas',
+      steps: [
+        'En el formulario de un ámbito o de un indicador, en **Cuándo se sigue**, elige **Entre dos fechas** y rellena **Desde**, **Hasta** o ambas, o elige **Durante una etapa de la vida** y la **Etapa de la vida**.',
+        'Pulsa **Guardar**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-dates',
+        alt: 'La parte Cuándo se sigue del formulario de un indicador: está elegido Durante una etapa de la vida, con la etapa Los años en Lisboa.',
+        caption: 'Un indicador seguido durante una etapa de la vida.',
+      },
+      paragraphs: [
+        'Los periodos fuera de las fechas no faltan: las cuadrículas los muestran rayados, sin campo, y solo los años que tocan las fechas. Un indicador solo se sigue mientras se sigue su ámbito.',
+        'Las fechas tomadas de una etapa de la vida la siguen: cambia la etapa en tu perfil y se mueven con ella. Si eliminas la etapa, conservan sus últimas fechas.',
+        'Un valor ya registrado fuera de las fechas se conserva, se muestra rayado y se puede seguir cambiando.',
+      ],
+    },
+    {
+      heading: 'Redefinir un indicador',
+      steps: [
+        'Para dar a un indicador con valores una nueva escala, tipo o frecuencia, pulsa su botón **Redefinir**.',
+        'Cambia lo que necesites y elige el día en **Nueva definición desde el**.',
+        'Pulsa **Redefinir**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-redefined',
+        alt: 'La cuadrícula de Felicidad, puntuada sobre 5 desde marzo de 2026: los meses de 2025 y enero y febrero de 2026 muestran en gris puntuaciones sobre 10 de la Felicidad anterior, y la leyenda lo dice.',
+        caption: 'Las puntuaciones anteriores, en gris, en su propia escala.',
+      },
+      paragraphs: [
+        'El indicador anterior se archiva con sus valores, que conservan su escala y sus palabras, y termina el día antes. El nuevo ocupa su lugar y puede conservar su nombre.',
+        'Cuando los dos se siguen con la misma frecuencia, la nueva cuadrícula muestra en gris los valores anteriores, antes del día en que empieza. Nunca se convierten a la nueva escala.',
+      ],
+    },
   ],
   tips: [
     'Las plantillas se escriben en el idioma de la aplicación en el momento de añadirlas. Sus indicadores de dinero van en € en español y en francés, y en $ en inglés: cambia la unidad del indicador si usas otra moneda.',
     'Tus valores siguen el desenfoque de privacidad y forman parte de la descarga de tus datos.',
   ],
   limits: [
-    'Puedes tener hasta 50 ámbitos, y 20 subámbitos y 100 indicadores en cada ámbito.',
-    'Las escalas compartidas entre indicadores, las fechas de inicio y fin, redefinir un indicador, las revisiones y los gráficos llegarán después.',
+    'Puedes tener hasta 50 ámbitos, 20 subámbitos y 100 indicadores en cada ámbito, y 50 escalas.',
+    'Las revisiones y los gráficos llegarán después.',
   ],
 };
 

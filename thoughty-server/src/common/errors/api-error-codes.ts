@@ -153,6 +153,11 @@ export const API_ERROR_MESSAGES = {
   LIFE_PERIOD_INVALID: 'This period does not match the metric’s frequency',
   LIFE_VALUE_OUT_OF_RANGE: 'This value is not one the metric takes',
   LIFE_TEMPLATE_UNKNOWN: 'This area or metric is not in the templates',
+  LIFE_SCALE_NOT_FOUND: 'Scale not found',
+  LIFE_SCALE_NAME_TAKEN: 'A scale with this name already exists',
+  LIFE_SCALE_LIMIT_REACHED: 'Scale limit reached',
+  LIFE_DATES_INVALID: 'These dates are not valid: the end comes before the start, or a year is outside 1900 to 2100',
+  LIFE_METRIC_SUCCEEDED: 'This metric already has a successor',
 
   // Imported calendars.
   CALENDAR_FILE_INVALID: 'This file is not a calendar (.ics)',

@@ -6,6 +6,7 @@ import { StrictInt } from '@/common/validation';
 import { LIFE_METRIC_DIRECTIONS, type LifeMetricDirection } from '@/database/entities';
 import { LIFE_TEMPLATE_LANGUAGES, type LifeTemplateLanguage } from '../life-template-catalog';
 import { LIFE_AREA_LIMIT, LIFE_SUB_AREA_LIMIT } from './life-areas.dto';
+import { LIFE_SCALE_LIMIT } from './life-scales.dto';
 import {
   LIFE_METRIC_API_FREQUENCIES,
   LIFE_METRIC_API_TYPES,
@@ -63,6 +64,14 @@ export class LifeTemplateMetricDto {
 
   @ApiProperty({ type: [LifeMetricLabelDto], description: 'A rating’s words or a choice’s options, by value' })
   labels!: LifeMetricLabelDto[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'Quality',
+    description: 'A rating’s shared scale: applying adds it to the writer’s scale presets (or uses theirs of this name and range) and the rating follows it',
+  })
+  scale!: string | null;
 }
 
 export class LifeTemplateSubAreaDto {
@@ -196,6 +205,9 @@ export class LifeTemplateAddedDto {
 
   @ids([12, 13], 'Metrics it created', LIFE_AREA_LIMIT * LIFE_METRIC_LIMIT)
   metricIds!: number[];
+
+  @ids([2], 'Scale presets it created', LIFE_SCALE_LIMIT)
+  scaleIds!: number[];
 }
 
 export class LifeTemplateApplyResponseDto extends LifeTemplateAddedDto {
@@ -215,6 +227,9 @@ export class LifeTemplateUndoResponseDto {
 
   @ApiProperty({ example: 2 })
   removedMetrics!: number;
+
+  @ApiProperty({ example: 1, description: 'Scale presets it created that no metric uses any more' })
+  removedScales!: number;
 
   @ApiProperty({ example: 0, description: 'Metrics kept because values were recorded in them since' })
   keptMetrics!: number;

@@ -43,7 +43,7 @@ Both are cheap compared with a schema per life.
   - they only group metrics inside an area, as Socials groups Dating, Friends and Family;
   - deleting a sub-area keeps its metrics in the area (`ON DELETE SET NULL`).
 - **`life_metrics`**:
-  - columns: `area_id`, optional `sub_area_id`, `name` (unique per area), `help_text`, `type`, `frequency`, `direction` (`higher`, `lower` or `neutral` is better), `min_value`, `max_value`, `unit`, `labels`, `position`, `archived_at`;
+  - columns: `area_id`, optional `sub_area_id`, `name` (unique among the area's tracked metrics, since slice 4), `help_text`, `type`, `frequency`, `direction` (`higher`, `lower` or `neutral` is better), `min_value`, `max_value`, `unit`, `labels`, `position`, `archived_at`;
   - the database check already lists every type the epic plans: `rating`, `number`, `duration`, `boolean`, `choice`, `frequency`, `trend`, `text`, `counter`, `formula`;
   - it also lists every frequency: `day`, `week`, `month`, `quarter`, `year`;
   - so a later slice adds a type by teaching the API, not by changing the table;
@@ -59,7 +59,7 @@ Both are cheap compared with a schema per life.
   - they are read with the metric, never queried alone, and are bounded by the scale;
   - the web edits them on scales of up to 11 values, where one word per value is practical;
   - longer scales keep only the labels they already have.
-- Reusable **scale presets** shared between metrics (slice 4) become a `life_scales` table that a metric points to, with its own labels. A metric then reads its labels from the preset unless it has its own.
+- Reusable **scale presets** shared between metrics (shipped in slice 4): see [Scale presets, dates and succession](#scale-presets-dates-and-succession-shipped-in-slice-4).
 
 ### Periods
 
@@ -94,7 +94,7 @@ Both are cheap compared with a schema per life.
 - The three states never mix:
   - **No data**: no row. An empty cell, typed as nothing, `-` or `?`, removes the row (`DELETE …/values/:period`). Averages and counts leave it out.
   - **Zero**: a row with `number_value = 0`. It is a real measurement and counts.
-  - **Not applicable**: a row with `not_applicable = true`, typed `n/a`, `na` or the language's own word (« s.o. » in French). An example is a job rating in a month without a job. It is left out of averages, like no data, but it is not *missing*, so a later check-in will not ask for it. Start and end dates on metrics and areas (slice 4) will do the same for whole spans.
+  - **Not applicable**: a row with `not_applicable = true`, typed `n/a`, `na` or the language's own word (« s.o. » in French). An example is a job rating in a month without a job. It is left out of averages, like no data, but it is not *missing*, so a later check-in will not ask for it. Start and end dates on metrics and areas (slice 4) do the same for whole spans.
 - A value outside the metric's range, a rating that is not a whole step, or more than six decimals is refused (`400 LIFE_VALUE_OUT_OF_RANGE`), and so is anything beyond ±10¹² (`400 VALIDATION_FAILED`). The web catches the same cases first and says why, in the writer's language.
 
 ### Versioning a metric
@@ -104,7 +104,7 @@ A change that would make recorded values mean something else is not an edit.
 - **Cosmetic changes** apply in place. These are the name, help text, labels, unit, direction and sub-area. Past values read the same, and a rename keeps the whole history.
 - **Type and frequency** stay as they are once a metric has values (`409 LIFE_METRIC_HAS_VALUES`); the web disables both fields and says why. Turning a monthly 1 to 5 rating into a weekly number would leave every stored value wrong.
 - **Scale and range** may change only if every value still fits (`409 LIFE_METRIC_VALUES_OUT_OF_RANGE`). Widening 1 to 5 into 1 to 10 is allowed. Narrowing it under recorded values is not.
-- **A real change of definition** (slice 4) is a new metric that **succeeds** the old one:
+- **A real change of definition** (shipped in slice 4) is a new metric that **succeeds** the old one:
   - the old metric is archived with its values and its definition;
   - a new metric gets `replaces_metric_id` pointing to it;
   - charts and averages join the two series end to end, each read with its own definition;
@@ -129,6 +129,27 @@ A change that would make recorded values mean something else is not an edit.
 - **The value columns**: `choice_value INTEGER` and `text_value VARCHAR(500)`, and the check now reads: a row that does not apply holds none of `number_value`, `choice_value` and `text_value`; any other row holds exactly one (`LifeErpValueTypes1792540800000`). Which column suits the metric's type is the API's check (`400 LIFE_VALUE_OUT_OF_RANGE`): a check cannot read the metric's row.
 - **The API**: `PUT …/values/:period` takes `value` (a number, or a choice's key) or `text`, or `notApplicable`; the answer and the list carry `value` and `text`. A metric of the writer's own added while applying a template stays a rating or a number, the types with nothing else to set.
 - **The grids** (web): the daily metrics share one month at a time, a row per day and a column per metric, with the months before and after a button away; a weekly metric has a row per ISO year and a column per ISO week (1 to 53, starting on Monday; week 53 only in the years that have one); a monthly one a column per month; a quarterly one a column per quarter; the yearly ones share one row of years. Every cell is a text field read out with its metric and period in full (Sleep, week 10 of 2026, from 2 March 2026) and described by its metric's legend, the words it takes (1 Push · 2 Pull, Yes · No, -- Much worse…), so a screen reader hears what to type. A cell takes a number (a duration in hours also `7:30` or `7h30`), or a word: an option's word, the start of only one, or its number in the list; yes and no in English, French or Spanish; a trend's mark, a number from -2 to 2 or its word. A trend's lone `-` is its mark for worse, not no data.
+
+### Scale presets, dates and succession (shipped in slice 4)
+
+Migration `1792627200000-life-erp-scales-dates-succession`.
+
+- **Scale presets** (`life_scales`: `user_id`, `name` unique per writer ignoring case, whole `min_value` and `max_value` at most 100 apart, `labels`; 50 per writer, `400 LIFE_SCALE_LIMIT_REACHED`):
+  - a rating points to one with `life_metrics.scale_id` and keeps a **copy** of its range and words in its own columns, written again in the same transaction whenever the preset changes. This replaces the plan above (labels read from the preset): every value stays checked against the metric's own definition, the download and the grids read one place, and deleting a preset (`ON DELETE SET NULL`) leaves its ratings its words as their own, with nothing to copy;
+  - a preset's new range must hold every value of its ratings (`409 LIFE_METRIC_VALUES_OUT_OF_RANGE`); only a rating follows one (`400 LIFE_METRIC_SCALE_INVALID`), and another writer's is `404 LIFE_SCALE_NOT_FOUND`. Changing a metric's type lets its preset go;
+  - `GET` and `POST /api/life/scales`, `PATCH` and `DELETE /api/life/scales/:id`; the web lists them under **Scales** on `/life` and offers them in a rating's form;
+  - **templates** (version 3) name their shared scales in each language. Applying one adds the scales its created ratings use to the writer's presets, or uses theirs of the same name when the range is the same (their words then win), while there is room under the limit; past it, ratings keep the words as their own and nothing is refused. The undo takes back the presets it created that no metric uses (`scaleIds`, `removedScales`).
+- **Start and end dates** on areas and metrics (`starts_on`, `ends_on`, `DATE`, either may be empty; `chk_*_dates`; `400 LIFE_DATES_INVALID` for an end before the start or a year outside 1900 to 2100):
+  - typed, or taken from a life era (`era_id`, `ON DELETE SET NULL`). The era is referenced: `LifeErasService.update` moves the dates of the areas and metrics that follow it in the same transaction (`followLifeEra`), so reads need no join; once the era is deleted, they keep its last dates as their own. Typing dates, or `eraId: null`, lets the era go;
+  - a metric is tracked within its own dates **and** its area's (the later start, the earlier end);
+  - a period is tracked when any of its days falls within the dates. Periods outside are **not missing**: later check-ins and averages leave them out. Values may still be recorded there: dates never delete anything, and a value kept outside them can still be changed;
+  - the web hatches the periods outside, with no field, shows only the years the dates touch, and says the dates under each grid and in the lists.
+- **Succession** (`replaces_metric_id`, `uq_life_metrics_replaces`: one successor at most; `ON DELETE SET NULL`):
+  - `POST /api/life/metrics/:id/successor` takes a whole new definition and `startsOn`. In one transaction, the old metric is archived (`409 LIFE_METRIC_ARCHIVED` if it already was, `409 LIFE_METRIC_SUCCEEDED` if it has a successor) and ends the day before (or keeps an earlier end); the new one takes its place (`position`, and its sub-area unless given) from `startsOn`, which must leave the old one at least a day (`400 LIFE_DATES_INVALID`);
+  - **names** are unique among an area's tracked metrics only (`uq_life_metrics_area_name … WHERE archived_at IS NULL`), so a successor keeps the name. Restoring an archived metric whose name is taken is `409 LIFE_METRIC_NAME_TAKEN`. Templates still merge by name over every metric, archived ones included;
+  - the answers carry `replacesMetricId` and `replacedByMetricId`. When both metrics are tracked as often, the successor's grid shows the predecessor's values greyed and read-only before it starts, in the predecessor's own words; otherwise the list says what it continues. No value is converted: a rescale stays a later choice the writer makes, with the rule stated;
+  - slice 5's averages and charts join the two series end to end, each read with its own definition.
+- **The data download** carries `startsOn`, `endsOn` and `eraId` on areas and metrics, `scaleId` and `replacesMetricId` on metrics, and the presets in `lifeErpScales`. Account erase takes the presets through `life_scales.user_id`.
 
 ### Logs, fields and items (design only)
 
@@ -202,9 +223,9 @@ What already exists is linked, not copied:
   - the type and frequency checks already allow them;
   - `period_start` already keys every frequency;
   - the value columns are shared with log items.
-- The writer cannot reshape a metric that has values. They archive it and start another until succession lands. The web says so where the fields are disabled.
+- The writer cannot reshape a metric that has values: they redefine it as a successor (slice 4). The web says so where the fields are disabled.
 - One `NUMERIC(20,6)` column carries every numeric value. The API returns numbers as JSON `double`s, and precision beyond six decimals is refused, not rounded.
-- `labels` as JSONB on the metric suits per-metric words. Shared presets will be a table, not a rewrite.
+- `labels` as JSONB on the metric suits per-metric words. Shared presets are a table whose words each following metric keeps a copy of, not a rewrite.
 - Weeks keyed by start day and periods as dates keep the model free of time zones. Only "what is due now" depends on the writer's zone.
 
 ## Slice plan
@@ -212,7 +233,7 @@ What already exists is linked, not copied:
 1. **Foundation (this ADR):** the Profile switch and flag; areas, sub-areas, rating and number metrics, monthly and yearly; grid entry; the download and erase.
 2. The development seed with the Example Setup, and the Life tracking onboarding with setup templates.
 3. More types and frequencies (shipped): daily, weekly and quarterly grids; duration, yes/no, choice, frequency, trend and text metrics, with the templates and the seed using them.
-4. Scale presets, start and end dates on metrics and areas (by hand or from a life era), and metric succession. Split from slice 3 on 2026-12-03 to ship the types first.
+4. Scale presets, start and end dates on metrics and areas (by hand or from a life era), and metric succession (shipped). Split from slice 3 on 2026-12-03 to ship the types first.
 5. Scores and charts: averages, distributions and trend charts per metric and area.
 6. Logs and collections.
 7. Links to entries, tags and people, and the check-in screen.

@@ -40,7 +40,8 @@ export class LifeAreasController {
   @Post('areas')
   @ApiOperation({ summary: 'Add an area of life to track, last in the order' })
   @ApiResponse({ status: 201, description: 'Area added', type: LifeAreaResponseDto })
-  @ApiResponse({ status: 400, description: 'Invalid area, or the area limit is reached (`LIFE_AREA_LIMIT_REACHED`)' })
+  @ApiResponse({ status: 400, description: 'Invalid area, dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or the area limit is reached (`LIFE_AREA_LIMIT_REACHED`)' })
+  @ApiResponse({ status: 404, description: 'Another writer’s life era (`LIFE_ERA_NOT_FOUND`)' })
   @ApiResponse({ status: 409, description: 'An area with this name already exists (`LIFE_AREA_NAME_TAKEN`)' })
   create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateLifeAreaDto): Promise<LifeAreaResponseDto> {
     return this.areas.create(user.userId, dto);
@@ -64,10 +65,11 @@ export class LifeAreasController {
   }
 
   @Patch('areas/:id')
-  @ApiOperation({ summary: 'Rename an area, change its icon, colour or description, or archive it' })
+  @ApiOperation({ summary: 'Rename an area, change its icon, colour, description or dates, or archive it' })
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Area changed', type: LifeAreaResponseDto })
-  @ApiResponse({ status: 404, description: AREA_NOT_FOUND })
+  @ApiResponse({ status: 400, description: 'Dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`)' })
+  @ApiResponse({ status: 404, description: `${AREA_NOT_FOUND}, or another writer’s life era (\`LIFE_ERA_NOT_FOUND\`)` })
   @ApiResponse({ status: 409, description: 'An area with this name already exists (`LIFE_AREA_NAME_TAKEN`)' })
   update(
     @CurrentUser() user: AuthenticatedUser,

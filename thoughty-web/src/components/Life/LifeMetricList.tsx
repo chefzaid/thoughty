@@ -2,26 +2,34 @@ import { useState, type ReactNode } from 'react';
 
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import { useQuietMode } from '../QuietMode/quietMode';
-import type { LifeMetric, LifeMetricDraft, LifeSubArea } from '../../services/api';
+import type { LifeEra, LifeMetric, LifeMetricDraft, LifeMetricSuccessorDraft, LifeScale, LifeSubArea } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { Language } from '../../utils/translations';
+import { datesText } from './lifeDates';
 import LifeMetricForm from './LifeMetricForm';
 import { reorderWithin } from './lifeOrder';
 import LifeReorderHandle, { LifeReorderHelp } from './LifeReorder';
 import { lifeMetricSummary } from './lifeMetricSummary';
+import { successionNote } from './lifeSuccession';
 import { useDragOrder } from './useDragOrder';
 import type { LifeOutcome } from './useLife';
 
 interface LifeMetricListProps {
   readonly metrics: readonly LifeMetric[];
   readonly subAreas: readonly LifeSubArea[];
+  /** The writer's scale presets, which a rating may follow. */
+  readonly scales: readonly LifeScale[];
+  /** The writer's life eras, which a metric's dates can follow. */
+  readonly eras: readonly LifeEra[];
   readonly limit: number;
   readonly language: Language;
   readonly onCreate: (draft: LifeMetricDraft) => LifeOutcome;
   readonly onUpdate: (id: number, changes: Partial<LifeMetricDraft> & { archived?: boolean }) => LifeOutcome;
   readonly onReorder: (ids: number[]) => LifeOutcome;
   readonly onDelete: (id: number) => LifeOutcome;
+  /** Redefines a metric as a new one that succeeds it. */
+  readonly onSucceed: (id: number, draft: LifeMetricSuccessorDraft) => LifeOutcome;
   readonly onReport: (outcome: string | null, done: string) => void;
   readonly theme: 'light' | 'dark';
   readonly t: TranslationFunction;
@@ -29,11 +37,13 @@ interface LifeMetricListProps {
 
 /**
  * An area's metrics, grouped by sub-area (those without one first), each moved inside its group by dragging or with
- * the arrow keys on its handle; archived metrics keep their values and wait in their own list.
+ * the arrow keys on its handle; archived metrics keep their values and wait in their own list. A metric can be
+ * redefined as a new one that succeeds it (a new scale, type or frequency); each row says what it succeeds or became.
  */
-function LifeMetricList({ metrics, subAreas, limit, language, onCreate, onUpdate, onReorder, onDelete, onReport, theme, t }: LifeMetricListProps) {
+function LifeMetricList({ metrics, subAreas, scales, eras, limit, language, onCreate, onUpdate, onReorder, onDelete, onSucceed, onReport, theme, t }: LifeMetricListProps) {
   const quiet = useQuietMode();
   const [form, setForm] = useState<'add' | number | null>(null);
+  const [redefining, setRedefining] = useState<number | null>(null);
   const [pendingDelete, setPendingDelete] = useState<LifeMetric | null>(null);
   const active = metrics.filter((metric) => !metric.archived);
   const archived = metrics.filter((metric) => metric.archived);
@@ -51,21 +61,44 @@ function LifeMetricList({ metrics, subAreas, limit, language, onCreate, onUpdate
     return null;
   };
 
-  const run = async (request: LifeOutcome, done: string) => onReport(await request, done);
+  const redefine = async (metric: LifeMetric, draft: LifeMetricDraft, startsOn = ''): Promise<string | null> => {
+    const { startsOn: _ignored, eraId: _era, ...definition } = draft;
+    const outcome = await onSucceed(metric.id, { ...definition, startsOn, endsOn: null });
+    if (outcome) return t(outcome);
+    setRedefining(null);
+    onReport(null, t('lifeRedefined', { name: draft.name }));
+    return null;
+  };
 
-  const row = (metric: LifeMetric, handle?: ReactNode) => (
+  const run = async (request: LifeOutcome, done: string) => onReport(await request, done);
+  const open = (id: number, toRedefine: boolean) => {
+    setForm(toRedefine ? null : id);
+    setRedefining(toRedefine ? id : null);
+  };
+
+  const row = (metric: LifeMetric, handle?: ReactNode) => {
+    const dates = datesText(metric, language, t, eras.find((era) => era.id === metric.eraId)?.name ?? null);
+    const succession = successionNote(metric, metrics, language, t);
+    return (
     <div className="life-metric">
       {handle}
       <div className="life-card-text">
         <p className="life-metric-name">{metric.name}</p>
         <p className="life-muted">{lifeMetricSummary(metric, language, t)}</p>
+        {dates && <p className="life-muted">{dates}</p>}
+        {succession && <p className="life-muted">{succession}</p>}
         {metric.helpText && <p className="life-muted privacy-text">{metric.helpText}</p>}
         {!quiet && metric.valueCount > 0 && <p className="life-muted">{pluralPhrase(t, 'lifeValueCount', metric.valueCount, language)}</p>}
       </div>
       <div className="life-card-actions">
         {!metric.archived && (
-          <button type="button" className="life-icon-button" onClick={() => setForm(metric.id)} aria-label={t('lifeEditNamed', { name: metric.name })} title={t('lifeEdit')}>
+          <button type="button" className="life-icon-button" onClick={() => open(metric.id, false)} aria-label={t('lifeEditNamed', { name: metric.name })} title={t('lifeEdit')}>
             <span className="codicon codicon-edit" aria-hidden="true" />
+          </button>
+        )}
+        {!metric.archived && (
+          <button type="button" className="life-icon-button" onClick={() => open(metric.id, true)} aria-label={t('lifeRedefineNamed', { name: metric.name })} title={t('lifeRedefine')}>
+            <span className="codicon codicon-versions" aria-hidden="true" />
           </button>
         )}
         <button
@@ -82,20 +115,29 @@ function LifeMetricList({ metrics, subAreas, limit, language, onCreate, onUpdate
         </button>
       </div>
     </div>
-  );
+    );
+  };
+
+  const formFor = (metric: LifeMetric, handle: ReactNode) => {
+    if (form === metric.id) return <LifeMetricForm metric={metric} subAreas={subAreas} scales={scales} eras={eras} onSubmit={(draft) => save(draft, metric)} onCancel={() => setForm(null)} t={t} />;
+    if (redefining === metric.id) {
+      return <LifeMetricForm metric={metric} redefine subAreas={subAreas} scales={scales} eras={eras} onSubmit={(draft, startsOn) => redefine(metric, draft, startsOn)} onCancel={() => setRedefining(null)} t={t} />;
+    }
+    return row(metric, handle);
+  };
 
   return (
     <section className="life-section" aria-labelledby="life-metrics-title">
       <div className="life-section-header">
         <h2 id="life-metrics-title" className="life-section-title">{t('lifeMetrics')}</h2>
-        {form === null && metrics.length < limit && (
+        {form === null && redefining === null && metrics.length < limit && (
           <button type="button" className="life-button life-button--primary" onClick={() => setForm('add')}>
             <span className="codicon codicon-add" aria-hidden="true" /> {t('lifeMetricAddTitle')}
           </button>
         )}
       </div>
       {metrics.length >= limit && <p className="life-muted">{t('lifeMetricLimit', { limit })}</p>}
-      {form === 'add' && <LifeMetricForm subAreas={subAreas} onSubmit={(draft) => save(draft)} onCancel={() => setForm(null)} t={t} />}
+      {form === 'add' && <LifeMetricForm subAreas={subAreas} scales={scales} eras={eras} onSubmit={(draft) => save(draft)} onCancel={() => setForm(null)} t={t} />}
       {active.length === 0 && form !== 'add' && <p className="life-empty">{t('lifeMetricsEmpty')}</p>}
       {groups.length > 0 && <LifeReorderHelp t={t} />}
       {groups.map((group) => (
@@ -108,10 +150,8 @@ function LifeMetricList({ metrics, subAreas, limit, language, onCreate, onUpdate
             const ids = reorderWithin(metrics.map((metric) => metric.id), group.items.map((metric) => metric.id), from, to);
             void run(onReorder(ids), t('lifeMoved', { name, position: to + 1, count: group.items.length }));
           }}
-          render={(metric, handle) => (form === metric.id
-            ? <LifeMetricForm metric={metric} subAreas={subAreas} onSubmit={(draft) => save(draft, metric)} onCancel={() => setForm(null)} t={t} />
-            : row(metric, handle))}
-          editing={form}
+          render={formFor}
+          editing={redefining ?? form}
           t={t}
         />
       ))}

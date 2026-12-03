@@ -21,6 +21,11 @@ export type LifeApiErrorTranslationKey = Extract<
   | 'apiError_LIFE_PERIOD_INVALID'
   | 'apiError_LIFE_VALUE_OUT_OF_RANGE'
   | 'apiError_LIFE_TEMPLATE_UNKNOWN'
+  | 'apiError_LIFE_SCALE_NOT_FOUND'
+  | 'apiError_LIFE_SCALE_NAME_TAKEN'
+  | 'apiError_LIFE_SCALE_LIMIT_REACHED'
+  | 'apiError_LIFE_DATES_INVALID'
+  | 'apiError_LIFE_METRIC_SUCCEEDED'
 >;
 
 export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTranslationKey, string>> = {
@@ -42,6 +47,11 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_PERIOD_INVALID: 'This period does not match how often the metric is tracked.',
     apiError_LIFE_VALUE_OUT_OF_RANGE: 'This value is not one the metric takes.',
     apiError_LIFE_TEMPLATE_UNKNOWN: 'This template has changed since the page was opened. Reload and try again.',
+    apiError_LIFE_SCALE_NOT_FOUND: 'This scale no longer exists.',
+    apiError_LIFE_SCALE_NAME_TAKEN: 'You already have a scale with this name.',
+    apiError_LIFE_SCALE_LIMIT_REACHED: 'You have reached the most scales you can have. Delete one to add another.',
+    apiError_LIFE_DATES_INVALID: 'These dates do not work: the end comes before the start, or a year is before 1900 or after 2100.',
+    apiError_LIFE_METRIC_SUCCEEDED: 'This metric has already been redefined. Change the metric that took its place.',
   },
   fr: {
     apiError_LIFE_AREA_NOT_FOUND: 'Ce domaine n’existe plus.',
@@ -61,6 +71,11 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_PERIOD_INVALID: 'Cette période ne correspond pas à la fréquence de l’indicateur.',
     apiError_LIFE_VALUE_OUT_OF_RANGE: 'Cet indicateur ne prend pas cette valeur.',
     apiError_LIFE_TEMPLATE_UNKNOWN: 'Ce modèle a changé depuis l’ouverture de la page. Rechargez-la et réessayez.',
+    apiError_LIFE_SCALE_NOT_FOUND: 'Cette échelle n’existe plus.',
+    apiError_LIFE_SCALE_NAME_TAKEN: 'Vous avez déjà une échelle portant ce nom.',
+    apiError_LIFE_SCALE_LIMIT_REACHED: 'Vous avez atteint le nombre maximal d’échelles. Supprimez-en une pour en ajouter une autre.',
+    apiError_LIFE_DATES_INVALID: 'Ces dates ne conviennent pas : la fin précède le début, ou une année est avant 1900 ou après 2100.',
+    apiError_LIFE_METRIC_SUCCEEDED: 'Cet indicateur a déjà été redéfini. Modifiez celui qui l’a remplacé.',
   },
   es: {
     apiError_LIFE_AREA_NOT_FOUND: 'Este ámbito ya no existe.',
@@ -80,5 +95,10 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_PERIOD_INVALID: 'Este periodo no coincide con la frecuencia del indicador.',
     apiError_LIFE_VALUE_OUT_OF_RANGE: 'Este indicador no admite este valor.',
     apiError_LIFE_TEMPLATE_UNKNOWN: 'Esta plantilla ha cambiado desde que se abrió la página. Vuelve a cargarla e inténtalo de nuevo.',
+    apiError_LIFE_SCALE_NOT_FOUND: 'Esta escala ya no existe.',
+    apiError_LIFE_SCALE_NAME_TAKEN: 'Ya tienes una escala con este nombre.',
+    apiError_LIFE_SCALE_LIMIT_REACHED: 'Has alcanzado el número máximo de escalas. Elimina una para añadir otra.',
+    apiError_LIFE_DATES_INVALID: 'Estas fechas no sirven: el final va antes del inicio, o un año es anterior a 1900 o posterior a 2100.',
+    apiError_LIFE_METRIC_SUCCEEDED: 'Este indicador ya se redefinió. Cambia el que ocupó su lugar.',
   },
 };

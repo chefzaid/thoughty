@@ -1,7 +1,9 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 
-import type { LifeMetric, LifeMetricDraft, LifeSubArea } from '../../services/api';
+import type { LifeEra, LifeMetric, LifeMetricDraft, LifeScale, LifeSubArea } from '../../services/api';
 import type { TranslationFunction } from '../../types';
+import { writersToday } from '../../utils/entryDate';
+import LifeDatesFields from './LifeDatesFields';
 import LifeMetricTypeFields from './LifeMetricTypeFields';
 import { FREQUENCY_KEYS, LIFE_TYPE_KEYS } from './lifeMetricSummary';
 import {
@@ -15,11 +17,17 @@ import {
 } from './lifeMetricDraft';
 
 interface LifeMetricFormProps {
-  /** The metric being edited; undefined to add one. */
+  /** The metric being edited (or redefined); undefined to add one. */
   readonly metric?: LifeMetric;
+  /** Redefines `metric` as a new metric that succeeds it, from a day the writer picks. */
+  readonly redefine?: boolean;
   readonly subAreas: readonly LifeSubArea[];
-  /** Saves the draft; resolves to an error message to show, or null once saved. */
-  readonly onSubmit: (draft: LifeMetricDraft) => Promise<string | null>;
+  /** The writer's scale presets, which a rating may follow. */
+  readonly scales?: readonly LifeScale[];
+  /** The writer's life eras, which the metric's dates can follow. */
+  readonly eras?: readonly LifeEra[];
+  /** Saves the draft (with the day a redefinition starts); resolves to an error message to show, or null once saved. */
+  readonly onSubmit: (draft: LifeMetricDraft, startsOn?: string) => Promise<string | null>;
   readonly onCancel: () => void;
   readonly t: TranslationFunction;
 }
@@ -30,40 +38,54 @@ const FREQUENCIES = Object.keys(FREQUENCY_KEYS) as MetricFields['frequency'][];
 /**
  * A metric's settings: its name, type (a rating, a number, a duration, yes or no, a choice, how often, a trend or a
  * text) with what the type needs, how often it is tracked (each day, week, month, quarter or year), its sub-area,
- * which way is better and its help text. Once values are recorded, the type, the frequency and a duration's unit stay
- * as they are (ADR 0029).
+ * which way is better, its help text and when it is tracked; a rating may follow one of the writer's scale presets.
+ * Once values are recorded, the type, the frequency and a duration's unit stay as they are (ADR 0029): redefining the
+ * metric makes a new one that succeeds it from a chosen day, with every field open again.
  */
-function LifeMetricForm({ metric, subAreas, onSubmit, onCancel, t }: LifeMetricFormProps) {
+function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras = [], onSubmit, onCancel, t }: LifeMetricFormProps) {
   const [fields, setFields] = useState<MetricFields>(() => metricFields(metric, subAreas));
+  const [startsOn, setStartsOn] = useState(() => `${writersToday().slice(0, 7)}-01`);
   const [problem, setProblem] = useState<(MetricProblem & { message?: string }) | null>(null);
   const [saving, setSaving] = useState(false);
   const firstFieldOf = useRef<Partial<Record<MetricProblem['field'], HTMLInputElement | null>>>({});
   const id = useId();
   const errorId = `${id}-error`;
-  const fixed = (metric?.valueCount ?? 0) > 0;
+  const fixed = !redefine && (metric?.valueCount ?? 0) > 0;
+  const preset = fields.type === 'rating' ? scales.find((scale) => String(scale.id) === fields.scaleId) : undefined;
   const set = <K extends keyof MetricFields>(key: K, value: MetricFields[K]) => setFields((current) => ({ ...current, [key]: value }));
   const invalid = (field: MetricProblem['field']) => (problem?.field === field ? { 'aria-invalid': true as const, 'aria-describedby': errorId } : {});
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const known = metric?.type === 'choice' ? metric.labels.map((option) => option.value) : [];
-    const checked = metricDraft(fields, known);
+    const checked = metricDraft(fields, known, scales);
     if ('problem' in checked) {
       setProblem(checked.problem);
       firstFieldOf.current[checked.problem.field]?.focus();
       return;
     }
+    if (redefine && !startsOn) {
+      setProblem({ field: 'dates', key: 'lifeRedefineFromRequired' });
+      firstFieldOf.current.dates?.focus();
+      return;
+    }
     setSaving(true);
     setProblem(null);
-    const error = await onSubmit(checked.draft);
+    const error = redefine ? await onSubmit(checked.draft, startsOn) : await onSubmit(checked.draft);
     setSaving(false);
     if (error) setProblem({ field: 'name', key: '', message: error });
   };
 
+  let title = t('lifeMetricAddTitle');
+  if (metric) title = t(redefine ? 'lifeRedefineNamed' : 'lifeMetricEditTitle', { name: metric.name });
+  let submitLabel = t('lifeMetricAdd');
+  if (metric) submitLabel = redefine ? t('lifeRedefine') : t('save');
+
   return (
     <form className="life-form" onSubmit={(event) => void submit(event)} noValidate>
       <fieldset disabled={saving}>
-        <legend className="life-form-title">{metric ? t('lifeMetricEditTitle', { name: metric.name }) : t('lifeMetricAddTitle')}</legend>
+        <legend className="life-form-title">{title}</legend>
+        {redefine && metric && <p className="life-muted">{t('lifeRedefineHelp', { name: metric.name })}</p>}
         <div className="life-form-grid">
           <label className="life-field life-field--wide" htmlFor={`${id}-name`}>
             <span>{t('lifeMetricName')}</span>
@@ -99,6 +121,17 @@ function LifeMetricForm({ metric, subAreas, onSubmit, onCancel, t }: LifeMetricF
               {subAreas.map((subArea) => <option key={subArea.id} value={String(subArea.id)}>{subArea.name}</option>)}
             </select>
           </label>
+          {fields.type === 'rating' && scales.length > 0 && (
+            <label className="life-field" htmlFor={`${id}-scale`}>
+              <span>{t('lifeMetricScale')}</span>
+              <select id={`${id}-scale`} className="life-input" value={fields.scaleId} onChange={(event) => set('scaleId', event.target.value)}>
+                <option value="">{t('lifeMetricOwnScale')}</option>
+                {scales.map((scale) => (
+                  <option key={scale.id} value={String(scale.id)}>{t('lifeMetricScaleOption', { name: scale.name, min: scale.minValue, max: scale.maxValue })}</option>
+                ))}
+              </select>
+            </label>
+          )}
           {hasDirection(fields.type) && (
             <label className="life-field" htmlFor={`${id}-direction`}>
               <span>{t('lifeMetricDirection')}</span>
@@ -113,6 +146,7 @@ function LifeMetricForm({ metric, subAreas, onSubmit, onCancel, t }: LifeMetricF
         <LifeMetricTypeFields
           id={id}
           fields={fields}
+          preset={preset}
           fixed={fixed}
           set={set}
           invalid={invalid}
@@ -131,9 +165,28 @@ function LifeMetricForm({ metric, subAreas, onSubmit, onCancel, t }: LifeMetricF
             onChange={(event) => set('helpText', event.target.value)}
           />
         </label>
+        {redefine ? (
+          <label className="life-field" htmlFor={`${id}-from`}>
+            <span>{t('lifeRedefineFrom')}</span>
+            <input
+              ref={(element) => { firstFieldOf.current.dates = element; }}
+              id={`${id}-from`}
+              type="date"
+              className="life-input"
+              min="1900-01-01"
+              max="2100-12-31"
+              value={startsOn}
+              onChange={(event) => setStartsOn(event.target.value)}
+              required
+              {...invalid('dates')}
+            />
+          </label>
+        ) : (
+          <LifeDatesFields id={`${id}-dates`} fields={fields.dates} onChange={(dates) => set('dates', dates)} eras={eras} errorId={problem?.field === 'dates' ? errorId : undefined} t={t} />
+        )}
         {problem && <p id={errorId} className="life-error" role="alert">{problem.message ?? t(problem.key)}</p>}
         <div className="life-form-actions">
-          <button type="submit" className="life-button life-button--primary">{metric ? t('save') : t('lifeMetricAdd')}</button>
+          <button type="submit" className="life-button life-button--primary">{submitLabel}</button>
           <button type="button" className="life-button" onClick={onCancel}>{t('cancel')}</button>
         </div>
       </fieldset>

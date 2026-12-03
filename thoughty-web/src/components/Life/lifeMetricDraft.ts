@@ -1,4 +1,5 @@
-import type { LifeMetric, LifeMetricDraft, LifeSubArea } from '../../services/api';
+import type { LifeMetric, LifeMetricDraft, LifeScale, LifeSubArea } from '../../services/api';
+import { datesDraft, datesFields, type DatesFields } from './lifeDates';
 
 /** The API's limits on a metric's fields. */
 export const METRIC_NAME_MAX_LENGTH = 80;
@@ -37,11 +38,15 @@ export interface MetricFields {
   labels: Record<string, string>;
   /** A choice's options, in their order. */
   options: OptionField[];
+  /** A rating's scale preset, by id; empty for a scale of its own. */
+  scaleId: string;
+  /** When it is tracked. */
+  dates: DatesFields;
 }
 
 /** A field the writer must fix, with the translation key of why. */
 export interface MetricProblem {
-  readonly field: 'name' | 'scale' | 'range' | 'options';
+  readonly field: 'name' | 'scale' | 'range' | 'options' | 'dates';
   readonly key: string;
 }
 
@@ -71,6 +76,8 @@ export function metricFields(metric: LifeMetric | undefined, subAreas: readonly 
     durationUnit: type === 'duration' && metric?.unit ? metric.unit : 'hours',
     labels: rating ? Object.fromEntries((metric?.labels ?? []).map((label) => [String(label.value), label.label])) : {},
     options: type === 'choice' ? (metric?.labels ?? []).map((option) => ({ key: option.value, label: option.label })) : [{ key: null, label: '' }, { key: null, label: '' }],
+    scaleId: rating && metric?.scaleId ? String(metric.scaleId) : '',
+    dates: datesFields(metric),
   };
 }
 
@@ -109,10 +116,19 @@ function rangeOf(fields: MetricFields): { minValue: number | null; maxValue: num
   return { minValue, maxValue };
 }
 
-/** The first field the writer must fix, or the draft the API takes. `known` holds the option keys a choice has had. */
-export function metricDraft(fields: MetricFields, known: readonly number[] = []): { problem: MetricProblem } | { draft: LifeMetricDraft } {
+/**
+ * The first field the writer must fix, or the draft the API takes. `known` holds the option keys a choice has had;
+ * `scales` the writer's presets, one of which a rating may follow (its scale and words then come from the preset).
+ */
+export function metricDraft(
+  fields: MetricFields,
+  known: readonly number[] = [],
+  scales: readonly LifeScale[] = [],
+): { problem: MetricProblem } | { draft: LifeMetricDraft } {
   const name = fields.name.trim();
   if (!name) return { problem: { field: 'name', key: 'lifeMetricNameRequired' } };
+  const dates = datesDraft(fields.dates);
+  if ('problem' in dates) return { problem: { field: 'dates', key: dates.problem } };
   const common = {
     name,
     type: fields.type,
@@ -120,8 +136,14 @@ export function metricDraft(fields: MetricFields, known: readonly number[] = [])
     subAreaId: fields.subAreaId ? Number(fields.subAreaId) : null,
     direction: hasDirection(fields.type) ? fields.direction : 'neutral' as const,
     helpText: fields.helpText.trim() || null,
+    scaleId: null,
+    ...dates.dates,
   };
   const none = { minValue: null, maxValue: null, unit: null, labels: [] };
+  const preset = fields.type === 'rating' ? scales.find((scale) => String(scale.id) === fields.scaleId) : undefined;
+  if (preset) {
+    return { draft: { ...common, scaleId: preset.id, minValue: preset.minValue, maxValue: preset.maxValue, unit: null, labels: preset.labels } };
+  }
   switch (fields.type) {
     case 'rating': {
       const values = scaleValues(fields);

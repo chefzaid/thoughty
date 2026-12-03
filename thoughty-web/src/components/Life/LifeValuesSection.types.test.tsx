@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LifeMetric, LifeValue } from '../../services/api';
 import { getTranslation } from '../../utils/translations';
 import LifeValuesSection from './LifeValuesSection';
-import { metric, t } from './life.test-helpers';
+import { area, metric, t } from './life.test-helpers';
 import { lifeCellKey } from './lifeValues';
 
 const sleep = metric({ id: 10, name: 'Sleep', type: 'duration', frequency: 'day', unit: 'hours', minValue: null, maxValue: 24, labels: [] });
@@ -27,6 +27,7 @@ function renderSection(metrics: LifeMetric[], language: 'en' | 'fr' = 'en', onSa
   const translate = (key: string, params?: Record<string, string | number>) => getTranslation(language, key, params);
   render(
     <LifeValuesSection
+      area={area()}
       metrics={metrics}
       values={new Map(recorded.map((value) => [lifeCellKey(value.metricId, value.period), value]))}
       language={language}

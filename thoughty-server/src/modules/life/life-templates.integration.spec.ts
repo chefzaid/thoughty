@@ -68,7 +68,7 @@ describePostgres('PostgreSQL Life ERP templates', () => {
     const first = await templates.apply(writerId, { language: 'en', areas: choice });
     expect(first).toMatchObject({ areaIds: [], keptAreas: 1, keptMetrics: 1 });
     const second = await templates.apply(writerId, { language: 'en', areas: choice });
-    expect(second).toEqual({ areaIds: [], subAreaIds: [], metricIds: [], keptAreas: 1, keptMetrics: 3 });
+    expect(second).toEqual({ areaIds: [], subAreaIds: [], metricIds: [], scaleIds: [], keptAreas: 1, keptMetrics: 3 });
 
     const detail = await metrics.describeArea(writerId, health.id);
     expect(detail.area).toMatchObject({ name: 'HEALTH', icon: '❤️', description: 'Mine' });
@@ -90,8 +90,8 @@ describePostgres('PostgreSQL Life ERP templates', () => {
     await values.set(writerId, added.metricIds[0], '2026-01', { value: 3 });
     await metrics.create(writerId, work.id, { name: 'Mine', type: 'rating', frequency: 'month' });
 
-    await expect(templates.undo(otherId, added)).resolves.toEqual({ removedAreas: 0, removedSubAreas: 0, removedMetrics: 0, keptMetrics: 0 });
-    await expect(templates.undo(writerId, added)).resolves.toEqual({ removedAreas: 0, removedSubAreas: 1, removedMetrics: 2, keptMetrics: 1 });
+    await expect(templates.undo(otherId, added)).resolves.toEqual({ removedAreas: 0, removedSubAreas: 0, removedMetrics: 0, removedScales: 0, keptMetrics: 0 });
+    await expect(templates.undo(writerId, added)).resolves.toMatchObject({ removedAreas: 0, removedSubAreas: 1, removedMetrics: 2, keptMetrics: 1 });
 
     const left = await areas.list(writerId);
     expect(left.areas.map((area) => [area.name, area.metricCount])).toEqual([['Vida', 1], ['Trabajo', 1]]);
@@ -99,6 +99,6 @@ describePostgres('PostgreSQL Life ERP templates', () => {
 
     await expect(templates.undo(writerId, { ...added, metricIds: [] })).resolves.toMatchObject({ removedAreas: 0 });
     const again = await templates.apply(writerId, { language: 'en', areas: [{ key: 'passions', metrics: [] }] });
-    await expect(templates.undo(writerId, again)).resolves.toEqual({ removedAreas: 1, removedSubAreas: 0, removedMetrics: 0, keptMetrics: 0 });
+    await expect(templates.undo(writerId, again)).resolves.toEqual({ removedAreas: 1, removedSubAreas: 0, removedMetrics: 0, removedScales: 0, keptMetrics: 0 });
   });
 });

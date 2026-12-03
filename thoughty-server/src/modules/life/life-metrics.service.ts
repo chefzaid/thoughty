@@ -2,24 +2,35 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
-import { LifeArea, LifeMetric, LifeSubArea } from '@/database/entities';
+import { LifeArea, LifeMetric, LifeScale, LifeSubArea } from '@/database/entities';
 import {
   CreateLifeMetricDto,
   LIFE_METRIC_LIMIT,
   LIFE_SUB_AREA_LIMIT,
   LifeAreaDetailResponseDto,
   LifeMetricResponseDto,
+  LifeMetricSuccessionResponseDto,
+  SucceedLifeMetricDto,
   UpdateLifeMetricDto,
 } from './dto';
 import { LifeAreasService } from './life-areas.service';
+import { assertLifeDates, datesOf, dayBefore, resolveLifeDates } from './life-dates';
 import { definitionOf, numberOf, resolveDefinition, type LifeMetricDefinition } from './life-metric-definition';
 import { applyOrder, lockList, nextPosition, withNameCheck } from './life-writes';
+
+/** A metric's definition with the scale preset it follows, if any. */
+interface ScaledDefinition {
+  definition: LifeMetricDefinition;
+  scaleId: number | null;
+}
 
 /**
  * The metrics the writer defines in an area (ADR 0029). A change that would read recorded values differently is not
  * an edit: a metric with values keeps its type, frequency and a duration's unit of time (`409
  * LIFE_METRIC_HAS_VALUES`), and a range or options that still hold every value (`409 LIFE_METRIC_VALUES_OUT_OF_RANGE`);
- * its name, words, a number's unit, help, direction, sub-area and place change freely.
+ * its name, words, a number's unit, help, direction, sub-area, dates and place change freely. A real change of
+ * definition is a new metric that succeeds the old one (`succeed`). A rating may follow one of the writer's scale
+ * presets, whose range and words it keeps a copy of.
  */
 @Injectable()
 export class LifeMetricsService {
@@ -34,10 +45,12 @@ export class LifeMetricsService {
     const { area, subAreas } = await this.areas.describe(userId, areaId);
     const metrics = await this.metricRepository.find({ where: { areaId }, order: { position: 'ASC', id: 'ASC' } });
     const counts = await this.valueCounts(metrics.map((metric) => metric.id));
+    // A successor is always in its predecessor's area
+    const successors = new Map(metrics.flatMap((metric) => (metric.replacesMetricId === null ? [] : [[metric.replacesMetricId, metric.id] as const])));
     return {
       area,
       subAreas,
-      metrics: metrics.map((metric) => toLifeMetricResponse(metric, counts.get(metric.id) ?? 0)),
+      metrics: metrics.map((metric) => toLifeMetricResponse(metric, counts.get(metric.id) ?? 0, successors.get(metric.id) ?? null)),
       limits: { subAreas: LIFE_SUB_AREA_LIMIT, metrics: LIFE_METRIC_LIMIT },
     };
   }
@@ -57,14 +70,13 @@ export class LifeMetricsService {
 
   async create(userId: number, areaId: number, dto: CreateLifeMetricDto): Promise<LifeMetricResponseDto> {
     const area = await this.areas.findOwn(userId, areaId);
-    const definition = resolveDefinition(null, dto);
+    const scaled = await this.scaledDefinition(userId, null, dto);
+    const dates = await resolveLifeDates(this.metricRepository.manager, userId, null, dto);
     const subAreaId = await this.checkSubArea(area.id, dto.subAreaId ?? null);
     const metric = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.metricRepository.manager.transaction(async (manager) => {
       await lockList(manager, 'life_metrics', area.id);
       const repository = manager.getRepository(LifeMetric);
-      if (await repository.count({ where: { areaId: area.id } }) >= LIFE_METRIC_LIMIT) {
-        throw apiError(BadRequestException, 'LIFE_METRIC_LIMIT_REACHED', `Metric limit reached (${LIFE_METRIC_LIMIT})`);
-      }
+      await assertRoom(repository, area.id);
       return repository.save(repository.create({
         areaId: area.id,
         subAreaId,
@@ -72,7 +84,10 @@ export class LifeMetricsService {
         helpText: dto.helpText ?? null,
         frequency: dto.frequency,
         direction: dto.direction ?? 'higher',
-        ...storedDefinition(definition),
+        ...storedDefinition(scaled.definition),
+        scaleId: scaled.scaleId,
+        ...dates,
+        replacesMetricId: null,
         position: await nextPosition(manager, 'life_metrics', 'area_id', area.id),
         archivedAt: null,
       }));
@@ -83,7 +98,7 @@ export class LifeMetricsService {
   async update(userId: number, id: number, dto: UpdateLifeMetricDto): Promise<LifeMetricResponseDto> {
     const metric = await this.findOwn(userId, id);
     const current = definitionOf(metric);
-    const definition = resolveDefinition(current, dto);
+    const { definition, scaleId } = await this.scaledDefinition(userId, metric, dto);
     const frequency = dto.frequency ?? metric.frequency;
     const valueCount = (await this.valueCounts([metric.id])).get(metric.id) ?? 0;
     if (valueCount > 0) {
@@ -93,14 +108,64 @@ export class LifeMetricsService {
       }
       await this.assertValuesFit(metric.id, definition);
     }
+    const dates = await resolveLifeDates(this.metricRepository.manager, userId, datesOf(metric), dto);
     if (dto.subAreaId !== undefined) metric.subAreaId = await this.checkSubArea(metric.areaId, dto.subAreaId);
     if (dto.name !== undefined) metric.name = dto.name;
     if (dto.helpText !== undefined) metric.helpText = dto.helpText;
     if (dto.direction !== undefined) metric.direction = dto.direction;
     if (dto.archived !== undefined) metric.archivedAt = dto.archived ? (metric.archivedAt ?? new Date()) : null;
-    Object.assign(metric, storedDefinition(definition), { frequency });
+    Object.assign(metric, storedDefinition(definition), { frequency, scaleId }, dates);
     const saved = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.metricRepository.save(metric));
-    return toLifeMetricResponse(saved, valueCount);
+    const successor = await this.metricRepository.findOne({ where: { replacesMetricId: saved.id }, select: { id: true } });
+    return toLifeMetricResponse(saved, valueCount, successor?.id ?? null);
+  }
+
+  /**
+   * Redefines a metric as a new one that succeeds it (ADR 0029 › Versioning): the new metric takes the old one's place,
+   * from `startsOn`; the old one is archived with its values and definition, and ends the day before (or earlier, if it
+   * already did). A metric has one successor at most (`409 LIFE_METRIC_SUCCEEDED`), and an archived one none
+   * (`409 LIFE_METRIC_ARCHIVED`). The successor may keep the name, as names are unique among tracked metrics only.
+   */
+  async succeed(userId: number, id: number, dto: SucceedLifeMetricDto): Promise<LifeMetricSuccessionResponseDto> {
+    const old = await this.findOwn(userId, id);
+    if (old.archivedAt !== null) throw apiError(ConflictException, 'LIFE_METRIC_ARCHIVED');
+    if (await this.metricRepository.count({ where: { replacesMetricId: old.id } })) throw apiError(ConflictException, 'LIFE_METRIC_SUCCEEDED');
+    const endsOn = dto.endsOn ?? null;
+    assertLifeDates({ startsOn: dto.startsOn, endsOn });
+    // The old metric must have at least one day of its own left
+    assertLifeDates({ startsOn: old.startsOn, endsOn: dayBefore(dto.startsOn) });
+    const scaled = await this.scaledDefinition(userId, null, dto);
+    const subAreaId = dto.subAreaId === undefined ? old.subAreaId : await this.checkSubArea(old.areaId, dto.subAreaId);
+    const valueCount = (await this.valueCounts([old.id])).get(old.id) ?? 0;
+    const [predecessor, successor] = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.metricRepository.manager.transaction(async (manager) => {
+      await lockList(manager, 'life_metrics', old.areaId);
+      const repository = manager.getRepository(LifeMetric);
+      await assertRoom(repository, old.areaId);
+      const oldEnd = old.endsOn !== null && old.endsOn < dto.startsOn ? old.endsOn : dayBefore(dto.startsOn);
+      // Archived first, so its name is free for the successor
+      const archived = await repository.save(Object.assign(old, { archivedAt: new Date(), endsOn: oldEnd, eraId: null }));
+      const created = await repository.save(repository.create({
+        areaId: old.areaId,
+        subAreaId,
+        name: dto.name,
+        helpText: dto.helpText ?? null,
+        frequency: dto.frequency,
+        direction: dto.direction ?? 'higher',
+        ...storedDefinition(scaled.definition),
+        scaleId: scaled.scaleId,
+        startsOn: dto.startsOn,
+        endsOn,
+        eraId: null,
+        replacesMetricId: archived.id,
+        position: archived.position,
+        archivedAt: null,
+      }));
+      return [archived, created] as const;
+    }));
+    return {
+      predecessor: toLifeMetricResponse(predecessor, valueCount, successor.id),
+      successor: toLifeMetricResponse(successor, 0),
+    };
   }
 
   async reorder(userId: number, areaId: number, ids: number[]): Promise<LifeAreaDetailResponseDto> {
@@ -141,6 +206,32 @@ export class LifeMetricsService {
     return subAreaId;
   }
 
+  /**
+   * The definition `changes` give `metric` (none for a new one), with the scale preset it follows: a rating given a
+   * preset (or keeping one) takes the preset's range and words over any sent; another type, or `scaleId: null`, follows
+   * none and keeps the words it has. A preset of another writer's is `404 LIFE_SCALE_NOT_FOUND`, and one on another
+   * type `400 LIFE_METRIC_SCALE_INVALID`.
+   */
+  private async scaledDefinition(
+    userId: number,
+    metric: LifeMetric | null,
+    changes: CreateLifeMetricDto | UpdateLifeMetricDto,
+  ): Promise<ScaledDefinition> {
+    const type = changes.type ?? metric?.type ?? 'rating';
+    const scaleId = changes.scaleId !== undefined ? changes.scaleId : (metric?.scaleId ?? null);
+    const current = metric ? definitionOf(metric) : null;
+    if (scaleId === null || (changes.scaleId === undefined && type !== 'rating')) {
+      return { definition: resolveDefinition(current, changes), scaleId: null };
+    }
+    if (type !== 'rating') {
+      throw apiError(BadRequestException, 'LIFE_METRIC_SCALE_INVALID', 'Only a rating follows a scale preset');
+    }
+    const scale = await this.metricRepository.manager.getRepository(LifeScale).findOne({ where: { id: scaleId, userId } });
+    if (!scale) throw apiError(NotFoundException, 'LIFE_SCALE_NOT_FOUND');
+    const definition = resolveDefinition(current, { ...changes, minValue: scale.minValue, maxValue: scale.maxValue, labels: scale.labels });
+    return { definition, scaleId: scale.id };
+  }
+
   /** Refuses a range that would leave a recorded number outside it, or options that leave out a recorded choice. */
   private async assertValuesFit(metricId: number, definition: LifeMetricDefinition): Promise<void> {
     const [{ outside }] = (await this.metricRepository.query(
@@ -166,7 +257,14 @@ export function storedDefinition(definition: LifeMetricDefinition): Pick<LifeMet
   };
 }
 
-export function toLifeMetricResponse(metric: LifeMetric, valueCount: number): LifeMetricResponseDto {
+/** Refuses one more metric in a full area (`400 LIFE_METRIC_LIMIT_REACHED`), archived ones counted. */
+async function assertRoom(repository: Repository<LifeMetric>, areaId: number): Promise<void> {
+  if (await repository.count({ where: { areaId } }) >= LIFE_METRIC_LIMIT) {
+    throw apiError(BadRequestException, 'LIFE_METRIC_LIMIT_REACHED', `Metric limit reached (${LIFE_METRIC_LIMIT})`);
+  }
+}
+
+export function toLifeMetricResponse(metric: LifeMetric, valueCount: number, replacedByMetricId: number | null = null): LifeMetricResponseDto {
   return {
     id: metric.id,
     areaId: metric.areaId,
@@ -180,6 +278,12 @@ export function toLifeMetricResponse(metric: LifeMetric, valueCount: number): Li
     maxValue: numberOf(metric.maxValue),
     unit: metric.unit,
     labels: metric.labels ?? [],
+    scaleId: metric.scaleId ?? null,
+    startsOn: metric.startsOn ?? null,
+    endsOn: metric.endsOn ?? null,
+    eraId: metric.eraId ?? null,
+    replacesMetricId: metric.replacesMetricId ?? null,
+    replacedByMetricId,
     position: metric.position,
     archived: metric.archivedAt !== null,
     valueCount,

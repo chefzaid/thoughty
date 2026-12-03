@@ -7,11 +7,14 @@ interface DownloadQueryRunner {
  * The writer's Life ERP data for their data download (ADR 0029): every area in their order, archived ones included,
  * with its sub-areas and its metrics, each metric with its definition (a choice's options in `labels`) and every value
  * it holds: `value` (a number, or a choice's option key), `text` (a text metric's words) or `notApplicable`. A period
- * without a value has no data and is not listed. `periodStart` is the period's first day (a week's Monday).
+ * without a value has no data and is not listed. `periodStart` is the period's first day (a week's Monday). Areas and
+ * metrics carry the days they are tracked between (`startsOn`, `endsOn`) and the life era those come from (`eraId`); a
+ * metric the scale preset it follows (`scaleId`) and the metric it succeeds (`replacesMetricId`).
  */
 export async function collectLifeErpForDownload(runner: DownloadQueryRunner, userId: number) {
   return (await runner.query(
     `SELECT a.id, a.name, a.icon, a.color, a.description, a.position, a.archived_at AS "archivedAt",
+            to_char(a.starts_on, 'YYYY-MM-DD') AS "startsOn", to_char(a.ends_on, 'YYYY-MM-DD') AS "endsOn", a.era_id AS "eraId",
             a.created_at AS "createdAt", a.updated_at AS "updatedAt",
             (SELECT COALESCE(json_agg(json_build_object('id', s.id, 'name', s.name, 'position', s.position, 'createdAt', s.created_at)
                                       ORDER BY s.position, s.id), '[]'::json)
@@ -19,7 +22,9 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
             (SELECT COALESCE(json_agg(json_build_object(
                       'id', m.id, 'subAreaId', m.sub_area_id, 'name', m.name, 'helpText', m.help_text, 'type', m.type,
                       'frequency', m.frequency, 'direction', m.direction, 'minValue', m.min_value, 'maxValue', m.max_value,
-                      'unit', m.unit, 'labels', m.labels, 'position', m.position, 'archivedAt', m.archived_at,
+                      'unit', m.unit, 'labels', m.labels, 'scaleId', m.scale_id, 'position', m.position, 'archivedAt', m.archived_at,
+                      'startsOn', to_char(m.starts_on, 'YYYY-MM-DD'), 'endsOn', to_char(m.ends_on, 'YYYY-MM-DD'), 'eraId', m.era_id,
+                      'replacesMetricId', m.replaces_metric_id,
                       'createdAt', m.created_at, 'updatedAt', m.updated_at,
                       'values', (SELECT COALESCE(json_agg(json_build_object(
                                           'periodStart', to_char(v.period_start, 'YYYY-MM-DD'),
@@ -32,6 +37,15 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
        FROM life_areas a
       WHERE a.user_id = $1
       ORDER BY a.position, a.id`,
+    [userId],
+  )) as Array<Record<string, unknown>>;
+}
+
+/** The writer's scale presets for their data download, by name: each with its range and words. */
+export async function collectLifeScalesForDownload(runner: DownloadQueryRunner, userId: number) {
+  return (await runner.query(
+    `SELECT id, name, min_value AS "minValue", max_value AS "maxValue", labels, created_at AS "createdAt", updated_at AS "updatedAt"
+       FROM life_scales WHERE user_id = $1 ORDER BY LOWER(name), id`,
     [userId],
   )) as Array<Record<string, unknown>>;
 }

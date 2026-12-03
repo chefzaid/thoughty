@@ -2,6 +2,7 @@ import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsOptional, IsString, Matches, MaxLength, MinLength, ValidateIf } from 'class-validator';
 import { StrictBoolean, StrictInt } from '@/common/validation';
+import { EndsOnResponse, EraIdResponse, LifeDateProperty, LifeEraProperty, StartsOnResponse } from './life-dates';
 import { COLOR_PATTERN, isSet, optionalText, trim, upperColor } from './life-text';
 
 /** How many areas one writer can keep, archived ones included. */
@@ -43,6 +44,15 @@ export class CreateLifeAreaDto {
   @IsString()
   @MaxLength(LIFE_AREA_DESCRIPTION_MAX_LENGTH)
   description?: string | null;
+
+  @LifeDateProperty('The first day the area is tracked; null for no start. Its metrics’ periods before it are not missing')
+  startsOn?: string | null;
+
+  @LifeDateProperty('The last day the area is tracked; null while it goes on')
+  endsOn?: string | null;
+
+  @LifeEraProperty()
+  eraId?: number | null;
 }
 
 /** The fields to change, and whether the area is archived; the others stay as they are. */
@@ -90,6 +100,15 @@ export class LifeAreaResponseDto {
 
   @ApiProperty({ example: 0, description: 'Its place among the writer’s areas, from 0' })
   position!: number;
+
+  @StartsOnResponse()
+  startsOn!: string | null;
+
+  @EndsOnResponse()
+  endsOn!: string | null;
+
+  @EraIdResponse()
+  eraId!: number | null;
 
   @ApiProperty({ example: false })
   archived!: boolean;

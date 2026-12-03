@@ -1,22 +1,27 @@
 import { useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { useLifeEraList } from '../LifeEras/useLifeEras';
 import PageHeader from '../PageHeader/PageHeader';
 import type { LifeMetricChanges } from '../../services/api';
 import { getPathForView } from '../../types';
 import { resolveLanguage } from '../../utils/language';
+import { datesText } from './lifeDates';
 import LifeMetricList from './LifeMetricList';
 import type { LifePageProps } from './LifeOverviewPage';
 import LifeSubAreas from './LifeSubAreas';
 import LifeValuesSection from './LifeValuesSection';
-import { useLifeActions, useLifeArea, useLifeValueSave, useLifeValues } from './useLife';
+import { useLifeActions, useLifeArea, useLifeScales, useLifeValueSave, useLifeValues } from './useLife';
 import './Life.css';
 
 interface LifeAreaPageProps extends LifePageProps {
   readonly areaId: number;
 }
 
-/** `/life/<area>`: one area's sub-areas and metrics, set up here, and the grids of their values. */
+/**
+ * `/life/<area>`: one area's sub-areas and metrics, set up here, and the grids of their values. The area's and each
+ * metric's dates (their own, or a life era's) say which periods are tracked.
+ */
 function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: LifeAreaPageProps) {
   const language = resolveLanguage(rawLanguage);
   const navigate = useNavigate();
@@ -24,6 +29,9 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
   const values = useLifeValues(areaId);
   const actions = useLifeActions();
   const saveValue = useLifeValueSave(areaId);
+  const scales = useLifeScales();
+  const { eras } = useLifeEraList();
+  const eraName = (id: number | null) => (id === null ? null : eras.find((era) => era.id === id)?.name ?? null);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const back = { label: t('lifeAllAreas'), onClick: () => navigate(getPathForView('life')) };
@@ -51,6 +59,7 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
 
   const { area, subAreas, metrics, limits } = detail.data;
   const accent = area.color ? ({ '--life-accent': area.color } as CSSProperties) : undefined;
+  const areaDates = datesText(area, language, t, eraName(area.eraId));
   return (
     <div className={`life-page ${theme}`} style={accent}>
       <PageHeader
@@ -61,6 +70,7 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
         theme={theme}
       />
       {area.archived && <p className="life-muted">{t('lifeAreaArchivedNote')}</p>}
+      {areaDates && <p className="life-muted">{areaDates}</p>}
       <p className="sr-only" role="status" aria-live="polite">{status}</p>
       {error && <p className="life-error" role="alert">{error}</p>}
 
@@ -70,17 +80,20 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
           <button type="button" className="life-button" onClick={() => void values.refetch()}>{t('lifeRetry')}</button>
         </div>
       ) : values.data && (
-        <LifeValuesSection metrics={metrics} values={values.data} language={language} onSave={saveValue} onReport={report} t={t} />
+        <LifeValuesSection area={area} metrics={metrics} values={values.data} language={language} onSave={saveValue} onReport={report} t={t} />
       )}
       <LifeMetricList
         metrics={metrics}
         subAreas={subAreas}
+        scales={scales.data?.scales ?? []}
+        eras={eras}
         limit={limits.metrics}
         language={language}
         onCreate={(draft) => actions.createMetric(area.id, draft)}
         onUpdate={(id, changes: LifeMetricChanges) => actions.updateMetric(id, changes)}
         onReorder={(ids) => actions.reorderMetrics(area.id, ids)}
         onDelete={actions.deleteMetric}
+        onSucceed={actions.succeedMetric}
         onReport={report}
         theme={theme}
         t={t}

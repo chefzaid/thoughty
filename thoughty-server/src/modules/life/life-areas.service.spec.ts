@@ -27,6 +27,19 @@ describe('LifeAreasService', () => {
     expect(areas.repository.find).toHaveBeenCalledWith({ where: { userId: 7 }, order: { position: 'ASC', id: 'ASC' } });
   });
 
+  it('tracks an area between dates, typed or from a life era, and lets the era go when dates are typed', async () => {
+    const created = await service.create(7, { name: 'Company X', startsOn: '2019-03-01', endsOn: '2021-08-31' });
+    expect(created).toMatchObject({ startsOn: '2019-03-01', endsOn: '2021-08-31', eraId: null });
+
+    areas.repository.findOne
+      .mockResolvedValueOnce(healthArea({ startsOn: '2019-03-01', endsOn: null, eraId: 4 }))
+      .mockResolvedValueOnce(healthArea({ startsOn: '2019-03-01', endsOn: null, eraId: 4 }));
+    await expect(service.update(7, 3, { name: 'Health' })).resolves.toMatchObject({ startsOn: '2019-03-01', eraId: 4 });
+    await expect(service.update(7, 3, { endsOn: '2025-12-31' })).resolves.toMatchObject({ startsOn: '2019-03-01', endsOn: '2025-12-31', eraId: null });
+    areas.repository.findOne.mockResolvedValueOnce(healthArea());
+    await expectApiError(service.update(7, 3, { startsOn: '2026-01-02', endsOn: '2026-01-01' }), BadRequestException, 'LIFE_DATES_INVALID');
+  });
+
   it('answers another writer’s area as not found', async () => {
     areas.repository.findOne.mockResolvedValue(null);
     await expectApiError(service.findOwn(8, 3), NotFoundException, 'LIFE_AREA_NOT_FOUND');

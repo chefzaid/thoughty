@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
+import { useLifeEraList } from '../LifeEras/useLifeEras';
 import PageHeader from '../PageHeader/PageHeader';
 import type { LifeArea, LifeAreaDraft, LifeTemplateApplied } from '../../services/api';
 import type { TranslationFunction } from '../../types';
@@ -11,6 +12,7 @@ import LifeAreaCard from './LifeAreaCard';
 import LifeAreaForm from './LifeAreaForm';
 import { reorderWithin } from './lifeOrder';
 import LifeReorderHandle, { LifeReorderHelp } from './LifeReorder';
+import LifeScales from './LifeScales';
 import LifeSetup from './LifeSetup';
 import LifeSetupNotice from './LifeSetupNotice';
 import type { LifeSetupLocationState } from './LifeSetupPage';
@@ -28,12 +30,14 @@ export interface LifePageProps {
  * `/life`: the writer's areas of life in their order, each opening its own page. Areas are added, edited, moved
  * (dragged, or with the arrow keys on their handle), archived and deleted here; archived ones wait in their own list.
  * A writer with nothing set up is walked through the templates (`LifeSetup`); once one is applied, here or from
- * `/life/setup`, a notice says what it added and can take it back.
+ * `/life/setup`, a notice says what it added and can take it back. The writer's scale presets, which ratings share,
+ * are kept here too.
  */
 function LifeOverviewPage({ theme = 'dark', language: rawLanguage, t }: LifePageProps) {
   const language = resolveLanguage(rawLanguage);
   const areas = useLifeAreas();
   const actions = useLifeActions();
+  const { eras } = useLifeEraList();
   const location = useLocation();
   const navigate = useNavigate();
   const [applied, setApplied] = useState<LifeTemplateApplied | null>(() => (location.state as LifeSetupLocationState | null)?.lifeApplied ?? null);
@@ -121,7 +125,7 @@ function LifeOverviewPage({ theme = 'dark', language: rawLanguage, t }: LifePage
       {error && <p className="life-error" role="alert">{error}</p>}
       {applied && <LifeSetupNotice applied={applied} onDismiss={() => setApplied(null)} language={language} t={t} />}
       {isFull && <p className="life-muted">{t('lifeAreaLimit', { limit: areas.data.limit })}</p>}
-      {form === 'add' && <LifeAreaForm onSubmit={(draft) => save(draft)} onCancel={() => setForm(null)} t={t} />}
+      {form === 'add' && <LifeAreaForm eras={eras} onSubmit={(draft) => save(draft)} onCancel={() => setForm(null)} t={t} />}
 
       {areas.isPending && <p className="life-muted" role="status">{t('lifeLoading')}</p>}
       {areas.isError && (
@@ -146,7 +150,7 @@ function LifeOverviewPage({ theme = 'dark', language: rawLanguage, t }: LifePage
             {active.map((area, index) => (
               <li key={area.id} {...(form === area.id ? {} : dragProps(index))}>
                 {form === area.id
-                  ? <LifeAreaForm area={area} onSubmit={(draft) => save(draft, area)} onCancel={() => setForm(null)} t={t} />
+                  ? <LifeAreaForm area={area} eras={eras} onSubmit={(draft) => save(draft, area)} onCancel={() => setForm(null)} t={t} />
                   : card(area, index)}
               </li>
             ))}
@@ -163,6 +167,8 @@ function LifeOverviewPage({ theme = 'dark', language: rawLanguage, t }: LifePage
           </ul>
         </section>
       )}
+
+      {all.length > 0 && <LifeScales language={language} onReport={report} theme={theme} t={t} />}
 
       <ConfirmModal
         isOpen={pendingDelete !== null}

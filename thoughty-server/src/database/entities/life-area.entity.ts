@@ -35,6 +35,18 @@ export class LifeArea {
   @Column({ type: 'integer', default: 0 })
   position: number;
 
+  /** `YYYY-MM-DD`, the first day it is tracked; null for no start. Its periods before it do not count as missing. */
+  @Column({ name: 'starts_on', type: 'date', nullable: true })
+  startsOn: string | null;
+
+  /** `YYYY-MM-DD`, the last day it is tracked; null while it goes on. */
+  @Column({ name: 'ends_on', type: 'date', nullable: true })
+  endsOn: string | null;
+
+  /** The life era its dates come from, kept in step with it; null for dates of its own. */
+  @Column({ name: 'era_id', type: 'integer', nullable: true })
+  eraId: number | null;
+
   /** When the writer archived it; null while it is tracked. */
   @Column({ name: 'archived_at', type: 'timestamptz', nullable: true })
   archivedAt: Date | null;

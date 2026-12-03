@@ -82,7 +82,24 @@ const article: HelpArticle = {
       },
       paragraphs: [
         'Renommer une option garde les valeurs saisies avec elle. Une option utilisée ne peut pas être retirée tant que ses valeurs ne sont pas changées.',
-        'Dès qu’un indicateur a des valeurs, son type, sa fréquence et l’unité d’une durée ne changent plus. Archivez un indicateur que vous ne suivez plus : ses valeurs sont conservées.',
+        'Dès qu’un indicateur a des valeurs, son type, sa fréquence et l’unité d’une durée ne changent plus : redéfinissez-le pour les changer. Archivez un indicateur que vous ne suivez plus : ses valeurs sont conservées.',
+      ],
+    },
+    {
+      heading: 'Partager une échelle entre plusieurs notes',
+      steps: [
+        'Sur la page Suivi de vie, sous **Échelles**, appuyez sur **Ajouter une échelle**.',
+        'Saisissez un **Nom**, choisissez la **Note la plus basse** et la **Note la plus haute**, écrivez un mot pour chaque note si vous le souhaitez, puis appuyez sur **Ajouter l’échelle**.',
+        'Dans le formulaire d’une note, choisissez l’échelle sous **Échelle**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-scales',
+        alt: 'La section Échelles avec deux échelles, Qualité et Stress, chacune de 1 à 5 avec un mot pour chaque note et suivie par un indicateur, avec les boutons modifier et supprimer.',
+        caption: 'Les échelles que vos notes partagent.',
+      },
+      paragraphs: [
+        'Une note qui suit une échelle en prend les notes et les mots. Modifiez l’échelle et chaque note qui la suit change avec elle ; un changement qui laisserait de côté une note déjà saisie est refusé. Supprimez une échelle et ses notes gardent ses notes et ses mots comme les leurs.',
+        'Les modèles ajoutent à vos échelles celles qu’utilisent leurs notes, comme Qualité ou Stress.',
       ],
     },
     {
@@ -110,14 +127,48 @@ const article: HelpArticle = {
         caption: 'Les indicateurs quotidiens, un mois à la fois.',
       },
     },
+    {
+      heading: 'Suivre entre deux dates',
+      steps: [
+        'Dans le formulaire d’un domaine ou d’un indicateur, sous **Quand il est suivi**, choisissez **Entre deux dates** et remplissez **Du**, **Au** ou les deux, ou choisissez **Pendant une période de vie** et la **Période de vie**.',
+        'Appuyez sur **Enregistrer**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-dates',
+        alt: 'La partie Quand il est suivi du formulaire d’un indicateur : Pendant une période de vie est choisi, avec la période Les années Lisbonne.',
+        caption: 'Un indicateur suivi pendant une période de vie.',
+      },
+      paragraphs: [
+        'Les périodes hors des dates ne sont pas manquantes : les grilles les montrent hachurées, sans champ, et seulement les années que les dates touchent. Un indicateur n’est suivi que tant que son domaine l’est.',
+        'Les dates prises d’une période de vie la suivent : modifiez la période dans votre profil et elles bougent avec elle. Si vous supprimez la période, elles gardent ses dernières dates.',
+        'Une valeur déjà saisie hors des dates est conservée, montrée hachurée, et reste modifiable.',
+      ],
+    },
+    {
+      heading: 'Redéfinir un indicateur',
+      steps: [
+        'Pour donner à un indicateur qui a des valeurs une nouvelle échelle, un nouveau type ou une nouvelle fréquence, appuyez sur son bouton **Redéfinir**.',
+        'Changez ce qu’il faut, et choisissez le jour sous **Nouvelle définition à partir du**.',
+        'Appuyez sur **Redéfinir**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-redefined',
+        alt: 'La grille de Bonheur, noté sur 5 depuis mars 2026 : les mois de 2025, de janvier et de février 2026 montrent en grisé des notes sur 10 de l’ancien Bonheur, et la légende le dit.',
+        caption: 'Les notes d’avant, en grisé, sur leur propre échelle.',
+      },
+      paragraphs: [
+        'L’ancien indicateur est archivé avec ses valeurs, qui gardent leur échelle et leurs mots, et s’arrête la veille. Le nouveau prend sa place et peut garder son nom.',
+        'Quand les deux sont suivis à la même fréquence, la nouvelle grille montre en grisé les valeurs d’avant, avant le jour où elle commence. Elles ne sont jamais converties à la nouvelle échelle.',
+      ],
+    },
   ],
   tips: [
     'Les modèles sont écrits dans la langue de l’application au moment où vous les ajoutez. Leurs indicateurs d’argent sont en € en français et en espagnol, et en $ en anglais : changez l’unité de l’indicateur si vous utilisez une autre devise.',
     'Vos valeurs suivent le floutage de confidentialité, et elles font partie du téléchargement de vos données.',
   ],
   limits: [
-    'Vous pouvez avoir jusqu’à 50 domaines, et 20 sous-domaines et 100 indicateurs par domaine.',
-    'Les échelles partagées entre indicateurs, les dates de début et de fin, la redéfinition d’un indicateur, les bilans et les graphiques viendront ensuite.',
+    'Vous pouvez avoir jusqu’à 50 domaines, 20 sous-domaines et 100 indicateurs par domaine, et 50 échelles.',
+    'Les bilans et les graphiques viendront ensuite.',
   ],
 };
 

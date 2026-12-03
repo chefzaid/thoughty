@@ -1,13 +1,19 @@
 import type { components } from '../../src/generated/openapi';
-import { definitionOf, fits, periodFits, type MetricDraft } from './mockApp.life-definitions';
+import { fits, periodFits, type MetricDraft } from './mockApp.life-definitions';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
+import { handleLifeScaleRoutes, mockDates, mockScaledDefinition, refused, succeedMockMetric, type MockLifeScale } from './mockApp.routes.lifeScales';
 import { handleLifeTemplateRoutes } from './mockApp.routes.lifeTemplates';
 
 type Schemas = components['schemas'];
 type LifeArea = Schemas['LifeAreaResponseDto'];
-export type MockLifeArea = Omit<LifeArea, 'metricCount'>;
+type LifeMetric = Schemas['LifeMetricResponseDto'];
+/** The dates an area or a metric is tracked between, and the life era they follow: none unless given. */
+type Dated = 'startsOn' | 'endsOn' | 'eraId';
+export type MockLifeArea = Omit<LifeArea, 'metricCount' | Dated> & Partial<Pick<LifeArea, Dated>>;
 export type MockLifeSubArea = Schemas['LifeSubAreaResponseDto'];
-export type MockLifeMetric = Omit<Schemas['LifeMetricResponseDto'], 'valueCount'>;
+/** A metric as kept; its dates, scale preset and the metric it succeeds are none unless given. */
+export type MockLifeMetric = Omit<LifeMetric, 'valueCount' | 'replacedByMetricId' | Dated | 'scaleId' | 'replacesMetricId'>
+  & Partial<Pick<LifeMetric, Dated | 'scaleId' | 'replacesMetricId'>>;
 export type MockLifeValue = Schemas['LifeValueResponseDto'];
 
 /** The writer's Life tracking (ADR 0029), as the API keeps it; counts are worked out when answered. */
@@ -16,6 +22,7 @@ export interface MockLifeState {
   subAreas: MockLifeSubArea[];
   metrics: MockLifeMetric[];
   values: MockLifeValue[];
+  scales: MockLifeScale[];
 }
 
 export type MockLifeOptions = Partial<MockLifeState>;
@@ -23,7 +30,13 @@ export type MockLifeOptions = Partial<MockLifeState>;
 export const MOCK_LIFE_LIMITS = { areas: 50, subAreas: 20, metrics: 100 } as const;
 
 export function createMockLifeState(options: MockLifeOptions = {}): MockLifeState {
-  return structuredClone({ areas: [], subAreas: [], metrics: [], values: [], ...options });
+  const life = structuredClone({ areas: [], subAreas: [], metrics: [], values: [], scales: [], ...options });
+  const none = { startsOn: null, endsOn: null, eraId: null };
+  return {
+    ...life,
+    areas: life.areas.map((area) => ({ ...none, ...area })),
+    metrics: life.metrics.map((metric) => ({ ...none, scaleId: null, replacesMetricId: null, ...metric })),
+  };
 }
 
 const clean = (value: string | null | undefined) => (value?.trim() ? value.trim() : null);
@@ -32,12 +45,21 @@ const byPosition = <T extends { position: number; id: number }>(items: readonly 
 const sameName = (left: string, right: string) => left.toLowerCase() === right.toLowerCase();
 
 function areaOf(life: MockLifeState, area: MockLifeArea): LifeArea {
-  return { ...area, metricCount: life.metrics.filter((metric) => metric.areaId === area.id && !metric.archived).length };
+  return { startsOn: null, endsOn: null, eraId: null, ...area, metricCount: life.metrics.filter((metric) => metric.areaId === area.id && !metric.archived).length };
 }
 
-function metricOf(life: MockLifeState, metric: MockLifeMetric): Schemas['LifeMetricResponseDto'] {
-  return { ...metric, valueCount: life.values.filter((value) => value.metricId === metric.id).length };
+function metricOf(life: MockLifeState, metric: MockLifeMetric): LifeMetric {
+  return {
+    startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null,
+    ...metric,
+    valueCount: life.values.filter((value) => value.metricId === metric.id).length,
+    replacedByMetricId: life.metrics.find((other) => other.replacesMetricId === metric.id)?.id ?? null,
+  };
 }
+
+/** Names are unique among an area's tracked metrics: an archived one may share its successor's. */
+const nameTaken = (life: MockLifeState, areaId: number, name: string, exceptId: number | null) =>
+  life.metrics.some((metric) => metric.areaId === areaId && metric.id !== exceptId && !metric.archived && sameName(metric.name, name));
 
 function detailOf(life: MockLifeState, area: MockLifeArea): Schemas['LifeAreaDetailResponseDto'] {
   return {
@@ -63,10 +85,13 @@ const areaRoutes: [string, RegExp, Handler][] = [
     const life = state.life;
     if (life.areas.length >= MOCK_LIFE_LIMITS.areas) return fulfillApiError(route, 400, 'LIFE_AREA_LIMIT_REACHED', 'Area limit reached');
     if (life.areas.some((area) => sameName(area.name, draft.name.trim()))) return fulfillApiError(route, 409, 'LIFE_AREA_NAME_TAKEN', 'An area with this name already exists');
+    const dates = mockDates(state, null, draft);
+    if (refused(dates)) return fulfillApiError(route, dates.status, dates.code, 'These dates are not valid');
     const now = new Date().toISOString();
     const area: MockLifeArea = {
       id: nextId(life.areas), name: draft.name.trim(), icon: clean(draft.icon), color: clean(draft.color)?.toUpperCase() ?? null,
-      description: clean(draft.description), position: Math.max(-1, ...life.areas.map((item) => item.position)) + 1, archived: false, createdAt: now, updatedAt: now,
+      description: clean(draft.description), position: Math.max(-1, ...life.areas.map((item) => item.position)) + 1, ...dates,
+      archived: false, createdAt: now, updatedAt: now,
     };
     life.areas.push(area);
     await fulfillJson(route, areaOf(life, area), { status: 201 });
@@ -85,8 +110,11 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
     const changes = request.postDataJSON() as Schemas['UpdateLifeAreaDto'];
     const name = changes.name?.trim() ?? area.name;
     if (state.life.areas.some((other) => other.id !== area.id && sameName(other.name, name))) return fulfillApiError(route, 409, 'LIFE_AREA_NAME_TAKEN', 'An area with this name already exists');
+    const dates = mockDates(state, area, changes);
+    if (refused(dates)) return fulfillApiError(route, dates.status, dates.code, 'These dates are not valid');
     Object.assign(area, {
       name,
+      ...dates,
       ...(changes.icon === undefined ? {} : { icon: clean(changes.icon) }),
       ...(changes.color === undefined ? {} : { color: clean(changes.color)?.toUpperCase() ?? null }),
       ...(changes.description === undefined ? {} : { description: clean(changes.description) }),
@@ -119,13 +147,15 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
     const siblings = life.metrics.filter((metric) => metric.areaId === area.id);
     if (siblings.length >= MOCK_LIFE_LIMITS.metrics) return fulfillApiError(route, 400, 'LIFE_METRIC_LIMIT_REACHED', 'Metric limit reached for this area');
     if (draft.subAreaId && !life.subAreas.some((subArea) => subArea.id === draft.subAreaId && subArea.areaId === area.id)) return fulfillApiError(route, 404, 'LIFE_SUB_AREA_NOT_FOUND', 'Sub-area not found in this area');
-    const definition = definitionOf(draft);
-    if (!definition) return fulfillApiError(route, 400, 'LIFE_METRIC_SCALE_INVALID', 'This scale or range is not valid for the metric');
-    if (siblings.some((metric) => sameName(metric.name, draft.name.trim()))) return fulfillApiError(route, 409, 'LIFE_METRIC_NAME_TAKEN', 'A metric with this name already exists in this area');
+    const scaled = mockScaledDefinition(life, draft);
+    if (refused(scaled)) return fulfillApiError(route, scaled.status, scaled.code, 'This scale or range is not valid for the metric');
+    const dates = mockDates(state, null, draft);
+    if (refused(dates)) return fulfillApiError(route, dates.status, dates.code, 'These dates are not valid');
+    if (nameTaken(life, area.id, draft.name.trim(), null)) return fulfillApiError(route, 409, 'LIFE_METRIC_NAME_TAKEN', 'A metric with this name already exists in this area');
     const metric: MockLifeMetric = {
       id: nextId(life.metrics), areaId: area.id, subAreaId: draft.subAreaId ?? null, name: draft.name.trim(), helpText: clean(draft.helpText),
-      frequency: draft.frequency, direction: draft.direction ?? 'higher', ...definition,
-      position: Math.max(-1, ...siblings.map((item) => item.position)) + 1, archived: false,
+      frequency: draft.frequency, direction: draft.direction ?? 'higher', ...scaled.definition, scaleId: scaled.scaleId, ...dates,
+      replacesMetricId: null, position: Math.max(-1, ...siblings.map((item) => item.position)) + 1, archived: false,
     };
     life.metrics.push(metric);
     await fulfillJson(route, metricOf(life, metric), { status: 201 });
@@ -166,8 +196,11 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
   const changes = request.postDataJSON() as Partial<MetricDraft>;
   const life = state.life;
   const values = life.values.filter((value) => value.metricId === metric.id);
-  const definition = definitionOf({ ...changes, type: changes.type ?? metric.type }, metric);
-  if (!definition) return fulfillApiError(route, 400, 'LIFE_METRIC_SCALE_INVALID', 'This scale or range is not valid for the metric');
+  const scaled = mockScaledDefinition(life, changes, metric);
+  if (refused(scaled)) return fulfillApiError(route, scaled.status, scaled.code, 'This scale or range is not valid for the metric');
+  const { definition } = scaled;
+  const dates = mockDates(state, metric, changes);
+  if (refused(dates)) return fulfillApiError(route, dates.status, dates.code, 'These dates are not valid');
   const typeChanges = definition.type !== metric.type || (definition.type === 'duration' && definition.unit !== metric.unit);
   if (values.length > 0 && (typeChanges || (changes.frequency !== undefined && changes.frequency !== metric.frequency))) {
     return fulfillApiError(route, 409, 'LIFE_METRIC_HAS_VALUES', 'A metric with values cannot change its type, frequency or unit of time');
@@ -176,11 +209,14 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
     return fulfillApiError(route, 409, 'LIFE_METRIC_VALUES_OUT_OF_RANGE', 'Some of the metric’s values fall outside this range or these options');
   }
   const name = changes.name?.trim() ?? metric.name;
-  if (life.metrics.some((other) => other.areaId === metric.areaId && other.id !== metric.id && sameName(other.name, name))) {
+  const archived = changes.archived ?? metric.archived;
+  if (!archived && nameTaken(life, metric.areaId, name, metric.id)) {
     return fulfillApiError(route, 409, 'LIFE_METRIC_NAME_TAKEN', 'A metric with this name already exists in this area');
   }
   Object.assign(metric, {
     ...definition,
+    scaleId: scaled.scaleId,
+    ...dates,
     name,
     ...(changes.frequency === undefined ? {} : { frequency: changes.frequency }),
     ...(changes.subAreaId === undefined ? {} : { subAreaId: changes.subAreaId }),
@@ -213,6 +249,7 @@ export async function handleLifeRoutes(context: RouteContext): Promise<boolean> 
   const { route, request, pathname, state } = context;
   if (!pathname.startsWith('/api/life/')) return false;
   if (await handleLifeTemplateRoutes(context)) return true;
+  if (await handleLifeScaleRoutes(context)) return true;
   const method = request.method();
 
   for (const [verb, pattern, handle] of areaRoutes) {
@@ -240,6 +277,13 @@ export async function handleLifeRoutes(context: RouteContext): Promise<boolean> 
     return true;
   }
 
+  const successorMatch = /^\/api\/life\/metrics\/(\d+)\/successor$/.exec(pathname);
+  if (successorMatch && method === 'POST') {
+    const old = state.life.metrics.find((item) => item.id === Number(successorMatch[1]));
+    if (old) await succeedMockMetric(context, old, (item) => metricOf(state.life, item));
+    else await fulfillApiError(route, 404, 'LIFE_METRIC_NOT_FOUND', 'Metric not found');
+    return true;
+  }
   const metricMatch = /^\/api\/life\/metrics\/(\d+)(?:\/values\/([^/]+))?$/.exec(pathname);
   if (!metricMatch) return false;
   const metric = state.life.metrics.find((item) => item.id === Number(metricMatch[1]));

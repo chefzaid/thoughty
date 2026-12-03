@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
 import { LifeEra } from '@/database/entities';
+import { followLifeEra } from '@/modules/life/life-dates';
 import {
   CreateLifeEraDto,
   LIFE_ERA_LIMIT,
@@ -18,7 +19,8 @@ const UNIQUE_VIOLATION = '23505';
 /**
  * The writer's life eras. Entries belong to an era by their date, so changing or deleting one changes
  * what the journal lists for it: the cached entry lists are dropped, and saved searches filtered by a
- * deleted era widen to every date, as they do when their diary is deleted.
+ * deleted era widen to every date, as they do when their diary is deleted. Life tracking areas and metrics that take
+ * their dates from an era follow its changes, and keep its last dates once it is deleted (ADR 0029).
  */
 @Injectable()
 export class LifeErasService {
@@ -84,7 +86,12 @@ export class LifeErasService {
     if (dto.note !== undefined) era.note = dto.note;
     assertDateRange(era.startDate, era.endDate);
 
-    const saved = await this.withNameCheck(() => this.lifeEraRepository.save(era));
+    // The Life tracking areas and metrics that follow the era take its new dates in the same write
+    const saved = await this.withNameCheck(() => this.lifeEraRepository.manager.transaction(async (manager) => {
+      const written = await manager.getRepository(LifeEra).save(era);
+      await followLifeEra(manager, written);
+      return written;
+    }));
     return toLifeEraResponse(saved);
   }
 

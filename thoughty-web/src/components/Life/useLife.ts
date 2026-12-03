@@ -9,6 +9,8 @@ import {
   type LifeMetric,
   type LifeMetricChanges,
   type LifeMetricDraft,
+  type LifeMetricSuccessorDraft,
+  type LifeScaleDraft,
   type LifeTemplateAdded,
   type LifeTemplateApplication,
   type LifeValueInput,
@@ -19,6 +21,7 @@ import { lifeCellKey, type LifeCellValue } from './lifeValues';
 
 export const LIFE_QUERY_KEY = ['life'] as const;
 const LIFE_AREAS_KEY = ['life', 'areas'] as const;
+const LIFE_SCALES_KEY = ['life', 'scales'] as const;
 const lifeAreaKey = (areaId: number) => ['life', 'area', areaId] as const;
 const lifeValuesKey = (areaId: number) => ['life', 'values', areaId] as const;
 
@@ -57,6 +60,12 @@ export function useLifeTemplateActions() {
 export function useLifeAreas() {
   const service = useAuthenticatedService(createLifeService);
   return useQuery({ queryKey: LIFE_AREAS_KEY, queryFn: async () => loaded(await service.areas()) });
+}
+
+/** The writer's scale presets, by name. */
+export function useLifeScales() {
+  const service = useAuthenticatedService(createLifeService);
+  return useQuery({ queryKey: LIFE_SCALES_KEY, queryFn: async () => loaded(await service.scales()) });
 }
 
 /** One area with its sub-areas and metrics. */
@@ -101,6 +110,10 @@ export function useLifeActions() {
     updateMetric: useCallback((id: number, changes: LifeMetricChanges) => run(service.updateMetric(id, changes), 'lifeSaveFailed'), [run, service]),
     reorderMetrics: useCallback((areaId: number, ids: number[]) => run(service.reorderMetrics(areaId, ids), 'lifeReorderFailed'), [run, service]),
     deleteMetric: useCallback((id: number) => run(service.deleteMetric(id), 'lifeDeleteFailed'), [run, service]),
+    succeedMetric: useCallback((id: number, draft: LifeMetricSuccessorDraft) => run(service.succeedMetric(id, draft), 'lifeSaveFailed'), [run, service]),
+    createScale: useCallback((draft: LifeScaleDraft) => run(service.createScale(draft), 'lifeSaveFailed'), [run, service]),
+    updateScale: useCallback((id: number, changes: Partial<LifeScaleDraft>) => run(service.updateScale(id, changes), 'lifeSaveFailed'), [run, service]),
+    deleteScale: useCallback((id: number) => run(service.deleteScale(id), 'lifeDeleteFailed'), [run, service]),
   };
 }
 

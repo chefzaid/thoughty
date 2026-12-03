@@ -54,12 +54,21 @@ describePostgres('Development seed on a migrated database', () => {
       (SELECT COUNT(*) FROM life_areas WHERE user_id = 1) AS areas,
       (SELECT COUNT(*) FROM life_metric_values) AS life_values,
       (SELECT COUNT(*) FROM life_metric_values WHERE choice_value IS NOT NULL) AS choices,
-      (SELECT COUNT(*) FROM life_metric_values WHERE text_value IS NOT NULL) AS texts`);
+      (SELECT COUNT(*) FROM life_metric_values WHERE text_value IS NOT NULL) AS texts,
+      (SELECT COUNT(*) FROM life_scales WHERE user_id = 1) AS scales,
+      (SELECT COUNT(*) FROM life_metrics WHERE scale_id IS NOT NULL) AS scaled,
+      (SELECT COUNT(*) FROM life_metrics WHERE replaces_metric_id IS NOT NULL) AS successors,
+      (SELECT COUNT(*) FROM life_metrics WHERE ends_on IS NOT NULL AND archived_at IS NULL) AS ended`);
     expect(Number(counts.entries)).toBeGreaterThan(5000);
     expect(Number(counts.follows)).toBeGreaterThan(0);
     expect(Number(counts.areas)).toBe(8);
     expect(Number(counts.life_values)).toBeGreaterThan(1000);
     expect(Number(counts.choices)).toBeGreaterThan(0);
     expect(Number(counts.texts)).toBeGreaterThan(0);
+    // Slice 4: ratings follow scale presets, Happiness succeeds an older one, and a metric ends
+    expect(Number(counts.scales)).toBeGreaterThan(0);
+    expect(Number(counts.scaled)).toBeGreaterThan(10);
+    expect(Number(counts.successors)).toBe(1);
+    expect(Number(counts.ended)).toBe(1);
   }, SEED_TIMEOUT_MS + 60_000);
 });

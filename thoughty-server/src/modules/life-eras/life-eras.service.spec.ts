@@ -99,6 +99,9 @@ describe('LifeErasService', () => {
     repository.findOne.mockResolvedValueOnce({ ...university });
     await expect(service.update(7, 3, { endDate: null, note: 'Lyon' }))
       .resolves.toEqual({ ...universityResponse, endDate: null, note: 'Lyon' });
+    // The Life tracking areas and metrics that follow the era move with it
+    expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('UPDATE life_areas SET starts_on = $2, ends_on = $3'), [3, expect.any(String), null]);
+    expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('UPDATE life_metrics SET starts_on = $2, ends_on = $3'), [3, expect.any(String), null]);
 
     repository.findOne.mockResolvedValueOnce({ ...university });
     await expect(service.update(7, 3, { name: 'Uni', startDate: '2011-01-01', color: null, emoji: '📚' }))

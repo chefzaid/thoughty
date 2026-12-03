@@ -14,11 +14,13 @@ import {
   UpdateLifeAreaDto,
   UpdateLifeSubAreaDto,
 } from './dto';
+import { datesOf, resolveLifeDates } from './life-dates';
 import { applyOrder, lockList, nextPosition, withNameCheck } from './life-writes';
 
 /**
  * The writer's Life ERP areas and the sub-areas that group metrics inside them (ADR 0029). An area is the writer's
- * alone: another writer's is answered as if it did not exist (`404 LIFE_AREA_NOT_FOUND`).
+ * alone: another writer's is answered as if it did not exist (`404 LIFE_AREA_NOT_FOUND`). An area may be tracked between
+ * two dates, typed or taken from a life era; its metrics' periods outside them are not missing.
  */
 @Injectable()
 export class LifeAreasService {
@@ -54,6 +56,7 @@ export class LifeAreasService {
   }
 
   async create(userId: number, dto: CreateLifeAreaDto): Promise<LifeAreaResponseDto> {
+    const dates = await resolveLifeDates(this.areaRepository.manager, userId, null, dto);
     const area = await withNameCheck('LIFE_AREA_NAME_TAKEN', () => this.areaRepository.manager.transaction(async (manager) => {
       await lockList(manager, 'life_areas', userId);
       const repository = manager.getRepository(LifeArea);
@@ -66,6 +69,7 @@ export class LifeAreasService {
         icon: dto.icon ?? null,
         color: dto.color ?? null,
         description: dto.description ?? null,
+        ...dates,
         position: await nextPosition(manager, 'life_areas', 'user_id', userId),
         archivedAt: null,
       }));
@@ -80,6 +84,7 @@ export class LifeAreasService {
     if (dto.color !== undefined) area.color = dto.color;
     if (dto.description !== undefined) area.description = dto.description;
     if (dto.archived !== undefined) area.archivedAt = dto.archived ? (area.archivedAt ?? new Date()) : null;
+    Object.assign(area, await resolveLifeDates(this.areaRepository.manager, userId, datesOf(area), dto));
     const saved = await withNameCheck('LIFE_AREA_NAME_TAKEN', () => this.areaRepository.save(area));
     const counts = await this.activeMetricCounts([saved.id]);
     return toLifeAreaResponse(saved, counts.get(saved.id) ?? 0);
@@ -166,6 +171,9 @@ export function toLifeAreaResponse(area: LifeArea, metricCount: number): LifeAre
     color: area.color,
     description: area.description,
     position: area.position,
+    startsOn: area.startsOn ?? null,
+    endsOn: area.endsOn ?? null,
+    eraId: area.eraId ?? null,
     archived: area.archivedAt !== null,
     metricCount,
     createdAt: area.createdAt,

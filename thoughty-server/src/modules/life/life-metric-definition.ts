@@ -97,7 +97,8 @@ export function resolveDefinition(
   }
 }
 
-function ratingDefinition(minValue: number | null, maxValue: number | null, labels: LifeMetricLabel[]): LifeMetricDefinition {
+/** A rating's whole scale and its words, checked as a rating metric's are; a scale preset's too. */
+export function ratingDefinition(minValue: number | null, maxValue: number | null, labels: LifeMetricLabel[]): LifeMetricDefinition {
   if (minValue === null || maxValue === null || !Number.isInteger(minValue) || !Number.isInteger(maxValue)) {
     throw scaleInvalid('A rating’s scale needs whole numbers for its lowest and highest values');
   }

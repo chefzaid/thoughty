@@ -2,11 +2,12 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
-import { LifeArea, LifeMetric, LifeSubArea } from '@/database/entities';
+import { LifeArea, LifeMetric, LifeScale, LifeSubArea } from '@/database/entities';
 import {
   ApplyLifeTemplateDto,
   LIFE_AREA_LIMIT,
   LIFE_METRIC_LIMIT,
+  LIFE_SCALE_LIMIT,
   LIFE_SUB_AREA_LIMIT,
   LifeTemplateAddedDto,
   LifeTemplateApplyResponseDto,
@@ -36,6 +37,14 @@ interface MetricDraft {
   maxValue?: number | null;
   unit?: string | null;
   labels?: { value: number; label: string }[];
+  /** A rating's shared scale, by name. */
+  scale?: string | null;
+}
+
+/** The writer's scale presets by name, and how presets are found or added for a template's ratings. */
+interface ScalePresets {
+  byName: Map<string, LifeScale>;
+  count: number;
 }
 
 /** Names are matched as the database's unique indexes compare them: ignoring case. */
@@ -48,7 +57,9 @@ const limitReached = (code: 'LIFE_AREA_LIMIT_REACHED' | 'LIFE_SUB_AREA_LIMIT_REA
  * Setup templates (ADR 0029 › Templates): the catalogue of ready-made areas and metrics in the writer's language, and
  * applying a choice of them. Applying merges by name, inside one transaction: an area, sub-area or metric the writer
  * already has (whatever its case, archived ones included) is kept exactly as it is, only what is missing is created,
- * and the limits hold for the whole. What was created can be taken back while it is still empty.
+ * and the limits hold for the whole. A rating with a shared scale follows the writer's scale preset of that name and
+ * range, added if they have none (while there is room under the limit; past it, the rating keeps the words as its own).
+ * What was created can be taken back while it is still empty.
  */
 @Injectable()
 export class LifeTemplatesService {
@@ -80,7 +91,10 @@ export class LifeTemplatesService {
       const missing = chosen.filter((area) => !existing.has(nameKey(area.name)));
       if (existing.size + missing.length > LIFE_AREA_LIMIT) throw limitReached('LIFE_AREA_LIMIT_REACHED', LIFE_AREA_LIMIT);
 
-      const result: LifeTemplateApplyResponseDto = { areaIds: [], subAreaIds: [], metricIds: [], keptAreas: 0, keptMetrics: 0 };
+      const result: LifeTemplateApplyResponseDto = { areaIds: [], subAreaIds: [], metricIds: [], scaleIds: [], keptAreas: 0, keptMetrics: 0 };
+      await lockList(manager, 'life_scales', userId);
+      const scales = await manager.getRepository(LifeScale).find({ where: { userId } });
+      const presets: ScalePresets = { byName: new Map(scales.map((scale) => [nameKey(scale.name), scale])), count: scales.length };
       let position = await nextPosition(manager, 'life_areas', 'user_id', userId);
       for (const area of chosen) {
         let areaId = existing.get(nameKey(area.name));
@@ -97,14 +111,19 @@ export class LifeTemplatesService {
           ...area.metrics.map((metric) => ({ ...metric, subArea: area.subAreas.find((subArea) => subArea.key === metric.subArea)?.name ?? null })),
           ...(added.get(area.key) ?? []).map((metric) => ({ ...metric, subArea: null, helpText: null, direction: 'higher' as const })),
         ];
-        await this.fillArea(manager, areaId, drafts, result);
+        await this.fillArea(manager, { userId, areaId, presets }, drafts, result);
       }
       return result;
     });
   }
 
   /** Adds to one area the metrics it does not have yet by name, with the sub-areas they go in. */
-  private async fillArea(manager: EntityManager, areaId: number, drafts: MetricDraft[], result: LifeTemplateApplyResponseDto): Promise<void> {
+  private async fillArea(
+    manager: EntityManager,
+    { userId, areaId, presets }: { userId: number; areaId: number; presets: ScalePresets },
+    drafts: MetricDraft[],
+    result: LifeTemplateApplyResponseDto,
+  ): Promise<void> {
     await lockList(manager, 'life_sub_areas', areaId);
     await lockList(manager, 'life_metrics', areaId);
     const subAreas = manager.getRepository(LifeSubArea);
@@ -133,23 +152,54 @@ export class LifeTemplatesService {
     }
     if (toCreate.length === 0) return;
     let position = await nextPosition(manager, 'life_metrics', 'area_id', areaId);
-    const created = await metrics.save(toCreate.map((draft) => metrics.create({
-      areaId,
-      subAreaId: draft.subArea ? (subAreaIds.get(nameKey(draft.subArea)) ?? null) : null,
-      name: draft.name,
-      helpText: draft.helpText,
-      frequency: draft.frequency,
-      direction: draft.direction,
-      ...storedDefinition(resolveDefinition(null, { ...draft, labels: draft.labels ?? [] })),
-      position: position++,
-      archivedAt: null,
-    })));
+    const rows: Partial<LifeMetric>[] = [];
+    for (const draft of toCreate) {
+      const definition = resolveDefinition(null, { ...draft, labels: draft.labels ?? [] });
+      const preset = draft.scale ? await this.presetFor(manager, userId, presets, draft.scale, definition, result) : null;
+      rows.push({
+        areaId,
+        subAreaId: draft.subArea ? (subAreaIds.get(nameKey(draft.subArea)) ?? null) : null,
+        name: draft.name,
+        helpText: draft.helpText,
+        frequency: draft.frequency,
+        direction: draft.direction,
+        ...storedDefinition(preset ? resolveDefinition(definition, { labels: preset.labels }) : definition),
+        scaleId: preset?.id ?? null,
+        position: position++,
+        archivedAt: null,
+      });
+    }
+    const created = await metrics.save(rows.map((row) => metrics.create(row)));
     result.metricIds.push(...created.map((metric) => metric.id));
   }
 
   /**
+   * The writer's scale preset a template's rating follows: theirs of the same name when its range is the rating's (its
+   * words then win), else a new one with the template's words, while there is room under the limit; none otherwise.
+   */
+  private async presetFor(
+    manager: EntityManager,
+    userId: number,
+    presets: ScalePresets,
+    name: string,
+    definition: { minValue: number | null; maxValue: number | null; labels: { value: number; label: string }[] },
+    result: LifeTemplateApplyResponseDto,
+  ): Promise<LifeScale | null> {
+    const existing = presets.byName.get(nameKey(name));
+    if (existing) return existing.minValue === definition.minValue && existing.maxValue === definition.maxValue ? existing : null;
+    if (presets.count >= LIFE_SCALE_LIMIT || definition.minValue === null || definition.maxValue === null) return null;
+    const repository = manager.getRepository(LifeScale);
+    const created = await repository.save(repository.create({ userId, name, minValue: definition.minValue, maxValue: definition.maxValue, labels: definition.labels }));
+    presets.byName.set(nameKey(name), created);
+    presets.count += 1;
+    result.scaleIds.push(created.id);
+    return created;
+  }
+
+  /**
    * Takes back what applying a template created, among the writer's own: its metrics still without values, then its
-   * sub-areas and areas left with no metric. Anything that holds something recorded or added since stays.
+   * sub-areas and areas left with no metric, and its scale presets no metric uses. Anything that holds something
+   * recorded or added since stays.
    */
   async undo(userId: number, dto: LifeTemplateAddedDto): Promise<LifeTemplateUndoResponseDto> {
     return this.areaRepository.manager.transaction(async (manager) => {
@@ -178,7 +228,13 @@ export class LifeTemplatesService {
             AND NOT EXISTS (SELECT 1 FROM life_sub_areas s WHERE s.area_id = a.id)`,
         [dto.areaIds, userId],
       )) as [unknown[], number];
-      return { removedAreas, removedSubAreas, removedMetrics, keptMetrics: kept };
+      const [, removedScales] = (await manager.query(
+        `DELETE FROM life_scales s
+          WHERE s.id = ANY($1::int[]) AND s.user_id = $2
+            AND NOT EXISTS (SELECT 1 FROM life_metrics m WHERE m.scale_id = s.id)`,
+        [dto.scaleIds, userId],
+      )) as [unknown[], number];
+      return { removedAreas, removedSubAreas, removedMetrics, removedScales, keptMetrics: kept };
     });
   }
 }

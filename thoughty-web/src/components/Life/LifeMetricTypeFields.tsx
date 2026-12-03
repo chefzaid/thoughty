@@ -1,3 +1,4 @@
+import type { LifeScale } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { DURATION_UNIT_KEYS } from './lifeMetricSummary';
 import {
@@ -18,6 +19,8 @@ type InvalidProps = { 'aria-invalid'?: true; 'aria-describedby'?: string };
 interface LifeMetricTypeFieldsProps {
   readonly id: string;
   readonly fields: MetricFields;
+  /** The scale preset a rating follows: its scale and words are then the preset's, edited with it. */
+  readonly preset?: LifeScale;
   /** The type and a duration's unit stay as they are once values are recorded. */
   readonly fixed: boolean;
   readonly set: <K extends keyof MetricFields>(key: K, value: MetricFields[K]) => void;
@@ -38,8 +41,9 @@ const TYPE_HELP: Partial<Record<MetricFields['type'], string>> = {
  * The settings that depend on a metric's type: a rating's scale and labels, a number's unit and range, a duration's
  * unit of time and range, a choice's options; yes or no, how often, a trend and a text only say how they are recorded.
  */
-function LifeMetricTypeFields({ id, fields, fixed, set, invalid, register, t }: LifeMetricTypeFieldsProps) {
-  const values = fields.type === 'rating' ? scaleValues(fields) : [];
+function LifeMetricTypeFields({ id, fields, preset, fixed, set, invalid, register, t }: LifeMetricTypeFieldsProps) {
+  const ownScale = fields.type === 'rating' && !preset;
+  const values = ownScale ? scaleValues(fields) : [];
   const help = TYPE_HELP[fields.type];
 
   const numberField = (key: 'scaleMin' | 'scaleMax' | 'minValue' | 'maxValue', label: string, group: 'scale' | 'range') => (
@@ -65,7 +69,7 @@ function LifeMetricTypeFields({ id, fields, fixed, set, invalid, register, t }: 
   return (
     <>
       <div className="life-form-grid">
-        {fields.type === 'rating' && (
+        {ownScale && (
           <>
             {numberField('scaleMin', t('lifeMetricScaleMin'), 'scale')}
             {numberField('scaleMax', t('lifeMetricScaleMax'), 'scale')}
@@ -93,7 +97,13 @@ function LifeMetricTypeFields({ id, fields, fixed, set, invalid, register, t }: 
         )}
       </div>
       {help && <p className="life-muted">{t(help)}</p>}
-      {fields.type === 'rating' && values.length > 0 && (
+      {preset && (
+        <p className="life-muted">
+          {t('lifeMetricScaleFollows', { name: preset.name })}
+          {preset.labels.length > 0 && <> {preset.labels.map((label) => `${label.value} ${label.label}`).join(' · ')}</>}
+        </p>
+      )}
+      {ownScale && values.length > 0 && (
         <fieldset className="life-labels">
           <legend>{t('lifeMetricLabels')}</legend>
           {values.length > MAX_LABELLED_VALUES ? <p className="life-muted">{t('lifeMetricLabelsTooMany', { count: MAX_LABELLED_VALUES })}</p> : (

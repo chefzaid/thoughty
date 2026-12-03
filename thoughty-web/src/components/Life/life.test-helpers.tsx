@@ -17,6 +17,9 @@ export const area = (overrides: Partial<LifeArea> = {}): LifeArea => ({
   color: '#2A9D8F',
   description: 'Body and mind',
   position: 0,
+  startsOn: null,
+  endsOn: null,
+  eraId: null,
   archived: false,
   metricCount: 2,
   createdAt: '2026-12-01T09:00:00.000Z',
@@ -37,6 +40,12 @@ export const metric = (overrides: Partial<LifeMetric> = {}): LifeMetric => ({
   maxValue: 5,
   unit: null,
   labels: [{ value: 5, label: 'Excellent' }],
+  scaleId: null,
+  startsOn: null,
+  endsOn: null,
+  eraId: null,
+  replacesMetricId: null,
+  replacedByMetricId: null,
   position: 0,
   archived: false,
   valueCount: 0,
@@ -77,11 +86,18 @@ export function lifeServiceMock() {
     templates: vi.fn(),
     applyTemplate: vi.fn(),
     undoTemplate: vi.fn(),
+    succeedMetric: vi.fn(),
+    scales: vi.fn().mockResolvedValue(ok({ scales: [], limit: 50 })),
+    createScale: vi.fn(),
+    updateScale: vi.fn(),
+    deleteScale: vi.fn(),
+    /** The life eras' list, which the same mocked service answers for the dates fields. */
+    list: vi.fn().mockResolvedValue(ok({ lifeEras: [], limit: 100 })),
   };
 }
 
 const templateMetric = (overrides: Partial<LifeTemplateMetric> & Pick<LifeTemplateMetric, 'key' | 'name'>): LifeTemplateMetric => ({
-  helpText: null, subArea: null, type: 'rating', frequency: 'month', direction: 'higher', minValue: 1, maxValue: 5, unit: null, labels: [], ...overrides,
+  helpText: null, subArea: null, type: 'rating', frequency: 'month', direction: 'higher', minValue: 1, maxValue: 5, unit: null, labels: [], scale: null, ...overrides,
 });
 
 /** A small catalogue of templates: Life (Happiness, and Outlook's General) and Work (Stress), with two templates. */

@@ -15,7 +15,7 @@ const FIXED: Partial<Record<Metric['type'], [number, number]>> = { boolean: [0, 
  * range from zero; yes or no, how often and a trend their fixed scale; a choice 2 to 20 options with keys from 1; a
  * text nothing. Null for a definition the API refuses (`LIFE_METRIC_SCALE_INVALID`).
  */
-export function definitionOf(draft: Partial<MetricDraft>, base?: Metric): Definition | null {
+export function definitionOf(draft: Partial<MetricDraft>, base?: Definition): Definition | null {
   const type = draft.type ?? base?.type ?? 'rating';
   const keep = base?.type === type;
   const pick = <K extends 'minValue' | 'maxValue' | 'unit'>(key: K, fallback: Metric[K]) =>

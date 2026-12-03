@@ -1,4 +1,4 @@
-import { ApiProperty, PartialType } from '@nestjs/swagger';
+import { ApiProperty, OmitType, PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
 import { StrictBoolean, StrictInt, StrictNumber } from '@/common/validation';
@@ -8,6 +8,7 @@ import {
   type LifeMetricFrequency,
   type LifeMetricType,
 } from '@/database/entities';
+import { EndsOnResponse, EraIdResponse, LifeDateProperty, LifeEraProperty, StartsOnResponse } from './life-dates';
 import { isSet, optionalText, trim } from './life-text';
 import { LifeAreaResponseDto, LifeSubAreaResponseDto } from './life-areas.dto';
 
@@ -143,6 +144,27 @@ export class CreateLifeMetricDto {
   @ValidateNested({ each: true })
   @Type(() => LifeMetricLabelDto)
   labels?: LifeMetricLabelDto[];
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    required: false,
+    example: 2,
+    description: 'A rating only: the writer’s scale preset it takes its range and words from (its own range and words are then left aside); null for a scale of its own',
+  })
+  @IsOptional()
+  @ValidateIf(isSet)
+  @StrictInt()
+  scaleId?: number | null;
+
+  @LifeDateProperty('The first day the metric is tracked; null for no start. Its periods before it are not missing')
+  startsOn?: string | null;
+
+  @LifeDateProperty('The last day the metric is tracked; null while it goes on')
+  endsOn?: string | null;
+
+  @LifeEraProperty()
+  eraId?: number | null;
 }
 
 /**
@@ -154,6 +176,15 @@ export class UpdateLifeMetricDto extends PartialType(CreateLifeMetricDto) {
   @IsOptional()
   @StrictBoolean()
   archived?: boolean;
+}
+
+/**
+ * A metric redefined as a new one that succeeds it (ADR 0029 › Versioning): the new definition, and the first day it
+ * applies. The metric it succeeds is archived with its values and ends the day before.
+ */
+export class SucceedLifeMetricDto extends OmitType(CreateLifeMetricDto, ['startsOn', 'eraId'] as const) {
+  @LifeDateProperty('The first day the new definition applies; the metric it succeeds ends the day before', true)
+  startsOn!: string;
 }
 
 export class LifeMetricResponseDto {
@@ -193,6 +224,24 @@ export class LifeMetricResponseDto {
   @ApiProperty({ type: [LifeMetricLabelDto], description: 'A rating’s words or a choice’s options, by value' })
   labels!: LifeMetricLabelDto[];
 
+  @ApiProperty({ type: Number, nullable: true, example: null, description: 'The scale preset a rating takes its range and words from' })
+  scaleId!: number | null;
+
+  @StartsOnResponse()
+  startsOn!: string | null;
+
+  @EndsOnResponse()
+  endsOn!: string | null;
+
+  @EraIdResponse()
+  eraId!: number | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: null, description: 'The metric it succeeds, archived with its own definition and values' })
+  replacesMetricId!: number | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: null, description: 'The metric that succeeds it, if it was redefined' })
+  replacedByMetricId!: number | null;
+
   @ApiProperty({ example: 0, description: 'Its place in the area, from 0' })
   position!: number;
 
@@ -201,6 +250,14 @@ export class LifeMetricResponseDto {
 
   @ApiProperty({ example: 24, description: 'How many periods hold a value (a number or not applicable)' })
   valueCount!: number;
+}
+
+export class LifeMetricSuccessionResponseDto {
+  @ApiProperty({ type: LifeMetricResponseDto, description: 'The metric succeeded, now archived and ending the day before its successor starts' })
+  predecessor!: LifeMetricResponseDto;
+
+  @ApiProperty({ type: LifeMetricResponseDto, description: 'The new metric, in the place of the one it succeeds' })
+  successor!: LifeMetricResponseDto;
 }
 
 export class LifeAreaLimitsDto {

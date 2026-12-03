@@ -1,6 +1,7 @@
 import { invalidPropertiesLikeApi, parseLikeApi } from '@/common/validation/dto-validation.test-helpers';
 import { CreateLifeAreaDto, CreateLifeSubAreaDto, ReorderLifeItemsDto, UpdateLifeAreaDto } from './life-areas.dto';
-import { CreateLifeMetricDto, UpdateLifeMetricDto } from './life-metrics.dto';
+import { CreateLifeMetricDto, SucceedLifeMetricDto, UpdateLifeMetricDto } from './life-metrics.dto';
+import { CreateLifeScaleDto, UpdateLifeScaleDto } from './life-scales.dto';
 import { SetLifeValueDto } from './life-values.dto';
 import { ApplyLifeTemplateDto, LifeTemplateAddedDto, LifeTemplatesQueryDto } from './life-templates.dto';
 
@@ -131,7 +132,34 @@ describe('life template DTOs', () => {
   });
 
   it('takes back whole ids only', async () => {
-    await expect(invalidPropertiesLikeApi(LifeTemplateAddedDto, { areaIds: [1], subAreaIds: [], metricIds: [2, 3] })).resolves.toEqual([]);
-    await expect(invalidPropertiesLikeApi(LifeTemplateAddedDto, { areaIds: ['one'], subAreaIds: [], metricIds: [1.5] })).resolves.toEqual(['areaIds', 'metricIds']);
+    await expect(invalidPropertiesLikeApi(LifeTemplateAddedDto, { areaIds: [1], subAreaIds: [], metricIds: [2, 3], scaleIds: [] })).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(LifeTemplateAddedDto, { areaIds: ['one'], subAreaIds: [], metricIds: [1.5], scaleIds: [] })).resolves.toEqual(['areaIds', 'metricIds']);
+  });
+});
+
+describe('life scale, date and succession DTOs', () => {
+  it('takes a named whole scale with its words', async () => {
+    await expect(parseLikeApi(CreateLifeScaleDto, { name: ' Quality ', minValue: 1, maxValue: 5, labels: [{ value: 5, label: ' Excellent ' }] }))
+      .resolves.toMatchObject({ name: 'Quality', labels: [{ value: 5, label: 'Excellent' }] });
+    await expect(invalidPropertiesLikeApi(CreateLifeScaleDto, { name: '', minValue: 1.5, maxValue: 'five', labels: 'none' }))
+      .resolves.toEqual(['name', 'minValue', 'maxValue', 'labels']);
+    await expect(invalidPropertiesLikeApi(UpdateLifeScaleDto, {})).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(UpdateLifeScaleDto, { minValue: 2000 })).resolves.toEqual(['minValue']);
+  });
+
+  it('takes days as YYYY-MM-DD, null to clear them, a life era and a scale preset by id', async () => {
+    await expect(invalidPropertiesLikeApi(CreateLifeAreaDto, { name: 'Job', startsOn: '2019-03-01', endsOn: null, eraId: 4 })).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(UpdateLifeAreaDto, { startsOn: '2019-3-1', endsOn: '2019-02-30', eraId: 'four' }))
+      .resolves.toEqual(['startsOn', 'endsOn', 'eraId']);
+    await expect(invalidPropertiesLikeApi(UpdateLifeMetricDto, { scaleId: null, startsOn: null, eraId: null })).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(UpdateLifeMetricDto, { scaleId: 1.5 })).resolves.toEqual(['scaleId']);
+  });
+
+  it('needs the day a successor starts, and takes no life era for it', async () => {
+    const successor = { name: 'Happiness', type: 'rating', frequency: 'week', startsOn: '2026-03-02' };
+    await expect(invalidPropertiesLikeApi(SucceedLifeMetricDto, successor)).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(SucceedLifeMetricDto, { ...successor, startsOn: undefined })).resolves.toEqual(['startsOn']);
+    await expect(invalidPropertiesLikeApi(SucceedLifeMetricDto, { ...successor, startsOn: null })).resolves.toEqual(['startsOn']);
+    await expect(invalidPropertiesLikeApi(SucceedLifeMetricDto, { ...successor, eraId: 4 })).resolves.toEqual(['eraId']);
   });
 });

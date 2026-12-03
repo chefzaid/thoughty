@@ -11,7 +11,7 @@ const tEs = (key: string, params?: Record<string, string | number>) => getTransl
 
 const happiness: LifeMetric = {
   id: 6, areaId: 1, subAreaId: 3, name: 'Happiness', helpText: '5 = great', type: 'rating', frequency: 'month', direction: 'higher',
-  minValue: 1, maxValue: 5, unit: null, labels: [{ value: 5, label: 'Excellent' }], position: 0, archived: false, valueCount: 2,
+  minValue: 1, maxValue: 5, unit: null, labels: [{ value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null, replacedByMetricId: null, position: 0, archived: false, valueCount: 2,
 };
 const sleep = { id: 3, areaId: 1, name: 'Sleep', position: 0 };
 
@@ -28,7 +28,7 @@ describe('lifeMetricDraft', () => {
     expect(metricDraft(fields)).toEqual({
       draft: {
         name: 'Happiness', type: 'rating', frequency: 'month', subAreaId: 3, direction: 'higher', helpText: '5 = great',
-        minValue: 1, maxValue: 5, unit: null, labels: [{ value: 1, label: 'Abysmal' }, { value: 5, label: 'Excellent' }],
+        minValue: 1, maxValue: 5, unit: null, labels: [{ value: 1, label: 'Abysmal' }, { value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null,
       },
     });
     expect(metricDraft({ ...fields, scaleMin: '5', scaleMax: '5' })).toEqual({ problem: { field: 'scale', key: 'lifeMetricScaleInvalid' } });
@@ -43,11 +43,26 @@ describe('lifeMetricDraft', () => {
     expect(metricDraft({ ...fields, maxValue: '250,5' })).toEqual({
       draft: {
         name: 'Happiness', type: 'number', frequency: 'year', subAreaId: null, direction: 'higher', helpText: '5 = great',
-        minValue: 0, maxValue: 250.5, unit: 'kg', labels: [],
+        minValue: 0, maxValue: 250.5, unit: 'kg', labels: [], scaleId: null, startsOn: null, endsOn: null, eraId: null,
       },
     });
     expect(metricDraft({ ...fields, minValue: '10', maxValue: '5' })).toEqual({ problem: { field: 'range', key: 'lifeMetricRangeInvalid' } });
     expect(metricDraft({ ...fields, minValue: 'low' })).toEqual({ problem: { field: 'range', key: 'lifeMetricRangeInvalid' } });
+  });
+
+  it('gives a rating its scale preset’s range and words, and its dates, an era or the days typed', () => {
+    const quality = { id: 2, name: 'Quality', minValue: 1, maxValue: 10, labels: [{ value: 10, label: 'Best' }], metricCount: 1 };
+    const fields = { ...metricFields(happiness, [sleep]), scaleId: '2', dates: { mode: 'era' as const, startsOn: '', endsOn: '', eraId: '4' } };
+    expect(metricDraft(fields, [], [quality])).toEqual({
+      draft: expect.objectContaining({ scaleId: 2, minValue: 1, maxValue: 10, labels: quality.labels, startsOn: null, endsOn: null, eraId: 4 }),
+    });
+    // A preset only counts for a rating, and one gone counts as none
+    expect(metricDraft({ ...fields, scaleId: '9' }, [], [quality])).toEqual({ draft: expect.objectContaining({ scaleId: null, maxValue: 5 }) });
+    const dated = { ...fields, scaleId: '', dates: { mode: 'dates' as const, startsOn: '2019-03-01', endsOn: '', eraId: '4' } };
+    expect(metricDraft(dated)).toEqual({ draft: expect.objectContaining({ startsOn: '2019-03-01', endsOn: null, eraId: null }) });
+    expect(metricDraft({ ...dated, dates: { ...dated.dates, endsOn: '2019-02-01' } })).toEqual({ problem: { field: 'dates', key: 'lifeDatesInvalid' } });
+    expect(metricDraft({ ...dated, dates: { ...dated.dates, mode: 'era', eraId: '' } })).toEqual({ problem: { field: 'dates', key: 'lifeDatesEraRequired' } });
+    expect(metricFields({ ...happiness, scaleId: 2, eraId: 4 }, []).dates.mode).toBe('era');
   });
 
   it('lists a valid scale’s values', () => {

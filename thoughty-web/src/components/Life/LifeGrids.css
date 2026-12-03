@@ -44,3 +44,45 @@
   justify-self: start;
   width: fit-content;
 }
+
+/* Slice 4: when an area or a metric is tracked, and the periods outside it (not missing) or before it (the metric it succeeds) */
+.life-dates {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.5rem;
+}
+
+.life-dates legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.life-dates-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+/* Hatched: no data is expected here */
+.life-grid td.life-grid-outside {
+  background: repeating-linear-gradient(135deg, var(--life-surface) 0 6px, var(--life-input) 6px 12px);
+}
+
+.life-grid td.life-grid-outside .life-cell {
+  background: transparent;
+  color: var(--life-muted);
+}
+
+/* The metric it succeeds: its values in their own words, greyed and not typed in */
+.life-grid td.life-grid-earlier {
+  padding: 0 0.4rem;
+  background: var(--life-surface);
+  color: var(--life-muted);
+  font-style: italic;
+  text-align: center;
+  white-space: nowrap;
+}

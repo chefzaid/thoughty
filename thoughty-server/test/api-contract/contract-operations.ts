@@ -348,6 +348,14 @@ export const CONTRACT_SUITES = {
     'POST /api/life/templates/apply',
     'POST /api/life/templates/undo',
   ],
+  // Life ERP slice 4: scale presets, dates (by hand or from a life era) and metric succession
+  'life-definitions': [
+    'POST /api/life/scales',
+    'GET /api/life/scales',
+    'PATCH /api/life/scales/{id}',
+    'DELETE /api/life/scales/{id}',
+    'POST /api/life/metrics/{id}/successor',
+  ],
   calendar: ['GET /api/calendar', 'GET /api/calendar/events', 'GET /api/calendar/days', 'POST /api/calendar/import', 'DELETE /api/calendar'],
   featureFlags: ['GET /api/config/feature-flags'],
   // The flags read from an Unleash client API instead of FEATURE_FLAGS; its route is listed above

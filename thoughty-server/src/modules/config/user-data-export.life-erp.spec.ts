@@ -27,16 +27,23 @@ describe('UserDataExportService Life ERP', () => {
       subAreas: [{ id: 1, name: 'Sleep', position: 0 }],
       metrics: [{ id: 12, name: 'Rest', type: 'rating', values: [{ periodStart: '2026-03-01', value: 0, notApplicable: false }] }],
     }];
-    entries.query.mockImplementation(async (sql: string) => (sql.includes('FROM life_areas a') ? areas : []));
+    const scales = [{ id: 2, name: 'Quality', minValue: 1, maxValue: 5, labels: [{ value: 5, label: 'Excellent' }] }];
+    entries.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('FROM life_areas a')) return areas;
+      return sql.includes('FROM life_scales') ? scales : [];
+    });
 
     const data = await build(entries).downloadData(1);
 
     expect(data.lifeErp).toEqual(areas);
+    expect(data.lifeErpScales).toEqual(scales);
     const [[, parameters]] = entries.query.mock.calls.filter(([statement]) => String(statement).includes('FROM life_areas a'));
     expect(parameters).toEqual([1]);
   });
 
   it('holds an empty list for a writer who never tracked anything', async () => {
-    expect((await build(emptyRepository()).downloadData(1)).lifeErp).toEqual([]);
+    const data = await build(emptyRepository()).downloadData(1);
+    expect(data.lifeErp).toEqual([]);
+    expect(data.lifeErpScales).toEqual([]);
   });
 });

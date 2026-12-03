@@ -1,7 +1,9 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 
-import type { LifeArea, LifeAreaDraft } from '../../services/api';
+import type { LifeArea, LifeAreaDraft, LifeEra } from '../../services/api';
 import type { TranslationFunction } from '../../types';
+import { datesDraft, datesFields } from './lifeDates';
+import LifeDatesFields from './LifeDatesFields';
 
 /** The API's limits on an area's fields. */
 const NAME_MAX_LENGTH = 50;
@@ -12,20 +14,23 @@ const DEFAULT_COLOR = '#2A9D8F';
 interface LifeAreaFormProps {
   /** The area being edited; undefined to add one. */
   readonly area?: LifeArea;
+  /** The writer's life eras, which the area's dates can follow. */
+  readonly eras?: readonly LifeEra[];
   /** Saves the draft; resolves to an error message to show, or null once saved. */
   readonly onSubmit: (draft: LifeAreaDraft) => Promise<string | null>;
   readonly onCancel: () => void;
   readonly t: TranslationFunction;
 }
 
-/** An area's fields: a name, with an optional emoji, accent colour and description. */
-function LifeAreaForm({ area, onSubmit, onCancel, t }: LifeAreaFormProps) {
+/** An area's fields: a name, with an optional emoji, accent colour and description, and when it is tracked. */
+function LifeAreaForm({ area, eras = [], onSubmit, onCancel, t }: LifeAreaFormProps) {
   const [name, setName] = useState(area?.name ?? '');
   const [icon, setIcon] = useState(area?.icon ?? '');
   const [useColor, setUseColor] = useState(Boolean(area?.color));
   const [color, setColor] = useState(area?.color ?? DEFAULT_COLOR);
   const [description, setDescription] = useState(area?.description ?? '');
-  const [problem, setProblem] = useState<{ onName: boolean; message: string } | null>(null);
+  const [dates, setDates] = useState(() => datesFields(area));
+  const [problem, setProblem] = useState<{ on: 'name' | 'dates' | null; message: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -35,8 +40,13 @@ function LifeAreaForm({ area, onSubmit, onCancel, t }: LifeAreaFormProps) {
     event.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setProblem({ onName: true, message: t('lifeAreaNameRequired') });
+      setProblem({ on: 'name', message: t('lifeAreaNameRequired') });
       nameRef.current?.focus();
+      return;
+    }
+    const checked = datesDraft(dates);
+    if ('problem' in checked) {
+      setProblem({ on: 'dates', message: t(checked.problem) });
       return;
     }
     setSaving(true);
@@ -46,9 +56,10 @@ function LifeAreaForm({ area, onSubmit, onCancel, t }: LifeAreaFormProps) {
       icon: icon.trim() || null,
       color: useColor ? color.toUpperCase() : null,
       description: description.trim() || null,
+      ...checked.dates,
     });
     setSaving(false);
-    if (error) setProblem({ onName: false, message: error });
+    if (error) setProblem({ on: null, message: error });
   };
 
   return (
@@ -68,8 +79,8 @@ function LifeAreaForm({ area, onSubmit, onCancel, t }: LifeAreaFormProps) {
               placeholder={t('lifeAreaNamePlaceholder')}
               onChange={(event) => setName(event.target.value)}
               required
-              aria-invalid={problem?.onName ? true : undefined}
-              aria-describedby={problem?.onName ? errorId : undefined}
+              aria-invalid={problem?.on === 'name' ? true : undefined}
+              aria-describedby={problem?.on === 'name' ? errorId : undefined}
             />
           </label>
           <label className="life-field" htmlFor={`${id}-icon`}>
@@ -111,6 +122,7 @@ function LifeAreaForm({ area, onSubmit, onCancel, t }: LifeAreaFormProps) {
             />
           </label>
         </div>
+        <LifeDatesFields id={`${id}-dates`} fields={dates} onChange={setDates} eras={eras} errorId={problem?.on === 'dates' ? errorId : undefined} t={t} />
         {problem && <p id={errorId} className="life-error" role="alert">{problem.message}</p>}
         <div className="life-form-actions">
           <button type="submit" className="life-button life-button--primary">{area ? t('save') : t('lifeAreaAdd')}</button>

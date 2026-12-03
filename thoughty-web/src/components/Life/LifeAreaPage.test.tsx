@@ -82,7 +82,7 @@ describe('LifeAreaPage', () => {
     await user.click(screen.getByRole('button', { name: 'Add metric' }));
     expect(life.createMetric).toHaveBeenCalledWith(1, {
       name: 'Energy', type: 'rating', frequency: 'month', subAreaId: 3, direction: 'higher', helpText: null,
-      minValue: 1, maxValue: 3, unit: null, labels: [{ value: 3, label: 'High' }],
+      minValue: 1, maxValue: 3, unit: null, labels: [{ value: 3, label: 'High' }], scaleId: null, startsOn: null, endsOn: null, eraId: null,
     });
 
     await user.click(await screen.findByRole('button', { name: 'Add a metric' }));
@@ -101,7 +101,7 @@ describe('LifeAreaPage', () => {
     await user.click(screen.getByRole('button', { name: 'Add metric' }));
     expect(life.createMetric).toHaveBeenLastCalledWith(1, {
       name: 'Weight', type: 'number', frequency: 'year', subAreaId: null, direction: 'lower', helpText: 'Morning, before breakfast',
-      minValue: null, maxValue: 40, unit: 'kg', labels: [],
+      minValue: null, maxValue: 40, unit: 'kg', labels: [], scaleId: null, startsOn: null, endsOn: null, eraId: null,
     });
   });
 

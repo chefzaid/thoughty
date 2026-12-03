@@ -6,6 +6,7 @@ import type { TranslationFunction } from '../../types';
 import { getLifeAreaPath } from '../../types/navigation';
 import type { Language } from '../../utils/translations';
 import { pluralPhrase } from '../../utils/pluralPhrase';
+import { datesText } from './lifeDates';
 
 interface LifeAreaCardProps {
   readonly area: LifeArea;
@@ -18,9 +19,10 @@ interface LifeAreaCardProps {
   readonly t: TranslationFunction;
 }
 
-/** One area of the overview: its name opening its page, its description and metrics, and what can be done to it. */
+/** One area of the overview: its name opening its page, its description, metrics and dates, and what can be done to it. */
 function LifeAreaCard({ area, language, handle, onEdit, onArchive, onDelete, t }: LifeAreaCardProps) {
   const accent = area.color ? ({ '--life-accent': area.color } as CSSProperties) : undefined;
+  const dates = datesText(area, language, t);
   return (
     <div className="life-card" style={accent}>
       {handle}
@@ -29,6 +31,7 @@ function LifeAreaCard({ area, language, handle, onEdit, onArchive, onDelete, t }
         <Link className="life-card-name" to={getLifeAreaPath(area.id)}>{area.name}</Link>
         {area.description && <p className="life-card-description privacy-text">{area.description}</p>}
         <p className="life-muted">{pluralPhrase(t, 'lifeMetricCount', area.metricCount, language)}</p>
+        {dates && <p className="life-muted">{dates}</p>}
       </div>
       <div className="life-card-actions">
         {onEdit && (

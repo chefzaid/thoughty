@@ -94,12 +94,20 @@ export async function handleLifeEraRoutes({ route, request, pathname, state }: R
       return true;
     }
     Object.assign(era, next);
+    // Life tracking's areas and metrics that follow the era take its new dates
+    for (const item of [...state.life.areas, ...state.life.metrics]) {
+      if (item.eraId === era.id) Object.assign(item, { startsOn: era.startDate, endsOn: era.endDate });
+    }
     await fulfillJson(route, era);
     return true;
   }
 
   if (request.method() === 'DELETE') {
     state.lifeEras = state.lifeEras.filter((candidate) => candidate.id !== era.id);
+    // Those that followed it keep its last dates as their own
+    for (const item of [...state.life.areas, ...state.life.metrics]) {
+      if (item.eraId === era.id) item.eraId = null;
+    }
     for (const saved of state.savedSearches) {
       if (saved.filters.eraId === era.id) saved.filters.eraId = null;
     }

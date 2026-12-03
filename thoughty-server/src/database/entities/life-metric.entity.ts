@@ -24,12 +24,12 @@ export interface LifeMetricLabel {
   label: string;
 }
 
-/** Metric names are unique per area, ignoring case. */
+/** Metric names are unique among an area's tracked metrics, ignoring case: an archived one may share its successor's. */
 export const LIFE_METRIC_NAME_UNIQUE_INDEX = 'uq_life_metrics_area_name';
 
 /** A writer-defined measure in a Life ERP area: Happiness 1–5 each month, weight in kg each year. */
 @Entity('life_metrics')
-// A unique expression index (`area_id, lower(name)`) TypeORM cannot describe; the migration builds it.
+// A partial unique expression index (`area_id, lower(name)` while tracked) TypeORM cannot describe; the migration builds it.
 @Index(LIFE_METRIC_NAME_UNIQUE_INDEX, { synchronize: false })
 @Index('idx_life_metrics_sub_area', ['subAreaId'], { where: 'sub_area_id IS NOT NULL' })
 export class LifeMetric {
@@ -74,6 +74,26 @@ export class LifeMetric {
   /** A rating's words for some of its values, by value; a choice's options, by their key. */
   @Column({ type: 'jsonb', default: () => "'[]'::jsonb" })
   labels: LifeMetricLabel[];
+
+  /** The writer's scale preset a rating takes its range and words from; null for a scale of its own. */
+  @Column({ name: 'scale_id', type: 'integer', nullable: true })
+  scaleId: number | null;
+
+  /** `YYYY-MM-DD`, the first day it is tracked; null for no start. Its periods before it do not count as missing. */
+  @Column({ name: 'starts_on', type: 'date', nullable: true })
+  startsOn: string | null;
+
+  /** `YYYY-MM-DD`, the last day it is tracked; null while it goes on. */
+  @Column({ name: 'ends_on', type: 'date', nullable: true })
+  endsOn: string | null;
+
+  /** The life era its dates come from, kept in step with it; null for dates of its own. */
+  @Column({ name: 'era_id', type: 'integer', nullable: true })
+  eraId: number | null;
+
+  /** The metric it succeeds, redefined as this one (archived, with its values); null for none. */
+  @Column({ name: 'replaces_metric_id', type: 'integer', nullable: true })
+  replacesMetricId: number | null;
 
   @Column({ type: 'integer', default: 0 })
   position: number;

@@ -101,12 +101,13 @@ describePostgres('PostgreSQL account purge', () => {
     );
     await dataSource.query(`INSERT INTO saved_searches (user_id, name, diary_id, filters) VALUES ($1, 'Family', $2, '{}')`, [userId, diaryId]);
     await dataSource.query(`INSERT INTO life_eras (user_id, name, start_date) VALUES ($1, 'University', '2010-09-01')`, [userId]);
-    // Life ERP (ADR 0029): an area with a sub-area, a metric and a value, gone with the account through the area
+    // Life ERP (ADR 0029): an area with a sub-area, a metric following a scale preset and a value, gone with the account
     const lifeAreaId = await one(`INSERT INTO life_areas (user_id, name) VALUES ($1, 'Health') RETURNING id`, [userId]);
     const subAreaId = await one(`INSERT INTO life_sub_areas (area_id, name) VALUES ($1, 'Sleep') RETURNING id`, [lifeAreaId]);
+    const scaleId = await one(`INSERT INTO life_scales (user_id, name, min_value, max_value) VALUES ($1, 'Quality', 1, 5) RETURNING id`, [userId]);
     const metricId = await one(
-      `INSERT INTO life_metrics (area_id, sub_area_id, name, type, frequency, min_value, max_value) VALUES ($1, $2, 'Rest', 'rating', 'month', 1, 5) RETURNING id`,
-      [lifeAreaId, subAreaId],
+      `INSERT INTO life_metrics (area_id, sub_area_id, name, type, frequency, min_value, max_value, scale_id) VALUES ($1, $2, 'Rest', 'rating', 'month', 1, 5, $3) RETURNING id`,
+      [lifeAreaId, subAreaId, scaleId],
     );
     await dataSource.query(`INSERT INTO life_metric_values (metric_id, period_start, number_value) VALUES ($1, '2026-01-01', 4)`, [metricId]);
     await dataSource.query(

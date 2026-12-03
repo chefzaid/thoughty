@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type { components } from '../../src/generated/openapi';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import { MOCK_LIFE_LIMITS, type MockLifeMetric, type MockLifeState } from './mockApp.routes.life';
+import { MOCK_LIFE_SCALE_LIMIT } from './mockApp.routes.lifeScales';
 
 type Schemas = components['schemas'];
 type Language = 'en' | 'fr' | 'es';
@@ -14,7 +15,7 @@ type Catalog = Schemas['LifeTemplateListResponseDto'];
 /** The API's own templates document (ADR 0029 › Templates), so the mock offers exactly what the API does. */
 interface TemplatesDocument {
   version: number;
-  scales: Record<string, { min: number; max: number; labels: Record<Language, string[]> }>;
+  scales: Record<string, { name: Localized; min: number; max: number; labels: Record<Language, string[]> }>;
   units: Record<string, Localized>;
   areas: Array<{
     key: string; icon: string; color: string; name: Localized; description: Localized;
@@ -50,6 +51,7 @@ export function mockLifeTemplates(language: Language): Catalog {
           minValue: scale?.min ?? metric.min ?? null, maxValue: scale?.max ?? metric.max ?? null,
           unit: metric.unit === undefined ? null : (document.units[metric.unit]?.[language] ?? metric.unit),
           labels: scale ? scale.labels[language].map((label, index) => ({ value: scale.min + index, label })) : [],
+          scale: scale?.name[language] ?? null,
         };
       }),
     })),
@@ -77,14 +79,27 @@ function applyTemplate(life: MockLifeState, body: Schemas['ApplyLifeTemplateDto'
   }
   const chosen = catalog.areas.filter((area) => body.areas.some((choice) => choice.key === area.key));
   if (life.areas.length + chosen.filter((area) => !life.areas.some((item) => sameName(item.name, area.name))).length > MOCK_LIFE_LIMITS.areas) return 'LIFE_AREA_LIMIT_REACHED';
-  const result = { areaIds: [] as number[], subAreaIds: [] as number[], metricIds: [] as number[], keptAreas: 0, keptMetrics: 0 };
+  const result = { areaIds: [] as number[], subAreaIds: [] as number[], metricIds: [] as number[], scaleIds: [] as number[], keptAreas: 0, keptMetrics: 0 };
+  /** The writer's preset a template rating follows: theirs of the same name and range, or a new one. */
+  const presetFor = (name: string, minValue: number | null, maxValue: number | null, labels: Schemas['LifeMetricLabelDto'][]) => {
+    const existing = life.scales.find((scale) => sameName(scale.name, name));
+    if (existing) return existing.minValue === minValue && existing.maxValue === maxValue ? existing : null;
+    if (life.scales.length >= MOCK_LIFE_SCALE_LIMIT || minValue === null || maxValue === null) return null;
+    const created = { id: nextId(life.scales), name, minValue, maxValue, labels };
+    life.scales.push(created);
+    result.scaleIds.push(created.id);
+    return created;
+  };
   const now = new Date().toISOString();
   for (const area of chosen) {
     const choices = body.areas.filter((choice) => choice.key === area.key);
     let target = life.areas.find((item) => sameName(item.name, area.name));
     if (target) result.keptAreas += 1;
     else {
-      target = { id: nextId(life.areas), name: area.name, icon: area.icon, color: area.color, description: area.description, position: nextPosition(life.areas), archived: false, createdAt: now, updatedAt: now };
+      target = {
+        id: nextId(life.areas), name: area.name, icon: area.icon, color: area.color, description: area.description, position: nextPosition(life.areas),
+        startsOn: null, endsOn: null, eraId: null, archived: false, createdAt: now, updatedAt: now,
+      };
       life.areas.push(target);
       result.areaIds.push(target.id);
     }
@@ -94,7 +109,7 @@ function applyTemplate(life: MockLifeState, body: Schemas['ApplyLifeTemplateDto'
         .map((metric) => ({ ...metric, subArea: area.subAreas.find((subArea) => subArea.key === metric.subArea)?.name ?? null })),
       ...choices.flatMap((choice) => choice.newMetrics ?? []).map((metric) => ({
         ...metric, name: metric.name.trim(), subArea: null, helpText: null, direction: 'higher' as const,
-        minValue: metric.type === 'rating' ? 1 : null, maxValue: metric.type === 'rating' ? 5 : null, unit: null, labels: [],
+        minValue: metric.type === 'rating' ? 1 : null, maxValue: metric.type === 'rating' ? 5 : null, unit: null, labels: [], scale: null,
       })),
     ];
     for (const draft of drafts) {
@@ -113,9 +128,11 @@ function applyTemplate(life: MockLifeState, body: Schemas['ApplyLifeTemplateDto'
         }
         subAreaId = subArea.id;
       }
+      const preset = draft.scale ? presetFor(draft.scale, draft.minValue, draft.maxValue, draft.labels) : null;
       const metric: MockLifeMetric = {
         id: nextId(life.metrics), areaId, subAreaId, name: draft.name, helpText: draft.helpText, type: draft.type, frequency: draft.frequency,
-        direction: draft.direction, minValue: draft.minValue, maxValue: draft.maxValue, unit: draft.unit, labels: draft.labels,
+        direction: draft.direction, minValue: draft.minValue, maxValue: draft.maxValue, unit: draft.unit, labels: preset?.labels ?? draft.labels,
+        scaleId: preset?.id ?? null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null,
         position: nextPosition(siblings), archived: false,
       };
       life.metrics.push(metric);
@@ -136,7 +153,12 @@ function undoTemplate(life: MockLifeState, body: Schemas['LifeTemplateAddedDto']
   const areas = new Set(life.areas.filter((area) => body.areaIds.includes(area.id)
     && !life.metrics.some((metric) => metric.areaId === area.id) && !life.subAreas.some((subArea) => subArea.areaId === area.id)).map((area) => area.id));
   life.areas = life.areas.filter((area) => !areas.has(area.id));
-  return { removedAreas: areas.size, removedSubAreas: subAreas.size, removedMetrics: removable.size, keptMetrics: requested.length - removable.size };
+  const scales = new Set(life.scales.filter((scale) => (body.scaleIds ?? []).includes(scale.id) && !life.metrics.some((metric) => metric.scaleId === scale.id)).map((scale) => scale.id));
+  life.scales = life.scales.filter((scale) => !scales.has(scale.id));
+  return {
+    removedAreas: areas.size, removedSubAreas: subAreas.size, removedMetrics: removable.size, removedScales: scales.size,
+    keptMetrics: requested.length - removable.size,
+  };
 }
 
 /** `/api/life/templates`, `/apply` and `/undo` as the API answers them, over the mock writer's Life tracking. */

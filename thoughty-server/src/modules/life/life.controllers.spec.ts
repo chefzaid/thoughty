@@ -1,5 +1,6 @@
 import { LifeAreasController } from './life-areas.controller';
 import { LifeMetricsController } from './life-metrics.controller';
+import { LifeScalesController } from './life-scales.controller';
 import { LifeTemplatesController } from './life-templates.controller';
 
 const user = { userId: 7 } as never;
@@ -39,6 +40,7 @@ describe('Life ERP controllers', () => {
       reorder: jest.fn().mockResolvedValue('ordered'),
       update: jest.fn().mockResolvedValue('updated'),
       delete: jest.fn().mockResolvedValue('deleted'),
+      succeed: jest.fn().mockResolvedValue('succeeded'),
     };
     const values = {
       list: jest.fn().mockResolvedValue('values'),
@@ -52,6 +54,8 @@ describe('Life ERP controllers', () => {
     await expect(controller.listValues(user, 3)).resolves.toBe('values');
     await expect(controller.update(user, 12, { name: 'Joy' })).resolves.toBe('updated');
     await expect(controller.delete(user, 12)).resolves.toBe('deleted');
+    await expect(controller.succeed(user, 12, { name: 'Joy', type: 'rating', frequency: 'week', startsOn: '2026-03-02' })).resolves.toBe('succeeded');
+    expect(metrics.succeed).toHaveBeenCalledWith(7, 12, { name: 'Joy', type: 'rating', frequency: 'week', startsOn: '2026-03-02' });
     await expect(controller.setValue(user, 12, '2026-03', { value: 4 })).resolves.toBe('set');
     await expect(controller.clearValue(user, 12, '2026-03')).resolves.toBe('cleared');
     expect(metrics.reorder).toHaveBeenCalledWith(7, 3, [12]);
@@ -62,7 +66,7 @@ describe('Life ERP controllers', () => {
   it('passes the writer and the request to the templates', async () => {
     const templates = { list: jest.fn().mockReturnValue('catalogue'), apply: jest.fn().mockResolvedValue('applied'), undo: jest.fn().mockResolvedValue('undone') };
     const controller = new LifeTemplatesController(templates as never);
-    const added = { areaIds: [3], subAreaIds: [], metricIds: [12] };
+    const added = { areaIds: [3], subAreaIds: [], metricIds: [12], scaleIds: [] };
 
     expect(controller.list({ language: 'fr' })).toBe('catalogue');
     await expect(controller.apply(user, { language: 'en', areas: [{ key: 'life', metrics: ['happiness'] }] })).resolves.toBe('applied');
@@ -70,5 +74,24 @@ describe('Life ERP controllers', () => {
     expect(templates.list).toHaveBeenCalledWith('fr');
     expect(templates.apply).toHaveBeenCalledWith(7, { language: 'en', areas: [{ key: 'life', metrics: ['happiness'] }] });
     expect(templates.undo).toHaveBeenCalledWith(7, added);
+  });
+
+  it('passes the writer and the request to the scale presets', async () => {
+    const scales = {
+      list: jest.fn().mockResolvedValue('list'),
+      create: jest.fn().mockResolvedValue('created'),
+      update: jest.fn().mockResolvedValue('updated'),
+      delete: jest.fn().mockResolvedValue('deleted'),
+    };
+    const controller = new LifeScalesController(scales as never);
+    const scale = { name: 'Quality', minValue: 1, maxValue: 5, labels: [] };
+
+    await expect(controller.list(user)).resolves.toBe('list');
+    await expect(controller.create(user, scale)).resolves.toBe('created');
+    await expect(controller.update(user, 2, { name: 'Mood' })).resolves.toBe('updated');
+    await expect(controller.delete(user, 2)).resolves.toBe('deleted');
+    expect(scales.create).toHaveBeenCalledWith(7, scale);
+    expect(scales.update).toHaveBeenCalledWith(7, 2, { name: 'Mood' });
+    expect(scales.delete).toHaveBeenCalledWith(7, 2);
   });
 });

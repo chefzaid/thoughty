@@ -26,6 +26,12 @@ export type LifeTemplateNewMetric = Schemas['NewLifeTemplateMetricDto'];
 export type LifeTemplateApplied = Schemas['LifeTemplateApplyResponseDto'];
 export type LifeTemplateAdded = Schemas['LifeTemplateAddedDto'];
 export type LifeTemplateUndone = Schemas['LifeTemplateUndoResponseDto'];
+export type LifeScale = Schemas['LifeScaleResponseDto'];
+export type LifeScaleList = Schemas['LifeScaleListResponseDto'];
+export type LifeScaleDraft = Schemas['CreateLifeScaleDto'];
+/** A metric redefined as a new one: the new definition and the day it starts. */
+export type LifeMetricSuccessorDraft = Schemas['SucceedLifeMetricDto'];
+export type LifeMetricSuccession = Schemas['LifeMetricSuccessionResponseDto'];
 type Success = Schemas['SuccessResponseDto'];
 
 /** A request's JSON body, with its header. */
@@ -76,6 +82,24 @@ export const createLifeService = (authFetch: AuthFetchFunction) => {
     updateMetric(id: number, changes: LifeMetricChanges): Promise<ServiceResult<LifeMetric>> {
       return requestJson(authFetch(`/api/life/metrics/${id}`, { method: 'PATCH', ...json(changes) }), 'lifeSaveFailed');
     },
+    /** Redefines a metric as a new one that succeeds it; the old one is archived with its values. */
+    succeedMetric(id: number, draft: LifeMetricSuccessorDraft): Promise<ServiceResult<LifeMetricSuccession>> {
+      return requestJson(authFetch(`/api/life/metrics/${id}/successor`, { method: 'POST', ...json(draft) }), 'lifeSaveFailed');
+    },
+    /** The writer's scale presets, by name. */
+    scales(): Promise<ServiceResult<LifeScaleList>> {
+      return requestJson(authFetch('/api/life/scales'), 'lifeLoadFailed');
+    },
+    createScale(draft: LifeScaleDraft): Promise<ServiceResult<LifeScale>> {
+      return requestJson(authFetch('/api/life/scales', { method: 'POST', ...json(draft) }), 'lifeSaveFailed');
+    },
+    /** Changes a preset, and the ratings that follow it with it. */
+    updateScale(id: number, changes: Partial<LifeScaleDraft>): Promise<ServiceResult<LifeScale>> {
+      return requestJson(authFetch(`/api/life/scales/${id}`, { method: 'PATCH', ...json(changes) }), 'lifeSaveFailed');
+    },
+    deleteScale(id: number): Promise<ServiceResult<Success>> {
+      return requestJson(authFetch(`/api/life/scales/${id}`, { method: 'DELETE' }), 'lifeDeleteFailed');
+    },
     deleteMetric(id: number): Promise<ServiceResult<Success>> {
       return requestJson(authFetch(`/api/life/metrics/${id}`, { method: 'DELETE' }), 'lifeDeleteFailed');
     },
@@ -95,8 +119,8 @@ export const createLifeService = (authFetch: AuthFetchFunction) => {
     },
     /** Takes back what applying created, keeping anything that holds values or metrics since. */
     undoTemplate(added: LifeTemplateAdded): Promise<ServiceResult<LifeTemplateUndone>> {
-      const { areaIds, subAreaIds, metricIds } = added;
-      return requestJson(authFetch('/api/life/templates/undo', { method: 'POST', ...json({ areaIds, subAreaIds, metricIds }) }), 'lifeSetupUndoFailed');
+      const { areaIds, subAreaIds, metricIds, scaleIds } = added;
+      return requestJson(authFetch('/api/life/templates/undo', { method: 'POST', ...json({ areaIds, subAreaIds, metricIds, scaleIds }) }), 'lifeSetupUndoFailed');
     },
     /** Leaves the period without data. */
     clearValue(metricId: number, period: string): Promise<ServiceResult<Success>> {

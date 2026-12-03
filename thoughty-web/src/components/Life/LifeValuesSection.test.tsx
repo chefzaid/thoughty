@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LifeValue } from '../../services/api';
 import LifeAreaPage from './LifeAreaPage';
 import LifeValuesSection from './LifeValuesSection';
-import { detailOf, lifeServiceMock, metric, ok, refused, renderLife, t, valuesOf } from './life.test-helpers';
+import { area, detailOf, lifeServiceMock, metric, ok, refused, renderLife, t, valuesOf } from './life.test-helpers';
 import { lifeCellKey } from './lifeValues';
 
 const service = vi.hoisted(() => ({ current: null as unknown }));
@@ -22,7 +22,7 @@ const recorded: LifeValue[] = [
 const valueMap = (values: LifeValue[]) => new Map(values.map((value) => [lifeCellKey(value.metricId, value.period), value]));
 
 function renderSection(onSave = vi.fn().mockResolvedValue(null), onReport = vi.fn()) {
-  render(<LifeValuesSection metrics={[happiness, weight]} values={valueMap(recorded)} language="en" onSave={onSave} onReport={onReport} t={t} />);
+  render(<LifeValuesSection area={area()} metrics={[happiness, weight]} values={valueMap(recorded)} language="en" onSave={onSave} onReport={onReport} t={t} />);
   return { onSave, onReport };
 }
 
@@ -163,7 +163,7 @@ describe('LifeValuesSection', () => {
   });
 
   it('asks for a metric first', () => {
-    render(<LifeValuesSection metrics={[metric({ archived: true })]} values={new Map()} language="en" onSave={vi.fn()} onReport={vi.fn()} t={t} />);
+    render(<LifeValuesSection area={area()} metrics={[metric({ archived: true })]} values={new Map()} language="en" onSave={vi.fn()} onReport={vi.fn()} t={t} />);
     expect(screen.getByText('Add a metric to start recording values.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });

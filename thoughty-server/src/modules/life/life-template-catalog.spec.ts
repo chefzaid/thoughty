@@ -8,6 +8,7 @@ import {
   LIFE_METRIC_API_TYPES,
   LIFE_METRIC_HELP_MAX_LENGTH,
   LIFE_METRIC_LABEL_MAX_LENGTH,
+  LIFE_SCALE_NAME_MAX_LENGTH,
   LIFE_METRIC_LIMIT,
   LIFE_METRIC_NAME_MAX_LENGTH,
   LIFE_METRIC_UNIT_MAX_LENGTH,
@@ -35,7 +36,12 @@ describe('the setup templates document', () => {
     expect(unique(catalog.templates.map((template) => template.key))).toBe(true);
   });
 
-  it('gives every scale one label per value, within the label limit, in every language', () => {
+  it('gives every scale a name and one label per value, within the limits, in every language, each name once', () => {
+    for (const language of LIFE_TEMPLATE_LANGUAGES) {
+      const names = Object.values(catalog.scales).map((scale) => scale.name[language].toLowerCase());
+      expect(unique(names)).toBe(true);
+      expect(names.every((name) => name.length > 0 && name.length <= LIFE_SCALE_NAME_MAX_LENGTH)).toBe(true);
+    }
     for (const scale of Object.values(catalog.scales)) {
       for (const language of LIFE_TEMPLATE_LANGUAGES) {
         expect(scale.labels[language]).toHaveLength(scale.max - scale.min + 1);
@@ -93,6 +99,7 @@ describe('localizeLifeTemplates', () => {
     const happiness = french.areas[0].metrics[0];
     expect(happiness).toMatchObject({ key: 'happiness', name: 'Bonheur', type: 'rating', minValue: 1, maxValue: 5, unit: null });
     expect(happiness.labels[4]).toEqual({ value: 5, label: 'Excellent' });
+    expect(happiness.scale).toBe('Qualité');
     expect(french.areas.find((area) => area.key === 'finances')?.metrics[0]).toMatchObject({ name: 'Revenus', unit: '€', labels: [] });
     expect(localizeLifeTemplates('en').areas.find((area) => area.key === 'workout')?.metrics.find((metric) => metric.key === 'weight'))
       .toMatchObject({ unit: 'kg', minValue: 0, maxValue: 500, helpText: null, subArea: 'body' });

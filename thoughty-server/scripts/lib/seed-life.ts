@@ -5,8 +5,11 @@
  * some noise; about one cell in twenty is left without data, the Work ratings are not applicable for the five months
  * between two jobs in 2020, and the current month (and year) is left to fill in. Every type has values: yes or no
  * months in a relationship, how often, trends, days ill, the training program chosen each month, and a few texts.
+ * Slice 4: the ratings follow scale presets named after the catalogue's shared scales; Happiness succeeds an older
+ * Happiness out of 10 (2017 and 2018, archived with its values); and Cigarettes ends with 2021, when smoking stopped.
  */
 import { LIFE_TEXT_VALUE_MAX_LENGTH } from '../../src/modules/life/dto';
+import { dayBefore } from '../../src/modules/life/life-dates';
 import { definitionOf, resolveDefinition, valueFits } from '../../src/modules/life/life-metric-definition';
 import { storedDefinition } from '../../src/modules/life/life-metrics.service';
 import {
@@ -24,6 +27,10 @@ const FIRST_MONTHLY_YEAR = 2019;
 const FIRST_YEARLY_YEAR = 2016;
 /** Months between two jobs: the Work ratings do not apply then. */
 const BETWEEN_JOBS = new Set(['2020-04', '2020-05', '2020-06', '2020-07', '2020-08']);
+/** Metrics tracked until a day, by `area/metric` key: smoking stopped with 2021, so the later years are not missing. */
+const ENDS: Record<string, string> = { 'health/cigarettes': '2021-12-31' };
+/** The example's Happiness succeeds an older one, rated out of 10 each month in these years. */
+const OLD_HAPPINESS = { key: 'life/happiness', from: 2017, to: 2018, max: 10 };
 
 export interface LifeSeedValue {
     metric: string;
@@ -34,10 +41,21 @@ export interface LifeSeedValue {
     text?: string;
 }
 
+/** An archived metric that a metric of the example succeeds, with its own definition and values. */
+export interface LifeSeedPredecessor {
+    /** The successor's `area/metric` key. */
+    successor: string;
+    metric: LifeTemplateMetric;
+    /** The day the successor starts; the predecessor ends the day before. */
+    successorStartsOn: string;
+    values: LifeSeedValue[];
+}
+
 export interface LifeSeed {
     areas: LifeTemplateArea[];
     /** By `area/metric` key. */
     values: Map<string, LifeSeedValue[]>;
+    predecessors: LifeSeedPredecessor[];
 }
 
 /** Where a period sits in the seeded span (0 at its start, 1 now), its month (1 to 12) and year. */
@@ -216,7 +234,21 @@ export function buildLifeSeed(today: string): LifeSeed {
             return { metric: key, period, value };
         }));
     }
-    return { areas, values };
+    // A metric that ended has no values after its last day
+    for (const [key, end] of Object.entries(ENDS)) values.set(key, (values.get(key) ?? []).filter((item) => periodStart(item.period) <= end));
+    return { areas, values, predecessors: [oldHappiness(areas)] };
+}
+
+/** The Happiness rated out of 10 before the example's, each month of 2017 and 2018. */
+function oldHappiness(areas: readonly LifeTemplateArea[]): LifeSeedPredecessor {
+    const [areaKey, metricKey] = OLD_HAPPINESS.key.split('/');
+    const successor = areas.find((area) => area.key === areaKey)!.metrics.find((metric) => metric.key === metricKey)!;
+    const metric: LifeTemplateMetric = { ...successor, maxValue: OLD_HAPPINESS.max, labels: [], scale: null, helpText: null };
+    const rng = createRng(17);
+    const months = Array.from({ length: (OLD_HAPPINESS.to - OLD_HAPPINESS.from + 1) * 12 }, (_, index) =>
+        `${OLD_HAPPINESS.from + Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`);
+    const values = months.flatMap((period): LifeSeedValue[] => (chance(rng, 0.05) ? [] : [{ metric: OLD_HAPPINESS.key, period, value: Math.round(range(rng, 4, 9)) }]));
+    return { successor: OLD_HAPPINESS.key, metric, successorStartsOn: `${OLD_HAPPINESS.to + 1}-01-01`, values };
 }
 
 /** Every seeded value that its metric would refuse, as `area/metric period value`: a number off its definition, or a text for another type. */
@@ -227,18 +259,57 @@ export function findInvalidLifeValues(seed: LifeSeed): string[] {
             ? item.value !== null && !valueFits(definition, item.value)
             : metric.type !== 'text' || item.value !== null || item.text.length === 0 || item.text.length > LIFE_TEXT_VALUE_MAX_LENGTH);
         return (seed.values.get(`${area.key}/${metric.key}`) ?? []).filter(refused).map((item) => `${item.metric} ${item.period} ${item.value ?? item.text}`);
+    })).concat(seed.predecessors.flatMap(({ metric, values }) => {
+        const definition = definitionOf(storedDefinition(resolveDefinition(null, metric)));
+        return values.filter((item) => item.value !== null && !valueFits(definition, item.value)).map((item) => `${item.metric} (before) ${item.period} ${item.value}`);
     }));
 }
 
 export function countLifeValues(seed: LifeSeed): number {
-    return [...seed.values.values()].reduce((sum, series) => sum + series.length, 0);
+    return [...seed.values.values(), ...seed.predecessors.map((predecessor) => predecessor.values)].reduce((sum, series) => sum + series.length, 0);
 }
 
 /** A period as `life_metric_values.period_start` keeps it: its first day. */
 const periodStart = (period: string) => (period.length === 4 ? `${period}-01-01` : `${period}-01`);
 
-/** Writes the example's areas, sub-areas, metrics and values for test (1). */
+/** Writes the shared scales the example's ratings use as test's scale presets, by name. */
+async function insertScales(seed: LifeSeed): Promise<Map<string, number>> {
+    const scales = new Map<string, number>();
+    for (const metric of seed.areas.flatMap((area) => area.metrics)) {
+        if (!metric.scale || scales.has(metric.scale)) continue;
+        const [{ id }] = await query<{ id: number }>(
+            'INSERT INTO life_scales (user_id, name, min_value, max_value, labels) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+            [TEST, metric.scale, metric.minValue, metric.maxValue, JSON.stringify(metric.labels)],
+        );
+        scales.set(metric.scale, id);
+    }
+    return scales;
+}
+
+/** Writes a metric of an area and its values; the id it was given. */
+async function insertMetric(
+    areaId: number,
+    subAreaId: number | null,
+    metric: LifeTemplateMetric,
+    extra: { position: number; scaleId: number | null; startsOn: string | null; endsOn: string | null; replaces: number | null; archived: boolean },
+    values: readonly LifeSeedValue[],
+): Promise<number> {
+    const definition = storedDefinition(resolveDefinition(null, { ...metric, labels: metric.labels }));
+    const [{ id: metricId }] = await query<{ id: number }>(
+        `INSERT INTO life_metrics (area_id, sub_area_id, name, help_text, type, frequency, direction, min_value, max_value, unit, labels, position,
+                                   scale_id, starts_on, ends_on, replaces_metric_id, archived_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) RETURNING id`,
+        [areaId, subAreaId, metric.name, metric.helpText, definition.type, metric.frequency, metric.direction, definition.minValue, definition.maxValue,
+            definition.unit, JSON.stringify(definition.labels), extra.position, extra.scaleId, extra.startsOn, extra.endsOn, extra.replaces,
+            extra.archived ? new Date() : null],
+    );
+    await insertValues(metricId, definition.type === 'choice', values);
+    return metricId;
+}
+
+/** Writes the example's scale presets, areas, sub-areas, metrics (and the one a metric succeeds) and values for test (1). */
 export async function insertLife(seed: LifeSeed): Promise<void> {
+    const scales = await insertScales(seed);
     for (const [areaPosition, area] of seed.areas.entries()) {
         const [{ id: areaId }] = await query<{ id: number }>(
             `INSERT INTO life_areas (user_id, name, icon, color, description, position) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
@@ -253,14 +324,22 @@ export async function insertLife(seed: LifeSeed): Promise<void> {
             subAreaIds.set(subArea.key, id);
         }
         for (const [position, metric] of area.metrics.entries()) {
-            const definition = storedDefinition(resolveDefinition(null, { ...metric, labels: metric.labels }));
-            const [{ id: metricId }] = await query<{ id: number }>(
-                `INSERT INTO life_metrics (area_id, sub_area_id, name, help_text, type, frequency, direction, min_value, max_value, unit, labels, position)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
-                [areaId, metric.subArea ? subAreaIds.get(metric.subArea) ?? null : null, metric.name, metric.helpText, definition.type, metric.frequency,
-                    metric.direction, definition.minValue, definition.maxValue, definition.unit, JSON.stringify(definition.labels), position],
-            );
-            await insertValues(metricId, definition.type === 'choice', seed.values.get(`${area.key}/${metric.key}`) ?? []);
+            const key = `${area.key}/${metric.key}`;
+            const subAreaId = metric.subArea ? subAreaIds.get(metric.subArea) ?? null : null;
+            const before = seed.predecessors.find((predecessor) => predecessor.successor === key);
+            const replaces = before
+                ? await insertMetric(areaId, subAreaId, before.metric, {
+                    position, scaleId: null, startsOn: null, endsOn: dayBefore(before.successorStartsOn), replaces: null, archived: true,
+                }, before.values)
+                : null;
+            await insertMetric(areaId, subAreaId, metric, {
+                position,
+                scaleId: metric.scale ? scales.get(metric.scale) ?? null : null,
+                startsOn: before?.successorStartsOn ?? null,
+                endsOn: ENDS[key] ?? null,
+                replaces,
+                archived: false,
+            }, seed.values.get(key) ?? []);
         }
     }
 }

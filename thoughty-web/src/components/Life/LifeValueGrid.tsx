@@ -16,6 +16,17 @@ export interface GridCell {
   readonly describedBy?: string;
   /** The cell takes words, not a number. */
   readonly words?: boolean;
+  /**
+   * Shown, not typed in: a period outside the metric's dates with no value (not missing), or a value of the metric it
+   * succeeds, read with that metric's definition.
+   */
+  readonly readOnly?: boolean;
+  /** A value kept outside the metric's dates: it can still be changed, and is shown apart. */
+  readonly outside?: boolean;
+  /** Why the cell is shown apart, on hover. */
+  readonly note?: string;
+  /** What a cell shown, not typed in, reads out in full: its metric and period, its value and why. */
+  readonly readOut?: string;
 }
 
 export interface GridRow {
@@ -50,7 +61,8 @@ const MOVES: Record<GridMove, [number, number]> = { up: [-1, 0], down: [1, 0], l
 /**
  * A table of periods to fill in, which screen readers follow by its row and column headers. One cell takes Tab
  * (the one last used), and the arrow keys move between cells; each cell saves when left. A refused value stays in its
- * cell, marked, with why under the table.
+ * cell, marked, with why under the table. Periods outside a metric's dates, and the values of the metric it succeeds,
+ * are shown greyed and are not typed in.
  */
 function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled = false }: LifeValueGridProps) {
   const [active, setActive] = useState<[number, number]>([0, 0]);
@@ -97,13 +109,21 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
                 <th scope="row" abbr={row.fullHeader} title={row.fullHeader}>{row.header}</th>
                 {row.cells.map((cell, colIndex) => {
                   if (!cell) return <td key={`none-${columns[colIndex]?.key}`} className="life-grid-none" />;
+                  if (cell.readOnly) {
+                    return (
+                      <td key={cell.period + cell.metric.id} className={cell.saved ? 'life-grid-earlier' : 'life-grid-outside'} title={cell.hint ?? cell.note}>
+                        <span className="sr-only">{cell.readOut}</span>
+                        <span className="privacy-text" aria-hidden="true">{cell.saved}</span>
+                      </td>
+                    );
+                  }
                   const invalid = problem?.row === rowIndex && problem.col === colIndex;
                   return (
-                    <td key={cell.period + cell.metric.id}>
+                    <td key={cell.period + cell.metric.id} className={cell.outside ? 'life-grid-outside' : undefined}>
                       <LifeValueCell
                         saved={cell.saved}
                         label={cell.label}
-                        hint={cell.hint}
+                        hint={cell.outside ? [cell.hint, cell.note].filter(Boolean).join(' · ') : cell.hint}
                         words={cell.words}
                         describedBy={cell.describedBy}
                         active={activeRow === rowIndex && activeCol === colIndex}

@@ -26,6 +26,7 @@ export * from './life-area.entity';
 export * from './life-sub-area.entity';
 export * from './life-metric.entity';
 export * from './life-metric-value.entity';
+export * from './life-scale.entity';
 export * from './person.entity';
 export * from './on-this-day-email.entity';
 export * from './opt-in-email-setting.base';
