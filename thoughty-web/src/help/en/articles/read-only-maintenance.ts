@@ -33,7 +33,7 @@ const article: HelpArticle = {
     {
       heading: 'Announcements',
       paragraphs: [
-        'The team can also post a short announcement at the top of the app, for example to say when maintenance is planned. It shows in your language, or in the other one when it was written in one language only. Press **Dismiss this announcement** to hide it: it stays hidden on every device until a new announcement is posted.',
+        'The team can also post a short announcement at the top of the app, for example to say when maintenance is planned. It shows in your language, or in English when it was not written in yours, else in another language it was written in. Press **Dismiss this announcement** to hide it: it stays hidden on every device until a new announcement is posted.',
       ],
     },
   ],

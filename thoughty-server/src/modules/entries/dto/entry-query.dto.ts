@@ -43,7 +43,7 @@ function OnlyOneListPosition(): PropertyDecorator {
 export class EntryFilterQueryDto {
   @ApiPropertyOptional({
     description:
-      'Full-text search over content and tags, with English and French word forms and accents ignored. ' +
+      'Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. ' +
       'Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between ' +
       'alternatives; the last word also matches the longer words it starts.',
     example: '"morning run" -rain OR swim',

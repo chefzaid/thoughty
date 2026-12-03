@@ -9,7 +9,7 @@ describe('EntrySearchService', () => {
     service = new EntrySearchService({ query } as never);
   });
 
-  it('builds the search in English and French and reads the last word as a prefix', async () => {
+  it('builds the search in English, French and Spanish and reads the last word as a prefix', async () => {
     query.mockResolvedValue([{ matchQuery: "'walk' & 'journ':*", matchNodes: 3, exactQuery: "'walk' & 'journ'", exactNodes: 3 }]);
 
     await expect(service.prepare(' walk journ ')).resolves.toEqual({
@@ -24,8 +24,8 @@ describe('EntrySearchService', () => {
     });
 
     const [sql, params] = query.mock.calls[0] as [string, string[]];
-    expect(sql).toContain("websearch_to_tsquery('thoughty_en', $1) || websearch_to_tsquery('thoughty_fr', $1)");
-    expect(sql).toContain("&& (to_tsquery('thoughty_en', $3) || to_tsquery('thoughty_fr', $3))");
+    expect(sql).toContain("websearch_to_tsquery('thoughty_en', $1) || websearch_to_tsquery('thoughty_fr', $1) || websearch_to_tsquery('thoughty_es', $1)");
+    expect(sql).toContain("&& (to_tsquery('thoughty_en', $3) || to_tsquery('thoughty_fr', $3) || to_tsquery('thoughty_es', $3))");
     expect(params).toEqual(['walk journ', 'walk', 'journ:*']);
   });
 
@@ -65,7 +65,7 @@ describe('EntrySearchService', () => {
     expect(sql).toContain('unnest(ARRAY[e.title, e.content]) AS field(text)');
     expect(sql).toContain('ts_headline(terms.config, field.text, terms.query, $6)');
     expect(sql).toContain('to_tsvector(terms.config, run.text) @@ terms.query');
-    expect(params.slice(0, 5)).toEqual([[4, 5, 6], 7, ['quick brown', 'run'], [false, true], ['thoughty_en', 'thoughty_fr']]);
+    expect(params.slice(0, 5)).toEqual([[4, 5, 6], 7, ['quick brown', 'run'], [false, true], ['thoughty_en', 'thoughty_fr', 'thoughty_es']]);
   });
 
   it('skips the highlight query when there is nothing to highlight', async () => {

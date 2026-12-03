@@ -16,7 +16,7 @@ interface SummaryCopy {
   moodLevels: [string, string, string, string, string];
 }
 
-/** How the recap emails tell a stretch of writing, in both languages. */
+/** How the recap emails tell a stretch of writing, in each language. */
 const COPY: Record<EmailLanguage, SummaryCopy> = {
   en: {
     entries: (count, value) => `${count} ${value === 1 ? 'entry' : 'entries'}`,
@@ -35,6 +35,15 @@ const COPY: Record<EmailLanguage, SummaryCopy> = {
     mood: (average, label, entries) => `Humeur moyenne : ${average} sur 5 (${label}), sur ${entries} avec une humeur.`,
     quietMood: (label) => `Votre humeur dans l’ensemble : ${label}.`,
     moodLevels: ['Très basse', 'Basse', 'Moyenne', 'Bonne', 'Très bonne'],
+  },
+  es: {
+    entries: (count, value) => `${count} ${value === 1 ? 'entrada' : 'entradas'}`,
+    words: (count, value) => `${count} ${value === 1 ? 'palabra' : 'palabras'}`,
+    writingDays: (count, value) => `${count} ${value === 1 ? 'día' : 'días'} con escritura`,
+    topTags: (tags) => `Etiquetas principales: ${tags}`,
+    mood: (average, label, entries) => `Estado de ánimo medio: ${average} de 5 (${label}), en ${entries} con estado de ánimo.`,
+    quietMood: (label) => `Tu estado de ánimo en conjunto: ${label}.`,
+    moodLevels: ['Muy bajo', 'Bajo', 'Regular', 'Bueno', 'Muy bueno'],
   },
 };
 

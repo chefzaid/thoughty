@@ -42,9 +42,22 @@ const TWO_FACTOR_COPY: Record<EmailLanguage, TwoFactorCodeCopy> = {
       `Ce code expire dans ${minutes === 1 ? '1 minute' : `${minutes} minutes`} et ne sert qu’une fois.`,
     note: 'Si vous n’avez pas demandé ce code, changez votre mot de passe.',
   },
+  es: {
+    subject: 'Tu código de seguridad de Thoughty',
+    heading: 'Tu código de seguridad',
+    codeIs: (code) => `Tu código de seguridad de Thoughty es ${code}.`,
+    purpose: {
+      login: 'Usa este código para terminar de iniciar sesión en Thoughty.',
+      enable: 'Usa este código para activar la autenticación en dos pasos de tu cuenta de Thoughty.',
+      'content-pin': 'Usa este código para confirmar el cambio de tu PIN de Thoughty.',
+    },
+    expires: (minutes) =>
+      `Este código caduca en ${minutes === 1 ? '1 minuto' : `${minutes} minutos`} y solo se puede usar una vez.`,
+    note: 'Si no pediste este código, cambia tu contraseña.',
+  },
 };
 
-/** The code that confirms `purpose`, in `language` (`en` or `fr`, English for anything else). */
+/** The code that confirms `purpose`, in `language` (`en`, `fr` or `es`, English for anything else). */
 export function renderTwoFactorCodeEmail(
   code: string,
   expiresInMinutes: number,
@@ -98,9 +111,19 @@ const DELETION_COPY: Record<EmailLanguage, AccountDeletionCopy> = {
     ],
     note: 'Nous sommes désolés de vous voir partir. Merci d’avoir utilisé Thoughty.',
   },
+  es: {
+    subject: 'Tu cuenta de Thoughty está eliminada',
+    heading: 'Tu cuenta está eliminada',
+    paragraphs: [
+      'Tu cuenta de Thoughty se eliminó, como pediste.',
+      'Ya no puedes iniciar sesión en ella. Tu diario y todo lo guardado con tu cuenta se borrarán para siempre en un plazo de 30 días.',
+      'Si no lo pediste, o crees que es un error, escríbenos cuanto antes desde la página de Contacto de Thoughty.',
+    ],
+    note: 'Lamentamos verte partir. Gracias por usar Thoughty.',
+  },
 };
 
-/** The confirmation that the account is deleted, in `language` (`en` or `fr`, English for anything else). */
+/** The confirmation that the account is deleted, in `language` (`en`, `fr` or `es`, English for anything else). */
 export function renderAccountDeletionEmail(language: string | undefined): RenderedEmail {
   const lang = resolveEmailLanguage(language);
   const copy = DELETION_COPY[lang];

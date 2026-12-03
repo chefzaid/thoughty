@@ -44,6 +44,14 @@ const COPY: Record<OnThisDayLanguage, EmailCopy> = {
       'Vous recevez cet e-mail car vous avez activé les e-mails « Ce jour-là » dans votre profil Thoughty. ' +
       'Vous pouvez y changer l’heure ou le journal.',
   },
+  es: {
+    subject: 'Un día como hoy en tu diario',
+    heading: 'Un día como hoy',
+    intro: (date) => `Lo que escribiste un ${date} en años pasados.`,
+    footer:
+      'Recibes este correo porque activaste los correos «Un día como hoy» en tu perfil de Thoughty. ' +
+      'Allí puedes cambiar la hora o el diario.',
+  },
 };
 
 export interface OnThisDayEmailInput {

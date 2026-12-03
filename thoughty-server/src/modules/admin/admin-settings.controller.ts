@@ -42,7 +42,7 @@ export class AdminSettingsController {
   @Throttle(throttleDefault(RATE_LIMITS.adminWrite))
   @ApiOperation({
     summary: 'Publish an announcement to every signed-in writer (admins only)',
-    description: `Plain text in English and French (one may be empty), info or warning, with an optional end. It replaces the one before and shows again to writers who dismissed that one. ${LOGGED}`,
+    description: `Plain text in English, French and Spanish (any may be empty, not all), info or warning, with an optional end. It replaces the one before and shows again to writers who dismissed that one. ${LOGGED}`,
   })
   @ApiResponse(SETTINGS)
   @ApiResponse({ status: 400, description: 'No text in either language, text over 500 characters, or an end in the past (`VALIDATION_FAILED`)' })

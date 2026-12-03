@@ -79,7 +79,7 @@ export class EntrySearchService {
 
   /**
    * The words and phrases of each entry's title and text that match the search, as written in the
-   * entry, for highlighting. PostgreSQL marks them with `ts_headline` in both languages, in the title
+   * entry, for highlighting. PostgreSQL marks them with `ts_headline` in each language, in the title
    * and the text separately so a match never runs from one into the other; adjacent marked
    * words are joined into one match and kept only when they match a typed term on their own,
    * so a quoted phrase is highlighted where the phrase appears, not wherever one of its words does. The IDs come

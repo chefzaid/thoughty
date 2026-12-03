@@ -27,6 +27,7 @@ export type AppSettingsTranslationKey =
   | 'adminAnnouncementEnded'
   | 'adminAnnouncementEn'
   | 'adminAnnouncementFr'
+  | 'adminAnnouncementEs'
   | 'adminAnnouncementTextHint'
   | 'adminAnnouncementSeverity'
   | 'adminSeverity_info'
@@ -94,7 +95,7 @@ export const appSettingsTranslations: Record<Language, Record<AppSettingsTransla
     adminNoteLabel: 'Note for the admin log (optional)',
     adminNoteHint: 'Only admins see it.',
     adminAnnouncementHeading: 'Announcement',
-    adminAnnouncementIntro: 'A short message every signed-in writer sees at the top of the app until they dismiss it. Write it in English, French or both: each writer reads their language, or the other one when theirs is empty.',
+    adminAnnouncementIntro: 'A short message every signed-in writer sees at the top of the app until they dismiss it. Write it in English, French or Spanish, or in several: each writer reads their language, or the English when theirs is empty, else another language written.',
     adminAnnouncementNone: 'No announcement is published.',
     adminAnnouncementPublished: 'Published {date} by {admin}.',
     adminAnnouncementPublishedGone: 'Published {date}.',
@@ -102,6 +103,7 @@ export const appSettingsTranslations: Record<Language, Record<AppSettingsTransla
     adminAnnouncementEnded: 'Its end has passed: writers no longer see it.',
     adminAnnouncementEn: 'Text in English',
     adminAnnouncementFr: 'Text in French',
+    adminAnnouncementEs: 'Text in Spanish',
     adminAnnouncementTextHint: 'Plain text, up to 500 characters. Line breaks are kept; nothing else is formatted.',
     adminAnnouncementSeverity: 'Kind',
     adminSeverity_info: 'Information',
@@ -114,7 +116,7 @@ export const appSettingsTranslations: Record<Language, Record<AppSettingsTransla
     adminAnnouncementPublish: 'Publish',
     adminAnnouncementPublishHint: 'Publishing replaces the announcement shown now, and shows it again to writers who dismissed that one.',
     adminAnnouncementUnpublish: 'Unpublish',
-    adminAnnouncementNeedsText: 'Write the announcement in English, in French, or in both.',
+    adminAnnouncementNeedsText: 'Write the announcement in English, French or Spanish.',
     adminAnnouncementEndInPast: 'Choose an end in the future.',
     adminAnnouncementPublishedNotice: 'The announcement is published.',
     adminAnnouncementUnpublishedNotice: 'The announcement is unpublished.',
@@ -168,7 +170,7 @@ export const appSettingsTranslations: Record<Language, Record<AppSettingsTransla
     adminNoteLabel: 'Note pour le journal des admins (facultative)',
     adminNoteHint: 'Seuls les admins la voient.',
     adminAnnouncementHeading: 'Annonce',
-    adminAnnouncementIntro: 'Un court message que chaque auteur connecté voit en haut de l’app jusqu’à ce qu’il le masque. Écrivez-le en anglais, en français ou dans les deux : chacun le lit dans sa langue, ou dans l’autre quand la sienne est vide.',
+    adminAnnouncementIntro: 'Un court message que chaque auteur connecté voit en haut de l’app jusqu’à ce qu’il le masque. Écrivez-le en anglais, en français ou en espagnol, ou dans plusieurs : chacun le lit dans sa langue, ou en anglais quand la sienne est vide, sinon dans une autre langue écrite.',
     adminAnnouncementNone: 'Aucune annonce n’est publiée.',
     adminAnnouncementPublished: 'Publiée le {date} par {admin}.',
     adminAnnouncementPublishedGone: 'Publiée le {date}.',
@@ -176,6 +178,7 @@ export const appSettingsTranslations: Record<Language, Record<AppSettingsTransla
     adminAnnouncementEnded: 'Sa fin est passée : les auteurs ne la voient plus.',
     adminAnnouncementEn: 'Texte en anglais',
     adminAnnouncementFr: 'Texte en français',
+    adminAnnouncementEs: 'Texte en espagnol',
     adminAnnouncementTextHint: 'Texte brut, 500 caractères au plus. Les retours à la ligne sont gardés ; rien d’autre n’est mis en forme.',
     adminAnnouncementSeverity: 'Type',
     adminSeverity_info: 'Information',
@@ -188,7 +191,7 @@ export const appSettingsTranslations: Record<Language, Record<AppSettingsTransla
     adminAnnouncementPublish: 'Publier',
     adminAnnouncementPublishHint: 'Publier remplace l’annonce affichée et la montre de nouveau aux auteurs qui avaient masqué la précédente.',
     adminAnnouncementUnpublish: 'Retirer',
-    adminAnnouncementNeedsText: 'Écrivez l’annonce en anglais, en français ou dans les deux.',
+    adminAnnouncementNeedsText: 'Écrivez l’annonce en anglais, en français ou en espagnol.',
     adminAnnouncementEndInPast: 'Choisissez une fin dans le futur.',
     adminAnnouncementPublishedNotice: 'L’annonce est publiée.',
     adminAnnouncementUnpublishedNotice: 'L’annonce est retirée.',
@@ -245,7 +248,7 @@ export const appSettingsTranslations: Record<Language, Record<AppSettingsTransla
     adminNoteHint: 'Solo la ven los administradores.',
     adminAnnouncementHeading: 'Anuncio',
     adminAnnouncementIntro:
-      'Un mensaje breve que todos los escritores con sesión iniciada ven en la parte superior de la aplicación hasta que lo descartan. Escríbelo en inglés, en francés o en ambos: cada escritor lo lee en su idioma, o en el otro cuando el suyo está vacío. Quienes usan Thoughty en español leen el texto en inglés.',
+      'Un mensaje breve que todos los escritores con sesión iniciada ven en la parte superior de la aplicación hasta que lo descartan. Escríbelo en inglés, en francés o en español, o en varios: cada escritor lo lee en su idioma, o en inglés cuando el suyo está vacío, si no en otro idioma escrito.',
     adminAnnouncementNone: 'No hay ningún anuncio publicado.',
     adminAnnouncementPublished: 'Publicado el {date} por {admin}.',
     adminAnnouncementPublishedGone: 'Publicado el {date}.',
@@ -253,6 +256,7 @@ export const appSettingsTranslations: Record<Language, Record<AppSettingsTransla
     adminAnnouncementEnded: 'Su fin ya pasó: los escritores ya no lo ven.',
     adminAnnouncementEn: 'Texto en inglés',
     adminAnnouncementFr: 'Texto en francés',
+    adminAnnouncementEs: 'Texto en español',
     adminAnnouncementTextHint:
       'Texto sin formato, hasta 500 caracteres. Se conservan los saltos de línea; no se aplica ningún otro formato.',
     adminAnnouncementSeverity: 'Tipo',
@@ -267,7 +271,7 @@ export const appSettingsTranslations: Record<Language, Record<AppSettingsTransla
     adminAnnouncementPublishHint:
       'Al publicar se reemplaza el anuncio que se muestra ahora, y se vuelve a mostrar a los escritores que descartaron ese.',
     adminAnnouncementUnpublish: 'Retirar',
-    adminAnnouncementNeedsText: 'Escribe el anuncio en inglés, en francés o en ambos.',
+    adminAnnouncementNeedsText: 'Escribe el anuncio en inglés, en francés o en español.',
     adminAnnouncementEndInPast: 'Elige un fin en el futuro.',
     adminAnnouncementPublishedNotice: 'El anuncio está publicado.',
     adminAnnouncementUnpublishedNotice: 'El anuncio se retiró.',

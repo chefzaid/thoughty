@@ -40,12 +40,15 @@ test.describe('Admin › App settings', () => {
     // The announcement, checked and previewed in each language
     const announcement = page.getByRole('region', { name: 'Announcement' });
     await announcement.getByRole('button', { name: 'Publish' }).click();
-    await expect(announcement.getByRole('alert')).toHaveText('Write the announcement in English, in French, or in both.');
+    await expect(announcement.getByRole('alert')).toHaveText('Write the announcement in English, French or Spanish.');
     await announcement.getByLabel('Text in English').fill('Thoughty will be read-only on Sunday.');
     await announcement.getByLabel('Kind').selectOption('warning');
     const preview = announcement.getByRole('group', { name: 'Preview' });
-    await expect(preview.locator('.app-banner')).toHaveCount(2);
+    await expect(preview.locator('.app-banner')).toHaveCount(3);
     await expect(preview.locator('.app-banner').nth(1)).toContainText('Thoughty will be read-only on Sunday.');
+    await announcement.getByLabel('Text in Spanish').fill('Thoughty estará en modo de solo lectura el domingo.');
+    await expect(preview.locator('.app-banner').nth(2)).toContainText('Thoughty estará en modo de solo lectura el domingo.');
+    await expect(preview.locator('[lang="es"] .app-banner')).toHaveCount(1);
     await announcement.getByRole('button', { name: 'Publish' }).click();
     await expect(page.locator('.admin-notice')).toHaveText('The announcement is published.');
     await expect(announcement).toContainText('by TestUser');

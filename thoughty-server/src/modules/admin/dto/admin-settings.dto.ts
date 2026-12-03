@@ -40,17 +40,24 @@ export class AdminSettingNoteDto {
 
 /** Publishing an announcement, which replaces the one before and shows again to writers who dismissed that one. */
 export class PublishAnnouncementDto extends AdminSettingNoteDto {
-  @ApiProperty({ maxLength: ANNOUNCEMENT_TEXT_MAX_LENGTH, example: 'Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.', description: 'Plain text in English; may be empty when the French is not' })
+  @ApiProperty({ maxLength: ANNOUNCEMENT_TEXT_MAX_LENGTH, example: 'Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.', description: 'Plain text in English; may be empty when another language is not' })
   @Transform(toPlainText)
   @IsString()
   @MaxLength(ANNOUNCEMENT_TEXT_MAX_LENGTH)
   en!: string;
 
-  @ApiProperty({ maxLength: ANNOUNCEMENT_TEXT_MAX_LENGTH, example: 'Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.', description: 'Plain text in French; may be empty when the English is not' })
+  @ApiProperty({ maxLength: ANNOUNCEMENT_TEXT_MAX_LENGTH, example: 'Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.', description: 'Plain text in French; may be empty when another language is not' })
   @Transform(toPlainText)
   @IsString()
   @MaxLength(ANNOUNCEMENT_TEXT_MAX_LENGTH)
   fr!: string;
+
+  @ApiPropertyOptional({ maxLength: ANNOUNCEMENT_TEXT_MAX_LENGTH, default: '', example: 'Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.', description: 'Plain text in Spanish; empty or left out when another language is not' })
+  @IsOptional()
+  @Transform(toPlainText)
+  @IsString()
+  @MaxLength(ANNOUNCEMENT_TEXT_MAX_LENGTH)
+  es?: string;
 
   @ApiPropertyOptional({ enum: ANNOUNCEMENT_SEVERITIES, default: 'info', example: 'warning' })
   @IsOptional()

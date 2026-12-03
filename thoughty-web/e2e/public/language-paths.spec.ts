@@ -86,4 +86,17 @@ test.describe('Public pages in French under /fr/', () => {
     expect(text).toContain('Disallow: /journal');
     expect(text).toContain(`Sitemap: ${baseURL}/sitemap.xml`);
   });
+
+  test('the page a crawler reads under /es/ and /fr/ already says its language and its description', async ({ page }) => {
+    const description = (html: string) => /<meta name="description" content="([^"]*)"/.exec(html)?.[1];
+    const spanish = await (await page.request.get('/es/about')).text();
+    expect(spanish).toContain('<html lang="es">');
+    expect(description(spanish)).toBe('Un diario privado que se convierte en la historia de tu vida.');
+    const french = await (await page.request.get('/fr/memoir-questions')).text();
+    expect(french).toContain('<html lang="fr">');
+    expect(description(french)).toBe('Un journal privé qui devient l’histoire de votre vie.');
+    const english = await (await page.request.get('/about')).text();
+    expect(english).toContain('<html lang="en">');
+    expect(description(english)).toBe('A private journal that becomes your life story.');
+  });
 });

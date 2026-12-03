@@ -26,7 +26,7 @@ export class SignUpRequest {
   @Column({ type: 'varchar', length: 50, nullable: true })
   username: string | null;
 
-  /** The language the visitor read the pages in (`en`, `fr`): the account starts in it. */
+  /** The language the visitor read the pages in (`en`, `fr`, `es`): the account starts in it. */
   @Column({ type: 'varchar', length: 2, nullable: true })
   language: string | null;
 

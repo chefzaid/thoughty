@@ -57,7 +57,7 @@ const newId = () => `00000000-0000-4000-8000-${String((publications += 1)).padSt
 
 export function createMockAppSettingsState(options: MockAppSettingsOptions = {}): MockAppSettingsState {
   const announcement = options.announcement
-    ? { id: newId(), fr: "", severity: "info" as const, endsAt: null, publishedAt: "2026-12-01T09:00:00.000Z", ...options.announcement }
+    ? { id: newId(), fr: "", es: "", severity: "info" as const, endsAt: null, publishedAt: "2026-12-01T09:00:00.000Z", ...options.announcement }
     : null;
   return {
     announcement,
@@ -162,11 +162,11 @@ export async function handleAdminSettingsRoutes(context: RouteContext): Promise<
     await answer(context, "");
   } else if (pathname === "/api/admin/settings/announcement" && method === "PUT") {
     const body = request.postDataJSON() as PublishAnnouncement;
-    if (!body.en?.trim() && !body.fr?.trim()) {
-      await fulfillApiError(route, 400, "VALIDATION_FAILED", "Write the announcement in English, in French, or in both");
+    if (!body.en?.trim() && !body.fr?.trim() && !body.es?.trim()) {
+      await fulfillApiError(route, 400, "VALIDATION_FAILED", "Write the announcement in English, French or Spanish, or in several");
       return true;
     }
-    settings.announcement = { id: newId(), en: body.en.trim(), fr: body.fr.trim(), severity: body.severity ?? "info", endsAt: body.endsAt ?? null, publishedAt: new Date().toISOString() };
+    settings.announcement = { id: newId(), en: body.en.trim(), fr: body.fr.trim(), es: (body.es ?? "").trim(), severity: body.severity ?? "info", endsAt: body.endsAt ?? null, publishedAt: new Date().toISOString() };
     await answer(context, "banner_publish", body.note);
   } else if (pathname === "/api/admin/settings/announcement/unpublish" && method === "POST") {
     if (!settings.announcement) {

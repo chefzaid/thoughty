@@ -129,4 +129,24 @@ describe('monthly recap email content', () => {
     expect(march.text).toContain('Un souvenir de mars 2020');
     expect(march.text).toContain('Vous n’avez pas écrit en mars 2026. Voici plutôt un souvenir d’une année passée.');
   });
+
+  it('writes the email in Spanish, with Spanish numbers and plurals', () => {
+    const email = buildMonthlyRecapEmail({ ...links, language: 'es', recap: recap({ entries: 1, writingDays: 1, mood: { average: 1.2, entries: 1 } }) });
+
+    expect(email.subject).toBe('Tu mes en tu diario: octubre de 2026');
+    expect(email.html).toContain('<html lang="es">');
+    expect(email.html).toContain('>Octubre de 2026</h1>');
+    expect(email.html).toContain('Un repaso de lo que escribiste en octubre de 2026.');
+    expect(email.text).toMatch(/- 1 entrada\n- 4321 palabras\n- 1 día con escritura\n- Etiquetas principales: #family \(5\)/);
+    expect(email.text).toContain('Estado de ánimo medio: 1,2 de 5 (Muy bajo), en 1 entrada con estado de ánimo.');
+    expect(email.text).toContain('Un recuerdo de octubre de 2019');
+    expect(email.text).toContain('Hace 7 años · 12 de octubre de 2019');
+    expect(email.text).toContain('Ver el resumen de tu año 2026');
+    expect(email.text).toContain('No recibir más estos correos: https://thoughty.example.com/unsubscribe?token=recap.3.abc');
+
+    const quiet = buildMonthlyRecapEmail({ ...links, language: 'es', quietMode: true, recap: recap({ month: 3, entries: 0 }) });
+    expect(quiet.text).toContain('No escribiste en marzo de 2026. Aquí tienes, en cambio, un recuerdo de un año anterior.');
+    const quietMood = buildMonthlyRecapEmail({ ...links, language: 'es', quietMode: true, recap: recap() });
+    expect(quietMood.text).toContain('Tu mes\n- Etiquetas principales: #family, #work<b>\n- Tu estado de ánimo en conjunto: Bueno.');
+  });
 });

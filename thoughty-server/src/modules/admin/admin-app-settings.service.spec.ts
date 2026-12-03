@@ -70,16 +70,26 @@ describe('AdminAppSettingsService', () => {
     const [, [key, value, adminId]] = manager.query.mock.calls[1] as [string, [string, string, number]];
     expect([key, adminId]).toEqual(['announcement', 4]);
     expect(JSON.parse(value)).toEqual(
-      expect.objectContaining({ en: 'Read-only on Sunday', fr: '', severity: 'warning', endsAt: '2099-01-01T00:00:00.000Z' }),
+      expect.objectContaining({ en: 'Read-only on Sunday', fr: '', es: '', severity: 'warning', endsAt: '2099-01-01T00:00:00.000Z' }),
     );
     expect(JSON.parse(value).id).not.toBe('a1');
     expect(logged()).toEqual([4, 'banner_publish', 'announcement', announcementRow({}).value, value, 'Upgrade']);
     expect(settings.invalidate).toHaveBeenCalled();
   });
 
+  it('publishes an announcement written in Spanish alone', async () => {
+    const { service, manager } = setup();
+
+    await service.publishAnnouncement(4, { en: '', fr: '', es: 'Solo lectura el domingo' });
+
+    const [, [, value]] = manager.query.mock.calls[1] as [string, [string, string, number]];
+    expect(JSON.parse(value)).toEqual(expect.objectContaining({ en: '', fr: '', es: 'Solo lectura el domingo', severity: 'info', endsAt: null }));
+  });
+
   it('refuses an announcement without text, or one that has already ended', async () => {
     const { service, dataSource } = setup();
     await expectApiError(service.publishAnnouncement(4, { en: '', fr: '' }), BadRequestException, 'VALIDATION_FAILED');
+    await expectApiError(service.publishAnnouncement(4, { en: '', fr: '', es: '' }), BadRequestException, 'VALIDATION_FAILED');
     await expectApiError(
       service.publishAnnouncement(4, { en: 'Hi', fr: '', endsAt: '2020-01-01T00:00:00Z' }),
       BadRequestException,

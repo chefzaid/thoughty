@@ -2998,7 +2998,7 @@ export interface paths {
         get?: never;
         /**
          * Publish an announcement to every signed-in writer (admins only)
-         * @description Plain text in English and French (one may be empty), info or warning, with an optional end. It replaces the one before and shows again to writers who dismissed that one. Logged with the admin, the values before and after, and the optional note; every server applies it within the cache time (30 seconds).
+         * @description Plain text in English, French and Spanish (any may be empty, not all), info or warning, with an optional end. It replaces the one before and shows again to writers who dismissed that one. Logged with the admin, the values before and after, and the optional note; every server applies it within the cache time (30 seconds).
          */
         put: operations["AdminSettingsController_publishAnnouncement"];
         post?: never;
@@ -13454,6 +13454,7 @@ export interface components {
          *       "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
          *       "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
          *       "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+         *       "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
          *       "severity": "info",
          *       "endsAt": null,
          *       "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -13471,6 +13472,8 @@ export interface components {
             en: string;
             /** @example Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC. */
             fr: string;
+            /** @example Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC. */
+            es: string;
             /**
              * @example info
              * @enum {string}
@@ -13573,6 +13576,7 @@ export interface components {
          *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
          *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
          *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+         *         "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
          *         "severity": "info",
          *         "endsAt": null,
          *         "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -13616,6 +13620,7 @@ export interface components {
          *       "note": "Database upgrade",
          *       "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
          *       "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+         *       "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
          *       "severity": "warning",
          *       "endsAt": "2026-12-06T10:00:00.000Z"
          *     }
@@ -13627,15 +13632,21 @@ export interface components {
              */
             note?: string | null;
             /**
-             * @description Plain text in English; may be empty when the French is not
+             * @description Plain text in English; may be empty when another language is not
              * @example Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.
              */
             en: string;
             /**
-             * @description Plain text in French; may be empty when the English is not
+             * @description Plain text in French; may be empty when another language is not
              * @example Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.
              */
             fr: string;
+            /**
+             * @description Plain text in Spanish; empty or left out when another language is not
+             * @default
+             * @example Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.
+             */
+            es: string;
             /**
              * @default info
              * @example warning
@@ -13707,6 +13718,7 @@ export interface components {
          *       "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
          *       "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
          *       "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+         *       "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
          *       "severity": "info",
          *       "endsAt": null,
          *       "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -13720,15 +13732,20 @@ export interface components {
              */
             id: string;
             /**
-             * @description Plain text, possibly empty; show the other language then
+             * @description Plain text, possibly empty; show another language then
              * @example Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.
              */
             en: string;
             /**
-             * @description Plain text, possibly empty; show the other language then
+             * @description Plain text, possibly empty; show another language then
              * @example Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.
              */
             fr: string;
+            /**
+             * @description Plain text, possibly empty; show another language then
+             * @example Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.
+             */
+            es: string;
             /**
              * @example info
              * @enum {string}
@@ -13825,6 +13842,7 @@ export interface components {
          *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
          *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
          *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+         *         "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
          *         "severity": "info",
          *         "endsAt": null,
          *         "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -19146,7 +19164,7 @@ export interface operations {
     EntriesController_getEntries: {
         parameters: {
             query?: {
-                /** @description Full-text search over content and tags, with English and French word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
+                /** @description Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
                 search?: string;
                 /** @description Comma-separated entry IDs to include, in relevance order */
                 ids?: string;
@@ -19444,7 +19462,7 @@ export interface operations {
     EntriesController_getCalendarMonth: {
         parameters: {
             query: {
-                /** @description Full-text search over content and tags, with English and French word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
+                /** @description Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
                 search?: string;
                 /** @description Comma-separated entry IDs to include, in relevance order */
                 ids?: string;
@@ -19590,7 +19608,7 @@ export interface operations {
     EntriesController_getRandomEntry: {
         parameters: {
             query?: {
-                /** @description Full-text search over content and tags, with English and French word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
+                /** @description Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
                 search?: string;
                 /** @description Comma-separated entry IDs to include, in relevance order */
                 ids?: string;
@@ -19737,7 +19755,7 @@ export interface operations {
     EntriesController_readEntry: {
         parameters: {
             query?: {
-                /** @description Full-text search over content and tags, with English and French word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
+                /** @description Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
                 search?: string;
                 /** @description Comma-separated entry IDs to include, in relevance order */
                 ids?: string;
@@ -19890,7 +19908,7 @@ export interface operations {
     EntriesController_getFirstEntry: {
         parameters: {
             query?: {
-                /** @description Full-text search over content and tags, with English and French word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
+                /** @description Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
                 search?: string;
                 /** @description Comma-separated entry IDs to include, in relevance order */
                 ids?: string;
@@ -21742,7 +21760,7 @@ export interface operations {
     EntryChatController_chat: {
         parameters: {
             query?: {
-                /** @description Full-text search over content and tags, with English and French word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
+                /** @description Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
                 search?: string;
                 /** @description Comma-separated entry IDs to include, in relevance order */
                 ids?: string;
@@ -32132,6 +32150,7 @@ export interface operations {
                      *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                      *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                      *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                      *         "severity": "info",
                      *         "endsAt": null,
                      *         "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -32196,6 +32215,7 @@ export interface operations {
                  *       "note": "Database upgrade",
                  *       "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                  *       "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                 *       "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                  *       "severity": "warning",
                  *       "endsAt": "2026-12-06T10:00:00.000Z"
                  *     }
@@ -32216,6 +32236,7 @@ export interface operations {
                      *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                      *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                      *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                      *         "severity": "info",
                      *         "endsAt": null,
                      *         "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -32313,6 +32334,7 @@ export interface operations {
                      *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                      *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                      *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                      *         "severity": "info",
                      *         "endsAt": null,
                      *         "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -32412,6 +32434,7 @@ export interface operations {
                      *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                      *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                      *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                      *         "severity": "info",
                      *         "endsAt": null,
                      *         "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -32529,6 +32552,7 @@ export interface operations {
                      *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                      *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                      *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                      *         "severity": "info",
                      *         "endsAt": null,
                      *         "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -32628,6 +32652,7 @@ export interface operations {
                      *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                      *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                      *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                      *         "severity": "info",
                      *         "endsAt": null,
                      *         "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -32733,6 +32758,7 @@ export interface operations {
                      *         "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                      *         "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                      *         "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                     *         "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                      *         "severity": "info",
                      *         "endsAt": null,
                      *         "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -40000,7 +40026,7 @@ export interface operations {
     PublicApiController_listEntries: {
         parameters: {
             query?: {
-                /** @description Full-text search over content and tags, with English and French word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
+                /** @description Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
                 search?: string;
                 /** @description Diary ID */
                 diaryId?: number;

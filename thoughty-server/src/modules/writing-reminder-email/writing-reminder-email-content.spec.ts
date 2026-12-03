@@ -70,4 +70,20 @@ describe('writing reminder email content', () => {
     expect(email.text).toContain('Ne plus recevoir ces e-mails: https://thoughty.example.com/unsubscribe?token=remind.3.abc');
     expect(buildWritingReminderEmail({ ...links, language: 'fr', reminder: reminder({ currentStreak: 1 }) }).text).toContain('Vous avez écrit 1 jour d’affilée.');
   });
+
+  it('is written in Spanish, with Spanish plurals and the composer’s own words', () => {
+    const email = buildWritingReminderEmail({ ...links, language: 'es', reminder: reminder({ diaryId: 2, currentStreak: 12 }) });
+
+    expect(email.subject).toBe('¿Unas líneas para tu diario hoy?');
+    expect(email.html).toContain('<html lang="es">');
+    expect(email.html).toContain('>Un momento para escribir</h1>');
+    expect(email.text).toContain('Has escrito 12 días seguidos. Una entrada hoy mantiene la racha.');
+    expect(email.text).toContain('Escribir la entrada de hoy: https://thoughty.example.com/journal?diary=2');
+    expect(email.text).toContain('Elige «Sacar una tarjeta» en el editor.');
+    expect(email.text).toContain('activaste el recordatorio de escritura en tu perfil de Thoughty');
+    expect(email.text).toContain('No recibir más estos correos: https://thoughty.example.com/unsubscribe?token=remind.3.abc');
+    expect(buildWritingReminderEmail({ ...links, language: 'es', reminder: reminder({ currentStreak: 1 }) }).text).toContain('Has escrito 1 día seguido.');
+    const diary = buildWritingReminderEmail({ ...links, language: 'es', reminder: reminder({ diaryId: 4, source: 'diary' }) });
+    expect(diary.text).toContain('para este diario en Gestionar diarios');
+  });
 });

@@ -45,6 +45,18 @@ const COPY: Record<EmailLanguage, NewSignInCopy> = {
     review: 'Voir l’activité du compte',
     footer: 'Vous recevez cet e-mail car les alertes de connexion depuis un nouveau navigateur sont activées. Désactivez-les dans Profil › Confidentialité.',
   },
+  es: {
+    subject: 'Nuevo inicio de sesión en tu cuenta de Thoughty',
+    heading: 'Un navegador nuevo inició sesión',
+    intro: (where, when) => `Se inició sesión en tu cuenta de Thoughty desde ${where}, que no había usado antes, el ${when}.`,
+    unknownBrowser: 'un navegador desconocido',
+    unknownSystem: 'un sistema desconocido',
+    on: (browser, system) => `${browser} en ${system}`,
+    advice:
+      'Si fuiste tú, no tienes que hacer nada. Si no, cambia tu contraseña y cierra las demás sesiones en Perfil › Privacidad, donde la actividad de la cuenta muestra cada inicio de sesión.',
+    review: 'Ver la actividad de la cuenta',
+    footer: 'Recibes este correo porque los avisos de inicio de sesión desde un navegador nuevo están activados. Desactívalos en Perfil › Privacidad.',
+  },
 };
 
 export interface NewSignInEmailInput {

@@ -41,4 +41,15 @@ describe('buildTimeCapsuleEmail', () => {
     expect(email.text).toContain('Écrite le 27 octobre 2026');
     expect(email.text).toContain('Entrée sans titre');
   });
+
+  it('is written in Spanish for Spanish writers', () => {
+    const email = buildTimeCapsuleEmail({ ...input, language: 'es', entry: { ...input.entry, title: null } });
+
+    expect(email.subject).toBe('Tu cápsula del tiempo se abrió');
+    expect(email.html).toContain('<html lang="es">');
+    expect(email.text).toContain('El 28 de octubre de 2026 sellaste una entrada hasta hoy. Aquí está.');
+    expect(email.text).toContain('Escrita el 27 de octubre de 2026');
+    expect(email.text).toContain('Entrada sin título');
+    expect(email.text).toContain('Es el único correo que envía la cápsula.');
+  });
 });

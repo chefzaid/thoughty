@@ -27,6 +27,16 @@ describe('buildWritingReminderPush', () => {
       'Vous avez écrit 1 jour d’affilée. Une entrée aujourd’hui prolonge la série.',
     );
   });
+
+  it('writes in Spanish', () => {
+    expect(buildWritingReminderPush(reminder(null, 0), { language: 'es', quietMode: false })).toMatchObject({
+      title: 'Un momento para escribir',
+      body: 'Todavía no has escrito hoy. Bastan unas líneas.',
+    });
+    expect(buildWritingReminderPush(reminder(2, 4), { language: 'es', quietMode: false }).body).toBe(
+      'Has escrito 4 días seguidos. Una entrada hoy mantiene la racha.',
+    );
+  });
 });
 
 describe('secondsLeftInDay', () => {

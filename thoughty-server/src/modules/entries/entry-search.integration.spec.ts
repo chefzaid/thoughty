@@ -58,6 +58,17 @@ describePostgres('PostgreSQL full-text entry search', () => {
     expect(await contents('Été')).toEqual(['Les souvenirs de cet été à Paris.']);
   });
 
+  it('matches Spanish word forms, and highlights them as written', async () => {
+    await write('Caminando con mis hermanos por la playa.');
+    await write('Walking home alone.');
+
+    // Neither the English nor the French stemmer reads "caminar" as "caminando"
+    expect(await contents('caminar')).toEqual(['Caminando con mis hermanos por la playa.']);
+    expect(await contents('caminar -playa')).toEqual([]);
+    const [walk] = await search('hermano caminar');
+    expect(walk.search_matches).toEqual(expect.arrayContaining(['Caminando', 'hermanos']));
+  });
+
   it('supports quoted phrases, exclusions, and OR', async () => {
     await write('A long morning run by the sea.');
     await write('The morning was long; no run today.');

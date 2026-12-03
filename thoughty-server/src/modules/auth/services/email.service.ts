@@ -113,12 +113,12 @@ export class EmailService {
     });
   }
 
-  /** The link that sets a new password, in the account's language (`en`, `fr`; English otherwise). */
+  /** The link that sets a new password, in the account's language (`en`, `fr` or `es`; English otherwise). */
   async sendPasswordResetEmail(toEmail: string, resetUrl: string, language?: string): Promise<void> {
     await this.sendRenderedEmail(toEmail, renderLinkEmail('passwordReset', resetUrl, language));
   }
 
-  /** The link that proves a new address, in the account's language (`en`, `fr`; English otherwise). */
+  /** The link that proves a new address, in the account's language (`en`, `fr` or `es`; English otherwise). */
   async sendEmailVerificationEmail(toEmail: string, verificationUrl: string, language?: string): Promise<void> {
     await this.sendRenderedEmail(toEmail, renderLinkEmail('emailVerification', verificationUrl, language));
   }
@@ -133,7 +133,7 @@ export class EmailService {
     await this.sendRenderedEmail(toEmail, renderLinkEmail('signUpNotice', signInUrl, language));
   }
 
-  /** The code that confirms `purpose`, in the account's language (`en`, `fr`; English otherwise). */
+  /** The code that confirms `purpose`, in the account's language (`en`, `fr` or `es`; English otherwise). */
   async sendTwoFactorCodeEmail(
     toEmail: string,
     code: string,
@@ -186,7 +186,7 @@ export class EmailService {
     });
   }
 
-  /** The confirmation that the account is deleted, in its language (`en`, `fr`; English otherwise). */
+  /** The confirmation that the account is deleted, in its language (`en`, `fr` or `es`; English otherwise). */
   async sendAccountDeletionEmail(toEmail: string, language?: string): Promise<void> {
     await this.sendRenderedEmail(toEmail, renderAccountDeletionEmail(language));
   }

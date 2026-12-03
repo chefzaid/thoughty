@@ -3,7 +3,7 @@ import { fulfillJson, type RouteContext } from './mockApp.route-utils';
 import { readableEntries, sharedAuthorOf } from './mockApp.routes.shared-diaries';
 
 /** The tags that mark an entry written with gratitude, compared without case, as the API reads them. */
-const GRATITUDE_TAGS = ['gratitude', 'grateful', 'reconnaissance'];
+const GRATITUDE_TAGS = ['gratitude', 'grateful', 'reconnaissance', 'gratitud', 'agradecido', 'agradecida'];
 
 /**
  * `GET /api/entries/comfort-reads` as the API answers it: up to three favorites or gratitude entries in a random

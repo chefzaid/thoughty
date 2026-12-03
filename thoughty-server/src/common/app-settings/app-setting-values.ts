@@ -11,14 +11,18 @@ export const ANNOUNCEMENT_TEXT_MAX_LENGTH = 500;
 export const MAINTENANCE_MESSAGE_MAX_LENGTH = 500;
 
 export const ANNOUNCEMENT_SEVERITIES = ['info', 'warning'] as const;
+
+/** The languages an admin writes an announcement in, each text optional. */
+export const ANNOUNCEMENT_LANGUAGES = ['en', 'fr', 'es'] as const;
 export type AnnouncementSeverity = (typeof ANNOUNCEMENT_SEVERITIES)[number];
 
 /** A published announcement. A new publication gets a new `id`, which is what a writer's dismissal names. */
 export interface StoredAnnouncement {
   id: string;
-  /** Plain text in each language; one may be empty, never both. */
+  /** Plain text in each language; any may be empty, never all three. */
   en: string;
   fr: string;
+  es: string;
   severity: AnnouncementSeverity;
   /** When it stops showing (ISO), or null to show until unpublished. */
   endsAt: string | null;
@@ -51,11 +55,13 @@ export function readAnnouncement(value: string | undefined): StoredAnnouncement 
   const row = parseObject(value);
   const id = text(row?.id);
   const publishedAt = isoDate(row?.publishedAt);
-  if (!row || !id || !publishedAt || (!text(row.en).trim() && !text(row.fr).trim())) return null;
+  if (!row || !id || !publishedAt || ANNOUNCEMENT_LANGUAGES.every((language) => !text(row[language]).trim())) return null;
   return {
     id,
     en: text(row.en),
     fr: text(row.fr),
+    // Announcements published before Spanish had a text of their own have none
+    es: text(row.es),
     severity: row.severity === 'warning' ? 'warning' : 'info',
     endsAt: isoDate(row.endsAt),
     publishedAt,

@@ -53,7 +53,12 @@ describeContract(
       await call('POST /api/auth/resend-verification-email', { as: writer, status: 200 });
       const resent = await mailTo('bob.real@example.com', 2);
       expect(resent.subject).toBe('Vérifiez votre adresse e-mail Thoughty');
-      const token = linkToken(resent.text, '/verify-email');
+      await call('POST /api/config', { as: writer, json: { language: 'es' }, status: 200 });
+      await call('POST /api/auth/resend-verification-email', { as: writer, status: 200 });
+      const spanish = await mailTo('bob.real@example.com', 3);
+      expect(spanish.subject).toBe('Verifica tu correo de Thoughty');
+      expect(spanish.html).toContain('<div lang="es"');
+      const token = linkToken(spanish.text, '/verify-email');
 
       await call('POST /api/auth/verify-email', { json: { token }, status: 200 });
       const me = await call('GET /api/auth/me', { as: writer, status: 200 });

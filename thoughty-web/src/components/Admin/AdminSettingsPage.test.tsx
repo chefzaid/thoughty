@@ -75,7 +75,7 @@ describe('AdminSettingsPage', () => {
 
   it('checks the announcement, previews it in each language, publishes and unpublishes it', async () => {
     const published = settings({
-      announcement: { id: 'a1', en: '', fr: 'Bonjour', severity: 'warning', endsAt: null, publishedAt: '2026-12-01T09:00:00.000Z', showing: true, updatedBy: 'owner' },
+      announcement: { id: 'a1', en: '', fr: 'Bonjour', es: '', severity: 'warning', endsAt: null, publishedAt: '2026-12-01T09:00:00.000Z', showing: true, updatedBy: 'owner' },
     });
     services.publishAnnouncement.mockResolvedValue(ok(published));
     services.unpublishAnnouncement.mockResolvedValue(ok(settings()));
@@ -84,13 +84,14 @@ describe('AdminSettingsPage', () => {
     const section = await screen.findByRole('region', { name: 'Announcement' });
     expect(within(section).getByText('No announcement is published.')).toBeInTheDocument();
     fireEvent.click(within(section).getByRole('button', { name: 'Publish' }));
-    expect(within(section).getByRole('alert')).toHaveTextContent('Write the announcement in English, in French, or in both.');
+    expect(within(section).getByRole('alert')).toHaveTextContent('Write the announcement in English, French or Spanish.');
 
     fireEvent.change(within(section).getByLabelText('Text in French'), { target: { value: 'Bonjour' } });
     fireEvent.change(within(section).getByLabelText('Kind'), { target: { value: 'warning' } });
     const preview = within(section).getByRole('group', { name: 'Preview' });
-    // A writer in English reads the French when the English is empty; the preview is no live region
-    expect(within(preview).getAllByText('Bonjour')).toHaveLength(2);
+    // Writers in English and Spanish read the French when theirs is empty; the preview is no live region
+    expect(within(preview).getAllByText('Bonjour')).toHaveLength(3);
+    expect(within(preview).getAllByText('Bonjour').map((text) => text.closest('[lang]')?.getAttribute('lang'))).toEqual(['fr', 'fr', 'fr']);
     expect(within(preview).queryByRole('status')).not.toBeInTheDocument();
 
     fireEvent.change(within(section).getByLabelText('Stop showing it on (optional)'), { target: { value: '2020-01-01T10:00' } });
@@ -99,7 +100,7 @@ describe('AdminSettingsPage', () => {
     fireEvent.change(within(section).getByLabelText('Stop showing it on (optional)'), { target: { value: '' } });
     fireEvent.click(within(section).getByRole('button', { name: 'Publish' }));
 
-    await waitFor(() => expect(services.publishAnnouncement).toHaveBeenCalledWith({ en: '', fr: 'Bonjour', severity: 'warning' }));
+    await waitFor(() => expect(services.publishAnnouncement).toHaveBeenCalledWith({ en: '', fr: 'Bonjour', es: '', severity: 'warning' }));
     expect(await within(section).findByText(/Published .* by owner\./)).toBeInTheDocument();
     fireEvent.click(within(section).getByRole('button', { name: 'Unpublish' }));
     await waitFor(() => expect(services.unpublishAnnouncement).toHaveBeenCalledWith(''));

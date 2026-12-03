@@ -12,9 +12,9 @@ import { entryAuthorOf } from './entry-author';
 export const COMFORT_READS_LIMIT = 3;
 /**
  * Tags that mark an entry written with gratitude, compared without case: the word itself (the same in
- * English and French), the English adjective, and the French noun.
+ * English and French), the English adjective, the French noun, and the Spanish noun and adjective.
  */
-export const GRATITUDE_TAGS: readonly string[] = ['gratitude', 'grateful', 'reconnaissance'];
+export const GRATITUDE_TAGS: readonly string[] = ['gratitude', 'grateful', 'reconnaissance', 'gratitud', 'agradecido', 'agradecida'];
 /** Characters of the text read for an excerpt, and the length of the excerpt itself. */
 const EXCERPT_SOURCE_LENGTH = 400;
 const EXCERPT_LENGTH = 140;

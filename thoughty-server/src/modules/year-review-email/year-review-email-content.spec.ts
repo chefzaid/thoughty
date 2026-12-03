@@ -103,4 +103,20 @@ describe('year in review email content', () => {
     expect(email.text).not.toContain('Your year\n');
     expect(email.text).toContain('Open your 2026 in review');
   });
+
+  it('writes the email in Spanish', () => {
+    const email = buildYearReviewEmail({ ...links, language: 'es', recap: recap({ longestStreak: 1 }) });
+
+    expect(email.subject).toBe('Tu 2026 en tu diario');
+    expect(email.html).toContain('<html lang="es">');
+    expect(email.html).toContain('>Resumen de tu año 2026</h1>');
+    expect(email.html).toContain(
+      '<li>142 entradas</li><li>51.234 palabras</li><li>120 días con escritura</li>' +
+        '<li>Racha más larga: 1 día</li><li>Mes más activo: marzo, con 21 entradas</li>',
+    );
+    expect(email.text).toContain('- Estado de ánimo medio: 3,6 de 5 (Bueno), en 90 entradas con estado de ánimo.');
+    expect(email.text).toContain('Abrir el resumen de tu año 2026: https://thoughty.example.com/review?year=2026');
+    expect(email.text).toContain('No recibir más estos correos: https://thoughty.example.com/unsubscribe?token=year.3.abc');
+    expect(email.text).toContain('el correo del resumen del año');
+  });
 });

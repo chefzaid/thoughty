@@ -3,8 +3,8 @@
  * tokenizer leaves a word (`stats-words.ts`): in lower case, with accents, a straight apostrophe and
  * without French elisions, so `l’été` is checked as `été` and `don’t` as `don't`.
  *
- * PostgreSQL ships stop words for both languages (`english.stop` and `french.stop`, used by the
- * `thoughty_en` and `thoughty_fr` search configurations), but they are not reused here:
+ * PostgreSQL ships stop words for these languages (`english.stop`, `french.stop` and `spanish.stop`, used by the
+ * `thoughty_en`, `thoughty_fr` and `thoughty_es` search configurations), but they are not reused here:
  * - they are read only through the Snowball dictionaries, which return stems (`jardin` for
  *   `jardins`), while the list shows each word as written;
  * - its parser splits on apostrophes, so the lists hold fragments (`don`, `t`, `qu`) rather than

@@ -47,4 +47,20 @@ describe('renderNewSignInEmail', () => {
     expect(email.html).not.toContain('<b>Edge</b>');
     expect(email.html).toContain('&lt;b&gt;Edge&lt;/b&gt;');
   });
+
+  it('is written in Spanish for a Spanish writer', () => {
+    const email = renderNewSignInEmail({
+      language: 'es',
+      software: { browser: 'Firefox', system: null },
+      signedInAt,
+      frontendUrl: 'https://thoughty.example',
+    });
+
+    expect(email.subject).toBe('Nuevo inicio de sesión en tu cuenta de Thoughty');
+    expect(email.text).toContain('desde Firefox en un sistema desconocido');
+    expect(email.text).toContain('el 21 de noviembre de 2026');
+    expect(email.text).toContain('Ver la actividad de la cuenta: https://thoughty.example/profile');
+    expect(email.html).toContain('<html lang="es">');
+    expect(email.html).toContain('Desactívalos en Perfil › Privacidad.');
+  });
 });

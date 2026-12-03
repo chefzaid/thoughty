@@ -61,6 +61,19 @@ const COPY: Record<EmailLanguage, YearCopy> = {
       'Vous recevez cet e-mail car vous avez activé le bilan de l’année par e-mail dans votre profil Thoughty. ' +
       'Vous pouvez y changer l’heure ou le journal.',
   },
+  es: {
+    subject: (year) => `Tu ${year} en tu diario`,
+    heading: (year) => `Resumen de tu año ${year}`,
+    intro: (year) => `Un repaso de lo que escribiste en ${year}.`,
+    numbersHeading: 'Tu año en cifras',
+    quietHeading: 'Tu año',
+    longestStreak: (count, value) => `Racha más larga: ${count} ${value === 1 ? 'día' : 'días seguidos'}`,
+    busiestMonth: (month, entries) => `Mes más activo: ${month}, con ${entries}`,
+    review: (year) => `Abrir el resumen de tu año ${year}`,
+    footer:
+      'Recibes este correo porque activaste el correo del resumen del año en tu perfil de Thoughty. ' +
+      'Allí puedes cambiar la hora o el diario.',
+  },
 };
 
 export interface YearReviewEmailInput {

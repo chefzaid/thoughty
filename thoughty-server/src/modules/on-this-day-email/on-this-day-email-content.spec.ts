@@ -12,8 +12,9 @@ const input = {
 };
 
 describe('On this day email content', () => {
-  it('resolves French, and English for anything else', () => {
+  it('resolves French and Spanish, and English for anything else', () => {
     expect(resolveOnThisDayLanguage('fr')).toBe('fr');
+    expect(resolveOnThisDayLanguage('es')).toBe('es');
     expect(resolveOnThisDayLanguage('de')).toBe('en');
     expect(resolveOnThisDayLanguage(undefined)).toBe('en');
   });
@@ -73,5 +74,26 @@ describe('On this day email content', () => {
     expect(email.html).toContain('Ouvrir « Au lac »');
     expect(email.html).toContain('Entrée sans titre');
     expect(email.text).toContain('Ne plus recevoir ces e-mails: https://thoughty.example.com/unsubscribe?token=3.abc');
+  });
+
+  it('writes the email in Spanish', () => {
+    const email = buildOnThisDayEmail({
+      ...input,
+      language: 'es',
+      entries: [
+        { entry: entry({ title: 'En el lago', content: 'Nadamos' }), yearsAgo: 3 },
+        { entry: entry({ id: 9, date: '2025-10-27', content: '' }), yearsAgo: 1 },
+      ],
+    });
+
+    expect(email.subject).toBe('Un día como hoy en tu diario');
+    expect(email.html).toContain('<html lang="es">');
+    expect(email.html).toContain('Lo que escribiste un 27 de octubre en años pasados.');
+    expect(email.html).toContain('Hace 3 años · 27 de octubre de 2023');
+    expect(email.html).toContain('Hace 1 año · 27 de octubre de 2025');
+    expect(email.html).toContain('Abrir «En el lago»');
+    expect(email.html).toContain('Entrada sin título');
+    expect(email.text).toContain('activaste los correos «Un día como hoy»');
+    expect(email.text).toContain('No recibir más estos correos: https://thoughty.example.com/unsubscribe?token=3.abc');
   });
 });

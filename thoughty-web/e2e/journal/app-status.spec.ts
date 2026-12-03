@@ -38,6 +38,7 @@ test.describe('The announcement and read-only maintenance', () => {
       id: '00000000-0000-4000-8000-000000000999',
       en: 'Back to normal.',
       fr: '',
+      es: '',
       severity: 'info',
       endsAt: null,
       publishedAt: new Date().toISOString(),
@@ -62,6 +63,25 @@ test.describe('The announcement and read-only maintenance', () => {
     await page.reload();
     await expect(banner(page, 'Annonce')).toContainText('Maintenance on Sunday.');
     await expect(page.getByRole('button', { name: 'Masquer cette annonce' })).toBeVisible();
+  });
+
+  test('reads the announcement in Spanish, else in English, else in French', async ({ page }) => {
+    const { state } = await setupMockApp(page, {
+      startAuthenticated: true,
+      config: { language: 'es' },
+      moderation: { appSettings: { announcement: { en: 'Maintenance on Sunday.', fr: 'Maintenance dimanche.', es: 'Mantenimiento el domingo.' } } },
+    });
+    await page.goto('/journal');
+    await expect(banner(page, 'Anuncio')).toContainText('Mantenimiento el domingo.');
+    expect(await axeViolations(page)).toEqual([]);
+
+    const published = state.moderation.appSettings.announcement!;
+    published.es = '';
+    await page.reload();
+    await expect(banner(page, 'Anuncio')).toContainText('Maintenance on Sunday.');
+    published.en = '';
+    await page.reload();
+    await expect(banner(page, 'Anuncio')).toContainText('Maintenance dimanche.');
   });
 
   for (const language of ['en', 'fr'] as const) {

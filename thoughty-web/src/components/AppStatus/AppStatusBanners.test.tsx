@@ -20,6 +20,7 @@ const announcement = (overrides: Partial<Announcement> = {}): Announcement => ({
   id: 'a1',
   en: 'Read-only on <b>Sunday</b>',
   fr: '',
+  es: '',
   severity: 'info',
   endsAt: null,
   publishedAt: '2026-12-01T09:00:00.000Z',
@@ -48,12 +49,15 @@ describe('app status banners', () => {
     setAppLimits(DEFAULT_APP_LIMITS);
   });
 
-  it('reads the announcement in the writer’s language, else the other one', () => {
-    expect(announcementText({ en: 'Hello', fr: 'Bonjour' }, 'fr')).toBe('Bonjour');
-    expect(announcementText({ en: 'Hello', fr: ' ' }, 'fr')).toBe('Hello');
-    expect(announcementText({ en: '', fr: 'Bonjour' }, 'en')).toBe('Bonjour');
-    // An announcement is written in English and French: a Spanish reader reads the English text
-    expect(announcementText({ en: 'Hello', fr: 'Bonjour' }, 'es')).toBe('Hello');
+  it('reads the announcement in the writer’s language, else in English, else in another one written', () => {
+    expect(announcementText({ en: 'Hello', fr: 'Bonjour', es: 'Hola' }, 'fr')).toBe('Bonjour');
+    expect(announcementText({ en: 'Hello', fr: 'Bonjour', es: 'Hola' }, 'es')).toBe('Hola');
+    expect(announcementText({ en: 'Hello', fr: ' ', es: '' }, 'fr')).toBe('Hello');
+    expect(announcementText({ en: 'Hello', fr: 'Bonjour', es: '' }, 'es')).toBe('Hello');
+    expect(announcementText({ en: '', fr: 'Bonjour', es: '' }, 'en')).toBe('Bonjour');
+    expect(announcementText({ en: '', fr: 'Bonjour', es: 'Hola' }, 'es')).toBe('Hola');
+    expect(announcementText({ en: '', fr: '', es: 'Hola' }, 'fr')).toBe('Hola');
+    expect(announcementText({ en: '', fr: '', es: '' }, 'en')).toBe('');
   });
 
   it('shows the announcement as plain text in a polite live region, and hides it once dismissed', async () => {

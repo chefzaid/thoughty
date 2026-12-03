@@ -19,6 +19,14 @@ const EMAIL_COPY: Record<EmailLanguage, Omit<MemoirQuestionEmail, 'question' | '
       'Vous recevez cet e-mail car vous avez commencé les mémoires guidées dans Thoughty. ' +
       'Changez le jour ou arrêtez ces e-mails dans les réglages de Mémoires.',
   },
+  es: {
+    subject: 'Tu pregunta de memorias de esta semana',
+    heading: 'La pregunta de esta semana para tus memorias',
+    actionLabel: 'Escribir mi respuesta',
+    footer:
+      'Recibes este correo porque empezaste las memorias guiadas en Thoughty. ' +
+      'Cambia el día o deja de recibir estos correos en los ajustes de las memorias.',
+  },
 };
 
 export function buildMemoirQuestionEmail(
@@ -29,7 +37,7 @@ export function buildMemoirQuestionEmail(
   const actionUrl = new URL('/memoir', frontendUrl);
   actionUrl.searchParams.set('question', question.id);
 
-  // The email, its question included, is in the language the emails are written in (English for Spanish so far)
+  // The email, its question included, is in the writer's language (English for anything but French and Spanish)
   const emailLanguage = resolveEmailLanguage(language);
   return {
     ...EMAIL_COPY[emailLanguage],

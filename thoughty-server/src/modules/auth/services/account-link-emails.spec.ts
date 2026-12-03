@@ -70,4 +70,30 @@ describe('renderLinkEmail', () => {
     expect(email.html).toContain('<div lang="en"');
     expect(email.html).toContain('Create my account');
   });
+
+  it('writes every link email in Spanish, with the link whole where it carries a token', () => {
+    const signUp = renderLinkEmail('signUpLink', URL_WITH_QUOTES, 'es');
+    expect(signUp.subject).toBe('Termina de crear tu cuenta de Thoughty');
+    expect(signUp.html).toContain('<div lang="es"');
+    expect(signUp.html).toContain('Crear mi cuenta');
+    expect(signUp.html).toContain('copia y pega este enlace en tu navegador');
+    expect(signUp.text).toContain(URL_WITH_QUOTES);
+    expect(signUp.text).not.toContain('Finish');
+
+    const notice = renderLinkEmail('signUpNotice', 'https://thoughty.example/login', 'es');
+    expect(notice.subject).toBe('Alguien intentó registrarse en Thoughty con tu correo');
+    expect(notice.text).toContain('«¿Olvidaste tu contraseña?»');
+    expect(notice.html).not.toContain('copia y pega');
+
+    const verification = renderLinkEmail('emailVerification', 'https://thoughty.example/verify-email?token=1', 'es');
+    expect(verification.subject).toBe('Verifica tu correo de Thoughty');
+    expect(verification.html).toContain('Verificar mi correo');
+    expect(verification.text).toContain('caduca en 24 horas');
+
+    const reset = renderLinkEmail('passwordReset', 'https://thoughty.example/reset-password?token=abc', 'es');
+    expect(reset.subject).toBe('Restablece tu contraseña de Thoughty');
+    expect(reset.html).toContain('Restablecer mi contraseña');
+    expect(reset.text).toContain('caduca en 1 hora');
+    expect(reset.text).toContain('tu contraseña no cambia');
+  });
 });

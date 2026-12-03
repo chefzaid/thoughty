@@ -86,7 +86,7 @@ const article: HelpArticle = {
     {
       heading: 'Post an announcement',
       paragraphs: [
-        '**Admin** › **App settings** holds what every writer sees and may do. Under **Announcement**, write a short message in English, in French or in both, choose **Information** or **Warning**, and an optional end. The **Preview** shows it as writers in each language see it: a writer whose language is left empty reads the other one.',
+        '**Admin** › **App settings** holds what every writer sees and may do. Under **Announcement**, write a short message in English, French or Spanish, or in several, choose **Information** or **Warning**, and an optional end. The **Preview** shows it as writers in each language see it: a writer whose language is left empty reads the English, else another language written.',
       ],
       steps: [
         'Press **Publish**. Every signed-in writer sees it at the top of the app until they dismiss it, its end passes, or you press **Unpublish**.',

@@ -86,7 +86,7 @@ const article: HelpArticle = {
     {
       heading: 'Publier une annonce',
       paragraphs: [
-        '**Administration** › **Réglages de l’app** réunit ce que chaque auteur voit et peut faire. Sous **Annonce**, écrivez un court message en anglais, en français ou dans les deux, choisissez **Information** ou **Avertissement**, et une fin facultative. L’**Aperçu** la montre telle que la voient les auteurs de chaque langue : un auteur dont la langue est laissée vide lit l’autre.',
+        '**Administration** › **Réglages de l’app** réunit ce que chaque auteur voit et peut faire. Sous **Annonce**, écrivez un court message en anglais, en français ou en espagnol, ou dans plusieurs, choisissez **Information** ou **Avertissement**, et une fin facultative. L’**Aperçu** la montre telle que la voient les auteurs de chaque langue : un auteur dont la langue est laissée vide lit l’anglais, sinon une autre langue écrite.',
       ],
       steps: [
         'Appuyez sur **Publier**. Chaque auteur connecté la voit en haut de l’app jusqu’à ce qu’il la masque, que sa fin passe ou que vous appuyiez sur **Retirer**.',

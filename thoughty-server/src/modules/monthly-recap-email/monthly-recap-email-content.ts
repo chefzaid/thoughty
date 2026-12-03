@@ -61,6 +61,18 @@ const COPY: Record<EmailLanguage, RecapCopy> = {
       'Vous recevez cet e-mail car vous avez activé le bilan mensuel par e-mail dans votre profil Thoughty. ' +
       'Vous pouvez y changer l’heure ou le journal.',
   },
+  es: {
+    subject: (month) => `Tu mes en tu diario: ${month}`,
+    intro: (month) => `Un repaso de lo que escribiste en ${month}.`,
+    quiet: (month) => `No escribiste en ${month}. Aquí tienes, en cambio, un recuerdo de un año anterior.`,
+    numbersHeading: 'Tu mes en cifras',
+    quietHeading: 'Tu mes',
+    memoryHeading: (monthOfYear) => `Un recuerdo de ${monthOfYear}`,
+    review: (year) => `Ver el resumen de tu año ${year}`,
+    footer:
+      'Recibes este correo porque activaste el correo de resumen mensual en tu perfil de Thoughty. ' +
+      'Allí puedes cambiar la hora o el diario.',
+  },
 };
 
 export interface MonthlyRecapEmailInput {

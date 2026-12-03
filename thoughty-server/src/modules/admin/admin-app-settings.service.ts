@@ -79,11 +79,12 @@ export class AdminAppSettingsService {
 
   /**
    * Publishes an announcement in place of the one before, with a new id, so writers who dismissed that one see this
-   * one. `400 VALIDATION_FAILED` without text in either language, or with an end that has already passed.
+   * one. `400 VALIDATION_FAILED` without text in any language, or with an end that has already passed.
    */
   async publishAnnouncement(adminId: number, dto: PublishAnnouncementDto): Promise<AdminSettingsResponseDto> {
-    if (!dto.en && !dto.fr) {
-      throw apiError(BadRequestException, 'VALIDATION_FAILED', 'Write the announcement in English, in French, or in both');
+    const es = dto.es ?? '';
+    if (!dto.en && !dto.fr && !es) {
+      throw apiError(BadRequestException, 'VALIDATION_FAILED', 'Write the announcement in English, French or Spanish, or in several');
     }
     const now = new Date();
     if (dto.endsAt && Date.parse(dto.endsAt) <= now.getTime()) {
@@ -93,6 +94,7 @@ export class AdminAppSettingsService {
       id: randomUUID(),
       en: dto.en,
       fr: dto.fr,
+      es,
       severity: dto.severity ?? 'info',
       endsAt: dto.endsAt ? new Date(dto.endsAt).toISOString() : null,
       publishedAt: now.toISOString(),

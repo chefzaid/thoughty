@@ -1,5 +1,5 @@
-/** Text search configurations created by the full-text search migration. */
-export const ENTRY_SEARCH_CONFIGS = ['thoughty_en', 'thoughty_fr'] as const;
+/** Text search configurations created by the full-text search migrations, English and French then Spanish. */
+export const ENTRY_SEARCH_CONFIGS = ['thoughty_en', 'thoughty_fr', 'thoughty_es'] as const;
 
 /** At most this many words and phrases are highlighted in each entry. */
 const MAX_HIGHLIGHT_TERMS = 10;

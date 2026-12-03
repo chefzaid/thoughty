@@ -40,6 +40,15 @@ const COPY: Record<EmailLanguage, EmailCopy> = {
       'Vous recevez cet e-mail car vous avez scellé cette entrée comme capsule temporelle dans Thoughty. ' +
       'C’est le seul e-mail que la capsule envoie.',
   },
+  es: {
+    subject: 'Tu cápsula del tiempo se abrió',
+    heading: 'Tu cápsula del tiempo está abierta',
+    intro: (sealedOn) => `El ${sealedOn} sellaste una entrada hasta hoy. Aquí está.`,
+    written: (date) => `Escrita el ${date}`,
+    footer:
+      'Recibes este correo porque sellaste esta entrada como cápsula del tiempo en Thoughty. ' +
+      'Es el único correo que envía la cápsula.',
+  },
 };
 
 export interface TimeCapsuleEmailInput {

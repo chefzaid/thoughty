@@ -66,6 +66,23 @@ const COPY: Record<EmailLanguage, ReminderCopy> = {
         'Il n’arrive jamais un jour où vous y avez déjà écrit. Vous pouvez y changer ou retirer l’heure.',
     },
   },
+  es: {
+    subject: '¿Unas líneas para tu diario hoy?',
+    heading: 'Un momento para escribir',
+    intro: 'Todavía no has escrito hoy. Bastan unas líneas: algo que pasó, algo que tienes en mente o una cosa que notaste.',
+    streak: (count, value) => `Has escrito ${count} ${value === 1 ? 'día seguido' : 'días seguidos'}. Una entrada hoy mantiene la racha.`,
+    write: 'Escribir la entrada de hoy',
+    cards: (draw) => `¿Necesitas una pregunta para empezar? Elige «${draw}» en el editor.`,
+    drawCard: 'Sacar una tarjeta',
+    footer: {
+      account:
+        'Recibes este correo porque activaste el recordatorio de escritura en tu perfil de Thoughty. ' +
+        'Nunca llega un día en que ya escribiste. Allí puedes cambiar la hora o el diario.',
+      diary:
+        'Recibes este correo porque elegiste una hora de recordatorio de escritura para este diario en Gestionar diarios. ' +
+        'Nunca llega un día en que ya escribiste en él. Allí puedes cambiar o quitar la hora.',
+    },
+  },
 };
 
 export interface WritingReminderEmailInput {

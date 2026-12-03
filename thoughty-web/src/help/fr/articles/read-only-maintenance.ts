@@ -33,7 +33,7 @@ const article: HelpArticle = {
     {
       heading: 'Annonces',
       paragraphs: [
-        'L’équipe peut aussi publier une courte annonce en haut de l’app, par exemple pour prévenir d’une maintenance. Elle s’affiche dans votre langue, ou dans l’autre quand elle n’a été écrite que dans une langue. Appuyez sur **Masquer cette annonce** pour la cacher : elle reste cachée sur tous vos appareils jusqu’à la publication d’une nouvelle annonce.',
+        'L’équipe peut aussi publier une courte annonce en haut de l’app, par exemple pour prévenir d’une maintenance. Elle s’affiche dans votre langue, ou en anglais quand elle n’a pas été écrite dans la vôtre, sinon dans une autre langue écrite. Appuyez sur **Masquer cette annonce** pour la cacher : elle reste cachée sur tous vos appareils jusqu’à la publication d’une nouvelle annonce.',
       ],
     },
   ],

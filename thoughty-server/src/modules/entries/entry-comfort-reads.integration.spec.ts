@@ -52,6 +52,7 @@ describePostgres('PostgreSQL comfort reads', () => {
     const grateful = await write({ content: 'Thankful for Lea', tags: ['Gratitude', 'friends'], date: '2025-06-15' });
     const english = await write({ content: 'Warm soup', tags: ['grateful'], date: '2025-06-16' });
     const french = await write({ content: 'Un café offert', tags: ['reconnaissance'], date: '2025-06-17' });
+    const spanish = await write({ content: 'Una tarde con mi abuela', tags: ['Agradecida'], date: '2025-06-18' });
     await write({ content: 'Errands', tags: ['chores'] });
     await write({ content: 'Sealed', isFavorite: true, sealedUntil: new Date('2040-01-01T00:00:00Z') });
     const binned = await write({ content: 'Binned', isFavorite: true });
@@ -59,7 +60,7 @@ describePostgres('PostgreSQL comfort reads', () => {
     await write({ userId: otherUserId, content: 'Not mine', isFavorite: true, tags: ['gratitude'] });
     const justWritten = await write({ content: 'Today, a hard one', mood: 1, isFavorite: true, date: '2026-11-01' });
 
-    await expect(offeredIds(justWritten.id)).resolves.toEqual([favorite.id, grateful.id, english.id, french.id]);
+    await expect(offeredIds(justWritten.id)).resolves.toEqual([favorite.id, grateful.id, english.id, french.id, spanish.id]);
   });
 
   it('gives each pick its day, index, title and a plain excerpt', async () => {

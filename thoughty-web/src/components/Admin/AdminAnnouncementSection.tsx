@@ -2,12 +2,13 @@ import { useId, useState, type FormEvent } from 'react';
 
 import type { AnnouncementSeverity } from '../../services/api';
 import { resolveLanguage } from '../../utils/language';
+import { LANGUAGES, type Language } from '../../utils/translations';
 import AnnouncementBanner from '../AppStatus/AnnouncementBanner';
-import { announcementText } from '../AppStatus/announcementText';
+import { announcementLanguage, announcementText } from '../AppStatus/announcementText';
 import { ADMIN_SETTING_TEXT_MAX_LENGTH, AdminNoteField, type AdminSettingsSectionProps } from './adminSettingsShared';
 
 const SEVERITIES: readonly AnnouncementSeverity[] = ['info', 'warning'];
-const LANGUAGES = ['en', 'fr'] as const;
+const TEXT_LABELS: Record<Language, string> = { en: 'adminAnnouncementEn', fr: 'adminAnnouncementFr', es: 'adminAnnouncementEs' };
 
 /** A moment as a `datetime-local` field shows it, in the admin's time zone (`2026-12-06T10:00`). */
 function toLocalInput(iso: string | null): string {
@@ -23,19 +24,20 @@ interface AdminAnnouncementSectionProps extends AdminSettingsSectionProps {
 }
 
 /**
- * Admin › App settings › Announcement: what is published (by whom, until when), a form in English and French with
+ * Admin › App settings › Announcement: what is published (by whom, until when), a form in English, French and Spanish with
  * the kind and an optional end, a preview as writers in each language see it, and publishing or unpublishing.
  */
 function AdminAnnouncementSection({ settings, service, apply, dates, theme, language, t }: AdminAnnouncementSectionProps) {
     const { announcement } = settings;
     const id = useId();
-    const [texts, setTexts] = useState({ en: announcement?.en ?? '', fr: announcement?.fr ?? '' });
+    const [texts, setTexts] = useState<Record<Language, string>>({ en: announcement?.en ?? '', fr: announcement?.fr ?? '', es: announcement?.es ?? '' });
     const [severity, setSeverity] = useState<AnnouncementSeverity>(announcement?.severity ?? 'info');
     const [endsAt, setEndsAt] = useState(toLocalInput(announcement?.endsAt ?? null));
     const [note, setNote] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
     const languageNames = new Intl.DisplayNames(resolveLanguage(language), { type: 'language' });
+    const hasText = LANGUAGES.some((code) => texts[code].trim());
 
     const run = async (action: () => ReturnType<typeof service.unpublishAnnouncement>, notice: string) => {
         if (busy) return;
@@ -48,7 +50,7 @@ function AdminAnnouncementSection({ settings, service, apply, dates, theme, lang
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        if (!texts.en.trim() && !texts.fr.trim()) {
+        if (!hasText) {
             setError(t('adminAnnouncementNeedsText'));
             return;
         }
@@ -57,12 +59,11 @@ function AdminAnnouncementSection({ settings, service, apply, dates, theme, lang
             setError(t('adminAnnouncementEndInPast'));
             return;
         }
-        const input = { en: texts.en.trim(), fr: texts.fr.trim(), severity, ...(end ? { endsAt: end.toISOString() } : {}), ...(note.trim() ? { note: note.trim() } : {}) };
+        const input = { en: texts.en.trim(), fr: texts.fr.trim(), es: texts.es.trim(), severity, ...(end ? { endsAt: end.toISOString() } : {}), ...(note.trim() ? { note: note.trim() } : {}) };
         void run(() => service.publishAnnouncement(input), 'adminAnnouncementPublishedNotice');
     };
 
     const published = announcement && dates.format(new Date(announcement.publishedAt));
-    const hasText = Boolean(texts.en.trim() || texts.fr.trim());
 
     return (
         <section className="admin-card admin-settings-section" aria-labelledby={`${id}-heading`}>
@@ -81,7 +82,7 @@ function AdminAnnouncementSection({ settings, service, apply, dates, theme, lang
             <form className="admin-model-form" onSubmit={submit} noValidate>
                 {LANGUAGES.map((code) => (
                     <div className="admin-settings-field" key={code}>
-                        <label className="admin-field" htmlFor={`${id}-${code}`}>{t(code === 'en' ? 'adminAnnouncementEn' : 'adminAnnouncementFr')}</label>
+                        <label className="admin-field" htmlFor={`${id}-${code}`}>{t(TEXT_LABELS[code])}</label>
                         <textarea
                             id={`${id}-${code}`}
                             lang={code}
@@ -114,8 +115,8 @@ function AdminAnnouncementSection({ settings, service, apply, dates, theme, lang
                     {hasText && LANGUAGES.map((code) => (
                         <div key={code}>
                             <p className="admin-meta">{t('adminAnnouncementPreviewIn', { language: languageNames.of(code) ?? code })}</p>
-                            {/* A writer in a language left empty reads the other one */}
-                            <div lang={texts[code].trim() ? code : LANGUAGES.find((other) => other !== code)}>
+                            {/* A writer in a language left empty reads another one */}
+                            <div lang={announcementLanguage(texts, code)}>
                                 <AnnouncementBanner
                                     kind={severity}
                                     icon={severity === 'warning' ? 'warning' : 'megaphone'}

@@ -14,6 +14,9 @@ export class AdminAnnouncementDto {
   @ApiProperty({ example: 'Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.' })
   fr!: string;
 
+  @ApiProperty({ example: 'Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.' })
+  es!: string;
+
   @ApiProperty({ enum: ANNOUNCEMENT_SEVERITIES, example: 'info' })
   severity!: AnnouncementSeverity;
 

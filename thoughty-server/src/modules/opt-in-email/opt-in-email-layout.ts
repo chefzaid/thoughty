@@ -2,14 +2,11 @@ import { escapeHtml } from '@/common/utils';
 import { plainExcerpt } from '@/common/utils/plain-excerpt.util';
 import type { OnThisDayEntry } from '@/modules/entries';
 
-/**
- * The languages opt-in emails are written in: the writer's app language, English for anything else (Spanish
- * included, until the emails are written in it).
- */
-export type EmailLanguage = 'en' | 'fr';
+/** The languages emails are written in: the writer's app language, English for anything else. */
+export type EmailLanguage = 'en' | 'fr' | 'es';
 
 export function resolveEmailLanguage(language: string | undefined): EmailLanguage {
-  return language === 'fr' ? 'fr' : 'en';
+  return language === 'fr' || language === 'es' ? language : 'en';
 }
 
 /** A local day (YYYY-MM-DD) as the email's language writes it, with or without its year. */
@@ -62,6 +59,12 @@ export const COMMON_EMAIL_COPY: Record<EmailLanguage, CommonCopy> = {
     untitled: 'Entrée sans titre',
     open: (label) => `Ouvrir « ${label} »`,
     unsubscribe: 'Ne plus recevoir ces e-mails',
+  },
+  es: {
+    yearsAgo: (years) => (years === 1 ? 'Hace 1 año' : `Hace ${years} años`),
+    untitled: 'Entrada sin título',
+    open: (label) => `Abrir «${label}»`,
+    unsubscribe: 'No recibir más estos correos',
   },
 };
 

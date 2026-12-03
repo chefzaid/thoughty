@@ -7,7 +7,7 @@ describe('admin settings DTOs', () => {
     expect(toPlainText({ value: 3 })).toBe(3);
   });
 
-  it('takes an announcement in either language, with an optional severity, end and note', async () => {
+  it('takes an announcement in any language, with an optional severity, end and note', async () => {
     await expect(parseLikeApi(PublishAnnouncementDto, { en: ' Hi ', fr: '', severity: 'warning', endsAt: '2026-12-06T10:00:00Z', note: 'n' })).resolves.toEqual(
       expect.objectContaining({ en: 'Hi', fr: '', severity: 'warning' }),
     );
@@ -15,6 +15,9 @@ describe('admin settings DTOs', () => {
       ['en', 'fr', 'severity', 'endsAt', 'note'],
     );
     expect(await invalidPropertiesLikeApi(PublishAnnouncementDto, { fr: 'Salut' })).toEqual(['en']);
+    await expect(parseLikeApi(PublishAnnouncementDto, { en: '', fr: '', es: ' Hola ' })).resolves.toEqual(expect.objectContaining({ es: 'Hola' }));
+    expect(await invalidPropertiesLikeApi(PublishAnnouncementDto, { en: '', fr: '', es: 'x'.repeat(501) })).toEqual(['es']);
+    expect(await invalidPropertiesLikeApi(PublishAnnouncementDto, { en: '', fr: '', es: 3 })).toEqual(['es']);
   });
 
   it('takes maintenance on or off with an optional message, and a limit as a whole number', async () => {

@@ -34,7 +34,7 @@ describe('adminSettingsService', () => {
     const service = createAdminSettingsService(authFetch);
 
     await service.get();
-    await service.publishAnnouncement({ en: 'Hi', fr: '', severity: 'info' });
+    await service.publishAnnouncement({ en: 'Hi', fr: '', es: '', severity: 'info' });
     await service.unpublishAnnouncement('  ');
     await service.setMaintenance(true, ' Back at ten ', 'Migration');
     await service.setMaintenance(false, 'ignored', '');
@@ -42,7 +42,7 @@ describe('adminSettingsService', () => {
     await service.resetLimit('pushDevices', '');
     expect(calls(authFetch)).toEqual([
       ['/api/admin/settings', undefined, undefined],
-      ['/api/admin/settings/announcement', 'PUT', JSON.stringify({ en: 'Hi', fr: '', severity: 'info' })],
+      ['/api/admin/settings/announcement', 'PUT', JSON.stringify({ en: 'Hi', fr: '', es: '', severity: 'info' })],
       ['/api/admin/settings/announcement/unpublish', 'POST', '{}'],
       ['/api/admin/settings/maintenance', 'PUT', JSON.stringify({ readOnly: true, message: 'Back at ten', note: 'Migration' })],
       ['/api/admin/settings/maintenance', 'PUT', JSON.stringify({ readOnly: false })],

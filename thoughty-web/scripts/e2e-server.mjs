@@ -30,6 +30,7 @@ const INPUT_FILES = [
   'package-lock.json',
   'scripts/serviceWorkerPlugin.ts',
   'scripts/searchEngineFilesPlugin.ts',
+  'scripts/localizedEntryPlugin.ts',
   'scripts/e2e-server.mjs',
 ];
 /** Unit tests and their helpers: never part of the app's bundle. */

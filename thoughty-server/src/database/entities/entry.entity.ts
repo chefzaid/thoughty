@@ -208,7 +208,7 @@ export class Entry {
   createdAt: Date;
 
   /**
-   * Title, content, and tags as English and French search terms: a stored column PostgreSQL
+   * Title, content, and tags as English, French and Spanish search terms: a stored column PostgreSQL
    * generates with `entry_search_vector(title, content, tags)`. It is never written by the application and never
    * loaded with the entry; it is not declared as generated so that saves do not read it back.
    */

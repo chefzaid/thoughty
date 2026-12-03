@@ -31,6 +31,9 @@ describe('renderTwoFactorCodeEmail', () => {
     ['enable', 'fr', 'activer la double authentification'],
     ['content-pin', 'en', 'confirm the change to your Thoughty PIN'],
     ['content-pin', 'fr', 'modification de votre code PIN Thoughty'],
+    ['login', 'es', 'terminar de iniciar sesión en Thoughty'],
+    ['enable', 'es', 'activar la autenticación en dos pasos'],
+    ['content-pin', 'es', 'confirmar el cambio de tu PIN de Thoughty'],
   ] as const)('says what the %s code confirms in %s', (purpose, language, words) => {
     const email = renderTwoFactorCodeEmail('111111', 10, purpose, language);
 
@@ -42,6 +45,12 @@ describe('renderTwoFactorCodeEmail', () => {
   it('writes a single minute in the singular', () => {
     expect(renderTwoFactorCodeEmail('1', 1, 'login', 'en').text).toContain('expires in 1 minute and');
     expect(renderTwoFactorCodeEmail('1', 1, 'login', 'fr').text).toContain('expire dans 1 minute et');
+    expect(renderTwoFactorCodeEmail('1', 1, 'login', 'es').text).toContain('caduca en 1 minuto y');
+    const spanish = renderTwoFactorCodeEmail('654321', 10, 'login', 'es');
+    expect(spanish.subject).toBe('Tu código de seguridad de Thoughty');
+    expect(spanish.html).toContain('<div lang="es"');
+    expect(spanish.text.split('\n')[0]).toBe('Tu código de seguridad de Thoughty es 654321.');
+    expect(spanish.text).toContain('caduca en 10 minutos y solo se puede usar una vez.');
   });
 
   it.each([undefined, 'de', ''])('writes English for %p', (language) => {
@@ -77,8 +86,18 @@ describe('renderAccountDeletionEmail', () => {
     expect(email.text).not.toContain('deleted');
   });
 
+  it('confirms the deletion in Spanish', () => {
+    const email = renderAccountDeletionEmail('es');
+
+    expect(email.subject).toBe('Tu cuenta de Thoughty está eliminada');
+    expect(email.html).toContain('<div lang="es"');
+    expect(email.html).toContain('se borrarán para siempre en un plazo de 30 días');
+    expect(email.text).toContain('Gracias por usar Thoughty.');
+    expect(email.text).not.toContain('deleted');
+  });
+
   it('writes English for any other language', () => {
-    expect(renderAccountDeletionEmail('es').subject).toBe('Your Thoughty account is deleted');
+    expect(renderAccountDeletionEmail('de').subject).toBe('Your Thoughty account is deleted');
     expect(renderAccountDeletionEmail(undefined).html).toContain('<div lang="en"');
   });
 });

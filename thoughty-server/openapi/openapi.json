@@ -1786,7 +1786,7 @@
             "name": "search",
             "required": false,
             "in": "query",
-            "description": "Full-text search over content and tags, with English and French word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
+            "description": "Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
             "schema": {
               "maxLength": 500,
               "example": "\"morning run\" -rain OR swim",
@@ -2244,7 +2244,7 @@
             "name": "search",
             "required": false,
             "in": "query",
-            "description": "Full-text search over content and tags, with English and French word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
+            "description": "Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
             "schema": {
               "maxLength": 500,
               "example": "\"morning run\" -rain OR swim",
@@ -2528,7 +2528,7 @@
             "name": "search",
             "required": false,
             "in": "query",
-            "description": "Full-text search over content and tags, with English and French word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
+            "description": "Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
             "schema": {
               "maxLength": 500,
               "example": "\"morning run\" -rain OR swim",
@@ -2804,7 +2804,7 @@
             "name": "search",
             "required": false,
             "in": "query",
-            "description": "Full-text search over content and tags, with English and French word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
+            "description": "Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
             "schema": {
               "maxLength": 500,
               "example": "\"morning run\" -rain OR swim",
@@ -3070,7 +3070,7 @@
             "name": "search",
             "required": false,
             "in": "query",
-            "description": "Full-text search over content and tags, with English and French word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
+            "description": "Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
             "schema": {
               "maxLength": 500,
               "example": "\"morning run\" -rain OR swim",
@@ -5293,7 +5293,7 @@
             "name": "search",
             "required": false,
             "in": "query",
-            "description": "Full-text search over content and tags, with English and French word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
+            "description": "Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
             "schema": {
               "maxLength": 500,
               "example": "\"morning run\" -rain OR swim",
@@ -18566,6 +18566,7 @@
                     "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                     "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                     "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                    "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                     "severity": "info",
                     "endsAt": null,
                     "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -18626,7 +18627,7 @@
     },
     "/api/admin/settings/announcement": {
       "put": {
-        "description": "Plain text in English and French (one may be empty), info or warning, with an optional end. It replaces the one before and shows again to writers who dismissed that one. Logged with the admin, the values before and after, and the optional note; every server applies it within the cache time (30 seconds).",
+        "description": "Plain text in English, French and Spanish (any may be empty, not all), info or warning, with an optional end. It replaces the one before and shows again to writers who dismissed that one. Logged with the admin, the values before and after, and the optional note; every server applies it within the cache time (30 seconds).",
         "operationId": "AdminSettingsController_publishAnnouncement",
         "parameters": [],
         "requestBody": {
@@ -18640,6 +18641,7 @@
                 "note": "Database upgrade",
                 "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                 "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                 "severity": "warning",
                 "endsAt": "2026-12-06T10:00:00.000Z"
               }
@@ -18659,6 +18661,7 @@
                     "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                     "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                     "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                    "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                     "severity": "info",
                     "endsAt": null,
                     "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -18764,6 +18767,7 @@
                     "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                     "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                     "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                    "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                     "severity": "info",
                     "endsAt": null,
                     "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -18871,6 +18875,7 @@
                     "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                     "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                     "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                    "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                     "severity": "info",
                     "endsAt": null,
                     "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -19012,6 +19017,7 @@
                     "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                     "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                     "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                    "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                     "severity": "info",
                     "endsAt": null,
                     "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -19136,6 +19142,7 @@
                     "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                     "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                     "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                    "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                     "severity": "info",
                     "endsAt": null,
                     "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -19244,6 +19251,7 @@
                     "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
                     "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
                     "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+                    "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
                     "severity": "info",
                     "endsAt": null,
                     "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -27367,7 +27375,7 @@
             "name": "search",
             "required": false,
             "in": "query",
-            "description": "Full-text search over content and tags, with English and French word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
+            "description": "Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
             "schema": {
               "maxLength": 500,
               "example": "\"morning run\" -rain OR swim",
@@ -41896,6 +41904,10 @@
             "type": "string",
             "example": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC."
           },
+          "es": {
+            "type": "string",
+            "example": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC."
+          },
           "severity": {
             "type": "string",
             "enum": [
@@ -41929,6 +41941,7 @@
           "id",
           "en",
           "fr",
+          "es",
           "severity",
           "endsAt",
           "publishedAt",
@@ -41939,6 +41952,7 @@
           "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
           "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
           "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+          "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
           "severity": "info",
           "endsAt": null,
           "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -42107,6 +42121,7 @@
             "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
             "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
             "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+            "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
             "severity": "info",
             "endsAt": null,
             "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -42149,13 +42164,20 @@
             "type": "string",
             "maxLength": 500,
             "example": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
-            "description": "Plain text in English; may be empty when the French is not"
+            "description": "Plain text in English; may be empty when another language is not"
           },
           "fr": {
             "type": "string",
             "maxLength": 500,
             "example": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
-            "description": "Plain text in French; may be empty when the English is not"
+            "description": "Plain text in French; may be empty when another language is not"
+          },
+          "es": {
+            "type": "string",
+            "maxLength": 500,
+            "default": "",
+            "example": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
+            "description": "Plain text in Spanish; empty or left out when another language is not"
           },
           "severity": {
             "type": "string",
@@ -42181,6 +42203,7 @@
           "note": "Database upgrade",
           "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
           "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+          "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
           "severity": "warning",
           "endsAt": "2026-12-06T10:00:00.000Z"
         }
@@ -42267,12 +42290,17 @@
           "en": {
             "type": "string",
             "example": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
-            "description": "Plain text, possibly empty; show the other language then"
+            "description": "Plain text, possibly empty; show another language then"
           },
           "fr": {
             "type": "string",
             "example": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
-            "description": "Plain text, possibly empty; show the other language then"
+            "description": "Plain text, possibly empty; show another language then"
+          },
+          "es": {
+            "type": "string",
+            "example": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
+            "description": "Plain text, possibly empty; show another language then"
           },
           "severity": {
             "type": "string",
@@ -42301,6 +42329,7 @@
           "id",
           "en",
           "fr",
+          "es",
           "severity",
           "endsAt",
           "publishedAt",
@@ -42310,6 +42339,7 @@
           "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
           "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
           "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+          "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
           "severity": "info",
           "endsAt": null,
           "publishedAt": "2026-12-01T09:00:00.000Z",
@@ -42442,6 +42472,7 @@
             "id": "6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60",
             "en": "Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.",
             "fr": "Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.",
+            "es": "Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.",
             "severity": "info",
             "endsAt": null,
             "publishedAt": "2026-12-01T09:00:00.000Z",

@@ -7,11 +7,14 @@ export class AnnouncementDto {
   @ApiProperty({ example: '6c8f1f9e-0d5b-4a5e-9d7a-1c2b3d4e5f60', description: 'New with each publication' })
   id!: string;
 
-  @ApiProperty({ example: 'Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.', description: 'Plain text, possibly empty; show the other language then' })
+  @ApiProperty({ example: 'Thoughty will be read-only on Sunday from 9:00 to 9:30 UTC.', description: 'Plain text, possibly empty; show another language then' })
   en!: string;
 
-  @ApiProperty({ example: 'Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.', description: 'Plain text, possibly empty; show the other language then' })
+  @ApiProperty({ example: 'Thoughty sera en lecture seule dimanche de 9 h à 9 h 30 UTC.', description: 'Plain text, possibly empty; show another language then' })
   fr!: string;
+
+  @ApiProperty({ example: 'Thoughty estará en modo de solo lectura el domingo de 9:00 a 9:30 UTC.', description: 'Plain text, possibly empty; show another language then' })
+  es!: string;
 
   @ApiProperty({ enum: ANNOUNCEMENT_SEVERITIES, example: 'info' })
   severity!: AnnouncementSeverity;

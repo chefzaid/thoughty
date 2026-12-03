@@ -11,6 +11,7 @@ export const HAS_PUSH_DEVICE_SQL = 'EXISTS (SELECT 1 FROM push_subscriptions p W
 const COPY: Record<EmailLanguage, { title: string; body: string }> = {
   en: { title: 'Time to write', body: 'You haven’t written today yet. A few lines are enough.' },
   fr: { title: 'Un moment pour écrire', body: 'Vous n’avez pas encore écrit aujourd’hui. Quelques lignes suffisent.' },
+  es: { title: 'Un momento para escribir', body: 'Todavía no has escrito hoy. Bastan unas líneas.' },
 };
 
 /** The shortest time a push service keeps a reminder for an offline device, in seconds. */

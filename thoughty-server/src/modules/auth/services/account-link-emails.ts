@@ -17,6 +17,7 @@ type LinkEmailKind = 'signUpLink' | 'signUpNotice' | 'emailVerification' | 'pass
 const LINK_FALLBACK: Record<EmailLanguage, string> = {
   en: "If the button doesn't work, copy and paste this link into your browser:",
   fr: 'Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :',
+  es: 'Si el botón no funciona, copia y pega este enlace en tu navegador:',
 };
 
 const COPY: Record<EmailLanguage, Record<LinkEmailKind, LinkEmailCopy>> = {
@@ -104,6 +105,48 @@ const COPY: Record<EmailLanguage, Record<LinkEmailKind, LinkEmailCopy>> = {
       note: 'Si vous n’avez rien demandé, ignorez cet e-mail : votre mot de passe reste inchangé.',
     },
   },
+  es: {
+    signUpLink: {
+      subject: 'Termina de crear tu cuenta de Thoughty',
+      heading: 'Termina de crear tu cuenta',
+      paragraphs: [
+        'Alguien, seguramente tú, pidió crear una cuenta de Thoughty con esta dirección de correo. Abre el enlace de abajo e introduce la contraseña que elegiste para terminar.',
+        'Este enlace funciona una sola vez y caduca en 24 horas.',
+      ],
+      action: 'Crear mi cuenta',
+      note: 'Si no te registraste, ignora este correo: sin él no se crea ninguna cuenta.',
+    },
+    signUpNotice: {
+      subject: 'Alguien intentó registrarse en Thoughty con tu correo',
+      heading: 'Ya tienes una cuenta',
+      paragraphs: [
+        'Alguien intentó crear una cuenta de Thoughty con esta dirección de correo, que ya tiene una. No se cambió nada.',
+        'Si fuiste tú, inicia sesión. Si olvidaste tu contraseña, elige «¿Olvidaste tu contraseña?» en la página de inicio de sesión para restablecerla.',
+      ],
+      action: 'Iniciar sesión',
+      note: 'Si no fuiste tú, puedes ignorar este correo.',
+    },
+    emailVerification: {
+      subject: 'Verifica tu correo de Thoughty',
+      heading: 'Verifica tu correo',
+      paragraphs: [
+        'Verifica esta dirección de correo para terminar de proteger tu cuenta de Thoughty.',
+        'Este enlace de verificación caduca en 24 horas.',
+      ],
+      action: 'Verificar mi correo',
+      note: 'Si no creaste una cuenta de Thoughty, ignora este correo.',
+    },
+    passwordReset: {
+      subject: 'Restablece tu contraseña de Thoughty',
+      heading: 'Restablece tu contraseña',
+      paragraphs: [
+        'Pediste restablecer la contraseña de tu cuenta de Thoughty. Abre el enlace de abajo para elegir una nueva.',
+        'Este enlace funciona una sola vez y caduca en 1 hora.',
+      ],
+      action: 'Restablecer mi contraseña',
+      note: 'Si no lo pediste, ignora este correo: tu contraseña no cambia.',
+    },
+  },
 };
 
 /** The emails whose link carries a token also show it in full, for when the button does not work. */
@@ -130,7 +173,7 @@ export function renderAccountEmailHtml(lang: EmailLanguage, heading: string, bod
 
 /**
  * An email about the account itself (signing up, proving an address, resetting the password) in `language`
- * (`en` or `fr`, English for anything else): its heading and paragraphs, one button to `url`, and the link
+ * (`en`, `fr` or `es`, English for anything else): its heading and paragraphs, one button to `url`, and the link
  * in full where it carries a token. Nothing in it comes from the reader but the link, which is escaped.
  */
 export function renderLinkEmail(kind: LinkEmailKind, url: string, language: string | undefined): RenderedEmail {

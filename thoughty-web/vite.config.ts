@@ -1,14 +1,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
+import { localizedEntryPlugin } from './scripts/localizedEntryPlugin.ts';
 import { searchEngineFilesPlugin } from './scripts/searchEngineFilesPlugin.ts';
 import { serviceWorkerPlugin } from './scripts/serviceWorkerPlugin.ts';
 
 // https://vite.dev/config/
 export default defineConfig({
   // The service worker that keeps the app shell for offline use is written after each build (`/sw.js`),
-  // and the sitemap and robots.txt from the localized public pages.
-  plugins: [react(), serviceWorkerPlugin(), searchEngineFilesPlugin()],
+  // the sitemap and robots.txt from the localized public pages, and the app's index.html in each of their languages.
+  plugins: [react(), serviceWorkerPlugin(), searchEngineFilesPlugin(), localizedEntryPlugin()],
   // The book preview's PDF.js worker is an ES module; bundle it as one, served from the app's origin.
   worker: {
     format: 'es',

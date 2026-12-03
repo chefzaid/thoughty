@@ -3,7 +3,7 @@ import { createEntry, PNG_PIXEL } from './contract-fixtures';
 import type { ContractUser } from './contract-client';
 
 interface AppStatus {
-  announcement: { id: string; en: string; fr: string; severity: string; dismissed: boolean } | null;
+  announcement: { id: string; en: string; fr: string; es: string; severity: string; dismissed: boolean } | null;
   maintenance: { readOnly: boolean; message: string | null };
   limits: Record<string, number>;
 }
@@ -47,7 +47,7 @@ describeContract('app-settings', (context) => {
     const { alice, bob } = context;
     expect(await status(alice)).toEqual(expect.objectContaining({ announcement: null, maintenance: { readOnly: false, message: null, since: null } }));
 
-    await call('PUT /api/admin/settings/announcement', { as: owner, json: { en: '', fr: ' ' }, status: 400, code: 'VALIDATION_FAILED' });
+    await call('PUT /api/admin/settings/announcement', { as: owner, json: { en: '', fr: ' ', es: '' }, status: 400, code: 'VALIDATION_FAILED' });
     await call('PUT /api/admin/settings/announcement', { as: owner, json: { en: 'x'.repeat(501), fr: '' }, status: 400, code: 'VALIDATION_FAILED' });
     await call('PUT /api/admin/settings/announcement', { as: owner, json: { en: 'Hi', fr: '', endsAt: '2020-01-01T00:00:00Z' }, status: 400, code: 'VALIDATION_FAILED' });
     const published = (await call('PUT /api/admin/settings/announcement', {
@@ -59,7 +59,7 @@ describeContract('app-settings', (context) => {
 
     const first = (await status(alice)).announcement!;
     // Stored and served as plain text, never as markup
-    expect(first).toEqual(expect.objectContaining({ en: '<b>Read-only</b> on Sunday', fr: '', severity: 'warning', dismissed: false }));
+    expect(first).toEqual(expect.objectContaining({ en: '<b>Read-only</b> on Sunday', fr: '', es: '', severity: 'warning', dismissed: false }));
     await call('PUT /api/app-status/announcement/dismissal', { as: alice, json: { id: 'not-an-id' }, status: 400, code: 'VALIDATION_FAILED' });
     await call('PUT /api/app-status/announcement/dismissal', {
       as: alice,
@@ -75,12 +75,17 @@ describeContract('app-settings', (context) => {
     const second = (await status(alice)).announcement!;
     expect(second.id).not.toBe(first.id);
     expect(second.dismissed).toBe(false);
+    expect(second).toEqual(expect.objectContaining({ en: 'Back to normal', fr: 'Tout est rétabli', es: '' }));
+    // A Spanish text alone is enough, and every writer reads the three
+    await call('PUT /api/admin/settings/announcement', { as: owner, json: { en: '', fr: '', es: 'Todo vuelve a funcionar' }, status: 200 });
+    expect((await status(bob)).announcement).toEqual(expect.objectContaining({ en: '', fr: '', es: 'Todo vuelve a funcionar' }));
 
     await call('POST /api/admin/settings/announcement/unpublish', { as: owner, json: {}, status: 200 });
     expect((await status(alice)).announcement).toBeNull();
     await call('POST /api/admin/settings/announcement/unpublish', { as: owner, json: {}, status: 409, code: 'ADMIN_ANNOUNCEMENT_NONE' });
     expect(await logged()).toEqual([
       { action: 'banner_publish', setting: 'announcement', note: 'Upgrade' },
+      { action: 'banner_publish', setting: 'announcement', note: null },
       { action: 'banner_publish', setting: 'announcement', note: null },
       { action: 'banner_unpublish', setting: 'announcement', note: null },
     ]);

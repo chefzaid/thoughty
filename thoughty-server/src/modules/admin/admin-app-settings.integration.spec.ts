@@ -130,9 +130,9 @@ describePostgres('Admin app settings on PostgreSQL', () => {
     await status.dismiss(ids.maya, first?.id ?? '');
     await expect(status.status(ids.maya)).resolves.toEqual(expect.objectContaining({ announcement: expect.objectContaining({ dismissed: true }) }));
 
-    await admin.publishAnnouncement(ids.owner, { en: 'Hello again', fr: 'Rebonjour', severity: 'warning' });
+    await admin.publishAnnouncement(ids.owner, { en: 'Hello again', fr: 'Rebonjour', es: 'Hola de nuevo', severity: 'warning' });
     await expect(status.status(ids.maya)).resolves.toEqual(
-      expect.objectContaining({ announcement: expect.objectContaining({ en: 'Hello again', dismissed: false }) }),
+      expect.objectContaining({ announcement: expect.objectContaining({ en: 'Hello again', es: 'Hola de nuevo', dismissed: false }) }),
     );
     await expect(query(`SELECT value FROM settings WHERE user_id = $1 AND key = 'announcementDismissedId'`, [ids.maya])).resolves.toEqual([
       { value: first?.id },

@@ -4,6 +4,7 @@ const stored = {
   id: 'a1',
   en: 'Read-only on Sunday',
   fr: '',
+  es: '',
   severity: 'warning',
   endsAt: '2026-12-06T10:00:00Z',
   publishedAt: '2026-12-01T09:00:00Z',
@@ -21,11 +22,19 @@ describe('app setting values', () => {
     );
   });
 
+  it('reads a Spanish-only announcement, and none for one published before Spanish had a text', () => {
+    expect(readAnnouncement(JSON.stringify({ ...stored, en: '', es: 'Solo lectura el domingo' }))).toEqual(
+      expect.objectContaining({ en: '', fr: '', es: 'Solo lectura el domingo' }),
+    );
+    const { es: _left, ...older } = stored;
+    expect(readAnnouncement(JSON.stringify(older))).toEqual(expect.objectContaining({ en: 'Read-only on Sunday', es: '' }));
+  });
+
   it('reads no announcement from nothing, broken JSON, or one without text or id', () => {
     expect(readAnnouncement(undefined)).toBeNull();
     expect(readAnnouncement('{')).toBeNull();
     expect(readAnnouncement('[1]')).toBeNull();
-    expect(readAnnouncement(JSON.stringify({ ...stored, en: ' ', fr: '' }))).toBeNull();
+    expect(readAnnouncement(JSON.stringify({ ...stored, en: ' ', fr: '', es: '' }))).toBeNull();
     expect(readAnnouncement(JSON.stringify({ ...stored, id: '' }))).toBeNull();
     expect(readAnnouncement(JSON.stringify({ ...stored, publishedAt: 1 }))).toBeNull();
   });
