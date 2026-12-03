@@ -89,8 +89,14 @@ test.describe('Random entry', () => {
       await pickRandom(page, 'Random entry');
       await expect(page.locator('#entry-705')).toHaveClass(/highlight-entry/);
       await page.getByTitle('Show favorites only').click();
+      // The pick opens the list around its entry once answered: wait for that, or it may land after the switch to the calendar
+      const opened = page.waitForRequest((request) => {
+        const url = new URL(request.url());
+        return url.pathname === '/api/entries' && url.searchParams.get('around') === '705';
+      });
       const fresh = await pickRandom(page, 'Random entry');
       expect(fresh.has('excludeId')).toBe(false);
+      await opened;
 
       await page.getByRole('button', { name: 'Calendar', exact: true }).click();
       await expect(page.getByRole('grid', { name: 'October 2026' })).toBeVisible();
