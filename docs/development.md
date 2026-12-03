@@ -67,7 +67,7 @@ Read replicas ([Data Model](./data-model.md#read-replicas)), request body limits
 | `leo` | Deleted account whose entries must never appear; login is refused |
 | `newbie` | Unverified account with an empty journal, for onboarding and empty states; signing in opens the first-run welcome page until it is answered (the other accounts have it done) |
 
-The `test` journal exercises every feature: Markdown, pins, archive, revisions, `[[date]]` cross-references, **On This Day**, planted duplicates, yearly tag themes, templates, AI chats, a guided memoir, feature requests, and Life tracking turned on with the full example template (eight areas, 76 metrics, values since 2019). `test`, `maya`, and `sam` follow, comment on, and like each other, which fills the social views. Attachments upload only when object storage is reachable. `cd thoughty-server && npm run db:validate-seed` checks the data without writing.
+The `test` journal exercises every feature: Markdown, pins, archive, revisions, `[[date]]` cross-references, **On This Day**, planted duplicates, yearly tag themes, templates, AI chats, a guided memoir, feature requests, and Life tracking turned on with the full example template (eight areas, 76 metrics, values since 2019). `test`, `maya`, and `sam` follow, comment on, and like each other, which fills the social views. Attachments upload only when object storage is reachable. `cd thoughty-server && npm run db:validate-seed` checks the data without writing. `src/database/development-seed.integration.spec.ts` runs `npm run db:seed` against a freshly migrated database whenever the PostgreSQL specs run, so a migration that renames a column the seed writes fails the tests rather than the next seed.
 
 ## Everyday Commands
 

@@ -3,6 +3,7 @@
  * feature requests with votes, follows, comment threads, and likes. Uses the
  * fixed seed user ids: test (1), maya (2), sam (3), and newbie (5).
  */
+import { createHash } from 'node:crypto';
 import { query } from './db';
 
 const TEST = 1;
@@ -27,11 +28,12 @@ const COMMENT_LINES = [
 ];
 
 export async function insertSessionsAndSocialData(): Promise<void> {
-    // Two sessions on other devices so "Sign out other sessions" has something to revoke.
+    // Two sessions on other devices so "Sign out other sessions" has something to revoke. Refresh tokens are
+    // stored as the hex SHA-256 of the token, as the auth service stores them.
     for (const [daysAgo, label] of [[3, 'laptop'], [12, 'phone']] as const) {
-        await query('INSERT INTO refresh_tokens (user_id, token, expires_at, created_at) VALUES ($1, $2, $3, $4)', [
+        await query('INSERT INTO refresh_tokens (user_id, token_hash, expires_at, created_at) VALUES ($1, $2, $3, $4)', [
             TEST,
-            `seed-session-${label}`,
+            createHash('sha256').update(`seed-session-${label}`).digest('hex'),
             new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
             new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000),
         ]);
