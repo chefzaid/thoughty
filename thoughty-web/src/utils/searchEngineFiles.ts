@@ -4,7 +4,7 @@ import {
   getLocalizedPagePath,
   getPublicPageAlternates,
   LOCALIZED_PUBLIC_VIEWS,
-  getPageLanguages,
+  PAGE_LANGUAGES,
   PUBLIC_VIEW_PATHS,
   getPublicPathForView,
   VIEW_PATHS,
@@ -40,7 +40,7 @@ export function buildSitemap(origin: string): string {
     const alternates = getPublicPageAlternates(view, subpath)
       .map(({ hreflang, path }) => `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${escapeXml(origin + path)}"/>`)
       .join('\n');
-    return getPageLanguages(view).map((language) => [
+    return PAGE_LANGUAGES.map((language) => [
       '  <url>',
       `    <loc>${escapeXml(origin + getLocalizedPagePath({ view, subpath }, language))}</loc>`,
       alternates,
@@ -66,7 +66,7 @@ const UNLISTED_PUBLIC_VIEWS = (Object.keys(PUBLIC_VIEW_PATHS) as PublicViewType[
  * the longest rule wins, so the public pages are allowed by name: `/feed` would otherwise close `/feedback`.
  */
 export function buildRobotsTxt(origin: string): string {
-  const allowed = LOCALIZED_PUBLIC_VIEWS.flatMap((view) => getPageLanguages(view).map((language) => getPublicPathForView(view, language)));
+  const allowed = LOCALIZED_PUBLIC_VIEWS.flatMap((view) => PAGE_LANGUAGES.map((language) => getPublicPathForView(view, language)));
   const disallowed = [
     '/api/',
     ...Object.values(VIEW_PATHS),

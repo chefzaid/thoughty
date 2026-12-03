@@ -15,6 +15,7 @@ import { describeShots, entryCard, label, type Shot } from './shots';
 const WORDS = {
   en: { discuss: 'This is the walk I told you about. Sunday?' },
   fr: { discuss: 'C’est la balade dont je te parlais. Dimanche ?' },
+  es: { discuss: 'Es el paseo del que te hablé. ¿El domingo?' },
 } as const;
 
 const thread = (page: Page) => page.locator('.messages-thread');

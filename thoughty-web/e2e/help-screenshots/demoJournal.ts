@@ -5,7 +5,7 @@ import type { MockEntry, MockTrashedEntry, SetupMockAppOptions } from '../suppor
 import { mockDiary } from '../support/mockApp.diaries';
 import { demoHistory } from './demoHistory';
 
-export type DemoLanguage = 'en' | 'fr';
+export type DemoLanguage = 'en' | 'fr' | 'es';
 
 /** The day every screenshot is taken on, the writer's today, at a fixed hour (Europe/Paris, the config's zone). */
 export const DEMO_TODAY = '2026-05-14';
@@ -97,7 +97,49 @@ const TEXT: Record<DemoLanguage, DemoText> = {
     },
     revision: 'Je suis rentré par le chemin de la rivière.',
   },
+  es: {
+    writer: 'Robin',
+    diaries: ['Personal', 'Viajes', 'Huerto'],
+    entries: [
+      {
+        date: DEMO_TODAY, title: 'Un comienzo tranquilo', time_of_day: '07:40', mood: 4, feelings: ['calma', 'gratitud'],
+        content: 'Un café en el balcón antes de que se levantara nadie. Los vencejos han vuelto, ruidosos y felices.\n\n- [x] Regar los tomates\n- [ ] Llamar al taller de bicis',
+        tags: ['mañana', 'gratitud'], format: 'markdown', diaryId: 1,
+      },
+      {
+        date: '2026-05-13', title: 'Paseo junto al río', time_of_day: '18:15', mood: 5, feelings: ['alegría'],
+        content: 'Volví a casa por el camino largo, junto al río. La luz sobre el agua lo hacía todo más ligero.',
+        tags: ['paseos'], format: 'plain', diaryId: 1,
+      },
+      {
+        date: '2026-05-12', title: 'Preparar el viaje a la costa', mood: 4,
+        content: 'Tres días, dos trenes, una mochila pequeña. Esta vez quiero ver el faro al amanecer.',
+        tags: ['planes', 'viaje'], format: 'plain', diaryId: 2,
+      },
+      {
+        date: '2026-05-10', title: 'Los primeros rábanos',
+        content: 'Hoy arranqué los primeros rábanos. Pequeños, crujientes y muy picantes. Los guisantes por fin trepan por la red.',
+        tags: ['huerto', 'cosecha'], format: 'plain', diaryId: 3, mood: 5,
+      },
+      {
+        date: '2026-05-08', title: 'Un día difícil', mood: 2, feelings: ['cansancio'],
+        content: 'Demasiadas reuniones y poco aire. Escribirlo me ayuda. Mañana me tomaré un descanso de verdad para comer.',
+        tags: ['trabajo', 'reflexión'], format: 'plain', diaryId: 1,
+      },
+    ],
+    trashed: {
+      date: '2026-05-05', title: 'Lista de la compra',
+      content: 'Semillas, cuerda, una regadera nueva.', tags: ['huerto'], format: 'plain', diaryId: 3,
+    },
+    revision: 'Volví a casa por el camino largo, junto al río.',
+  },
 };
+
+/** The demo's diary names, in their order, in a language. */
+export const demoDiaryName = (language: DemoLanguage, id: number) => TEXT[language].diaries[id - 1]!;
+
+/** The title of the demo's walk by the river (entry 2), the entry the social shots make public. */
+export const walkTitle = (language: DemoLanguage) => TEXT[language].entries[1]!.title!;
 
 const DIARY_LOOKS = [
   { icon: '📔', color: '#A855F7' },

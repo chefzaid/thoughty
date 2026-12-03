@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import en from './en/index';
+import es from './es/index';
 import fr from './fr/index';
 import { buildHelpSearchIndex, normalizeForSearch, searchHelp } from './search';
 
@@ -9,6 +10,7 @@ const ids = (articles: readonly { id: string }[]) => articles.map((article) => a
 describe('help search', () => {
   const english = buildHelpSearchIndex(en.articles);
   const french = buildHelpSearchIndex(fr.articles);
+  const spanish = buildHelpSearchIndex(es.articles);
 
   it('ignores case, accents and the marks of bold labels and code', () => {
     expect(normalizeForSearch('**Tâches** `Ctrl+N` Élan')).toBe('  taches    ctrl+n  elan');
@@ -40,10 +42,22 @@ describe('help search', () => {
     expect(ids(searchHelp(french, 'dictée girafe'))).toEqual([]);
   });
 
+  it('searches the Spanish articles with or without accents, by the forms of a word', () => {
+    expect(ids(searchHelp(spanish, 'papelera'))[0]).toBe('recycle-bin');
+    expect(ids(searchHelp(spanish, 'dictado'))[0]).toBe('dictation');
+    expect(ids(searchHelp(spanish, 'DICTADO'))[0]).toBe('dictation');
+    expect(ids(searchHelp(spanish, 'contrasena'))).toContain('change-password');
+    expect(ids(searchHelp(spanish, 'cápsula'))).toContain('time-capsules');
+    expect(ids(searchHelp(spanish, 'capsulas del tiempo'))).toContain('time-capsules');
+    expect(ids(searchHelp(spanish, 'dictado jirafa'))).toEqual([]);
+  });
+
   it('finds the article that explains an error message pasted whole', () => {
     expect(ids(searchHelp(english, '“Invalid email or password.”'))).toContain('cant-sign-in');
     expect(ids(searchHelp(english, 'OpenRouter rejected this API key.'))).toContain('ai-not-available');
     expect(ids(searchHelp(french, 'Le fichier à importer est vide.'))).toContain('import-problems');
+    expect(ids(searchHelp(spanish, 'El archivo que quieres importar está vacío.'))).toContain('import-problems');
+    expect(ids(searchHelp(spanish, '«Correo o contraseña incorrectos.»'))).toContain('cant-sign-in');
   });
   it('finds the articles on the journal’s tools, AI readings and the profile by their obvious words', () => {
     const first = (index: typeof english, query: string) => ids(searchHelp(index, query))[0];
@@ -70,5 +84,14 @@ describe('help search', () => {
     expect(first(french, 'photo de profil')).toBe('your-profile');
     expect(first(french, 'interligne')).toBe('reading-comfort');
     expect(first(french, 'zone de danger')).toBe('recycle-bin');
+    expect(first(spanish, 'plantilla')).toBe('templates');
+    expect(first(spanish, 'captura rapida')).toBe('quick-capture');
+    expect(first(spanish, 'tareas')).toBe('open-tasks');
+    expect(first(spanish, 'enlazar entradas')).toBe('link-entries');
+    expect(first(spanish, 'lugar')).toBe('places');
+    expect(first(spanish, 'duplicados')).toBe('find-duplicates');
+    expect(first(spanish, 'foto de perfil')).toBe('your-profile');
+    expect(first(spanish, 'interlineado')).toBe('reading-comfort');
+    expect(first(spanish, 'zona de peligro')).toBe('recycle-bin');
   });
 });

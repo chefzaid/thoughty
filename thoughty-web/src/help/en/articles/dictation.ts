@@ -27,7 +27,7 @@ const article: HelpArticle = {
       heading: 'Where it works',
       paragraphs: [
         'Dictation is in the composer, the entry editor and focus mode, in plain text and in Markdown.',
-        'It listens in the app’s language: English or French.',
+        'It listens in the app’s language: English, French or Spanish.',
       ],
     },
   ],

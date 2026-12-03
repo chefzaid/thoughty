@@ -27,7 +27,7 @@ const article: HelpArticle = {
       heading: 'Où elle fonctionne',
       paragraphs: [
         'La dictée est dans l’éditeur, l’édition d’une entrée et le mode concentration, en texte brut comme en Markdown.',
-        'Elle écoute dans la langue de l’application : français ou anglais.',
+        'Elle écoute dans la langue de l’application : français, anglais ou espagnol.',
       ],
     },
   ],

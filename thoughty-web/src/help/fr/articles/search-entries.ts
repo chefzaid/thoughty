@@ -27,7 +27,7 @@ const article: HelpArticle = {
     {
       heading: 'Chercher plus précisément',
       paragraphs: [
-        'La recherche comprend le français et l’anglais. Elle trouve les autres formes d’un mot (`marcher` trouve aussi `marchait`), ignore les accents et complète le dernier mot tapé.',
+        'La recherche comprend le français, l’anglais et l’espagnol. Elle trouve les autres formes d’un mot (`marcher` trouve aussi `marchait`), ignore les accents et complète le dernier mot tapé.',
       ],
       steps: [
         'Mettez des mots entre guillemets pour les trouver ensemble : `"vieux pont"`.',

@@ -27,7 +27,7 @@ const article: HelpArticle = {
     {
       heading: 'Search more precisely',
       paragraphs: [
-        'The search understands English and French. It finds other forms of a word (`walk` also finds `walking`), ignores accents, and completes the last word you type.',
+        'The search understands English, French and Spanish. It finds other forms of a word (`walk` also finds `walking`), ignores accents, and completes the last word you type.',
       ],
       steps: [
         'Put words in quotes to find them together: `"old bridge"`.',

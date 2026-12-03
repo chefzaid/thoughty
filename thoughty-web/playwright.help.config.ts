@@ -1,5 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
+import { SHOT_LANGUAGES, shotGroupTitle, type ShotLanguage } from './e2e/help-screenshots/languages';
 import base, { devServer } from './playwright.config';
 
 /**
@@ -30,4 +31,18 @@ export default defineConfig({
     trace: 'off',
     screenshot: 'off',
   },
+  // One project per language, each running only its own describe group: the browser itself starts in that
+  // language, since date and time fields draw their empty parts (mm/dd/yyyy, AM/PM) from the browser's language,
+  // not from the page's locale, and a browser's language is set once, when it starts
+  projects: (Object.keys(SHOT_LANGUAGES) as ShotLanguage[]).map((language) => {
+    const { locale, posix } = SHOT_LANGUAGES[language];
+    return {
+      name: language,
+      grep: new RegExp(shotGroupTitle(language)),
+      use: {
+        locale,
+        launchOptions: { args: [`--lang=${locale}`], env: { ...process.env, LANG: `${posix}.UTF-8`, LANGUAGE: posix } },
+      },
+    };
+  }),
 });

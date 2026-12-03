@@ -2,6 +2,13 @@ import type { Page } from '@playwright/test';
 
 import type { DemoLanguage } from './demoJournal';
 
+/** The two files' names and the list's text, in each language. */
+const FILES: Record<DemoLanguage, { readonly picture: string; readonly list: string; readonly text: string }> = {
+  en: { picture: 'vegetable-patch.png', list: 'seeds-to-sow.txt', text: 'Seeds to sow in May\n- Green beans\n- Courgettes\n- Nasturtiums\n' },
+  fr: { picture: 'potager.png', list: 'graines-a-semer.txt', text: 'Graines à semer en mai\n- Haricots verts\n- Courgettes\n- Capucines\n' },
+  es: { picture: 'huerto.png', list: 'semillas-para-sembrar.txt', text: 'Semillas para sembrar en mayo\n- Judías verdes\n- Calabacines\n- Capuchinas\n' },
+};
+
 /**
  * A garden "photo" drawn in the page (sky, sun, hills and rows of seedlings; no real photo, no person) and a
  * seed list as a text file, named in the language, for the attachments screenshot.
@@ -43,13 +50,7 @@ export async function demoFiles(page: Page, language: DemoLanguage) {
     return btoa(binary);
   });
   return [
-    { name: language === 'fr' ? 'potager.png' : 'vegetable-patch.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') },
-    {
-      name: language === 'fr' ? 'graines-a-semer.txt' : 'seeds-to-sow.txt',
-      mimeType: 'text/plain',
-      buffer: Buffer.from(language === 'fr'
-        ? 'Graines à semer en mai\n- Haricots verts\n- Courgettes\n- Capucines\n'
-        : 'Seeds to sow in May\n- Green beans\n- Courgettes\n- Nasturtiums\n'),
-    },
+    { name: FILES[language].picture, mimeType: 'image/png', buffer: Buffer.from(png, 'base64') },
+    { name: FILES[language].list, mimeType: 'text/plain', buffer: Buffer.from(FILES[language].text) },
   ];
 }

@@ -9,7 +9,7 @@ import { composer, describeShots, entryCard, label, type Shot } from './shots';
 
 /**
  * The help centre's screenshots (`npm run help:screenshots`) for getting started, writing, and diaries and tags:
- * each article's view, in English and French, light theme, 2x, cropped to what the article talks about, written
+ * each article's view, in English, French and Spanish, light theme, 2x, cropped to what the article talks about, written
  * to `public/help-screenshots/<language>/<id>.webp`. The demo writer's journal (`demoJournal.ts`) and a fixed day
  * keep two runs the same. Search, memories and stats have files of their own beside this one.
  */
@@ -38,6 +38,12 @@ const WORDS = {
     composer: { title: 'Matin de marché', text: 'Acheté des cerises, du pain et beaucoup trop de plantes. Discuté avec l’apiculteur du printemps tardif.', tag: 'week-end' },
     markdown: '## Le week-end\n\nTranquille, **pour une fois**.\n\n- [x] Rempoter le basilic\n- [ ] Préparer la côte',
     focus: 'La pluie s’est arrêtée juste avant le coucher du soleil. Je me suis assis près de la fenêtre avec un thé et j’ai regardé la rue sécher, pavé après pavé.\n\nC’est étrange comme une heure calme peut alléger toute une semaine.',
+  },
+  es: {
+    walk: { title: 'Paseo de la tarde', text: 'Caminé hasta el puente viejo después de cenar. El aire olía a lluvia y a hierba recién cortada.', tag: 'paseos' },
+    composer: { title: 'Mañana de mercado', text: 'Compré cerezas, pan y demasiadas plantas. Hablé con el apicultor de la primavera tardía.', tag: 'fin de semana' },
+    markdown: '## Plan del fin de semana\n\nTranquilo, **por una vez**.\n\n- [x] Trasplantar la albahaca\n- [ ] Preparar el viaje a la costa',
+    focus: 'La lluvia paró justo antes del atardecer. Me senté junto a la ventana con un té y miré cómo se secaba la calle, piedra a piedra.\n\nEs curioso cómo una hora tranquila puede aligerar toda la semana.',
   },
 } as const;
 
@@ -90,10 +96,10 @@ const SHOTS: Record<string, Shot> = {
   },
   'dictation-notice': async (page, language) => {
     await openDemo(page, language, '/journal');
-    await composer(page).getByRole('button', { name: label(language, 'dictation') }).click();
+    await composer(page).getByRole('button', { name: label(language, 'dictation'), exact: true }).click();
     const notice = composer(page).getByRole('group', { name: label(language, 'dictationNotice') });
     await expect(notice).toBeVisible();
-    await saveHelpScreenshot(page, language, 'dictation-notice', [notice, composer(page).getByRole('button', { name: label(language, 'dictation') })], { padding: 24 });
+    await saveHelpScreenshot(page, language, 'dictation-notice', [notice, composer(page).getByRole('button', { name: label(language, 'dictation'), exact: true })], { padding: 24 });
   },
   'focus-mode': async (page, language) => {
     await page.setViewportSize({ width: 1024, height: 640 });

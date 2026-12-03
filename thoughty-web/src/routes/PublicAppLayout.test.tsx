@@ -109,24 +109,23 @@ describe('PublicAppLayout', () => {
         ['canonical', '', `${origin}/fr/help/writing/composer`],
         ['alternate', 'en', `${origin}/help/writing/composer`],
         ['alternate', 'fr', `${origin}/fr/help/writing/composer`],
+        ['alternate', 'es', `${origin}/es/help/writing/composer`],
         ['alternate', 'x-default', `${origin}/help/writing/composer`],
       ]);
     });
 
-    it('sends a visitor who reads Spanish to the Spanish address, but keeps the help center in English', () => {
+    it('sends a visitor who reads Spanish to the Spanish address, the help center’s included', () => {
       const { unmount } = renderAt('/privacy', visitorReading('es'));
       expect(screen.getByTestId('path')).toHaveTextContent('/es/privacy');
       unmount();
 
       const origin = globalThis.location.origin;
       renderAt('/help/writing/composer', visitorReading('es'));
-      expect(screen.getByTestId('path')).toHaveTextContent('/help/writing/composer');
+      expect(screen.getByTestId('path')).toHaveTextContent('/es/help/writing/composer');
       expect(screen.getByText('Page')).toBeVisible();
-      expect(headLinks().map(([, hreflang]) => hreflang)).toEqual(['', 'en', 'fr', 'x-default']);
-      expect(headLinks()[0]).toEqual(['canonical', '', `${origin}/help/writing/composer`]);
-      // The switch offers only the languages the help center is written in
+      expect(headLinks()[0]).toEqual(['canonical', '', `${origin}/es/help/writing/composer`]);
       const group = screen.getByRole('group', { name: 'language' });
-      expect(within(group).getAllByRole('button').map((button) => button.textContent)).toEqual(['EN', 'FR']);
+      expect(within(group).getAllByRole('button').map((button) => button.textContent)).toEqual(['EN', 'FR', 'ES']);
     });
 
     it('names no address on the other public pages', () => {

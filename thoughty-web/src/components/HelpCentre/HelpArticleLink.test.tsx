@@ -20,4 +20,14 @@ describe('HelpArticleLink', () => {
         expect(link).toHaveAttribute('href', '/fr/help/import-and-export/import-files');
         expect(link).toHaveClass('help-article-link', 'extra');
     });
+
+    it('links to the Spanish article under /es/help when the pages are read in Spanish', () => {
+        render(
+            <DisplayLanguageContext.Provider value="es">
+                <HelpArticleLink category="diaries-and-tags" article="shared-diaries">Cómo funcionan los diarios compartidos</HelpArticleLink>
+            </DisplayLanguageContext.Provider>,
+        );
+        expect(screen.getByRole('link', { name: 'Cómo funcionan los diarios compartidos' }))
+            .toHaveAttribute('href', '/es/help/diaries-and-tags/shared-diaries');
+    });
 });

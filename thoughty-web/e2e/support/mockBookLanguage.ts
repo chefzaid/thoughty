@@ -1,5 +1,5 @@
 /** The mock book's language: the writer's app language, as `resolveBookLanguage` reads it on the server. */
-export type MockBookLanguage = "en" | "fr";
+export type MockBookLanguage = "en" | "fr" | "es";
 
 /** The words the server's book writes itself, as `book-language.util.ts` has them, for the mock's book. */
 export const MOCK_BOOK_COPY = {
@@ -31,9 +31,23 @@ export const MOCK_BOOK_COPY = {
     entryCount: (count: number) => (count <= 1 ? `${count} entrée` : `${count} entrées`),
     madeOn: (date: string) => `Fait avec Thoughty le ${date}`,
   },
+  es: {
+    byAuthor: (author: string) => `por ${author}`,
+    tableOfContents: "Índice",
+    chapterNumber: (number: number) => `Capítulo ${number}`,
+    chapterHeading: (number: number, title: string) => `Capítulo ${number}: ${title}`,
+    untaggedChapter: "Pensamientos sin etiqueta",
+    outsideErasChapter: "Otros",
+    defaultBookTitle: "Mi libro de pensamientos",
+    closingHeading: "Sobre este libro",
+    entriesOn: (date: string) => `Entradas del ${date}`,
+    entriesBetween: (first: string, last: string) => `Entradas del ${first} al ${last}`,
+    entryCount: (count: number) => (count === 1 ? "1 entrada" : `${count} entradas`),
+    madeOn: (date: string) => `Hecho con Thoughty el ${date}`,
+  },
 } as const;
 
-/** A day (`YYYY-MM-DD`) as the server's book writes it: "May 1, 2024", "1 mai 2024". */
+/** A day (`YYYY-MM-DD`) as the server's book writes it: "May 1, 2024", "1 mai 2024", "1 de mayo de 2024". */
 export function mockBookDate(day: string, language: MockBookLanguage): string {
   return new Intl.DateTimeFormat(language, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
 }
@@ -48,6 +62,7 @@ export function mockBookMonth(month: string, language: MockBookLanguage): string
 const MOCK_COMPASS: Record<MockBookLanguage, { north: string; south: string; east: string; west: string }> = {
   en: { north: "N", south: "S", east: "E", west: "W" },
   fr: { north: "N", south: "S", east: "E", west: "O" },
+  es: { north: "N", south: "S", east: "E", west: "O" },
 };
 
 /** An entry's place as `formatBookPlace` prints it: its name, else its coordinates in the book's language. */

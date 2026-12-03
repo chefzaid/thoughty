@@ -121,6 +121,50 @@ const TEXT: Record<DemoLanguage, HistoryText> = {
     eraNote: 'Depuis que nous avons emménagé dans la maison avec le potager.',
     searches: ['Belles journées dehors', 'Journal du jardin', 'Jours difficiles'],
   },
+  es: {
+    entries: [
+      { date: '2026-05-06', title: 'Intercambio de semillas en la biblioteca', time_of_day: '17:30', mood: 4, feelings: ['curiosidad'], content: 'Volví con judías de una vecina y semillas de calabaza de un señor que las cultiva desde hace cuarenta años. Este año el huerto será un poco más compartido.', tags: ['huerto', 'amigos'], format: 'plain', diaryId: 3 },
+      { date: '2026-05-03', title: 'Domingo con Sam', time_of_day: '19:05', mood: 5, feelings: ['alegría', 'cariño'], content: 'Comida larga con @Sam y luego un paseo hasta el fuerte viejo. Hablamos del huerto, del viaje a la costa y de todo un poco. Un buen día.', tags: ['amigos', 'paseos'], format: 'plain', diaryId: 1, is_favorite: true },
+      { date: '2026-05-01', title: 'El mercado del 1 de mayo', time_of_day: '11:20', mood: 4, content: 'Flores por todas partes. Compré un ramito y una bandeja de plantones de albahaca.', tags: ['fin de semana', 'huerto'], format: 'plain', diaryId: 1 },
+      { date: '2026-04-27', title: 'Lluvia todo el día', time_of_day: '21:15', mood: 3, feelings: ['calma'], content: 'Me quedé en casa, leí casi una novela entera e hice sopa. El huerto necesitaba la lluvia más que yo el sol.', tags: ['lectura', 'casa'], format: 'plain', diaryId: 1 },
+      { date: '2026-04-20', title: 'El faro al amanecer', time_of_day: '06:10', mood: 5, feelings: ['gratitud'], content: 'Me levanté a las cinco para ver el faro al amanecer. Valió la pena cada bostezo. El mar estaba rosa y luego plateado.', tags: ['viaje', 'gratitud'], format: 'plain', diaryId: 2, is_favorite: true },
+      { date: '2026-04-12', title: 'Cansancio y orgullo', time_of_day: '22:40', mood: 3, feelings: ['cansancio', 'orgullo'], content: 'Hoy salió el proyecto. Estoy agotado, pero está hecho, y bien hecho.', tags: ['trabajo'], format: 'plain', diaryId: 1 },
+      { date: '2026-03-21', title: 'La primera tarde templada', time_of_day: '20:30', mood: 5, feelings: ['alegría'], content: 'Cenamos fuera por primera vez este año. El mirlo cantó hasta que se hizo de noche.', tags: ['paseos', 'gratitud'], format: 'plain', diaryId: 1 },
+      { date: '2026-03-09', title: 'Una conversación difícil', time_of_day: '21:50', mood: 2, feelings: ['ansiedad'], content: 'Le dije a mi jefa que el plazo no es realista. Fue mejor de lo que temía, pero me temblaban las manos.', tags: ['trabajo', 'reflexión'], format: 'plain', diaryId: 1 },
+      { date: '2026-02-14', title: 'Tortitas y una película antigua', time_of_day: '20:00', mood: 4, feelings: ['satisfacción'], content: 'Tortitas para cenar y una película en blanco y negro bajo una manta. Sencillo y perfecto.', tags: ['casa', 'familia'], format: 'plain', diaryId: 1, is_favorite: true, rereadOn: '2026-05-14' },
+      { date: '2026-01-01', title: 'Pequeñas esperanzas para el año', time_of_day: '10:15', mood: 4, feelings: ['esperanza'], content: 'Nada de grandes propósitos. Más paseos, más cartas, más huerto. Escribir un poco casi todos los días.', tags: ['planes', 'reflexión'], format: 'plain', diaryId: 1, is_favorite: true },
+      { date: '2025-12-24', title: 'Nochebuena en casa', time_of_day: '23:10', mood: 5, feelings: ['gratitud', 'cariño'], content: 'Todos alrededor de la mesa, demasiada comida y el abuelo contando la misma historia de cada año. No cambiaría nada.', tags: ['familia', 'gratitud'], format: 'plain', diaryId: 1, is_favorite: true },
+      { date: '2025-10-18', title: 'Paseo de otoño por el bosque', time_of_day: '16:45', mood: 4, content: 'Setas por todas partes y las hayas volviéndose doradas. Volví con las botas llenas de barro y la cabeza despejada.', tags: ['paseos'], format: 'plain', diaryId: 1 },
+      { date: '2025-08-09', title: 'Baño en el lago', time_of_day: '18:20', mood: 5, feelings: ['alegría'], content: 'Agua fría, piedras calientes y un bocadillo que me supo a la mejor comida de mi vida.', tags: ['viaje'], format: 'plain', diaryId: 2, is_favorite: true },
+      { date: '2025-05-14', title: 'Trasplantar el limonero', time_of_day: '18:00', mood: 4, content: 'Por fin le di al limonero una maceta más grande. Por la tarde tenía tres flores nuevas, como si dijera gracias.', tags: ['huerto'], format: 'plain', diaryId: 3 },
+      { date: '2024-05-14', title: 'La primera página', time_of_day: '21:30', mood: 4, feelings: ['esperanza'], content: 'Hoy empiezo un diario. Quiero fijarme más en las cosas pequeñas, y recordarlas.', tags: ['reflexión'], format: 'plain', diaryId: 1 },
+    ],
+    filler: [
+      { title: 'Páginas de la mañana', content: 'Diez minutos de escritura antes del trabajo. Nada importante, solo despejar la cabeza.', tags: ['mañana'], mood: 4 },
+      { title: 'Paseo de la tarde', content: 'Una vuelta corta a la manzana después de cenar. Calles tranquilas y aire fresco.', tags: ['paseos'], mood: 4 },
+      { title: 'Semana ajetreada', content: 'Mucho trabajo, pero el proyecto avanza. Una cosa cada vez.', tags: ['trabajo'], mood: 3 },
+      { title: 'En el huerto', content: 'Quité las malas hierbas de los bancales y lo regué todo. La tierra olía de maravilla.', tags: ['huerto'], mood: 5, diaryId: 3 },
+      { title: 'En el autobús', content: 'Leí dos capítulos de camino a casa y me pasé de parada.', tags: ['lectura'], mood: 4 },
+      { title: 'Tres cosas buenas', content: 'Pan caliente, un mensaje cariñoso de una amiga y una llamada larga con mamá.', tags: ['pequeñas alegrías'], mood: 5 },
+      { title: 'Un día lento', content: 'Dormí mal y estuve lento todo el día. Hoy me acuesto temprano.', tags: ['reflexión'], mood: 2 },
+      { title: 'Sopa nueva', content: 'Probé una sopa nueva. Demasiada pimienta, pero la volveré a hacer.', tags: ['casa'], mood: 4 },
+      { title: 'Un sábado cualquiera', content: 'Mercado, colada y siesta. Un buen sábado cualquiera.', tags: ['fin de semana'], mood: 4 },
+      { title: 'Ideas de viaje', content: 'Miré trenes a la montaña. Guardo las fechas para más adelante.', tags: ['planes', 'viaje'], mood: 4, diaryId: 2 },
+      { title: 'Gris y frío', content: 'Otra vez de noche a las cinco. Encendí una vela y escribí cartas en vez de salir.', tags: ['casa', 'reflexión'], mood: 3 },
+      { title: 'Fecha de entrega', content: 'Un día largo y una noche aún más larga en el escritorio. Menos mal que mañana es viernes.', tags: ['trabajo'], mood: 2 },
+    ],
+    capsule: {
+      date: '2025-05-13', title: 'Carta a mi yo del futuro', time_of_day: '21:00', mood: 4,
+      content: 'Querido yo del futuro: ahora mismo el huerto es sobre todo barro y planes. Espero que las judías hayan salido, que sigas paseando junto al río y que recuerdes la esperanza de esta primavera.',
+      tags: ['cartas'], format: 'plain', diaryId: 1,
+    },
+    sealed: {
+      date: '2026-05-11', content: 'Una carta para abrir la próxima primavera.', title: 'Para abrir el año que viene', tags: ['cartas'], format: 'plain', diaryId: 1,
+    },
+    eras: ['La universidad', 'Los años en Lyon', 'Los años del huerto'],
+    eraNote: 'Desde que nos mudamos a la casa con el huerto.',
+    searches: ['Buenos días al aire libre', 'Diario del huerto', 'Días difíciles'],
+  },
 };
 
 /** The filler lines a season favours: the garden and walks in summer, the desk and the dark in winter. */
@@ -202,7 +246,7 @@ export function demoHistory(language: DemoLanguage, firstId: number, takenDates:
     return { ...entry, id: firstId + index, index: nth, visibility: 'private' };
   });
   const [garden, , hard] = text.searches;
-  const tag = (en: string, fr: string) => (language === 'fr' ? fr : en);
+  const walks: Record<DemoLanguage, string> = { en: 'walks', fr: 'balades', es: 'paseos' };
   return {
     entries,
     lifeEras: [
@@ -211,7 +255,7 @@ export function demoHistory(language: DemoLanguage, firstId: number, takenDates:
       era(3, text.eras[2], '2023-09-01', null, '🌱', text.eraNote),
     ],
     savedSearches: [
-      savedSearch(1, garden, null, { tags: [tag('walks', 'balades')], mood: '4,5' }),
+      savedSearch(1, garden, null, { tags: [walks[language]], mood: '4,5' }),
       savedSearch(2, text.searches[1], 3, { favorites: false }),
       savedSearch(3, hard, null, { mood: '1,2' }),
     ],

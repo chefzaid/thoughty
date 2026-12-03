@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { loadHelpContent, resolveHelpLocation } from '../../help/content';
 import type { HelpContent } from '../../help/types';
 import { getLocalizedPublicPage, getPublicPathForView, type TranslationFunction } from '../../types';
+import { LANGUAGE_CHOICES } from '../../utils/language';
 import type { Language } from '../../utils/translations';
 import Footer from '../Footer/Footer';
 import LoadingSpinner from '../LoadingSpinner/LoadingSpinner';
@@ -18,15 +19,12 @@ import './HelpCentre.css';
 export interface HelpCentrePageProps {
   readonly theme?: 'light' | 'dark';
   readonly t: TranslationFunction;
-  /** The language of the path (`/help` or `/fr/help`), which the articles are read in. */
+  /** The language of the path (`/help`, `/fr/help` or `/es/help`), which the articles are read in. */
   readonly language: Language;
   readonly isAuthenticated?: boolean;
   /** Back to the app, for a signed-in writer. */
   readonly onOpenJournal: () => void;
 }
-
-/** The help centre's other language, for its link to the same page there (it is written in English and French). */
-const OTHER_LANGUAGE: Record<Language, Language> = { en: 'fr', fr: 'en', es: 'en' };
 
 type Loaded = { readonly language: Language; readonly content: HelpContent | null; readonly failed: boolean };
 
@@ -49,14 +47,13 @@ function useHelpContent(language: Language) {
 }
 
 /**
- * The help centre (`/help`, `/fr/help`): a search and the topics, each topic's articles, and each article with
+ * The help centre (`/help`, `/fr/help`, `/es/help`): a search and the topics, each topic's articles, and each article with
  * its steps and screenshots. Public, for visitors and signed-in writers alike, and read in the path's language.
  */
 function HelpCentrePage({ theme = 'dark', t, language, isAuthenticated = false, onOpenJournal }: Readonly<HelpCentrePageProps>) {
   const location = useLocation();
   const subpath = getLocalizedPublicPage(location.pathname)?.subpath ?? '';
   const { content, failed, retry } = useHelpContent(language);
-  const otherLanguage = OTHER_LANGUAGE[language];
 
   let body;
   if (failed) {
@@ -95,10 +92,10 @@ function HelpCentrePage({ theme = 'dark', t, language, isAuthenticated = false, 
           <span>{t('helpCenterTitle')}</span>
         </Link>
         <nav className="help-header-links" aria-label={t('helpHeaderNavLabel')}>
-          {/* The same page in the other language, named in that language */}
-          <Link to={helpPath(otherLanguage, subpath)} hrefLang={otherLanguage} lang={otherLanguage}>
-            {t('helpOtherLanguage')}
-          </Link>
+          {/* The same page in each other language, named in that language */}
+          {LANGUAGE_CHOICES.filter(({ code }) => code !== language).map(({ code, name }) => (
+            <Link key={code} to={helpPath(code, subpath)} hrefLang={code} lang={code}>{name}</Link>
+          ))}
           {isAuthenticated
             ? <button type="button" className="intro-btn primary" onClick={onOpenJournal}>{t('helpBackToApp')}</button>
             : <a className="intro-btn primary" href={getPublicPathForView('login')}>{t('signIn')}</a>}

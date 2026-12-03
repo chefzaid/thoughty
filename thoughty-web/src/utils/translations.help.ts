@@ -6,7 +6,6 @@ export type HelpTranslationKey =
   | 'helpCenterTitle'
   | 'helpMetaDescription'
   | 'helpHeaderNavLabel'
-  | 'helpOtherLanguage'
   | 'helpBackToApp'
   | 'helpHomeTitle'
   | 'helpHomeIntro'
@@ -44,7 +43,6 @@ export const helpTranslations: Record<Language, Record<HelpTranslationKey, strin
     helpCenterTitle: 'Help center',
     helpMetaDescription: 'How to use Thoughty, step by step and with screenshots: writing, diaries and tags, search, books, sharing, privacy and more.',
     helpHeaderNavLabel: 'Help center',
-    helpOtherLanguage: 'Français',
     helpBackToApp: 'Back to your journal',
     helpHomeTitle: 'How can we help?',
     helpHomeIntro: 'Guides to each part of Thoughty, with the steps to follow and what you will see on screen.',
@@ -81,7 +79,6 @@ export const helpTranslations: Record<Language, Record<HelpTranslationKey, strin
     helpCenterTitle: 'Centre d’aide',
     helpMetaDescription: 'Comment utiliser Thoughty, pas à pas et en images : écriture, journaux et tags, recherche, livres, partage, confidentialité et plus.',
     helpHeaderNavLabel: 'Centre d’aide',
-    helpOtherLanguage: 'English',
     helpBackToApp: 'Retour à votre journal',
     helpHomeTitle: 'Comment pouvons-nous vous aider ?',
     helpHomeIntro: 'Des guides pour chaque partie de Thoughty, avec les étapes à suivre et ce que vous verrez à l’écran.',
@@ -119,7 +116,6 @@ export const helpTranslations: Record<Language, Record<HelpTranslationKey, strin
     helpMetaDescription:
       'Cómo usar Thoughty, paso a paso y con capturas de pantalla: escribir, diarios y etiquetas, búsqueda, libros, compartir, privacidad y mucho más.',
     helpHeaderNavLabel: 'Centro de ayuda',
-    helpOtherLanguage: 'English',
     helpBackToApp: 'Volver a tu diario',
     helpHomeTitle: '¿Cómo podemos ayudarte?',
     helpHomeIntro: 'Guías de cada parte de Thoughty, con los pasos que seguir y lo que verás en pantalla.',

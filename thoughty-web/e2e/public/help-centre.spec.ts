@@ -85,6 +85,46 @@ test.describe('Help center', () => {
     await expect(page).toHaveURL(/\/journal/);
   });
 
+  test('a writer whose settings say Spanish reads the help center in Spanish, from search to the Privacy Policy', async ({ page }) => {
+    await setupMockApp(page, { startAuthenticated: true, config: { language: 'es' } });
+    await page.goto('/help');
+    await expect(page).toHaveURL(/\/es\/help$/);
+    await expect(page.getByRole('heading', { level: 1, name: '¿Cómo podemos ayudarte?' })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/es\/help$/);
+    await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute('href', /\/es\/help$/);
+
+    // Without the accents, and by another form of the word
+    await page.getByRole('searchbox', { name: 'Buscar en el centro de ayuda' }).fill('capsulas del tiempo');
+    await page.getByRole('region', { name: 'Resultados de la búsqueda' }).getByRole('link', { name: 'Escribir a tu yo del futuro con una cápsula del tiempo' }).click();
+    await expect(page).toHaveURL(/\/es\/help\/highlights-and-memories\/time-capsules$/);
+    await expectScreenshotsLoaded(page);
+    await expect(page.getByRole('img', { name: /Una cápsula del tiempo sellada/ })).toHaveAttribute('src', '/help-screenshots/es/time-capsule-sealed-card.webp');
+
+    await page.goto('/es/help/privacy-and-account/what-is-encrypted');
+    await expect(page.getByRole('link', { name: 'Dónde se alojan tus datos' })).toHaveAttribute('href', '/es/privacy#privacy-hosting');
+    await expect(page.getByRole('link', { name: 'Français' })).toHaveAttribute('href', '/fr/help/privacy-and-account/what-is-encrypted');
+  });
+
+  test('finds articles of every kind in Spanish, with their Spanish screenshots', async ({ page }) => {
+    await setupMockApp(page);
+    await page.goto('/es/help/sharing-and-social');
+    await expect(page.getByRole('heading', { level: 1, name: 'Compartir, feed y social' })).toBeVisible();
+    await page.getByRole('region', { name: 'Artículos' }).getByRole('link', { name: 'Compartir una entrada con personas seleccionadas' }).click();
+    await expectScreenshotsLoaded(page);
+    await expect(page.getByRole('img', { name: /La ventana Compartir con personas seleccionadas/ })).toHaveAttribute('src', '/help-screenshots/es/audience-dialog.webp');
+
+    await page.goto('/es/help?q=OpenRouter rechazó esta clave de API.');
+    await page.getByRole('region', { name: 'Resultados de la búsqueda' }).getByRole('link', { name: 'Las funciones de IA faltan o no responden' }).click();
+    await expect(page).toHaveURL(/\/es\/help\/troubleshooting\/ai-not-available$/);
+    await page.getByRole('region', { name: 'Artículos relacionados' }).getByRole('link', { name: 'Mantener un diario lejos de la IA' }).click();
+    await expect(page.getByRole('img', { name: /La ventana ¿Enviar esto a la IA\?/ })).toHaveAttribute('src', '/help-screenshots/es/ai-consent-dialog.webp');
+
+    await page.goto('/es/help/books-and-memoir/book-versions');
+    await expectScreenshotsLoaded(page);
+    await expect(page.getByRole('img', { name: /El Historial de versiones/ })).toHaveAttribute('src', '/help-screenshots/es/book-versions.webp');
+  });
+
   test('finds the search, memories and stats articles, with their screenshots, in both languages', async ({ page }) => {
     await setupMockApp(page);
     await page.goto('/help?q=time capsule');
@@ -208,20 +248,24 @@ test.describe('Help center', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Stay out of the feed' })).toBeVisible();
   });
 
-  for (const language of ['en', 'fr'] as const) {
-    test(`reads well at phone width in ${language === 'en' ? 'English' : 'French'}, in the dark and light themes`, async ({ page }) => {
-      const prefix = language === 'fr' ? '/fr' : '';
+  const PHONE_CHECKS = {
+    en: { name: 'English', prefix: '', query: 'task', results: 'Search results', light: 'Use the light theme' },
+    fr: { name: 'French', prefix: '/fr', query: 'tache', results: 'Résultats de la recherche', light: 'Utiliser le thème clair' },
+    es: { name: 'Spanish', prefix: '/es', query: 'tarea', results: 'Resultados de la búsqueda', light: 'Usar el tema claro' },
+  } as const;
+  for (const { name, prefix, query, results, light } of Object.values(PHONE_CHECKS)) {
+    test(`reads well at phone width in ${name}, in the dark and light themes`, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 780 });
       await setupMockApp(page);
-      await page.goto(`${prefix}/help?q=${language === 'fr' ? 'tache' : 'task'}`);
-      await expect(page.getByRole('region', { name: language === 'fr' ? 'Résultats de la recherche' : 'Search results' })).toBeVisible();
+      await page.goto(`${prefix}/help?q=${query}`);
+      await expect(page.getByRole('region', { name: results })).toBeVisible();
       await expectAccessible(page);
 
       await page.goto(`${prefix}/help/writing/composer`);
       await expectScreenshotsLoaded(page);
       await expectAccessible(page);
 
-      await page.getByRole('button', { name: language === 'fr' ? 'Utiliser le thème clair' : 'Use the light theme' }).click();
+      await page.getByRole('button', { name: light }).click();
       await expect(page.locator('body')).toHaveClass(/light-mode/);
       await expectAccessible(page);
       await page.goto(`${prefix}/help/diaries-and-tags`);

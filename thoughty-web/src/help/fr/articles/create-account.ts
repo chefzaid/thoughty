@@ -51,7 +51,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'Les pages d’inscription suivent la langue et le thème de votre navigateur. Le sélecteur **EN** / **FR** en haut change la langue, et votre nouveau compte la garde.',
+    'Les pages d’inscription suivent la langue et le thème de votre navigateur. Le sélecteur **EN** / **FR** / **ES** en haut change la langue, et votre nouveau compte la garde.',
     'Vous pouvez changer de modèle plus tard dans **Gérer les journaux**.',
   ],
   limits: [

@@ -128,6 +128,45 @@ const TEXT: Record<DemoLanguage, SocialText> = {
     request: 'Vos entrées sur le jardin sont superbes. Puis-je vous demander comment vous faites pousser vos radis ?',
     list: 'Amis de balade',
   },
+  es: {
+    entries: {
+      market: {
+        title: 'Mañana de mercado',
+        content: 'El vendedor de cerezas había vuelto a la esquina. Compré demasiadas y me comí la mitad de camino a casa.',
+        tags: ['mercado', 'gratitud'],
+      },
+      bike: {
+        title: 'Arreglar la bici vieja',
+        content: 'Dos horas, una cadena nueva y mucha grasa. Vuelve a rodar, y chirría un poco menos que yo.',
+        tags: ['bicis', 'fin de semana'],
+      },
+      letters: { title: 'Las cartas de mi abuela', content: 'Apareció en el desván una caja con sus cartas.', tags: ['familia'] },
+      lake: {
+        title: 'Lluvia sobre el lago',
+        content: 'Nos sentamos bajo el tejado del cobertizo de las barcas a ver cómo la lluvia cruzaba el lago en largas líneas grises. Nadie habló mucho. Fue perfecto.',
+        tags: ['paseos'],
+      },
+      fresh: { title: 'El primer baño del año', content: 'El lago estaba helado y aguanté dentro un minuto entero.', tags: ['paseos'] },
+    },
+    comments: {
+      pinned: 'La luz sobre el río en mayo es lo mejor de esta ciudad.',
+      question: '¿Por dónde fuiste? Quiero probarlo el domingo.',
+      hidden: '¡Más paseos como este en mi canal, enlace en mi nombre!',
+      market: '¡Guárdame algunas la próxima vez!',
+    },
+    chat: [
+      'Hice el camino del río que me contaste. Tenías razón con la luz.',
+      '¡Qué bien! ¿Viste las garzas junto al molino viejo?',
+      'Dos. No les importé lo más mínimo.',
+      'Hay cerezas en el mercado esta mañana, si quieres.',
+    ],
+    group: {
+      name: 'Caminantes del domingo',
+      messages: ['¿Probamos la ruta del bosque el domingo?', '¡Sí! ¿A las 10 en la estación?', 'Yo llevo el café.'],
+    },
+    request: 'Tus entradas sobre el huerto son preciosas. ¿Puedo preguntarte cómo cultivas los rábanos?',
+    list: 'Amigos de paseo',
+  },
 };
 
 const othersEntry = (id: number, author: keyof typeof WRITERS, date: string, createdAt: string, text: Pick<MockEntry, 'title' | 'content' | 'tags'>, extra: Partial<MockEntry> = {}): MockEntry => ({

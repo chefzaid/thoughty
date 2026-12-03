@@ -31,8 +31,8 @@ test.describe('Switching the interface language to Spanish', () => {
     await expect(page.getByPlaceholder('¿Qué tienes en mente?')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 
-    // The help centre has no Spanish yet: its link opens the English one
-    await expect(page.getByRole('link', { name: 'Ayuda', exact: true })).toHaveAttribute('href', '/help');
+    // The help centre's link opens it in Spanish
+    await expect(page.getByRole('link', { name: 'Ayuda', exact: true })).toHaveAttribute('href', '/es/help');
 
     await page.goto('/profile');
     await page.getByRole('button', { name: 'English' }).click();
@@ -92,13 +92,17 @@ test.describe('Switching the interface language to Spanish', () => {
       expect(state.config).toMatchObject({ language: 'es' });
     });
 
-    test('the help centre, not written in Spanish yet, stays in English and offers English and French', async ({ page }) => {
+    test('the help centre opens in Spanish, and offers English, French and Spanish', async ({ page }) => {
       await setupMockApp(page);
-      await page.goto('/help');
-      await expect(page).toHaveURL(/\/help$/);
-      await expect(page.getByRole('heading', { level: 1, name: 'How can we help?' })).toBeVisible();
-      const languages = preferences(page).getByRole('group', { name: 'Language' });
-      await expect(languages.getByRole('button')).toHaveText(['EN', 'FR']);
+      await page.goto('/help/writing/dictation');
+      await expect(page).toHaveURL(/\/es\/help\/writing\/dictation$/);
+      await expect(page.getByRole('heading', { level: 1, name: 'Dictar en lugar de escribir' })).toBeVisible();
+      const languages = preferences(page).getByRole('group', { name: 'Idioma' });
+      await expect(languages.getByRole('button')).toHaveText(['EN', 'FR', 'ES']);
+
+      await languages.getByRole('button', { name: 'English' }).click();
+      await expect(page).toHaveURL(/\/help\/writing\/dictation$/);
+      await expect(page.getByRole('heading', { level: 1, name: 'Dictate instead of typing' })).toBeVisible();
     });
   });
 });

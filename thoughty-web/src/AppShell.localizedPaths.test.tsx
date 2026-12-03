@@ -110,14 +110,27 @@ describe('AppShell localized public pages', () => {
     expect(globalThis.location.pathname).toBe('/');
   });
 
-  it('opens the help center at /help and /fr/help, its articles below them, for visitors and writers', async () => {
+  it('opens the help center at /help, /fr/help and /es/help, its articles below them, for visitors and writers', async () => {
+    const alternatesOfComposer = [
+      'en /help/writing/composer',
+      'fr /fr/help/writing/composer',
+      'es /es/help/writing/composer',
+      'x-default /help/writing/composer',
+    ];
     globalThis.history.replaceState({}, '', '/fr/help/writing/composer');
     setMockAuthState({ user: null, isAuthenticated: false });
     const visitor = renderAppShell();
     expect(await screen.findByRole('heading', { level: 1, name: 'L’éditeur, champ par champ' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('fr');
-    expect(alternates()).toEqual(['en /help/writing/composer', 'fr /fr/help/writing/composer', 'x-default /help/writing/composer']);
+    expect(alternates()).toEqual(alternatesOfComposer);
     visitor.unmount();
+
+    globalThis.history.replaceState({}, '', '/es/help/writing/composer');
+    const spanishVisitor = renderAppShell();
+    expect(await screen.findByRole('heading', { level: 1, name: 'El editor, campo por campo' })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('es');
+    expect(alternates()).toEqual(alternatesOfComposer);
+    spanishVisitor.unmount();
 
     globalThis.history.replaceState({}, '', '/help');
     setMockAuthState({ isAuthenticated: true });

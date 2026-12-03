@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'language-and-theme',
   category: 'privacy-and-account',
   title: 'Choose the language and theme',
-  summary: 'Pick English or French and a light or dark look, before you sign in and in your profile.',
+  summary: 'Pick English, French or Spanish and a light or dark look, before you sign in and in your profile.',
   route: '/profile',
   related: ['create-account', 'sign-in', 'quiet-mode', 'email-choices', 'reading-comfort'],
   sections: [
@@ -14,7 +14,7 @@ const article: HelpArticle = {
         'The public pages (the home page, sign-in and sign-up, the help center, Contact and the others) follow your browser’s language and your system’s light or dark mode.',
       ],
       steps: [
-        'Use **EN** or **FR** in the bar at the top of the page to change the language.',
+        'Use **EN**, **FR** or **ES** in the bar at the top of the page to change the language.',
         'Use the sun or moon button beside them (**Use the light theme** or **Use the dark theme**) to change the look.',
       ],
     },
@@ -33,7 +33,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'The choice made before signing in is kept in this browser only and sent nowhere. Once you sign in, your profile’s settings win.',
-    'The help center and the other public pages have an address in each language (`/fr/help` in French): the address decides the language they are shown in.',
+    'The help center and the other public pages have an address in each language (`/fr/help` in French, `/es/help` in Spanish): the address decides the language they are shown in.',
   ],
 };
 

@@ -40,9 +40,9 @@ function renderHelp(path: string, { language = 'en' as Language, isAuthenticated
 }
 
 describe('HelpCentrePage', () => {
-  // Both languages' articles loaded once ahead, so no test waits on their first import on a busy machine
+  // Every language's articles loaded once ahead, so no test waits on their first import on a busy machine
   beforeAll(async () => {
-    await Promise.all([loadHelpContent('en'), loadHelpContent('fr')]);
+    await Promise.all([loadHelpContent('en'), loadHelpContent('fr'), loadHelpContent('es')]);
   });
 
   it('opens on a search and every topic, with how many articles each has', async () => {
@@ -59,6 +59,7 @@ describe('HelpCentrePage', () => {
     expect(screen.getByRole('link', { name: 'Writing and the journal' })).toHaveAttribute('href', '/help/writing');
     expect(screen.getByRole('link', { name: 'Sign In' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: 'Français' })).toHaveAttribute('href', '/fr/help');
+    expect(screen.getByRole('link', { name: 'Español' })).toHaveAttribute('href', '/es/help');
   });
 
   it('searches as you type, keeps the search in the address and says when nothing matches', async () => {
@@ -94,6 +95,24 @@ describe('HelpCentrePage', () => {
 
     await user.click(within(results).getAllByRole('link')[0] as HTMLElement);
     expect(await screen.findByRole('heading', { level: 1, name: 'Dicter au lieu de taper' })).toBeInTheDocument();
+  });
+
+  it('searches the Spanish articles without the accents, and offers the other two languages', async () => {
+    const user = userEvent.setup();
+    renderHelp('/es/help?q=contrasena', { language: 'es' });
+
+    const results = await screen.findByRole('region', { name: 'Resultados de la búsqueda' });
+    const first = within(results).getAllByRole('link')[0] as HTMLElement;
+    expect(first).toHaveAttribute('href', expect.stringMatching(/^\/es\/help\//));
+    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/help');
+    expect(screen.getByRole('link', { name: 'Français' })).toHaveAttribute('href', '/fr/help');
+    expect(screen.queryByRole('link', { name: 'Español' })).not.toBeInTheDocument();
+
+    await user.clear(screen.getByRole('searchbox'));
+    await user.type(screen.getByRole('searchbox'), 'dictado');
+    await user.click(within(screen.getByRole('region', { name: 'Resultados de la búsqueda' })).getAllByRole('link')[0] as HTMLElement);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dictar en lugar de escribir' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /./ })).toHaveAttribute('src', expect.stringMatching(/^\/help-screenshots\/es\//));
   });
 
   it('shows a topic with its text and articles', async () => {
@@ -166,5 +185,12 @@ describe('HelpCentrePage', () => {
       '/fr/privacy#privacy-retention',
     );
   });
-});
 
+  it('links the Spanish article to the Spanish Privacy Policy', async () => {
+    renderHelp('/es/help/privacy-and-account/delete-account', { language: 'es' });
+    expect(await screen.findByRole('link', { name: 'Cuánto tiempo guarda Thoughty cada tipo de dato' })).toHaveAttribute(
+      'href',
+      '/es/privacy#privacy-retention',
+    );
+  });
+});

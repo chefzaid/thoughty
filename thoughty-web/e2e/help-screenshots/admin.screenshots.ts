@@ -16,6 +16,7 @@ type AdminAiUsage = components['schemas']['AdminAiUsageResponseDto'];
 const NOTE = {
   en: 'Hundreds of rephrasings an hour from a script. Wrote to her on May 12.',
   fr: 'Des centaines de reformulations par heure depuis un script. Écrit le 12 mai.',
+  es: 'Cientos de reformulaciones por hora desde un script. Le escribí el 12 de mayo.',
 } as const;
 
 /** Chat runs with Claude 3.5 Haiku since Robin chose it, the server's GPT-4o mini without. */

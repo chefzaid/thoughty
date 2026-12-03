@@ -14,7 +14,7 @@ interface HelpArticleLinkProps {
 
 /**
  * A link from a feature to the help centre's article about it, in the language the pages are read in
- * (`/fr/help/...` in French), for the features whose rules take more than a line to tell.
+ * (`/fr/help/...` in French, `/es/help/...` in Spanish), for the features whose rules take more than a line to tell.
  */
 export default function HelpArticleLink({ category, article, children, className }: Readonly<HelpArticleLinkProps>) {
     const language = useDisplayLanguage();

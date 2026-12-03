@@ -156,7 +156,7 @@ export const audiencesTranslations: Record<Language, Record<AudiencesTranslation
     selectedTooltip: 'Personas seleccionadas: solo pueden verla los seguidores que elegiste',
     shareWithSelected: 'Compartir con personas seleccionadas',
     bulkShareWithSelected: 'Compartir con personas seleccionadas',
-    feedSharedWithYou: 'Compartidas contigo',
+    feedSharedWithYou: 'Compartida contigo',
     audienceDialogTitle: 'Compartir con personas seleccionadas',
     audienceDialogRule:
       'Solo los seguidores aprobados que elijas leen esta entrada en Thoughty. A nadie se le avisa de que quedó fuera, y las personas que elijas nunca ven a quién más elegiste.',

@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import type { MockEntry, SetupMockAppOptions } from '../support/mockApp.shared';
 import { expect } from '../support/test';
 import { saveHelpScreenshot } from './capture';
-import type { DemoLanguage } from './demoJournal';
+import { demoDiaryName, type DemoLanguage } from './demoJournal';
 import { openSocial, socialOptions, WRITERS } from './demoSocial';
 import { describeShots, entryCard, label, type Shot } from './shots';
 
@@ -18,8 +18,9 @@ const MAYAS_ENTRY = 301;
 const ROBINS_RADISHES = 4;
 
 const WORDS = {
-  en: { title: 'Tomatoes in', content: 'Planted the six tomato seedlings along the fence, and the basil between them. Robin, the stakes are in the shed.' },
-  fr: { title: 'Tomates plantées', content: 'J’ai planté les six plants de tomates le long de la clôture, et le basilic entre eux. Robin, les tuteurs sont dans la remise.' },
+  en: { title: 'Tomatoes in', content: 'Planted the six tomato seedlings along the fence, and the basil between them. Robin, the stakes are in the shed.', tag: 'garden' },
+  fr: { title: 'Tomates plantées', content: 'J’ai planté les six plants de tomates le long de la clôture, et le basilic entre eux. Robin, les tuteurs sont dans la remise.', tag: 'jardin' },
+  es: { title: 'Tomates plantados', content: 'Planté las seis tomateras a lo largo de la valla, y la albahaca entre ellas. Robin, los tutores están en el cobertizo.', tag: 'huerto' },
 } as const;
 
 const at = '2026-05-01T09:00:00.000Z';
@@ -28,7 +29,7 @@ const at = '2026-05-01T09:00:00.000Z';
 function sharing(language: DemoLanguage): SetupMockAppOptions {
   const mayasEntry: MockEntry = {
     id: MAYAS_ENTRY, userId: WRITERS.maya.id, authorUsername: WRITERS.maya.username, date: '2026-05-11', index: 1,
-    title: WORDS[language].title, content: WORDS[language].content, tags: [language === 'en' ? 'garden' : 'jardin'], visibility: 'private', diaryId: GARDEN,
+    title: WORDS[language].title, content: WORDS[language].content, tags: [WORDS[language].tag], visibility: 'private', diaryId: GARDEN,
   };
   const writer = (name: 'maya' | 'sam' | 'lena') => ({ ...WRITERS[name], avatarUrl: null, followedAt: '2026-02-03T09:00:00.000Z' });
   return {
@@ -53,7 +54,7 @@ const openShared = (page: Page, language: DemoLanguage, path: string) => openSoc
 const SHOTS: Record<string, Shot> = {
   'shared-diary-members': async (page, language) => {
     await openShared(page, language, '/diaries');
-    const card = page.locator('.diary-card').filter({ hasText: language === 'en' ? 'Garden' : 'Jardin' });
+    const card = page.locator('.diary-card').filter({ hasText: demoDiaryName(language, GARDEN) });
     await card.getByRole('button', { name: new RegExp(label(language, 'sharedDiaryShare')) }).click();
     const panel = card.locator('.shared-diary-panel');
     await expect(panel.getByText(WRITERS.sam.username)).toBeVisible();

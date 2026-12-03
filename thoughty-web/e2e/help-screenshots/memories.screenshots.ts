@@ -17,10 +17,17 @@ const WORDS = {
   en: {
     capsule: { title: 'For next spring', text: 'Dear me in a year: did the beans come up? Are you still walking by the river on Sundays?' },
     low: 'A heavy day. Everything felt too much and I could not settle to anything.',
+    tags: { letters: 'letters', reflection: 'reflection' },
   },
   fr: {
     capsule: { title: 'Pour le printemps prochain', text: 'Cher moi dans un an : les haricots ont-ils levé ? Marches-tu encore au bord de la rivière le dimanche ?' },
     low: 'Une journée lourde. Tout me semblait trop, et je n’arrivais à me poser sur rien.',
+    tags: { letters: 'lettres', reflection: 'réflexion' },
+  },
+  es: {
+    capsule: { title: 'Para la próxima primavera', text: 'Querido yo dentro de un año: ¿salieron las judías? ¿Sigues paseando junto al río los domingos?' },
+    low: 'Un día pesado. Todo me parecía demasiado y no conseguía centrarme en nada.',
+    tags: { letters: 'cartas', reflection: 'reflexión' },
   },
 } as const;
 
@@ -102,7 +109,7 @@ const SHOTS: Record<string, Shot> = {
     await openJournal(page, language);
     // Reading the letters: the capsule opened yesterday (the one still sealed is never read)
     const tags = filterBar(page).getByPlaceholder(label(language, 'filterTagsPlaceholder'));
-    await tags.fill(language === 'fr' ? 'lettres' : 'letters');
+    await tags.fill(WORDS[language].tags.letters);
     await tags.press('Enter');
     await expect(entryCard(page, 1)).toHaveCount(0);
     await filterBar(page).getByRole('button', { name: label(language, 'readerOpen') }).click();
@@ -115,7 +122,7 @@ const SHOTS: Record<string, Shot> = {
     await openJournal(page, language);
     await page.getByPlaceholder(label(language, 'whatsOnYourMind')).fill(WORDS[language].low);
     const tags = composer(page).getByPlaceholder(label(language, 'tagPickerPlaceholder'));
-    await tags.fill(language === 'fr' ? 'réflexion' : 'reflection');
+    await tags.fill(WORDS[language].tags.reflection);
     await tags.press('Enter');
     await composer(page).getByRole('radio', { name: label(language, 'moodLevel1'), exact: true }).check({ force: true });
     await composer(page).getByRole('button', { name: label(language, 'save'), exact: true }).click();

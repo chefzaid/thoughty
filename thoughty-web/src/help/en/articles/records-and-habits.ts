@@ -28,7 +28,7 @@ const article: HelpArticle = {
     {
       heading: 'Words you use most',
       paragraphs: [
-        '**Words you use most** ranks the ten words you used most this month, leaving out common English and French words. Click a word to search your journal for it.',
+        '**Words you use most** ranks the ten words you used most this month, leaving out common English, French and Spanish words. Click a word to search your journal for it.',
       ],
     },
   ],

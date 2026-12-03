@@ -13,6 +13,7 @@ import { describeShots, label, type Shot } from './shots';
 const BIO = {
   en: 'Gardener on weekends, slow walker the rest of the week.',
   fr: 'Jardinier le week-end, promeneur lent le reste de la semaine.',
+  es: 'Hortelano los fines de semana, paseante lento el resto de la semana.',
 } as const;
 
 const section = (page: Page, language: DemoLanguage, key: 'personalInfo' | 'appearance') =>

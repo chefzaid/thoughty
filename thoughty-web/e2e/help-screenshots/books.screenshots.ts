@@ -25,6 +25,12 @@ const WORDS = {
     answer: 'Une maison de pierre étroite au bout de la ruelle, avec un figuier devant ma fenêtre et l’odeur du pain de la boulangerie d’en bas.',
     followUps: ['Qui vivait dans la maison avec vous ?', 'Quels bruits venaient de la boulangerie au petit matin ?'],
   },
+  es: {
+    book: 'Un año en el huerto',
+    memoirDiary: 'Mis memorias',
+    answer: 'Una casa de piedra estrecha al final del callejón, con una higuera delante de mi ventana y el olor a pan de la panadería de abajo.',
+    followUps: ['¿Quién vivía contigo en la casa?', '¿Cómo sonaba la panadería a primera hora de la mañana?'],
+  },
 } as const;
 
 const bookSection = (page: Page) => page.locator('#book-section');

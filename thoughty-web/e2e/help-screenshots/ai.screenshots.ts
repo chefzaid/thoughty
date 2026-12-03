@@ -29,6 +29,14 @@ const WORDS = {
     ],
     draft: 'Longue journée de travail, mais le retour par la rivière m’a fait du bien. Je veux continuer les jours chargés.',
   },
+  es: {
+    question: '¿Qué pequeña cosa hizo que tu mañana fuera tan tranquila hoy?',
+    chat: [
+      { role: 'user', content: '¿Por qué me sentó tan bien este paseo?' },
+      { role: 'assistant', content: 'Volviste a casa por el camino largo y fuiste lo bastante despacio como para fijarte en la luz sobre el agua. Después de un día ajetreado, elegir el camino más lento parece haberte dado espacio para respirar. ¿Cuándo fue la última vez que te diste ese tiempo?' },
+    ],
+    draft: 'Un día largo en el trabajo, pero volver a casa junto al río me ayudó. Quiero seguir haciéndolo los días ajetreados.',
+  },
 } as const;
 
 const aiSection = (page: Page, language: DemoLanguage) =>

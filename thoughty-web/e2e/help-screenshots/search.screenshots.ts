@@ -11,7 +11,7 @@ import { describeShots, label, type Shot } from './shots';
  */
 
 const filterBar = (page: Page) => page.locator('.journal-filter-controls');
-const WORDS = { en: { search: 'garden', tag: 'walks' }, fr: { search: 'jardin', tag: 'balades' } } as const;
+const WORDS = { en: { search: 'garden', tag: 'walks' }, fr: { search: 'jardin', tag: 'balades' }, es: { search: 'huerto', tag: 'paseos' } } as const;
 
 async function openJournal(page: Page, language: DemoLanguage, path = '/journal?diary=all') {
   await openDemo(page, language, path, {}, { history: true });

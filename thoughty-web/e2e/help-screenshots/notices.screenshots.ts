@@ -3,7 +3,7 @@ import { expect } from '../support/test';
 import { installFakePushManager } from '../support/fakePush';
 import { mockPushDevices } from '../support/mockApp.routes.push-devices';
 import { saveHelpScreenshot } from './capture';
-import { openDemo, type DemoLanguage } from './demoJournal';
+import { openDemo, walkTitle, type DemoLanguage } from './demoJournal';
 import { openSocial, ROBINS_PUBLIC_ENTRY, WRITERS } from './demoSocial';
 import { atDemoTime, describeShots, label, type Shot } from './shots';
 
@@ -18,12 +18,12 @@ type Notice = NonNullable<SetupMockAppOptions['notifications']>[number];
 const WORDS = {
   en: { comment: 'That light on the water, I know exactly what you mean.', draft: 'On the train, no signal. Writing anyway.' },
   fr: { comment: 'Cette lumière sur l’eau, je vois exactement ce que tu veux dire.', draft: 'Dans le train, sans réseau. J’écris quand même.' },
+  es: { comment: 'Esa luz sobre el agua, sé exactamente lo que quieres decir.', draft: 'En el tren, sin cobertura. Escribo igualmente.' },
 } as const;
 
 /** One notice of each kind about Robin's public walk and Robin's followers, newest first. */
 function notices(language: DemoLanguage): Notice[] {
-  const title = language === 'fr' ? 'Balade au bord de la rivière' : 'Walk by the river';
-  const entry = { id: ROBINS_PUBLIC_ENTRY, date: '2026-05-13', index: 1, title };
+  const entry = { id: ROBINS_PUBLIC_ENTRY, date: '2026-05-13', index: 1, title: walkTitle(language) };
   const actor = (name: keyof typeof WRITERS) => ({ ...WRITERS[name], avatarUrl: null });
   const base = { comment: null, conversation: null, moderation: null, aiAccess: null, diary: null };
   return [

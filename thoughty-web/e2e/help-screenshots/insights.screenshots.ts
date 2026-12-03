@@ -48,6 +48,24 @@ const WORDS = {
       second: { id: 7, date: '2026-05-06', title: 'La côte ?', content: 'J’envisage trois jours au bord de la mer, en train. Le phare au lever du soleil, enfin.', tags: ['voyage'] },
     },
   },
+  es: {
+    toneMood: {
+      dominantMood: 'satisfacción', dominantTone: 'reflexivo',
+      moodBreakdown: { satisfacción: 3, calma: 1, cansancio: 1 }, toneBreakdown: { reflexivo: 3, esperanzado: 2 },
+      analyzedEntries: 5,
+      summary: 'Días sobre todo tranquilos y agradecidos, en torno al huerto y los paseos largos, con un día cansado en el trabajo.',
+    },
+    subjects: {
+      subjectBreakdown: { 'el huerto': 2, paseos: 1, 'planes de viaje': 1, trabajo: 1 },
+      analyzedEntries: 5,
+      summary: 'El huerto y las mañanas tranquilas son lo que más vuelve, con el viaje a la costa en preparación.',
+    },
+    duplicates: {
+      reason: 'Las dos entradas preparan el mismo viaje a la costa: tres días en tren y el faro al amanecer.',
+      first: { id: 3, date: '2026-05-12', title: 'Preparar el viaje a la costa', content: 'Tres días, dos trenes, una mochila pequeña. Esta vez quiero ver el faro al amanecer.', tags: ['planes', 'viaje'] },
+      second: { id: 7, date: '2026-05-06', title: '¿La costa?', content: 'Pienso en tres días junto al mar, en tren. El faro al amanecer, por fin.', tags: ['viaje'] },
+    },
+  },
 } as const;
 
 /** Adds the canned readings to the stats the mock API answers with, in the page, before the app asks for them. */

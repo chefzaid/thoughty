@@ -1,7 +1,9 @@
+import { getPublicPathForView } from '../../src/types/navigation';
+
 import type { SetupMockAppOptions } from '../support/mockApp.shared';
 import { expect } from '../support/test';
 import { saveHelpScreenshot } from './capture';
-import type { DemoLanguage } from './demoJournal';
+import { walkTitle, type DemoLanguage } from './demoJournal';
 import { openSocial, ROBINS_PUBLIC_ENTRY, WRITERS } from './demoSocial';
 import { describeShots, label, type Shot } from './shots';
 
@@ -23,6 +25,11 @@ const WORDS = {
     note: 'Le même message sous plusieurs entrées aujourd’hui.',
     reported: 'Des abonnés gratuits pour tous ceux qui visitent ma page aujourd’hui ! Lien dans mon nom.',
     rationale: 'Promeut une page extérieure pour gagner des abonnés : publicité non désirée.',
+  },
+  es: {
+    note: 'El mismo mensaje debajo de varias entradas hoy.',
+    reported: '¡Seguidores gratis para todos los que visiten mi página hoy! Enlace en mi nombre.',
+    rationale: 'Promociona una página externa para ganar seguidores: publicidad no deseada.',
   },
 } as const;
 
@@ -71,8 +78,7 @@ const SHOTS: Record<string, Shot> = {
     await saveHelpScreenshot(page, language, 'report-dialog', dialog, { padding: -5 });
   },
   'moderation-notice': async (page, language) => {
-    const title = language === 'fr' ? 'Balade au bord de la rivière' : 'Walk by the river';
-    await openSocial(page, language, '/journal?diary=1', { notifications: [notice(title)], conversations: [] });
+    await openSocial(page, language, '/journal?diary=1', { notifications: [notice(walkTitle(language))], conversations: [] });
     const bell = page.locator('.nav-notifications-btn');
     await expect(page.locator('.nav-notifications-badge')).toBeVisible();
     await bell.click();
@@ -83,7 +89,7 @@ const SHOTS: Record<string, Shot> = {
     await saveHelpScreenshot(page, language, 'moderation-notice', panel, { padding: 4 });
   },
   'contact-appeal': async (page, language) => {
-    await openSocial(page, language, `${language === 'fr' ? '/fr' : ''}/contact?topic=appeal`);
+    await openSocial(page, language, `${getPublicPathForView('contact', language)}?topic=appeal`);
     const form = page.locator('.contact-form');
     await expect(form.getByText(label(language, 'contactAppealNote'))).toBeVisible();
     await page.mouse.move(0, 0);

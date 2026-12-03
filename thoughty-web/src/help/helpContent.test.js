@@ -5,13 +5,14 @@ import { describe, expect, it } from 'vitest';
 import { PUBLIC_VIEW_PATHS, VIEW_PATHS } from '../types/navigation';
 import { translations } from '../utils/translations';
 import en from './en/index';
+import es from './es/index';
 import fr from './fr/index';
 import { articleText } from './search';
 import { HELP_CATEGORY_IDS } from './types';
 
 // A JavaScript spec, like fileLength.test.js: it reads the screenshot files, and the app's type check leaves out Node's types
 
-const CONTENT = { en, fr };
+const CONTENT = { en, fr, es };
 const SCREENSHOTS = join(import.meta.dirname, '..', '..', 'public', 'help-screenshots');
 /**
  * The API's error messages a writer meets most (`apiError_<CODE>` in src/utils/translations.apiErrors.ts), each of
@@ -35,7 +36,7 @@ const SEARCHABLE_ERRORS = [
   'MAINTENANCE_READ_ONLY',
 ];
 /** Labels the app shows as they are, in every language, rather than through its translations. */
-const LITERAL_LABELS = new Set(['MD', 'EN', 'FR', 'Thoughty']);
+const LITERAL_LABELS = new Set(['MD', 'EN', 'FR', 'ES', 'Thoughty']);
 /** Screenshots a little over the ideal 120 KB are allowed; past this, the crop or the data needs a look. */
 const MAX_SCREENSHOT_BYTES = 200 * 1024;
 
@@ -68,12 +69,17 @@ function isAppLabel(label, language) {
 }
 
 describe('help centre content', () => {
-  it('has every article in English and French, with the same topic, links, page and screenshots', () => {
-    expect(fr.articles.map(neutralFacts)).toEqual(en.articles.map(neutralFacts));
-    expect(Object.keys(fr.categories).sort()).toEqual(Object.keys(en.categories).sort());
+  it.each([['French', fr], ['Spanish', es]])('has every article in English and %s, with the same topic, links, page and screenshots', (_name, content) => {
+    expect(content.articles.map(neutralFacts)).toEqual(en.articles.map(neutralFacts));
+    expect(Object.keys(content.categories).sort()).toEqual(Object.keys(en.categories).sort());
   });
 
-  it('gives every article a unique id and every topic its text in both languages', () => {
+  it.each([['French', fr], ['Spanish', es]])('links each section to the same Privacy Policy sections in English and %s', (_name, content) => {
+    const policySections = (article) => article.sections.map((section) => (section.policyLinks ?? []).map((link) => link.section));
+    expect(content.articles.map(policySections)).toEqual(en.articles.map(policySections));
+  });
+
+  it('gives every article a unique id and every topic its text in every language', () => {
     const ids = en.articles.map((article) => article.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const content of Object.values(CONTENT)) {

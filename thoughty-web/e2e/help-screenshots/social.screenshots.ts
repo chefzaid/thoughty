@@ -33,6 +33,13 @@ const SHARED_CHAT = {
     ],
     comment: 'La boulangerie de ma rue me fait le même effet.',
   },
+  es: {
+    messages: [
+      { role: 'user' as const, content: '¿Por qué cosas pequeñas como el vendedor de cerezas me alegran toda la mañana?' },
+      { role: 'assistant' as const, content: 'Son una señal de que la semana tiene un ritmo con el que puedes contar. Volver a ver al vendedor en la esquina, y compartir lo que compraste, convierte un recado en un pequeño ritual. ¿Qué otros rituales como este tienes?' },
+    ],
+    comment: 'La panadería de mi calle me hace el mismo efecto.',
+  },
 } as const;
 
 const feedTab = (page: Page, language: DemoLanguage, key: Parameters<typeof label>[1]) =>

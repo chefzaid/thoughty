@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import type { SetupMockAppOptions } from '../support/mockApp.shared';
 import { expect } from '../support/test';
 import { saveHelpScreenshot } from './capture';
-import { demoOptions, openDemo, type DemoLanguage } from './demoJournal';
+import { demoDiaryName, demoOptions, openDemo, type DemoLanguage } from './demoJournal';
 import { describeShots, entryCard, label, type Shot } from './shots';
 
 /**
@@ -17,13 +17,15 @@ const TRAVEL = 2;
 const GARDEN = 3;
 const at = '2026-05-01T09:00:00.000Z';
 
+const TICKETS: Record<DemoLanguage, string> = { en: 'Train tickets booked.', fr: 'Billets de train réservés.', es: 'Billetes de tren reservados.' };
+
 /** The demo journal with Garden shared with Maya, and the trip shown in Personal when asked, with the tickets only in Travel. */
 function options(language: DemoLanguage, tripAlsoIn: number[] = []): SetupMockAppOptions {
   const demo = demoOptions(language);
   const entries = (demo.initialEntries ?? []).map((entry) => (entry.id === TRIP ? { ...entry, alsoIn: tripAlsoIn } : entry));
   const trip = entries.find((entry) => entry.id === TRIP);
   const tickets = trip && tripAlsoIn.length > 0
-    ? [{ ...trip, id: 90, index: trip.index + 1, alsoIn: [], tags: [], content: language === 'en' ? 'Train tickets booked.' : 'Billets de train réservés.' }]
+    ? [{ ...trip, id: 90, index: trip.index + 1, alsoIn: [], tags: [], content: TICKETS[language] }]
     : [];
   return {
     initialEntries: [...entries, ...tickets],
@@ -38,8 +40,6 @@ function options(language: DemoLanguage, tripAlsoIn: number[] = []): SetupMockAp
   };
 }
 
-const diaryName = (language: DemoLanguage, id: number) => (language === 'en' ? ['Personal', 'Travel', 'Garden'] : ['Personnel', 'Voyages', 'Jardin'])[id - 1]!;
-
 async function openAlsoIn(page: Page, language: DemoLanguage) {
   await openDemo(page, language, `/journal?diary=${TRAVEL}`, options(language));
   await entryCard(page, TRIP).getByRole('button', { name: label(language, 'moreActions') }).click();
@@ -50,14 +50,14 @@ async function openAlsoIn(page: Page, language: DemoLanguage) {
 const SHOTS: Record<string, Shot> = {
   'also-in-dialog': async (page, language) => {
     const dialog = await openAlsoIn(page, language);
-    await dialog.getByRole('checkbox', { name: new RegExp(diaryName(language, GARDEN)) }).check();
+    await dialog.getByRole('checkbox', { name: new RegExp(demoDiaryName(language, GARDEN)) }).check();
     await expect(dialog.getByRole('status')).toBeVisible();
     await page.mouse.move(0, 0);
     await saveHelpScreenshot(page, language, 'also-in-dialog', dialog, { padding: 16 });
   },
   'also-in-delete-diary': async (page, language) => {
     await openDemo(page, language, '/diaries', options(language, [1]));
-    const card = page.locator('.diary-card').filter({ hasText: diaryName(language, TRAVEL) });
+    const card = page.locator('.diary-card').filter({ hasText: demoDiaryName(language, TRAVEL) });
     await card.getByTitle(label(language, 'delete')).click();
     const dialog = page.getByRole('alertdialog', { name: label(language, 'deleteDiary') });
     await expect(dialog.getByRole('group')).toHaveCount(2);

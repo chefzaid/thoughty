@@ -74,7 +74,8 @@ test.describe('Public pages in French under /fr/', () => {
     expect(xml).toContain(`<xhtml:link rel="alternate" hreflang="fr" href="${baseURL}/fr/memoir-questions"/>`);
     expect(xml).toContain(`<loc>${baseURL}/es/about</loc>`);
     expect(xml).toContain(`<xhtml:link rel="alternate" hreflang="es" href="${baseURL}/es/memoir-questions"/>`);
-    expect(xml).not.toContain('/es/help');
+    expect(xml).toContain(`<loc>${baseURL}/es/help/writing/recycle-bin</loc>`);
+    expect(xml).toContain(`<xhtml:link rel="alternate" hreflang="es" href="${baseURL}/es/help"/>`);
     expect(xml).not.toContain('/login');
 
     const robots = await page.request.get('/robots.txt');

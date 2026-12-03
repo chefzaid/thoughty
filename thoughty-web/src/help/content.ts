@@ -1,14 +1,16 @@
 import type { Language } from '../utils/translations';
 import type { HelpArticle, HelpCategoryId, HelpContent } from './types';
 
-/**
- * The help centre's articles in one language, loaded only when the help centre opens: each language is a
- * chunk of its own, so neither the app's bundle nor a reader of the other language carries it.
- */
+/** Each language's articles, a chunk of its own: neither the app's bundle nor a reader of another language carries it. */
+const LOADERS: Record<Language, () => Promise<{ default: HelpContent }>> = {
+  en: () => import('./en/index'),
+  fr: () => import('./fr/index'),
+  es: () => import('./es/index'),
+};
+
+/** The help centre's articles in one language, loaded only when the help centre opens. */
 export function loadHelpContent(language: Language): Promise<HelpContent> {
-  return language === 'fr'
-    ? import('./fr/index').then((module) => module.default)
-    : import('./en/index').then((module) => module.default);
+  return LOADERS[language]().then((module) => module.default);
 }
 
 /** What a path below the help centre names: its home, a topic, an article, or nothing it knows. */

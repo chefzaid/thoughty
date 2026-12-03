@@ -26,7 +26,17 @@ const WORDS = {
     trip: 'Trois jours au bord de la mer, et enfin le phare au lever du soleil.',
     plan: { title: 'Programme du week-end', content: '- [x] Rempoter le basilic\n- [ ] Préparer la côte\n- [ ] Acheter de la ficelle pour les petits pois' },
   },
+  es: {
+    note: 'Idea para el huerto: un banco debajo del ciruelo.\nPreguntar a Sam si todavía tiene las tablas viejas.',
+    reply: 'Una semana después, el descanso para comer se ha convertido en costumbre.',
+    place: 'El faro viejo',
+    trip: 'Tres días junto al mar y, por fin, el faro al amanecer.',
+    plan: { title: 'Plan del fin de semana', content: '- [x] Trasplantar la albahaca\n- [ ] Preparar el viaje a la costa\n- [ ] Comprar cuerda para los guisantes' },
+  },
 } as const;
+
+/** The weekend plan's tag in each language. */
+const PLAN_TAG: Record<DemoLanguage, string> = { en: 'plans', fr: 'plans', es: 'planes' };
 
 /** The hard day of May 8 (`demoJournal.ts`), the entry a reply looks back on. */
 const HARD_DAY = 5;
@@ -35,7 +45,7 @@ const HARD_DAY = 5;
 function withPlan(language: DemoLanguage) {
   const demo = demoOptions(language);
   const plan = {
-    id: 6, index: 1, date: '2026-05-11', visibility: 'private' as const, format: 'markdown' as const, diaryId: 1, tags: ['plans'],
+    id: 6, index: 1, date: '2026-05-11', visibility: 'private' as const, format: 'markdown' as const, diaryId: 1, tags: [PLAN_TAG[language]],
     ...WORDS[language].plan,
   };
   return { initialEntries: [...(demo.initialEntries ?? []), plan] };

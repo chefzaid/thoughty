@@ -51,7 +51,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
-    'The sign-up pages follow your browser’s language and theme. The **EN** / **FR** switch at the top changes the language, and your new account keeps it.',
+    'The sign-up pages follow your browser’s language and theme. The **EN** / **FR** / **ES** switch at the top changes the language, and your new account keeps it.',
     'You can change the template later in **Manage Diaries**.',
   ],
   limits: [

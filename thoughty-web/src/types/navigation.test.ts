@@ -3,13 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   getLocalizedPagePath,
   getLocalizedPublicPage,
-  getPageLanguages,
   getPublicPageAlternates,
   getPublicPathForView,
   getPublicViewForPath,
   getPathForView,
   getViewForPath,
-  pageLanguageFor,
 } from './navigation';
 
 describe('localized public paths', () => {
@@ -54,32 +52,23 @@ describe('localized public paths', () => {
     ]);
   });
 
-  it('keeps the help center, written in English and French so far, at its English address for Spanish', () => {
-    expect(getPageLanguages('help')).toEqual(['en', 'fr']);
-    expect(getPageLanguages('about')).toEqual(['en', 'fr', 'es']);
-    expect(pageLanguageFor('help', 'es')).toBe('en');
-    expect(pageLanguageFor('help', 'fr')).toBe('fr');
-    expect(pageLanguageFor('privacy', 'es')).toBe('es');
-    expect(getPublicPathForView('help', 'es')).toBe('/help');
-    expect(getLocalizedPagePath({ view: 'help', subpath: '/writing' }, 'es')).toBe('/help/writing');
-    expect(getLocalizedPublicPage('/es/help')).toBeNull();
-    expect(getLocalizedPublicPage('/es/help/writing/composer')).toBeNull();
-    expect(getPublicViewForPath('/es/help')).toBeNull();
-  });
-
-  it('reads the pages below the help center, in either language, with their path below it', () => {
+  it('reads the pages below the help center, in each language, with their path below it', () => {
     expect(getLocalizedPublicPage('/help')).toEqual({ view: 'help', language: 'en' });
     expect(getLocalizedPublicPage('/help/writing/composer/')).toEqual({ view: 'help', language: 'en', subpath: '/writing/composer' });
     expect(getLocalizedPublicPage('/fr/help/writing')).toEqual({ view: 'help', language: 'fr', subpath: '/writing' });
+    expect(getLocalizedPublicPage('/es/help/writing/composer')).toEqual({ view: 'help', language: 'es', subpath: '/writing/composer' });
     expect(getPublicViewForPath('/fr/help/getting-started/first-entry')).toBe('help');
+    expect(getPublicViewForPath('/es/help')).toBe('help');
     for (const path of ['/helpful', '/about/team', '/fr/about/team', '/fr/helpful']) {
       expect(getLocalizedPublicPage(path)).toBeNull();
     }
     expect(getLocalizedPagePath({ view: 'help', subpath: '/writing' }, 'fr')).toBe('/fr/help/writing');
+    expect(getLocalizedPagePath({ view: 'help', subpath: '/writing' }, 'es')).toBe('/es/help/writing');
     expect(getLocalizedPagePath({ view: 'about' }, 'en')).toBe('/about');
     expect(getPublicPageAlternates('help', '/writing/markdown')).toEqual([
       { hreflang: 'en', path: '/help/writing/markdown' },
       { hreflang: 'fr', path: '/fr/help/writing/markdown' },
+      { hreflang: 'es', path: '/es/help/writing/markdown' },
       { hreflang: 'x-default', path: '/help/writing/markdown' },
     ]);
   });

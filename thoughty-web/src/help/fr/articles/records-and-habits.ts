@@ -28,7 +28,7 @@ const article: HelpArticle = {
     {
       heading: 'Les mots que vous employez le plus',
       paragraphs: [
-        '**Les mots que vous employez le plus** classe les dix mots que vous avez le plus employés ce mois-ci, sans les mots courants du français et de l’anglais. Cliquez sur un mot pour le chercher dans votre journal.',
+        '**Les mots que vous employez le plus** classe les dix mots que vous avez le plus employés ce mois-ci, sans les mots courants du français, de l’anglais et de l’espagnol. Cliquez sur un mot pour le chercher dans votre journal.',
       ],
     },
   ],

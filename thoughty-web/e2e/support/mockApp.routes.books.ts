@@ -177,7 +177,7 @@ function bookPageTexts(params: URLSearchParams): { dedication?: string; epigraph
 function buildBook(state: MockAppState, params: URLSearchParams) {
   const pages = bookPageTexts(params);
   const selection = selectEntries(state, params);
-  const language: MockBookLanguage = state.config.language === "fr" ? "fr" : "en";
+  const language: MockBookLanguage = state.config.language === "fr" || state.config.language === "es" ? state.config.language : "en";
   const title = params.get("title")?.trim() || selection.defaultTitle || MOCK_BOOK_COPY[language].defaultBookTitle;
   const chapters = buildChapters(selection.entries, params, title, state.lifeEras, language);
   return { title, ...pages, language, source: selection.source, chapters };

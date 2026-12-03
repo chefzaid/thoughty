@@ -96,7 +96,7 @@ export const LOCALIZED_PUBLIC_VIEWS = [
 
 /**
  * The localized pages whose path also opens the pages below it, in the same languages: the help centre
- * (`/help`, a topic at `/help/<topic>`, an article at `/help/<topic>/<article>`, and the same under `/fr`).
+ * (`/help`, a topic at `/help/<topic>`, an article at `/help/<topic>/<article>`, and the same under `/fr` and `/es`).
  */
 const PUBLIC_VIEWS_WITH_SUBPAGES = ['help'] as const satisfies readonly LocalizedPublicView[];
 export type LocalizedPublicView = typeof LOCALIZED_PUBLIC_VIEWS[number];
@@ -110,22 +110,6 @@ export type PageLanguage = typeof PAGE_LANGUAGES[number];
 export const DEFAULT_PAGE_LANGUAGE: PageLanguage = PAGE_LANGUAGES[0];
 const LANGUAGE_PATH_PREFIXES: Record<PageLanguage, string> = { en: '', fr: '/fr', es: '/es' };
 
-/**
- * The localized pages written in only some of the languages: the help centre's articles are in English and
- * French so far. Such a page has no address in the others, and a reader of one reads it in English.
- */
-const PARTIAL_PAGE_LANGUAGES: Partial<Record<LocalizedPublicView, readonly PageLanguage[]>> = { help: ['en', 'fr'] };
-
-/** The languages a localized page is written in, each with an address of its own. */
-export function getPageLanguages(view: LocalizedPublicView): readonly PageLanguage[] {
-  return PARTIAL_PAGE_LANGUAGES[view] ?? PAGE_LANGUAGES;
-}
-
-/** The language a reader of `language` reads a localized page in: theirs when the page is written in it, else English. */
-export function pageLanguageFor(view: LocalizedPublicView, language: PageLanguage): PageLanguage {
-  return getPageLanguages(view).includes(language) ? language : DEFAULT_PAGE_LANGUAGE;
-}
-
 /** A localized public page and the language its path asks for. */
 export interface LocalizedPublicPage {
   readonly view: LocalizedPublicView;
@@ -138,13 +122,10 @@ function isLocalizedPublicView(view: PublicViewType | null): view is LocalizedPu
   return (LOCALIZED_PUBLIC_VIEWS as readonly (PublicViewType | null)[]).includes(view);
 }
 
-/**
- * The path of a public page; a localized one in `language` (English by default, and for a language the page
- * is not written in), the others as they are.
- */
+/** The path of a public page; a localized one in `language` (English by default), the others as they are. */
 export function getPublicPathForView(view: PublicViewType, language: PageLanguage = DEFAULT_PAGE_LANGUAGE): string {
   const path = PUBLIC_VIEW_PATHS[view];
-  const prefix = isLocalizedPublicView(view) ? LANGUAGE_PATH_PREFIXES[pageLanguageFor(view, language)] : '';
+  const prefix = isLocalizedPublicView(view) ? LANGUAGE_PATH_PREFIXES[language] : '';
   if (!prefix) return path;
   return path === '/' ? `${prefix}/` : `${prefix}${path}`;
 }
@@ -159,11 +140,9 @@ export function getLocalizedPublicPage(pathname: string): LocalizedPublicPage | 
   const language = prefixed ?? DEFAULT_PAGE_LANGUAGE;
   const pagePath = path.slice(LANGUAGE_PATH_PREFIXES[language].length) || '/';
   const view = getViewFromPath(PUBLIC_VIEW_PATHS, pagePath);
-  // A page has no address in a language it is not written in
-  const written = (page: LocalizedPublicView) => getPageLanguages(page).includes(language);
-  if (isLocalizedPublicView(view)) return written(view) ? { view, language } : null;
+  if (isLocalizedPublicView(view)) return { view, language };
   const parent = PUBLIC_VIEWS_WITH_SUBPAGES.find((candidate) => pagePath.startsWith(`${PUBLIC_VIEW_PATHS[candidate]}/`));
-  return parent && written(parent) ? { view: parent, language, subpath: pagePath.slice(PUBLIC_VIEW_PATHS[parent].length) } : null;
+  return parent ? { view: parent, language, subpath: pagePath.slice(PUBLIC_VIEW_PATHS[parent].length) } : null;
 }
 
 /** The address of a localized page (and the page below it, if any) in `language`. */
@@ -171,13 +150,13 @@ export function getLocalizedPagePath(page: Pick<LocalizedPublicPage, 'view' | 's
   return getPublicPathForView(page.view, language) + (page.subpath ?? '');
 }
 
-/** A localized page's address in each language it is written in, and the one for every other language (`x-default`). */
+/** A localized page's address in each language, and the one for every other language (`x-default`). */
 export function getPublicPageAlternates(
   view: LocalizedPublicView,
   subpath = '',
 ): readonly { readonly hreflang: string; readonly path: string }[] {
   return [
-    ...getPageLanguages(view).map((language) => ({ hreflang: language, path: getLocalizedPagePath({ view, subpath }, language) })),
+    ...PAGE_LANGUAGES.map((language) => ({ hreflang: language, path: getLocalizedPagePath({ view, subpath }, language) })),
     { hreflang: 'x-default', path: getLocalizedPagePath({ view, subpath }, DEFAULT_PAGE_LANGUAGE) },
   ];
 }

@@ -41,7 +41,28 @@ const WORDS = {
       { title: 'Arrivée au bord de la mer', date: '2019-04-02T08:00:00Z', tags: ['voyage'] },
     ],
   },
+  es: {
+    imported: [
+      { date: '2026-05-13', content: 'Volví a casa por el camino largo, junto al río. La luz sobre el agua lo hacía todo más ligero.', tags: ['paseos'] },
+      { date: '2026-05-10', content: 'Hoy arranqué los primeros rábanos. Pequeños, crujientes y muy picantes. Los guisantes por fin trepan por la red.', tags: ['huerto', 'cosecha'] },
+      { date: '2025-09-02', content: 'Primer día de vuelta después de las vacaciones. La oficina olía a pintura nueva.', tags: ['trabajo'] },
+      { date: '2025-09-14', content: 'Recogida de manzanas con los vecinos. Volvimos con dos cestas llenas.', tags: ['otoño', 'amigos'] },
+      { date: '2025-10-03', content: 'Lluvia sobre el tejado toda la noche. Dormí como un tronco.', tags: ['casa'] },
+      { date: '2025-11-21', content: 'Encendí la estufa por primera vez este año.', tags: ['casa', 'invierno'] },
+    ],
+    dayOne: [
+      { title: 'Fuegos artificiales sobre el río', date: '2023-07-14T19:30:00Z', tags: ['verano'] },
+      { title: 'Llegada junto al mar', date: '2019-04-02T08:00:00Z', tags: ['viaje'] },
+    ],
+  },
 } as const;
+
+/** The file names of the shots' imports, in each language. */
+const FILE_NAMES: Record<DemoLanguage, { readonly travel: string; readonly journal: string }> = {
+  en: { travel: 'Travel.json', journal: 'old-journal.json' },
+  fr: { travel: 'Voyages.json', journal: 'ancien-journal.json' },
+  es: { travel: 'Viajes.json', journal: 'diario-antiguo.json' },
+};
 
 const ioSection = (page: Page, id: string) => page.locator(`#${id}`);
 
@@ -58,7 +79,7 @@ async function dayOneExport(language: DemoLanguage): Promise<Buffer> {
       }]),
     },
     {
-      name: language === 'fr' ? 'Voyages.json' : 'Travel.json',
+      name: FILE_NAMES[language].travel,
       data: journal([{ uuid: 'D2', creationDate: second.date, timeZone: 'Europe/Paris', text: `# ${second.title}`, tags: [...second.tags] }]),
     },
     { name: 'photos/aa11.jpeg', data: new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]), store: true },
@@ -86,7 +107,7 @@ const SHOTS: Record<string, Shot> = {
     const section = ioSection(page, 'import-section');
     const entries = WORDS[language].imported.map((entry) => ({ ...entry, index: 1, format: 'plain' }));
     await page.locator('#file-input').setInputFiles({
-      name: language === 'fr' ? 'ancien-journal.json' : 'old-journal.json',
+      name: FILE_NAMES[language].journal,
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify({ entries })),
     });
