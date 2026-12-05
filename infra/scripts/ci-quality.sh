@@ -34,13 +34,20 @@ finish_npm_audits() {
 start_npm_audit thoughty-server thoughty-server
 start_npm_audit thoughty-web thoughty-web
 
+# SonarJS's Node.js process would otherwise take the pipeline-wide NODE_OPTIONS heap (1536 MB, a 1728 MB limit),
+# which the TypeScript analysis outgrew on 2026-12-02. The job has 8 GiB: 4096 MB for Node.js leaves the scanner's
+# JVM (a quarter of the job's memory) and the npm audits room. The command-line flag SonarJS passes wins over
+# NODE_OPTIONS. SONAR_NODE_MAXSPACE overrides it, and SONAR_NODE_DEBUG_MEMORY=true logs the heap as it is used.
+sonar_node_maxspace="${SONAR_NODE_MAXSPACE:-4096}"
 submit_sonar() {
   local sonar_version="$1" attempt
   for attempt in 1 2 3; do
     if sonar-scanner-npm \
       -Dsonar.host.url="$SONAR_HOST_URL" \
       -Dsonar.projectVersion="$sonar_version" \
-      -Dsonar.qualitygate.wait=false; then
+      -Dsonar.qualitygate.wait=false \
+      -Dsonar.javascript.node.maxspace="$sonar_node_maxspace" \
+      -Dsonar.javascript.node.debugMemory="${SONAR_NODE_DEBUG_MEMORY:-false}"; then
       return 0
     fi
     if [[ "$attempt" -lt 3 ]]; then

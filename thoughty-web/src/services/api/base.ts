@@ -1,6 +1,7 @@
 // Base API utilities for making authenticated requests
 
-import { isApiErrorTranslationKey, type ApiErrorTranslationKey } from '../../utils/translations.apiErrors';
+import type { ApiErrorTranslationKey } from '../../utils/translations.apiErrors';
+import { isApiErrorTranslationKey } from '../../utils/apiErrorTranslationKeys';
 import { requestAppStatusCheck } from '../../utils/appStatusCheck';
 import { CONTENT_UNLOCK_HEADER, getContentUnlockToken } from './contentUnlockToken';
 

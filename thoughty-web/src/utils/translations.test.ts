@@ -20,6 +20,13 @@ describe('translations', () => {
     expect(new Set(tables.map(({ file }) => file)).size).toBe(Object.keys(modules).length);
   });
 
+  it('keeps the feature files to data, which SonarQube leaves out of its analysis (sonar-project.properties)', () => {
+    const functions = Object.entries(modules).flatMap(([file, exports]) =>
+      Object.entries(exports).filter(([, value]) => typeof value === 'function').map(([name]) => `${file} ${name}`),
+    );
+    expect(functions).toEqual([]);
+  });
+
   it('has a table for every interface language and no other in each file', () => {
     for (const { name, table } of tables) {
       expect([name, Object.keys(table).sort()]).toEqual([name, [...LANGUAGES].sort()]);

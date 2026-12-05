@@ -1,11 +1,11 @@
 import type { components } from '../generated/openapi';
 import { PASSWORD_SYMBOLS } from './passwordRule';
 import type { Language } from './translations';
-import { importApiErrorsTranslations, type ImportApiErrorTranslationKey } from './translations.apiErrors.import';
-import { journalApiErrorsTranslations, type JournalApiErrorTranslationKey } from './translations.apiErrors.journal';
-import { featureApiErrorsTranslations, type FeatureApiErrorTranslationKey } from './translations.apiErrors.features';
-import { socialApiErrorsTranslations, type SocialApiErrorTranslationKey } from './translations.apiErrors.social';
-import { lifeApiErrorsTranslations, type LifeApiErrorTranslationKey } from './translations.apiErrors.life';
+import type { ImportApiErrorTranslationKey } from './translations.apiErrors.import';
+import type { JournalApiErrorTranslationKey } from './translations.apiErrors.journal';
+import type { FeatureApiErrorTranslationKey } from './translations.apiErrors.features';
+import type { SocialApiErrorTranslationKey } from './translations.apiErrors.social';
+import type { LifeApiErrorTranslationKey } from './translations.apiErrors.life';
 
 /** The stable `code` the API sends with each error (docs/architecture.md, "API error codes"). */
 export type ApiErrorCode = components['schemas']['ApiErrorCode'];
@@ -193,17 +193,3 @@ export const apiErrorsTranslations: Record<Language, Record<Exclude<ApiErrorTran
     apiError_AUTH_2FA_UNAVAILABLE: 'La autenticación en dos pasos no está disponible para esta cuenta.',
   },
 };
-
-const API_ERROR_TABLES = [
-  apiErrorsTranslations,
-  importApiErrorsTranslations,
-  journalApiErrorsTranslations,
-  featureApiErrorsTranslations,
-  socialApiErrorsTranslations,
-  lifeApiErrorsTranslations,
-];
-
-/** Whether the app translates this key: an API error code it knows, from any of the tables. */
-export function isApiErrorTranslationKey(key: string): key is ApiErrorTranslationKey {
-  return API_ERROR_TABLES.some((table) => Object.hasOwn(table.en, key));
-}
