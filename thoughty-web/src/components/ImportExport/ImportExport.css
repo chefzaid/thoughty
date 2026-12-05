@@ -15,13 +15,6 @@
     font-weight: 600;
 }
 
-.io-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
-    margin-bottom: 1.5rem;
-}
-
 .io-section {
     background: var(--card-bg, rgba(255, 255, 255, 0.05));
     border-radius: 12px;
@@ -445,10 +438,6 @@
 
 /* Responsive */
 @media (max-width: 600px) {
-    .io-grid {
-        grid-template-columns: 1fr;
-    }
-
     .format-grid {
         gap: 1rem;
     }

@@ -80,3 +80,29 @@ describe('ImportExport of a shared diary', () => {
     });
 });
 
+
+/** Export and Import are full-width boxes, stacked like the sections after them, not two columns. */
+describe('ImportExport layout', () => {
+    beforeEach(() => {
+        globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => FORMAT_CONFIG });
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('places Export, then Import, beside the later sections in the page itself', async () => {
+        const { container } = render(
+            <ImportExport theme="dark" t={t} diaryId={null} diaryName="Personal" />,
+            { wrapper: withFeatureFlags({ bookConverter: false, cloudSync: false }) },
+        );
+        await screen.findByRole('heading', { level: 2, name: t('export') });
+
+        const page = container.querySelector('.import-export') as HTMLElement;
+        const sectionIds = Array.from(page.children)
+            .filter((child) => child.tagName === 'SECTION')
+            .map((section) => section.id || section.className);
+        expect(sectionIds.slice(0, 3)).toEqual(['export-section', 'import-section', 'book-section']);
+        expect(page.querySelector('.io-grid')).toBeNull();
+    });
+});

@@ -261,54 +261,52 @@ function ImportExport({
                 </p>
             )}
 
-            <div className="io-grid">
-                <ExportSection
-                    activeSection={activeSection}
-                    sectionRef={exportSectionRef}
-                    diaryName={diaryName}
-                    exportFormat={exportFormat}
-                    includeVisibility={includeVisibility}
-                    includeLocation={includeLocation}
-                    onChangeExportFormat={(nextFormat) => {
-                        setExportFormat(nextFormat);
-                        emitRouteState({ exportFormat: nextFormat });
-                    }}
-                    onToggleIncludeVisibility={() => {
-                        const nextValue = !includeVisibility;
-                        setIncludeVisibility(nextValue);
-                        emitRouteState({ includeVisibility: nextValue });
-                    }}
-                    onToggleIncludeLocation={() => setIncludeLocation((included) => !included)}
-                    onExport={handleExport}
-                    t={t}
-                />
-                <ImportSection
-                    activeSection={activeSection}
-                    sectionRef={importSectionRef}
-                    diaryName={diaryName}
-                    preview={fileImport.preview}
-                    skipDuplicates={fileImport.skipDuplicates}
-                    importing={fileImport.importing}
-                    onFileSelect={fileImport.handleFileSelect}
-                    onSetSkipDuplicates={fileImport.setSkipDuplicates}
-                    onImport={fileImport.handleImport}
-                    appImportContent={(
-                        <AppImportPanel
-                            diaryId={diaryId}
-                            diaryName={diaryName}
-                            language={language}
-                            onImported={onDiariesChanged}
-                            t={t}
-                        />
-                    )}
-                    readingNotesContent={(
-                        <ReadingNotesPanel diaryId={diaryId} diaryName={diaryName} isLight={isLight} language={language} t={t} />
-                    )}
-                    calendarImportContent={calendarImport}
-                    cloudImportContent={cloudSyncOn ? <CloudImportSection {...cloud.importProps} t={t} /> : null}
-                    t={t}
-                />
-            </div>
+            <ExportSection
+                activeSection={activeSection}
+                sectionRef={exportSectionRef}
+                diaryName={diaryName}
+                exportFormat={exportFormat}
+                includeVisibility={includeVisibility}
+                includeLocation={includeLocation}
+                onChangeExportFormat={(nextFormat) => {
+                    setExportFormat(nextFormat);
+                    emitRouteState({ exportFormat: nextFormat });
+                }}
+                onToggleIncludeVisibility={() => {
+                    const nextValue = !includeVisibility;
+                    setIncludeVisibility(nextValue);
+                    emitRouteState({ includeVisibility: nextValue });
+                }}
+                onToggleIncludeLocation={() => setIncludeLocation((included) => !included)}
+                onExport={handleExport}
+                t={t}
+            />
+            <ImportSection
+                activeSection={activeSection}
+                sectionRef={importSectionRef}
+                diaryName={diaryName}
+                preview={fileImport.preview}
+                skipDuplicates={fileImport.skipDuplicates}
+                importing={fileImport.importing}
+                onFileSelect={fileImport.handleFileSelect}
+                onSetSkipDuplicates={fileImport.setSkipDuplicates}
+                onImport={fileImport.handleImport}
+                appImportContent={(
+                    <AppImportPanel
+                        diaryId={diaryId}
+                        diaryName={diaryName}
+                        language={language}
+                        onImported={onDiariesChanged}
+                        t={t}
+                    />
+                )}
+                readingNotesContent={(
+                    <ReadingNotesPanel diaryId={diaryId} diaryName={diaryName} isLight={isLight} language={language} t={t} />
+                )}
+                calendarImportContent={calendarImport}
+                cloudImportContent={cloudSyncOn ? <CloudImportSection {...cloud.importProps} t={t} /> : null}
+                t={t}
+            />
 
             {bookConverterOn ? <ImportExportBookPanel
                 activeSection={activeSection}
