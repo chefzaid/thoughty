@@ -140,7 +140,7 @@ export function parseLifeCell(metric: LifeMetric, typed: string, words: LifeWord
 }
 
 /** A duration in hours as hours and minutes (`7:30`), or a whole number of hours as it is. */
-function hoursText(hours: number, format: (value: number) => string): string {
+export function hoursText(hours: number, format: (value: number) => string): string {
   const minutes = Math.round(hours * 60);
   if (minutes % 60 === 0) return format(minutes / 60);
   return `${Math.trunc(minutes / 60)}:${String(Math.abs(minutes % 60)).padStart(2, '0')}`;

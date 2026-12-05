@@ -110,7 +110,7 @@ test.describe('Life tracking scale presets, dates and succession', () => {
     await metricForm.getByRole('button', { name: 'Enregistrer' }).click();
 
     // The grid shows the years the dates touch; before the start, cells are greyed and not typed in
-    const grid = page.getByRole('table', { name: 'Stress' });
+    const grid = page.getByRole('table', { name: 'Stress', exact: true });
     await expect(grid.getByRole('rowheader')).toHaveText(['2026']);
     await expect(grid.locator('td.life-grid-outside')).toHaveCount(3);
     await expect(grid.locator('td.life-grid-outside').first()).toContainText('Stress, janvier 2026 : pas suivi à ce moment');
@@ -148,7 +148,7 @@ test.describe('Life tracking scale presets, dates and succession', () => {
     await expect(page.getByText('Continúa Felicidad (Puntuación 1–10 · Mensual), seguido hasta el 31 de marzo de 2026')).toBeVisible();
 
     // The successor's grid shows the earlier values in their own scale, greyed, and takes its own from April
-    const grid = page.getByRole('table', { name: 'Felicidad' });
+    const grid = page.getByRole('table', { name: 'Felicidad', exact: true });
     await expect(grid.locator('td.life-grid-earlier')).toHaveCount(2);
     await expect(grid.locator('td.life-grid-earlier').first()).toContainText('8, registrado como Felicidad (Puntuación 1–10 · Mensual)');
     await expect(page.getByText('Valores en gris: Felicidad (Puntuación 1–10 · Mensual), antes del 1 de abril de 2026')).toBeVisible();

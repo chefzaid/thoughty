@@ -10,7 +10,8 @@ import { describeShots, label, type Shot } from './shots';
  * The help centre's screenshots for Life tracking (`npm run help:screenshots`): the first step of the setup a writer
  * with nothing set up sees, with the templates; a template's metrics with one of the writer's own added; three areas
  * of life; the grid of a monthly rating over three years, with empty months, one not applicable and the scale's
- * labels; the daily grid of May with hours slept and a yes or no; and the form of a choice metric with its options.
+ * labels, coloured; the daily grid of May with hours slept and a yes or no; the area's scores and the chart of
+ * its Happiness (slice 5); and the form of a choice metric with its options.
  * The templates are the API's own (the mock reads its templates document).
  */
 
@@ -146,6 +147,21 @@ const SHOTS: Record<string, Shot> = {
     const rows = table.locator('tbody tr');
     await page.mouse.move(0, 0);
     await saveHelpScreenshot(page, language, 'life-tracking-daily', [block.locator('.life-month-nav'), table.locator('caption'), table.locator('thead'), rows.nth(0), rows.nth(13)], { padding: 12 });
+  },
+  'life-tracking-scores': async (page, language) => {
+    await openLife(page, language, '/life/1');
+    const section = page.locator('section[aria-labelledby="life-scores-title"]');
+    const facts = section.locator('.life-scores-facts');
+    await expect(facts.getByRole('definition').first()).not.toBeEmpty();
+    await page.mouse.move(0, 0);
+    await saveHelpScreenshot(page, language, 'life-tracking-scores', [section.locator('.life-section-header').first(), facts], { padding: 12 });
+  },
+  'life-tracking-chart': async (page, language) => {
+    await openLife(page, language, '/life/1');
+    const chart = page.locator('section[aria-labelledby="life-scores-title"] .life-chart').first();
+    await expect(chart.getByRole('img')).toBeVisible();
+    await page.mouse.move(0, 0);
+    await saveHelpScreenshot(page, language, 'life-tracking-chart', chart, { padding: 12 });
   },
   'life-tracking-choice': async (page, language) => {
     await openLife(page, language, '/life/3');

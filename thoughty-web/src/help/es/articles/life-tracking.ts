@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Sigue los ámbitos de tu vida',
-  summary: 'Sigue los ámbitos de tu vida, como Salud, Trabajo o Amigos, con tus propias puntuaciones, números, duraciones, sí o no, opciones, tendencias y textos, cada día, semana, mes, trimestre o año.',
+  summary: 'Sigue los ámbitos de tu vida, como Salud, Trabajo o Amigos, con tus propias puntuaciones, números, duraciones, sí o no, opciones, tendencias y textos, cada día, semana, mes, trimestre o año, y consulta sus medias y gráficos.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -109,10 +109,11 @@ const article: HelpArticle = {
         'Escribe un número para una puntuación, un número o una duración: una duración en horas también admite horas y minutos, como `7:30` o `7h30`. Para los demás tipos, escribe la palabra, su comienzo o su número en la lista bajo la cuadrícula: `sí` o `no`, `a menudo`, `2` para la segunda opción, o el signo de una tendencia, `--`, `-`, `=`, `+` o `++`. Un texto admite hasta 500 caracteres.',
         'Deja una celda vacía cuando no haya datos: no es cero. Escribe `n/a` cuando el periodo no aplique, como un indicador de trabajo en un mes sin empleo.',
         'Muévete entre celdas con las flechas. Intro guarda y baja, y Escape vuelve a lo guardado. Un valor que no encaja se queda en su celda, marcado, con el motivo debajo de la cuadrícula.',
+        'Un valor de una escala lleva un color: del naranja, peor, al azul, mejor, según en qué sentido es mejor para su indicador, así que mejor siempre tiene el mismo color; un indicador en el que ningún sentido es mejor va del violeta claro (más bajo) al violeta oscuro (más alto). Una barra bajo cada valor crece cuanto mejor (o más alto) es, así que se lee sin necesidad de los colores. La leyenda está encima de las cuadrículas, y el desenfoque de privacidad también oculta los colores.',
       ],
       screenshot: {
         id: 'life-tracking-grid',
-        alt: 'La cuadrícula del indicador Felicidad, con una fila por año de 2024 a 2026 y una columna por mes, algunas celdas con puntuaciones del 1 al 5, una con n/a, y las etiquetas de la escala debajo.',
+        alt: 'La cuadrícula del indicador Felicidad, con una fila por año de 2024 a 2026 y una columna por mes: celdas con puntuaciones del 1 al 5 coloreadas del naranja al azul, cada una con una barra debajo, una con n/a, y las etiquetas de la escala bajo la cuadrícula.',
         caption: 'Una puntuación mensual: las celdas vacías no tienen datos.',
       },
     },
@@ -161,6 +162,32 @@ const article: HelpArticle = {
         'Cuando los dos se siguen con la misma frecuencia, la nueva cuadrícula muestra en gris los valores anteriores, antes del día en que empieza. Nunca se convierten a la nueva escala.',
       ],
     },
+    {
+      heading: 'Consulta tus puntuaciones',
+      paragraphs: [
+        'Bajo las cuadrículas de un ámbito, **Puntuaciones y gráficos** resume cada indicador a partir de los valores que registraste: su media desde el principio, este año y el anterior, y sus valores mínimo y máximo, con cuándo se alcanzaron. Una elección muestra la opción más frecuente; los textos no tienen puntuaciones.',
+        'Las medias dejan fuera los periodos sin datos y los que no aplican. Los periodos fuera de las fechas de un indicador nunca cuentan como faltantes.',
+        'Elige un indicador en **Puntuaciones de** para ver más: su **Mejor racha** y su **Peor racha** (periodos seguidos mejores o peores que su media, o con la mejor o la peor respuesta en un sí o no), y cuántos periodos tienen un valor, no aplican o faltan. Después vienen sus puntuaciones año por año y la proporción de periodos en cada valor, como el 40 % de los meses puntuados con 4.',
+      ],
+      screenshot: {
+        id: 'life-tracking-scores',
+        alt: 'Puntuaciones y gráficos del ámbito Salud: una tabla de medias de Felicidad, Peso, Noches y Paseo al aire libre, desde el principio, en 2026 y en 2025, con el mínimo y el máximo de cada uno, y después las puntuaciones de Felicidad: su media, mínimo y máximo, mejor y peor racha, y sus valores, periodos que no aplican y que faltan.',
+        caption: 'Las medias de cada indicador, y uno en detalle.',
+      },
+    },
+    {
+      heading: 'Sigue un indicador en el tiempo',
+      paragraphs: [
+        'Cada indicador tiene un gráfico de sus valores con su media anual; los indicadores diarios y semanales se muestran mes a mes. Pulsa **Mostrar como tabla** para leer los mismos valores en una tabla, que los lectores de pantalla también siguen.',
+        'En **Indicadores en la misma escala**, los indicadores de un ámbito que comparten escala, como todas las puntuaciones del 1 al 5, se dibujan juntos año por año, una línea cada uno, con su color, sus guiones y su marcador. Un indicador redefinido continúa el que reemplaza cuando ambos están en la misma escala y se siguen con la misma frecuencia; si no, el anterior conserva sus propias puntuaciones, que se muestran aparte.',
+        'Las puntuaciones se calculan en tu dispositivo a partir de los valores de las cuadrículas, así que cambian en cuanto escribes. El modo tranquilo quita el número de valores, y el desenfoque de privacidad desenfoca las puntuaciones y los gráficos.',
+      ],
+      screenshot: {
+        id: 'life-tracking-chart',
+        alt: 'El gráfico de Felicidad a lo largo del tiempo, de enero de 2024 a abril de 2026: una línea de las puntuaciones mensuales entre 1 y 5, con huecos en los meses sin datos, y una línea discontinua de la media anual, con el botón Mostrar como tabla.',
+        caption: 'Los valores de un indicador y su media anual.',
+      },
+    },
   ],
   tips: [
     'Las plantillas se escriben en el idioma de la aplicación en el momento de añadirlas. Sus indicadores de dinero van en € en español y en francés, y en $ en inglés: cambia la unidad del indicador si usas otra moneda.',
@@ -168,7 +195,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'Puedes tener hasta 50 ámbitos, 20 subámbitos y 100 indicadores en cada ámbito, y 50 escalas.',
-    'Las revisiones y los gráficos llegarán después.',
+    'Las revisiones llegarán después.',
   ],
 };
 

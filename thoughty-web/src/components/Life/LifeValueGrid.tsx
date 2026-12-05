@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 
 import type { LifeMetric } from '../../services/api';
+import { heatClass, type LifeHeat } from './lifeHeat';
 import LifeValueCell, { type GridMove } from './LifeValueCell';
 
 /** A cell of the grid: one metric's value for one period. */
@@ -27,6 +28,8 @@ export interface GridCell {
   readonly note?: string;
   /** What a cell shown, not typed in, reads out in full: its metric and period, its value and why. */
   readonly readOut?: string;
+  /** Where its value falls on the metric's scale, as a colour and a bar (none without a value or a scale). */
+  readonly heat?: LifeHeat | null;
 }
 
 export interface GridRow {
@@ -73,7 +76,7 @@ const MOVES: Record<GridMove, [number, number]> = { up: [-1, 0], down: [1, 0], l
  * A table of periods to fill in, which screen readers follow by its row and column headers. One cell takes Tab
  * (the one last used), and the arrow keys move between cells; each cell saves when left. A refused value stays in its
  * cell, marked, with why under the table. Periods outside a metric's dates, and the values of the metric it succeeds,
- * are shown greyed and are not typed in.
+ * are shown greyed and are not typed in. A value on a scale takes its heatmap colour and bar.
  */
 function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled = false }: LifeValueGridProps) {
   const [active, setActive] = useState<[number, number]>([0, 0]);
@@ -129,8 +132,9 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
                     );
                   }
                   const invalid = problem?.row === rowIndex && problem.col === colIndex;
+                  const className = [cell.outside && 'life-grid-outside', cell.heat && heatClass(cell.heat)].filter(Boolean).join(' ');
                   return (
-                    <td key={cell.period + cell.metric.id} className={cell.outside ? 'life-grid-outside' : undefined}>
+                    <td key={cell.period + cell.metric.id} className={className || undefined}>
                       <LifeValueCell
                         saved={cell.saved}
                         label={cell.label}

@@ -19,4 +19,14 @@ describe('LifeValueGrid', () => {
     expect(screen.getByRole('textbox', { name: 'Happiness, 2025-02' })).toHaveAttribute('tabindex', '0');
     expect(screen.getByText('Happiness, 2024-01: 7')).toBeInTheDocument();
   });
+
+  it('keeps Tab on the first cell when it is typed in, and colours a cell by its heat', () => {
+    const rows: GridRow[] = [{ key: '2025', header: '2025', cells: [{ ...cellOf('2025-01'), saved: '5', heat: { tone: 'good', level: 4 } }, cellOf('2025-02')] }];
+    render(<LifeValueGrid caption="Happiness" cornerLabel="Year" columns={columns} rows={rows} onSave={vi.fn()} />);
+
+    const first = screen.getByRole('textbox', { name: 'Happiness, 2025-01' });
+    expect(first).toHaveAttribute('tabindex', '0');
+    expect(first.closest('td')).toHaveClass('life-heat', 'life-heat--good-4');
+    expect(screen.getByRole('textbox', { name: 'Happiness, 2025-02' }).closest('td')).not.toHaveAttribute('class');
+  });
 });

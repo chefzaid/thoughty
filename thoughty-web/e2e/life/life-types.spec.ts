@@ -71,7 +71,7 @@ test.describe('Life tracking types and frequencies', () => {
     await expect(page.getByRole('table', { name: 'Daily metrics, May 2026' })).toBeVisible();
 
     // A weekly choice: a year × week grid, by the option's number or word
-    const weekly = page.getByRole('table', { name: 'Program' });
+    const weekly = page.getByRole('table', { name: 'Program', exact: true });
     await expect(weekly.getByRole('columnheader', { name: 'W53' })).toBeVisible();
     await expect(cell(page, 'Program, week 23 of 2026, from June 1, 2026')).toHaveValue('Pull');
     await cell(page, 'Program, week 24 of 2026, from June 8, 2026').click();
@@ -87,7 +87,7 @@ test.describe('Life tracking types and frequencies', () => {
     await page.keyboard.press('Escape');
 
     // A quarterly frequency
-    await expect(page.getByRole('table', { name: 'Rest' }).getByRole('columnheader')).toHaveText(['Year', 'Q1', 'Q2', 'Q3', 'Q4']);
+    await expect(page.getByRole('table', { name: 'Rest', exact: true }).getByRole('columnheader')).toHaveText(['Year', 'Q1', 'Q2', 'Q3', 'Q4']);
     await cell(page, 'Rest, Quarter 2 2026').click();
     await page.keyboard.type('some');
     await page.keyboard.press('Enter');

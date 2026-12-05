@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Track the areas of your life',
-  summary: 'Follow the areas of your life, such as Health, Work or Friends, with your own ratings, numbers, durations, yes or no, choices, trends and notes, each day, week, month, quarter or year.',
+  summary: 'Follow the areas of your life, such as Health, Work or Friends, with your own ratings, numbers, durations, yes or no, choices, trends and notes, each day, week, month, quarter or year, and see their averages and charts.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -109,10 +109,11 @@ const article: HelpArticle = {
         'Type a number for a rating, a number or a duration: a duration in hours also takes hours and minutes, such as `7:30` or `7h30`. For the other types, type the word, its start or its number in the list under the grid: `yes` or `no`, `often`, `2` for a choice’s second option, or a trend’s mark, `--`, `-`, `=`, `+` or `++`. A text takes up to 500 characters.',
         'Leave a cell empty when there is no data: that is not zero. Type `n/a` when the period does not apply, such as a job metric in a month without a job.',
         'Move between cells with the arrow keys. Enter saves and goes down, and Escape puts back what was saved. A value that does not fit stays in its cell, marked, with the reason under the grid.',
+        'A value on a scale takes a colour: from orange for worse to blue for better, following which way is better for its metric, so better always has the same colour; a metric where neither is better goes from light violet (lower) to dark violet (higher). A bar under each value grows the better (or the higher) it is, so the colours are never needed to read it. The key is above the grids, and the privacy blur hides the colours too.',
       ],
       screenshot: {
         id: 'life-tracking-grid',
-        alt: 'The grid of the Happiness metric, with a row for each year from 2024 to 2026 and a column for each month, some cells holding scores from 1 to 5, one holding n/a, and the labels of the scale under it.',
+        alt: 'The grid of the Happiness metric, with a row for each year from 2024 to 2026 and a column for each month: cells holding scores from 1 to 5 coloured from orange to blue, each with a bar under it, one holding n/a, and the labels of the scale under the grid.',
         caption: 'A monthly rating: empty cells have no data.',
       },
     },
@@ -161,6 +162,32 @@ const article: HelpArticle = {
         'When both are tracked as often, the new grid shows the earlier values greyed, before the day it starts. They are never converted to the new scale.',
       ],
     },
+    {
+      heading: 'See your scores',
+      paragraphs: [
+        'Under the grids of an area, **Scores and charts** sums up each metric from the values you recorded: its average over all time, this year and last year, and its lowest and highest values, with when they were reached. A choice shows the option chosen most often; texts have no scores.',
+        'Averages leave out the periods with no data and the periods that do not apply. Periods outside a metric’s dates are never counted as missing.',
+        'Pick a metric under **Scores of** to see more: its **Best run** and **Worst run** (periods in a row better or worse than its average, or with the better or worse answer for a yes or no), and how many periods hold a value, do not apply or are missing. Then come its scores year by year, and the share of periods at each value, such as 40% of the months rated 4.',
+      ],
+      screenshot: {
+        id: 'life-tracking-scores',
+        alt: 'Scores and charts for the Health area: a table of averages for Happiness, Weight, Sleep and Walked outside, all time, in 2026 and in 2025, with the lowest and highest of each, then the scores of Happiness: its average, lowest and highest, best and worst runs, and its values, not applicable and missing periods.',
+        caption: 'Each metric’s averages, and one metric in detail.',
+      },
+    },
+    {
+      heading: 'Follow a metric over time',
+      paragraphs: [
+        'Each metric has a chart of its values with its yearly average; daily and weekly metrics are shown month by month. Press **Show as table** to read the same values as a table, which screen readers follow too.',
+        'Under **Metrics on the same scale**, the metrics of an area that share a scale, such as all the ratings from 1 to 5, are charted together year by year, one line each, with their own colour, dashes and marker. A redefined metric continues the one it replaces when both are on the same scale and tracked as often; otherwise the earlier one keeps its own scores, shown apart.',
+        'The scores are worked out on your device from the values in the grids, so they change as soon as you type. Quiet mode leaves out the counts of values, and the privacy blur blurs the scores and charts.',
+      ],
+      screenshot: {
+        id: 'life-tracking-chart',
+        alt: 'The chart of Happiness over time, from January 2024 to April 2026: a line of the monthly scores between 1 and 5 with gaps for the months without data, and a dashed line of the yearly average, with the button Show as table.',
+        caption: 'A metric’s values and its yearly average.',
+      },
+    },
   ],
   tips: [
     'Templates are written in the app’s language when you add them. Their money metrics use $ in English and € in French and Spanish: change the unit in the metric if you use another currency.',
@@ -168,7 +195,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'You can have up to 50 areas, 20 sub-areas and 100 metrics in each area, and 50 scales.',
-    'Check-ins and charts come later.',
+    'Check-ins come later.',
   ],
 };
 

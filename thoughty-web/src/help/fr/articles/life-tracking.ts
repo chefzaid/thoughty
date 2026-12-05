@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Suivre les domaines de votre vie',
-  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année.',
+  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année, et voyez leurs moyennes et leurs graphiques.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -109,10 +109,11 @@ const article: HelpArticle = {
         'Tapez un nombre pour une note, un nombre ou une durée : une durée en heures prend aussi des heures et des minutes, comme `7:30` ou `7h30`. Pour les autres types, tapez le mot, son début ou son numéro dans la liste sous la grille : `oui` ou `non`, `souvent`, `2` pour la deuxième option d’un choix, ou le signe d’une tendance, `--`, `-`, `=`, `+` ou `++`. Un texte prend jusqu’à 500 caractères.',
         'Laissez une case vide quand il n’y a pas de donnée : ce n’est pas zéro. Tapez `s.o.` (ou `n/a`) quand la période ne s’applique pas, comme un indicateur de travail un mois sans emploi.',
         'Passez d’une case à l’autre avec les flèches. Entrée enregistre et descend, Échap remet ce qui était enregistré. Une valeur qui ne convient pas reste dans sa case, signalée, avec la raison sous la grille.',
+        'Une valeur sur une échelle prend une couleur : de l’orange pour moins bien au bleu pour mieux, selon le sens dans lequel c’est mieux pour son indicateur, si bien que mieux a toujours la même couleur ; un indicateur où aucun sens n’est meilleur va du violet clair (plus bas) au violet foncé (plus haut). Une barre sous chaque valeur grandit à mesure qu’elle est meilleure (ou plus haute) : on peut toujours la lire sans les couleurs. La légende est au-dessus des grilles, et le floutage de confidentialité masque aussi les couleurs.',
       ],
       screenshot: {
         id: 'life-tracking-grid',
-        alt: 'La grille de l’indicateur Bonheur, avec une ligne par année de 2024 à 2026 et une colonne par mois, des cases avec des notes de 1 à 5, une avec s.o., et les libellés de l’échelle en dessous.',
+        alt: 'La grille de l’indicateur Bonheur, avec une ligne par année de 2024 à 2026 et une colonne par mois : des cases avec des notes de 1 à 5 colorées de l’orange au bleu, chacune avec une barre en dessous, une avec s.o., et les libellés de l’échelle sous la grille.',
         caption: 'Une note mensuelle : les cases vides n’ont pas de donnée.',
       },
     },
@@ -161,6 +162,32 @@ const article: HelpArticle = {
         'Quand les deux sont suivis à la même fréquence, la nouvelle grille montre en grisé les valeurs d’avant, avant le jour où elle commence. Elles ne sont jamais converties à la nouvelle échelle.',
       ],
     },
+    {
+      heading: 'Voir vos scores',
+      paragraphs: [
+        'Sous les grilles d’un domaine, **Scores et graphiques** résume chaque indicateur à partir des valeurs enregistrées : sa moyenne depuis le début, cette année et l’an dernier, et ses valeurs la plus basse et la plus haute, avec le moment où elles ont été atteintes. Un choix montre l’option choisie le plus souvent ; les textes n’ont pas de scores.',
+        'Les moyennes laissent de côté les périodes sans donnée et celles qui ne s’appliquent pas. Les périodes en dehors des dates d’un indicateur ne comptent jamais comme manquantes.',
+        'Choisissez un indicateur sous **Scores de** pour en voir plus : sa **Meilleure série** et sa **Pire série** (des périodes d’affilée meilleures ou moins bonnes que sa moyenne, ou avec la meilleure ou la moins bonne réponse pour un oui ou non), et combien de périodes ont une valeur, sont sans objet ou manquent. Viennent ensuite ses scores année par année, et la part des périodes pour chaque valeur, comme 40 % des mois notés 4.',
+      ],
+      screenshot: {
+        id: 'life-tracking-scores',
+        alt: 'Scores et graphiques du domaine Santé : un tableau des moyennes de Bonheur, Poids, Nuits et Marche dehors, depuis le début, en 2026 et en 2025, avec le plus bas et le plus haut de chacun, puis les scores de Bonheur : sa moyenne, son plus bas et son plus haut, ses meilleure et pire séries, et ses valeurs, périodes sans objet et manquantes.',
+        caption: 'Les moyennes de chaque indicateur, et un indicateur en détail.',
+      },
+    },
+    {
+      heading: 'Suivre un indicateur dans le temps',
+      paragraphs: [
+        'Chaque indicateur a un graphique de ses valeurs avec sa moyenne annuelle ; les indicateurs quotidiens et hebdomadaires sont montrés mois par mois. Appuyez sur **Afficher en tableau** pour lire les mêmes valeurs dans un tableau, que les lecteurs d’écran suivent aussi.',
+        'Sous **Indicateurs sur la même échelle**, les indicateurs d’un domaine qui partagent une échelle, comme toutes les notes de 1 à 5, sont tracés ensemble année par année, une ligne chacun, avec sa couleur, ses tirets et son repère. Un indicateur redéfini prolonge celui qu’il remplace quand les deux sont sur la même échelle et suivis à la même fréquence ; sinon, l’ancien garde ses propres scores, montrés à part.',
+        'Les scores sont calculés sur votre appareil à partir des valeurs des grilles : ils changent dès que vous tapez. Le mode calme retire le nombre de valeurs, et le floutage de confidentialité floute les scores et les graphiques.',
+      ],
+      screenshot: {
+        id: 'life-tracking-chart',
+        alt: 'Le graphique de Bonheur au fil du temps, de janvier 2024 à avril 2026 : une ligne des notes mensuelles entre 1 et 5, interrompue pour les mois sans donnée, et une ligne en tirets de la moyenne annuelle, avec le bouton Afficher en tableau.',
+        caption: 'Les valeurs d’un indicateur et sa moyenne annuelle.',
+      },
+    },
   ],
   tips: [
     'Les modèles sont écrits dans la langue de l’application au moment où vous les ajoutez. Leurs indicateurs d’argent sont en € en français et en espagnol, et en $ en anglais : changez l’unité de l’indicateur si vous utilisez une autre devise.',
@@ -168,7 +195,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'Vous pouvez avoir jusqu’à 50 domaines, 20 sous-domaines et 100 indicateurs par domaine, et 50 échelles.',
-    'Les bilans et les graphiques viendront ensuite.',
+    'Les bilans viendront ensuite.',
   ],
 };
 

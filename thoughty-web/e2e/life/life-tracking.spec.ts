@@ -138,10 +138,10 @@ test.describe('Life tracking', () => {
     await page.getByLabel('Highest score').fill('3');
     await page.getByLabel('Label for 3').fill('Full');
     await page.getByRole('button', { name: 'Add metric' }).click();
-    await expect(page.getByRole('table', { name: 'Energy' })).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Energy', exact: true })).toBeVisible();
     expect(state.life.metrics.find((metric) => metric.name === 'Energy')).toMatchObject({ minValue: 1, maxValue: 3, labels: [{ value: 3, label: 'Full' }] });
 
-    const happiness = page.getByRole('table', { name: 'Happiness' });
+    const happiness = page.getByRole('table', { name: 'Happiness', exact: true });
     await expect(happiness.getByRole('rowheader')).toHaveText(['2024', '2025', '2026']);
     await expect(cell(page, 'Happiness, March 2026')).toHaveValue('4');
     await expectAccessible(page);
@@ -205,7 +205,7 @@ test.describe('Life tracking', () => {
     await expect(metrics.getByText('Rating 1–5 · Monthly · Neither is better')).toBeVisible();
 
     await metrics.getByRole('button', { name: 'Archive Happiness' }).click();
-    await expect(page.getByRole('table', { name: 'Happiness' })).toHaveCount(0);
+    await expect(page.getByRole('table', { name: 'Happiness', exact: true })).toHaveCount(0);
     await expect(metrics.getByRole('heading', { name: 'Archived metrics' })).toBeVisible();
     await metrics.getByRole('button', { name: 'Restore Happiness' }).click();
     await expect(cell(page, 'Happiness, March 2026')).toHaveValue('4');
@@ -268,8 +268,8 @@ test.describe('Life tracking', () => {
     await page.getByRole('textbox', { name: 'Nombre', exact: true }).fill('Quedadas');
     await page.getByLabel('Tipo').selectOption('number');
     await page.getByRole('button', { name: 'Añadir indicador' }).click();
-    await expect(page.getByRole('table', { name: 'Quedadas' })).toBeVisible();
-    await expect(page.getByRole('table', { name: 'Quedadas' }).getByRole('columnheader')).toHaveText(
+    await expect(page.getByRole('table', { name: 'Quedadas', exact: true })).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Quedadas', exact: true }).getByRole('columnheader')).toHaveText(
       ['Año', 'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'],
     );
     await expectAccessible(page);

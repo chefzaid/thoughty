@@ -1,0 +1,346 @@
+/* Slice 5: the grids' heatmap colours, and the scores and charts of an area (ADR 0029 › Scores and charts) */
+
+/*
+ * A value's colour on its metric's scale: orange (worse) to blue (better) when the metric says which way is better,
+ * violet (lower to higher) otherwise, safe for colour blindness. The bar under it, as long as the level, says the same
+ * without colour.
+ */
+.life-page {
+  --life-heat-bar: #e5e7eb;
+  --life-heat-good-0: #7c2d12;
+  --life-heat-good-1: #4a2a16;
+  --life-heat-good-2: #273244;
+  --life-heat-good-3: #1e3a66;
+  --life-heat-good-4: #1e4fc2;
+  --life-heat-scale-0: #1c1f33;
+  --life-heat-scale-1: #2b2554;
+  --life-heat-scale-2: #3b2d74;
+  --life-heat-scale-3: #4c3794;
+  --life-heat-scale-4: #5f43b5;
+  --life-heat-bar-height: 3px;
+}
+
+.life-page.light {
+  --life-heat-bar: #1f2937;
+  --life-heat-good-0: #fdba74;
+  --life-heat-good-1: #fee2c5;
+  --life-heat-good-2: #eef0f3;
+  --life-heat-good-3: #cfe2fe;
+  --life-heat-good-4: #93c5fd;
+  --life-heat-scale-0: #f5f3ff;
+  --life-heat-scale-1: #ebe5ff;
+  --life-heat-scale-2: #ddd4fe;
+  --life-heat-scale-3: #cbbcfc;
+  --life-heat-scale-4: #b39dfa;
+}
+
+/* High contrast: the bar is thicker, in the text's own colour */
+body.high-contrast-mode .life-page {
+  --life-heat-bar: #fff;
+  --life-heat-bar-height: 5px;
+}
+
+body.high-contrast-mode .life-page.light {
+  --life-heat-bar: #000;
+}
+
+.life-heat--good-0 { --life-heat-bg: var(--life-heat-good-0); --life-heat-width: 20%; }
+.life-heat--good-1 { --life-heat-bg: var(--life-heat-good-1); --life-heat-width: 40%; }
+.life-heat--good-2 { --life-heat-bg: var(--life-heat-good-2); --life-heat-width: 60%; }
+.life-heat--good-3 { --life-heat-bg: var(--life-heat-good-3); --life-heat-width: 80%; }
+.life-heat--good-4 { --life-heat-bg: var(--life-heat-good-4); --life-heat-width: 100%; }
+.life-heat--scale-0 { --life-heat-bg: var(--life-heat-scale-0); --life-heat-width: 20%; }
+.life-heat--scale-1 { --life-heat-bg: var(--life-heat-scale-1); --life-heat-width: 40%; }
+.life-heat--scale-2 { --life-heat-bg: var(--life-heat-scale-2); --life-heat-width: 60%; }
+.life-heat--scale-3 { --life-heat-bg: var(--life-heat-scale-3); --life-heat-width: 80%; }
+.life-heat--scale-4 { --life-heat-bg: var(--life-heat-scale-4); --life-heat-width: 100%; }
+
+.life-grid td.life-heat,
+.life-heat-swatch {
+  background:
+    linear-gradient(var(--life-heat-bar), var(--life-heat-bar)) left bottom / var(--life-heat-width) var(--life-heat-bar-height) no-repeat,
+    var(--life-heat-bg);
+}
+
+.life-grid td.life-heat .life-cell {
+  background: transparent;
+}
+
+/* The privacy blur hides how good a value is too */
+@media screen {
+  :root[data-privacy-blur] .life-grid td.life-heat {
+    background: var(--life-input);
+  }
+}
+
+.life-heat-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  align-items: center;
+}
+
+.life-heat-key-row {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.life-heat-swatch {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.1rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.2rem;
+}
+
+/* Scores and charts */
+.life-page {
+  --life-series-0: #56b4e9;
+  --life-series-1: #e69f00;
+  --life-series-2: #f0a3d0;
+  --life-series-3: #2fd4a3;
+  --life-series-4: #f0e442;
+  --life-series-5: #ff8a5c;
+  --life-series-6: #a5b4fc;
+  --life-series-7: #d1d5db;
+}
+
+.life-page.light {
+  --life-series-0: #0072b2;
+  --life-series-1: #b35900;
+  --life-series-2: #a6266e;
+  --life-series-3: #007a5a;
+  --life-series-4: #6b5e00;
+  --life-series-5: #c2410c;
+  --life-series-6: #4338ca;
+  --life-series-7: #4b5563;
+}
+
+.life-series-0 { --life-series: var(--life-series-0); }
+.life-series-1 { --life-series: var(--life-series-1); }
+.life-series-2 { --life-series: var(--life-series-2); }
+.life-series-3 { --life-series: var(--life-series-3); }
+.life-series-4 { --life-series: var(--life-series-4); }
+.life-series-5 { --life-series: var(--life-series-5); }
+.life-series-6 { --life-series: var(--life-series-6); }
+.life-series-7 { --life-series: var(--life-series-7); }
+
+.life-scores-panel {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.75rem;
+  background: var(--life-surface);
+}
+
+.life-scores-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.life-scores-pick .life-input {
+  width: auto;
+  max-width: 100%;
+}
+
+.life-scores-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.life-scores-facts div {
+  min-width: 0;
+}
+
+.life-scores-facts dt {
+  color: var(--life-muted);
+  font-size: 0.8rem;
+}
+
+.life-scores-facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.life-grid.life-scores-table td {
+  padding: 0.3rem 0.5rem;
+  white-space: nowrap;
+}
+
+.life-chart {
+  display: grid;
+  min-width: 0;
+  gap: 0.5rem;
+}
+
+.life-chart-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 12.5rem auto;
+  column-gap: 0.5rem;
+}
+
+.life-chart-levels,
+.life-chart-periods {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  color: var(--life-muted);
+  font-size: 0.75rem;
+  list-style: none;
+}
+
+.life-chart-levels {
+  min-width: 2rem;
+  text-align: right;
+}
+
+.life-chart-levels li {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.life-chart-plot {
+  position: relative;
+  min-width: 0;
+  border-bottom: 1px solid var(--life-border);
+}
+
+.life-chart-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.life-chart-gridline {
+  stroke: var(--life-border);
+  stroke-width: 1;
+}
+
+.life-chart-line {
+  fill: none;
+  stroke: var(--life-series);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.life-chart-periods {
+  grid-column: 2;
+  height: 1.25rem;
+}
+
+.life-chart-periods li {
+  position: absolute;
+  top: 0.2rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* Each line's marker has its own shape: circle, square, diamond and triangle, then again */
+.life-chart-marker {
+  position: absolute;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 2px solid var(--life-surface);
+  border-radius: 50%;
+  background: var(--life-series);
+  transform: translate(-50%, -50%);
+}
+
+.life-chart-marker.life-series-1,
+.life-chart-marker.life-series-5 {
+  border-radius: 0;
+}
+
+.life-chart-marker.life-series-2,
+.life-chart-marker.life-series-6 {
+  border-radius: 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.life-chart-marker.life-series-3,
+.life-chart-marker.life-series-7 {
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.life-chart-marker--key {
+  position: static;
+  display: inline-block;
+  margin-left: -1.1rem;
+  transform: none;
+  vertical-align: middle;
+}
+
+.life-chart-marker--key.life-series-2,
+.life-chart-marker--key.life-series-6 {
+  transform: rotate(45deg);
+}
+
+.life-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.85rem;
+  list-style: none;
+}
+
+.life-chart-legend li {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.life-chart-key {
+  width: 1.75rem;
+  height: 0.75rem;
+  overflow: visible;
+}
+
+body.high-contrast-mode .life-scores-panel {
+  border-color: #fff;
+}
+
+body.high-contrast-mode .life-chart-line {
+  stroke-width: 3.5;
+}
+
+.life-scores-when {
+  display: block;
+  color: var(--life-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.life-scores-earlier {
+  display: grid;
+  min-width: 0;
+  gap: 0.5rem;
+}
+
+.life-chart .life-button[aria-pressed='true'] {
+  border-color: var(--life-focus);
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.life-page.light .life-chart .life-button[aria-pressed='true'] {
+  background: #e0f2fe;
+}
+
+.life-grid-scroll:focus-visible {
+  outline: 2px solid var(--life-focus);
+  outline-offset: 2px;
+}

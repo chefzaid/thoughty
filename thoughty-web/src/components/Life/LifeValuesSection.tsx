@@ -6,9 +6,11 @@ import { writersToday } from '../../utils/entryDate';
 import type { Language } from '../../utils/translations';
 import LifeDailyGrid from './LifeDailyGrid';
 import LifeLegend from './LifeLegend';
+import LifeHeatKey from './LifeHeatKey';
 import LifeValueGrid, { type GridCell } from './LifeValueGrid';
 import { legendItems, lifeCellHint, lifeCellText, lifeWords, parseLifeCell, takesWords } from './lifeCells';
 import { datesText, formatLifeDay, periodBefore, periodInRange, rangeOf, rangeYears } from './lifeDates';
+import { heatOf, heatScaleOf } from './lifeHeat';
 import { lifeDefinitionSummary, metricCaption } from './lifeMetricSummary';
 import { earlierMetricOf } from './lifeSuccession';
 import { periodYear, yearPeriod } from './lifePeriods';
@@ -16,6 +18,7 @@ import { periodGrid } from './lifePeriodGrids';
 import { FIRST_LIFE_YEAR, lifeCellKey, lifeNumberFormat, type LifeCellValue } from './lifeValues';
 import type { LifeOutcome } from './useLife';
 import './LifeGrids.css';
+import './LifeScores.css';
 
 /** The years shown at first: this one and the two before, or back to the first one with a value. */
 const YEARS_SHOWN = 3;
@@ -39,6 +42,7 @@ interface LifeValuesSectionProps {
  * period does not apply. Each cell reads and shows its metric's type: a number, a duration, yes or no, an option, a
  * trend or a text. Periods outside a metric's dates (and its area's) are greyed, as they are not missing; before a
  * metric starts, the values of the metric it succeeds show greyed in their own words, when it was tracked as often.
+ * Values on a scale take its heatmap colours, explained once above the grids.
  */
 function LifeValuesSection({ area, metrics, values, language, onSave, onReport, t }: LifeValuesSectionProps) {
   const today = writersToday();
@@ -59,6 +63,10 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
   const items = new Map(active.map((metric) => [metric.id, legendItems(metric, words, format)]));
   const ranges = new Map(active.map((metric) => [metric.id, rangeOf(area, metric)]));
   const earlier = new Map(active.map((metric) => [metric.id, earlierMetricOf(metric, metrics)]));
+  const heatScales = useMemo(() => {
+    const recorded = (metric: LifeMetric) => [...values.values()].flatMap((value) => (value.metricId === metric.id && value.value !== null ? [value.value] : []));
+    return new Map(metrics.map((metric) => [metric.id, heatScaleOf(metric, recorded(metric))]));
+  }, [metrics, values]);
   const notesOf = (metric: LifeMetric): string[] => {
     const dates = datesText({ startsOn: ranges.get(metric.id)?.start ?? null, endsOn: ranges.get(metric.id)?.end ?? null }, language, t);
     const before = earlier.get(metric.id);
@@ -73,6 +81,7 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
     const own = [...values.values()].filter((value) => value.metricId === before.id).map((value) => periodYear(value.period));
     return own.length > 0 ? Math.max(firstYear, Math.min(...own)) : null;
   };
+  const heated = active.filter((metric) => heatScales.get(metric.id));
   const hasLegend = (metric: LifeMetric) => (items.get(metric.id)?.length ?? 0) > 0 || Boolean(metric.helpText) || notesOf(metric).length > 0;
 
   const cellOf = (metric: LifeMetric, period: string, label: string): GridCell => {
@@ -100,7 +109,7 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
         };
       }
     }
-    if (tracked) return base;
+    if (tracked) return { ...base, heat: saved && !saved.notApplicable ? heatOf(metric, heatScales.get(metric.id) ?? null, saved.value) : null };
     const note = t('lifeCellOutside');
     return saved ? { ...base, outside: true, note } : { ...base, readOnly: true, note, readOut: t('lifeCellOutsideRead', { cell: base.label }) };
   };
@@ -137,6 +146,7 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
         )}
       </div>
       {active.length === 0 ? <p className="life-empty">{t('lifeValuesEmpty')}</p> : <p className="life-muted">{t('lifeValuesHelp')}</p>}
+      {heated.length > 0 && <LifeHeatKey good={heated.some((metric) => metric.direction !== 'neutral')} scale={heated.some((metric) => metric.direction === 'neutral')} t={t} />}
       {daily.length > 0 && (
         <LifeDailyGrid
           metrics={daily}

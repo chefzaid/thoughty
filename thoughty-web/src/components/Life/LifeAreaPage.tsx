@@ -8,6 +8,7 @@ import { getPathForView } from '../../types';
 import { resolveLanguage } from '../../utils/language';
 import { datesText } from './lifeDates';
 import LifeMetricList from './LifeMetricList';
+import LifeScoresSection from './LifeScoresSection';
 import type { LifePageProps } from './LifeOverviewPage';
 import LifeSubAreas from './LifeSubAreas';
 import LifeValuesSection from './LifeValuesSection';
@@ -19,8 +20,8 @@ interface LifeAreaPageProps extends LifePageProps {
 }
 
 /**
- * `/life/<area>`: one area's sub-areas and metrics, set up here, and the grids of their values. The area's and each
- * metric's dates (their own, or a life era's) say which periods are tracked.
+ * `/life/<area>`: one area's sub-areas and metrics, set up here, the grids of their values, and their scores and charts.
+ * The area's and each metric's dates (their own, or a life era's) say which periods are tracked.
  */
 function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: LifeAreaPageProps) {
   const language = resolveLanguage(rawLanguage);
@@ -80,7 +81,10 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
           <button type="button" className="life-button" onClick={() => void values.refetch()}>{t('lifeRetry')}</button>
         </div>
       ) : values.data && (
-        <LifeValuesSection area={area} metrics={metrics} values={values.data} language={language} onSave={saveValue} onReport={report} t={t} />
+        <>
+          <LifeValuesSection area={area} metrics={metrics} values={values.data} language={language} onSave={saveValue} onReport={report} t={t} />
+          <LifeScoresSection area={area} metrics={metrics} values={values.data} language={language} t={t} />
+        </>
       )}
       <LifeMetricList
         metrics={metrics}
