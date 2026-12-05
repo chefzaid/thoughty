@@ -159,7 +159,7 @@ describeContract('life', (context) => {
     const applied = await call('POST /api/life/templates/apply', {
       as: alice, json: { language: 'fr', areas: [...lifeBasics, { key: 'work', metrics: [], newMetrics: [{ name: 'Trajets', type: 'number', frequency: 'month' }] }] }, status: 200,
     });
-    const added = applied.body as { areaIds: number[]; subAreaIds: number[]; metricIds: number[]; scaleIds: number[]; keptAreas: number; keptMetrics: number };
+    const added = applied.body as { areaIds: number[]; subAreaIds: number[]; metricIds: number[]; scaleIds: number[]; logIds: number[]; keptAreas: number; keptMetrics: number };
     expect(added).toMatchObject({ keptAreas: 1, keptMetrics: 0, subAreaIds: [expect.any(Number)] });
     expect(added.areaIds).toHaveLength(1);
     expect(added.metricIds).toHaveLength(3);
@@ -167,16 +167,16 @@ describeContract('life', (context) => {
     expect(added.scaleIds).toHaveLength(2);
     const scales = ((await call('GET /api/life/scales', { as: alice, status: 200 })).body as { scales: Array<{ name: string; metricCount: number }> }).scales;
     expect(scales.map((scale) => [scale.name, scale.metricCount])).toEqual([['Espoir', 1], ['Qualité', 1]]);
-    const created = { areaIds: added.areaIds, subAreaIds: added.subAreaIds, metricIds: added.metricIds, scaleIds: added.scaleIds };
+    const created = { areaIds: added.areaIds, subAreaIds: added.subAreaIds, metricIds: added.metricIds, scaleIds: added.scaleIds, logIds: added.logIds };
     const names = ((await call('GET /api/life/areas', { as: alice, status: 200 })).body as { areas: Area[] }).areas.map((area) => [area.name, area.metricCount]);
     expect(names.slice(-2)).toEqual([['vie', 2], ['Travail', 1]]);
     expect(((await call('GET /api/life/areas', { as: bob, status: 200 })).body as { areas: Area[] }).areas).toEqual([]);
     await call('POST /api/life/templates/apply', { as: alice, json: { language: 'fr', areas: [{ key: 'pets', metrics: [] }] }, status: 400, code: 'LIFE_TEMPLATE_UNKNOWN' });
 
     await expect(call('POST /api/life/templates/undo', { as: bob, json: created, status: 200 }).then((response) => response.body))
-      .resolves.toEqual({ removedAreas: 0, removedSubAreas: 0, removedMetrics: 0, removedScales: 0, keptMetrics: 0 });
+      .resolves.toEqual({ removedAreas: 0, removedSubAreas: 0, removedMetrics: 0, removedScales: 0, removedLogs: 0, keptMetrics: 0, keptLogs: 0 });
     const undone = await call('POST /api/life/templates/undo', { as: alice, json: created, status: 200 });
-    expect(undone.body).toEqual({ removedAreas: 1, removedSubAreas: 1, removedMetrics: 3, removedScales: 2, keptMetrics: 0 });
+    expect(undone.body).toEqual({ removedAreas: 1, removedSubAreas: 1, removedMetrics: 3, removedScales: 2, removedLogs: 0, keptMetrics: 0, keptLogs: 0 });
     const left = ((await call('GET /api/life/areas', { as: alice, status: 200 })).body as { areas: Area[] }).areas;
     expect(left.at(-1)).toMatchObject({ id: mine.id, metricCount: 0 });
     expect(left.map((area) => area.name)).not.toContain('Travail');
@@ -187,7 +187,7 @@ describeContract('life', (context) => {
     await call('POST /api/life/areas', { json: { name: 'Health' }, status: 401, code: 'UNAUTHORIZED' });
     await call('PUT /api/life/metrics/{id}/values/{period}', { params: { id: 1, period: '2026-01' }, json: { value: 1 }, status: 401, code: 'UNAUTHORIZED' });
     await call('GET /api/life/templates', { status: 401, code: 'UNAUTHORIZED' });
-    await call('POST /api/life/templates/undo', { json: { areaIds: [], subAreaIds: [], metricIds: [], scaleIds: [] }, status: 401, code: 'UNAUTHORIZED' });
+    await call('POST /api/life/templates/undo', { json: { areaIds: [], subAreaIds: [], metricIds: [], scaleIds: [], logIds: [] }, status: 401, code: 'UNAUTHORIZED' });
     await call('GET /api/life/scales', { status: 401, code: 'UNAUTHORIZED' });
     await call('POST /api/life/metrics/{id}/successor', { params: { id: 1 }, json: { name: 'Mood', type: 'rating', frequency: 'month', startsOn: '2026-03-01' }, status: 401, code: 'UNAUTHORIZED' });
   });

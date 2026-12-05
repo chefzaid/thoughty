@@ -13,8 +13,14 @@ import {
   LIFE_METRIC_NAME_MAX_LENGTH,
   LIFE_METRIC_UNIT_MAX_LENGTH,
   LIFE_SUB_AREA_LIMIT,
+  LIFE_LOG_FIELD_API_TYPES,
+  LIFE_LOG_FIELD_LIMIT,
+  LIFE_LOG_ICON_MAX_LENGTH,
+  LIFE_LOG_LIMIT,
+  LIFE_LOG_NAME_MAX_LENGTH,
 } from './dto';
 import { COLOR_PATTERN } from './dto/life-text';
+import { resolveFieldDefinition } from './life-log-fields';
 import { resolveDefinition } from './life-metric-definition';
 import {
   chooseLifeTemplateAreas,
@@ -30,9 +36,9 @@ const unique = (items: readonly string[]) => new Set(items.map((item) => item.to
 describe('the setup templates document', () => {
   const catalog: LifeTemplateCatalog = LIFE_TEMPLATE_CATALOG;
 
-  it('has a version and the eight areas of the example, each with a unique key', () => {
-    expect(catalog.version).toBeGreaterThanOrEqual(1);
-    expect(catalog.areas.map((area) => area.key)).toEqual(['life', 'health', 'work', 'passions', 'socials', 'workout', 'finances', 'assets']);
+  it('has a version and the eleven areas of the example, each with a unique key', () => {
+    expect(catalog.version).toBeGreaterThanOrEqual(4);
+    expect(catalog.areas.map((area) => area.key)).toEqual(['life', 'health', 'work', 'passions', 'socials', 'workout', 'finances', 'assets', 'travels', 'activities', 'goods']);
     expect(unique(catalog.templates.map((template) => template.key))).toBe(true);
   });
 
@@ -81,6 +87,26 @@ describe('the setup templates document', () => {
           type: metric.type, minValue: metric.minValue, maxValue: metric.maxValue, unit: metric.unit, labels: metric.labels,
         });
       }
+      expect(area.metrics.length + area.logs.length).toBeGreaterThan(0);
+      expect(area.logs.length).toBeLessThanOrEqual(LIFE_LOG_LIMIT);
+      expect(unique(area.logs.map((log) => log.name))).toBe(true);
+      expect(unique(area.logs.map((log) => log.key))).toBe(true);
+      for (const log of area.logs) {
+        expect(log.name.length).toBeGreaterThan(0);
+        expect(log.name.length).toBeLessThanOrEqual(LIFE_LOG_NAME_MAX_LENGTH);
+        expect(log.icon.length).toBeLessThanOrEqual(LIFE_LOG_ICON_MAX_LENGTH);
+        expect(log.fields.length).toBeLessThanOrEqual(LIFE_LOG_FIELD_LIMIT);
+        expect(unique(log.fields.map((field) => field.name))).toBe(true);
+        expect(unique(log.fields.map((field) => field.key))).toBe(true);
+        for (const field of log.fields) {
+          expect(field.name.length).toBeGreaterThan(0);
+          expect(field.name.length).toBeLessThanOrEqual(LIFE_LOG_NAME_MAX_LENGTH);
+          expect((field.unit ?? '').length).toBeLessThanOrEqual(LIFE_METRIC_UNIT_MAX_LENGTH);
+          expect(LIFE_LOG_FIELD_API_TYPES).toContain(field.type);
+          // Each field is one the API takes as it is
+          expect(resolveFieldDefinition(null, field)).toEqual({ type: field.type, minValue: field.minValue, maxValue: field.maxValue, unit: field.unit, labels: field.labels });
+        }
+      }
     }
   });
 
@@ -88,7 +114,7 @@ describe('the setup templates document', () => {
     const localized = localizeLifeTemplates('en');
     for (const template of localized.templates) {
       expect(() => chooseLifeTemplateAreas(localized, template.areas)).not.toThrow();
-      expect(template.areas.every((choice) => choice.metrics.length > 0)).toBe(true);
+      expect(template.areas.every((choice) => choice.metrics.length + (choice.logs ?? []).length > 0)).toBe(true);
     }
   });
 });
@@ -103,6 +129,16 @@ describe('localizeLifeTemplates', () => {
     expect(french.areas.find((area) => area.key === 'finances')?.metrics[0]).toMatchObject({ name: 'Revenus', unit: '€', labels: [] });
     expect(localizeLifeTemplates('en').areas.find((area) => area.key === 'workout')?.metrics.find((metric) => metric.key === 'weight'))
       .toMatchObject({ unit: 'kg', minValue: 0, maxValue: 500, helpText: null, subArea: 'body' });
+  });
+
+  it('writes a log’s fields with a rating’s scale, a choice’s options and an amount in the language’s currency', () => {
+    const trips = localizeLifeTemplates('es').areas.find((area) => area.key === 'travels')?.logs[0];
+    expect(trips).toMatchObject({ key: 'trips', name: 'Escapadas', icon: '🧳' });
+    const field = (key: string) => trips?.fields.find((item) => item.key === key);
+    expect(field('expenses')).toEqual({ key: 'expenses', name: 'Gastos', type: 'money', minValue: 0, maxValue: null, unit: '€', labels: [] });
+    expect(field('rating')).toMatchObject({ type: 'rating', minValue: 1, maxValue: 5, labels: expect.arrayContaining([{ value: 5, label: 'Excelente' }]) });
+    expect(field('company')?.labels).toEqual([{ value: 1, label: 'Solo' }, { value: 2, label: 'En pareja' }, { value: 3, label: 'Con amigos' }, { value: 4, label: 'En familia' }]);
+    expect(field('country')).toMatchObject({ type: 'text', unit: null, labels: [] });
   });
 
   it('gives a choice its options keyed from 1, the fixed scales their range, and keeps a duration’s unit of time as the API names it', () => {
@@ -121,7 +157,9 @@ describe('localizeLifeTemplates', () => {
     const example = lifeTemplateChoices(english, 'full-example');
     expect(example.map((choice) => choice.key)).toEqual(english.areas.map((area) => area.key));
     expect(example[0].metrics).toEqual(english.areas[0].metrics.map((metric) => metric.key));
-    expect(lifeTemplateChoices(english, 'life-basics')).toEqual([{ key: 'life', metrics: ['happiness', 'outlook-general'] }]);
+    expect(example.find((choice) => choice.key === 'activities')?.logs).toEqual(['festivals', 'books']);
+    expect(lifeTemplateChoices(english, 'life-basics')).toEqual([{ key: 'life', metrics: ['happiness', 'outlook-general'], logs: [] }]);
+    expect(lifeTemplateChoices(english, 'socials-basics')[0].logs).toEqual([]);
   });
 
   it('reads an unknown unit key as the unit itself and an area without metrics in a template as none', () => {
@@ -134,7 +172,8 @@ describe('localizeLifeTemplates', () => {
     };
     const localized = localizeLifeTemplates('es', tiny);
     expect(localized.areas[0].metrics[0]).toMatchObject({ unit: 'km', minValue: null, maxValue: null });
-    expect(localized.templates[0].areas).toEqual([{ key: 'missing', metrics: [] }]);
+    expect(localized.templates[0].areas).toEqual([{ key: 'missing', metrics: [], logs: [] }]);
+    expect(localized.areas[0].logs).toEqual([]);
   });
 });
 
@@ -154,6 +193,7 @@ describe('chooseLifeTemplateAreas', () => {
     const attempt = (work: () => unknown) => new Promise((resolve, reject) => { try { resolve(work()); } catch (error) { reject(error); } });
     await expectApiError(attempt(() => chooseLifeTemplateAreas(english, [{ key: 'pets', metrics: [] }])), BadRequestException, 'LIFE_TEMPLATE_UNKNOWN');
     await expectApiError(attempt(() => chooseLifeTemplateAreas(english, [{ key: 'life', metrics: ['weight'] }])), BadRequestException, 'LIFE_TEMPLATE_UNKNOWN');
+    await expectApiError(attempt(() => chooseLifeTemplateAreas(english, [{ key: 'life', metrics: [], logs: ['trips'] }])), BadRequestException, 'LIFE_TEMPLATE_UNKNOWN');
     await expectApiError(attempt(() => lifeTemplateChoices(english, 'nope')), BadRequestException, 'LIFE_TEMPLATE_UNKNOWN');
   });
 });

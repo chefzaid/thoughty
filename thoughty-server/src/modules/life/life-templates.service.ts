@@ -2,10 +2,11 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
-import { LifeArea, LifeMetric, LifeScale, LifeSubArea } from '@/database/entities';
+import { LifeArea, LifeLog, LifeLogField, LifeMetric, LifeScale, LifeSubArea } from '@/database/entities';
 import {
   ApplyLifeTemplateDto,
   LIFE_AREA_LIMIT,
+  LIFE_LOG_LIMIT,
   LIFE_METRIC_LIMIT,
   LIFE_SCALE_LIMIT,
   LIFE_SUB_AREA_LIMIT,
@@ -14,6 +15,8 @@ import {
   LifeTemplateUndoResponseDto,
   NewLifeTemplateMetricDto,
 } from './dto';
+import { resolveFieldDefinition } from './life-log-fields';
+import { storedFieldDefinition } from './life-logs.service';
 import { resolveDefinition } from './life-metric-definition';
 import { storedDefinition } from './life-metrics.service';
 import {
@@ -50,7 +53,7 @@ interface ScalePresets {
 /** Names are matched as the database's unique indexes compare them: ignoring case. */
 const nameKey = (name: string) => name.toLowerCase();
 
-const limitReached = (code: 'LIFE_AREA_LIMIT_REACHED' | 'LIFE_SUB_AREA_LIMIT_REACHED' | 'LIFE_METRIC_LIMIT_REACHED', limit: number) =>
+const limitReached = (code: 'LIFE_AREA_LIMIT_REACHED' | 'LIFE_SUB_AREA_LIMIT_REACHED' | 'LIFE_METRIC_LIMIT_REACHED' | 'LIFE_LOG_LIMIT_REACHED', limit: number) =>
   apiError(BadRequestException, code, `The template would go past the limit (${limit})`);
 
 /**
@@ -91,7 +94,7 @@ export class LifeTemplatesService {
       const missing = chosen.filter((area) => !existing.has(nameKey(area.name)));
       if (existing.size + missing.length > LIFE_AREA_LIMIT) throw limitReached('LIFE_AREA_LIMIT_REACHED', LIFE_AREA_LIMIT);
 
-      const result: LifeTemplateApplyResponseDto = { areaIds: [], subAreaIds: [], metricIds: [], scaleIds: [], keptAreas: 0, keptMetrics: 0 };
+      const result: LifeTemplateApplyResponseDto = { areaIds: [], subAreaIds: [], metricIds: [], scaleIds: [], logIds: [], keptAreas: 0, keptMetrics: 0, keptLogs: 0 };
       await lockList(manager, 'life_scales', userId);
       const scales = await manager.getRepository(LifeScale).find({ where: { userId } });
       const presets: ScalePresets = { byName: new Map(scales.map((scale) => [nameKey(scale.name), scale])), count: scales.length };
@@ -112,6 +115,7 @@ export class LifeTemplatesService {
           ...(added.get(area.key) ?? []).map((metric) => ({ ...metric, subArea: null, helpText: null, direction: 'higher' as const })),
         ];
         await this.fillArea(manager, { userId, areaId, presets }, drafts, result);
+        await addLogs(manager, areaId, area.logs, result);
       }
       return result;
     });
@@ -197,9 +201,9 @@ export class LifeTemplatesService {
   }
 
   /**
-   * Takes back what applying a template created, among the writer's own: its metrics still without values, then its
-   * sub-areas and areas left with no metric, and its scale presets no metric uses. Anything that holds something
-   * recorded or added since stays.
+   * Takes back what applying a template created, among the writer's own: its metrics still without values and its logs
+   * still without items, then its sub-areas and areas left with no metric or log, and its scale presets no metric uses.
+   * Anything that holds something recorded or added since stays.
    */
   async undo(userId: number, dto: LifeTemplateAddedDto): Promise<LifeTemplateUndoResponseDto> {
     return this.areaRepository.manager.transaction(async (manager) => {
@@ -215,6 +219,17 @@ export class LifeTemplatesService {
             AND NOT EXISTS (SELECT 1 FROM life_metric_values v WHERE v.metric_id = m.id)`,
         [dto.metricIds, userId],
       )) as [unknown[], number];
+      const [{ keptLogs }] = (await manager.query(
+        `SELECT COUNT(*)::int AS "keptLogs" FROM life_logs l JOIN life_areas a ON a.id = l.area_id
+          WHERE l.id = ANY($1::int[]) AND a.user_id = $2 AND EXISTS (SELECT 1 FROM life_log_items i WHERE i.log_id = l.id)`,
+        [dto.logIds, userId],
+      )) as { keptLogs: number }[];
+      const [, removedLogs] = (await manager.query(
+        `DELETE FROM life_logs l USING life_areas a
+          WHERE l.id = ANY($1::int[]) AND a.id = l.area_id AND a.user_id = $2
+            AND NOT EXISTS (SELECT 1 FROM life_log_items i WHERE i.log_id = l.id)`,
+        [dto.logIds, userId],
+      )) as [unknown[], number];
       const [, removedSubAreas] = (await manager.query(
         `DELETE FROM life_sub_areas s USING life_areas a
           WHERE s.id = ANY($1::int[]) AND a.id = s.area_id AND a.user_id = $2
@@ -225,7 +240,8 @@ export class LifeTemplatesService {
         `DELETE FROM life_areas a
           WHERE a.id = ANY($1::int[]) AND a.user_id = $2
             AND NOT EXISTS (SELECT 1 FROM life_metrics m WHERE m.area_id = a.id)
-            AND NOT EXISTS (SELECT 1 FROM life_sub_areas s WHERE s.area_id = a.id)`,
+            AND NOT EXISTS (SELECT 1 FROM life_sub_areas s WHERE s.area_id = a.id)
+            AND NOT EXISTS (SELECT 1 FROM life_logs l WHERE l.area_id = a.id)`,
         [dto.areaIds, userId],
       )) as [unknown[], number];
       const [, removedScales] = (await manager.query(
@@ -234,7 +250,31 @@ export class LifeTemplatesService {
             AND NOT EXISTS (SELECT 1 FROM life_metrics m WHERE m.scale_id = s.id)`,
         [dto.scaleIds, userId],
       )) as [unknown[], number];
-      return { removedAreas, removedSubAreas, removedMetrics, removedScales, keptMetrics: kept };
+      return { removedAreas, removedSubAreas, removedMetrics, removedScales, removedLogs, keptMetrics: kept, keptLogs };
     });
+  }
+}
+
+/**
+ * Adds to one area the template's logs it does not have yet by name, each with its fields; a log the writer has is kept
+ * as it is. The area's log limit holds for the whole (`400 LIFE_LOG_LIMIT_REACHED`).
+ */
+async function addLogs(manager: EntityManager, areaId: number, logs: LifeTemplateArea['logs'], result: LifeTemplateApplyResponseDto): Promise<void> {
+  if (logs.length === 0) return;
+  await lockList(manager, 'life_logs', areaId);
+  const repository = manager.getRepository(LifeLog);
+  const existing = await repository.find({ where: { areaId }, select: { id: true, name: true } });
+  const taken = new Set(existing.map((log) => nameKey(log.name)));
+  const missing = logs.filter((log) => !taken.has(nameKey(log.name)));
+  result.keptLogs += logs.length - missing.length;
+  if (existing.length + missing.length > LIFE_LOG_LIMIT) throw limitReached('LIFE_LOG_LIMIT_REACHED', LIFE_LOG_LIMIT);
+  let position = await nextPosition(manager, 'life_logs', 'area_id', areaId);
+  const fields = manager.getRepository(LifeLogField);
+  for (const log of missing) {
+    const created = await repository.save(repository.create({ areaId, name: log.name, icon: log.icon, position: position++, archivedAt: null }));
+    await fields.save(log.fields.map((field, index) => fields.create({
+      logId: created.id, name: field.name, position: index, ...storedFieldDefinition(resolveFieldDefinition(null, field)),
+    })));
+    result.logIds.push(created.id);
   }
 }

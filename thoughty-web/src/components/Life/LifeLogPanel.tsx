@@ -1,0 +1,179 @@
+import { useId, useState } from 'react';
+
+import ConfirmModal from '../ConfirmModal/ConfirmModal';
+import type { LifeLog, LifeLogItem, LifeLogItemDraft } from '../../services/api';
+import type { TranslationFunction } from '../../types';
+import { lifeWords } from './lifeCells';
+import LifeLogCards from './LifeLogCards';
+import LifeLogItemForm from './LifeLogItemForm';
+import LifeLogMatrixView from './LifeLogMatrixView';
+import LifeLogSettings from './LifeLogSettings';
+import LifeLogTable from './LifeLogTable';
+import { filterLogItems, groupLogItems, LIFE_LOG_STATUSES, LIFE_LOG_STATUS_KEYS, type LifeLogFilter } from './lifeLogs';
+import { useLifeLogItems, type LifeLogActions } from './useLifeLogs';
+
+type LogView = 'table' | 'cards' | 'matrix';
+const VIEWS: readonly { view: LogView; key: string; icon: string }[] = [
+  { view: 'table', key: 'lifeLogViewTable', icon: 'codicon-table' },
+  { view: 'cards', key: 'lifeLogViewCards', icon: 'codicon-preview' },
+  { view: 'matrix', key: 'lifeLogViewMatrix', icon: 'codicon-calendar' },
+];
+
+interface LifeLogPanelProps {
+  readonly log: LifeLog;
+  readonly fieldLimit: number;
+  readonly actions: LifeLogActions;
+  readonly language: string;
+  readonly onReport: (outcome: string | null, done: string) => void;
+  readonly onDeleted: () => void;
+  readonly theme: 'light' | 'dark';
+  readonly t: TranslationFunction;
+}
+
+/**
+ * One log: its items as a table, as cards or as the year × month matrix, narrowed to a status (the wishlist among
+ * them) and grouped by a choice field (a bucket list by region); an item added or changed in its form; and the log's
+ * settings. An archived log's items stay as they are.
+ */
+function LifeLogPanel({ log, fieldLimit, actions, language, onReport, onDeleted, theme, t }: LifeLogPanelProps) {
+  const id = useId();
+  const items = useLifeLogItems(log.id);
+  const words = lifeWords(t);
+  const [view, setView] = useState<LogView>('table');
+  const [filter, setFilter] = useState<LifeLogFilter>('all');
+  const [groupBy, setGroupBy] = useState('');
+  const [form, setForm] = useState<'add' | LifeLogItem | null>(null);
+  const [settings, setSettings] = useState(false);
+  const [pendingItem, setPendingItem] = useState<LifeLogItem | null>(null);
+  const [pendingLog, setPendingLog] = useState(false);
+  const choices = log.fields.filter((field) => field.type === 'choice');
+  const groupField = choices.find((field) => String(field.id) === groupBy) ?? null;
+  const editable = !log.archived;
+
+  const saveItem = async (draft: LifeLogItemDraft, item?: LifeLogItem): Promise<string | null> => {
+    const outcome = item ? await actions.updateItem(log.id, item.id, draft) : await actions.createItem(log.id, draft);
+    if (outcome) return t(outcome);
+    setForm(null);
+    onReport(null, t(item ? 'lifeLogItemSaved' : 'lifeLogItemAdded', { title: draft.title ?? '' }));
+    return null;
+  };
+  const shown = filterLogItems(items.data?.items ?? [], filter);
+  const viewProps = {
+    log,
+    groups: groupLogItems(shown, groupField, t),
+    words,
+    language,
+    onEdit: editable ? (item: LifeLogItem) => setForm(item) : null,
+    onDelete: editable ? setPendingItem : null,
+    t,
+  };
+
+  return (
+    <div className="life-log-panel" role="region" aria-labelledby={`${id}-title`}>
+      <div className="life-section-header">
+        <h3 id={`${id}-title`} className="life-group-title"><span aria-hidden="true">{log.icon || '🗂️'}</span> {log.name}</h3>
+        <div className="life-card-actions">
+          {editable && form === null && (
+            <button type="button" className="life-button life-button--primary" onClick={() => setForm('add')}>
+              <span className="codicon codicon-add" aria-hidden="true" /> {t('lifeLogItemAddButton')}
+            </button>
+          )}
+          <button type="button" className="life-button" aria-expanded={settings} onClick={() => setSettings((open) => !open)}>
+            <span className="codicon codicon-settings-gear" aria-hidden="true" /> {t('lifeLogSettings')}
+          </button>
+          <button type="button" className="life-button" onClick={() => void actions.updateLog(log.id, { archived: !log.archived }).then((outcome) => onReport(outcome, t(log.archived ? 'lifeLogRestored' : 'lifeLogArchived', { name: log.name })))}>
+            {t(log.archived ? 'lifeRestore' : 'lifeArchive')}
+          </button>
+          <button type="button" className="life-icon-button life-danger" onClick={() => setPendingLog(true)} aria-label={t('lifeDeleteNamed', { name: log.name })} title={t('lifeDelete')}>
+            <span className="codicon codicon-trash" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      {log.archived && <p className="life-muted">{t('lifeLogArchivedNote')}</p>}
+      {settings && <LifeLogSettings log={log} fieldLimit={fieldLimit} actions={actions} language={language} onReport={onReport} onClose={() => setSettings(false)} theme={theme} t={t} />}
+      {form !== null && (
+        <LifeLogItemForm
+          key={form === 'add' ? 'add' : form.id}
+          log={log}
+          item={form === 'add' ? undefined : form}
+          initialStatus={filter === 'all' || filter === 'logged' ? 'done' : filter}
+          language={language}
+          onSubmit={(draft) => saveItem(draft, form === 'add' ? undefined : form)}
+          onCancel={() => setForm(null)}
+          t={t}
+        />
+      )}
+
+      <div className="life-log-toolbar">
+        <div className="life-log-views" role="group" aria-label={t('lifeLogViews')}>
+          {VIEWS.map((option) => (
+            <button key={option.view} type="button" className="life-button" aria-pressed={view === option.view} onClick={() => setView(option.view)}>
+              <span className={`codicon ${option.icon}`} aria-hidden="true" /> {t(option.key)}
+            </button>
+          ))}
+        </div>
+        {view !== 'matrix' && (
+          <>
+            <label className="life-field" htmlFor={`${id}-filter`}>
+              <span>{t('lifeLogShow')}</span>
+              <select id={`${id}-filter`} className="life-input" value={filter} onChange={(event) => setFilter(event.target.value as LifeLogFilter)}>
+                <option value="all">{t('lifeLogShowAll')}</option>
+                <option value="logged">{t('lifeLogShowLogged')}</option>
+                {LIFE_LOG_STATUSES.map((status) => <option key={status} value={status}>{t(LIFE_LOG_STATUS_KEYS[status])}</option>)}
+              </select>
+            </label>
+            {choices.length > 0 && (
+              <label className="life-field" htmlFor={`${id}-group`}>
+                <span>{t('lifeLogGroupBy')}</span>
+                <select id={`${id}-group`} className="life-input" value={groupBy} onChange={(event) => setGroupBy(event.target.value)}>
+                  <option value="">{t('lifeLogGroupByNone')}</option>
+                  {choices.map((field) => <option key={field.id} value={String(field.id)}>{field.name}</option>)}
+                </select>
+              </label>
+            )}
+          </>
+        )}
+      </div>
+
+      {items.isError && <p className="life-error" role="alert">{t('lifeLoadFailed')}</p>}
+      {items.isPending && <p className="life-muted" role="status">{t('lifeLoading')}</p>}
+      {items.data && view === 'matrix' && <LifeLogMatrixView log={log} items={items.data.items} language={language} t={t} />}
+      {items.data && view !== 'matrix' && shown.length === 0 && (
+        <p className="life-empty">{t(items.data.items.length === 0 ? 'lifeLogItemsEmpty' : 'lifeLogItemsNoneShown')}</p>
+      )}
+      {items.data && view === 'table' && shown.length > 0 && <LifeLogTable {...viewProps} />}
+      {items.data && view === 'cards' && shown.length > 0 && <LifeLogCards {...viewProps} />}
+
+      <ConfirmModal
+        isOpen={pendingItem !== null}
+        onClose={() => setPendingItem(null)}
+        onConfirm={() => {
+          const item = pendingItem;
+          setPendingItem(null);
+          if (item) void actions.deleteItem(log.id, item.id).then((outcome) => onReport(outcome, t('lifeLogItemDeleted', { title: item.title })));
+        }}
+        title={t('lifeLogItemDeleteTitle', { title: pendingItem?.title ?? '' })}
+        message={t('lifeLogItemDeleteMessage')}
+        theme={theme}
+        t={t}
+      />
+      <ConfirmModal
+        isOpen={pendingLog}
+        onClose={() => setPendingLog(false)}
+        onConfirm={() => {
+          setPendingLog(false);
+          void actions.deleteLog(log.id).then((outcome) => {
+            onReport(outcome, t('lifeLogDeleted', { name: log.name }));
+            if (!outcome) onDeleted();
+          });
+        }}
+        title={t('lifeLogDeleteTitle', { name: log.name })}
+        message={t(log.itemCount > 0 ? 'lifeLogDeleteItemsMessage' : 'lifeLogDeleteMessage')}
+        theme={theme}
+        t={t}
+      />
+    </div>
+  );
+}
+
+export default LifeLogPanel;

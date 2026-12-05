@@ -58,10 +58,15 @@ describePostgres('Development seed on a migrated database', () => {
       (SELECT COUNT(*) FROM life_scales WHERE user_id = 1) AS scales,
       (SELECT COUNT(*) FROM life_metrics WHERE scale_id IS NOT NULL) AS scaled,
       (SELECT COUNT(*) FROM life_metrics WHERE replaces_metric_id IS NOT NULL) AS successors,
-      (SELECT COUNT(*) FROM life_metrics WHERE ends_on IS NOT NULL AND archived_at IS NULL) AS ended`);
+      (SELECT COUNT(*) FROM life_metrics WHERE ends_on IS NOT NULL AND archived_at IS NULL) AS ended,
+      (SELECT COUNT(*) FROM life_logs) AS logs,
+      (SELECT COUNT(*) FROM life_log_items) AS items,
+      (SELECT COUNT(*) FROM life_log_items WHERE status = 'wishlist') AS wishes,
+      (SELECT COUNT(*) FROM life_log_item_values WHERE choice_value IS NOT NULL) AS item_choices,
+      (SELECT COUNT(*) FROM life_log_item_values WHERE number_value IS NOT NULL) AS item_numbers`);
     expect(Number(counts.entries)).toBeGreaterThan(5000);
     expect(Number(counts.follows)).toBeGreaterThan(0);
-    expect(Number(counts.areas)).toBe(8);
+    expect(Number(counts.areas)).toBe(11);
     expect(Number(counts.life_values)).toBeGreaterThan(1000);
     expect(Number(counts.choices)).toBeGreaterThan(0);
     expect(Number(counts.texts)).toBeGreaterThan(0);
@@ -70,5 +75,11 @@ describePostgres('Development seed on a migrated database', () => {
     expect(Number(counts.scaled)).toBeGreaterThan(10);
     expect(Number(counts.successors)).toBe(1);
     expect(Number(counts.ended)).toBe(1);
+    // Slice 6: the example's five logs hold items, wishes among them, with choices and amounts
+    expect(Number(counts.logs)).toBe(5);
+    expect(Number(counts.items)).toBeGreaterThan(100);
+    expect(Number(counts.wishes)).toBeGreaterThan(5);
+    expect(Number(counts.item_choices)).toBeGreaterThan(0);
+    expect(Number(counts.item_numbers)).toBeGreaterThan(0);
   }, SEED_TIMEOUT_MS + 60_000);
 });

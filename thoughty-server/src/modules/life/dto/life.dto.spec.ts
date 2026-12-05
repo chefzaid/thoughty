@@ -132,8 +132,8 @@ describe('life template DTOs', () => {
   });
 
   it('takes back whole ids only', async () => {
-    await expect(invalidPropertiesLikeApi(LifeTemplateAddedDto, { areaIds: [1], subAreaIds: [], metricIds: [2, 3], scaleIds: [] })).resolves.toEqual([]);
-    await expect(invalidPropertiesLikeApi(LifeTemplateAddedDto, { areaIds: ['one'], subAreaIds: [], metricIds: [1.5], scaleIds: [] })).resolves.toEqual(['areaIds', 'metricIds']);
+    await expect(invalidPropertiesLikeApi(LifeTemplateAddedDto, { areaIds: [1], subAreaIds: [], metricIds: [2, 3], scaleIds: [], logIds: [4] })).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(LifeTemplateAddedDto, { areaIds: ['one'], subAreaIds: [], metricIds: [1.5], scaleIds: [], logIds: ['two'] })).resolves.toEqual(['areaIds', 'metricIds', 'logIds']);
   });
 });
 

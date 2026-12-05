@@ -32,6 +32,9 @@ the names it lists).
 | memoir, guided memoir | mémoires, mémoires guidées | memorias, memorias guiadas |
 | Not this week (memoir) | Pas cette semaine | Esta semana no |
 | life era | période de vie | etapa de la vida |
+| Life tracking, area, metric | Suivi de vie, domaine, indicateur | Seguimiento vital, ámbito, indicador |
+| log (Life tracking), item | carnet, élément | registro, elemento |
+| wishlist (a log item's status) | envie | deseo |
 | recycle bin | corbeille | papelera |
 | feed, public feed | fil public | feed, feed público |
 | Following (feed tab) | Abonnements | Siguiendo |

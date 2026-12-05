@@ -39,7 +39,7 @@ test.describe('Life tracking setup', () => {
     await goToView(page, 'Life tracking');
 
     await expect(page.getByRole('heading', { level: 2, name: 'Choose where to start' })).toBeVisible();
-    await expect(page.getByRole('radio')).toHaveCount(8);
+    await expect(page.getByRole('radio')).toHaveCount(9);
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Next: choose the metrics' }).click();
     await expect(page.getByRole('alert')).toHaveText('Choose a template, or choose the areas yourself.');
@@ -85,13 +85,17 @@ test.describe('Life tracking setup', () => {
     await page.getByRole('button', { name: 'Next: choose the metrics' }).click();
     const work = page.getByRole('group', { name: 'Work' });
     await expect(work.getByText('You have this area: only its missing metrics are added.')).toBeVisible();
-    await expect(page.getByRole('group')).toHaveCount(8);
+    await expect(page.getByRole('group')).toHaveCount(11);
+    // The example's logs come with their areas (slice 6)
+    await expect(page.getByRole('group', { name: 'Travels' }).getByRole('checkbox', { name: /Trips/ })).toBeChecked();
+    await expect(page.getByText('Chosen: 11 areas, 81 metrics. And 5 logs.')).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Start tracking' }).click();
 
     await expect(page).toHaveURL(/\/life$/);
     await expect(page.getByText('Already yours and kept as they were: 1 area, 1 metric.')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Areas' }).getByRole('link')).toHaveText(['Work', 'Life', 'Health', 'Passions', 'Socials', 'Workout', 'Finances', 'Assets']);
+    await expect(page.getByRole('region', { name: 'Areas' }).getByRole('link')).toHaveText(['Work', 'Life', 'Health', 'Passions', 'Socials', 'Workout', 'Finances', 'Assets', 'Travels', 'Activities', 'Goods']);
+    expect(state.life.logs.map((log) => log.name)).toEqual(['Past relationships', 'Trips', 'Festivals', 'Books', 'Purchases']);
     const kept = state.life.metrics.filter((metric) => metric.areaId === 1);
     expect(kept[0]).toMatchObject({ id: 1, name: 'Stress', type: 'number', unit: 'h' });
     expect(kept.map((metric) => metric.name)).toEqual(['Stress', 'Productivity', 'Satisfaction', 'Confidence', 'Learning', 'Coding']);

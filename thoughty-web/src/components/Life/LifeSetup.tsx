@@ -7,6 +7,7 @@ import {
   addOwnMetric,
   applicationOf,
   chooseArea,
+  chooseLog,
   chooseMetric,
   EMPTY_LIFE_SETUP,
   removeOwnMetric,
@@ -131,6 +132,7 @@ function LifeSetup({ language, ownedAreaNames, onApplied, onCancel, t }: LifeSet
           error={error}
           titleRef={metricsRef}
           onChooseMetric={(area, key, chosen) => setSelection(chooseMetric(selection, area, key, chosen))}
+          onChooseLog={(area, key, chosen) => setSelection(chooseLog(selection, area, key, chosen))}
           onAddOwn={addOwn}
           onRemoveOwn={removeOwn}
           onBack={() => go('start')}

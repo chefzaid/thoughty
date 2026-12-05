@@ -7,6 +7,7 @@ import { LIFE_METRIC_DIRECTIONS, type LifeMetricDirection } from '@/database/ent
 import { LIFE_TEMPLATE_LANGUAGES, type LifeTemplateLanguage } from '../life-template-catalog';
 import { LIFE_AREA_LIMIT, LIFE_SUB_AREA_LIMIT } from './life-areas.dto';
 import { LIFE_SCALE_LIMIT } from './life-scales.dto';
+import { LIFE_LOG_FIELD_API_TYPES, LIFE_LOG_LIMIT, type LifeLogFieldApiType } from './life-logs.dto';
 import {
   LIFE_METRIC_API_FREQUENCIES,
   LIFE_METRIC_API_TYPES,
@@ -82,6 +83,43 @@ export class LifeTemplateSubAreaDto {
   name!: string;
 }
 
+export class LifeTemplateLogFieldDto {
+  @ApiProperty({ example: 'country' })
+  key!: string;
+
+  @ApiProperty({ example: 'Country' })
+  name!: string;
+
+  @ApiProperty({ enum: LIFE_LOG_FIELD_API_TYPES, example: 'text' })
+  type!: LifeLogFieldApiType;
+
+  @ApiProperty({ type: Number, format: 'double', nullable: true, example: null })
+  minValue!: number | null;
+
+  @ApiProperty({ type: Number, format: 'double', nullable: true, example: null })
+  maxValue!: number | null;
+
+  @ApiProperty({ type: String, nullable: true, example: null, description: 'A number’s unit, or an amount’s currency' })
+  unit!: string | null;
+
+  @ApiProperty({ type: [LifeMetricLabelDto], description: 'A rating’s words or a choice’s options, by value' })
+  labels!: LifeMetricLabelDto[];
+}
+
+export class LifeTemplateLogDto {
+  @ApiProperty({ example: 'trips', description: 'Its key in the catalogue' })
+  key!: string;
+
+  @ApiProperty({ example: 'Trips' })
+  name!: string;
+
+  @ApiProperty({ example: '🧳' })
+  icon!: string;
+
+  @ApiProperty({ type: [LifeTemplateLogFieldDto] })
+  fields!: LifeTemplateLogFieldDto[];
+}
+
 export class LifeTemplateAreaDto {
   @ApiProperty({ example: 'life', description: 'Its key in the catalogue' })
   key!: string;
@@ -103,6 +141,9 @@ export class LifeTemplateAreaDto {
 
   @ApiProperty({ type: [LifeTemplateMetricDto] })
   metrics!: LifeTemplateMetricDto[];
+
+  @ApiProperty({ type: [LifeTemplateLogDto], description: 'Its ready-made logs, each with its fields' })
+  logs!: LifeTemplateLogDto[];
 }
 
 export class LifeTemplateAreaChoiceDto {
@@ -117,6 +158,14 @@ export class LifeTemplateAreaChoiceDto {
   @IsString({ each: true })
   @Matches(KEY, { each: true })
   metrics!: string[];
+
+  @ApiProperty({ type: [String], required: false, example: ['trips'], description: 'The keys of the area’s logs chosen; none when left out' })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(LIFE_LOG_LIMIT)
+  @IsString({ each: true })
+  @Matches(KEY, { each: true })
+  logs?: string[];
 }
 
 export class LifeTemplateDto {
@@ -132,7 +181,7 @@ export class LifeTemplateDto {
   @ApiProperty({ example: 'Happiness each month and your outlook each year.' })
   description!: string;
 
-  @ApiProperty({ type: [LifeTemplateAreaChoiceDto], description: 'The areas it adds, each with the metrics it adds in it' })
+  @ApiProperty({ type: [LifeTemplateAreaChoiceDto], description: 'The areas it adds, each with the metrics and logs it adds in it' })
   areas!: LifeTemplateAreaChoiceDto[];
 }
 
@@ -208,6 +257,9 @@ export class LifeTemplateAddedDto {
 
   @ids([2], 'Scale presets it created', LIFE_SCALE_LIMIT)
   scaleIds!: number[];
+
+  @ids([4], 'Logs it created, with their fields', LIFE_AREA_LIMIT * LIFE_LOG_LIMIT)
+  logIds!: number[];
 }
 
 export class LifeTemplateApplyResponseDto extends LifeTemplateAddedDto {
@@ -216,6 +268,9 @@ export class LifeTemplateApplyResponseDto extends LifeTemplateAddedDto {
 
   @ApiProperty({ example: 2, description: 'Metrics chosen that the writer already had, left as they are' })
   keptMetrics!: number;
+
+  @ApiProperty({ example: 0, description: 'Logs chosen that the writer already had in the area, left as they are' })
+  keptLogs!: number;
 }
 
 export class LifeTemplateUndoResponseDto {
@@ -231,6 +286,12 @@ export class LifeTemplateUndoResponseDto {
   @ApiProperty({ example: 1, description: 'Scale presets it created that no metric uses any more' })
   removedScales!: number;
 
+  @ApiProperty({ example: 1, description: 'Logs it created that hold no item' })
+  removedLogs!: number;
+
   @ApiProperty({ example: 0, description: 'Metrics kept because values were recorded in them since' })
   keptMetrics!: number;
+
+  @ApiProperty({ example: 0, description: 'Logs kept because items were added to them since' })
+  keptLogs!: number;
 }

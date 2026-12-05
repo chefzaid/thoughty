@@ -11,7 +11,7 @@ const service = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service.current }));
 
 let life: ReturnType<typeof lifeServiceMock>;
-const applied = { areaIds: [1], subAreaIds: [4], metricIds: [6, 7, 8], keptAreas: 0, keptMetrics: 0 };
+const applied = { areaIds: [1], subAreaIds: [4], metricIds: [6, 7, 8], scaleIds: [], logIds: [], keptAreas: 0, keptMetrics: 0, keptLogs: 0 };
 
 const renderPages = (path: string) => renderLife(
   <Routes>
@@ -28,7 +28,7 @@ describe('Life tracking setup', () => {
     life.areas.mockResolvedValue(ok({ areas: [], limit: 50 }));
     life.templates.mockResolvedValue(ok(templateCatalog()));
     life.applyTemplate.mockResolvedValue(ok(applied));
-    life.undoTemplate.mockResolvedValue(ok({ removedAreas: 1, removedSubAreas: 1, removedMetrics: 3, keptMetrics: 0 }));
+    life.undoTemplate.mockResolvedValue(ok({ removedAreas: 1, removedSubAreas: 1, removedMetrics: 3, removedScales: 0, removedLogs: 0, keptMetrics: 0, keptLogs: 0 }));
   });
 
   afterEach(() => vi.clearAllMocks());
@@ -99,6 +99,12 @@ describe('Life tracking setup', () => {
     expect(within(work).getByRole('checkbox', { name: /Pay/ }).closest('label')).toHaveTextContent('Number · € · 0– · Monthly');
     await user.click(within(work).getByRole('checkbox', { name: /Stress/ }));
     await user.click(within(work).getByRole('checkbox', { name: /Pay/ }));
+    // Its log is chosen with it, and can be left out too
+    const projects = within(work).getByRole('checkbox', { name: /Projects/ });
+    expect(projects).toBeChecked();
+    expect(projects.closest('label')).toHaveTextContent('Projects logClient');
+    expect(screen.getByText('Chosen: 1 area, 0 metrics. And 1 log.')).toBeInTheDocument();
+    await user.click(projects);
     expect(within(work).getByText('No metric chosen: the area is added empty.')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Back' }));
@@ -158,7 +164,7 @@ describe('Life tracking setup', () => {
 
   it('keeps metrics with values when undoing, says when it cannot, and offers no undo when nothing was created', async () => {
     const user = userEvent.setup();
-    life.undoTemplate.mockResolvedValueOnce(refused('lifeSetupUndoFailed')).mockResolvedValueOnce(ok({ removedAreas: 0, removedSubAreas: 0, removedMetrics: 1, keptMetrics: 2 }));
+    life.undoTemplate.mockResolvedValueOnce(refused('lifeSetupUndoFailed')).mockResolvedValueOnce(ok({ removedAreas: 0, removedSubAreas: 0, removedMetrics: 1, removedScales: 0, removedLogs: 0, keptMetrics: 2, keptLogs: 0 }));
     renderLife(<LifeOverviewPage t={t} />);
     await user.click(await screen.findByRole('radio', { name: /Life basics/ }));
     await user.click(screen.getByRole('button', { name: 'Next: choose the metrics' }));
@@ -172,7 +178,7 @@ describe('Life tracking setup', () => {
 
   it('offers no undo when a template only met what the writer had', async () => {
     life.areas.mockResolvedValue(ok({ areas: [area({ name: 'Life' })], limit: 50 }));
-    life.applyTemplate.mockResolvedValue(ok({ areaIds: [], subAreaIds: [], metricIds: [], keptAreas: 1, keptMetrics: 1 }));
+    life.applyTemplate.mockResolvedValue(ok({ areaIds: [], subAreaIds: [], metricIds: [], scaleIds: [], logIds: [], keptAreas: 1, keptMetrics: 1, keptLogs: 0 }));
     const user = userEvent.setup();
     renderPages('/life/setup');
     await user.click(await screen.findByRole('radio', { name: /Life basics/ }));

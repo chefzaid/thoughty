@@ -39,6 +39,12 @@ function LifeSetupStart({ catalog, choice, selection, owned, error, titleRef, on
         <ul className="life-setup-options">
           {catalog.templates.map((template) => {
             const metricCount = template.areas.reduce((sum, area) => sum + area.metrics.length, 0);
+            const logCount = template.areas.reduce((sum, area) => sum + (area.logs?.length ?? 0), 0);
+            // A template of logs alone says how many logs it adds, not that it adds no metric
+            const counts = [
+              ...(metricCount > 0 || logCount === 0 ? [pluralPhrase(t, 'lifeMetricCount', metricCount, language)] : []),
+              ...(logCount > 0 ? [pluralPhrase(t, 'lifeSetupLogCount', logCount, language)] : []),
+            ].join(', ');
             const names = template.areas.map((area) => areaName(area.key)?.name ?? area.key).join(', ');
             return (
               <li key={template.key}>
@@ -53,7 +59,7 @@ function LifeSetupStart({ catalog, choice, selection, owned, error, titleRef, on
                   <span className="life-setup-option-text">
                     <span className="life-setup-option-name">{template.name}</span>
                     <span className="life-muted">{template.description}</span>
-                    <span className="life-muted">{names} · {pluralPhrase(t, 'lifeMetricCount', metricCount, language)}</span>
+                    <span className="life-muted">{names} · {counts}</span>
                   </span>
                 </label>
               </li>
@@ -83,7 +89,10 @@ function LifeSetupStart({ catalog, choice, selection, owned, error, titleRef, on
                   <span className="life-setup-icon" aria-hidden="true">{area.icon}</span>
                   <span className="life-setup-option-text">
                     <span className="life-setup-option-name">{area.name}</span>
-                    <span className="life-muted">{area.description} · {pluralPhrase(t, 'lifeMetricCount', area.metrics.length, language)}</span>
+                    <span className="life-muted">{area.description} · {[
+                      ...(area.metrics.length > 0 || area.logs.length === 0 ? [pluralPhrase(t, 'lifeMetricCount', area.metrics.length, language)] : []),
+                      ...(area.logs.length > 0 ? [pluralPhrase(t, 'lifeSetupLogCount', area.logs.length, language)] : []),
+                    ].join(', ')}</span>
                     {owned.has(area.name.toLowerCase()) && <span className="life-muted">{t('lifeSetupAreaOwned')}</span>}
                   </span>
                 </label>

@@ -16,6 +16,7 @@ export * from './savedSearchesService';
 export * from './composerDraftService';
 export * from './lifeErasService';
 export * from './lifeService';
+export * from './lifeLogService';
 export * from './calendarEventsService';
 export * from './peopleService';
 export * from './entryCalendarService';

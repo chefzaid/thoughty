@@ -9,7 +9,9 @@ interface DownloadQueryRunner {
  * it holds: `value` (a number, or a choice's option key), `text` (a text metric's words) or `notApplicable`. A period
  * without a value has no data and is not listed. `periodStart` is the period's first day (a week's Monday). Areas and
  * metrics carry the days they are tracked between (`startsOn`, `endsOn`) and the life era those come from (`eraId`); a
- * metric the scale preset it follows (`scaleId`) and the metric it succeeds (`replacesMetricId`).
+ * metric the scale preset it follows (`scaleId`) and the metric it succeeds (`replacesMetricId`). Each area's logs come with
+ * their fields (a definition like a metric's) and every item: its title, status, days, and the value of each field it
+ * fills (`value`, a number or a choice's key; `text`, words or a link; `date`, a day).
  */
 export async function collectLifeErpForDownload(runner: DownloadQueryRunner, userId: number) {
   return (await runner.query(
@@ -33,7 +35,28 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
                                         ORDER BY v.period_start), '[]'::json)
                                    FROM life_metric_values v WHERE v.metric_id = m.id))
                     ORDER BY m.position, m.id), '[]'::json)
-               FROM life_metrics m WHERE m.area_id = a.id) AS "metrics"
+               FROM life_metrics m WHERE m.area_id = a.id) AS "metrics",
+            (SELECT COALESCE(json_agg(json_build_object(
+                      'id', l.id, 'name', l.name, 'icon', l.icon, 'position', l.position, 'archivedAt', l.archived_at,
+                      'createdAt', l.created_at, 'updatedAt', l.updated_at,
+                      'fields', (SELECT COALESCE(json_agg(json_build_object(
+                                          'id', f.id, 'name', f.name, 'type', f.type, 'minValue', f.min_value, 'maxValue', f.max_value,
+                                          'unit', f.unit, 'labels', f.labels, 'position', f.position)
+                                        ORDER BY f.position, f.id), '[]'::json)
+                                   FROM life_log_fields f WHERE f.log_id = l.id),
+                      'items', (SELECT COALESCE(json_agg(json_build_object(
+                                         'id', i.id, 'title', i.title, 'status', i.status,
+                                         'occurredOn', to_char(i.occurred_on, 'YYYY-MM-DD'), 'endedOn', to_char(i.ended_on, 'YYYY-MM-DD'),
+                                         'createdAt', i.created_at, 'updatedAt', i.updated_at,
+                                         'values', (SELECT COALESCE(json_agg(json_build_object(
+                                                             'fieldId', iv.field_id, 'value', COALESCE(iv.number_value, iv.choice_value),
+                                                             'text', iv.text_value, 'date', to_char(iv.date_value, 'YYYY-MM-DD'))
+                                                           ORDER BY iv.field_id), '[]'::json)
+                                                      FROM life_log_item_values iv WHERE iv.item_id = i.id))
+                                       ORDER BY i.occurred_on NULLS LAST, i.id), '[]'::json)
+                                  FROM life_log_items i WHERE i.log_id = l.id))
+                    ORDER BY l.position, l.id), '[]'::json)
+               FROM life_logs l WHERE l.area_id = a.id) AS "logs"
        FROM life_areas a
       WHERE a.user_id = $1
       ORDER BY a.position, a.id`,

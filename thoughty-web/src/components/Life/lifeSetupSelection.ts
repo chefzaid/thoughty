@@ -8,29 +8,46 @@ import type {
 
 /**
  * What the writer is choosing in the Life tracking setup: the catalogue's areas, each with the keys of its metrics
- * kept, and the metrics of their own added to each, by area key.
+ * kept, the keys of its logs kept, and the metrics of their own added to each, by area key.
  */
 export interface LifeSetupSelection {
   readonly metrics: Readonly<Record<string, readonly string[]>>;
+  readonly logs: Readonly<Record<string, readonly string[]>>;
   readonly added: Readonly<Record<string, readonly LifeTemplateNewMetric[]>>;
 }
 
-export const EMPTY_LIFE_SETUP: LifeSetupSelection = { metrics: {}, added: {} };
+export const EMPTY_LIFE_SETUP: LifeSetupSelection = { metrics: {}, logs: {}, added: {} };
 
 const without = <T,>(record: Readonly<Record<string, T>>, key: string): Record<string, T> => {
   const { [key]: _removed, ...rest } = record;
   return rest;
 };
 
-/** A template's areas and metrics, chosen. */
+/** A template's areas, metrics and logs, chosen. */
 export function selectionOfTemplate(template: LifeTemplate): LifeSetupSelection {
-  return { metrics: Object.fromEntries(template.areas.map((area) => [area.key, area.metrics])), added: {} };
+  return {
+    metrics: Object.fromEntries(template.areas.map((area) => [area.key, area.metrics])),
+    logs: Object.fromEntries(template.areas.map((area) => [area.key, area.logs ?? []])),
+    added: {},
+  };
 }
 
-/** Chooses an area with every metric it offers, or leaves it out with the metrics added to it. */
+/** Chooses an area with every metric and log it offers, or leaves it out with the metrics added to it. */
 export function chooseArea(selection: LifeSetupSelection, area: LifeTemplateArea, chosen: boolean): LifeSetupSelection {
-  if (!chosen) return { metrics: without(selection.metrics, area.key), added: without(selection.added, area.key) };
-  return { ...selection, metrics: { ...selection.metrics, [area.key]: area.metrics.map((metric) => metric.key) } };
+  if (!chosen) return { metrics: without(selection.metrics, area.key), logs: without(selection.logs, area.key), added: without(selection.added, area.key) };
+  return {
+    ...selection,
+    metrics: { ...selection.metrics, [area.key]: area.metrics.map((metric) => metric.key) },
+    logs: { ...selection.logs, [area.key]: area.logs.map((log) => log.key) },
+  };
+}
+
+/** Keeps or leaves out one log of a chosen area, in the catalogue's order. */
+export function chooseLog(selection: LifeSetupSelection, area: LifeTemplateArea, logKey: string, chosen: boolean): LifeSetupSelection {
+  const current = new Set(selection.logs[area.key] ?? []);
+  if (chosen) current.add(logKey);
+  else current.delete(logKey);
+  return { ...selection, logs: { ...selection.logs, [area.key]: area.logs.map((log) => log.key).filter((key) => current.has(key)) } };
 }
 
 /** Keeps or leaves out one metric of a chosen area, in the catalogue's order. */
@@ -69,11 +86,12 @@ export function chosenAreas(catalog: LifeTemplateCatalog, selection: LifeSetupSe
   return catalog.areas.filter((area) => selection.metrics[area.key] !== undefined);
 }
 
-/** How many areas and metrics (offered and the writer's own) are chosen. */
-export function countSelection(selection: LifeSetupSelection): { areas: number; metrics: number } {
+/** How many areas, metrics (offered and the writer's own) and logs are chosen. */
+export function countSelection(selection: LifeSetupSelection): { areas: number; metrics: number; logs: number } {
   const areaKeys = Object.keys(selection.metrics);
   const metrics = areaKeys.reduce((sum, key) => sum + (selection.metrics[key]?.length ?? 0) + (selection.added[key]?.length ?? 0), 0);
-  return { areas: areaKeys.length, metrics };
+  const logs = areaKeys.reduce((sum, key) => sum + (selection.logs[key]?.length ?? 0), 0);
+  return { areas: areaKeys.length, metrics, logs };
 }
 
 /** What to send to apply the choice, in the language the catalogue is written in. */
@@ -82,7 +100,13 @@ export function applicationOf(catalog: LifeTemplateCatalog, selection: LifeSetup
     language,
     areas: chosenAreas(catalog, selection).map((area) => {
       const added = selection.added[area.key] ?? [];
-      return { key: area.key, metrics: [...(selection.metrics[area.key] ?? [])], ...(added.length > 0 ? { newMetrics: [...added] } : {}) };
+      const logs = selection.logs[area.key] ?? [];
+      return {
+        key: area.key,
+        metrics: [...(selection.metrics[area.key] ?? [])],
+        ...(logs.length > 0 ? { logs: [...logs] } : {}),
+        ...(added.length > 0 ? { newMetrics: [...added] } : {}),
+      };
     }),
   };
 }

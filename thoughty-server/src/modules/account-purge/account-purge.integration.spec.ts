@@ -110,6 +110,11 @@ describePostgres('PostgreSQL account purge', () => {
       [lifeAreaId, subAreaId, scaleId],
     );
     await dataSource.query(`INSERT INTO life_metric_values (metric_id, period_start, number_value) VALUES ($1, '2026-01-01', 4)`, [metricId]);
+    // A log with a field and an item filling it (slice 6)
+    const logId = await one(`INSERT INTO life_logs (area_id, name) VALUES ($1, 'Trips') RETURNING id`, [lifeAreaId]);
+    const fieldId = await one(`INSERT INTO life_log_fields (log_id, name, type) VALUES ($1, 'Country', 'text') RETURNING id`, [logId]);
+    const itemId = await one(`INSERT INTO life_log_items (log_id, title, occurred_on) VALUES ($1, 'Lisbon', '2026-05-10') RETURNING id`, [logId]);
+    await dataSource.query(`INSERT INTO life_log_item_values (item_id, field_id, text_value) VALUES ($1, $2, 'Portugal')`, [itemId, fieldId]);
     await dataSource.query(
       `INSERT INTO calendar_events (user_id, uid, summary, all_day, start_date, end_date) VALUES ($1, 'trip@example', 'Trip', TRUE, '2026-01-02', '2026-01-03')`,
       [userId],
@@ -212,12 +217,14 @@ describePostgres('PostgreSQL account purge', () => {
     ]);
     expect(await dataSource.query('SELECT id FROM users WHERE id = $1', [goneId])).toEqual([]);
     expect(await remainingRows(goneId)).toEqual({});
-    // Life ERP's sub-areas, metrics and values went with the writer's areas; the friend's stay
+    // Life ERP's sub-areas, metrics, values, logs and their items went with the writer's areas; the friend's stay
     const [lifeLeft] = await dataSource.query(
       `SELECT (SELECT COUNT(*) FROM life_sub_areas)::int AS "subAreas", (SELECT COUNT(*) FROM life_metrics)::int AS metrics,
-              (SELECT COUNT(*) FROM life_metric_values)::int AS "values"`,
+              (SELECT COUNT(*) FROM life_metric_values)::int AS "values", (SELECT COUNT(*) FROM life_logs)::int AS logs,
+              (SELECT COUNT(*) FROM life_log_fields)::int AS fields, (SELECT COUNT(*) FROM life_log_items)::int AS items,
+              (SELECT COUNT(*) FROM life_log_item_values)::int AS "itemValues"`,
     );
-    expect(lifeLeft).toEqual({ subAreas: 1, metrics: 1, values: 1 });
+    expect(lifeLeft).toEqual({ subAreas: 1, metrics: 1, values: 1, logs: 1, fields: 1, items: 1, itemValues: 1 });
 
     // Nothing of the writer is left behind on what others own: their comment and the friend's
     // comment on the writer's entry, likes both ways, and votes on the writer's feature request.

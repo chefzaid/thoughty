@@ -356,6 +356,20 @@ export const CONTRACT_SUITES = {
     'DELETE /api/life/scales/{id}',
     'POST /api/life/metrics/{id}/successor',
   ],
+  // Life ERP slice 6: logs, their fields and items
+  'life-logs': [
+    'GET /api/life/areas/{id}/logs',
+    'POST /api/life/areas/{id}/logs',
+    'PATCH /api/life/logs/{id}',
+    'DELETE /api/life/logs/{id}',
+    'POST /api/life/logs/{id}/fields',
+    'PATCH /api/life/log-fields/{id}',
+    'DELETE /api/life/log-fields/{id}',
+    'GET /api/life/logs/{id}/items',
+    'POST /api/life/logs/{id}/items',
+    'PATCH /api/life/log-items/{id}',
+    'DELETE /api/life/log-items/{id}',
+  ],
   calendar: ['GET /api/calendar', 'GET /api/calendar/events', 'GET /api/calendar/days', 'POST /api/calendar/import', 'DELETE /api/calendar'],
   featureFlags: ['GET /api/config/feature-flags'],
   // The flags read from an Unleash client API instead of FEATURE_FLAGS; its route is listed above

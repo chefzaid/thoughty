@@ -106,7 +106,7 @@ const SHOTS: Record<string, Shot> = {
   'life-tracking-start': async (page, language) => {
     await openSetup(page, language);
     const start = page.locator('.life-setup');
-    await expect(start.getByRole('radio')).toHaveCount(8);
+    await expect(start.getByRole('radio')).toHaveCount(9);
     await page.mouse.move(0, 0);
     await saveHelpScreenshot(page, language, 'life-tracking-start', [page.locator('.life-page > p.life-muted'), start], { padding: 12 });
   },

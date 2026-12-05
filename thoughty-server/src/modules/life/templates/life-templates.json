@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "scales": {
     "quality": {
       "name": { "en": "Quality", "fr": "Qualité", "es": "Calidad" },
@@ -92,6 +92,26 @@
       "en": ["Full body", "Upper and lower", "Push, pull, legs", "Cardio only", "Rest"],
       "fr": ["Corps entier", "Haut et bas", "Poussée, tirage, jambes", "Cardio seulement", "Repos"],
       "es": ["Cuerpo completo", "Torso y pierna", "Empuje, tirón, pierna", "Solo cardio", "Descanso"]
+    },
+    "company": {
+      "en": ["Solo", "Partner", "Friends", "Family"],
+      "fr": ["Seul", "En couple", "Entre amis", "En famille"],
+      "es": ["Solo", "En pareja", "Con amigos", "En familia"]
+    },
+    "region": {
+      "en": ["Europe", "Africa", "Americas", "Asia", "Oceania"],
+      "fr": ["Europe", "Afrique", "Amériques", "Asie", "Océanie"],
+      "es": ["Europa", "África", "América", "Asia", "Oceanía"]
+    },
+    "book-format": {
+      "en": ["Paper", "E-book", "Audiobook"],
+      "fr": ["Papier", "Numérique", "Audio"],
+      "es": ["Papel", "Digital", "Audiolibro"]
+    },
+    "purchase-category": {
+      "en": ["Electronics", "Apparel", "Home", "Garden", "Other"],
+      "fr": ["Électronique", "Vêtements", "Maison", "Jardin", "Autre"],
+      "es": ["Electrónica", "Ropa", "Hogar", "Jardín", "Otros"]
     }
   },
   "areas": [
@@ -229,6 +249,16 @@
         { "key": "friend-events", "subArea": "friends", "type": "frequency", "frequency": "month", "direction": "higher", "name": { "en": "Time with friends", "fr": "Moments entre amis", "es": "Quedadas con amigos" } },
         { "key": "social-events", "subArea": "friends", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "name": { "en": "Social events", "fr": "Événements sociaux", "es": "Eventos sociales" } },
         { "key": "family-life", "subArea": "family", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Family life", "fr": "Vie de famille", "es": "Vida familiar" } }
+      ],
+      "logs": [
+        {
+          "key": "past-relationships", "icon": "💞",
+          "name": { "en": "Past relationships", "fr": "Relations passées", "es": "Relaciones pasadas" },
+          "fields": [
+            { "key": "quality", "type": "rating", "scale": "quality", "name": { "en": "How it was", "fr": "Comment c’était", "es": "Cómo fue" } },
+            { "key": "lessons", "type": "text", "name": { "en": "What I learned", "fr": "Ce que j’en retiens", "es": "Lo que aprendí" } }
+          ]
+        }
       ]
     },
     {
@@ -300,6 +330,71 @@
         { "key": "money-lent", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Money lent", "fr": "Argent prêté", "es": "Dinero prestado" } },
         { "key": "debts", "type": "number", "frequency": "year", "direction": "lower", "min": 0, "unit": "money", "name": { "en": "Debts", "fr": "Dettes", "es": "Deudas" } }
       ]
+    },
+    {
+      "key": "travels", "icon": "✈️", "color": "#3A86FF",
+      "name": { "en": "Travels", "fr": "Voyages", "es": "Viajes" },
+      "description": { "en": "Trips taken, and places still to see", "fr": "Les voyages faits, et les endroits encore à voir", "es": "Los viajes hechos, y los lugares por conocer" },
+      "metrics": [],
+      "logs": [
+        {
+          "key": "trips", "icon": "🧳",
+          "name": { "en": "Trips", "fr": "Séjours", "es": "Escapadas" },
+          "fields": [
+            { "key": "country", "type": "text", "name": { "en": "Country", "fr": "Pays", "es": "País" } },
+            { "key": "cities", "type": "text", "name": { "en": "Cities", "fr": "Villes", "es": "Ciudades" } },
+            { "key": "region", "type": "choice", "options": "region", "name": { "en": "Region", "fr": "Région", "es": "Región" } },
+            { "key": "company", "type": "choice", "options": "company", "name": { "en": "With", "fr": "Avec", "es": "Con quién" } },
+            { "key": "expenses", "type": "money", "min": 0, "unit": "money", "name": { "en": "Expenses", "fr": "Dépenses", "es": "Gastos" } },
+            { "key": "rating", "type": "rating", "scale": "quality", "name": { "en": "Rating", "fr": "Note", "es": "Valoración" } },
+            { "key": "comments", "type": "text", "name": { "en": "Comments", "fr": "Commentaires", "es": "Comentarios" } }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "activities", "icon": "🎭", "color": "#FF006E",
+      "name": { "en": "Activities", "fr": "Activités", "es": "Actividades" },
+      "description": { "en": "Festivals, books and the things you do", "fr": "Festivals, livres et ce que vous faites", "es": "Festivales, libros y lo que haces" },
+      "metrics": [],
+      "logs": [
+        {
+          "key": "festivals", "icon": "🎪",
+          "name": { "en": "Festivals", "fr": "Festivals", "es": "Festivales" },
+          "fields": [
+            { "key": "artists", "type": "text", "name": { "en": "Artists", "fr": "Artistes", "es": "Artistas" } },
+            { "key": "company", "type": "choice", "options": "company", "name": { "en": "With", "fr": "Avec", "es": "Con quién" } },
+            { "key": "rating", "type": "rating", "scale": "quality", "name": { "en": "Rating", "fr": "Note", "es": "Valoración" } },
+            { "key": "discoveries", "type": "text", "name": { "en": "Discoveries", "fr": "Découvertes", "es": "Descubrimientos" } }
+          ]
+        },
+        {
+          "key": "books", "icon": "📚",
+          "name": { "en": "Books", "fr": "Livres", "es": "Libros" },
+          "fields": [
+            { "key": "author", "type": "text", "name": { "en": "Author", "fr": "Auteur", "es": "Autor" } },
+            { "key": "format", "type": "choice", "options": "book-format", "name": { "en": "Format", "fr": "Format", "es": "Formato" } },
+            { "key": "themes", "type": "text", "name": { "en": "Themes", "fr": "Thèmes", "es": "Temas" } },
+            { "key": "rating", "type": "rating", "scale": "quality", "name": { "en": "Rating", "fr": "Note", "es": "Valoración" } }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "goods", "icon": "🛍️", "color": "#8D6E63",
+      "name": { "en": "Goods", "fr": "Biens", "es": "Bienes" },
+      "description": { "en": "Things bought, and what they cost", "fr": "Ce que vous achetez, et ce que cela coûte", "es": "Lo que compras, y lo que cuesta" },
+      "metrics": [],
+      "logs": [
+        {
+          "key": "purchases", "icon": "🧾",
+          "name": { "en": "Purchases", "fr": "Achats", "es": "Compras" },
+          "fields": [
+            { "key": "category", "type": "choice", "options": "purchase-category", "name": { "en": "Category", "fr": "Catégorie", "es": "Categoría" } },
+            { "key": "cost", "type": "money", "min": 0, "unit": "money", "name": { "en": "Cost", "fr": "Coût", "es": "Coste" } }
+          ]
+        }
+      ]
     }
   ],
   "templates": [
@@ -340,10 +435,19 @@
       "areas": [{ "area": "finances", "metrics": ["income", "expenses", "savings"] }]
     },
     {
+      "key": "travels-books", "icon": "🧳",
+      "name": { "en": "Trips and books", "fr": "Voyages et lectures", "es": "Viajes y lecturas" },
+      "description": { "en": "Your trips with a bucket list, festivals and books.", "fr": "Vos voyages avec ceux dont vous rêvez, les festivals et les livres.", "es": "Tus viajes con los que sueñas, festivales y libros." },
+      "areas": [{ "area": "travels" }, { "area": "activities" }]
+    },
+    {
       "key": "full-example", "icon": "🧭",
       "name": { "en": "The full example", "fr": "L’exemple complet", "es": "El ejemplo completo" },
-      "description": { "en": "One person’s whole setup: eight areas and every metric in them, to trim to your own life.", "fr": "La configuration complète d’une personne : huit domaines et tous leurs indicateurs, à adapter à votre vie.", "es": "La configuración completa de una persona: ocho ámbitos y todos sus indicadores, para adaptarla a tu vida." },
-      "areas": [{ "area": "life" }, { "area": "health" }, { "area": "work" }, { "area": "passions" }, { "area": "socials" }, { "area": "workout" }, { "area": "finances" }, { "area": "assets" }]
+      "description": { "en": "One person’s whole setup: eleven areas with every metric and log in them, to trim to your own life.", "fr": "La configuration complète d’une personne : onze domaines avec tous leurs indicateurs et carnets, à adapter à votre vie.", "es": "La configuración completa de una persona: once ámbitos con todos sus indicadores y registros, para adaptarla a tu vida." },
+      "areas": [
+        { "area": "life" }, { "area": "health" }, { "area": "work" }, { "area": "passions" }, { "area": "socials" }, { "area": "workout" },
+        { "area": "finances" }, { "area": "assets" }, { "area": "travels" }, { "area": "activities" }, { "area": "goods" }
+      ]
     }
   ]
 }

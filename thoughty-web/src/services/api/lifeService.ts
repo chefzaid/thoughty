@@ -119,8 +119,8 @@ export const createLifeService = (authFetch: AuthFetchFunction) => {
     },
     /** Takes back what applying created, keeping anything that holds values or metrics since. */
     undoTemplate(added: LifeTemplateAdded): Promise<ServiceResult<LifeTemplateUndone>> {
-      const { areaIds, subAreaIds, metricIds, scaleIds } = added;
-      return requestJson(authFetch('/api/life/templates/undo', { method: 'POST', ...json({ areaIds, subAreaIds, metricIds, scaleIds }) }), 'lifeSetupUndoFailed');
+      const { areaIds, subAreaIds, metricIds, scaleIds, logIds } = added;
+      return requestJson(authFetch('/api/life/templates/undo', { method: 'POST', ...json({ areaIds, subAreaIds, metricIds, scaleIds, logIds }) }), 'lifeSetupUndoFailed');
     },
     /** Leaves the period without data. */
     clearValue(metricId: number, period: string): Promise<ServiceResult<Success>> {

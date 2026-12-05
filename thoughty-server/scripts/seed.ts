@@ -44,6 +44,7 @@ import { createAssetUploader, createSeedAsset } from './lib/seed-assets';
 import { insertSessionsAndSocialData } from './lib/seed-social';
 import { insertMemoir } from './lib/seed-memoir';
 import { buildLifeSeed, countLifeValues, findInvalidLifeValues, insertLife } from './lib/seed-life';
+import { countLifeLogItems } from './lib/seed-life-logs';
 
 const JOURNAL_TEST_DATA_FILE = path.join(__dirname, '..', 'data', 'journal_test_data.txt');
 const DREAMS_TEST_DATA_FILE = path.join(__dirname, '..', 'data', 'dreams_test_data.txt');
@@ -363,7 +364,7 @@ async function seed(): Promise<void> {
         log.success('Cross-references and entry coordinates are valid');
         const invalidLife = findInvalidLifeValues(lifeSeed);
         if (invalidLife.length > 0) throw new Error(`Found ${invalidLife.length} Life tracking value(s) their metric refuses:\n  ${invalidLife.slice(0, 20).join('\n  ')}`);
-        log.success(`Life tracking values fit their metrics (${countLifeValues(lifeSeed)} values)`);
+        log.success(`Life tracking values fit their metrics (${countLifeValues(lifeSeed)} values) and log items their fields (${countLifeLogItems(lifeSeed.logs)} items)`);
 
         if (validateOnlyFlag) {
             summaryBox('Seed Validation Complete', [
@@ -371,7 +372,7 @@ async function seed(): Promise<void> {
                 ['Entries (community)', String(communityCount)],
                 ['Date range', `${mainEntries.reduce((min, entry) => (entry.date < min ? entry.date : min), today)} to ${today}`],
                 ['Cross-references', 'Valid'],
-                ['Life tracking', `${lifeSeed.areas.length} areas, ${countLifeValues(lifeSeed)} values`],
+                ['Life tracking', `${lifeSeed.areas.length} areas, ${countLifeValues(lifeSeed)} values, ${countLifeLogItems(lifeSeed.logs)} log items`],
             ]);
             process.exit(0);
         }
@@ -418,7 +419,7 @@ async function seed(): Promise<void> {
                 const memoirAnswers = await insertMemoir();
                 log.success(`Started the guided memoir with ${memoirAnswers} answered questions`);
                 await insertLife(lifeSeed);
-                log.success(`Set up Life tracking with ${lifeSeed.areas.length} areas and ${countLifeValues(lifeSeed)} values`);
+                log.success(`Set up Life tracking with ${lifeSeed.areas.length} areas, ${countLifeValues(lifeSeed)} values and ${countLifeLogItems(lifeSeed.logs)} log items`);
             }
             return userId;
         });

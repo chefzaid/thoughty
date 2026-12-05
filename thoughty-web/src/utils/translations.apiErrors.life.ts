@@ -1,7 +1,7 @@
 import type { Language } from './translations';
 import type { ApiErrorTranslationKey } from './translations.apiErrors';
 
-/** The API error codes of Life tracking (Life ERP, ADR 0029): areas, sub-areas, metrics and their values. */
+/** The API error codes of Life tracking (Life ERP, ADR 0029): areas, sub-areas, metrics and their values, and logs. */
 export type LifeApiErrorTranslationKey = Extract<
   ApiErrorTranslationKey,
   | 'apiError_LIFE_AREA_NOT_FOUND'
@@ -26,6 +26,17 @@ export type LifeApiErrorTranslationKey = Extract<
   | 'apiError_LIFE_SCALE_LIMIT_REACHED'
   | 'apiError_LIFE_DATES_INVALID'
   | 'apiError_LIFE_METRIC_SUCCEEDED'
+  | 'apiError_LIFE_LOG_NOT_FOUND'
+  | 'apiError_LIFE_LOG_NAME_TAKEN'
+  | 'apiError_LIFE_LOG_LIMIT_REACHED'
+  | 'apiError_LIFE_LOG_ARCHIVED'
+  | 'apiError_LIFE_LOG_FIELD_NOT_FOUND'
+  | 'apiError_LIFE_LOG_FIELD_NAME_TAKEN'
+  | 'apiError_LIFE_LOG_FIELD_LIMIT_REACHED'
+  | 'apiError_LIFE_LOG_FIELD_HAS_VALUES'
+  | 'apiError_LIFE_LOG_ITEM_NOT_FOUND'
+  | 'apiError_LIFE_LOG_ITEM_LIMIT_REACHED'
+  | 'apiError_LIFE_LOG_VALUE_INVALID'
 >;
 
 export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTranslationKey, string>> = {
@@ -52,6 +63,17 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_SCALE_LIMIT_REACHED: 'You have reached the most scales you can have. Delete one to add another.',
     apiError_LIFE_DATES_INVALID: 'These dates do not work: the end comes before the start, or a year is before 1900 or after 2100.',
     apiError_LIFE_METRIC_SUCCEEDED: 'This metric has already been redefined. Change the metric that took its place.',
+    apiError_LIFE_LOG_NOT_FOUND: 'This log no longer exists.',
+    apiError_LIFE_LOG_NAME_TAKEN: 'This area already has a log with this name.',
+    apiError_LIFE_LOG_LIMIT_REACHED: 'This area has the most logs it can have.',
+    apiError_LIFE_LOG_ARCHIVED: 'This log is archived. Restore it to change its items.',
+    apiError_LIFE_LOG_FIELD_NOT_FOUND: 'This field no longer exists in this log.',
+    apiError_LIFE_LOG_FIELD_NAME_TAKEN: 'This log already has a field with this name.',
+    apiError_LIFE_LOG_FIELD_LIMIT_REACHED: 'This log has the most fields it can have.',
+    apiError_LIFE_LOG_FIELD_HAS_VALUES: 'Items already fill this field, so its type stays as it is.',
+    apiError_LIFE_LOG_ITEM_NOT_FOUND: 'This item no longer exists.',
+    apiError_LIFE_LOG_ITEM_LIMIT_REACHED: 'This log has the most items it can hold.',
+    apiError_LIFE_LOG_VALUE_INVALID: 'A value is not one its field takes.',
   },
   fr: {
     apiError_LIFE_AREA_NOT_FOUND: 'Ce domaine n’existe plus.',
@@ -76,6 +98,17 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_SCALE_LIMIT_REACHED: 'Vous avez atteint le nombre maximal d’échelles. Supprimez-en une pour en ajouter une autre.',
     apiError_LIFE_DATES_INVALID: 'Ces dates ne conviennent pas : la fin précède le début, ou une année est avant 1900 ou après 2100.',
     apiError_LIFE_METRIC_SUCCEEDED: 'Cet indicateur a déjà été redéfini. Modifiez celui qui l’a remplacé.',
+    apiError_LIFE_LOG_NOT_FOUND: 'Ce carnet n’existe plus.',
+    apiError_LIFE_LOG_NAME_TAKEN: 'Ce domaine a déjà un carnet portant ce nom.',
+    apiError_LIFE_LOG_LIMIT_REACHED: 'Ce domaine a atteint le nombre maximal de carnets.',
+    apiError_LIFE_LOG_ARCHIVED: 'Ce carnet est archivé. Restaurez-le pour modifier ses éléments.',
+    apiError_LIFE_LOG_FIELD_NOT_FOUND: 'Ce champ n’existe plus dans ce carnet.',
+    apiError_LIFE_LOG_FIELD_NAME_TAKEN: 'Ce carnet a déjà un champ portant ce nom.',
+    apiError_LIFE_LOG_FIELD_LIMIT_REACHED: 'Ce carnet a atteint le nombre maximal de champs.',
+    apiError_LIFE_LOG_FIELD_HAS_VALUES: 'Des éléments remplissent déjà ce champ : son type ne change plus.',
+    apiError_LIFE_LOG_ITEM_NOT_FOUND: 'Cet élément n’existe plus.',
+    apiError_LIFE_LOG_ITEM_LIMIT_REACHED: 'Ce carnet a atteint le nombre maximal d’éléments.',
+    apiError_LIFE_LOG_VALUE_INVALID: 'Une valeur ne convient pas à son champ.',
   },
   es: {
     apiError_LIFE_AREA_NOT_FOUND: 'Este ámbito ya no existe.',
@@ -100,5 +133,16 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_SCALE_LIMIT_REACHED: 'Has alcanzado el número máximo de escalas. Elimina una para añadir otra.',
     apiError_LIFE_DATES_INVALID: 'Estas fechas no sirven: el final va antes del inicio, o un año es anterior a 1900 o posterior a 2100.',
     apiError_LIFE_METRIC_SUCCEEDED: 'Este indicador ya se redefinió. Cambia el que ocupó su lugar.',
+    apiError_LIFE_LOG_NOT_FOUND: 'Este registro ya no existe.',
+    apiError_LIFE_LOG_NAME_TAKEN: 'Este ámbito ya tiene un registro con este nombre.',
+    apiError_LIFE_LOG_LIMIT_REACHED: 'Este ámbito tiene el máximo de registros posible.',
+    apiError_LIFE_LOG_ARCHIVED: 'Este registro está archivado. Restáuralo para cambiar sus elementos.',
+    apiError_LIFE_LOG_FIELD_NOT_FOUND: 'Este campo ya no existe en este registro.',
+    apiError_LIFE_LOG_FIELD_NAME_TAKEN: 'Este registro ya tiene un campo con este nombre.',
+    apiError_LIFE_LOG_FIELD_LIMIT_REACHED: 'Este registro tiene el máximo de campos posible.',
+    apiError_LIFE_LOG_FIELD_HAS_VALUES: 'Ya hay elementos que rellenan este campo, así que su tipo no cambia.',
+    apiError_LIFE_LOG_ITEM_NOT_FOUND: 'Este elemento ya no existe.',
+    apiError_LIFE_LOG_ITEM_LIMIT_REACHED: 'Este registro tiene el máximo de elementos posible.',
+    apiError_LIFE_LOG_VALUE_INVALID: 'Un valor no es uno que su campo admita.',
   },
 };

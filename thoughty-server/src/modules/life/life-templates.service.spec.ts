@@ -6,7 +6,7 @@ import { LifeTemplatesService } from './life-templates.service';
 type Row = { id: number; name: string; areaId?: number; userId?: number } & Record<string, unknown>;
 
 /** A manager over in-memory tables, enough for applying: finds by owner, saves with new ids, answers the locks and positions. */
-function managerDouble(tables: { LifeArea: Row[]; LifeSubArea: Row[]; LifeMetric: Row[]; LifeScale?: Row[] }) {
+function managerDouble(tables: { LifeArea: Row[]; LifeSubArea: Row[]; LifeMetric: Row[]; LifeScale?: Row[]; LifeLog?: Row[]; LifeLogField?: Row[] }) {
   let nextId = 100;
   const repository = (rows: Row[]) => ({
     find: jest.fn(async ({ where }: { where: Partial<Row> }) => rows.filter((row) => Object.entries(where).every(([key, value]) => row[key] === value))),
@@ -22,6 +22,8 @@ function managerDouble(tables: { LifeArea: Row[]; LifeSubArea: Row[]; LifeMetric
     LifeSubArea: repository(tables.LifeSubArea),
     LifeMetric: repository(tables.LifeMetric),
     LifeScale: repository(tables.LifeScale ?? []),
+    LifeLog: repository(tables.LifeLog ?? []),
+    LifeLogField: repository(tables.LifeLogField ?? []),
   };
   const manager = {
     query: jest.fn(async (sql: string): Promise<unknown> => (sql.includes('COALESCE(MAX(position)') ? [{ next: 4 }] : [])),
@@ -64,11 +66,39 @@ describe('LifeTemplatesService', () => {
       subAreaIds: [tables.LifeSubArea[0].id],
       metricIds: tables.LifeMetric.map((metric) => metric.id),
       scaleIds: expect.any(Array),
+      logIds: [],
       keptAreas: 0,
       keptMetrics: 0,
+      keptLogs: 0,
     });
     expect(manager.query).toHaveBeenCalledWith('SELECT pg_advisory_xact_lock(hashtext($1), $2)', ['life_areas', 7]);
     expect(manager.query).toHaveBeenCalledWith('SELECT pg_advisory_xact_lock(hashtext($1), $2)', ['life_metrics', tables.LifeArea[0].id]);
+  });
+
+  it('adds the chosen logs with their fields, keeping a log the writer has by name, up to the area’s limit', async () => {
+    const tables = {
+      LifeArea: [{ id: 1, userId: 7, name: 'Activités' }] as Row[],
+      LifeSubArea: [] as Row[],
+      LifeMetric: [] as Row[],
+      LifeLog: [{ id: 3, areaId: 1, name: 'LIVRES' }] as Row[],
+      LifeLogField: [] as Row[],
+    };
+    const { service } = managerDouble(tables);
+
+    const result = await service.apply(7, apply([{ key: 'activities', metrics: [], logs: ['festivals', 'books'] }, { key: 'travels', metrics: [], logs: ['trips'] }], 'fr'));
+
+    // The catalogue's order: Travels, then Activities
+    expect(tables.LifeLog.map((log) => [log.name, log.areaId, log.icon])).toEqual([['LIVRES', 1, undefined], ['Séjours', tables.LifeArea[1].id, '🧳'], ['Festivals', 1, '🎪']]);
+    const trips = tables.LifeLog[1].id;
+    expect(tables.LifeLogField.filter((field) => field.logId === trips).map((field) => [field.name, field.type, field.unit, field.position])).toEqual([
+      ['Pays', 'text', null, 0], ['Villes', 'text', null, 1], ['Région', 'choice', null, 2], ['Avec', 'choice', null, 3],
+      ['Dépenses', 'money', '€', 4], ['Note', 'rating', null, 5], ['Commentaires', 'text', null, 6],
+    ]);
+    expect(result).toMatchObject({ logIds: [trips, tables.LifeLog[2].id], keptLogs: 1, keptAreas: 1 });
+
+    const full = managerDouble({ LifeArea: [{ id: 1, userId: 7, name: 'Activities' }], LifeSubArea: [], LifeMetric: [], LifeLog: Array.from({ length: 20 }, (_, id) => ({ id, areaId: 1, name: `Log ${id}` })) });
+    await expectApiError(full.service.apply(7, apply([{ key: 'activities', metrics: [], logs: ['books'] }])), BadRequestException, 'LIFE_LOG_LIMIT_REACHED');
+    await expectApiError(full.service.apply(7, apply([{ key: 'activities', metrics: [], logs: ['trips'] }])), BadRequestException, 'LIFE_TEMPLATE_UNKNOWN');
   });
 
   it('merges by name, whatever the case: what the writer has stays as it is and only what is missing is added', async () => {
@@ -144,7 +174,9 @@ describe('LifeTemplatesService', () => {
   it('takes back the writer’s own empty metrics, then empty sub-areas and areas, and says what stayed', async () => {
     const { manager, service } = managerDouble({ LifeArea: [], LifeSubArea: [], LifeMetric: [] });
     manager.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('"keptLogs"')) return [{ keptLogs: 1 }];
       if (sql.startsWith('SELECT COUNT')) return [{ kept: 1 }];
+      if (sql.includes('DELETE FROM life_logs')) return [[], 2];
       if (sql.includes('DELETE FROM life_metrics')) return [[], 3];
       if (sql.includes('DELETE FROM life_sub_areas')) return [[], 1];
       if (sql.includes('DELETE FROM life_areas')) return [[], 2];
@@ -152,8 +184,11 @@ describe('LifeTemplatesService', () => {
       return [];
     });
 
-    await expect(service.undo(7, { areaIds: [1, 2], subAreaIds: [5], metricIds: [9, 10, 11, 12], scaleIds: [4] }))
-      .resolves.toEqual({ removedAreas: 2, removedSubAreas: 1, removedMetrics: 3, removedScales: 1, keptMetrics: 1 });
+    await expect(service.undo(7, { areaIds: [1, 2], subAreaIds: [5], metricIds: [9, 10, 11, 12], scaleIds: [4], logIds: [6, 7, 8] }))
+      .resolves.toEqual({ removedAreas: 2, removedSubAreas: 1, removedMetrics: 3, removedScales: 1, removedLogs: 2, keptMetrics: 1, keptLogs: 1 });
+    expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM life_logs'), [[6, 7, 8], 7]);
+    const statements = manager.query.mock.calls.map(([sql]) => String(sql));
+    expect(statements.findIndex((sql) => sql.includes('DELETE FROM life_logs'))).toBeLessThan(statements.findIndex((sql) => sql.includes('DELETE FROM life_areas')));
     expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM life_scales'), [[4], 7]);
     expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM life_metrics'), [[9, 10, 11, 12], 7]);
     expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM life_areas'), [[1, 2], 7]);

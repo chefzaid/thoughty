@@ -27,7 +27,7 @@ function LifeSetupNotice({ applied, onDismiss, language, t }: LifeSetupNoticePro
     areas: pluralPhrase(t, 'lifeSetupAreaCount', areas, language),
     metrics: pluralPhrase(t, 'lifeMetricCount', metrics, language),
   });
-  const nothingCreated = applied.areaIds.length + applied.subAreaIds.length + applied.metricIds.length === 0;
+  const nothingCreated = applied.areaIds.length + applied.subAreaIds.length + applied.metricIds.length + applied.logIds.length === 0;
 
   const takeBack = async () => {
     setState('undoing');
@@ -40,7 +40,8 @@ function LifeSetupNotice({ applied, onDismiss, language, t }: LifeSetupNoticePro
     }
     setState('undone');
     const kept = result.data.keptMetrics > 0 ? ` ${pluralPhrase(t, 'lifeSetupUndoneKept', result.data.keptMetrics, language)}` : '';
-    setMessage(`${t('lifeSetupUndone')}${kept}`);
+    const keptLogs = result.data.keptLogs > 0 ? ` ${pluralPhrase(t, 'lifeSetupUndoneKeptLogs', result.data.keptLogs, language)}` : '';
+    setMessage(`${t('lifeSetupUndone')}${kept}${keptLogs}`);
     // The Undo button is gone: the focus waits on Close
     closeRef.current?.focus();
   };
@@ -50,7 +51,10 @@ function LifeSetupNotice({ applied, onDismiss, language, t }: LifeSetupNoticePro
       <div className="life-setup-notice-text" role="status">
         {state === 'undone' ? <p>{message}</p> : (
           <>
-            <p>{t('lifeSetupDone', counts(applied.areaIds.length, applied.metricIds.length))}</p>
+            <p>
+              {t('lifeSetupDone', counts(applied.areaIds.length, applied.metricIds.length))}
+              {applied.logIds.length > 0 && ` ${t('lifeSetupChosenLogs', { logs: pluralPhrase(t, 'lifeSetupLogCount', applied.logIds.length, language) })}`}
+            </p>
             {applied.keptAreas + applied.keptMetrics > 0 && <p className="life-muted">{t('lifeSetupKept', counts(applied.keptAreas, applied.keptMetrics))}</p>}
           </>
         )}

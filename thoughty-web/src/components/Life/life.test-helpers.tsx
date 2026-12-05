@@ -93,6 +93,18 @@ export function lifeServiceMock() {
     deleteScale: vi.fn(),
     /** The life eras' list, which the same mocked service answers for the dates fields. */
     list: vi.fn().mockResolvedValue(ok({ lifeEras: [], limit: 100 })),
+    /** The area's logs (slice 6): none unless a test says otherwise. */
+    logs: vi.fn().mockResolvedValue(ok({ logs: [], limits: { logs: 20, fields: 30, items: 5000 } })),
+    createLog: vi.fn(),
+    updateLog: vi.fn(),
+    deleteLog: vi.fn(),
+    createField: vi.fn(),
+    updateField: vi.fn(),
+    deleteField: vi.fn(),
+    items: vi.fn().mockResolvedValue(ok({ items: [] })),
+    createItem: vi.fn(),
+    updateItem: vi.fn(),
+    deleteItem: vi.fn(),
   };
 }
 
@@ -100,7 +112,7 @@ const templateMetric = (overrides: Partial<LifeTemplateMetric> & Pick<LifeTempla
   helpText: null, subArea: null, type: 'rating', frequency: 'month', direction: 'higher', minValue: 1, maxValue: 5, unit: null, labels: [], scale: null, ...overrides,
 });
 
-/** A small catalogue of templates: Life (Happiness, and Outlook's General) and Work (Stress), with two templates. */
+/** A small catalogue of templates: Life (Happiness, and Outlook's General) and Work (Stress, Pay, and a Projects log), with two templates. */
 export const templateCatalog = (): LifeTemplateCatalog => ({
   version: 1,
   areas: [
@@ -110,15 +122,20 @@ export const templateCatalog = (): LifeTemplateCatalog => ({
         templateMetric({ key: 'happiness', name: 'Happiness' }),
         templateMetric({ key: 'outlook-general', name: 'General', subArea: 'outlook', frequency: 'year' }),
       ],
+      logs: [],
     },
     {
       key: 'work', name: 'Work', icon: '💼', color: '#264653', description: 'Jobs and projects', subAreas: [],
       metrics: [templateMetric({ key: 'stress', name: 'Stress', direction: 'lower' }), templateMetric({ key: 'income', name: 'Pay', type: 'number', minValue: 0, maxValue: null, unit: '€' })],
+      logs: [{
+        key: 'projects', name: 'Projects', icon: '🗂️',
+        fields: [{ key: 'client', name: 'Client', type: 'text', minValue: null, maxValue: null, unit: null, labels: [] }],
+      }],
     },
   ],
   templates: [
     { key: 'life-basics', name: 'Life basics', icon: '🌱', description: 'Happiness each month.', areas: [{ key: 'life', metrics: ['happiness'] }] },
-    { key: 'full-example', name: 'The full example', icon: '🧭', description: 'Everything.', areas: [{ key: 'life', metrics: ['happiness', 'outlook-general'] }, { key: 'work', metrics: ['stress', 'income'] }] },
+    { key: 'full-example', name: 'The full example', icon: '🧭', description: 'Everything.', areas: [{ key: 'life', metrics: ['happiness', 'outlook-general'] }, { key: 'work', metrics: ['stress', 'income'], logs: ['projects'] }] },
   ],
 });
 

@@ -16,6 +16,7 @@ interface LifeSetupMetricsProps {
   readonly error: string;
   readonly titleRef: RefObject<HTMLHeadingElement | null>;
   readonly onChooseMetric: (area: LifeTemplateArea, metricKey: string, chosen: boolean) => void;
+  readonly onChooseLog: (area: LifeTemplateArea, logKey: string, chosen: boolean) => void;
   readonly onAddOwn: (area: LifeTemplateArea, metric: LifeTemplateNewMetric) => string | null;
   readonly onRemoveOwn: (area: LifeTemplateArea, name: string) => void;
   readonly onBack: () => void;
@@ -30,9 +31,9 @@ const ownShape = (metric: LifeTemplateNewMetric) => ({
   minValue: metric.type === 'rating' ? 1 : null, maxValue: metric.type === 'rating' ? 5 : null, unit: null, labels: [],
 });
 
-/** The setup's second step: the metrics of each chosen area, ticked or not, and metrics of the writer's own. */
+/** The setup's second step: the metrics and logs of each chosen area, ticked or not, and metrics of the writer's own. */
 function LifeSetupMetrics({
-  catalog, selection, owned, saving, error, titleRef, onChooseMetric, onAddOwn, onRemoveOwn, onBack, onApply, language, t,
+  catalog, selection, owned, saving, error, titleRef, onChooseMetric, onChooseLog, onAddOwn, onRemoveOwn, onBack, onApply, language, t,
 }: LifeSetupMetricsProps) {
   const count = countSelection(selection);
   const subAreaName = (area: LifeTemplateArea, key: string | null) => area.subAreas.find((subArea) => subArea.key === key)?.name;
@@ -45,6 +46,7 @@ function LifeSetupMetrics({
 
       {chosenAreas(catalog, selection).map((area) => {
         const chosen = new Set(selection.metrics[area.key] ?? []);
+        const chosenLogs = new Set(selection.logs[area.key] ?? []);
         const added = selection.added[area.key] ?? [];
         return (
           <fieldset key={area.key} className="life-setup-group life-setup-area" disabled={saving}>
@@ -76,7 +78,22 @@ function LifeSetupMetrics({
                 </li>
               ))}
             </ul>
-            {chosen.size + added.length === 0 && <p className="life-muted">{t('lifeSetupNoMetrics')}</p>}
+            {chosen.size + added.length + chosenLogs.size === 0 && <p className="life-muted">{t('lifeSetupNoMetrics')}</p>}
+            {area.logs.length > 0 && (
+              <ul className="life-setup-options life-setup-options--grid" aria-label={t('lifeLogs')}>
+                {area.logs.map((log) => (
+                  <li key={log.key}>
+                    <label className="life-setup-option">
+                      <input type="checkbox" checked={chosenLogs.has(log.key)} onChange={(event) => onChooseLog(area, log.key, event.target.checked)} />
+                      <span className="life-setup-option-text">
+                        <span className="life-setup-option-name"><span aria-hidden="true">{log.icon}</span> {log.name} <span className="life-setup-badge">{t('lifeSetupLogBadge')}</span></span>
+                        <span className="life-muted">{log.fields.map((field) => field.name).join(' · ')}</span>
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
             <LifeSetupOwnMetric area={area} onAdd={(metric) => onAddOwn(area, metric)} t={t} />
           </fieldset>
         );
@@ -87,6 +104,7 @@ function LifeSetupMetrics({
           areas: pluralPhrase(t, 'lifeSetupAreaCount', count.areas, language),
           metrics: pluralPhrase(t, 'lifeMetricCount', count.metrics, language),
         })}
+        {count.logs > 0 && ` ${t('lifeSetupChosenLogs', { logs: pluralPhrase(t, 'lifeSetupLogCount', count.logs, language) })}`}
       </p>
       {error && <p className="life-error" role="alert">{error}</p>}
       <div className="life-form-actions">

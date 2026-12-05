@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Suivre les domaines de votre vie',
-  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année, et voyez leurs moyennes et leurs graphiques.',
+  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année, voyez leurs moyennes et leurs graphiques, et tenez des carnets de voyages, de livres ou de tout autre chose.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -27,11 +27,12 @@ const article: HelpArticle = {
       ],
       screenshot: {
         id: 'life-tracking-start',
-        alt: 'La première étape de la configuration du suivi de vie : sept modèles, de Vie : l’essentiel à L’exemple complet, chacun avec sa description, ses domaines et son nombre d’indicateurs, puis Choisir les domaines moi-même.',
+        alt: 'La première étape de la configuration du suivi de vie : huit modèles, de Vie : l’essentiel à L’exemple complet, chacun avec sa description, ses domaines et son nombre d’indicateurs, puis Choisir les domaines moi-même.',
         caption: 'Partez d’un modèle, ou des domaines que vous choisissez.',
       },
       paragraphs: [
-        'L’exemple complet est la configuration entière d’une personne, avec huit domaines : Vie, Santé, Travail, Passions, Vie sociale, Entraînement, Finances et Patrimoine. Prenez-le en entier et allégez-le, ou ne prenez que ce qui correspond à votre vie.',
+        'L’exemple complet est la configuration entière d’une personne, avec onze domaines : Vie, Santé, Travail, Passions, Vie sociale, Entraînement, Finances, Patrimoine, Voyages, Activités et Biens, et les carnets qui vont avec, comme Séjours, Livres et Achats. Prenez-le en entier et allégez-le, ou ne prenez que ce qui correspond à votre vie.',
+        'Voyages et lectures vous donne un carnet de Séjours avec ceux dont vous rêvez, et des carnets de festivals et de livres.',
       ],
     },
     {
@@ -188,6 +189,36 @@ const article: HelpArticle = {
         caption: 'Les valeurs d’un indicateur et sa moyenne annuelle.',
       },
     },
+    {
+      heading: 'Tenir un carnet',
+      steps: [
+        'Sous les scores d’un domaine, dans **Carnets**, appuyez sur **Nouveau carnet**, donnez-lui un nom, comme Voyages ou Livres, et un émoji si vous voulez, puis appuyez sur **Ajouter le carnet**.',
+        'Appuyez sur **Réglages**, puis sur **Ajouter un champ** pour chaque chose que ses éléments contiennent : un texte, un nombre, un montant, une note, un oui ou non, un choix, une date ou un lien.',
+        'Appuyez sur **Ajouter un élément** pour en ajouter un : son titre, son statut, le jour où il a eu lieu (et son dernier jour, s’il a duré) et ses champs.',
+      ],
+      screenshot: {
+        id: 'life-tracking-logs',
+        alt: 'Un carnet Séjours en tableau : Lisbon, Marrakesh, Florence, Montreal, Naxos et Porto, chacun avec ses dates, son statut, son pays, sa région, sa compagnie, ses dépenses et sa note, puis le lac de Côme prévu et une envie de Japon, sous les boutons Tableau, Fiches et Par mois et les menus Afficher et Regrouper par.',
+        caption: 'Un carnet de voyages, avec un projet et une envie.',
+      },
+      paragraphs: [
+        'Un élément passe d’**Envie** à **Prévu**, **En cours** et **Fait**, ou est **Abandonné**. N’affichez que vos envies sous **Afficher**, et regroupez-les par un choix, comme une région, sous **Regrouper par**, pour une liste de rêves par région. Quand une envie se réalise, passez son statut à Fait et donnez-lui sa date.',
+        'Affichez les éléments en **Tableau** ou en **Fiches**. Les liens s’ouvrent dans un nouvel onglet.',
+        'Une fois qu’un champ est rempli par des éléments, son type ne change plus ; son nom et ses options peuvent encore changer, et renommer une option garde les éléments qui l’ont choisie.',
+      ],
+    },
+    {
+      heading: 'Compter un carnet par mois',
+      paragraphs: [
+        'Appuyez sur **Par mois** pour voir combien d’éléments ont eu lieu chaque mois de chaque année, avec le total de chaque année, celui de chaque mois et sa moyenne par an. Sous **Compter**, choisissez plutôt un nombre ou un montant, comme Dépenses, pour voir leurs totaux, comme les dépenses de voyage par an.',
+        'Seuls les éléments faits ou en cours comptent, au mois où ils ont commencé. Les envies, les projets et les abandons n’y sont pas.',
+      ],
+      screenshot: {
+        id: 'life-tracking-log-matrix',
+        alt: 'Le carnet Séjours par mois et par année : une ligne pour 2026, 2025 et 2024 avec le nombre de voyages de chaque mois et un total, puis les totaux de chaque mois et la moyenne par an.',
+        caption: 'Les voyages comptés par mois et par année.',
+      },
+    },
   ],
   tips: [
     'Les modèles sont écrits dans la langue de l’application au moment où vous les ajoutez. Leurs indicateurs d’argent sont en € en français et en espagnol, et en $ en anglais : changez l’unité de l’indicateur si vous utilisez une autre devise.',
@@ -195,6 +226,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'Vous pouvez avoir jusqu’à 50 domaines, 20 sous-domaines et 100 indicateurs par domaine, et 50 échelles.',
+    'Chaque domaine contient jusqu’à 20 carnets, chacun avec jusqu’à 30 champs et 5 000 éléments.',
     'Les bilans viendront ensuite.',
   ],
 };

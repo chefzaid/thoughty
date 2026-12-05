@@ -18,6 +18,19 @@ describe('collectLifeErpForDownload', () => {
     expect(parameters).toEqual([7]);
   });
 
+  it('reads each area’s logs with their fields, items and each item’s values', async () => {
+    const runner = { query: jest.fn().mockResolvedValue([]) };
+
+    await collectLifeErpForDownload(runner, 7);
+    const [sql] = runner.query.mock.calls[0] as [string, unknown[]];
+    expect(sql).toContain('FROM life_logs l WHERE l.area_id = a.id) AS "logs"');
+    expect(sql).toContain('FROM life_log_fields f WHERE f.log_id = l.id');
+    expect(sql).toContain('FROM life_log_items i WHERE i.log_id = l.id');
+    expect(sql).toContain("'value', COALESCE(iv.number_value, iv.choice_value)");
+    expect(sql).toContain("'date', to_char(iv.date_value, 'YYYY-MM-DD')");
+    expect(sql).toContain("'status', i.status");
+  });
+
   it('reads the writer’s scale presets by name', async () => {
     const runner = { query: jest.fn().mockResolvedValue([]) };
 

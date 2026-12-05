@@ -4018,6 +4018,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/life/areas/{id}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The area’s logs in their order, archived ones included, with their fields and item counts */
+        get: operations["LifeLogsController_list"];
+        put?: never;
+        /** Add a log to the area, with its first fields, last in the order */
+        post: operations["LifeLogsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/logs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a log with its fields and items */
+        delete: operations["LifeLogsController_delete"];
+        options?: never;
+        head?: never;
+        /** Rename a log, change its icon, or archive it */
+        patch: operations["LifeLogsController_update"];
+        trace?: never;
+    };
+    "/api/life/logs/{id}/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a field to a log, last in its order */
+        post: operations["LifeLogsController_createField"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/log-fields/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a log field with every item’s value for it */
+        delete: operations["LifeLogsController_deleteField"];
+        options?: never;
+        head?: never;
+        /** Rename a log field or change its definition; its type stays once items fill it */
+        patch: operations["LifeLogsController_updateField"];
+        trace?: never;
+    };
+    "/api/life/logs/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every item of a log with its values, the latest first */
+        get: operations["LifeLogsController_listItems"];
+        put?: never;
+        /** Add an item to a log */
+        post: operations["LifeLogsController_createItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/log-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a log item with its values */
+        delete: operations["LifeLogsController_deleteItem"];
+        options?: never;
+        head?: never;
+        /** Change a log item: its title, status, days, or the values of the fields sent */
+        patch: operations["LifeLogsController_updateItem"];
+        trace?: never;
+    };
     "/api/calendar": {
         parameters: {
             query?: never;
@@ -17028,6 +17135,85 @@ export interface components {
         };
         /**
          * @example {
+         *       "key": "country",
+         *       "name": "Country",
+         *       "type": "text",
+         *       "minValue": null,
+         *       "maxValue": null,
+         *       "unit": null,
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ]
+         *     }
+         */
+        LifeTemplateLogFieldDto: {
+            /** @example country */
+            key: string;
+            /** @example Country */
+            name: string;
+            /**
+             * @example text
+             * @enum {string}
+             */
+            type: "rating" | "number" | "boolean" | "choice" | "text" | "date" | "money" | "link";
+            /**
+             * Format: double
+             * @example null
+             */
+            minValue: number | null;
+            /**
+             * Format: double
+             * @example null
+             */
+            maxValue: number | null;
+            /**
+             * @description A number’s unit, or an amount’s currency
+             * @example null
+             */
+            unit: string | null;
+            /** @description A rating’s words or a choice’s options, by value */
+            labels: components["schemas"]["LifeMetricLabelDto"][];
+        };
+        /**
+         * @example {
+         *       "key": "trips",
+         *       "name": "Trips",
+         *       "icon": "🧳",
+         *       "fields": [
+         *         {
+         *           "key": "country",
+         *           "name": "Country",
+         *           "type": "text",
+         *           "minValue": null,
+         *           "maxValue": null,
+         *           "unit": null,
+         *           "labels": [
+         *             {
+         *               "value": 5,
+         *               "label": "Excellent"
+         *             }
+         *           ]
+         *         }
+         *       ]
+         *     }
+         */
+        LifeTemplateLogDto: {
+            /**
+             * @description Its key in the catalogue
+             * @example trips
+             */
+            key: string;
+            /** @example Trips */
+            name: string;
+            /** @example 🧳 */
+            icon: string;
+            fields: components["schemas"]["LifeTemplateLogFieldDto"][];
+        };
+        /**
+         * @example {
          *       "key": "life",
          *       "name": "Life",
          *       "icon": "🌱",
@@ -17059,6 +17245,29 @@ export interface components {
          *           ],
          *           "scale": "Quality"
          *         }
+         *       ],
+         *       "logs": [
+         *         {
+         *           "key": "trips",
+         *           "name": "Trips",
+         *           "icon": "🧳",
+         *           "fields": [
+         *             {
+         *               "key": "country",
+         *               "name": "Country",
+         *               "type": "text",
+         *               "minValue": null,
+         *               "maxValue": null,
+         *               "unit": null,
+         *               "labels": [
+         *                 {
+         *                   "value": 5,
+         *                   "label": "Excellent"
+         *                 }
+         *               ]
+         *             }
+         *           ]
+         *         }
          *       ]
          *     }
          */
@@ -17078,12 +17287,17 @@ export interface components {
             description: string;
             subAreas: components["schemas"]["LifeTemplateSubAreaDto"][];
             metrics: components["schemas"]["LifeTemplateMetricDto"][];
+            /** @description Its ready-made logs, each with its fields */
+            logs: components["schemas"]["LifeTemplateLogDto"][];
         };
         /**
          * @example {
          *       "key": "life",
          *       "metrics": [
          *         "happiness"
+         *       ],
+         *       "logs": [
+         *         "trips"
          *       ]
          *     }
          */
@@ -17100,6 +17314,13 @@ export interface components {
              *     ]
              */
             metrics: string[];
+            /**
+             * @description The keys of the area’s logs chosen; none when left out
+             * @example [
+             *       "trips"
+             *     ]
+             */
+            logs?: string[];
         };
         /**
          * @example {
@@ -17112,6 +17333,9 @@ export interface components {
          *           "key": "life",
          *           "metrics": [
          *             "happiness"
+         *           ],
+         *           "logs": [
+         *             "trips"
          *           ]
          *         }
          *       ]
@@ -17126,7 +17350,7 @@ export interface components {
             icon: string;
             /** @example Happiness each month and your outlook each year. */
             description: string;
-            /** @description The areas it adds, each with the metrics it adds in it */
+            /** @description The areas it adds, each with the metrics and logs it adds in it */
             areas: components["schemas"]["LifeTemplateAreaChoiceDto"][];
         };
         /**
@@ -17165,6 +17389,29 @@ export interface components {
          *               ],
          *               "scale": "Quality"
          *             }
+         *           ],
+         *           "logs": [
+         *             {
+         *               "key": "trips",
+         *               "name": "Trips",
+         *               "icon": "🧳",
+         *               "fields": [
+         *                 {
+         *                   "key": "country",
+         *                   "name": "Country",
+         *                   "type": "text",
+         *                   "minValue": null,
+         *                   "maxValue": null,
+         *                   "unit": null,
+         *                   "labels": [
+         *                     {
+         *                       "value": 5,
+         *                       "label": "Excellent"
+         *                     }
+         *                   ]
+         *                 }
+         *               ]
+         *             }
          *           ]
          *         }
          *       ],
@@ -17179,6 +17426,9 @@ export interface components {
          *               "key": "life",
          *               "metrics": [
          *                 "happiness"
+         *               ],
+         *               "logs": [
+         *                 "trips"
          *               ]
          *             }
          *           ]
@@ -17225,6 +17475,9 @@ export interface components {
          *       "metrics": [
          *         "happiness"
          *       ],
+         *       "logs": [
+         *         "trips"
+         *       ],
          *       "newMetrics": [
          *         {
          *           "name": "Gratitude",
@@ -17247,6 +17500,13 @@ export interface components {
              *     ]
              */
             metrics: string[];
+            /**
+             * @description The keys of the area’s logs chosen; none when left out
+             * @example [
+             *       "trips"
+             *     ]
+             */
+            logs?: string[];
             /** @description Metrics of the writer’s own to add to the area */
             newMetrics?: components["schemas"]["NewLifeTemplateMetricDto"][];
         };
@@ -17258,6 +17518,9 @@ export interface components {
          *           "key": "life",
          *           "metrics": [
          *             "happiness"
+         *           ],
+         *           "logs": [
+         *             "trips"
          *           ],
          *           "newMetrics": [
          *             {
@@ -17293,8 +17556,12 @@ export interface components {
          *       "scaleIds": [
          *         2
          *       ],
+         *       "logIds": [
+         *         4
+         *       ],
          *       "keptAreas": 1,
-         *       "keptMetrics": 2
+         *       "keptMetrics": 2,
+         *       "keptLogs": 0
          *     }
          */
         LifeTemplateApplyResponseDto: {
@@ -17328,6 +17595,13 @@ export interface components {
              */
             scaleIds: number[];
             /**
+             * @description Logs it created, with their fields
+             * @example [
+             *       4
+             *     ]
+             */
+            logIds: number[];
+            /**
              * @description Areas chosen that the writer already had: missing metrics were added to them
              * @example 1
              */
@@ -17337,6 +17611,11 @@ export interface components {
              * @example 2
              */
             keptMetrics: number;
+            /**
+             * @description Logs chosen that the writer already had in the area, left as they are
+             * @example 0
+             */
+            keptLogs: number;
         };
         /**
          * @example {
@@ -17352,6 +17631,9 @@ export interface components {
          *       ],
          *       "scaleIds": [
          *         2
+         *       ],
+         *       "logIds": [
+         *         4
          *       ]
          *     }
          */
@@ -17385,6 +17667,13 @@ export interface components {
              *     ]
              */
             scaleIds: number[];
+            /**
+             * @description Logs it created, with their fields
+             * @example [
+             *       4
+             *     ]
+             */
+            logIds: number[];
         };
         /**
          * @example {
@@ -17392,7 +17681,9 @@ export interface components {
          *       "removedSubAreas": 1,
          *       "removedMetrics": 2,
          *       "removedScales": 1,
-         *       "keptMetrics": 0
+         *       "removedLogs": 1,
+         *       "keptMetrics": 0,
+         *       "keptLogs": 0
          *     }
          */
         LifeTemplateUndoResponseDto: {
@@ -17408,10 +17699,547 @@ export interface components {
              */
             removedScales: number;
             /**
+             * @description Logs it created that hold no item
+             * @example 1
+             */
+            removedLogs: number;
+            /**
              * @description Metrics kept because values were recorded in them since
              * @example 0
              */
             keptMetrics: number;
+            /**
+             * @description Logs kept because items were added to them since
+             * @example 0
+             */
+            keptLogs: number;
+        };
+        /**
+         * @example {
+         *       "id": 31,
+         *       "logId": 4,
+         *       "name": "Country",
+         *       "type": "text",
+         *       "minValue": null,
+         *       "maxValue": null,
+         *       "unit": null,
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ],
+         *       "position": 0
+         *     }
+         */
+        LifeLogFieldResponseDto: {
+            /** @example 31 */
+            id: number;
+            /** @example 4 */
+            logId: number;
+            /** @example Country */
+            name: string;
+            /**
+             * @example text
+             * @enum {string}
+             */
+            type: "rating" | "number" | "boolean" | "choice" | "text" | "date" | "money" | "link";
+            /**
+             * Format: double
+             * @example null
+             */
+            minValue: number | null;
+            /**
+             * Format: double
+             * @example null
+             */
+            maxValue: number | null;
+            /**
+             * @description A number’s unit, or an amount’s currency
+             * @example null
+             */
+            unit: string | null;
+            /** @description A rating’s words or a choice’s options, by value */
+            labels: components["schemas"]["LifeMetricLabelDto"][];
+            /**
+             * @description Its place in the log, from 0
+             * @example 0
+             */
+            position: number;
+        };
+        /**
+         * @example {
+         *       "id": 4,
+         *       "areaId": 3,
+         *       "name": "Trips",
+         *       "icon": "✈️",
+         *       "position": 0,
+         *       "archived": false,
+         *       "itemCount": 12,
+         *       "fields": [
+         *         {
+         *           "id": 31,
+         *           "logId": 4,
+         *           "name": "Country",
+         *           "type": "text",
+         *           "minValue": null,
+         *           "maxValue": null,
+         *           "unit": null,
+         *           "labels": [
+         *             {
+         *               "value": 5,
+         *               "label": "Excellent"
+         *             }
+         *           ],
+         *           "position": 0
+         *         }
+         *       ]
+         *     }
+         */
+        LifeLogResponseDto: {
+            /** @example 4 */
+            id: number;
+            /** @example 3 */
+            areaId: number;
+            /** @example Trips */
+            name: string;
+            /** @example ✈️ */
+            icon: string | null;
+            /**
+             * @description Its place in the area, from 0
+             * @example 0
+             */
+            position: number;
+            /** @example false */
+            archived: boolean;
+            /**
+             * @description How many items it holds
+             * @example 12
+             */
+            itemCount: number;
+            /** @description In their order */
+            fields: components["schemas"]["LifeLogFieldResponseDto"][];
+        };
+        /**
+         * @example {
+         *       "logs": 20,
+         *       "fields": 30,
+         *       "items": 5000
+         *     }
+         */
+        LifeLogLimitsDto: {
+            /**
+             * @description Logs per area
+             * @example 20
+             */
+            logs: number;
+            /**
+             * @description Fields per log
+             * @example 30
+             */
+            fields: number;
+            /**
+             * @description Items per log
+             * @example 5000
+             */
+            items: number;
+        };
+        /**
+         * @example {
+         *       "logs": [
+         *         {
+         *           "id": 4,
+         *           "areaId": 3,
+         *           "name": "Trips",
+         *           "icon": "✈️",
+         *           "position": 0,
+         *           "archived": false,
+         *           "itemCount": 12,
+         *           "fields": [
+         *             {
+         *               "id": 31,
+         *               "logId": 4,
+         *               "name": "Country",
+         *               "type": "text",
+         *               "minValue": null,
+         *               "maxValue": null,
+         *               "unit": null,
+         *               "labels": [
+         *                 {
+         *                   "value": 5,
+         *                   "label": "Excellent"
+         *                 }
+         *               ],
+         *               "position": 0
+         *             }
+         *           ]
+         *         }
+         *       ],
+         *       "limits": {
+         *         "logs": 20,
+         *         "fields": 30,
+         *         "items": 5000
+         *       }
+         *     }
+         */
+        LifeLogListResponseDto: {
+            /** @description The area’s logs in their order, archived ones included */
+            logs: components["schemas"]["LifeLogResponseDto"][];
+            limits: components["schemas"]["LifeLogLimitsDto"];
+        };
+        /**
+         * @example {
+         *       "name": "Country",
+         *       "type": "text",
+         *       "minValue": 1,
+         *       "maxValue": 1,
+         *       "unit": "€",
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ]
+         *     }
+         */
+        CreateLifeLogFieldDto: {
+            /** @example Country */
+            name: string;
+            /**
+             * @example text
+             * @enum {string}
+             */
+            type: "rating" | "number" | "boolean" | "choice" | "text" | "date" | "money" | "link";
+            /**
+             * Format: double
+             * @description A rating’s lowest value (1 when left out), whole; a number’s or an amount’s is optional; the other types have none
+             * @example 1
+             */
+            minValue?: number | null;
+            /**
+             * Format: double
+             * @description A rating’s highest value (5 when left out), whole; a number’s or an amount’s is optional
+             * @example 1
+             */
+            maxValue?: number | null;
+            /**
+             * @description A number’s unit, or an amount’s currency; the other types have none
+             * @example €
+             */
+            unit?: string | null;
+            /** @description A rating’s words for some values of its scale, one each; a choice’s options (2 to 20), each with its own key; the other types have none */
+            labels?: components["schemas"]["LifeMetricLabelDto"][];
+        };
+        /**
+         * @example {
+         *       "name": "Trips",
+         *       "icon": "✈️",
+         *       "fields": [
+         *         {
+         *           "name": "Country",
+         *           "type": "text",
+         *           "minValue": 1,
+         *           "maxValue": 1,
+         *           "unit": "€",
+         *           "labels": [
+         *             {
+         *               "value": 5,
+         *               "label": "Excellent"
+         *             }
+         *           ]
+         *         }
+         *       ]
+         *     }
+         */
+        CreateLifeLogDto: {
+            /** @example Trips */
+            name: string;
+            /**
+             * @description An emoji
+             * @example ✈️
+             */
+            icon?: string | null;
+            /** @description Its first fields, in order (30 at most) */
+            fields?: components["schemas"]["CreateLifeLogFieldDto"][];
+        };
+        /**
+         * @example {
+         *       "name": "Trips",
+         *       "icon": "✈️",
+         *       "archived": true
+         *     }
+         */
+        UpdateLifeLogDto: {
+            /** @example Trips */
+            name?: string;
+            /** @example ✈️ */
+            icon?: string | null;
+            /** @description True archives the log (its items are kept as they are), false opens it again */
+            archived?: boolean;
+        };
+        /**
+         * @example {
+         *       "name": "Country",
+         *       "type": "text",
+         *       "minValue": 1,
+         *       "maxValue": 1,
+         *       "unit": "€",
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ]
+         *     }
+         */
+        UpdateLifeLogFieldDto: {
+            /** @example Country */
+            name?: string;
+            /**
+             * @example text
+             * @enum {string}
+             */
+            type?: "rating" | "number" | "boolean" | "choice" | "text" | "date" | "money" | "link";
+            /**
+             * Format: double
+             * @description A rating’s lowest value (1 when left out), whole; a number’s or an amount’s is optional; the other types have none
+             * @example 1
+             */
+            minValue?: number | null;
+            /**
+             * Format: double
+             * @description A rating’s highest value (5 when left out), whole; a number’s or an amount’s is optional
+             * @example 1
+             */
+            maxValue?: number | null;
+            /**
+             * @description A number’s unit, or an amount’s currency; the other types have none
+             * @example €
+             */
+            unit?: string | null;
+            /** @description A rating’s words for some values of its scale, one each; a choice’s options (2 to 20), each with its own key; the other types have none */
+            labels?: components["schemas"]["LifeMetricLabelDto"][];
+        };
+        /**
+         * @example {
+         *       "fieldId": 31,
+         *       "value": null,
+         *       "text": "Portugal",
+         *       "date": null
+         *     }
+         */
+        LifeLogItemValueDto: {
+            /** @example 31 */
+            fieldId: number;
+            /**
+             * Format: double
+             * @description A number, an amount, a rating, yes (1) or no (0), or a choice’s key
+             * @example null
+             */
+            value: number | null;
+            /**
+             * @description A text’s words or a link
+             * @example Portugal
+             */
+            text: string | null;
+            /**
+             * Format: date
+             * @description A date field’s day
+             * @example null
+             */
+            date: string | null;
+        };
+        /**
+         * @example {
+         *       "id": 120,
+         *       "logId": 4,
+         *       "title": "Lisbon",
+         *       "status": "done",
+         *       "occurredOn": "2024-05-10",
+         *       "endedOn": "2024-05-14",
+         *       "values": [
+         *         {
+         *           "fieldId": 31,
+         *           "value": null,
+         *           "text": "Portugal",
+         *           "date": null
+         *         }
+         *       ],
+         *       "createdAt": "2026-12-05T10:00:00.000Z",
+         *       "updatedAt": "2026-12-05T10:00:00.000Z"
+         *     }
+         */
+        LifeLogItemResponseDto: {
+            /** @example 120 */
+            id: number;
+            /** @example 4 */
+            logId: number;
+            /** @example Lisbon */
+            title: string;
+            /**
+             * @example done
+             * @enum {string}
+             */
+            status: "wishlist" | "planned" | "in_progress" | "done" | "abandoned";
+            /**
+             * Format: date
+             * @example 2024-05-10
+             */
+            occurredOn: string | null;
+            /**
+             * Format: date
+             * @example 2024-05-14
+             */
+            endedOn: string | null;
+            /** @description The fields it fills, in the log’s order; a field left empty is not listed */
+            values: components["schemas"]["LifeLogItemValueDto"][];
+            /**
+             * Format: date-time
+             * @example 2026-12-05T10:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-05T10:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        /**
+         * @example {
+         *       "items": [
+         *         {
+         *           "id": 120,
+         *           "logId": 4,
+         *           "title": "Lisbon",
+         *           "status": "done",
+         *           "occurredOn": "2024-05-10",
+         *           "endedOn": "2024-05-14",
+         *           "values": [
+         *             {
+         *               "fieldId": 31,
+         *               "value": null,
+         *               "text": "Portugal",
+         *               "date": null
+         *             }
+         *           ],
+         *           "createdAt": "2026-12-05T10:00:00.000Z",
+         *           "updatedAt": "2026-12-05T10:00:00.000Z"
+         *         }
+         *       ]
+         *     }
+         */
+        LifeLogItemListResponseDto: {
+            /** @description Every item of the log, the latest day first, items without a day last by title */
+            items: components["schemas"]["LifeLogItemResponseDto"][];
+        };
+        /**
+         * @example {
+         *       "fieldId": 31,
+         *       "value": 4,
+         *       "text": "Porto, Lisbon",
+         *       "date": "2019-03-01"
+         *     }
+         */
+        LifeLogItemValueInputDto: {
+            /** @example 31 */
+            fieldId: number;
+            /**
+             * Format: double
+             * @description Up to 6 decimals: a whole value of a rating’s scale, a number or an amount within its range, 1 for yes and 0 for no, or a choice’s option key
+             * @example 4
+             */
+            value?: number | null;
+            /**
+             * @description A text’s words, or a link (`http` or `https`), trimmed
+             * @example Porto, Lisbon
+             */
+            text?: string | null;
+            /**
+             * Format: date
+             * @description A date field’s day
+             * @example 2019-03-01
+             */
+            date?: string | null;
+        };
+        /**
+         * @example {
+         *       "title": "Lisbon",
+         *       "status": "done",
+         *       "occurredOn": "2019-03-01",
+         *       "endedOn": "2019-03-01",
+         *       "values": [
+         *         {
+         *           "fieldId": 31,
+         *           "value": 4,
+         *           "text": "Porto, Lisbon",
+         *           "date": "2019-03-01"
+         *         }
+         *       ]
+         *     }
+         */
+        CreateLifeLogItemDto: {
+            /** @example Lisbon */
+            title: string;
+            /**
+             * @description Done when left out
+             * @example done
+             * @enum {string}
+             */
+            status?: "wishlist" | "planned" | "in_progress" | "done" | "abandoned";
+            /**
+             * Format: date
+             * @description The day it happened or began; null for none yet
+             * @example 2019-03-01
+             */
+            occurredOn?: string | null;
+            /**
+             * Format: date
+             * @description The last day of an item that lasted (needs `occurredOn`, not before it); null for one day
+             * @example 2019-03-01
+             */
+            endedOn?: string | null;
+            /** @description Its fields’ values, one per field at most */
+            values?: components["schemas"]["LifeLogItemValueInputDto"][];
+        };
+        /**
+         * @example {
+         *       "title": "Lisbon",
+         *       "status": "done",
+         *       "occurredOn": "2019-03-01",
+         *       "endedOn": "2019-03-01",
+         *       "values": [
+         *         {
+         *           "fieldId": 31,
+         *           "value": 4,
+         *           "text": "Porto, Lisbon",
+         *           "date": "2019-03-01"
+         *         }
+         *       ]
+         *     }
+         */
+        UpdateLifeLogItemDto: {
+            /** @example Lisbon */
+            title?: string;
+            /**
+             * @description Done when left out
+             * @example done
+             * @enum {string}
+             */
+            status?: "wishlist" | "planned" | "in_progress" | "done" | "abandoned";
+            /**
+             * Format: date
+             * @description The day it happened or began; null for none yet
+             * @example 2019-03-01
+             */
+            occurredOn?: string | null;
+            /**
+             * Format: date
+             * @description The last day of an item that lasted (needs `occurredOn`, not before it); null for one day
+             * @example 2019-03-01
+             */
+            endedOn?: string | null;
+            /** @description Its fields’ values, one per field at most */
+            values?: components["schemas"]["LifeLogItemValueInputDto"][];
         };
         /**
          * @example {
@@ -19285,7 +20113,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "LIFE_AREA_NOT_FOUND" | "LIFE_AREA_NAME_TAKEN" | "LIFE_AREA_LIMIT_REACHED" | "LIFE_SUB_AREA_NOT_FOUND" | "LIFE_SUB_AREA_NAME_TAKEN" | "LIFE_SUB_AREA_LIMIT_REACHED" | "LIFE_METRIC_NOT_FOUND" | "LIFE_METRIC_NAME_TAKEN" | "LIFE_METRIC_LIMIT_REACHED" | "LIFE_METRIC_SCALE_INVALID" | "LIFE_METRIC_HAS_VALUES" | "LIFE_METRIC_VALUES_OUT_OF_RANGE" | "LIFE_METRIC_ARCHIVED" | "LIFE_ORDER_INVALID" | "LIFE_PERIOD_INVALID" | "LIFE_VALUE_OUT_OF_RANGE" | "LIFE_TEMPLATE_UNKNOWN" | "LIFE_SCALE_NOT_FOUND" | "LIFE_SCALE_NAME_TAKEN" | "LIFE_SCALE_LIMIT_REACHED" | "LIFE_DATES_INVALID" | "LIFE_METRIC_SUCCEEDED" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "LIFE_AREA_NOT_FOUND" | "LIFE_AREA_NAME_TAKEN" | "LIFE_AREA_LIMIT_REACHED" | "LIFE_SUB_AREA_NOT_FOUND" | "LIFE_SUB_AREA_NAME_TAKEN" | "LIFE_SUB_AREA_LIMIT_REACHED" | "LIFE_METRIC_NOT_FOUND" | "LIFE_METRIC_NAME_TAKEN" | "LIFE_METRIC_LIMIT_REACHED" | "LIFE_METRIC_SCALE_INVALID" | "LIFE_METRIC_HAS_VALUES" | "LIFE_METRIC_VALUES_OUT_OF_RANGE" | "LIFE_METRIC_ARCHIVED" | "LIFE_ORDER_INVALID" | "LIFE_PERIOD_INVALID" | "LIFE_VALUE_OUT_OF_RANGE" | "LIFE_TEMPLATE_UNKNOWN" | "LIFE_SCALE_NOT_FOUND" | "LIFE_SCALE_NAME_TAKEN" | "LIFE_SCALE_LIMIT_REACHED" | "LIFE_DATES_INVALID" | "LIFE_METRIC_SUCCEEDED" | "LIFE_LOG_NOT_FOUND" | "LIFE_LOG_NAME_TAKEN" | "LIFE_LOG_LIMIT_REACHED" | "LIFE_LOG_ARCHIVED" | "LIFE_LOG_FIELD_NOT_FOUND" | "LIFE_LOG_FIELD_NAME_TAKEN" | "LIFE_LOG_FIELD_LIMIT_REACHED" | "LIFE_LOG_FIELD_HAS_VALUES" | "LIFE_LOG_ITEM_NOT_FOUND" | "LIFE_LOG_ITEM_LIMIT_REACHED" | "LIFE_LOG_VALUE_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
         /**
          * @example {
          *       "statusCode": 401,
@@ -40861,6 +41689,29 @@ export interface operations {
                      *               ],
                      *               "scale": "Quality"
                      *             }
+                     *           ],
+                     *           "logs": [
+                     *             {
+                     *               "key": "trips",
+                     *               "name": "Trips",
+                     *               "icon": "🧳",
+                     *               "fields": [
+                     *                 {
+                     *                   "key": "country",
+                     *                   "name": "Country",
+                     *                   "type": "text",
+                     *                   "minValue": null,
+                     *                   "maxValue": null,
+                     *                   "unit": null,
+                     *                   "labels": [
+                     *                     {
+                     *                       "value": 5,
+                     *                       "label": "Excellent"
+                     *                     }
+                     *                   ]
+                     *                 }
+                     *               ]
+                     *             }
                      *           ]
                      *         }
                      *       ],
@@ -40875,6 +41726,9 @@ export interface operations {
                      *               "key": "life",
                      *               "metrics": [
                      *                 "happiness"
+                     *               ],
+                     *               "logs": [
+                     *                 "trips"
                      *               ]
                      *             }
                      *           ]
@@ -40922,6 +41776,9 @@ export interface operations {
                  *           "metrics": [
                  *             "happiness"
                  *           ],
+                 *           "logs": [
+                 *             "trips"
+                 *           ],
                  *           "newMetrics": [
                  *             {
                  *               "name": "Gratitude",
@@ -40958,8 +41815,12 @@ export interface operations {
                      *       "scaleIds": [
                      *         2
                      *       ],
+                     *       "logIds": [
+                     *         4
+                     *       ],
                      *       "keptAreas": 1,
-                     *       "keptMetrics": 2
+                     *       "keptMetrics": 2,
+                     *       "keptLogs": 0
                      *     }
                      */
                     "application/json": components["schemas"]["LifeTemplateApplyResponseDto"];
@@ -41024,6 +41885,9 @@ export interface operations {
                  *       ],
                  *       "scaleIds": [
                  *         2
+                 *       ],
+                 *       "logIds": [
+                 *         4
                  *       ]
                  *     }
                  */
@@ -41043,10 +41907,1157 @@ export interface operations {
                      *       "removedSubAreas": 1,
                      *       "removedMetrics": 2,
                      *       "removedScales": 1,
-                     *       "keptMetrics": 0
+                     *       "removedLogs": 1,
+                     *       "keptMetrics": 0,
+                     *       "keptLogs": 0
                      *     }
                      */
                     "application/json": components["schemas"]["LifeTemplateUndoResponseDto"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLogsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The logs and the limits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "logs": [
+                     *         {
+                     *           "id": 4,
+                     *           "areaId": 3,
+                     *           "name": "Trips",
+                     *           "icon": "✈️",
+                     *           "position": 0,
+                     *           "archived": false,
+                     *           "itemCount": 12,
+                     *           "fields": [
+                     *             {
+                     *               "id": 31,
+                     *               "logId": 4,
+                     *               "name": "Country",
+                     *               "type": "text",
+                     *               "minValue": null,
+                     *               "maxValue": null,
+                     *               "unit": null,
+                     *               "labels": [
+                     *                 {
+                     *                   "value": 5,
+                     *                   "label": "Excellent"
+                     *                 }
+                     *               ],
+                     *               "position": 0
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "limits": {
+                     *         "logs": 20,
+                     *         "fields": 30,
+                     *         "items": 5000
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeLogListResponseDto"];
+                };
+            };
+            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLogsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Trips",
+                 *       "icon": "✈️",
+                 *       "fields": [
+                 *         {
+                 *           "name": "Country",
+                 *           "type": "text",
+                 *           "minValue": 1,
+                 *           "maxValue": 1,
+                 *           "unit": "€",
+                 *           "labels": [
+                 *             {
+                 *               "value": 5,
+                 *               "label": "Excellent"
+                 *             }
+                 *           ]
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateLifeLogDto"];
+            };
+        };
+        responses: {
+            /** @description Log added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 4,
+                     *       "areaId": 3,
+                     *       "name": "Trips",
+                     *       "icon": "✈️",
+                     *       "position": 0,
+                     *       "archived": false,
+                     *       "itemCount": 12,
+                     *       "fields": [
+                     *         {
+                     *           "id": 31,
+                     *           "logId": 4,
+                     *           "name": "Country",
+                     *           "type": "text",
+                     *           "minValue": null,
+                     *           "maxValue": null,
+                     *           "unit": null,
+                     *           "labels": [
+                     *             {
+                     *               "value": 5,
+                     *               "label": "Excellent"
+                     *             }
+                     *           ],
+                     *           "position": 0
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeLogResponseDto"];
+                };
+            };
+            /** @description A range, unit or words the type does not take (`LIFE_METRIC_SCALE_INVALID`), or the log limit is reached (`LIFE_LOG_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A range, unit or words the type does not take (`LIFE_METRIC_SCALE_INVALID`), or the log limit is reached (`LIFE_LOG_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The area has a log of this name (`LIFE_LOG_NAME_TAKEN`), or two fields share a name (`LIFE_LOG_FIELD_NAME_TAKEN`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The area has a log of this name (`LIFE_LOG_NAME_TAKEN`), or two fields share a name (`LIFE_LOG_FIELD_NAME_TAKEN`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLogsController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Log deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description Log not found (`LIFE_LOG_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Log not found (`LIFE_LOG_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLogsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Trips",
+                 *       "icon": "✈️",
+                 *       "archived": true
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateLifeLogDto"];
+            };
+        };
+        responses: {
+            /** @description Log changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 4,
+                     *       "areaId": 3,
+                     *       "name": "Trips",
+                     *       "icon": "✈️",
+                     *       "position": 0,
+                     *       "archived": false,
+                     *       "itemCount": 12,
+                     *       "fields": [
+                     *         {
+                     *           "id": 31,
+                     *           "logId": 4,
+                     *           "name": "Country",
+                     *           "type": "text",
+                     *           "minValue": null,
+                     *           "maxValue": null,
+                     *           "unit": null,
+                     *           "labels": [
+                     *             {
+                     *               "value": 5,
+                     *               "label": "Excellent"
+                     *             }
+                     *           ],
+                     *           "position": 0
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeLogResponseDto"];
+                };
+            };
+            /** @description Log not found (`LIFE_LOG_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Log not found (`LIFE_LOG_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The area has a log of this name (`LIFE_LOG_NAME_TAKEN`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The area has a log of this name (`LIFE_LOG_NAME_TAKEN`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLogsController_createField: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Country",
+                 *       "type": "text",
+                 *       "minValue": 1,
+                 *       "maxValue": 1,
+                 *       "unit": "€",
+                 *       "labels": [
+                 *         {
+                 *           "value": 5,
+                 *           "label": "Excellent"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateLifeLogFieldDto"];
+            };
+        };
+        responses: {
+            /** @description Field added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 31,
+                     *       "logId": 4,
+                     *       "name": "Country",
+                     *       "type": "text",
+                     *       "minValue": null,
+                     *       "maxValue": null,
+                     *       "unit": null,
+                     *       "labels": [
+                     *         {
+                     *           "value": 5,
+                     *           "label": "Excellent"
+                     *         }
+                     *       ],
+                     *       "position": 0
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeLogFieldResponseDto"];
+                };
+            };
+            /** @description A range, unit or words the type does not take (`LIFE_METRIC_SCALE_INVALID`), or the field limit is reached (`LIFE_LOG_FIELD_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A range, unit or words the type does not take (`LIFE_METRIC_SCALE_INVALID`), or the field limit is reached (`LIFE_LOG_FIELD_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Log not found (`LIFE_LOG_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Log not found (`LIFE_LOG_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The log has a field of this name (`LIFE_LOG_FIELD_NAME_TAKEN`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The log has a field of this name (`LIFE_LOG_FIELD_NAME_TAKEN`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLogsController_deleteField: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Field deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description Log field not found (`LIFE_LOG_FIELD_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Log field not found (`LIFE_LOG_FIELD_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLogsController_updateField: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Country",
+                 *       "type": "text",
+                 *       "minValue": 1,
+                 *       "maxValue": 1,
+                 *       "unit": "€",
+                 *       "labels": [
+                 *         {
+                 *           "value": 5,
+                 *           "label": "Excellent"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateLifeLogFieldDto"];
+            };
+        };
+        responses: {
+            /** @description Field changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 31,
+                     *       "logId": 4,
+                     *       "name": "Country",
+                     *       "type": "text",
+                     *       "minValue": null,
+                     *       "maxValue": null,
+                     *       "unit": null,
+                     *       "labels": [
+                     *         {
+                     *           "value": 5,
+                     *           "label": "Excellent"
+                     *         }
+                     *       ],
+                     *       "position": 0
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeLogFieldResponseDto"];
+                };
+            };
+            /** @description A range, unit or words the type does not take (`LIFE_METRIC_SCALE_INVALID`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A range, unit or words the type does not take (`LIFE_METRIC_SCALE_INVALID`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Log field not found (`LIFE_LOG_FIELD_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Log field not found (`LIFE_LOG_FIELD_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The log has a field of this name (`LIFE_LOG_FIELD_NAME_TAKEN`), items fill it so its type stays (`LIFE_LOG_FIELD_HAS_VALUES`), or values fall outside the new range or options (`LIFE_METRIC_VALUES_OUT_OF_RANGE`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The log has a field of this name (`LIFE_LOG_FIELD_NAME_TAKEN`), items fill it so its type stays (`LIFE_LOG_FIELD_HAS_VALUES`), or values fall outside the new range or options (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLogsController_listItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The items */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": 120,
+                     *           "logId": 4,
+                     *           "title": "Lisbon",
+                     *           "status": "done",
+                     *           "occurredOn": "2024-05-10",
+                     *           "endedOn": "2024-05-14",
+                     *           "values": [
+                     *             {
+                     *               "fieldId": 31,
+                     *               "value": null,
+                     *               "text": "Portugal",
+                     *               "date": null
+                     *             }
+                     *           ],
+                     *           "createdAt": "2026-12-05T10:00:00.000Z",
+                     *           "updatedAt": "2026-12-05T10:00:00.000Z"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeLogItemListResponseDto"];
+                };
+            };
+            /** @description Log not found (`LIFE_LOG_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Log not found (`LIFE_LOG_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLogsController_createItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "title": "Lisbon",
+                 *       "status": "done",
+                 *       "occurredOn": "2019-03-01",
+                 *       "endedOn": "2019-03-01",
+                 *       "values": [
+                 *         {
+                 *           "fieldId": 31,
+                 *           "value": 4,
+                 *           "text": "Porto, Lisbon",
+                 *           "date": "2019-03-01"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateLifeLogItemDto"];
+            };
+        };
+        responses: {
+            /** @description Item added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 120,
+                     *       "logId": 4,
+                     *       "title": "Lisbon",
+                     *       "status": "done",
+                     *       "occurredOn": "2024-05-10",
+                     *       "endedOn": "2024-05-14",
+                     *       "values": [
+                     *         {
+                     *           "fieldId": 31,
+                     *           "value": null,
+                     *           "text": "Portugal",
+                     *           "date": null
+                     *         }
+                     *       ],
+                     *       "createdAt": "2026-12-05T10:00:00.000Z",
+                     *       "updatedAt": "2026-12-05T10:00:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeLogItemResponseDto"];
+                };
+            };
+            /** @description An end without a start, before it or outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a value the field does not take (`LIFE_LOG_VALUE_INVALID`), or the item limit is reached (`LIFE_LOG_ITEM_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "An end without a start, before it or outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a value the field does not take (`LIFE_LOG_VALUE_INVALID`), or the item limit is reached (`LIFE_LOG_ITEM_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Log not found (`LIFE_LOG_NOT_FOUND`), or a field of another log (`LIFE_LOG_FIELD_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Log not found (`LIFE_LOG_NOT_FOUND`), or a field of another log (`LIFE_LOG_FIELD_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The log is archived (`LIFE_LOG_ARCHIVED`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The log is archived (`LIFE_LOG_ARCHIVED`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLogsController_deleteItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Item deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description Log item not found (`LIFE_LOG_ITEM_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Log item not found (`LIFE_LOG_ITEM_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The log is archived (`LIFE_LOG_ARCHIVED`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The log is archived (`LIFE_LOG_ARCHIVED`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLogsController_updateItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "title": "Lisbon",
+                 *       "status": "done",
+                 *       "occurredOn": "2019-03-01",
+                 *       "endedOn": "2019-03-01",
+                 *       "values": [
+                 *         {
+                 *           "fieldId": 31,
+                 *           "value": 4,
+                 *           "text": "Porto, Lisbon",
+                 *           "date": "2019-03-01"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateLifeLogItemDto"];
+            };
+        };
+        responses: {
+            /** @description Item changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 120,
+                     *       "logId": 4,
+                     *       "title": "Lisbon",
+                     *       "status": "done",
+                     *       "occurredOn": "2024-05-10",
+                     *       "endedOn": "2024-05-14",
+                     *       "values": [
+                     *         {
+                     *           "fieldId": 31,
+                     *           "value": null,
+                     *           "text": "Portugal",
+                     *           "date": null
+                     *         }
+                     *       ],
+                     *       "createdAt": "2026-12-05T10:00:00.000Z",
+                     *       "updatedAt": "2026-12-05T10:00:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeLogItemResponseDto"];
+                };
+            };
+            /** @description An end without a start, before it or outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a value the field does not take (`LIFE_LOG_VALUE_INVALID`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "An end without a start, before it or outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a value the field does not take (`LIFE_LOG_VALUE_INVALID`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Log item not found (`LIFE_LOG_ITEM_NOT_FOUND`), or a field of another log (`LIFE_LOG_FIELD_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Log item not found (`LIFE_LOG_ITEM_NOT_FOUND`), or a field of another log (`LIFE_LOG_FIELD_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The log is archived (`LIFE_LOG_ARCHIVED`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The log is archived (`LIFE_LOG_ARCHIVED`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
             /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */

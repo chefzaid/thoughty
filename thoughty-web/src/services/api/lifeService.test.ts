@@ -27,7 +27,7 @@ describe('lifeService', () => {
     await service.clearValue(6, '2026');
     await service.templates('fr');
     await service.applyTemplate({ language: 'fr', areas: [{ key: 'life', metrics: ['happiness'] }] });
-    await service.undoTemplate({ areaIds: [1], subAreaIds: [], metricIds: [6], keptAreas: 0, keptMetrics: 1 } as never);
+    await service.undoTemplate({ areaIds: [1], subAreaIds: [], metricIds: [6], logIds: [3], keptAreas: 0, keptMetrics: 1 } as never);
 
     expect(authFetch.mock.calls.map(([url, options]) => [url, options?.method, options?.body])).toEqual([
       ['/api/life/areas', undefined, undefined],
@@ -49,7 +49,7 @@ describe('lifeService', () => {
       ['/api/life/templates?language=fr', undefined, undefined],
       ['/api/life/templates/apply', 'POST', '{"language":"fr","areas":[{"key":"life","metrics":["happiness"]}]}'],
       // Only the ids go back: the counts of what was kept are not the API's to read
-      ['/api/life/templates/undo', 'POST', '{"areaIds":[1],"subAreaIds":[],"metricIds":[6]}'],
+      ['/api/life/templates/undo', 'POST', '{"areaIds":[1],"subAreaIds":[],"metricIds":[6],"logIds":[3]}'],
     ]);
   });
 

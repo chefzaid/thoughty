@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Track the areas of your life',
-  summary: 'Follow the areas of your life, such as Health, Work or Friends, with your own ratings, numbers, durations, yes or no, choices, trends and notes, each day, week, month, quarter or year, and see their averages and charts.',
+  summary: 'Follow the areas of your life, such as Health, Work or Friends, with your own ratings, numbers, durations, yes or no, choices, trends and notes, each day, week, month, quarter or year, see their averages and charts, and keep logs of trips, books or anything else.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -27,11 +27,12 @@ const article: HelpArticle = {
       ],
       screenshot: {
         id: 'life-tracking-start',
-        alt: 'The first step of the Life tracking setup: seven templates, from Life basics to The full example, each with its description, its areas and its number of metrics, then Choose the areas myself.',
+        alt: 'The first step of the Life tracking setup: eight templates, from Life basics to The full example, each with its description, its areas and its number of metrics, then Choose the areas myself.',
         caption: 'Start from a template, or from the areas you pick.',
       },
       paragraphs: [
-        'The full example is one person’s whole setup, with eight areas: Life, Health, Work, Passions, Socials, Workout, Finances and Assets. Take it whole and trim it, or take only what fits your life.',
+        'The full example is one person’s whole setup, with eleven areas: Life, Health, Work, Passions, Socials, Workout, Finances, Assets, Travels, Activities and Goods, and the logs that go with them, such as Trips, Books and Purchases. Take it whole and trim it, or take only what fits your life.',
+        'Trips and books starts you with a Trips log and its bucket list, and logs of festivals and books.',
       ],
     },
     {
@@ -188,6 +189,36 @@ const article: HelpArticle = {
         caption: 'A metric’s values and its yearly average.',
       },
     },
+    {
+      heading: 'Keep a log',
+      steps: [
+        'Under the scores of an area, in **Logs**, press **New log**, give it a name, such as Trips or Books, and an emoji if you like, then press **Add the log**.',
+        'Press **Settings**, then **Add a field** for each thing its items hold: a text, a number, an amount of money, a rating, a yes or no, a choice, a date or a link.',
+        'Press **Add an item** to add one: its title, its status, the day it happened (and its last day, if it lasted) and its fields.',
+      ],
+      screenshot: {
+        id: 'life-tracking-logs',
+        alt: 'A Trips log as a table: Lisbon, Marrakesh, Florence, Montreal, Naxos and Porto, each with its days, its status, its country, region, company, expenses and rating, then Lake Como planned and a wish for Japan, under the buttons Table, Cards and By month and the menus Show and Group by.',
+        caption: 'A log of trips, with a plan and a wish.',
+      },
+      paragraphs: [
+        'An item moves from **Wishlist** to **Planned**, **In progress** and **Done**, or is **Abandoned**. Show only your wishlist under **Show**, and group it by a choice, such as a region, under **Group by**, for a bucket list by region. Once a wish happens, change its status to Done and give it its day.',
+        'Show the items as a **Table** or as **Cards**. Links open in a new tab.',
+        'Once items fill a field, its type stays as it is; its name and options can still change, and renaming an option keeps the items that chose it.',
+      ],
+    },
+    {
+      heading: 'Count a log by month',
+      paragraphs: [
+        'Press **By month** to see how many items happened each month of each year, with each year’s total, each month’s total and its average a year. Under **Count**, pick a number or an amount instead, such as Expenses, to see their totals, such as travel spending per year.',
+        'Only the items done or in progress count, in the month they began. Wishes, plans and items given up are left out.',
+      ],
+      screenshot: {
+        id: 'life-tracking-log-matrix',
+        alt: 'The Trips log by month and year: a row for 2026, 2025 and 2024 with the number of trips each month and a total, then the totals of each month and the average a year.',
+        caption: 'Trips counted by month and year.',
+      },
+    },
   ],
   tips: [
     'Templates are written in the app’s language when you add them. Their money metrics use $ in English and € in French and Spanish: change the unit in the metric if you use another currency.',
@@ -195,6 +226,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'You can have up to 50 areas, 20 sub-areas and 100 metrics in each area, and 50 scales.',
+    'Each area holds up to 20 logs, each with up to 30 fields and 5,000 items.',
     'Check-ins come later.',
   ],
 };

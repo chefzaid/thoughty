@@ -47,7 +47,12 @@ describePostgres('PostgreSQL Life ERP templates', () => {
     const result = await templates.apply(writerId, { language: 'en', areas: fullExample() });
 
     const { areas: listed } = await areas.list(writerId);
-    expect(listed.map((area) => area.name)).toEqual(['Life', 'Health', 'Work', 'Passions', 'Socials', 'Workout', 'Finances', 'Assets']);
+    expect(listed.map((area) => area.name)).toEqual(['Life', 'Health', 'Work', 'Passions', 'Socials', 'Workout', 'Finances', 'Assets', 'Travels', 'Activities', 'Goods']);
+    const logs = (await dataSource.query('SELECT l.name, COUNT(f.id)::int AS fields FROM life_logs l JOIN life_log_fields f ON f.log_id = l.id GROUP BY l.id ORDER BY l.id')) as { name: string; fields: number }[];
+    expect(logs).toEqual([
+      { name: 'Past relationships', fields: 2 }, { name: 'Trips', fields: 7 }, { name: 'Festivals', fields: 4 }, { name: 'Books', fields: 4 }, { name: 'Purchases', fields: 2 },
+    ]);
+    expect(result.logIds).toHaveLength(5);
     expect(result.areaIds).toEqual(listed.map((area) => area.id));
     const total = listed.reduce((sum, area) => sum + area.metricCount, 0);
     expect(result.metricIds).toHaveLength(total);
@@ -68,7 +73,7 @@ describePostgres('PostgreSQL Life ERP templates', () => {
     const first = await templates.apply(writerId, { language: 'en', areas: choice });
     expect(first).toMatchObject({ areaIds: [], keptAreas: 1, keptMetrics: 1 });
     const second = await templates.apply(writerId, { language: 'en', areas: choice });
-    expect(second).toEqual({ areaIds: [], subAreaIds: [], metricIds: [], scaleIds: [], keptAreas: 1, keptMetrics: 3 });
+    expect(second).toEqual({ areaIds: [], subAreaIds: [], metricIds: [], scaleIds: [], logIds: [], keptAreas: 1, keptMetrics: 3, keptLogs: 0 });
 
     const detail = await metrics.describeArea(writerId, health.id);
     expect(detail.area).toMatchObject({ name: 'HEALTH', icon: '❤️', description: 'Mine' });
@@ -90,7 +95,7 @@ describePostgres('PostgreSQL Life ERP templates', () => {
     await values.set(writerId, added.metricIds[0], '2026-01', { value: 3 });
     await metrics.create(writerId, work.id, { name: 'Mine', type: 'rating', frequency: 'month' });
 
-    await expect(templates.undo(otherId, added)).resolves.toEqual({ removedAreas: 0, removedSubAreas: 0, removedMetrics: 0, removedScales: 0, keptMetrics: 0 });
+    await expect(templates.undo(otherId, added)).resolves.toEqual({ removedAreas: 0, removedSubAreas: 0, removedMetrics: 0, removedScales: 0, removedLogs: 0, keptMetrics: 0, keptLogs: 0 });
     await expect(templates.undo(writerId, added)).resolves.toMatchObject({ removedAreas: 0, removedSubAreas: 1, removedMetrics: 2, keptMetrics: 1 });
 
     const left = await areas.list(writerId);
@@ -99,6 +104,17 @@ describePostgres('PostgreSQL Life ERP templates', () => {
 
     await expect(templates.undo(writerId, { ...added, metricIds: [] })).resolves.toMatchObject({ removedAreas: 0 });
     const again = await templates.apply(writerId, { language: 'en', areas: [{ key: 'passions', metrics: [] }] });
-    await expect(templates.undo(writerId, again)).resolves.toEqual({ removedAreas: 1, removedSubAreas: 0, removedMetrics: 0, removedScales: 0, keptMetrics: 0 });
+    await expect(templates.undo(writerId, again)).resolves.toEqual({ removedAreas: 1, removedSubAreas: 0, removedMetrics: 0, removedScales: 0, removedLogs: 0, keptMetrics: 0, keptLogs: 0 });
+  });
+
+  it('takes back the logs it created while they hold no item, and the area once it holds nothing', async () => {
+    const added = await templates.apply(writerId, { language: 'en', areas: [{ key: 'activities', metrics: [], logs: ['festivals', 'books'] }] });
+    expect(added.logIds).toHaveLength(2);
+    await dataSource.query(`INSERT INTO life_log_items (log_id, title) VALUES ($1, 'Dune')`, [added.logIds[1]]);
+
+    await expect(templates.undo(writerId, added)).resolves.toMatchObject({ removedLogs: 1, keptLogs: 1, removedAreas: 0 });
+    expect(((await dataSource.query('SELECT name FROM life_logs')) as { name: string }[]).map((log) => log.name)).toEqual(['Books']);
+    await dataSource.query('DELETE FROM life_log_items');
+    await expect(templates.undo(writerId, added)).resolves.toMatchObject({ removedLogs: 1, removedAreas: 1 });
   });
 });

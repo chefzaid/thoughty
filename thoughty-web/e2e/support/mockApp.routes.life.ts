@@ -2,6 +2,7 @@ import type { components } from '../../src/generated/openapi';
 import { fits, periodFits, type MetricDraft } from './mockApp.life-definitions';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import { handleLifeScaleRoutes, mockDates, mockScaledDefinition, refused, succeedMockMetric, type MockLifeScale } from './mockApp.routes.lifeScales';
+import { handleLifeLogRoutes, removeMockLogs, type MockLifeLog, type MockLifeLogField, type MockLifeLogItem } from './mockApp.routes.lifeLogs';
 import { handleLifeTemplateRoutes } from './mockApp.routes.lifeTemplates';
 
 type Schemas = components['schemas'];
@@ -23,6 +24,10 @@ export interface MockLifeState {
   metrics: MockLifeMetric[];
   values: MockLifeValue[];
   scales: MockLifeScale[];
+  /** The areas' logs, their fields and items (slice 6). */
+  logs: MockLifeLog[];
+  logFields: MockLifeLogField[];
+  logItems: MockLifeLogItem[];
 }
 
 export type MockLifeOptions = Partial<MockLifeState>;
@@ -30,7 +35,7 @@ export type MockLifeOptions = Partial<MockLifeState>;
 export const MOCK_LIFE_LIMITS = { areas: 50, subAreas: 20, metrics: 100 } as const;
 
 export function createMockLifeState(options: MockLifeOptions = {}): MockLifeState {
-  const life = structuredClone({ areas: [], subAreas: [], metrics: [], values: [], scales: [], ...options });
+  const life = structuredClone({ areas: [], subAreas: [], metrics: [], values: [], scales: [], logs: [], logFields: [], logItems: [], ...options });
   const none = { startsOn: null, endsOn: null, eraId: null };
   return {
     ...life,
@@ -130,6 +135,7 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
     life.subAreas = life.subAreas.filter((item) => item.areaId !== area.id);
     life.metrics = life.metrics.filter((item) => !metricIds.has(item.id));
     life.values = life.values.filter((item) => !metricIds.has(item.metricId));
+    removeMockLogs(life, life.logs.filter((log) => log.areaId === area.id).map((log) => log.id));
     await fulfillJson(route, { success: true });
   }],
   ['POST', /^\/api\/life\/areas\/(\d+)\/sub-areas$/, async ({ route, request, state }, area) => {
@@ -250,6 +256,7 @@ export async function handleLifeRoutes(context: RouteContext): Promise<boolean> 
   if (!pathname.startsWith('/api/life/')) return false;
   if (await handleLifeTemplateRoutes(context)) return true;
   if (await handleLifeScaleRoutes(context)) return true;
+  if (await handleLifeLogRoutes(context)) return true;
   const method = request.method();
 
   for (const [verb, pattern, handle] of areaRoutes) {

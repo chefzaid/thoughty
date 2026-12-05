@@ -7,6 +7,8 @@
  * months in a relationship, how often, trends, days ill, the training program chosen each month, and a few texts.
  * Slice 4: the ratings follow scale presets named after the catalogue's shared scales; Happiness succeeds an older
  * Happiness out of 10 (2017 and 2018, archived with its values); and Cigarettes ends with 2021, when smoking stopped.
+ * Slice 6: the example's logs hold items (trips with a bucket list, festivals, books, purchases, past relationships;
+ * `seed-life-logs.ts`).
  */
 import { LIFE_TEXT_VALUE_MAX_LENGTH } from '../../src/modules/life/dto';
 import { dayBefore } from '../../src/modules/life/life-dates';
@@ -20,6 +22,7 @@ import {
     type LifeTemplateMetric,
 } from '../../src/modules/life/life-template-catalog';
 import { chance, createRng, type Rng } from './seed-content';
+import { buildLifeLogSeed, findInvalidLifeLogItems, insertLifeLogs, type LifeLogSeed } from './seed-life-logs';
 import { query } from './db';
 
 const TEST = 1;
@@ -56,6 +59,8 @@ export interface LifeSeed {
     /** By `area/metric` key. */
     values: Map<string, LifeSeedValue[]>;
     predecessors: LifeSeedPredecessor[];
+    /** The items of the example's logs, by `area/log` key. */
+    logs: LifeLogSeed;
 }
 
 /** Where a period sits in the seeded span (0 at its start, 1 now), its month (1 to 12) and year. */
@@ -236,7 +241,7 @@ export function buildLifeSeed(today: string): LifeSeed {
     }
     // A metric that ended has no values after its last day
     for (const [key, end] of Object.entries(ENDS)) values.set(key, (values.get(key) ?? []).filter((item) => periodStart(item.period) <= end));
-    return { areas, values, predecessors: [oldHappiness(areas)] };
+    return { areas, values, predecessors: [oldHappiness(areas)], logs: buildLifeLogSeed(today) };
 }
 
 /** The Happiness rated out of 10 before the example's, each month of 2017 and 2018. */
@@ -251,7 +256,10 @@ function oldHappiness(areas: readonly LifeTemplateArea[]): LifeSeedPredecessor {
     return { successor: OLD_HAPPINESS.key, metric, successorStartsOn: `${OLD_HAPPINESS.to + 1}-01-01`, values };
 }
 
-/** Every seeded value that its metric would refuse, as `area/metric period value`: a number off its definition, or a text for another type. */
+/**
+ * Every seeded value that its metric would refuse, as `area/metric period value`: a number off its definition, or a text
+ * for another type; and every log item its log would refuse.
+ */
 export function findInvalidLifeValues(seed: LifeSeed): string[] {
     return seed.areas.flatMap((area) => area.metrics.flatMap((metric) => {
         const definition = definitionOf(storedDefinition(resolveDefinition(null, { ...metric, labels: metric.labels })));
@@ -262,7 +270,7 @@ export function findInvalidLifeValues(seed: LifeSeed): string[] {
     })).concat(seed.predecessors.flatMap(({ metric, values }) => {
         const definition = definitionOf(storedDefinition(resolveDefinition(null, metric)));
         return values.filter((item) => item.value !== null && !valueFits(definition, item.value)).map((item) => `${item.metric} (before) ${item.period} ${item.value}`);
-    }));
+    })).concat(findInvalidLifeLogItems(seed.areas, seed.logs));
 }
 
 export function countLifeValues(seed: LifeSeed): number {
@@ -307,7 +315,7 @@ async function insertMetric(
     return metricId;
 }
 
-/** Writes the example's scale presets, areas, sub-areas, metrics (and the one a metric succeeds) and values for test (1). */
+/** Writes the example's scale presets, areas, sub-areas, metrics (and the one a metric succeeds), values and logs for test (1). */
 export async function insertLife(seed: LifeSeed): Promise<void> {
     const scales = await insertScales(seed);
     for (const [areaPosition, area] of seed.areas.entries()) {
@@ -341,6 +349,7 @@ export async function insertLife(seed: LifeSeed): Promise<void> {
                 archived: false,
             }, seed.values.get(key) ?? []);
         }
+        await insertLifeLogs(areaId, area, seed.logs);
     }
 }
 

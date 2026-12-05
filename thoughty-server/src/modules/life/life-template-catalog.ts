@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import type { LifeMetricDirection, LifeMetricLabel } from '@/database/entities';
 import { APP_LANGUAGES, type AppLanguage } from '@/modules/config/dto/config.dto';
+import type { LifeLogFieldApiType } from './dto/life-logs.dto';
 import { LIFE_FIXED_SCALES, type LifeMetricApiFrequency, type LifeMetricApiType } from './dto/life-metrics.dto';
 import catalogDocument from './templates/life-templates.json';
 
@@ -41,6 +42,26 @@ interface CatalogMetric {
   help?: Localized;
 }
 
+/** A field of a catalogue log: its type, with a rating's scale, a choice's options or an amount's range and currency, as metrics have them. */
+interface CatalogLogField {
+  key: string;
+  type: LifeLogFieldApiType;
+  scale?: string;
+  options?: string;
+  min?: number;
+  max?: number;
+  unit?: string;
+  name: Localized;
+}
+
+/** A ready-made log (slice 6): trips, books, purchases, with their fields. */
+interface CatalogLog {
+  key: string;
+  icon: string;
+  name: Localized;
+  fields: CatalogLogField[];
+}
+
 interface CatalogArea {
   key: string;
   icon: string;
@@ -49,6 +70,7 @@ interface CatalogArea {
   description: Localized;
   subAreas?: { key: string; name: Localized }[];
   metrics: CatalogMetric[];
+  logs?: CatalogLog[];
 }
 
 interface CatalogTemplate {
@@ -56,8 +78,11 @@ interface CatalogTemplate {
   icon: string;
   name: Localized;
   description: Localized;
-  /** Its areas, each with the keys of its metrics, or every metric of the area when `metrics` is left out. */
-  areas: { area: string; metrics?: string[] }[];
+  /**
+   * Its areas, each with the keys of its metrics and logs: every metric and log of the area when `metrics` is left out;
+   * with `metrics` given, only the logs listed in `logs`.
+   */
+  areas: { area: string; metrics?: string[]; logs?: string[] }[];
 }
 
 /**
@@ -94,6 +119,25 @@ export interface LifeTemplateMetric {
   scale: string | null;
 }
 
+/** A catalogue log's field in one language, as the API shows it and as it is created. */
+export interface LifeTemplateLogField {
+  key: string;
+  name: string;
+  type: LifeLogFieldApiType;
+  minValue: number | null;
+  maxValue: number | null;
+  unit: string | null;
+  labels: LifeMetricLabel[];
+}
+
+/** A catalogue log in one language. */
+export interface LifeTemplateLog {
+  key: string;
+  name: string;
+  icon: string;
+  fields: LifeTemplateLogField[];
+}
+
 export interface LifeTemplateArea {
   key: string;
   name: string;
@@ -102,6 +146,7 @@ export interface LifeTemplateArea {
   description: string;
   subAreas: { key: string; name: string }[];
   metrics: LifeTemplateMetric[];
+  logs: LifeTemplateLog[];
 }
 
 export interface LifeTemplate {
@@ -112,10 +157,11 @@ export interface LifeTemplate {
   areas: LifeTemplateAreaChoice[];
 }
 
-/** An area of the catalogue and the keys of the metrics chosen in it. */
+/** An area of the catalogue and the keys of the metrics and logs chosen in it (no log when `logs` is left out). */
 export interface LifeTemplateAreaChoice {
   key: string;
   metrics: string[];
+  logs?: string[];
 }
 
 export interface LocalizedLifeTemplateCatalog {
@@ -124,8 +170,8 @@ export interface LocalizedLifeTemplateCatalog {
   templates: LifeTemplate[];
 }
 
-/** A metric's words: a rating's scale labels, or a choice's options keyed from 1. */
-function labelsOf(catalog: LifeTemplateCatalog, metric: CatalogMetric, language: LifeTemplateLanguage): LifeMetricLabel[] {
+/** A metric's or a field's words: a rating's scale labels, or a choice's options keyed from 1. */
+function labelsOf(catalog: LifeTemplateCatalog, metric: Pick<CatalogMetric, 'scale' | 'options'>, language: LifeTemplateLanguage): LifeMetricLabel[] {
   const scale = metric.scale === undefined ? undefined : catalog.scales[metric.scale];
   if (scale) return scale.labels[language].map((label, index) => ({ value: scale.min + index, label }));
   const options = metric.options === undefined ? undefined : catalog.choices?.[metric.options]?.[language];
@@ -153,7 +199,22 @@ function localizeMetric(catalog: LifeTemplateCatalog, metric: CatalogMetric, lan
   };
 }
 
-/** The catalogue in one language: every area with its sub-areas and metrics, and every template's choice of them. */
+/** A log field in one language: a rating's scale, a choice's options, an amount's currency in the language's money. */
+function localizeField(catalog: LifeTemplateCatalog, field: CatalogLogField, language: LifeTemplateLanguage): LifeTemplateLogField {
+  const scale = field.scale === undefined ? undefined : catalog.scales[field.scale];
+  const unit = field.unit === undefined ? null : catalog.units[field.unit]?.[language] ?? field.unit;
+  return {
+    key: field.key,
+    name: field.name[language],
+    type: field.type,
+    minValue: scale?.min ?? field.min ?? null,
+    maxValue: scale?.max ?? field.max ?? null,
+    unit,
+    labels: labelsOf(catalog, field, language),
+  };
+}
+
+/** The catalogue in one language: every area with its sub-areas, metrics and logs, and every template's choice of them. */
 export function localizeLifeTemplates(
   language: LifeTemplateLanguage,
   catalog: LifeTemplateCatalog = LIFE_TEMPLATE_CATALOG,
@@ -166,16 +227,24 @@ export function localizeLifeTemplates(
     description: area.description[language],
     subAreas: (area.subAreas ?? []).map((subArea) => ({ key: subArea.key, name: subArea.name[language] })),
     metrics: area.metrics.map((metric) => localizeMetric(catalog, metric, language)),
+    logs: (area.logs ?? []).map((log) => ({
+      key: log.key, name: log.name[language], icon: log.icon, fields: log.fields.map((field) => localizeField(catalog, field, language)),
+    })),
   }));
   const templates = catalog.templates.map((template) => ({
     key: template.key,
     name: template.name[language],
     icon: template.icon,
     description: template.description[language],
-    areas: template.areas.map((choice) => ({
-      key: choice.area,
-      metrics: choice.metrics ?? catalog.areas.find((area) => area.key === choice.area)?.metrics.map((metric) => metric.key) ?? [],
-    })),
+    areas: template.areas.map((choice) => {
+      const area = catalog.areas.find((item) => item.key === choice.area);
+      const whole = choice.metrics === undefined;
+      return {
+        key: choice.area,
+        metrics: choice.metrics ?? area?.metrics.map((metric) => metric.key) ?? [],
+        logs: choice.logs ?? (whole ? (area?.logs ?? []).map((log) => log.key) : []),
+      };
+    }),
   }));
   return { version: catalog.version, areas, templates };
 }
@@ -183,30 +252,38 @@ export function localizeLifeTemplates(
 const unknown = (what: string) => apiError(BadRequestException, 'LIFE_TEMPLATE_UNKNOWN', `No ${what} of this name in the templates`);
 
 /**
- * The areas of a choice, in the catalogue's order, each holding only the metrics chosen (in the catalogue's order, each
- * once). An area or a metric the catalogue does not have is refused (`400 LIFE_TEMPLATE_UNKNOWN`).
+ * The areas of a choice, in the catalogue's order, each holding only the metrics and logs chosen (in the catalogue's
+ * order, each once). An area, a metric or a log the catalogue does not have is refused (`400 LIFE_TEMPLATE_UNKNOWN`).
  */
 export function chooseLifeTemplateAreas(
   catalog: LocalizedLifeTemplateCatalog,
   choices: readonly LifeTemplateAreaChoice[],
 ): LifeTemplateArea[] {
-  const chosen = new Map<string, Set<string>>();
+  const chosen = new Map<string, { metrics: Set<string>; logs: Set<string> }>();
   for (const choice of choices) {
     const area = catalog.areas.find((item) => item.key === choice.key);
     if (!area) throw unknown('area');
-    const metrics = chosen.get(area.key) ?? new Set<string>();
+    const picked = chosen.get(area.key) ?? { metrics: new Set<string>(), logs: new Set<string>() };
     for (const key of choice.metrics) {
       if (!area.metrics.some((metric) => metric.key === key)) throw unknown('metric');
-      metrics.add(key);
+      picked.metrics.add(key);
     }
-    chosen.set(area.key, metrics);
+    for (const key of choice.logs ?? []) {
+      if (!area.logs.some((log) => log.key === key)) throw unknown('log');
+      picked.logs.add(key);
+    }
+    chosen.set(area.key, picked);
   }
   return catalog.areas
     .filter((area) => chosen.has(area.key))
-    .map((area) => ({ ...area, metrics: area.metrics.filter((metric) => chosen.get(area.key)!.has(metric.key)) }));
+    .map((area) => ({
+      ...area,
+      metrics: area.metrics.filter((metric) => chosen.get(area.key)!.metrics.has(metric.key)),
+      logs: area.logs.filter((log) => chosen.get(area.key)!.logs.has(log.key)),
+    }));
 }
 
-/** A template's choice of areas and metrics, by its key (`400 LIFE_TEMPLATE_UNKNOWN` for another). */
+/** A template's choice of areas, metrics and logs, by its key (`400 LIFE_TEMPLATE_UNKNOWN` for another). */
 export function lifeTemplateChoices(catalog: LocalizedLifeTemplateCatalog, templateKey: string): LifeTemplateAreaChoice[] {
   const template = catalog.templates.find((item) => item.key === templateKey);
   if (!template) throw unknown('template');

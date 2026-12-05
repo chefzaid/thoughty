@@ -1,4 +1,5 @@
 import { LifeAreasController } from './life-areas.controller';
+import { LifeLogsController } from './life-logs.controller';
 import { LifeMetricsController } from './life-metrics.controller';
 import { LifeScalesController } from './life-scales.controller';
 import { LifeTemplatesController } from './life-templates.controller';
@@ -66,7 +67,7 @@ describe('Life ERP controllers', () => {
   it('passes the writer and the request to the templates', async () => {
     const templates = { list: jest.fn().mockReturnValue('catalogue'), apply: jest.fn().mockResolvedValue('applied'), undo: jest.fn().mockResolvedValue('undone') };
     const controller = new LifeTemplatesController(templates as never);
-    const added = { areaIds: [3], subAreaIds: [], metricIds: [12], scaleIds: [] };
+    const added = { areaIds: [3], subAreaIds: [], metricIds: [12], scaleIds: [], logIds: [] };
 
     expect(controller.list({ language: 'fr' })).toBe('catalogue');
     await expect(controller.apply(user, { language: 'en', areas: [{ key: 'life', metrics: ['happiness'] }] })).resolves.toBe('applied');
@@ -93,5 +94,31 @@ describe('Life ERP controllers', () => {
     expect(scales.create).toHaveBeenCalledWith(7, scale);
     expect(scales.update).toHaveBeenCalledWith(7, 2, { name: 'Mood' });
     expect(scales.delete).toHaveBeenCalledWith(7, 2);
+  });
+
+  it('passes the writer and the request to the logs, their fields and items', async () => {
+    const answer = (name: string) => jest.fn().mockResolvedValue(name);
+    const logs = {
+      list: answer('list'), create: answer('created'), update: answer('updated'), delete: answer('deleted'),
+      createField: answer('field-created'), updateField: answer('field-updated'), deleteField: answer('field-deleted'),
+    };
+    const items = { list: answer('items'), create: answer('item-created'), update: answer('item-updated'), delete: answer('item-deleted') };
+    const controller = new LifeLogsController(logs as never, items as never);
+
+    await expect(controller.list(user, 3)).resolves.toBe('list');
+    await expect(controller.create(user, 3, { name: 'Trips' })).resolves.toBe('created');
+    await expect(controller.update(user, 4, { archived: true })).resolves.toBe('updated');
+    await expect(controller.delete(user, 4)).resolves.toBe('deleted');
+    await expect(controller.createField(user, 4, { name: 'Country', type: 'text' })).resolves.toBe('field-created');
+    await expect(controller.updateField(user, 31, { name: 'Land' })).resolves.toBe('field-updated');
+    await expect(controller.deleteField(user, 31)).resolves.toBe('field-deleted');
+    await expect(controller.listItems(user, 4)).resolves.toBe('items');
+    await expect(controller.createItem(user, 4, { title: 'Lisbon' })).resolves.toBe('item-created');
+    await expect(controller.updateItem(user, 120, { status: 'done' })).resolves.toBe('item-updated');
+    await expect(controller.deleteItem(user, 120)).resolves.toBe('item-deleted');
+    expect(logs.create).toHaveBeenCalledWith(7, 3, { name: 'Trips' });
+    expect(logs.updateField).toHaveBeenCalledWith(7, 31, { name: 'Land' });
+    expect(items.create).toHaveBeenCalledWith(7, 4, { title: 'Lisbon' });
+    expect(items.update).toHaveBeenCalledWith(7, 120, { status: 'done' });
   });
 });

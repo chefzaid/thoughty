@@ -158,6 +158,17 @@ export const API_ERROR_MESSAGES = {
   LIFE_SCALE_LIMIT_REACHED: 'Scale limit reached',
   LIFE_DATES_INVALID: 'These dates are not valid: the end comes before the start, or a year is outside 1900 to 2100',
   LIFE_METRIC_SUCCEEDED: 'This metric already has a successor',
+  LIFE_LOG_NOT_FOUND: 'Log not found',
+  LIFE_LOG_NAME_TAKEN: 'A log with this name already exists in this area',
+  LIFE_LOG_LIMIT_REACHED: 'Log limit reached for this area',
+  LIFE_LOG_ARCHIVED: 'An archived log keeps its items as they are',
+  LIFE_LOG_FIELD_NOT_FOUND: 'Log field not found',
+  LIFE_LOG_FIELD_NAME_TAKEN: 'A field with this name already exists in this log',
+  LIFE_LOG_FIELD_LIMIT_REACHED: 'Field limit reached for this log',
+  LIFE_LOG_FIELD_HAS_VALUES: 'A field that items fill cannot change its type',
+  LIFE_LOG_ITEM_NOT_FOUND: 'Log item not found',
+  LIFE_LOG_ITEM_LIMIT_REACHED: 'Item limit reached for this log',
+  LIFE_LOG_VALUE_INVALID: 'This value is not one the field takes',
 
   // Imported calendars.
   CALENDAR_FILE_INVALID: 'This file is not a calendar (.ics)',
