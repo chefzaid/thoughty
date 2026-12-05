@@ -112,6 +112,11 @@ test.describe('Random entry', () => {
       await new Promise<void>((resolve) => held.push(resolve));
       await route.fallback();
     });
+    // The request event can come before the route handler holds the answer: wait until it does, then let it go
+    const releaseHeld = async () => {
+      await expect.poll(() => held.length).toBeGreaterThan(0);
+      held.shift()?.();
+    };
     await page.goto('/journal?diary=all&layout=calendar');
     await expect(page.getByRole('grid', { name: 'October 2026' })).toBeVisible();
 
@@ -126,7 +131,7 @@ test.describe('Random entry', () => {
         if (url.pathname === '/api/entries' && url.searchParams.has('around')) listRequests.push(url.search);
       });
       const answered = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/entries/random');
-      held.shift()?.();
+      await releaseHeld();
       await answered;
       await expect(randomButton(page, 'Random entry')).toHaveAttribute('aria-disabled', 'false');
       await expect(page.getByRole('grid', { name: 'September 2026' })).toBeVisible();
@@ -140,7 +145,7 @@ test.describe('Random entry', () => {
       await page.getByTitle('Show favorites only').click();
       await expect(page.locator('#entry-702')).toHaveCount(0);
       const answeredAgain = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/entries/random');
-      held.shift()?.();
+      await releaseHeld();
       await answeredAgain;
       await expect(randomButton(page, 'Random entry')).toHaveAttribute('aria-disabled', 'false');
       await expect(page.locator('.highlight-entry')).toHaveCount(0);
@@ -150,7 +155,7 @@ test.describe('Random entry', () => {
       await page.getByRole('button', { name: 'Calendar', exact: true }).click();
       await expect(page.getByRole('grid', { name: 'October 2026' })).toBeVisible();
       await pickRandom(page, 'Random entry');
-      held.shift()?.();
+      await releaseHeld();
       await expect(page.locator('#entry-705')).toHaveClass(/highlight-entry/);
       await expect(page).toHaveURL(/\/journal\?diary=all$/);
     });
