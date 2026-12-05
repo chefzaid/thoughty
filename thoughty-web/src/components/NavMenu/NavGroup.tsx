@@ -45,7 +45,8 @@ function NavGroup({ label, icon, items, currentView, isOpen, onToggle, onClose, 
     };
 
     return (
-        <div className="nav-group" ref={wrapperRef} onBlur={closeWhenFocusLeaves}>
+        // While open, a page arriving late does not take the focus from it (useRouteChangeFocus)
+        <div className="nav-group" ref={wrapperRef} onBlur={closeWhenFocusLeaves} data-keeps-focus={isOpen || undefined}>
             <button
                 type="button"
                 ref={buttonRef}
