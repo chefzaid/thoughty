@@ -56,7 +56,9 @@ test.describe('Share to Thoughty', () => {
       tags: ['walks'],
     });
 
-    // Shared once: a reload does not fill the composer with it again
+    // Shared once: a reload does not fill the composer with it again. The mock stores the entry before the page
+    // has its answer, so wait for the page to clear the shared text: a reload before that keeps it as a draft
+    await expect(composerText(page)).not.toHaveValue(/High tide/);
     await page.reload();
     await expect(page.locator(`#entry-${state.entries.at(-1)?.id}`)).toBeVisible();
     await expect(composerText(page)).not.toHaveValue(/High tide/);
