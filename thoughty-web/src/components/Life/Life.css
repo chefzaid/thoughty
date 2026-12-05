@@ -395,6 +395,8 @@
 }
 
 .life-grid-scroll {
+  /* Holds the cells' hidden read-outs, so they never widen the page */
+  position: relative;
   max-width: 100%;
   overflow-x: auto;
 }

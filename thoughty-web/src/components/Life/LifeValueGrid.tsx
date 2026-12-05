@@ -56,6 +56,17 @@ interface LifeValueGridProps {
   readonly disabled?: boolean;
 }
 
+/** The cell that takes Tab: the one asked for if it is typed in, or else the first that is. */
+function tabCell(rows: readonly GridRow[], row: number, col: number): [number, number] {
+  const typed = (cell: GridCell | null | undefined) => Boolean(cell && !cell.readOnly);
+  if (typed(rows[row]?.cells[col])) return [row, col];
+  for (const [rowIndex, each] of rows.entries()) {
+    const colIndex = each.cells.findIndex(typed);
+    if (colIndex >= 0) return [rowIndex, colIndex];
+  }
+  return [row, col];
+}
+
 const MOVES: Record<GridMove, [number, number]> = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
 
 /**
@@ -70,9 +81,9 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
   const inputs = useRef(new Map<string, HTMLInputElement>());
   const id = useId();
   const errorId = `${id}-error`;
-  // Rows or columns gone since (a metric archived, say): the last cell left takes Tab
-  const activeRow = Math.min(active[0], rows.length - 1);
-  const activeCol = Math.min(active[1], columns.length - 1);
+  // Rows or columns gone since (a metric archived, say): the last cell left takes Tab; a cell shown, not typed in (an
+  // earlier definition's value, a period not tracked), passes Tab on to the first cell that is typed in
+  const [activeRow, activeCol] = tabCell(rows, Math.min(active[0], rows.length - 1), Math.min(active[1], columns.length - 1));
 
   const move = (row: number, col: number, direction: GridMove): boolean => {
     const [rowStep, colStep] = MOVES[direction];
