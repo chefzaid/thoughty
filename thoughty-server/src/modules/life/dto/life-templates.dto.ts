@@ -73,6 +73,17 @@ export class LifeTemplateMetricDto {
     description: 'A rating’s shared scale: applying adds it to the writer’s scale presets (or uses theirs of this name and range) and the rating follows it',
   })
   scale!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'ratio([Savings], [Income]) * 100',
+    description: 'A formula’s formula, its references by name in brackets as the editor shows them (ADR 0031); null for the other types',
+  })
+  formula!: string | null;
+
+  @ApiProperty({ type: [String], example: [], description: 'The keys of the area’s metrics a formula reads: choosing it chooses them too' })
+  inputs!: string[];
 }
 
 export class LifeTemplateSubAreaDto {

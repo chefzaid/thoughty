@@ -83,7 +83,7 @@ export function averageText(metric: LifeMetric, average: number, words: LifeWord
 /** A value as recorded, in the metric's words (5, Yes, Often, ++, 7:30), with a number's unit. */
 export function scoreText(metric: LifeMetric, value: number, words: LifeWords, language: Language, t: TranslationFunction): string {
   const text = lifeCellText(metric, { value, text: null, notApplicable: false }, words, lifeNumberFormat(language));
-  const unit = metric.type === 'number' ? unitText(metric, t) : null;
+  const unit = metric.type === 'number' || metric.type === 'formula' ? unitText(metric, t) : null;
   const label = metric.type === 'rating' ? metric.labels.find((each) => each.value === value)?.label : undefined;
   return [unit ? `${text} ${unit}` : text, label].filter(Boolean).join(' · ');
 }

@@ -61,7 +61,7 @@ describe('life metric DTOs', () => {
     ['counterTags', ['x'.repeat(51)]],
     ['counterPersonIds', [0]],
     ['counterGroups', ['a', 'b', 'c', 'd', 'e', 'f']],
-    ['type', 'formula'],
+    ['formula', 'x'.repeat(1001)],
     ['frequency', 'hour'],
     ['frequency', 'decade'],
     ['direction', 'up'],

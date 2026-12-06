@@ -1,0 +1,87 @@
+/* Life tracking slice 9 (ADR 0031): formula metrics, their editor, its suggestions and preview */
+
+.life-formula-combo {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.life-formula-input {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* In the flow under the field, so it never hides the preview or the form */
+.life-formula-list {
+  max-height: 16rem;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  border: 1px solid var(--life-border);
+  border-radius: 0.5rem;
+  background: var(--life-input);
+  list-style: none;
+}
+
+.life-formula-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: baseline;
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.life-formula-list li.is-active,
+.life-formula-list li:hover {
+  outline: 2px solid var(--life-focus);
+  outline-offset: -2px;
+  background: var(--life-surface);
+}
+
+.life-formula-list .life-muted {
+  font-size: 0.85rem;
+}
+
+.life-formula-preview-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.life-formula-functions summary {
+  cursor: pointer;
+  color: var(--life-link);
+}
+
+.life-formula-functions dl {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}
+
+.life-formula-functions dt code {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.life-formula-functions dd {
+  margin: 0 0 0 1rem;
+  color: var(--life-muted);
+}
+
+.life-formula-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  .life-formula-list li.is-active {
+    outline-color: Highlight;
+  }
+}

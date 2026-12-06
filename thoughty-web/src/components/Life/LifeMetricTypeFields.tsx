@@ -78,7 +78,7 @@ function LifeMetricTypeFields({ id, fields, preset, fixed, set, invalid, registe
             {numberField('scaleMax', t('lifeMetricScaleMax'), 'scale')}
           </>
         )}
-        {fields.type === 'number' && (
+        {(fields.type === 'number' || fields.type === 'formula') && (
           <label className="life-field" htmlFor={`${id}-unit`}>
             <span>{t('lifeMetricUnit')}</span>
             <input id={`${id}-unit`} className="life-input" value={fields.unit} maxLength={METRIC_UNIT_MAX_LENGTH} placeholder={t('lifeMetricUnitPlaceholder')} onChange={(event) => set('unit', event.target.value)} />

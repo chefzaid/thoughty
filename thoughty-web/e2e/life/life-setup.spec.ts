@@ -88,7 +88,7 @@ test.describe('Life tracking setup', () => {
     await expect(page.getByRole('group')).toHaveCount(11);
     // The example's logs come with their areas (slice 6)
     await expect(page.getByRole('group', { name: 'Travels' }).getByRole('checkbox', { name: /Trips/ })).toBeChecked();
-    await expect(page.getByText('Chosen: 11 areas, 81 metrics. And 5 logs.')).toBeVisible();
+    await expect(page.getByText('Chosen: 11 areas, 86 metrics. And 5 logs.')).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Start tracking' }).click();
 
@@ -135,7 +135,7 @@ test.describe('Life tracking setup', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Empezar el seguimiento' }).click();
-    await expect(page.getByText('Añadidos: 1 ámbito, 3 indicadores.')).toBeVisible();
+    await expect(page.getByText('Añadidos: 1 ámbito, 4 indicadores.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Deshacer' })).toBeVisible();
   });
 });

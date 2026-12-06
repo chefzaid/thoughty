@@ -7,6 +7,7 @@ import { writersToday } from '../../utils/entryDate';
 import type { Language } from '../../utils/translations';
 import LifeCellNotes from './LifeCellNotes';
 import { counterSourcesText } from './lifeCounters';
+import { formulaForDisplay } from './lifeFormula';
 import LifeDailyGrid from './LifeDailyGrid';
 import LifeLegend from './LifeLegend';
 import LifeHeatKey from './LifeHeatKey';
@@ -49,8 +50,9 @@ interface LifeValuesSectionProps {
  * trend or a text. Periods outside a metric's dates (and its area's) are greyed, as they are not missing; before a
  * metric starts, the values of the metric it succeeds show greyed in their own words, when it was tracked as often.
  * Values on a scale take its heatmap colours, explained once above the grids. A counter's periods with entries show
- * their count, not typed in; the others take a count by hand. A cell with notes is marked, and under each grid the cell
- * last used lists its notes and writes a new one.
+ * their count, not typed in; the others take a count by hand. A formula's cells show its values worked out from the
+ * metrics it reads, never typed in (ADR 0031). A cell with notes is marked, and under each grid the cell last used lists
+ * its notes and writes a new one.
  */
 function LifeValuesSection({ area, metrics, values, language, onSave, onReport, t }: LifeValuesSectionProps) {
   // Weeks start on the writer's week start (ADR 0030): the grids redraw when it changes
@@ -87,7 +89,8 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
       ? t('lifeEarlierValues', { name: before.name, summary: lifeDefinitionSummary(before, language, t), date: formatLifeDay(metric.startsOn, language) })
       : null;
     const counts = metric.type === 'counter' ? [counterSourcesText(metric, people, t), t('lifeCounterByHand')] : [];
-    return [...counts, dates, shown].filter((note): note is string => note !== null);
+    const formula = metric.type === 'formula' && metric.formula ? [t('lifeFormulaReads', { formula: formulaForDisplay(metric.formula, metrics) })] : [];
+    return [...counts, ...formula, dates, shown].filter((note): note is string => note !== null);
   };
   const notesByCell = useMemo(() => {
     const byCell = new Map<string, LifeEntryLink[]>();
@@ -119,6 +122,14 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
       describedBy: hasLegend(metric) ? legendId(metric) : undefined,
       noteCount: notesByCell.get(lifeCellKey(metric.id, period))?.length ?? 0,
     };
+    if (metric.type === 'formula') {
+      const note = t('lifeCellCalculated');
+      return {
+        ...base, readOnly: true, counted: true, note, hint: note,
+        heat: heatOf(metric, heatScales.get(metric.id) ?? null, saved?.value ?? null),
+        readOut: saved ? t('lifeCellCalculatedRead', { cell: base.label, value: base.saved }) : t('lifeCellCalculatedNone', { cell: base.label }),
+      };
+    }
     if (saved?.counted) {
       const note = t('lifeCellCounted');
       return {

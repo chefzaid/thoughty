@@ -116,7 +116,8 @@ describe('appShellProps', () => {
     // A setting that stands alone is still saved: it replaces nothing else
     await props.memoirRouteProps.onSimpleModeChange?.(true);
     await props.welcomeRouteProps.onFinish();
-    expect(saveConfig.mock.calls).toEqual([[{ memoirSimpleMode: true }], [{ onboardingDone: true }]]);
+    await props.welcomeRouteProps.onTrackLife?.();
+    expect(saveConfig.mock.calls).toEqual([[{ memoirSimpleMode: true }], [{ onboardingDone: true }], [{ onboardingDone: true, lifeTracking: true }]]);
     expect(updateConfig).not.toHaveBeenCalled();
   });
 

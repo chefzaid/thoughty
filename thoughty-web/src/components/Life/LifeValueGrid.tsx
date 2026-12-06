@@ -30,7 +30,7 @@ export interface GridCell {
   readonly readOut?: string;
   /** Where its value falls on the metric's scale, as a colour and a bar (none without a value or a scale). */
   readonly heat?: LifeHeat | null;
-  /** A counter's count of the period's entries: shown, not typed in, with its heat. */
+  /** Worked out, not typed in: a counter's count of the period's entries, or a formula's value (or its lack); shown with its heat. */
   readonly counted?: boolean;
   /** How many notes (entries) are written about the value; marked in the cell when there are some. */
   readonly noteCount?: number;

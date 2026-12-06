@@ -125,6 +125,9 @@ describePostgres('PostgreSQL account purge', () => {
     await dataSource.query('INSERT INTO life_entry_links (entry_id, log_item_id) VALUES ($1, $2)', [entryId, itemId]);
     await dataSource.query(`INSERT INTO life_metrics (area_id, name, type, frequency, min_value, counter_tags) VALUES ($1, 'Runs', 'counter', 'month', 0, '{run}')`, [lifeAreaId]);
     await dataSource.query(`INSERT INTO life_check_in_reflections (user_id, entry_id, day) VALUES ($1, $2, '2026-12-06')`, [userId, entryId]);
+    // A formula with the metric it reads (slice 9)
+    const formulaId = await one(`INSERT INTO life_metrics (area_id, name, type, frequency, formula) VALUES ($1, 'Rest x2', 'formula', 'month', $2) RETURNING id`, [lifeAreaId, `{${metricId}} * 2`]);
+    await dataSource.query('INSERT INTO life_metric_inputs (metric_id, input_metric_id) VALUES ($1, $2)', [formulaId, metricId]);
     await dataSource.query(
       `INSERT INTO calendar_events (user_id, uid, summary, all_day, start_date, end_date) VALUES ($1, 'trip@example', 'Trip', TRUE, '2026-01-02', '2026-01-03')`,
       [userId],
@@ -233,9 +236,9 @@ describePostgres('PostgreSQL account purge', () => {
               (SELECT COUNT(*) FROM life_metric_values)::int AS "values", (SELECT COUNT(*) FROM life_logs)::int AS logs,
               (SELECT COUNT(*) FROM life_log_fields)::int AS fields, (SELECT COUNT(*) FROM life_log_items)::int AS items,
               (SELECT COUNT(*) FROM life_log_item_values)::int AS "itemValues", (SELECT COUNT(*) FROM life_entry_links)::int AS notes,
-              (SELECT COUNT(*) FROM life_check_in_reflections)::int AS reflections`,
+              (SELECT COUNT(*) FROM life_check_in_reflections)::int AS reflections, (SELECT COUNT(*) FROM life_metric_inputs)::int AS inputs`,
     );
-    expect(lifeLeft).toEqual({ subAreas: 1, metrics: 2, values: 1, logs: 1, fields: 1, items: 1, itemValues: 1, notes: 2, reflections: 1 });
+    expect(lifeLeft).toEqual({ subAreas: 1, metrics: 3, values: 1, logs: 1, fields: 1, items: 1, itemValues: 1, notes: 2, reflections: 1, inputs: 1 });
 
     // Nothing of the writer is left behind on what others own: their comment and the friend's
     // comment on the writer's entry, likes both ways, and votes on the writer's feature request.

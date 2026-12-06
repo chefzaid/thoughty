@@ -22,6 +22,7 @@ describe('LifeMetricsService', () => {
     outside = 0;
     metrics.repository.query.mockImplementation(async (sql: string) => {
       if (sql.includes('GROUP BY metric_id')) return valueCount ? [{ metricId: 12, count: valueCount }] : [];
+      if (sql.includes('FROM life_metric_inputs')) return [];
       return [{ outside }];
     });
     service = new LifeMetricsService(metrics.repository as never, areas as never);
@@ -110,6 +111,46 @@ describe('LifeMetricsService', () => {
     metrics.queryBuilder.getOne.mockResolvedValue(happinessMetric());
     await expect(service.delete(7, 12)).resolves.toEqual({ success: true });
     expect(metrics.repository.delete).toHaveBeenCalledWith({ id: 12 });
+  });
+
+  it('adds a formula with the metrics it reads, checked under the area’s lock, never asked in the check-in', async () => {
+    metrics.manager.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('SELECT id, type, frequency')) return [{ id: 1, type: 'number', frequency: 'month' }, { id: 2, type: 'number', frequency: 'month' }];
+      return [{ next: 2 }];
+    });
+
+    const created = await service.create(7, 3, { name: 'Savings rate', type: 'formula', frequency: 'month', unit: '%', formula: 'ratio({2}, {1}) * 100', checkIn: true });
+
+    expect(created).toMatchObject({ type: 'formula', unit: '%', minValue: null, maxValue: null, formula: 'ratio({2}, {1}) * 100', checkIn: false });
+    expect(metrics.manager.query).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO life_metric_inputs'), [3, [2, 1]]);
+    await expectApiError(service.create(7, 3, { name: 'Odd', type: 'formula', frequency: 'month', formula: '{1} +' }), BadRequestException, 'LIFE_FORMULA_INVALID');
+    await expectApiError(service.create(7, 3, { name: 'Odd', type: 'formula', frequency: 'month', minValue: 0 }), BadRequestException, 'LIFE_METRIC_SCALE_INVALID');
+    await expectApiError(service.create(7, 3, { name: 'Odd', type: 'number', frequency: 'month', formula: '{1}' }), BadRequestException, 'LIFE_METRIC_SCALE_INVALID');
+  });
+
+  it('changes a formula under the area’s lock, and lets its inputs go when it becomes another type', async () => {
+    metrics.queryBuilder.getOne.mockResolvedValue(happinessMetric({ type: 'formula', minValue: null, maxValue: null, formula: '{1} * 2', checkIn: false }));
+    metrics.manager.query.mockImplementation(async (sql: string) => (sql.includes('SELECT id, type, frequency') ? [{ id: 1, type: 'number', frequency: 'month' }] : []));
+
+    await expect(service.update(7, 12, { name: 'Double' })).resolves.toMatchObject({ name: 'Double', formula: '{1} * 2' });
+    expect(metrics.manager.query).toHaveBeenCalledWith('SELECT pg_advisory_xact_lock(hashtext($1), $2)', ['life_metrics', 3]);
+    await expect(service.update(7, 12, { formula: '{1} + 1' })).resolves.toMatchObject({ formula: '{1} + 1' });
+    expect(metrics.manager.query).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO life_metric_inputs'), [12, [1]]);
+
+    metrics.manager.query.mockClear();
+    await expect(service.update(7, 12, { type: 'number' })).resolves.toMatchObject({ type: 'number', formula: null });
+    expect(metrics.manager.query).toHaveBeenCalledWith('DELETE FROM life_metric_inputs WHERE metric_id = $1', [12]);
+  });
+
+  it('keeps the type and frequency of a metric a formula reads, and refuses to delete it', async () => {
+    metrics.queryBuilder.getOne.mockResolvedValue(happinessMetric());
+    metrics.repository.query.mockImplementation(async (sql: string) => (sql.includes('FROM life_metric_inputs') ? [{ name: 'Joy index' }] : []));
+
+    await expectApiError(service.update(7, 12, { frequency: 'year' }), ConflictException, 'LIFE_METRIC_USED_IN_FORMULA');
+    await expectApiError(service.update(7, 12, { type: 'number' }), ConflictException, 'LIFE_METRIC_USED_IN_FORMULA');
+    await expect(service.update(7, 12, { name: 'Joy' })).resolves.toMatchObject({ name: 'Joy' });
+    await expectApiError(service.delete(7, 12), ConflictException, 'LIFE_METRIC_USED_IN_FORMULA');
+    expect(metrics.repository.delete).not.toHaveBeenCalled();
   });
 
   it('turns a name another metric of the area has into a conflict', async () => {

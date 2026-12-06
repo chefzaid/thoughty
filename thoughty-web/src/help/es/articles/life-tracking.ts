@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Sigue los ámbitos de tu vida',
-  summary: 'Sigue los ámbitos de tu vida, como Salud, Trabajo o Amigos, con tus propias puntuaciones, números, duraciones, sí o no, opciones, tendencias y textos, cada día, semana, mes, trimestre o año, consulta sus medias y gráficos, y lleva registros de viajes, libros o cualquier otra cosa, rellena todo lo que toca en un solo repaso escribe notas sobre tus valores y los elementos de tus registros en tu diario, y cuenta las entradas de una etiqueta o una persona.',
+  summary: 'Sigue los ámbitos de tu vida, como Salud, Trabajo o Amigos, con tus propias puntuaciones, números, duraciones, sí o no, opciones, tendencias y textos, cada día, semana, mes, trimestre o año, consulta sus medias y gráficos, y lleva registros de viajes, libros o cualquier otra cosa, rellena todo lo que toca en un solo repaso escribe notas sobre tus valores y los elementos de tus registros en tu diario, cuenta las entradas de una etiqueta o una persona, y calcula indicadores a partir de otros con fórmulas.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -312,6 +312,36 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'Calcular un indicador a partir de otros',
+      steps: [
+        'En la página de un ámbito, pulsa **Añadir un indicador**, ponle nombre y elige el tipo **Calculado (fórmula)**.',
+        'En **Fórmula**, escribe un corchete de apertura, [, para ver los indicadores del ámbito y toma uno con las flechas y Intro (o Tab), o escribe el comienzo de una función. Combínalos con + - * / y paréntesis: `ratio([Ahorro], [Ingresos]) * 100`.',
+        'Comprueba los últimos valores en **Con tus valores hasta ahora** y guarda.',
+      ],
+      screenshot: {
+        id: 'life-tracking-formula',
+        alt: 'El formulario de un nuevo indicador, Tasa de ahorro, calculado en %: su fórmula ratio([Ahorro], [Ingresos]) * 100 a medio escribir, con la lista de indicadores del ámbito abierta, y debajo los últimos meses calculados, de 18,33 % en mayo a 14,29 % en febrero.',
+        caption: 'Escribe [ para elegir un indicador; el resultado aparece mientras escribes.',
+      },
+      paragraphs: [
+        'Las funciones son sum, average, min, max, count y last, que también leen un indicador que se sigue más a menudo como todos sus valores del periodo (el último saldo de un año: `last([Cuentas bancarias])`), ratio, change (desde el periodo anterior), previous, running (un total acumulado), round y abs. **Funciones**, bajo el campo, dice qué hace cada una.',
+        'Si algo falla, el campo dice qué y en qué carácter mientras escribes: un indicador que el ámbito no tiene, un paréntesis que falta, una opción o un texto (no tienen número), o un indicador que se sigue más a menudo leído fuera de una de esas funciones.',
+      ],
+    },
+    {
+      heading: 'Leer los valores calculados',
+      paragraphs: [
+        'Un indicador calculado obtiene sus valores de los indicadores que lee, en cada periodo en que uno de ellos tiene valor: nunca los escribes, y cambian en cuanto cambia un valor que leen. Aparecen en gris en la cuadrícula, cuentan en las puntuaciones y los gráficos como cualquier número, y el repaso nunca los pide.',
+        'Un periodo sin valor, o que no aplica, no da valor, salvo dentro de sum, average, min, max, count y last, que lo dejan fuera; una división entre cero tampoco da valor.',
+        'Una fórmula lee los indicadores de su ámbito. Un indicador que lee una fórmula conserva su tipo y su frecuencia, y no se puede eliminar, mientras la fórmula lo lea; y una fórmula nunca se lee a sí misma, ni a través de otra. El ejemplo completo y Finanzas: lo básico traen fórmulas: masa magra, cambio de peso, tasa de ahorro, ahorro del año y patrimonio neto.',
+      ],
+      screenshot: {
+        id: 'life-tracking-calculated',
+        alt: 'Las cuadrículas de un ámbito Finanzas: Ingresos y Ahorro escritos cada mes de enero a mayo, y luego Tasa de ahorro (%), en gris y con color, calculada a partir de ellos: 15,79, 14,29, 17,5, 17,5 y 18,33.',
+        caption: 'Los valores de una fórmula siguen a los que lee.',
+      },
+    },
+    {
       heading: 'Mostrar las entradas de un ámbito',
       paragraphs: [
         'En la página de un ámbito, en **Entradas**, pulsa **Elegir el diario y las etiquetas** y elige un diario, etiquetas separadas por comas, o ambos. El ámbito muestra entonces tus últimas entradas de ese diario o con cualquiera de esas etiquetas, junto a sus indicadores, cada una abriéndose en el diario.',
@@ -328,6 +358,7 @@ const article: HelpArticle = {
     'Cada ámbito tiene hasta 20 registros, cada uno con hasta 30 campos y 5000 elementos.',
     'Un valor o un elemento de un registro tiene hasta 20 notas, una entrada es nota de 20 valores y elementos como mucho, y un ámbito muestra las entradas de un diario y de hasta 10 etiquetas.',
     'Un contador cuenta las entradas de hasta 10 etiquetas, 20 personas y 5 grupos, y el repaso de un día guarda hasta 20 reflexiones.',
+    'Una fórmula tiene hasta 1000 caracteres, contando los nombres de los indicadores como sus números.',
   ],
 };
 

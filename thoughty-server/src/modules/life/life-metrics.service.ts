@@ -16,6 +16,7 @@ import {
 import { LifeAreasService } from './life-areas.service';
 import { resolveCounterSources } from './life-counters';
 import { assertLifeDates, datesOf, dayBefore, resolveLifeDates } from './life-dates';
+import { assertNotReadByFormula, resolveLifeFormula, saveLifeFormulaInputs } from './life-formulas';
 import { definitionOf, numberOf, resolveDefinition, type LifeMetricDefinition } from './life-metric-definition';
 import { applyOrder, lockList, nextPosition, withNameCheck } from './life-writes';
 
@@ -79,7 +80,8 @@ export class LifeMetricsService {
       await lockList(manager, 'life_metrics', area.id);
       const repository = manager.getRepository(LifeMetric);
       await assertRoom(repository, area.id);
-      return repository.save(repository.create({
+      const formula = await resolveLifeFormula(manager, { areaId: area.id, metricId: null, type: scaled.definition.type, frequency: dto.frequency }, dto.formula, null);
+      const saved = await repository.save(repository.create({
         areaId: area.id,
         subAreaId,
         name: dto.name,
@@ -92,9 +94,12 @@ export class LifeMetricsService {
         replacesMetricId: null,
         position: await nextPosition(manager, 'life_metrics', 'area_id', area.id),
         ...sources,
+        formula: formula.formula,
         checkIn: asksInCheckIn(scaled.definition, dto.checkIn ?? true),
         archivedAt: null,
       }));
+      if (formula.inputIds.length > 0) await saveLifeFormulaInputs(manager, saved.id, formula.inputIds);
+      return saved;
     }));
     return toLifeMetricResponse(metric, 0);
   }
@@ -112,6 +117,8 @@ export class LifeMetricsService {
       }
       await this.assertValuesFit(metric.id, definition);
     }
+    if (definition.type !== current.type || frequency !== metric.frequency) await assertNotReadByFormula(this.metricRepository, metric.id);
+    const wasFormula = metric.type === 'formula';
     const sources = await resolveCounterSources(this.metricRepository, userId, definition.type, metric.type === 'counter' ? metric : null, dto);
     const dates = await resolveLifeDates(this.metricRepository.manager, userId, datesOf(metric), dto);
     if (dto.subAreaId !== undefined) metric.subAreaId = await this.checkSubArea(metric.areaId, dto.subAreaId);
@@ -122,7 +129,7 @@ export class LifeMetricsService {
     if (dto.archived !== undefined) metric.archivedAt = dto.archived ? (metric.archivedAt ?? new Date()) : null;
     Object.assign(metric, storedDefinition(definition), { frequency, scaleId }, dates, sources);
     metric.checkIn = asksInCheckIn(definition, metric.checkIn);
-    const saved = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.metricRepository.save(metric));
+    const saved = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.saveWithFormula(metric, wasFormula, dto.formula));
     const successor = await this.metricRepository.findOne({ where: { replacesMetricId: saved.id }, select: { id: true } });
     return toLifeMetricResponse(saved, valueCount, successor?.id ?? null);
   }
@@ -149,6 +156,7 @@ export class LifeMetricsService {
       await lockList(manager, 'life_metrics', old.areaId);
       const repository = manager.getRepository(LifeMetric);
       await assertRoom(repository, old.areaId);
+      const formula = await resolveLifeFormula(manager, { areaId: old.areaId, metricId: null, type: scaled.definition.type, frequency: dto.frequency }, dto.formula, null);
       const oldEnd = old.endsOn !== null && old.endsOn < dto.startsOn ? old.endsOn : dayBefore(dto.startsOn);
       // Archived first, so its name is free for the successor
       const archived = await repository.save(Object.assign(old, { archivedAt: new Date(), endsOn: oldEnd, eraId: null }));
@@ -167,9 +175,11 @@ export class LifeMetricsService {
         replacesMetricId: archived.id,
         position: archived.position,
         ...sources,
+        formula: formula.formula,
         checkIn: asksInCheckIn(scaled.definition, dto.checkIn ?? archived.checkIn),
         archivedAt: null,
       }));
+      if (formula.inputIds.length > 0) await saveLifeFormulaInputs(manager, created.id, formula.inputIds);
       return [archived, created] as const;
     }));
     return {
@@ -188,11 +198,32 @@ export class LifeMetricsService {
     return this.describeArea(userId, area.id);
   }
 
-  /** Deletes the metric with every value it holds. */
+  /** Deletes the metric with every value it holds, unless a formula reads it (`409 LIFE_METRIC_USED_IN_FORMULA`). */
   async delete(userId: number, id: number): Promise<{ success: boolean }> {
     const metric = await this.findOwn(userId, id);
+    await assertNotReadByFormula(this.metricRepository, metric.id);
     await this.metricRepository.delete({ id: metric.id });
     return { success: true };
+  }
+
+  /**
+   * Saves a changed metric with its formula (ADR 0031): a formula, or a metric that was one, is saved under the area's
+   * metrics lock with the metrics it now reads, checked for loops; another metric refuses a formula.
+   */
+  private async saveWithFormula(metric: LifeMetric, wasFormula: boolean, given: string | null | undefined): Promise<LifeMetric> {
+    const target = { areaId: metric.areaId, metricId: metric.id, type: metric.type, frequency: metric.frequency };
+    if (!wasFormula && metric.type !== 'formula') {
+      metric.formula = (await resolveLifeFormula(this.metricRepository, target, given, null)).formula;
+      return this.metricRepository.save(metric);
+    }
+    return this.metricRepository.manager.transaction(async (manager) => {
+      await lockList(manager, 'life_metrics', metric.areaId);
+      const resolved = await resolveLifeFormula(manager, target, given, wasFormula ? metric.formula : null);
+      metric.formula = resolved.formula;
+      const saved = await manager.getRepository(LifeMetric).save(metric);
+      await saveLifeFormulaInputs(manager, metric.id, resolved.inputIds);
+      return saved;
+    });
   }
 
   /** How many periods hold a value, for each metric. */
@@ -267,9 +298,9 @@ export function storedDefinition(definition: LifeMetricDefinition): Pick<LifeMet
   };
 }
 
-/** Whether the check-in asks for a metric: as the writer chose, but never for a counter, which counts itself. */
+/** Whether the check-in asks for a metric: as the writer chose, but never for a counter or a formula, which work themselves out. */
 function asksInCheckIn(definition: LifeMetricDefinition, chosen: boolean): boolean {
-  return definition.type !== 'counter' && chosen;
+  return definition.type !== 'counter' && definition.type !== 'formula' && chosen;
 }
 
 /** Refuses one more metric in a full area (`400 LIFE_METRIC_LIMIT_REACHED`), archived ones counted. */
@@ -304,6 +335,7 @@ export function toLifeMetricResponse(metric: LifeMetric, valueCount: number, rep
     counterTags: metric.counterTags ?? [],
     counterPersonIds: metric.counterPersonIds ?? [],
     counterGroups: metric.counterGroups ?? [],
+    formula: metric.formula ?? null,
     archived: metric.archivedAt !== null,
     valueCount,
   };

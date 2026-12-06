@@ -65,7 +65,9 @@ describePostgres('Development seed on a migrated database', () => {
       (SELECT COUNT(*) FROM life_log_item_values WHERE choice_value IS NOT NULL) AS item_choices,
       (SELECT COUNT(*) FROM life_log_item_values WHERE number_value IS NOT NULL) AS item_numbers,
       (SELECT COUNT(*) FROM life_metrics WHERE type = 'counter' AND counter_tags = '{friends}' AND NOT check_in) AS counters,
-      (SELECT COUNT(*) FROM life_entry_links WHERE log_item_id IS NOT NULL) AS item_notes`);
+      (SELECT COUNT(*) FROM life_entry_links WHERE log_item_id IS NOT NULL) AS item_notes,
+      (SELECT COUNT(*) FROM life_metrics WHERE type = 'formula' AND NOT check_in) AS formulas,
+      (SELECT COUNT(*) FROM life_metric_inputs) AS formula_inputs`);
     expect(Number(counts.entries)).toBeGreaterThan(5000);
     expect(Number(counts.follows)).toBeGreaterThan(0);
     expect(Number(counts.areas)).toBe(11);
@@ -86,5 +88,8 @@ describePostgres('Development seed on a migrated database', () => {
     // Slice 8: a counter of entries tagged friends, and an entry about a trip
     expect(Number(counts.counters)).toBe(1);
     expect(Number(counts.item_notes)).toBe(1);
+    // Slice 9: the example's five formulas with what each reads (weight and savings are read twice)
+    expect(Number(counts.formulas)).toBe(5);
+    expect(Number(counts.formula_inputs)).toBe(14);
   }, SEED_TIMEOUT_MS + 60_000);
 });

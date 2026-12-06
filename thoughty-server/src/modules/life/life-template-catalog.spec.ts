@@ -20,6 +20,7 @@ import {
   LIFE_LOG_NAME_MAX_LENGTH,
 } from './dto';
 import { COLOR_PATTERN } from './dto/life-text';
+import { checkLifeFormula, lifeFormulaFromNames, parseLifeFormula } from './life-formula';
 import { resolveFieldDefinition } from './life-log-fields';
 import { resolveDefinition } from './life-metric-definition';
 import {
@@ -110,6 +111,19 @@ describe('the setup templates document', () => {
     }
   });
 
+  it.each(LIFE_TEMPLATE_LANGUAGES)('writes each formula in %s with the names of metrics of its area, one the API takes', (language) => {
+    const formulas = localizeLifeTemplates(language).areas.flatMap((area) => area.metrics.filter((metric) => metric.type === 'formula').map((metric) => ({ area, metric })));
+    expect(formulas.map(({ metric }) => metric.key)).toEqual(['lean-mass', 'weight-change', 'savings-rate', 'yearly-savings', 'net-worth']);
+    for (const { area, metric } of formulas) {
+      const ids = new Map(area.metrics.map((input, index) => [input.name.toLowerCase(), index + 1]));
+      const stored = lifeFormulaFromNames(metric.formula!, (name) => ids.get(name.toLowerCase()));
+      expect(stored).not.toContain('{0}');
+      const inputs = new Map(area.metrics.map((input, index) => [index + 1, input]));
+      expect(() => checkLifeFormula(parseLifeFormula(stored), metric.frequency, inputs)).not.toThrow();
+      expect(metric.inputs.every((key) => area.metrics.some((input) => input.key === key && input.type !== 'formula'))).toBe(true);
+    }
+  });
+
   it('chooses only areas and metrics of the catalogue in every template', () => {
     const localized = localizeLifeTemplates('en');
     for (const template of localized.templates) {
@@ -187,6 +201,13 @@ describe('chooseLifeTemplateAreas', () => {
       { key: 'work', metrics: ['stress'] },
     ]);
     expect(chosen.map((area) => [area.key, area.metrics.map((metric) => metric.key)])).toEqual([['life', []], ['work', ['productivity', 'stress']]]);
+  });
+
+  it('chooses the metrics a chosen formula reads with it', () => {
+    const [finances] = chooseLifeTemplateAreas(english, [{ key: 'finances', metrics: ['savings-rate'] }]);
+    expect(finances.metrics.map((metric) => [metric.key, metric.formula])).toEqual([
+      ['income', null], ['savings', null], ['savings-rate', 'ratio([Savings], [Income]) * 100'],
+    ]);
   });
 
   it('refuses an area, a metric or a template the catalogue does not have', async () => {

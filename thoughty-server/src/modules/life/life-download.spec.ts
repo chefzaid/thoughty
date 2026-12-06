@@ -37,6 +37,7 @@ describe('collectLifeErpForDownload', () => {
 
     await collectLifeErpForDownload(runner, 7);
     expect(runner.query.mock.calls[0][0]).toContain("'counterTags', m.counter_tags, 'counterPersonIds', m.counter_person_ids, 'counterGroups', m.counter_groups");
+    expect(runner.query.mock.calls[0][0]).toContain("'formula', m.formula");
 
     await expect(collectLifeCheckInReflectionsForDownload(runner, 7)).resolves.toEqual([]);
     const [sql, parameters] = runner.query.mock.calls[1] as [string, unknown[]];

@@ -47,7 +47,7 @@ Both are cheap compared with a schema per life.
   - the database check already lists every type the epic plans: `rating`, `number`, `duration`, `boolean`, `choice`, `frequency`, `trend`, `text`, `counter`, `formula`;
   - it also lists every frequency: `day`, `week`, `month`, `quarter`, `year`;
   - so a later slice adds a type by teaching the API, not by changing the table;
-  - slice 1's API accepted `rating` and `number`, monthly and yearly; slice 3's takes every type but `counter` and `formula`, at every frequency ([Metric types and frequencies](#metric-types-and-frequencies-shipped-in-slice-3)).
+  - slice 1's API accepted `rating` and `number`, monthly and yearly; slice 3's takes every type but `counter` and `formula`, at every frequency ([Metric types and frequencies](#metric-types-and-frequencies-shipped-in-slice-3)); slice 8 added `counter` and slice 9 `formula` ([ADR 0031](./0031-life-tracking-formulas.md)).
 - **Limits**: 50 areas per writer, and 20 sub-areas and 100 metrics per area. A create past a limit is refused (`400 LIFE_*_LIMIT_REACHED`), checked inside the insert's transaction so concurrent requests cannot pass it.
 - **Order**: `PUT …/order` takes every id of the list once and rewrites `position`. Anything else is `400 LIFE_ORDER_INVALID`.
 
@@ -223,12 +223,13 @@ Migration `1792886400000-life-erp-counters-item-links`.
 - **The data download** carries each counter's `counterTags`, `counterPersonIds` and `counterGroups` and only its typed counts in `values` (the counted ones are the entries'), each log item's `notes` (`entryId`), and `lifeCheckInReflections` (`day`, `entryId`); account erase takes the reflections with the user and the links with either side.
 - **Not done here:** counters in the setup templates (a template cannot know the writer's tags; the seed has one), notes on a period not tied to one metric, the entries written *during* an item's days, and linking an existing entry from the web (the route takes any of the writer's entries).
 
-### Formulas and templates (design only)
+### Formulas and templates
 
-- A **formula metric** is a `life_metrics` row of type `formula` whose expression is stored as text with references by id, never by name. Renames cannot break it, and the editor shows names.
-- A formula has no stored values of its own. They are computed from its inputs for a period, and cached in `life_metric_values` only if measuring shows a need.
-- The parser is a small whitelisted grammar: numbers, references, `+ - × ÷`, and named functions such as sum, average, min, max, count, ratio, change and running total. It is never `eval`.
-- A dependency table (`life_metric_inputs`) refuses cycles on save.
+- **Formulas shipped in slice 9**, as designed here, in [ADR 0031](./0031-life-tracking-formulas.md):
+  - a **formula metric** is a `life_metrics` row of type `formula` whose expression is stored as text with references by id (`life_metrics.formula`, `{12}`), never by name. Renames cannot break it, and the editor shows names;
+  - a formula has no stored values of its own: they are worked out from its inputs for each period, in the browser as the scores are, and cached only if measuring shows a need;
+  - the parser is a small whitelisted grammar: numbers, references, `+ - × ÷`, parentheses and named functions (sum, average, min, max, count, last, ratio, change, previous, running total, round, abs). It is never `eval`;
+  - a dependency table (`life_metric_inputs`) refuses cycles on save and keeps a metric a formula reads from being deleted or changing its type or frequency.
 - **Setup templates** are versioned JSON documents in the code: areas, sub-areas, metrics with scales and labels, and logs with fields, without values. Slice 2 shipped them as described under [Setup templates](#setup-templates-shipped-in-slice-2).
   - Applying one creates ordinary rows and merges by name: it adds what is missing and never overwrites what the writer has.
   - A shared template file is the same document, exported from a writer's setup with no data.
@@ -303,3 +304,5 @@ What already exists is linked, not copied:
 6. Logs and collections (shipped): logs with typed fields and items, statuses and the wishlist, table and card views, the year × month matrix, templates (version 4) and seeded items.
 7. Links and check-ins (shipped): notes on values as linked entries, an area's diary and tags, the check-in screen and its reminder.
 8. Counters, item links and reflections (shipped): tag, people and group counters as metrics (moved from slice 7), entries about log items, notes written from a grid cell and marked cells, back-filling and copying in the check-in, and its reflection from the Life check-in template.
+9. Calculated metrics (shipped, [ADR 0031](./0031-life-tracking-formulas.md)): formula metrics with the editor's suggestions, preview and problems, built-in functions, a dependency table refusing loops, values worked out in the browser as inputs change, and the templates' formulas; with the first-run onboarding's "Tracking my life".
+Slices 10 onwards are planned in TODO.md › Aeons - Life ERP › Foundation.

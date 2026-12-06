@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Suivre les domaines de votre vie',
-  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année, voyez leurs moyennes et leurs graphiques, et tenez des carnets de voyages, de livres ou de tout autre chose, remplissez tout ce qui est dû en un seul point, écrivez des notes sur vos valeurs et les éléments de vos carnets dans votre journal, et comptez les entrées d’une étiquette ou d’une personne.',
+  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année, voyez leurs moyennes et leurs graphiques, et tenez des carnets de voyages, de livres ou de tout autre chose, remplissez tout ce qui est dû en un seul point, écrivez des notes sur vos valeurs et les éléments de vos carnets dans votre journal, comptez les entrées d’une étiquette ou d’une personne, et calculez des indicateurs à partir d’autres avec des formules.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -312,6 +312,36 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'Calculer un indicateur à partir d’autres',
+      steps: [
+        'Sur la page d’un domaine, appuyez sur **Ajouter un indicateur**, nommez-le et choisissez le type **Calculé (formule)**.',
+        'Dans **Formule**, tapez un crochet ouvrant, [, pour lister les indicateurs du domaine et prenez-en un avec les flèches et Entrée (ou Tab), ou tapez le début d’une fonction. Combinez-les avec + - * / et des parenthèses : `ratio([Épargne], [Revenus]) * 100`.',
+        'Vérifiez les dernières valeurs sous **Avec vos valeurs jusqu’ici**, puis enregistrez.',
+      ],
+      screenshot: {
+        id: 'life-tracking-formula',
+        alt: 'Le formulaire d’un nouvel indicateur, Taux d’épargne, calculé en % : sa formule ratio([Épargne], [Revenus]) * 100 en cours de saisie, avec la liste des indicateurs du domaine ouverte, et dessous les derniers mois calculés, de 18,33 % en mai à 14,29 % en février.',
+        caption: 'Tapez [ pour choisir un indicateur ; le résultat s’affiche pendant la saisie.',
+      },
+      paragraphs: [
+        'Les fonctions sont sum, average, min, max, count et last, qui lisent aussi un indicateur suivi plus souvent comme toutes ses valeurs de la période (le dernier solde d’une année : `last([Comptes bancaires])`), ratio, change (depuis la période précédente), previous, running (un total cumulé), round et abs. **Fonctions**, sous le champ, dit ce que fait chacune.',
+        'En cas de problème, le champ dit lequel et à quel caractère, pendant la saisie : un indicateur que le domaine n’a pas, une parenthèse manquante, un choix ou un texte (ils n’ont pas de nombre), ou un indicateur suivi plus souvent lu hors de l’une de ces fonctions.',
+      ],
+    },
+    {
+      heading: 'Lire les valeurs calculées',
+      paragraphs: [
+        'Un indicateur calculé trouve ses valeurs à partir des indicateurs qu’il lit, sur chaque période où l’un d’eux a une valeur : vous ne les saisissez jamais, et elles changent dès qu’une valeur lue change. Elles s’affichent grisées dans la grille, comptent dans les scores et les graphiques comme tout nombre, et le point ne les demande jamais.',
+        'Une période sans valeur, ou sans objet, ne donne pas de valeur, sauf dans sum, average, min, max, count et last, qui la laissent de côté ; une division par zéro n’en donne pas non plus.',
+        'Une formule lit les indicateurs de son domaine. Un indicateur lu par une formule garde son type et sa fréquence, et ne peut pas être supprimé, tant que la formule le lit ; et une formule ne se lit jamais elle-même, même à travers une autre. L’exemple complet et Finances : l’essentiel ont des formules : masse maigre, variation de poids, taux d’épargne, épargne de l’année et patrimoine net.',
+      ],
+      screenshot: {
+        id: 'life-tracking-calculated',
+        alt: 'Les grilles d’un domaine Finances : Revenus et Épargne saisis chaque mois de janvier à mai, puis Taux d’épargne (%), grisé et coloré, calculé à partir d’eux : 15,79, 14,29, 17,5, 17,5 et 18,33.',
+        caption: 'Les valeurs d’une formule suivent celles qu’elle lit.',
+      },
+    },
+    {
       heading: 'Afficher les entrées d’un domaine',
       paragraphs: [
         'Sur la page d’un domaine, sous **Entrées**, appuyez sur **Choisir le journal et les étiquettes**, puis choisissez un journal, des étiquettes séparées par des virgules, ou les deux. Le domaine affiche alors vos dernières entrées de ce journal ou portant l’une de ces étiquettes, à côté de ses indicateurs, chacune s’ouvrant dans le journal.',
@@ -328,6 +358,7 @@ const article: HelpArticle = {
     'Chaque domaine contient jusqu’à 20 carnets, chacun avec jusqu’à 30 champs et 5 000 éléments.',
     'Une valeur ou un élément d’un carnet a jusqu’à 20 notes, une entrée est une note sur 20 valeurs et éléments au plus, et un domaine affiche les entrées d’un journal et de 10 étiquettes au plus.',
     'Un compteur compte les entrées de 10 étiquettes, 20 personnes et 5 groupes au plus, et le point d’un jour garde 20 réflexions au plus.',
+    'Une formule compte jusqu’à 1 000 caractères, les noms des indicateurs comptés comme leurs numéros.',
   ],
 };
 

@@ -12,9 +12,9 @@ import { EndsOnResponse, EraIdResponse, LifeDateProperty, LifeEraProperty, Start
 import { isSet, optionalText, trim } from './life-text';
 import { areaTags, LIFE_AREA_TAG_LIMIT, LIFE_AREA_TAG_MAX_LENGTH, LifeAreaResponseDto, LifeSubAreaResponseDto } from './life-areas.dto';
 
-/** The metric types built so far (ADR 0029); the database already takes the others the epic plans (formulas). */
+/** The metric types (ADR 0029), a formula calculated from the area's other metrics among them (ADR 0031). */
 export const LIFE_METRIC_API_TYPES = [
-  'rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter',
+  'rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter', 'formula',
 ] as const satisfies readonly LifeMetricType[];
 export type LifeMetricApiType = (typeof LIFE_METRIC_API_TYPES)[number];
 /** One value a day, a week (starting on Monday), a month, a quarter or a year. */
@@ -44,6 +44,8 @@ export const LIFE_METRIC_NAME_MAX_LENGTH = 80;
 export const LIFE_METRIC_HELP_MAX_LENGTH = 500;
 export const LIFE_METRIC_UNIT_MAX_LENGTH = 20;
 export const LIFE_METRIC_LABEL_MAX_LENGTH = 40;
+/** The longest formula a formula metric keeps, its references by id (ADR 0031). */
+export const LIFE_METRIC_FORMULA_MAX_LENGTH = 1000;
 /** How many tags, people and groups of people a counter counts the entries of, at most. */
 export const LIFE_COUNTER_LIMITS = { tags: LIFE_AREA_TAG_LIMIT, people: 20, groups: 5 } as const;
 /** As long as a group of people's name can be. */
@@ -218,6 +220,22 @@ export class CreateLifeMetricDto {
   @IsString({ each: true })
   @MaxLength(LIFE_COUNTER_GROUP_MAX_LENGTH, { each: true })
   counterGroups?: string[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    required: false,
+    example: 'ratio({14}, {12}) * 100',
+    maxLength: LIFE_METRIC_FORMULA_MAX_LENGTH,
+    description: 'A formula only (ADR 0031): how it is calculated from the area’s other metrics, each named by its id in braces (`{12}`), '
+      + 'with numbers, + - * / and parentheses, and sum, average, min, max, count, last, ratio, change, previous, running, round and abs',
+  })
+  @IsOptional()
+  @Transform(optionalText)
+  @ValidateIf(isSet)
+  @IsString()
+  @MaxLength(LIFE_METRIC_FORMULA_MAX_LENGTH)
+  formula?: string | null;
 }
 
 /**
@@ -309,6 +327,9 @@ export class LifeMetricResponseDto {
 
   @ApiProperty({ type: [String], example: [], description: 'A counter’s groups of people; empty for the other types' })
   counterGroups!: string[];
+
+  @ApiProperty({ type: String, nullable: true, example: null, description: 'A formula’s formula, its references by id (`{12}`); null for the other types' })
+  formula!: string | null;
 
   @ApiProperty({ example: false })
   archived!: boolean;

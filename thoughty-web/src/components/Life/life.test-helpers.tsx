@@ -53,6 +53,7 @@ export const metric = (overrides: Partial<LifeMetric> = {}): LifeMetric => ({
   counterTags: [],
   counterPersonIds: [],
   counterGroups: [],
+  formula: null,
   archived: false,
   valueCount: 0,
   ...overrides,
@@ -130,7 +131,7 @@ export function lifeServiceMock() {
 }
 
 const templateMetric = (overrides: Partial<LifeTemplateMetric> & Pick<LifeTemplateMetric, 'key' | 'name'>): LifeTemplateMetric => ({
-  helpText: null, subArea: null, type: 'rating', frequency: 'month', direction: 'higher', minValue: 1, maxValue: 5, unit: null, labels: [], scale: null, ...overrides,
+  helpText: null, subArea: null, type: 'rating', frequency: 'month', direction: 'higher', minValue: 1, maxValue: 5, unit: null, labels: [], scale: null, formula: null, inputs: [], ...overrides,
 });
 
 /** A small catalogue of templates: Life (Happiness, and Outlook's General) and Work (Stress, Pay, and a Projects log), with two templates. */

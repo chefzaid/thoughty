@@ -8,10 +8,12 @@
  * Slice 4: the ratings follow scale presets named after the catalogue's shared scales; Happiness succeeds an older
  * Happiness out of 10 (2017 and 2018, archived with its values); and Cigarettes ends with 2021, when smoking stopped.
  * Slice 6: the example's logs hold items (trips with a bucket list, festivals, books, purchases, past relationships;
- * `seed-life-logs.ts`).
+ * `seed-life-logs.ts`). Slice 9: the example's formulas (lean mass, weight change, savings rate and the year's savings, net
+ * worth) are kept with the metrics they read, and hold no values: the browser works them out.
  */
 import { LIFE_TEXT_VALUE_MAX_LENGTH } from '../../src/modules/life/dto';
 import { dayBefore } from '../../src/modules/life/life-dates';
+import { lifeFormulaFromNames, lifeFormulaInputs, parseLifeFormula } from '../../src/modules/life/life-formula';
 import { definitionOf, resolveDefinition, valueFits } from '../../src/modules/life/life-metric-definition';
 import { storedDefinition } from '../../src/modules/life/life-metrics.service';
 import {
@@ -215,6 +217,8 @@ export function buildLifeSeed(today: string): LifeSeed {
                 values.set(key, Object.entries(TEXTS[key] ?? {}).map(([period, text]) => ({ metric: key, period, value: null, text })));
                 continue;
             }
+            // A formula is worked out from the metrics it reads
+            if (metric.type === 'formula') continue;
             const series = periodsOf(metric, today).flatMap(({ period, moment }): LifeSeedValue[] => {
                 drift = Math.max(-0.2, Math.min(0.2, drift + spread(rng, 0.08)));
                 if (area.key === 'work' && BETWEEN_JOBS.has(period)) return [{ metric: key, period, value: null }];
@@ -301,16 +305,22 @@ async function insertMetric(
     metric: LifeTemplateMetric,
     extra: { position: number; scaleId: number | null; startsOn: string | null; endsOn: string | null; replaces: number | null; archived: boolean },
     values: readonly LifeSeedValue[],
+    /** The area's metrics so far by name, which a formula reads. */
+    named: ReadonlyMap<string, number> = new Map(),
 ): Promise<number> {
     const definition = storedDefinition(resolveDefinition(null, { ...metric, labels: metric.labels }));
+    const formula = metric.formula === null ? null : lifeFormulaFromNames(metric.formula, (name) => named.get(name));
     const [{ id: metricId }] = await query<{ id: number }>(
         `INSERT INTO life_metrics (area_id, sub_area_id, name, help_text, type, frequency, direction, min_value, max_value, unit, labels, position,
-                                   scale_id, starts_on, ends_on, replaces_metric_id, archived_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) RETURNING id`,
+                                   scale_id, starts_on, ends_on, replaces_metric_id, archived_at, formula, check_in)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19) RETURNING id`,
         [areaId, subAreaId, metric.name, metric.helpText, definition.type, metric.frequency, metric.direction, definition.minValue, definition.maxValue,
             definition.unit, JSON.stringify(definition.labels), extra.position, extra.scaleId, extra.startsOn, extra.endsOn, extra.replaces,
-            extra.archived ? new Date() : null],
+            extra.archived ? new Date() : null, formula, formula === null],
     );
+    if (formula !== null) {
+        await query('INSERT INTO life_metric_inputs (metric_id, input_metric_id) SELECT $1, unnest($2::int[])', [metricId, lifeFormulaInputs(parseLifeFormula(formula))]);
+    }
     await insertValues(metricId, definition.type === 'choice', values);
     return metricId;
 }
@@ -349,6 +359,7 @@ export async function insertLife(seed: LifeSeed): Promise<void> {
             );
             subAreaIds.set(subArea.key, id);
         }
+        const named = new Map<string, number>();
         for (const [position, metric] of area.metrics.entries()) {
             const key = `${area.key}/${metric.key}`;
             const subAreaId = metric.subArea ? subAreaIds.get(metric.subArea) ?? null : null;
@@ -365,7 +376,8 @@ export async function insertLife(seed: LifeSeed): Promise<void> {
                 endsOn: ENDS[key] ?? null,
                 replaces,
                 archived: false,
-            }, seed.values.get(key) ?? []);
+            }, seed.values.get(key) ?? [], named);
+            named.set(metric.name, metricId);
             if (key === LIFE_SEED_NOTED_METRIC) await insertNotes(metricId);
         }
         await insertLifeLogs(areaId, area, seed.logs);

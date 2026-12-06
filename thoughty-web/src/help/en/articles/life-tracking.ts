@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Track the areas of your life',
-  summary: 'Follow the areas of your life, such as Health, Work or Friends, with your own ratings, numbers, durations, yes or no, choices, trends and notes, each day, week, month, quarter or year, see their averages and charts, and keep logs of trips, books or anything else, fill everything due in one check-in, write notes on values and log items in your journal, and count the entries of a tag or a person.',
+  summary: 'Follow the areas of your life, such as Health, Work or Friends, with your own ratings, numbers, durations, yes or no, choices, trends and notes, each day, week, month, quarter or year, see their averages and charts, and keep logs of trips, books or anything else, fill everything due in one check-in, write notes on values and log items in your journal, count the entries of a tag or a person, and calculate metrics from others with formulas.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -312,6 +312,36 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'Calculate a metric from others',
+      steps: [
+        'On an area’s page, press **Add a metric**, name it and choose the type **Calculated (formula)**.',
+        'In **Formula**, type an opening bracket, [, to list the area’s metrics and take one with the arrow keys and Enter (or Tab), or type the start of a function. Combine them with + - * / and parentheses: `ratio([Savings], [Income]) * 100`.',
+        'Check the latest values under **With your values so far**, then save.',
+      ],
+      screenshot: {
+        id: 'life-tracking-formula',
+        alt: 'The form of a new metric, Savings rate, calculated in %: its formula ratio([Savings], [Income]) * 100 being typed, with the list of the area’s metrics open, and under it the latest months worked out, from 18.33 % in May down to 14.29 % in February.',
+        caption: 'Type [ to pick a metric; the result shows as you type.',
+      },
+      paragraphs: [
+        'The functions are sum, average, min, max, count and last, which also read a metric tracked more often as all its values of the period (the latest balance of a year: `last([Bank accounts])`), ratio, change (since the period before), previous, running (a running total), round and abs. **Functions**, under the field, says what each one does.',
+        'If something is wrong, the field says what and at which character, as you type: a metric the area does not have, a parenthesis missing, a choice or a text (they have no number), or a metric tracked more often read outside one of those functions.',
+      ],
+    },
+    {
+      heading: 'Read calculated values',
+      paragraphs: [
+        'A calculated metric works its values out from the metrics it reads, in each period one of them has a value: you never type them, and they change as soon as a value they read does. They are shown greyed in the grid, count in the scores and charts like any number, and the check-in never asks for them.',
+        'A period without a value, or not applicable, gives no value, except inside sum, average, min, max, count and last, which leave it out; a division by zero gives none either.',
+        'A formula reads its own area’s metrics. A metric a formula reads keeps its type and how often it is tracked, and cannot be deleted, until the formula stops reading it; and a formula never reads itself, even through another one. The full example and Finances basics come with formulas: lean mass, weight change, savings rate, the year’s savings and net worth.',
+      ],
+      screenshot: {
+        id: 'life-tracking-calculated',
+        alt: 'A Finances area’s grids: Income and Savings typed each month from January to May, then Savings rate (%), greyed and coloured, worked out from them: 15.79, 14.29, 17.5, 17.5 and 18.33.',
+        caption: 'A formula’s values follow the ones it reads.',
+      },
+    },
+    {
       heading: 'Show an area’s entries',
       paragraphs: [
         'On an area’s page, under **Entries**, press **Choose the diary and tags**, then pick a diary, tags separated by commas, or both. The area then shows your latest entries in that diary or with any of these tags, next to its metrics, each opening in the journal.',
@@ -328,6 +358,7 @@ const article: HelpArticle = {
     'Each area holds up to 20 logs, each with up to 30 fields and 5,000 items.',
     'A value or a log item holds up to 20 notes, an entry is a note on up to 20 values and items, and an area shows the entries of one diary and up to 10 tags.',
     'A counter counts the entries of up to 10 tags, 20 people and 5 groups, and a day’s check-in keeps up to 20 reflections.',
+    'A formula holds up to 1,000 characters once the metrics’ names are counted as their numbers.',
   ],
 };
 

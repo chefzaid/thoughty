@@ -16,7 +16,8 @@ interface DownloadQueryRunner {
  * its notes: the entries written about its periods (`notes`: `periodStart`, `entryId`, the entry being in `entries`).
  * Since slice 8, a counter carries what it counts (`counterTags`, `counterPersonIds`, `counterGroups`) and only the counts
  * typed by hand in its `values` (the counted ones come from the entries), and a log item the entries written about it
- * (`notes`: `entryId`).
+ * (`notes`: `entryId`). Since slice 9, a formula carries its `formula`, the metrics it reads named by their ids in braces
+ * (`{12}`), and no `values`: they are worked out from the metrics it reads (ADR 0031).
  */
 export async function collectLifeErpForDownload(runner: DownloadQueryRunner, userId: number) {
   return (await runner.query(
@@ -33,6 +34,7 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
                       'startsOn', to_char(m.starts_on, 'YYYY-MM-DD'), 'endsOn', to_char(m.ends_on, 'YYYY-MM-DD'), 'eraId', m.era_id,
                       'replacesMetricId', m.replaces_metric_id, 'checkIn', m.check_in,
                       'counterTags', m.counter_tags, 'counterPersonIds', m.counter_person_ids, 'counterGroups', m.counter_groups,
+                      'formula', m.formula,
                       'createdAt', m.created_at, 'updatedAt', m.updated_at,
                       'notes', (SELECT COALESCE(json_agg(json_build_object(
                                          'periodStart', to_char(n.period_start, 'YYYY-MM-DD'), 'entryId', n.entry_id, 'createdAt', n.created_at)

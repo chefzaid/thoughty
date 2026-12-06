@@ -5,9 +5,10 @@ import { LifeSubArea } from './life-sub-area.entity';
 /**
  * What a metric records (ADR 0029). The database takes every type the epic plans for; the API offers those built so
  * far: a rating on a scale, a number with a unit, a duration, yes or no, a choice from the writer's list, how often
- * (Never to Many), a trend (`--` to `++`), a text, and a counter of the entries carrying a tag or mentioning someone.
+ * (Never to Many), a trend (`--` to `++`), a text, a counter of the entries carrying a tag or mentioning someone, and a formula calculated from
+ * the area's other metrics.
  */
-export const LIFE_METRIC_TYPES = ['rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter'] as const;
+export const LIFE_METRIC_TYPES = ['rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter', 'formula'] as const;
 export type LifeMetricType = (typeof LIFE_METRIC_TYPES)[number];
 
 /** How often a metric is recorded: one value per day, week, month, quarter or year. */
@@ -110,7 +111,14 @@ export class LifeMetric {
   @Column({ name: 'counter_groups', type: 'text', array: true, default: () => "'{}'" })
   counterGroups: string[];
 
-  /** Whether the periodic check-in asks for it; on unless the writer turns it off. Never for a counter. */
+  /**
+   * A formula metric's formula (ADR 0031), with its references by id (`{12} / {7} * 100`); null for the other types. The
+   * metrics it reads are also in `life_metric_inputs`, which refuses loops and keeps an input from going while it is read.
+   */
+  @Column({ type: 'varchar', length: 1000, nullable: true })
+  formula: string | null;
+
+  /** Whether the periodic check-in asks for it; on unless the writer turns it off. Never for a counter or a formula. */
   @Column({ name: 'check_in', type: 'boolean', default: true })
   checkIn: boolean;
 

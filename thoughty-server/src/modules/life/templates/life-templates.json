@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "scales": {
     "quality": {
       "name": { "en": "Quality", "fr": "Qualité", "es": "Calidad" },
@@ -282,7 +282,19 @@
         { "key": "strength", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Strength", "fr": "Force", "es": "Fuerza" } },
         { "key": "stamina", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Stamina", "fr": "Endurance", "es": "Resistencia" } },
         { "key": "weight", "subArea": "body", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "max": 500, "unit": "kg", "name": { "en": "Weight", "fr": "Poids", "es": "Peso" } },
-        { "key": "body-fat", "subArea": "body", "type": "number", "frequency": "month", "direction": "lower", "min": 0, "max": 100, "unit": "%", "name": { "en": "Body fat", "fr": "Masse grasse", "es": "Grasa corporal" } }
+        { "key": "body-fat", "subArea": "body", "type": "number", "frequency": "month", "direction": "lower", "min": 0, "max": 100, "unit": "%", "name": { "en": "Body fat", "fr": "Masse grasse", "es": "Grasa corporal" } },
+        {
+          "key": "lean-mass", "subArea": "body", "type": "formula", "frequency": "month", "direction": "higher", "unit": "kg",
+          "formula": "{weight} * (1 - {body-fat} / 100)",
+          "name": { "en": "Lean mass", "fr": "Masse maigre", "es": "Masa magra" },
+          "help": { "en": "Your weight without its body fat, worked out from both.", "fr": "Votre poids sans sa masse grasse, calculé à partir des deux.", "es": "Tu peso sin su grasa corporal, calculado a partir de ambos." }
+        },
+        {
+          "key": "weight-change", "subArea": "body", "type": "formula", "frequency": "month", "direction": "neutral", "unit": "kg",
+          "formula": "change({weight})",
+          "name": { "en": "Weight change", "fr": "Variation de poids", "es": "Cambio de peso" },
+          "help": { "en": "This month’s weight less last month’s: below zero when you lost weight.", "fr": "Le poids du mois moins celui du mois précédent : en dessous de zéro quand vous en avez perdu.", "es": "El peso del mes menos el del mes anterior: por debajo de cero si lo perdiste." }
+        }
       ]
     },
     {
@@ -313,7 +325,19 @@
         { "key": "clothes", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Clothes", "fr": "Vêtements", "es": "Ropa" } },
         { "key": "goods", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Goods", "fr": "Équipement", "es": "Compras" } },
         { "key": "vehicles", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Vehicles", "fr": "Véhicules", "es": "Vehículos" } },
-        { "key": "gifts", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Gifts", "fr": "Cadeaux", "es": "Regalos" } }
+        { "key": "gifts", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Gifts", "fr": "Cadeaux", "es": "Regalos" } },
+        {
+          "key": "savings-rate", "type": "formula", "frequency": "month", "direction": "higher", "unit": "%",
+          "formula": "ratio({savings}, {income}) * 100",
+          "name": { "en": "Savings rate", "fr": "Taux d’épargne", "es": "Tasa de ahorro" },
+          "help": { "en": "The share of the month’s income you saved.", "fr": "La part des revenus du mois que vous avez épargnée.", "es": "La parte de los ingresos del mes que ahorraste." }
+        },
+        {
+          "key": "yearly-savings", "type": "formula", "frequency": "year", "direction": "higher", "unit": "money",
+          "formula": "sum({savings})",
+          "name": { "en": "Savings in the year", "fr": "Épargne de l’année", "es": "Ahorro del año" },
+          "help": { "en": "Every month’s savings of the year added up.", "fr": "L’épargne de chaque mois de l’année, additionnée.", "es": "El ahorro de cada mes del año, sumado." }
+        }
       ]
     },
     {
@@ -328,7 +352,13 @@
         { "key": "employee-savings", "type": "number", "frequency": "year", "direction": "higher", "min": 0, "unit": "money", "name": { "en": "Employee savings", "fr": "Épargne salariale", "es": "Ahorro de empresa" } },
         { "key": "real-estate", "type": "number", "frequency": "year", "direction": "higher", "min": 0, "unit": "money", "name": { "en": "Real estate", "fr": "Immobilier", "es": "Inmuebles" } },
         { "key": "money-lent", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Money lent", "fr": "Argent prêté", "es": "Dinero prestado" } },
-        { "key": "debts", "type": "number", "frequency": "year", "direction": "lower", "min": 0, "unit": "money", "name": { "en": "Debts", "fr": "Dettes", "es": "Deudas" } }
+        { "key": "debts", "type": "number", "frequency": "year", "direction": "lower", "min": 0, "unit": "money", "name": { "en": "Debts", "fr": "Dettes", "es": "Deudas" } },
+        {
+          "key": "net-worth", "type": "formula", "frequency": "year", "direction": "higher", "unit": "money",
+          "formula": "last({bank-accounts}) + last({savings-accounts}) + last({investments}) + {life-insurance} + {employee-savings} + {real-estate} + {money-lent} - {debts}",
+          "name": { "en": "Net worth", "fr": "Patrimoine net", "es": "Patrimonio neto" },
+          "help": { "en": "What you own less what you owe at the end of each year: each account’s latest balance of the year, plus the yearly amounts, less the debts.", "fr": "Ce que vous possédez moins ce que vous devez à la fin de chaque année : le dernier solde de l’année de chaque compte, plus les montants annuels, moins les dettes.", "es": "Lo que tienes menos lo que debes al final de cada año: el último saldo del año de cada cuenta, más los importes anuales, menos las deudas." }
+        }
       ]
     },
     {
@@ -431,8 +461,8 @@
     {
       "key": "finances-basics", "icon": "💶",
       "name": { "en": "Finances basics", "fr": "Finances : l’essentiel", "es": "Finanzas: lo básico" },
-      "description": { "en": "Income, expenses and savings each month.", "fr": "Revenus, dépenses et épargne chaque mois.", "es": "Ingresos, gastos y ahorro cada mes." },
-      "areas": [{ "area": "finances", "metrics": ["income", "expenses", "savings"] }]
+      "description": { "en": "Income, expenses, savings and the savings rate each month.", "fr": "Revenus, dépenses, épargne et taux d’épargne chaque mois.", "es": "Ingresos, gastos, ahorro y tasa de ahorro cada mes." },
+      "areas": [{ "area": "finances", "metrics": ["income", "expenses", "savings", "savings-rate"] }]
     },
     {
       "key": "travels-books", "icon": "🧳",

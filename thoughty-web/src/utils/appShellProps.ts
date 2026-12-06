@@ -233,6 +233,8 @@ export function buildAuthenticatedRoutesProps({
       language: config.language,
       diaries: diariesState.diaries,
       onFinish: () => saveConfig({ ...config, onboardingDone: true }),
+      // Tracking their life: Life tracking turned on, then its setup (ADR 0029)
+      onTrackLife: () => saveConfig({ ...config, onboardingDone: true, lifeTracking: true }),
       onSetDiaryTemplate: (diary, templateId) => diariesState.handleUpdateDiary(diary.id, {
         name: diary.name,
         icon: diary.icon,

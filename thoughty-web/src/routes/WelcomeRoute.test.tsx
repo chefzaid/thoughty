@@ -7,11 +7,12 @@ import { makeDiary } from '../test/diaryFixture';
 import WelcomeRoute from './WelcomeRoute';
 
 vi.mock('../components/Welcome/WelcomePage', () => ({
-  default: ({ onOpenJournal, onOpenMemoir, onOpenImport }: WelcomePageProps) => (
+  default: ({ onOpenJournal, onOpenMemoir, onOpenImport, onOpenLifeSetup }: WelcomePageProps) => (
     <>
       <button type="button" onClick={onOpenJournal}>journal</button>
       <button type="button" onClick={onOpenMemoir}>memoir</button>
       <button type="button" onClick={onOpenImport}>import</button>
+      <button type="button" onClick={onOpenLifeSetup}>life</button>
     </>
   ),
 }));
@@ -40,6 +41,7 @@ describe('WelcomeRoute', () => {
     ['journal', 'REPLACE /journal?diary=4'],
     ['memoir', 'REPLACE /memoir'],
     ['import', 'REPLACE /import-export?diary=4&section=import&format=txt'],
+    ['life', 'REPLACE /life/setup'],
   ])('opens %s in place of the welcome page', (button, where) => {
     renderRoute();
     fireEvent.click(screen.getByRole('button', { name: button }));

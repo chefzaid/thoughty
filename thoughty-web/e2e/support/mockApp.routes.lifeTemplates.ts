@@ -7,6 +7,7 @@ import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route
 import { MOCK_LIFE_LIMITS, type MockLifeMetric, type MockLifeState } from './mockApp.routes.life';
 import { MOCK_LIFE_LOG_LIMITS, removeMockLogs } from './mockApp.routes.lifeLogs';
 import { MOCK_LIFE_SCALE_LIMIT } from './mockApp.routes.lifeScales';
+import { mockStoredFormula } from './mockApp.routes.lifeFormulas';
 
 type Schemas = components['schemas'];
 type Language = 'en' | 'fr' | 'es';
@@ -24,7 +25,7 @@ interface TemplatesDocument {
     subAreas?: Array<{ key: string; name: Localized }>;
     metrics: Array<{
       key: string; subArea?: string; type: Schemas['LifeMetricResponseDto']['type']; frequency: Schemas['LifeMetricResponseDto']['frequency']; direction: 'higher' | 'lower' | 'neutral';
-      scale?: string; options?: string; min?: number; max?: number; unit?: string; name: Localized; help?: Localized;
+      scale?: string; options?: string; min?: number; max?: number; unit?: string; name: Localized; help?: Localized; formula?: string;
     }>;
     logs?: Array<{
       key: string; icon: string; name: Localized;
@@ -33,6 +34,9 @@ interface TemplatesDocument {
   }>;
   templates: Array<{ key: string; icon: string; name: Localized; description: Localized; areas: Array<{ area: string; metrics?: string[]; logs?: string[] }> }>;
 }
+
+/** The keys a catalogue formula reads (`{savings}`). */
+const FORMULA_KEY = /\{([a-z0-9-]+)\}/g;
 
 const TEMPLATES_PATH = resolve(dirname(fileURLToPath(import.meta.url)), '../../../thoughty-server/src/modules/life/templates/life-templates.json');
 let documentCache: TemplatesDocument | null = null;
@@ -65,6 +69,8 @@ export function mockLifeTemplates(language: Language): Catalog {
           unit: metric.type === 'duration' ? (metric.unit ?? null) : unitOf(metric.unit),
           labels: labelsOf(metric),
           scale: scale?.name[language] ?? null,
+          formula: metric.formula?.replaceAll(FORMULA_KEY, (_match, key: string) => `[${(area.metrics.find((item) => item.key === key)?.name[language] ?? key).replaceAll(']', ']]')}]`) ?? null,
+          inputs: [...new Set([...(metric.formula ?? '').matchAll(FORMULA_KEY)].map((match) => match[1]!))],
         };
       }),
       logs: (area.logs ?? []).map((log) => ({
@@ -134,8 +140,11 @@ function applyTemplate(life: MockLifeState, body: Schemas['ApplyLifeTemplateDto'
       result.areaIds.push(target.id);
     }
     const areaId = target.id;
+    // A chosen formula brings the metrics it reads
+    const keys = new Set(choices.flatMap((choice) => choice.metrics));
+    for (const metric of area.metrics) if (keys.has(metric.key)) metric.inputs.forEach((key) => keys.add(key));
     const drafts = [
-      ...area.metrics.filter((metric) => choices.some((choice) => choice.metrics.includes(metric.key)))
+      ...area.metrics.filter((metric) => keys.has(metric.key)).sort((left, right) => Number(left.type === 'formula') - Number(right.type === 'formula'))
         .map((metric) => ({ ...metric, subArea: area.subAreas.find((subArea) => subArea.key === metric.subArea)?.name ?? null })),
       ...choices.flatMap((choice) => choice.newMetrics ?? []).map((metric) => ({
         ...metric, name: metric.name.trim(), subArea: null, helpText: null, direction: 'higher' as const,
@@ -164,6 +173,8 @@ function applyTemplate(life: MockLifeState, body: Schemas['ApplyLifeTemplateDto'
         direction: draft.direction, minValue: draft.minValue, maxValue: draft.maxValue, unit: draft.unit, labels: preset?.labels ?? draft.labels,
         scaleId: preset?.id ?? null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null,
         position: nextPosition(siblings), archived: false,
+        formula: 'formula' in draft && draft.formula ? mockStoredFormula(life, areaId, draft.formula) : null,
+        checkIn: draft.type !== 'formula',
       };
       life.metrics.push(metric);
       result.metricIds.push(metric.id);

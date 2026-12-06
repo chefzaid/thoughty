@@ -70,6 +70,13 @@ describe('LifeValuesService', () => {
     await expectApiError(service.set(7, 12, '2019-03', { value: 1.5 }), BadRequestException, 'LIFE_VALUE_OUT_OF_RANGE');
   });
 
+  it('refuses a value typed for a formula, which is calculated, and clearing one', async () => {
+    metrics.findOwn.mockResolvedValue(happinessMetric({ type: 'formula', minValue: null, maxValue: null, formula: '{1} * 2' }));
+    await expectApiError(service.set(7, 12, '2026-03', { value: 2 }), ConflictException, 'LIFE_FORMULA_CALCULATED');
+    await expectApiError(service.clear(7, 12, '2026-03'), ConflictException, 'LIFE_FORMULA_CALCULATED');
+    expect(values.repository.delete).not.toHaveBeenCalled();
+  });
+
   it('records a value or not applicable for the period, replacing what it held', async () => {
     const stored = (row: object) => [{ metricId: 12, periodStart: '2026-03-01', numberValue: null, choiceValue: null, textValue: null, notApplicable: false, ...row }];
     values.repository.query.mockResolvedValue(stored({ numberValue: '4.000000' }));

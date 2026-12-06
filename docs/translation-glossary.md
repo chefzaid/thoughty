@@ -37,6 +37,7 @@ the names it lists).
 | check-in (Life tracking), note on a value | point, note sur une valeur | repaso, nota sobre un valor |
 | time zone, first day of the week (Profile › Time and calendar) | fuseau horaire, premier jour de la semaine (Heure et calendrier) | zona horaria, primer día de la semana (Hora y calendario) |
 | counter (Life tracking), reflection (check-in) | compteur, réflexion | contador, reflexión |
+| formula, calculated (Life tracking) | formule, calculé | fórmula, calculado |
 | wishlist (a log item's status) | envie | deseo |
 | recycle bin | corbeille | papelera |
 | feed, public feed | fil public | feed, feed público |

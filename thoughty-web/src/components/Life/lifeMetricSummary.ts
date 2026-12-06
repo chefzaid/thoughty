@@ -18,6 +18,7 @@ export const LIFE_TYPE_KEYS: Record<LifeMetric['type'], string> = {
   trend: 'lifeMetricTypeTrend',
   text: 'lifeMetricTypeText',
   counter: 'lifeMetricTypeCounter',
+  formula: 'lifeMetricTypeFormula',
 };
 
 export const FREQUENCY_KEYS: Record<LifeMetric['frequency'], string> = {
@@ -44,7 +45,7 @@ export function unitText(metric: Pick<LifeMetric, 'type' | 'unit'>, t: Translati
     const key = (DURATION_UNIT_KEYS as Partial<Record<string, string>>)[metric.unit];
     return key ? t(key).toLocaleLowerCase() : metric.unit;
   }
-  return metric.type === 'number' ? metric.unit : null;
+  return metric.type === 'number' || metric.type === 'formula' ? metric.unit : null;
 }
 
 /** A metric's name with its unit, as a grid names it: Weight (kg), Sleep (hours). */
@@ -76,6 +77,9 @@ export function lifeDefinitionSummary(metric: LifeMetricShape, language: Languag
       break;
     case 'number':
       kind = [t('lifeMetricTypeNumber'), metric.unit, range].filter(Boolean).join(' · ');
+      break;
+    case 'formula':
+      kind = [t('lifeMetricTypeFormula'), metric.unit].filter(Boolean).join(' · ');
       break;
     case 'duration':
       kind = [t('lifeSummaryDuration', { unit: unitText(metric, t) ?? '' }), range].filter(Boolean).join(' · ');

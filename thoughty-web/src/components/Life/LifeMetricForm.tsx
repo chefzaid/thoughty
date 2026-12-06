@@ -1,9 +1,11 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 
-import type { LifeEra, LifeMetric, LifeMetricDraft, LifeScale, LifeSubArea } from '../../services/api';
+import type { LifeEra, LifeMetric, LifeMetricDraft, LifeScale, LifeSubArea, LifeValue } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { writersToday } from '../../utils/entryDate';
+import type { Language } from '../../utils/translations';
 import LifeDatesFields from './LifeDatesFields';
+import LifeFormulaField from './LifeFormulaField';
 import LifeMetricTypeFields from './LifeMetricTypeFields';
 import { FREQUENCY_KEYS, LIFE_TYPE_KEYS } from './lifeMetricSummary';
 import {
@@ -26,6 +28,10 @@ interface LifeMetricFormProps {
   readonly scales?: readonly LifeScale[];
   /** The writer's life eras, which the metric's dates can follow. */
   readonly eras?: readonly LifeEra[];
+  /** The area's metrics, which a formula reads, and their values (the formulas' among them) for its preview. */
+  readonly metrics?: readonly LifeMetric[];
+  readonly values?: ReadonlyMap<string, LifeValue>;
+  readonly language?: Language;
   /** Saves the draft (with the day a redefinition starts); resolves to an error message to show, or null once saved. */
   readonly onSubmit: (draft: LifeMetricDraft, startsOn?: string) => Promise<string | null>;
   readonly onCancel: () => void;
@@ -40,12 +46,14 @@ const FREQUENCIES = Object.keys(FREQUENCY_KEYS) as MetricFields['frequency'][];
  * or a counter of entries) with what the type needs, how often it is tracked (each day, week, month, quarter or year), its sub-area,
  * which way is better, its help text and when it is tracked; a rating may follow one of the writer's scale presets.
  * Once values are recorded, the type, the frequency and a duration's unit stay as they are (ADR 0029): redefining the
- * metric makes a new one that succeeds it from a chosen day, with every field open again.
+ * metric makes a new one that succeeds it from a chosen day, with every field open again. A formula is calculated from
+ * the area's other metrics (ADR 0031), its formula checked and previewed as it is typed.
  */
-function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras = [], onSubmit, onCancel, t }: LifeMetricFormProps) {
-  const [fields, setFields] = useState<MetricFields>(() => metricFields(metric, subAreas));
+function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras = [], metrics = [], values, language = 'en', onSubmit, onCancel, t }: LifeMetricFormProps) {
+  const [fields, setFields] = useState<MetricFields>(() => metricFields(metric, subAreas, metrics));
   const [startsOn, setStartsOn] = useState(() => `${writersToday().slice(0, 7)}-01`);
   const [problem, setProblem] = useState<(MetricProblem & { message?: string }) | null>(null);
+  const self = redefine ? null : (metric?.id ?? null);
   const [saving, setSaving] = useState(false);
   const firstFieldOf = useRef<Partial<Record<MetricProblem['field'], HTMLInputElement | null>>>({});
   const id = useId();
@@ -58,7 +66,7 @@ function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const known = metric?.type === 'choice' ? metric.labels.map((option) => option.value) : [];
-    const checked = metricDraft(fields, known, scales);
+    const checked = metricDraft(fields, known, scales, { metrics, self });
     if ('problem' in checked) {
       setProblem(checked.problem);
       firstFieldOf.current[checked.problem.field]?.focus();
@@ -153,6 +161,22 @@ function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras 
           register={(field, element) => { firstFieldOf.current[field] = element; }}
           t={t}
         />
+        {fields.type === 'formula' && (
+          <LifeFormulaField
+            id={id}
+            value={fields.formula}
+            onChange={(formula) => set('formula', formula)}
+            metrics={metrics}
+            self={self}
+            frequency={fields.frequency}
+            unit={fields.unit.trim()}
+            values={values}
+            invalid={problem?.field === 'formula'}
+            register={(element) => { firstFieldOf.current.formula = element; }}
+            language={language}
+            t={t}
+          />
+        )}
         <label className="life-field life-field--full" htmlFor={`${id}-help`}>
           <span>{t('lifeMetricHelpText')}</span>
           <textarea
@@ -165,7 +189,7 @@ function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras 
             onChange={(event) => set('helpText', event.target.value)}
           />
         </label>
-        {fields.type === 'counter' ? <p className="life-muted">{t('lifeCounterNoCheckIn')}</p> : (
+        {fields.type === 'counter' || fields.type === 'formula' ? <p className="life-muted">{t(fields.type === 'counter' ? 'lifeCounterNoCheckIn' : 'lifeFormulaNoCheckIn')}</p> : (
           <label className="life-check life-field--full">
             <input type="checkbox" checked={fields.checkIn} onChange={(event) => set('checkIn', event.target.checked)} />
             <span>{t('lifeMetricCheckIn')}</span>
@@ -190,7 +214,7 @@ function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras 
         ) : (
           <LifeDatesFields id={`${id}-dates`} fields={fields.dates} onChange={(dates) => set('dates', dates)} eras={eras} errorId={problem?.field === 'dates' ? errorId : undefined} t={t} />
         )}
-        {problem && <p id={errorId} className="life-error" role="alert">{problem.message ?? t(problem.key)}</p>}
+        {problem && problem.field !== 'formula' && <p id={errorId} className="life-error" role="alert">{problem.message ?? t(problem.key, problem.params)}</p>}
         <div className="life-form-actions">
           <button type="submit" className="life-button life-button--primary">{submitLabel}</button>
           <button type="button" className="life-button" onClick={onCancel}>{t('cancel')}</button>

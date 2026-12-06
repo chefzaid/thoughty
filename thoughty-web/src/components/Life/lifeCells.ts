@@ -30,6 +30,8 @@ export type ParsedLifeCell =
 
 /** A trend's marks, from `--` (-2) to `++` (2). */
 export const TREND_MARKS = ['--', '-', '=', '+', '++'] as const;
+/** The decimals a formula's value shows in a cell. */
+const CALCULATED_DECIMALS = 2;
 /** The longest text a text metric holds for a period, as the API takes it. */
 export const LIFE_TEXT_MAX_LENGTH = 500;
 const FREQUENCY_KEYS = ['lifeOftenNever', 'lifeOftenRarely', 'lifeOftenSometimes', 'lifeOftenOften', 'lifeOftenMany'];
@@ -161,6 +163,9 @@ export function lifeCellText(metric: LifeMetric, cell: LifeCellValue | undefined
       return lifeOptions(metric, words).find((option) => option.value === cell.value)?.label ?? format(cell.value);
     case 'duration':
       return metric.unit === 'hours' ? hoursText(cell.value, format) : format(cell.value);
+    case 'formula':
+      // A calculated value shows two decimals at most; its scores keep every one
+      return format(Number(cell.value.toFixed(CALCULATED_DECIMALS)));
     default:
       return format(cell.value);
   }
@@ -175,7 +180,7 @@ export function lifeCellHint(metric: LifeMetric, cell: LifeCellValue | undefined
 }
 
 /** Whether a cell takes words rather than a number: the keyboard it asks a phone for. */
-export const takesWords = (metric: Pick<LifeMetric, 'type'>): boolean => !['rating', 'number', 'duration', 'counter'].includes(metric.type);
+export const takesWords = (metric: Pick<LifeMetric, 'type'>): boolean => !['rating', 'number', 'duration', 'counter', 'formula'].includes(metric.type);
 
 /** The words a metric's cells take or show, as listed under its grid. */
 export function legendItems(metric: LifeMetric, words: LifeWords, format: (value: number) => string): string[] {

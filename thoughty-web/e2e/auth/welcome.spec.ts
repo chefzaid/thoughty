@@ -109,4 +109,20 @@ test.describe('First-run welcome page', () => {
     await expect(page.getByText('Commencé à partir du modèle de ce journal, Intentions du matin.')).toBeVisible();
     expect(state.diaries.find((diary) => diary.isDefault)).toEqual(expect.objectContaining({ defaultTemplateId: 'builtin-morning-intentions' }));
   });
+
+  test('turns Life tracking on and opens its setup for a writer tracking their life, in Spanish', async ({ page }) => {
+    const { state } = await signInNewAccount(page, { language: 'es' });
+
+    await page.getByRole('button', { name: /Seguir mi vida/ }).click();
+
+    await expect(page).toHaveURL(/\/life\/setup$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Añadir desde una plantilla' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Elige por dónde empezar' })).toBeVisible();
+    expect(state.config).toEqual(expect.objectContaining({ onboardingDone: true, lifeTracking: true }));
+    await expectNoAccessibilityViolations(page);
+    // Life tracking is in the menu from now on
+    await page.goBack();
+    await expect(page).not.toHaveURL(/\/welcome/);
+  });
 });
+

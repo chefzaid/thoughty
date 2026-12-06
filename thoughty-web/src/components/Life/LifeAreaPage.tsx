@@ -1,12 +1,14 @@
-import { useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useLifeEraList } from '../LifeEras/useLifeEras';
 import PageHeader from '../PageHeader/PageHeader';
 import type { LifeMetricChanges } from '../../services/api';
 import { getPathForView } from '../../types';
+import { writersToday } from '../../utils/entryDate';
 import { resolveLanguage } from '../../utils/language';
 import { datesText } from './lifeDates';
+import { withCalculatedValues } from './lifeFormulaEval';
 import LifeAreaEntriesSection from './LifeAreaEntriesSection';
 import LifeLogsSection from './LifeLogsSection';
 import LifeMetricList from './LifeMetricList';
@@ -38,6 +40,11 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
   const scales = useLifeScales();
   const { eras } = useLifeEraList();
   const eraName = (id: number | null) => (id === null ? null : eras.find((era) => era.id === id)?.name ?? null);
+  // The formulas' values follow every value as it is saved (ADR 0031)
+  const shownValues = useMemo(
+    () => (detail.data && values.data ? withCalculatedValues(detail.data.area, detail.data.metrics, values.data, writersToday()) : undefined),
+    [detail.data, values.data],
+  );
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const back = { label: t('lifeAllAreas'), onClick: () => navigate(getPathForView('life')) };
@@ -85,10 +92,10 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
           <p>{t('lifeLoadFailed')}</p>
           <button type="button" className="life-button" onClick={() => void values.refetch()}>{t('lifeRetry')}</button>
         </div>
-      ) : values.data && (
+      ) : shownValues && (
         <>
-          <LifeValuesSection area={area} metrics={metrics} values={values.data} language={language} onSave={saveValue} onReport={report} t={t} />
-          <LifeScoresSection area={area} metrics={metrics} values={values.data} language={language} t={t} />
+          <LifeValuesSection area={area} metrics={metrics} values={shownValues} language={language} onSave={saveValue} onReport={report} t={t} />
+          <LifeScoresSection area={area} metrics={metrics} values={shownValues} language={language} t={t} />
         </>
       )}
       <LifeNotesSection area={area} metrics={metrics} language={language} onReport={report} t={t} />
@@ -96,6 +103,7 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
       <LifeLogsSection areaId={area.id} diaryId={area.diaryId} language={language} onReport={report} theme={theme} t={t} />
       <LifeMetricList
         metrics={metrics}
+        values={shownValues}
         subAreas={subAreas}
         scales={scales.data?.scales ?? []}
         eras={eras}

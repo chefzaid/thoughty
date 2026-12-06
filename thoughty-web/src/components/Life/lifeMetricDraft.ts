@@ -1,5 +1,7 @@
 import type { LifeMetric, LifeMetricDraft, LifeScale, LifeSubArea } from '../../services/api';
 import { parseAreaTags } from './lifeCheckIn';
+import { formulaForDisplay } from './lifeFormula';
+import { readFormula } from './lifeFormulaCheck';
 import { datesDraft, datesFields, type DatesFields } from './lifeDates';
 
 /** The API's limits on a metric's fields. */
@@ -53,12 +55,21 @@ export interface MetricFields {
   counterPersonIds: number[];
   /** A counter's groups of people, as typed (separated by commas). */
   counterGroups: string;
+  /** A formula as the editor shows it, the metrics it reads by name in brackets. */
+  formula: string;
 }
 
-/** A field the writer must fix, with the translation key of why. */
+/** A field the writer must fix, with the translation key of why (and its parameters). */
 export interface MetricProblem {
-  readonly field: 'name' | 'scale' | 'range' | 'options' | 'dates' | 'counter';
+  readonly field: 'name' | 'scale' | 'range' | 'options' | 'dates' | 'counter' | 'formula';
   readonly key: string;
+  readonly params?: Record<string, string | number>;
+}
+
+/** What a formula reads among: the area's metrics, and the metric being edited (none for a new one). */
+export interface FormulaContext {
+  readonly metrics: readonly LifeMetric[];
+  readonly self: number | null;
 }
 
 const text = (value: number | null) => (value === null ? '' : String(value));
@@ -67,8 +78,8 @@ export const hasDirection = (type: LifeMetric['type']): boolean => type !== 'cho
 /** Types with a range the writer may set. */
 export const hasRange = (type: LifeMetric['type']): boolean => type === 'number' || type === 'duration';
 
-/** The fields of a metric being edited, or a new rating from 1 to 5. */
-export function metricFields(metric: LifeMetric | undefined, subAreas: readonly LifeSubArea[]): MetricFields {
+/** The fields of a metric being edited (its formula with the names of the area's `metrics`), or a new rating from 1 to 5. */
+export function metricFields(metric: LifeMetric | undefined, subAreas: readonly LifeSubArea[], metrics: readonly LifeMetric[] = []): MetricFields {
   const type = metric?.type ?? 'rating';
   const rating = type === 'rating';
   const known = subAreas.some((subArea) => subArea.id === metric?.subAreaId);
@@ -83,7 +94,7 @@ export function metricFields(metric: LifeMetric | undefined, subAreas: readonly 
     scaleMax: rating ? text(metric?.maxValue ?? 5) : '5',
     minValue: hasRange(type) ? text(metric?.minValue ?? null) : '',
     maxValue: hasRange(type) ? text(metric?.maxValue ?? null) : '',
-    unit: type === 'number' ? metric?.unit ?? '' : '',
+    unit: type === 'number' || type === 'formula' ? metric?.unit ?? '' : '',
     durationUnit: type === 'duration' && metric?.unit ? metric.unit : 'hours',
     labels: rating ? Object.fromEntries((metric?.labels ?? []).map((label) => [String(label.value), label.label])) : {},
     options: type === 'choice' ? (metric?.labels ?? []).map((option) => ({ key: option.value, label: option.label })) : [{ key: null, label: '' }, { key: null, label: '' }],
@@ -93,6 +104,7 @@ export function metricFields(metric: LifeMetric | undefined, subAreas: readonly 
     counterTags: (metric?.counterTags ?? []).join(', '),
     counterPersonIds: metric?.counterPersonIds ?? [],
     counterGroups: (metric?.counterGroups ?? []).join(', '),
+    formula: metric?.formula ? formulaForDisplay(metric.formula, metrics) : '',
   };
 }
 
@@ -146,12 +158,14 @@ function rangeOf(fields: MetricFields): { minValue: number | null; maxValue: num
 
 /**
  * The first field the writer must fix, or the draft the API takes. `known` holds the option keys a choice has had;
- * `scales` the writer's presets, one of which a rating may follow (its scale and words then come from the preset).
+ * `scales` the writer's presets, one of which a rating may follow (its scale and words then come from the preset); a
+ * formula reads among `formula`'s metrics.
  */
 export function metricDraft(
   fields: MetricFields,
   known: readonly number[] = [],
   scales: readonly LifeScale[] = [],
+  formula: FormulaContext = { metrics: [], self: null },
 ): { problem: MetricProblem } | { draft: LifeMetricDraft } {
   const name = fields.name.trim();
   if (!name) return { problem: { field: 'name', key: 'lifeMetricNameRequired' } };
@@ -197,6 +211,12 @@ export function metricDraft(
       // A counter counts itself: the check-in never asks for it
       const sources = counterSources(fields);
       return sources ? { draft: { ...common, ...none, ...sources, checkIn: false } } : { problem: { field: 'counter', key: 'lifeCounterSourcesInvalid' } };
+    }
+    case 'formula': {
+      // A formula is calculated: the check-in never asks for it
+      const read = readFormula(fields.formula, formula.metrics, formula.self, fields.frequency);
+      if ('problem' in read) return { problem: { field: 'formula', key: read.problem.key, params: { ...read.problem.params, at: (read.problem.at ?? -1) + 1 } } };
+      return { draft: { ...common, ...none, unit: fields.unit.trim() || null, formula: read.formula.stored, checkIn: false } };
     }
     default:
       return { draft: { ...common, ...none } };

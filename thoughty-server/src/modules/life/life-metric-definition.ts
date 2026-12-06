@@ -52,7 +52,8 @@ export function definitionOf(metric: Pick<LifeMetric, 'type' | 'minValue' | 'max
  * - a duration counts in a unit of time (hours unless given), with an optional range from zero up;
  * - yes or no, how often and a trend have their fixed scale, and a text has none: none of them takes a range, a unit or words;
  * - a choice has 2 to 20 options, each a word with its own whole key from 1;
- * - a counter counts whole entries from zero, with no range, unit or words.
+ * - a counter counts whole entries from zero, with no range, unit or words;
+ * - a formula is calculated (ADR 0031): an optional unit, and no range or words.
  * A metric that changes type starts from that type's defaults for what the change does not give.
  */
 export function resolveDefinition(
@@ -91,6 +92,10 @@ export function resolveDefinition(
       assertNoRange(changes, { min: 0, max: Number.NaN }, 'A counter counts from zero, with no range or unit');
       if ((changes.labels?.length ?? 0) > 0) throw scaleInvalid('Only a rating has words for its values, and a choice options');
       return { type, minValue: 0, maxValue: null, unit: null, labels: [] };
+    case 'formula':
+      if (minValue !== null || maxValue !== null) throw scaleInvalid('A formula is calculated, with no range');
+      if (labels.length > 0) throw scaleInvalid('Only a rating has words for its values, and a choice options');
+      return { type, minValue: null, maxValue: null, unit, labels: [] };
     case 'choice':
       assertNoRange(changes, null, 'A choice has options, not a range or a unit');
       return { type, minValue: null, maxValue: null, unit: null, labels: checkOptions(labels) };
@@ -148,12 +153,14 @@ function checkOptions(options: LifeMetricLabel[]): LifeMetricLabel[] {
 
 /**
  * Whether a value is one the metric takes, up to 6 decimals: a whole value on a rating's or a fixed scale, within a
- * number's or a duration's range, or one of a choice's option keys. A text metric takes no number.
+ * number's or a duration's range, or one of a choice's option keys. A text metric takes no number, and a formula none
+ * typed (it is calculated).
  */
 export function valueFits(definition: Pick<LifeMetricDefinition, 'type' | 'minValue' | 'maxValue' | 'labels'>, value: number): boolean {
   if (!Number.isFinite(value) || Number(value.toFixed(6)) !== value) return false;
   switch (definition.type) {
     case 'text':
+    case 'formula':
       return false;
     case 'choice':
       return definition.labels.some((option) => option.value === value);

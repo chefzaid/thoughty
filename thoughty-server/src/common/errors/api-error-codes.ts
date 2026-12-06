@@ -175,6 +175,10 @@ export const API_ERROR_MESSAGES = {
   LIFE_COUNTER_COUNTED: 'This period has entries: the counter counts them itself',
   LIFE_REFLECTION_LIMIT_REACHED: 'Reflection limit reached for this day',
   LIFE_REFLECTION_NOT_FOUND: 'Reflection not found',
+  LIFE_FORMULA_INVALID: 'This formula cannot be calculated',
+  LIFE_FORMULA_LOOP: 'This formula would read itself through other formulas',
+  LIFE_FORMULA_CALCULATED: 'A formula is calculated from other metrics: its values are not typed',
+  LIFE_METRIC_USED_IN_FORMULA: 'A formula reads this metric: change the formula first',
 
   // Imported calendars.
   CALENDAR_FILE_INVALID: 'This file is not a calendar (.ics)',

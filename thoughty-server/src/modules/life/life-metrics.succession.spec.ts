@@ -15,6 +15,7 @@ describe('LifeMetricsService: scale presets, dates and succession', () => {
     valueCount = 0;
     metrics.repository.query.mockImplementation(async (sql: string) => {
       if (sql.includes('GROUP BY metric_id')) return valueCount ? [{ metricId: 12, count: valueCount }] : [];
+      if (sql.includes('FROM life_metric_inputs')) return [];
       return [{ outside: 0 }];
     });
     const areas = { findOwn: jest.fn().mockResolvedValue(healthArea()), describe: jest.fn().mockResolvedValue({ area: { id: 3 }, subAreas: [] }) };

@@ -15,6 +15,8 @@ import {
   LifeTemplateUndoResponseDto,
   NewLifeTemplateMetricDto,
 } from './dto';
+import { lifeFormulaFromNames } from './life-formula';
+import { resolveLifeFormula, saveLifeFormulaInputs } from './life-formulas';
 import { resolveFieldDefinition } from './life-log-fields';
 import { storedFieldDefinition } from './life-logs.service';
 import { resolveDefinition } from './life-metric-definition';
@@ -42,6 +44,8 @@ interface MetricDraft {
   labels?: { value: number; label: string }[];
   /** A rating's shared scale, by name. */
   scale?: string | null;
+  /** A formula's formula, with the metrics it reads by name in brackets. */
+  formula?: string | null;
 }
 
 /** The writer's scale presets by name, and how presets are found or added for a template's ratings. */
@@ -157,7 +161,8 @@ export class LifeTemplatesService {
     if (toCreate.length === 0) return;
     let position = await nextPosition(manager, 'life_metrics', 'area_id', areaId);
     const rows: Partial<LifeMetric>[] = [];
-    for (const draft of toCreate) {
+    const formulas = toCreate.filter((draft) => draft.type === 'formula');
+    for (const draft of toCreate.filter((each) => each.type !== 'formula')) {
       const definition = resolveDefinition(null, { ...draft, labels: draft.labels ?? [] });
       const preset = draft.scale ? await this.presetFor(manager, userId, presets, draft.scale, definition, result) : null;
       rows.push({
@@ -175,6 +180,36 @@ export class LifeTemplatesService {
     }
     const created = await metrics.save(rows.map((row) => metrics.create(row)));
     result.metricIds.push(...created.map((metric) => metric.id));
+    for (const draft of formulas) {
+      const metric = await this.addFormula(manager, areaId, draft, { subAreaId: draft.subArea ? (subAreaIds.get(nameKey(draft.subArea)) ?? null) : null, position: position++ });
+      result.metricIds.push(metric.id);
+    }
+  }
+
+  /**
+   * Adds a template's formula metric once the metrics it reads are in the area (ADR 0031): each name it reads is the
+   * area's metric of that name, a tracked one first, checked as any formula is.
+   */
+  private async addFormula(manager: EntityManager, areaId: number, draft: MetricDraft, place: { subAreaId: number | null; position: number }): Promise<LifeMetric> {
+    const metrics = manager.getRepository(LifeMetric);
+    const named = await metrics.find({ where: { areaId }, select: { id: true, name: true, archivedAt: true }, order: { archivedAt: { direction: 'DESC', nulls: 'FIRST' } } });
+    const stored = lifeFormulaFromNames(draft.formula ?? '', (name) => named.find((metric) => nameKey(metric.name) === nameKey(name))?.id);
+    const formula = await resolveLifeFormula(manager, { areaId, metricId: null, type: 'formula', frequency: draft.frequency }, stored, null);
+    const metric = await metrics.save(metrics.create({
+      areaId,
+      subAreaId: place.subAreaId,
+      name: draft.name,
+      helpText: draft.helpText,
+      frequency: draft.frequency,
+      direction: draft.direction,
+      ...storedDefinition(resolveDefinition(null, { type: 'formula', unit: draft.unit ?? null })),
+      formula: formula.formula,
+      checkIn: false,
+      position: place.position,
+      archivedAt: null,
+    }));
+    await saveLifeFormulaInputs(manager, metric.id, formula.inputIds);
+    return metric;
   }
 
   /**

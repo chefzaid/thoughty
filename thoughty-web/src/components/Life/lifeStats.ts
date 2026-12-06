@@ -75,7 +75,7 @@ export const hasScores = (metric: Pick<LifeMetric, 'type'>): boolean => metric.t
 /** The types whose values are numbers to average: every one but a choice and a text. */
 export const hasAverage = (metric: Pick<LifeMetric, 'type'>): boolean => metric.type !== 'text' && metric.type !== 'choice';
 /** The types whose values are a scale's scores or words, so a share of periods at each one means something. */
-export const hasShares = (metric: Pick<LifeMetric, 'type'>): boolean => !['number', 'duration', 'counter', 'text'].includes(metric.type);
+export const hasShares = (metric: Pick<LifeMetric, 'type'>): boolean => !['number', 'duration', 'counter', 'formula', 'text'].includes(metric.type);
 
 /** Whether two metrics read the same values the same way: their type, frequency, range, unit and a choice's options. */
 export function sameScale(left: LifeMetric, right: LifeMetric): boolean {
@@ -91,8 +91,12 @@ function chainOf(metric: LifeMetric, metrics: readonly LifeMetric[]): LifeMetric
   return chain;
 }
 
-/** The tracked periods of a metric that are already over and have no data, from its start (or first value). */
+/**
+ * The tracked periods of a metric that are already over and have no data, from its start (or first value). A formula
+ * misses nothing: a period without a value is one where what it reads gives none.
+ */
 function missingPeriods(area: LifeArea, metric: LifeMetric, own: readonly LifeValue[], today: string): string[] {
+  if (metric.type === 'formula') return [];
   const range = rangeOf(area, metric);
   const firstValue = own.map((value) => value.period).sort()[0];
   const first = range.start ? periodOfDay(metric.frequency, range.start) : firstValue;

@@ -43,6 +43,10 @@ export type LifeApiErrorTranslationKey = Extract<
   | 'apiError_LIFE_COUNTER_COUNTED'
   | 'apiError_LIFE_REFLECTION_LIMIT_REACHED'
   | 'apiError_LIFE_REFLECTION_NOT_FOUND'
+  | 'apiError_LIFE_FORMULA_INVALID'
+  | 'apiError_LIFE_FORMULA_LOOP'
+  | 'apiError_LIFE_FORMULA_CALCULATED'
+  | 'apiError_LIFE_METRIC_USED_IN_FORMULA'
 >;
 
 export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTranslationKey, string>> = {
@@ -86,6 +90,10 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_COUNTER_COUNTED: 'This period has entries: the counter counts them itself.',
     apiError_LIFE_REFLECTION_LIMIT_REACHED: 'A day’s check-in keeps 20 reflections at most.',
     apiError_LIFE_REFLECTION_NOT_FOUND: 'This reflection no longer exists.',
+    apiError_LIFE_FORMULA_INVALID: 'This formula cannot be calculated: check the metrics and functions it names.',
+    apiError_LIFE_FORMULA_LOOP: 'This formula would read itself through another formula.',
+    apiError_LIFE_FORMULA_CALCULATED: 'A calculated metric works its values out itself: change its formula or the metrics it reads.',
+    apiError_LIFE_METRIC_USED_IN_FORMULA: 'A calculated metric reads this one: change its formula first.',
   },
   fr: {
     apiError_LIFE_AREA_NOT_FOUND: 'Ce domaine n’existe plus.',
@@ -127,6 +135,10 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_COUNTER_COUNTED: 'Cette période a des entrées : le compteur les compte lui-même.',
     apiError_LIFE_REFLECTION_LIMIT_REACHED: 'Le point d’un jour garde au plus 20 réflexions.',
     apiError_LIFE_REFLECTION_NOT_FOUND: 'Cette réflexion n’existe plus.',
+    apiError_LIFE_FORMULA_INVALID: 'Cette formule ne peut pas être calculée : vérifiez les indicateurs et les fonctions qu’elle nomme.',
+    apiError_LIFE_FORMULA_LOOP: 'Cette formule se lirait elle-même à travers une autre formule.',
+    apiError_LIFE_FORMULA_CALCULATED: 'Un indicateur calculé trouve ses valeurs lui-même : changez sa formule ou les indicateurs qu’elle lit.',
+    apiError_LIFE_METRIC_USED_IN_FORMULA: 'Un indicateur calculé lit celui-ci : changez d’abord sa formule.',
   },
   es: {
     apiError_LIFE_AREA_NOT_FOUND: 'Este ámbito ya no existe.',
@@ -168,5 +180,9 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_COUNTER_COUNTED: 'Este periodo tiene entradas: el contador las cuenta solo.',
     apiError_LIFE_REFLECTION_LIMIT_REACHED: 'El repaso de un día guarda como mucho 20 reflexiones.',
     apiError_LIFE_REFLECTION_NOT_FOUND: 'Esta reflexión ya no existe.',
+    apiError_LIFE_FORMULA_INVALID: 'Esta fórmula no se puede calcular: revisa los indicadores y las funciones que nombra.',
+    apiError_LIFE_FORMULA_LOOP: 'Esta fórmula se leería a sí misma a través de otra fórmula.',
+    apiError_LIFE_FORMULA_CALCULATED: 'Un indicador calculado obtiene sus valores por sí mismo: cambia su fórmula o los indicadores que lee.',
+    apiError_LIFE_METRIC_USED_IN_FORMULA: 'Un indicador calculado lee este: cambia primero su fórmula.',
   },
 };

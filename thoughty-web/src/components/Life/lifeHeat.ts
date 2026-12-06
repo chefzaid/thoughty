@@ -43,6 +43,7 @@ export function heatScaleOf(metric: LifeMetric, recorded: readonly number[]): Li
     case 'number':
     case 'duration':
     case 'counter':
+    case 'formula':
       if (metric.minValue !== null && metric.maxValue !== null) scale = { low: metric.minValue, high: metric.maxValue };
       else scale = recorded.length === 0 ? null : { low: Math.min(...recorded), high: Math.max(...recorded) };
       break;

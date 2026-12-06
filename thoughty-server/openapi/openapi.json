@@ -24366,6 +24366,7 @@
                       "counterTags": [],
                       "counterPersonIds": [],
                       "counterGroups": [],
+                      "formula": null,
                       "archived": false,
                       "valueCount": 24
                     }
@@ -24973,7 +24974,8 @@
                 ],
                 "counterGroups": [
                   "Family"
-                ]
+                ],
+                "formula": "ratio({14}, {12}) * 100"
               }
             }
           }
@@ -25015,6 +25017,7 @@
                   "counterTags": [],
                   "counterPersonIds": [],
                   "counterGroups": [],
+                  "formula": null,
                   "archived": false,
                   "valueCount": 24
                 }
@@ -25022,7 +25025,7 @@
             }
           },
           "400": {
-            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25030,7 +25033,7 @@
                 },
                 "example": {
                   "statusCode": 400,
-                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
                   "error": "Bad Request",
                   "code": "VALIDATION_FAILED"
                 }
@@ -25193,6 +25196,7 @@
                       "counterTags": [],
                       "counterPersonIds": [],
                       "counterGroups": [],
+                      "formula": null,
                       "archived": false,
                       "valueCount": 24
                     }
@@ -25395,6 +25399,7 @@
                 "counterGroups": [
                   "Family"
                 ],
+                "formula": "ratio({14}, {12}) * 100",
                 "archived": true
               }
             }
@@ -25437,6 +25442,7 @@
                   "counterTags": [],
                   "counterPersonIds": [],
                   "counterGroups": [],
+                  "formula": null,
                   "archived": false,
                   "valueCount": 24
                 }
@@ -25444,7 +25450,7 @@
             }
           },
           "400": {
-            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), or dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`)",
+            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25452,7 +25458,7 @@
                 },
                 "example": {
                   "statusCode": 400,
-                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), or dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`)",
+                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`)",
                   "error": "Bad Request",
                   "code": "VALIDATION_FAILED"
                 }
@@ -25476,7 +25482,7 @@
             }
           },
           "409": {
-            "description": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), or some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)",
+            "description": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a formula reads it, which keeps its type and frequency (`LIFE_METRIC_USED_IN_FORMULA`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25484,7 +25490,7 @@
                 },
                 "example": {
                   "statusCode": 409,
-                  "message": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), or some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)",
+                  "message": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a formula reads it, which keeps its type and frequency (`LIFE_METRIC_USED_IN_FORMULA`)",
                   "error": "Conflict",
                   "code": "CONFLICT"
                 }
@@ -25556,6 +25562,22 @@
                   "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`)",
                   "error": "Not Found",
                   "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A formula reads the metric (`LIFE_METRIC_USED_IN_FORMULA`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "A formula reads the metric (`LIFE_METRIC_USED_IN_FORMULA`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
                 }
               }
             }
@@ -25636,6 +25658,7 @@
                 "counterGroups": [
                   "Family"
                 ],
+                "formula": "ratio({14}, {12}) * 100",
                 "startsOn": "2019-03-01"
               }
             }
@@ -25679,6 +25702,7 @@
                     "counterTags": [],
                     "counterPersonIds": [],
                     "counterGroups": [],
+                    "formula": null,
                     "archived": false,
                     "valueCount": 24
                   },
@@ -25711,6 +25735,7 @@
                     "counterTags": [],
                     "counterPersonIds": [],
                     "counterGroups": [],
+                    "formula": null,
                     "archived": false,
                     "valueCount": 24
                   }
@@ -25719,7 +25744,7 @@
             }
           },
           "400": {
-            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25727,7 +25752,7 @@
                 },
                 "example": {
                   "statusCode": 400,
-                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
                   "error": "Bad Request",
                   "code": "VALIDATION_FAILED"
                 }
@@ -25884,7 +25909,7 @@
             }
           },
           "409": {
-            "description": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
+            "description": "The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`) or, for a counter, a period with entries (`LIFE_COUNTER_COUNTED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25892,7 +25917,7 @@
                 },
                 "example": {
                   "statusCode": 409,
-                  "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
+                  "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`) or, for a counter, a period with entries (`LIFE_COUNTER_COUNTED`)",
                   "error": "Conflict",
                   "code": "CONFLICT"
                 }
@@ -25995,7 +26020,7 @@
             }
           },
           "409": {
-            "description": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
+            "description": "The metric is archived (`LIFE_METRIC_ARCHIVED`) or a formula calculated from others (`LIFE_FORMULA_CALCULATED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -26003,7 +26028,7 @@
                 },
                 "example": {
                   "statusCode": 409,
-                  "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
+                  "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`) or a formula calculated from others (`LIFE_FORMULA_CALCULATED`)",
                   "error": "Conflict",
                   "code": "CONFLICT"
                 }
@@ -26470,7 +26495,9 @@
                               "label": "Excellent"
                             }
                           ],
-                          "scale": "Quality"
+                          "scale": "Quality",
+                          "formula": "ratio([Savings], [Income]) * 100",
+                          "inputs": []
                         }
                       ],
                       "logs": [
@@ -28566,6 +28593,7 @@
                       "counterTags": [],
                       "counterPersonIds": [],
                       "counterGroups": [],
+                      "formula": null,
                       "archived": false,
                       "valueCount": 24
                     }
@@ -50967,7 +50995,8 @@
               "frequency",
               "trend",
               "text",
-              "counter"
+              "counter",
+              "formula"
             ],
             "example": "rating"
           },
@@ -51087,6 +51116,12 @@
               "type": "string"
             }
           },
+          "formula": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "A formula’s formula, its references by id (`{12}`); null for the other types"
+          },
           "archived": {
             "type": "boolean",
             "example": false
@@ -51121,6 +51156,7 @@
           "counterTags",
           "counterPersonIds",
           "counterGroups",
+          "formula",
           "archived",
           "valueCount"
         ],
@@ -51153,6 +51189,7 @@
           "counterTags": [],
           "counterPersonIds": [],
           "counterGroups": [],
+          "formula": null,
           "archived": false,
           "valueCount": 24
         }
@@ -51266,6 +51303,7 @@
               "counterTags": [],
               "counterPersonIds": [],
               "counterGroups": [],
+              "formula": null,
               "archived": false,
               "valueCount": 24
             }
@@ -51417,7 +51455,8 @@
               "frequency",
               "trend",
               "text",
-              "counter"
+              "counter",
+              "formula"
             ],
             "example": "rating"
           },
@@ -51545,6 +51584,13 @@
             "items": {
               "type": "string"
             }
+          },
+          "formula": {
+            "type": "string",
+            "nullable": true,
+            "example": "ratio({14}, {12}) * 100",
+            "maxLength": 1000,
+            "description": "A formula only (ADR 0031): how it is calculated from the area’s other metrics, each named by its id in braces (`{12}`), with numbers, + - * / and parentheses, and sum, average, min, max, count, last, ratio, change, previous, running, round and abs"
           }
         },
         "required": [
@@ -51581,7 +51627,8 @@
           ],
           "counterGroups": [
             "Family"
-          ]
+          ],
+          "formula": "ratio({14}, {12}) * 100"
         }
       },
       "LifeValueResponseDto": {
@@ -51683,7 +51730,8 @@
               "frequency",
               "trend",
               "text",
-              "counter"
+              "counter",
+              "formula"
             ],
             "example": "rating"
           },
@@ -51812,6 +51860,13 @@
               "type": "string"
             }
           },
+          "formula": {
+            "type": "string",
+            "nullable": true,
+            "example": "ratio({14}, {12}) * 100",
+            "maxLength": 1000,
+            "description": "A formula only (ADR 0031): how it is calculated from the area’s other metrics, each named by its id in braces (`{12}`), with numbers, + - * / and parentheses, and sum, average, min, max, count, last, ratio, change, previous, running, round and abs"
+          },
           "archived": {
             "type": "boolean",
             "description": "True archives the metric (its values are kept), false tracks it again"
@@ -51847,6 +51902,7 @@
           "counterGroups": [
             "Family"
           ],
+          "formula": "ratio({14}, {12}) * 100",
           "archived": true
         }
       },
@@ -51870,7 +51926,8 @@
               "frequency",
               "trend",
               "text",
-              "counter"
+              "counter",
+              "formula"
             ],
             "example": "rating"
           },
@@ -51986,6 +52043,13 @@
               "type": "string"
             }
           },
+          "formula": {
+            "type": "string",
+            "nullable": true,
+            "example": "ratio({14}, {12}) * 100",
+            "maxLength": 1000,
+            "description": "A formula only (ADR 0031): how it is calculated from the area’s other metrics, each named by its id in braces (`{12}`), with numbers, + - * / and parentheses, and sum, average, min, max, count, last, ratio, change, previous, running, round and abs"
+          },
           "startsOn": {
             "type": "string",
             "format": "date",
@@ -52028,6 +52092,7 @@
           "counterGroups": [
             "Family"
           ],
+          "formula": "ratio({14}, {12}) * 100",
           "startsOn": "2019-03-01"
         }
       },
@@ -52085,6 +52150,7 @@
             "counterTags": [],
             "counterPersonIds": [],
             "counterGroups": [],
+            "formula": null,
             "archived": false,
             "valueCount": 24
           },
@@ -52117,6 +52183,7 @@
             "counterTags": [],
             "counterPersonIds": [],
             "counterGroups": [],
+            "formula": null,
             "archived": false,
             "valueCount": 24
           }
@@ -52383,7 +52450,8 @@
               "frequency",
               "trend",
               "text",
-              "counter"
+              "counter",
+              "formula"
             ],
             "example": "rating"
           },
@@ -52437,6 +52505,20 @@
             "nullable": true,
             "example": "Quality",
             "description": "A rating’s shared scale: applying adds it to the writer’s scale presets (or uses theirs of this name and range) and the rating follows it"
+          },
+          "formula": {
+            "type": "string",
+            "nullable": true,
+            "example": "ratio([Savings], [Income]) * 100",
+            "description": "A formula’s formula, its references by name in brackets as the editor shows them (ADR 0031); null for the other types"
+          },
+          "inputs": {
+            "example": [],
+            "description": "The keys of the area’s metrics a formula reads: choosing it chooses them too",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -52451,7 +52533,9 @@
           "maxValue",
           "unit",
           "labels",
-          "scale"
+          "scale",
+          "formula",
+          "inputs"
         ],
         "example": {
           "key": "happiness",
@@ -52470,7 +52554,9 @@
               "label": "Excellent"
             }
           ],
-          "scale": "Quality"
+          "scale": "Quality",
+          "formula": "ratio([Savings], [Income]) * 100",
+          "inputs": []
         }
       },
       "LifeTemplateLogFieldDto": {
@@ -52683,7 +52769,9 @@
                   "label": "Excellent"
                 }
               ],
-              "scale": "Quality"
+              "scale": "Quality",
+              "formula": "ratio([Savings], [Income]) * 100",
+              "inputs": []
             }
           ],
           "logs": [
@@ -52867,7 +52955,9 @@
                       "label": "Excellent"
                     }
                   ],
-                  "scale": "Quality"
+                  "scale": "Quality",
+                  "formula": "ratio([Savings], [Income]) * 100",
+                  "inputs": []
                 }
               ],
               "logs": [
@@ -54513,6 +54603,7 @@
               "counterTags": [],
               "counterPersonIds": [],
               "counterGroups": [],
+              "formula": null,
               "archived": false,
               "valueCount": 24
             }
@@ -57546,6 +57637,10 @@
           "LIFE_COUNTER_COUNTED",
           "LIFE_REFLECTION_LIMIT_REACHED",
           "LIFE_REFLECTION_NOT_FOUND",
+          "LIFE_FORMULA_INVALID",
+          "LIFE_FORMULA_LOOP",
+          "LIFE_FORMULA_CALCULATED",
+          "LIFE_METRIC_USED_IN_FORMULA",
           "CALENDAR_FILE_INVALID",
           "CALENDAR_EVENT_LIMIT_REACHED",
           "PERSON_NOT_FOUND",

@@ -4,6 +4,7 @@ import type { LifeMetricDirection, LifeMetricLabel } from '@/database/entities';
 import { APP_LANGUAGES, type AppLanguage } from '@/modules/config/dto/config.dto';
 import type { LifeLogFieldApiType } from './dto/life-logs.dto';
 import { LIFE_FIXED_SCALES, type LifeMetricApiFrequency, type LifeMetricApiType } from './dto/life-metrics.dto';
+import { lifeFormulaName } from './life-formula';
 import catalogDocument from './templates/life-templates.json';
 
 /** The languages a template is written in: the interface languages. */
@@ -40,6 +41,8 @@ interface CatalogMetric {
   unit?: string;
   name: Localized;
   help?: Localized;
+  /** A formula's formula, with the area's metrics by key in braces (`ratio({savings}, {income}) * 100`). */
+  formula?: string;
 }
 
 /** A field of a catalogue log: its type, with a rating's scale, a choice's options or an amount's range and currency, as metrics have them. */
@@ -117,6 +120,10 @@ export interface LifeTemplateMetric {
   labels: LifeMetricLabel[];
   /** A rating's shared scale, by its name in this language: the writer's scale preset it follows once applied. */
   scale: string | null;
+  /** A formula's formula, with the metrics it reads by their names in this language (`[Savings]`); null for another type. */
+  formula: string | null;
+  /** The keys of the area's metrics a formula reads. */
+  inputs: string[];
 }
 
 /** A catalogue log's field in one language, as the API shows it and as it is created. */
@@ -178,7 +185,11 @@ function labelsOf(catalog: LifeTemplateCatalog, metric: Pick<CatalogMetric, 'sca
   return (options ?? []).map((label, index) => ({ value: index + 1, label }));
 }
 
-function localizeMetric(catalog: LifeTemplateCatalog, metric: CatalogMetric, language: LifeTemplateLanguage): LifeTemplateMetric {
+/** The keys of the metrics a catalogue formula reads, each once, in order. */
+const FORMULA_KEY = /\{([a-z0-9-]+)\}/g;
+export const catalogFormulaInputs = (formula: string | undefined): string[] => [...new Set([...(formula ?? '').matchAll(FORMULA_KEY)].map((match) => match[1]!))];
+
+function localizeMetric(catalog: LifeTemplateCatalog, area: CatalogArea, metric: CatalogMetric, language: LifeTemplateLanguage): LifeTemplateMetric {
   const scale = metric.scale === undefined ? undefined : catalog.scales[metric.scale];
   const fixed = metric.type === 'boolean' || metric.type === 'frequency' || metric.type === 'trend' ? LIFE_FIXED_SCALES[metric.type] : undefined;
   let unit = metric.unit ?? null;
@@ -196,6 +207,10 @@ function localizeMetric(catalog: LifeTemplateCatalog, metric: CatalogMetric, lan
     unit,
     labels: labelsOf(catalog, metric, language),
     scale: scale?.name[language] ?? null,
+    formula: metric.formula === undefined
+      ? null
+      : metric.formula.replaceAll(FORMULA_KEY, (_match, key: string) => lifeFormulaName(area.metrics.find((input) => input.key === key)?.name[language] ?? key)),
+    inputs: catalogFormulaInputs(metric.formula),
   };
 }
 
@@ -226,7 +241,7 @@ export function localizeLifeTemplates(
     color: area.color,
     description: area.description[language],
     subAreas: (area.subAreas ?? []).map((subArea) => ({ key: subArea.key, name: subArea.name[language] })),
-    metrics: area.metrics.map((metric) => localizeMetric(catalog, metric, language)),
+    metrics: area.metrics.map((metric) => localizeMetric(catalog, area, metric, language)),
     logs: (area.logs ?? []).map((log) => ({
       key: log.key, name: log.name[language], icon: log.icon, fields: log.fields.map((field) => localizeField(catalog, field, language)),
     })),
@@ -253,7 +268,8 @@ const unknown = (what: string) => apiError(BadRequestException, 'LIFE_TEMPLATE_U
 
 /**
  * The areas of a choice, in the catalogue's order, each holding only the metrics and logs chosen (in the catalogue's
- * order, each once). An area, a metric or a log the catalogue does not have is refused (`400 LIFE_TEMPLATE_UNKNOWN`).
+ * order, each once), with the metrics a chosen formula reads. An area, a metric or a log the catalogue does not have is
+ * refused (`400 LIFE_TEMPLATE_UNKNOWN`).
  */
 export function chooseLifeTemplateAreas(
   catalog: LocalizedLifeTemplateCatalog,
@@ -264,9 +280,14 @@ export function chooseLifeTemplateAreas(
     const area = catalog.areas.find((item) => item.key === choice.key);
     if (!area) throw unknown('area');
     const picked = chosen.get(area.key) ?? { metrics: new Set<string>(), logs: new Set<string>() };
-    for (const key of choice.metrics) {
-      if (!area.metrics.some((metric) => metric.key === key)) throw unknown('metric');
+    const pending = [...choice.metrics];
+    while (pending.length > 0) {
+      const key = pending.pop()!;
+      const metric = area.metrics.find((item) => item.key === key);
+      if (!metric) throw unknown('metric');
+      if (picked.metrics.has(key)) continue;
       picked.metrics.add(key);
+      pending.push(...metric.inputs);
     }
     for (const key of choice.logs ?? []) {
       if (!area.logs.some((log) => log.key === key)) throw unknown('log');

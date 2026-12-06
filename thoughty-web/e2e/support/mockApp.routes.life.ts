@@ -6,6 +6,7 @@ import { handleLifeLinkRoutes, type MockCheckInReminder, type MockLifeEntryLink 
 import { handleLifeLogRoutes, removeMockLogs, type MockLifeLog, type MockLifeLogField, type MockLifeLogItem } from './mockApp.routes.lifeLogs';
 import { handleLifeTemplateRoutes } from './mockApp.routes.lifeTemplates';
 import { mockCounterSources, mockIsCounted, mockValuesWithCounts, type MockLifeReflection } from './mockApp.routes.lifeCounters';
+import { mockFormula, mockReadByFormula } from './mockApp.routes.lifeFormulas';
 import { writersWeekOf } from './mockApp.routes.writers-calendar';
 
 type Schemas = components['schemas'];
@@ -19,9 +20,9 @@ export type MockLifeArea = Omit<LifeArea, 'metricCount' | Dated | Linked> & Part
 export type MockLifeSubArea = Schemas['LifeSubAreaResponseDto'];
 /** What a counter counts (slice 8): nothing unless given. */
 type Counted = 'counterTags' | 'counterPersonIds' | 'counterGroups';
-/** A metric as kept; its dates, scale preset, the metric it succeeds and a counter's sources are none unless given. */
-export type MockLifeMetric = Omit<LifeMetric, 'valueCount' | 'replacedByMetricId' | Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted>
-  & Partial<Pick<LifeMetric, Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted>>;
+/** A metric as kept; its dates, scale preset, the metric it succeeds, a counter's sources and a formula are none unless given. */
+export type MockLifeMetric = Omit<LifeMetric, 'valueCount' | 'replacedByMetricId' | Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula'>
+  & Partial<Pick<LifeMetric, Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula'>>;
 /** A value as kept: typed, never counted (a counter's counts are worked out from the entries when answered). */
 export type MockLifeValue = Omit<Schemas['LifeValueResponseDto'], 'counted'> & { counted?: boolean };
 
@@ -56,7 +57,7 @@ export function createMockLifeState(options: MockLifeOptions = {}): MockLifeStat
   return {
     ...life,
     areas: life.areas.map((area) => ({ ...none, diaryId: null, tags: [], ...area })),
-    metrics: life.metrics.map((metric) => ({ ...none, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], ...metric })),
+    metrics: life.metrics.map((metric) => ({ ...none, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, ...metric })),
     values: life.values.map((value) => ({ ...value, counted: false })),
   };
 }
@@ -74,7 +75,7 @@ function areaOf(life: MockLifeState, area: MockLifeArea): LifeArea {
 
 function metricOf(life: MockLifeState, metric: MockLifeMetric): LifeMetric {
   return {
-    startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [],
+    startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null,
     ...metric,
     valueCount: life.values.filter((value) => value.metricId === metric.id).length,
     replacedByMetricId: life.metrics.find((other) => other.replacesMetricId === metric.id)?.id ?? null,
@@ -183,11 +184,13 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
     if (nameTaken(life, area.id, draft.name.trim(), null)) return fulfillApiError(route, 409, 'LIFE_METRIC_NAME_TAKEN', 'A metric with this name already exists in this area');
     const sources = mockCounterSources(state, scaled.definition.type, draft, null);
     if (refused(sources)) return fulfillApiError(route, sources.status, sources.code, 'A counter counts the entries of at least one tag, person or group');
+    const formula = mockFormula(life, { areaId: area.id, metricId: null, type: scaled.definition.type, frequency: draft.frequency }, draft.formula, null);
+    if (refused(formula)) return fulfillApiError(route, formula.status, formula.code, 'This formula cannot be calculated');
     const metric: MockLifeMetric = {
       id: nextId(life.metrics), areaId: area.id, subAreaId: draft.subAreaId ?? null, name: draft.name.trim(), helpText: clean(draft.helpText),
       frequency: draft.frequency, direction: draft.direction ?? 'higher', ...scaled.definition, scaleId: scaled.scaleId, ...dates,
-      replacesMetricId: null, position: Math.max(-1, ...siblings.map((item) => item.position)) + 1, ...sources,
-      checkIn: scaled.definition.type !== 'counter' && (draft.checkIn ?? true), archived: false,
+      replacesMetricId: null, position: Math.max(-1, ...siblings.map((item) => item.position)) + 1, ...sources, formula: formula.formula,
+      checkIn: !['counter', 'formula'].includes(scaled.definition.type) && (draft.checkIn ?? true), archived: false,
     };
     life.metrics.push(metric);
     await fulfillJson(route, metricOf(life, metric), { status: 201 });
@@ -242,6 +245,12 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
   }
   const sources = mockCounterSources(state, definition.type, changes, metric.type === 'counter' ? metric : null);
   if (refused(sources)) return fulfillApiError(route, sources.status, sources.code, 'A counter counts the entries of at least one tag, person or group');
+  const frequency = changes.frequency ?? metric.frequency;
+  if ((definition.type !== metric.type || frequency !== metric.frequency) && mockReadByFormula(life, metric)) {
+    return fulfillApiError(route, 409, 'LIFE_METRIC_USED_IN_FORMULA', 'A formula reads this metric: change the formula first');
+  }
+  const formula = mockFormula(life, { areaId: metric.areaId, metricId: metric.id, type: definition.type, frequency }, changes.formula, metric.type === 'formula' ? metric.formula ?? null : null);
+  if (refused(formula)) return fulfillApiError(route, formula.status, formula.code, 'This formula cannot be calculated');
   const name = changes.name?.trim() ?? metric.name;
   const archived = changes.archived ?? metric.archived;
   if (!archived && nameTaken(life, metric.areaId, name, metric.id)) {
@@ -259,13 +268,15 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
     ...(changes.checkIn === undefined ? {} : { checkIn: changes.checkIn }),
     ...(changes.archived === undefined ? {} : { archived: changes.archived }),
     ...sources,
+    formula: formula.formula,
   });
-  if (metric.type === 'counter') metric.checkIn = false;
+  if (metric.type === 'counter' || metric.type === 'formula') metric.checkIn = false;
   await fulfillJson(route, metricOf(life, metric));
 }
 
 async function setValue({ route, request, state }: RouteContext, metric: MockLifeMetric, named: string): Promise<void> {
   if (metric.archived) return fulfillApiError(route, 409, 'LIFE_METRIC_ARCHIVED', 'An archived metric keeps its values as they are');
+  if (metric.type === 'formula') return fulfillApiError(route, 409, 'LIFE_FORMULA_CALCULATED', 'A formula is calculated from other metrics: its values are not typed');
   if (!periodFits(metric.frequency, named)) return fulfillApiError(route, 400, 'LIFE_PERIOD_INVALID', 'This period does not match the metric’s frequency');
   // A week named by another week start's first day is the writer's week holding its fourth day (ADR 0030)
   const period = writersWeekOf(state, metric.frequency, named);
@@ -336,12 +347,18 @@ export async function handleLifeRoutes(context: RouteContext): Promise<boolean> 
   const period = metricMatch[2] === undefined ? null : decodeURIComponent(metricMatch[2]);
   if (period === null && method === 'PATCH') await updateMetric(context, metric);
   else if (period === null && method === 'DELETE') {
+    if (mockReadByFormula(state.life, metric)) {
+      await fulfillApiError(route, 409, 'LIFE_METRIC_USED_IN_FORMULA', 'A formula reads this metric: change the formula first');
+      return true;
+    }
     state.life.metrics = state.life.metrics.filter((item) => item.id !== metric.id);
     state.life.values = state.life.values.filter((item) => item.metricId !== metric.id);
     state.life.entryLinks = state.life.entryLinks.filter((item) => item.metricId !== metric.id);
     await fulfillJson(route, { success: true });
   } else if (period !== null && method === 'PUT') await setValue(context, metric, period);
-  else if (period !== null && method === 'DELETE') {
+  else if (period !== null && method === 'DELETE' && metric.type === 'formula') {
+    await fulfillApiError(route, 409, 'LIFE_FORMULA_CALCULATED', 'A formula is calculated from other metrics: its values are not typed');
+  } else if (period !== null && method === 'DELETE') {
     const cleared = writersWeekOf(state, metric.frequency, period);
     state.life.values = state.life.values.filter((item) => item.metricId !== metric.id || item.period !== cleared);
     await fulfillJson(route, { success: true });

@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { FeatureFlagsContext } from '../FeatureFlags/featureFlags';
 import { makeDiary } from '../../test/diaryFixture';
 import type { Diary } from '../../types';
 import { getTranslation } from '../../utils/translations';
@@ -170,5 +171,37 @@ describe('WelcomePage', () => {
     const { view } = renderPage({ theme: 'light' });
 
     expect(view.container.querySelector('.welcome-page.light')).toBeInTheDocument();
+  });
+
+  it('turns Life tracking on and opens its setup for "Tracking my life", only while Life tracking is offered', async () => {
+    const user = userEvent.setup();
+    const onTrackLife = vi.fn().mockResolvedValue(true);
+    const onOpenLifeSetup = vi.fn();
+    const page = renderPage({ onTrackLife, onOpenLifeSetup });
+
+    await user.click(screen.getByRole('button', { name: /Tracking my life.*happiness, health, work, money/ }));
+
+    expect(onTrackLife).toHaveBeenCalledTimes(1);
+    expect(page.onFinish).not.toHaveBeenCalled();
+    expect(onOpenLifeSetup).toHaveBeenCalledTimes(1);
+
+    page.view.unmount();
+    render(
+      <FeatureFlagsContext.Provider value={{ lifeErp: false }}>
+        <WelcomePage diaries={[JOURNAL]} t={t} onFinish={vi.fn()} onSetDiaryTemplate={vi.fn()} onOpenJournal={vi.fn()} onOpenMemoir={vi.fn()} onOpenImport={vi.fn()} onTrackLife={onTrackLife} onOpenLifeSetup={onOpenLifeSetup} />
+      </FeatureFlagsContext.Provider>,
+    );
+    expect(screen.queryByRole('button', { name: /Tracking my life/ })).not.toBeInTheDocument();
+  });
+
+  it('stays on the page when turning Life tracking on fails', async () => {
+    const user = userEvent.setup();
+    const onOpenLifeSetup = vi.fn();
+    renderPage({ onTrackLife: vi.fn().mockResolvedValue(false), onOpenLifeSetup });
+
+    await user.click(screen.getByRole('button', { name: /Tracking my life/ }));
+
+    expect(onOpenLifeSetup).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /Tracking my life/ })).toBeEnabled();
   });
 });

@@ -7,6 +7,7 @@ import type { Language } from '../../utils/translations';
 import { lifeMetricSummary } from './lifeMetricSummary';
 import { chosenAreas, countSelection, type LifeSetupSelection } from './lifeSetupSelection';
 import LifeSetupOwnMetric from './LifeSetupOwnMetric';
+import './LifeFormulas.css';
 
 interface LifeSetupMetricsProps {
   readonly catalog: LifeTemplateCatalog;
@@ -62,6 +63,7 @@ function LifeSetupMetrics({
                     <span className="life-setup-option-text">
                       <span className="life-setup-option-name">{metric.name}</span>
                       <span className="life-muted">{[subAreaName(area, metric.subArea), lifeMetricSummary(metric, language, t)].filter(Boolean).join(' · ')}</span>
+                      {metric.formula && <span className="life-muted life-formula-text">{t('lifeFormulaShown', { formula: metric.formula })}</span>}
                     </span>
                   </label>
                 </li>

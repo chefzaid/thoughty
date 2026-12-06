@@ -50,11 +50,23 @@ export function chooseLog(selection: LifeSetupSelection, area: LifeTemplateArea,
   return { ...selection, logs: { ...selection.logs, [area.key]: area.logs.map((log) => log.key).filter((key) => current.has(key)) } };
 }
 
-/** Keeps or leaves out one metric of a chosen area, in the catalogue's order. */
+/**
+ * Keeps or leaves out one metric of a chosen area, in the catalogue's order. A formula kept brings the metrics it reads,
+ * and a metric left out takes the formulas reading it along (ADR 0031).
+ */
 export function chooseMetric(selection: LifeSetupSelection, area: LifeTemplateArea, metricKey: string, chosen: boolean): LifeSetupSelection {
   const current = new Set(selection.metrics[area.key] ?? []);
-  if (chosen) current.add(metricKey);
-  else current.delete(metricKey);
+  const pending = [metricKey];
+  while (pending.length > 0) {
+    const key = pending.pop()!;
+    if (chosen === current.has(key)) continue;
+    if (chosen) current.add(key);
+    else current.delete(key);
+    const linked = chosen
+      ? area.metrics.find((metric) => metric.key === key)?.inputs ?? []
+      : area.metrics.filter((metric) => metric.inputs.includes(key)).map((metric) => metric.key);
+    pending.push(...linked);
+  }
   const ordered = area.metrics.map((metric) => metric.key).filter((key) => current.has(key));
   return { ...selection, metrics: { ...selection.metrics, [area.key]: ordered } };
 }

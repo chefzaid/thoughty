@@ -27,7 +27,8 @@ const VALUE_COLUMNS = `v.number_value AS "numberValue", v.choice_value AS "choic
  * The values of the writer's metrics, one per metric and period (ADR 0029). A period without a row has no data; a row
  * holds a number (zero is a number), a choice's option or a text, or says the period does not apply. An archived
  * metric keeps its values as they are (`409 LIFE_METRIC_ARCHIVED`). A counter's periods in which the writer wrote an
- * entry are counted from the entries, not typed (`409 LIFE_COUNTER_COUNTED`); its other periods take a count by hand.
+ * entry are counted from the entries, not typed (`409 LIFE_COUNTER_COUNTED`); its other periods take a count by hand. A
+ * formula is calculated from the others in the browser (ADR 0031) and holds no value (`409 LIFE_FORMULA_CALCULATED`).
  */
 @Injectable()
 export class LifeValuesService {
@@ -95,6 +96,9 @@ export class LifeValuesService {
     if (metric.archivedAt !== null) {
       throw apiError(ConflictException, 'LIFE_METRIC_ARCHIVED');
     }
+    if (metric.type === 'formula') {
+      throw apiError(ConflictException, 'LIFE_FORMULA_CALCULATED');
+    }
     const notApplicable = dto.notApplicable === true;
     const value = dto.value ?? null;
     const text = dto.text ?? null;
@@ -130,6 +134,9 @@ export class LifeValuesService {
     const periodStart = periodStartOf(metric.frequency, period, (await this.calendar.effective(userId)).weekStart);
     if (metric.archivedAt !== null) {
       throw apiError(ConflictException, 'LIFE_METRIC_ARCHIVED');
+    }
+    if (metric.type === 'formula') {
+      throw apiError(ConflictException, 'LIFE_FORMULA_CALCULATED');
     }
     await this.valueRepository.delete({ metricId: metric.id, periodStart });
     return { success: true };

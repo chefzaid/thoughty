@@ -12,7 +12,8 @@ export type LifeMetricDraft = Schemas['CreateLifeMetricDto'];
 export type LifeMetricChanges = Schemas['UpdateLifeMetricDto'];
 export type LifeMetricLabel = Schemas['LifeMetricLabelDto'];
 export type LifeAreaDetail = Schemas['LifeAreaDetailResponseDto'];
-export type LifeValue = Schemas['LifeValueResponseDto'];
+/** A period's value; a formula's are worked out in the browser (`calculated`, ADR 0031), never sent by the API. */
+export type LifeValue = Schemas['LifeValueResponseDto'] & { readonly calculated?: boolean };
 export type LifeValueList = Schemas['LifeValueListResponseDto'];
 /** A period's value as sent: a number (a choice's option key), a text metric's words, or not applicable. No data is `clearValue`. */
 export type LifeValueInput = Schemas['SetLifeValueDto'];

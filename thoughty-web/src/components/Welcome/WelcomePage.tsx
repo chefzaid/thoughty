@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 
 import type { Diary, TranslationFunction } from '../../types';
 import { getBuiltInEntryTemplates } from '../../utils/entryTemplates';
+import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 import PageHeader from '../PageHeader/PageHeader';
 import './WelcomePage.css';
 
@@ -21,14 +22,23 @@ export interface WelcomePageProps {
   readonly onOpenJournal: () => void;
   readonly onOpenMemoir: () => void;
   readonly onOpenImport: () => void;
+  /**
+   * Marks the welcome page as done with Life tracking turned on; resolves false when the save failed. Without it (or
+   * with the `lifeErp` flag off) the choice is not offered.
+   */
+  readonly onTrackLife?: () => Promise<boolean>;
+  /** Opens the Life tracking setup's templates (`/life/setup`). */
+  readonly onOpenLifeSetup?: () => void;
   readonly t: TranslationFunction;
 }
 
 /**
  * First-run onboarding: asks a new account what it is here for and lands it in the right place, the
- * journal with a first template, the memoir start page or the importers. Any way out marks it done.
+ * journal with a first template, the memoir start page, the importers or the Life tracking setup (which
+ * turns Life tracking on). Any way out marks it done.
  */
-function WelcomePage({ theme = 'dark', language, diaries, onFinish, onSetDiaryTemplate, onOpenJournal, onOpenMemoir, onOpenImport, t }: WelcomePageProps) {
+function WelcomePage({ theme = 'dark', language, diaries, onFinish, onSetDiaryTemplate, onOpenJournal, onOpenMemoir, onOpenImport, onTrackLife, onOpenLifeSetup, t }: WelcomePageProps) {
+  const lifeErp = useFeatureFlag('lifeErp');
   const defaultDiary = diaries.find((diary) => diary.isDefault);
   const [step, setStep] = useState<'choose' | 'template'>('choose');
   const [templateId, setTemplateId] = useState<string>(FIRST_TEMPLATE_IDS[0]);
@@ -39,13 +49,13 @@ function WelcomePage({ theme = 'dark', language, diaries, onFinish, onSetDiaryTe
   }, [language]);
   const [error, setError] = useState<string | null>(null);
 
-  const finishThen = async (open: () => void, beforeFinish?: () => Promise<void>) => {
+  const finishThen = async (open: () => void, beforeFinish?: () => Promise<void>, finish: () => Promise<boolean> = onFinish) => {
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
       await beforeFinish?.();
-      if (await onFinish()) {
+      if (await finish()) {
         open();
         return;
       }
@@ -91,6 +101,15 @@ function WelcomePage({ theme = 'dark', language, diaries, onFinish, onSetDiaryTe
                 <span className="welcome-choice-body">{t('welcomeImportBody')}</span>
               </button>
             </li>
+            {lifeErp && onTrackLife && onOpenLifeSetup && (
+              <li>
+                <button type="button" className="welcome-choice" onClick={() => void finishThen(onOpenLifeSetup, undefined, onTrackLife)} disabled={busy}>
+                  <span className="codicon codicon-pulse" aria-hidden="true" />
+                  <span className="welcome-choice-title">{t('welcomeLifeTitle')}</span>
+                  <span className="welcome-choice-body">{t('welcomeLifeBody')}</span>
+                </button>
+              </li>
+            )}
           </ul>
           <button type="button" className="welcome-skip" onClick={() => void finishThen(onOpenJournal)} disabled={busy}>
             {t('welcomeSkip')}

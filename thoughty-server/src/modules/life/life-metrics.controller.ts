@@ -22,6 +22,7 @@ const AREA_NOT_FOUND = 'Life area not found (`LIFE_AREA_NOT_FOUND`)';
 const METRIC_NOT_FOUND = 'Metric not found (`LIFE_METRIC_NOT_FOUND`)';
 const DATES_INVALID = 'dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`)';
 const DATE_LINKS_NOT_FOUND = 'a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)';
+const FORMULA_INVALID = 'a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`)';
 const PERIOD = { name: 'period', type: String, example: '2026-03', description: '`YYYY-MM` for a monthly metric, `YYYY` for a yearly one, 1900 to 2100' };
 
 @ApiTags('Life ERP')
@@ -38,7 +39,7 @@ export class LifeMetricsController {
   @ApiOperation({ summary: 'Add a metric to an area, last in its order' })
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 201, description: 'Metric added', type: LifeMetricResponseDto })
-  @ApiResponse({ status: 400, description: `Invalid metric or scale (\`LIFE_METRIC_SCALE_INVALID\`), ${DATES_INVALID}, or the metric limit is reached (\`LIFE_METRIC_LIMIT_REACHED\`)` })
+  @ApiResponse({ status: 400, description: `Invalid metric or scale (\`LIFE_METRIC_SCALE_INVALID\`), ${DATES_INVALID}, ${FORMULA_INVALID}, or the metric limit is reached (\`LIFE_METRIC_LIMIT_REACHED\`)` })
   @ApiResponse({ status: 404, description: `${AREA_NOT_FOUND}, or ${DATE_LINKS_NOT_FOUND}` })
   @ApiResponse({ status: 409, description: 'A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`)' })
   create(
@@ -76,11 +77,12 @@ export class LifeMetricsController {
   @ApiOperation({ summary: 'Change a metric, or archive it keeping its values' })
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Metric changed', type: LifeMetricResponseDto })
-  @ApiResponse({ status: 400, description: `Invalid metric or scale (\`LIFE_METRIC_SCALE_INVALID\`), or ${DATES_INVALID}` })
+  @ApiResponse({ status: 400, description: `Invalid metric or scale (\`LIFE_METRIC_SCALE_INVALID\`), ${DATES_INVALID}, or ${FORMULA_INVALID}` })
   @ApiResponse({ status: 404, description: `${METRIC_NOT_FOUND}, or ${DATE_LINKS_NOT_FOUND}` })
   @ApiResponse({
     status: 409,
-    description: 'A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), or some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)',
+    description: 'A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), '
+      + 'some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a formula reads it, which keeps its type and frequency (`LIFE_METRIC_USED_IN_FORMULA`)',
   })
   update(
     @CurrentUser() user: AuthenticatedUser,
@@ -94,7 +96,7 @@ export class LifeMetricsController {
   @ApiOperation({ summary: 'Redefine a metric as a new one that succeeds it, keeping the old one archived with its values' })
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 201, description: 'The metric succeeded and its successor', type: LifeMetricSuccessionResponseDto })
-  @ApiResponse({ status: 400, description: `Invalid metric or scale (\`LIFE_METRIC_SCALE_INVALID\`), ${DATES_INVALID} or not after the metric’s own start, or the metric limit is reached (\`LIFE_METRIC_LIMIT_REACHED\`)` })
+  @ApiResponse({ status: 400, description: `Invalid metric or scale (\`LIFE_METRIC_SCALE_INVALID\`), ${DATES_INVALID} or not after the metric’s own start, ${FORMULA_INVALID}, or the metric limit is reached (\`LIFE_METRIC_LIMIT_REACHED\`)` })
   @ApiResponse({ status: 404, description: `${METRIC_NOT_FOUND}, or ${DATE_LINKS_NOT_FOUND}` })
   @ApiResponse({
     status: 409,
@@ -113,6 +115,7 @@ export class LifeMetricsController {
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Metric deleted', type: SuccessResponseDto })
   @ApiResponse({ status: 404, description: METRIC_NOT_FOUND })
+  @ApiResponse({ status: 409, description: 'A formula reads the metric (`LIFE_METRIC_USED_IN_FORMULA`)' })
   delete(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseIntPipe) id: number): Promise<SuccessResponseDto> {
     return this.metrics.delete(user.userId, id);
   }
@@ -124,7 +127,7 @@ export class LifeMetricsController {
   @ApiResponse({ status: 200, description: 'The value recorded', type: LifeValueResponseDto })
   @ApiResponse({ status: 400, description: 'A period of another shape (`LIFE_PERIOD_INVALID`) or a value off the scale or range (`LIFE_VALUE_OUT_OF_RANGE`)' })
   @ApiResponse({ status: 404, description: METRIC_NOT_FOUND })
-  @ApiResponse({ status: 409, description: 'The metric is archived (`LIFE_METRIC_ARCHIVED`)' })
+  @ApiResponse({ status: 409, description: 'The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`) or, for a counter, a period with entries (`LIFE_COUNTER_COUNTED`)' })
   setValue(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseIntPipe) id: number,
@@ -141,7 +144,7 @@ export class LifeMetricsController {
   @ApiResponse({ status: 200, description: 'The period has no data', type: SuccessResponseDto })
   @ApiResponse({ status: 400, description: 'A period of another shape (`LIFE_PERIOD_INVALID`)' })
   @ApiResponse({ status: 404, description: METRIC_NOT_FOUND })
-  @ApiResponse({ status: 409, description: 'The metric is archived (`LIFE_METRIC_ARCHIVED`)' })
+  @ApiResponse({ status: 409, description: 'The metric is archived (`LIFE_METRIC_ARCHIVED`) or a formula calculated from others (`LIFE_FORMULA_CALCULATED`)' })
   clearValue(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseIntPipe) id: number,
