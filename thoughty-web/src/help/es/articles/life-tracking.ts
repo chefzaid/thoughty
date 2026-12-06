@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Sigue los ámbitos de tu vida',
   summary: 'Sigue los ámbitos de tu vida, como Salud, Trabajo o Amigos, con tus propias puntuaciones, números, duraciones, sí o no, opciones, tendencias y textos, cada día, semana, mes, trimestre o año, consulta sus medias y gráficos, y lleva registros de viajes, libros o cualquier otra cosa, rellena todo lo que toca en un solo repaso escribe notas sobre tus valores y los elementos de tus registros en tu diario, cuenta las entradas de una etiqueta o una persona, calcula indicadores a partir de otros con fórmulas, y trae tu historial desde una hoja de cálculo.',
   route: '/life',
-  related: ['life-eras', 'life-goals', 'stats-overview', 'quiet-mode', 'download-your-data'],
+  related: ['life-eras', 'life-goals', 'life-dashboards', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
     {
       heading: 'Actívalo',

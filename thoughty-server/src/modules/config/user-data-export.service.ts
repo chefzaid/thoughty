@@ -328,7 +328,7 @@ export class UserDataExportService {
         createdAt: era.createdAt,
         updatedAt: era.updatedAt,
       })),
-      // Life ERP (ADR 0029): areas, metrics, values and logs, scale presets, the check-in's reminder and reflections, and goals
+      // Life ERP (ADR 0029): areas, metrics, values and logs, scale presets, the check-in's reminder and reflections, goals and dashboards
       ...life,
       people,
       onThisDayEmail: exportOptInEmail(onThisDayEmail),

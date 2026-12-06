@@ -80,8 +80,11 @@ export function getPathForView(view: ViewType): string {
   return VIEW_PATHS[view];
 }
 
-/** A Life tracking area's own page, `/life/<area id>`, the templates' page, `/life/setup`, the check-in, the spreadsheet import and the goals (ADR 0029). */
-const LIFE_AREA_PATH = /^\/life\/(?:[1-9]\d*|setup|check-in|import|goals)$/;
+/**
+ * A Life tracking area's own page, `/life/<area id>`, the templates' page, `/life/setup`, the check-in, the spreadsheet
+ * import, the goals, the dashboards and the area scores (ADR 0029).
+ */
+const LIFE_AREA_PATH = /^\/life\/(?:[1-9]\d*|setup|check-in|import|goals|dashboard|scores)$/;
 
 /** The address of a Life tracking area's page. */
 export function getLifeAreaPath(areaId: number): string {
@@ -109,6 +112,16 @@ export function getLifeImportPath(): string {
 /** The address of Life tracking's goals, habits and week program, `/life/goals` (ADR 0029 › Goals, targets and habits). */
 export function getLifeGoalsPath(): string {
   return `${VIEW_PATHS.life}/goals`;
+}
+
+/** The address of Life tracking's dashboards, `/life/dashboard` (ADR 0029 › Area scores and dashboards). */
+export function getLifeDashboardPath(): string {
+  return `${VIEW_PATHS.life}/dashboard`;
+}
+
+/** The address of Life tracking's area scores and wheel of life, `/life/scores` (ADR 0029 › Area scores and dashboards). */
+export function getLifeScoresPath(): string {
+  return `${VIEW_PATHS.life}/scores`;
 }
 
 /**

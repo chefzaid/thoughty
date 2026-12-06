@@ -11,6 +11,7 @@ import {
   type LifeMetricType,
 } from '@/database/entities';
 import { EndsOnResponse, EraIdResponse, LifeDateProperty, LifeEraProperty, StartsOnResponse } from './life-dates';
+import { ScoreWeightProperty, ScoreWeightResponse } from './life-dashboards.dto';
 import { isSet, optionalText, trim } from './life-text';
 import { areaTags, LIFE_AREA_TAG_LIMIT, LIFE_AREA_TAG_MAX_LENGTH, LifeAreaResponseDto, LifeSubAreaResponseDto } from './life-areas.dto';
 
@@ -314,6 +315,9 @@ export class CreateLifeMetricDto {
   @StrictInt({ each: true })
   @IsIn(LIFE_WEEKDAYS, { each: true })
   plannedDays?: number[];
+
+  @ScoreWeightProperty('How much it counts in its area’s score, from 0 (left out) to 10; 1 unless you say otherwise. Only a metric on a scale with a better way has a score')
+  scoreWeight?: number;
 }
 
 /**
@@ -426,6 +430,9 @@ export class LifeMetricResponseDto {
 
   @ApiProperty({ type: [Number], example: [], description: 'The days of the week the typical week plans it on (1 for Monday to 7 for Sunday)' })
   plannedDays!: number[];
+
+  @ScoreWeightResponse('How much it counts in its area’s score, from 0 (left out) to 10')
+  scoreWeight!: number;
 
   @ApiProperty({ example: false })
   archived!: boolean;

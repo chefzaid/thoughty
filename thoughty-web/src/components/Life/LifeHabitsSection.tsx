@@ -24,14 +24,12 @@ const MARKS: Record<HabitMark, string> = { done: '✓', notDone: '·', skipped: 
 /**
  * The writer's habits: each one's check-off for today or this week, the last periods as marks, and its streak while it
  * runs, as the writing streak shows it. A streak that ended is never counted or mentioned; quiet mode leaves the streak
- * out and keeps the check-off.
+ * out and keeps the check-off. On the goals page, and in a dashboard's widget (`level` 4).
  */
-function LifeHabitsSection({ habits, areas, values, today, language, onCheck, t }: LifeHabitsSectionProps) {
+export function LifeHabitList({ habits, areas, values, today, language, onCheck, level = 3, t }: LifeHabitsSectionProps & { readonly level?: 3 | 4 }) {
   const quiet = useQuietMode();
-  return (
-    <section className="life-section" aria-labelledby="life-habits-title">
-      <h2 id="life-habits-title" className="life-section-title">{t('lifeHabitsSection')}</h2>
-      {habits.length === 0 ? <p className="life-muted">{t('lifeHabitsEmpty')}</p> : (
+  const Heading = level === 3 ? 'h3' : 'h4';
+  return habits.length === 0 ? <p className="life-muted">{t('lifeHabitsEmpty')}</p> : (
         <ul className="life-list">
           {habits.map((metric) => {
             const area = areas.find((item) => item.id === metric.areaId) ?? null;
@@ -46,7 +44,7 @@ function LifeHabitsSection({ habits, areas, values, today, language, onCheck, t 
               <li key={metric.id} className="life-card life-habit">
                 <span className="life-card-icon" aria-hidden="true">{area?.icon || '🌱'}</span>
                 <div className="life-card-text">
-                  <h3 className="life-goal-name">{metric.name}</h3>
+                  <Heading className="life-goal-name">{metric.name}</Heading>
                   <p className="life-muted">{area?.name ?? ''}</p>
                   {!quiet && streak >= MIN_HABIT_STREAK && (
                     <p className="life-habit-streak">
@@ -83,7 +81,15 @@ function LifeHabitsSection({ habits, areas, values, today, language, onCheck, t 
             );
           })}
         </ul>
-      )}
+  );
+}
+
+/** The goals page's section of habits. */
+function LifeHabitsSection(props: LifeHabitsSectionProps) {
+  return (
+    <section className="life-section" aria-labelledby="life-habits-title">
+      <h2 id="life-habits-title" className="life-section-title">{props.t('lifeHabitsSection')}</h2>
+      <LifeHabitList {...props} />
     </section>
   );
 }

@@ -12,7 +12,9 @@ import {
   getViewForPath,
   getLifeAreaPath,
   getLifeCheckInPath,
+  getLifeDashboardPath,
   getLifeGoalsPath,
+  getLifeScoresPath,
   getLifeImportPath,
   getLifeSetupPath,
   withoutPageLanguageParam,
@@ -136,5 +138,9 @@ describe('signed-in paths', () => {
     expect(getViewForPath('/life/import/2')).toBeNull();
     expect(getLifeGoalsPath()).toBe('/life/goals');
     expect(getViewForPath('/life/goals')).toBe('life');
+    expect(getLifeDashboardPath()).toBe('/life/dashboard');
+    expect(getViewForPath('/life/dashboard')).toBe('life');
+    expect(getLifeScoresPath()).toBe('/life/scores');
+    expect(getViewForPath('/life/scores')).toBe('life');
   });
 });

@@ -74,6 +74,7 @@ export class LifeAreasService {
         ...dates,
         diaryId: dto.diaryId ?? null,
         tags: dto.tags ?? [],
+        scoreWeight: dto.scoreWeight ?? 1,
         position: await nextPosition(manager, 'life_areas', 'user_id', userId),
         archivedAt: null,
       }));
@@ -93,6 +94,7 @@ export class LifeAreasService {
       area.diaryId = dto.diaryId;
     }
     if (dto.tags !== undefined) area.tags = dto.tags;
+    if (dto.scoreWeight !== undefined) area.scoreWeight = dto.scoreWeight;
     Object.assign(area, await resolveLifeDates(this.areaRepository.manager, userId, datesOf(area), dto));
     const saved = await withNameCheck('LIFE_AREA_NAME_TAKEN', () => this.areaRepository.save(area));
     const counts = await this.activeMetricCounts([saved.id]);
@@ -198,6 +200,7 @@ export function toLifeAreaResponse(area: LifeArea, metricCount: number): LifeAre
     eraId: area.eraId ?? null,
     diaryId: area.diaryId ?? null,
     tags: area.tags ?? [],
+    scoreWeight: area.scoreWeight ?? 1,
     archived: area.archivedAt !== null,
     metricCount,
     createdAt: area.createdAt,

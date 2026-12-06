@@ -71,7 +71,10 @@ describePostgres('Development seed on a migrated database', () => {
       (SELECT COUNT(*) FROM life_metrics WHERE cardinality(planned_days) > 0) AS planned,
       (SELECT COUNT(*) FROM life_metrics WHERE habit) AS habits,
       (SELECT COUNT(*) FROM life_metrics WHERE target IS NOT NULL) AS targets,
-      (SELECT COUNT(*) FROM life_goals WHERE user_id = 1) AS goals`);
+      (SELECT COUNT(*) FROM life_goals WHERE user_id = 1) AS goals,
+      (SELECT COUNT(*) FROM life_dashboards WHERE user_id = 1) AS dashboards,
+      (SELECT COUNT(*) FROM life_dashboard_widgets) AS widgets,
+      (SELECT COUNT(*) FROM life_areas WHERE score_weight <> 1) + (SELECT COUNT(*) FROM life_metrics WHERE score_weight <> 1) AS weighted`);
     expect(Number(counts.entries)).toBeGreaterThan(5000);
     expect(Number(counts.follows)).toBeGreaterThan(0);
     expect(Number(counts.areas)).toBe(11);
@@ -100,5 +103,9 @@ describePostgres('Development seed on a migrated database', () => {
     expect(Number(counts.habits)).toBe(1);
     expect(Number(counts.targets)).toBe(1);
     expect(Number(counts.goals)).toBe(4);
+    // Slice 13: Life and Happiness weighed, and the Overview and Money dashboards with every widget
+    expect(Number(counts.weighted)).toBe(2);
+    expect(Number(counts.dashboards)).toBe(2);
+    expect(Number(counts.widgets)).toBe(11);
   }, SEED_TIMEOUT_MS + 60_000);
 });

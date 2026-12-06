@@ -155,6 +155,13 @@ export class LifeMetric {
   @Column({ name: 'planned_days', type: 'smallint', array: true, default: () => "'{}'" })
   plannedDays: number[];
 
+  /**
+   * How much it counts in its area's score (ADR 0029 › Area scores and dashboards), from 0 (left out) to 10; 1 unless
+   * the writer says otherwise. Only a metric on a scale with a better way has a score to count.
+   */
+  @Column({ name: 'score_weight', type: 'smallint', default: 1 })
+  scoreWeight: number;
+
   /** Whether the periodic check-in asks for it; on unless the writer turns it off. Never for a counter, a formula or a log metric. */
   @Column({ name: 'check_in', type: 'boolean', default: true })
   checkIn: boolean;

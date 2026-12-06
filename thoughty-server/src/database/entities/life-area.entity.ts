@@ -56,6 +56,10 @@ export class LifeArea {
   @Column('text', { array: true, default: () => "'{}'" })
   tags: string[];
 
+  /** How much the area counts in the life score (ADR 0029 › Area scores and dashboards), from 0 (left out) to 10; 1 unless the writer says otherwise. */
+  @Column({ name: 'score_weight', type: 'smallint', default: 1 })
+  scoreWeight: number;
+
   /** When the writer archived it; null while it is tracked. */
   @Column({ name: 'archived_at', type: 'timestamptz', nullable: true })
   archivedAt: Date | null;

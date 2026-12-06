@@ -234,6 +234,13 @@ body.high-contrast-mode .life-page.light {
   stroke-linejoin: round;
 }
 
+.life-chart-bar {
+  fill: var(--life-series);
+  fill-opacity: 0.75;
+  stroke: var(--life-series);
+  stroke-width: 1.5;
+}
+
 .life-chart-periods {
   grid-column: 2;
   height: 1.25rem;
@@ -343,4 +350,56 @@ body.high-contrast-mode .life-chart-line {
 .life-grid-scroll:focus-visible {
   outline: 2px solid var(--life-focus);
   outline-offset: 2px;
+}
+
+/* Slice 13: the wheel of life and the heatmaps (ADR 0029 › Area scores and dashboards) */
+.life-wheel {
+  width: 100%;
+  max-width: 26rem;
+  margin: 0 auto;
+}
+
+.life-wheel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.life-wheel-grid {
+  fill: none;
+  stroke: var(--life-border);
+  stroke-width: 1;
+}
+
+.life-wheel-ring {
+  fill: var(--life-series);
+  fill-opacity: 0.18;
+  stroke: var(--life-series);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.life-wheel-point {
+  fill: var(--life-series);
+  stroke: var(--life-surface);
+  stroke-width: 1.5;
+}
+
+.life-wheel-label {
+  fill: var(--life-muted);
+  font-size: 13px;
+}
+
+body.high-contrast-mode .life-wheel-ring {
+  stroke-width: 3.5;
+}
+
+.life-heat-table td {
+  min-width: 3.25rem;
+  text-align: center;
+}
+
+.life-heat-table abbr {
+  text-decoration: none;
 }

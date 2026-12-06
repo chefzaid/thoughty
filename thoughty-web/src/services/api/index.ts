@@ -51,3 +51,4 @@ export * from './sharedDiariesService';
 export * from './appStatusService';
 export * from './adminSettingsService';
 export * from './writersCalendarService';
+export * from './lifeDashboardService';

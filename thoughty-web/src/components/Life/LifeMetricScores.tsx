@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 
 import type { TranslationFunction } from '../../types';
@@ -10,7 +10,9 @@ import { lifeDefinitionSummary, lifeMetricSummary, metricCaption } from './lifeM
 import { LifeScore, LifeSharesTable, LifeYearTable } from './LifeScoreTables';
 import type { LifeMetricStats, LifeRun, LifeSeries } from './lifeStats';
 import { meetsTarget } from './lifeGoals';
-import { extremeProps, headlineText, runText } from './lifeStatsFormat';
+import { latestRecord, recordText } from './lifeRecords';
+import { canMoveAverage, withMovingAverage } from './lifeScoreCharts';
+import { averageText, extremeProps, headlineText, runText } from './lifeStatsFormat';
 import LifeTrendChart from './LifeTrendChart';
 import { lifeNumberFormat } from './lifeValues';
 
@@ -23,6 +25,9 @@ interface LifeMetricScoresProps {
   readonly quiet: boolean;
   readonly t: TranslationFunction;
 }
+
+/** The moving averages a chart offers, in periods; 0 for none. */
+const MOVING_WINDOWS = [0, 3, 6, 12] as const;
 
 /** A fact of the list: its name and its value. */
 function Fact({ name, children }: Readonly<{ name: string; children: ReactNode }>) {
@@ -37,12 +42,22 @@ function Fact({ name, children }: Readonly<{ name: string; children: ReactNode }
 function LifeMetricScores({ stats, picker, words, language, quiet, t }: LifeMetricScoresProps) {
   const { current, earlier } = stats;
   const { metric, allTime } = current;
-  const chart = useMemo(() => metricChart(current, words, language, t), [current, words, language, t]);
+  const id = useId();
+  const [movingWindow, setMovingWindow] = useState<number>(0);
+  const plain = useMemo(() => metricChart(current, words, language, t), [current, words, language, t]);
+  const chart = useMemo(() => (plain && movingWindow > 0 ? withMovingAverage(plain, movingWindow, t) : plain), [plain, movingWindow, t]);
+  const record = quiet ? null : latestRecord(current);
+  const decimal = (value: number) => averageText(metric, value, words, language, t);
+  // A spread is a distance, not a value on the scale: a number with the metric's unit, without its words
+  const spreadText = (value: number) => averageText({ ...metric, type: metric.type === 'duration' ? 'duration' : 'number', labels: [] }, value, words, language, t);
   const count = lifeNumberFormat(language);
   const run = (found: LifeRun | null) => <LifeScore text={found ? runText(metric.frequency, found, language, t) : null} t={t} />;
   const tables = (series: LifeSeries, name: string) => (
     <>
       <LifeYearTable series={series} caption={t('lifeScoresByYear', { name })} words={words} language={language} quiet={quiet} t={t} />
+      {series.quarters.length > 0 && (
+        <LifeYearTable series={series} by="quarter" caption={t('lifeScoresByQuarter', { name })} words={words} language={language} quiet={quiet} t={t} />
+      )}
       <LifeSharesTable series={series} caption={t('lifeScoresShares', { name })} words={words} language={language} t={t} />
     </>
   );
@@ -60,6 +75,9 @@ function LifeMetricScores({ stats, picker, words, language, quiet, t }: LifeMetr
         )}
         {allTime.lowest && <Fact name={t('lifeScoresLowest')}><LifeScore {...extremeProps(metric, allTime.lowest, words, language, t)} t={t} /></Fact>}
         {allTime.highest && <Fact name={t('lifeScoresHighest')}><LifeScore {...extremeProps(metric, allTime.highest, words, language, t)} t={t} /></Fact>}
+        {allTime.median !== null && <Fact name={t('lifeScoresMedian')}><LifeScore text={decimal(allTime.median)} t={t} /></Fact>}
+        {allTime.deviation !== null && <Fact name={t('lifeScoresDeviation')}><LifeScore text={spreadText(allTime.deviation)} t={t} /></Fact>}
+        {record && <Fact name={t('lifeRecordLatest')}><LifeScore text={recordText(metric, record, language, t)} t={t} /></Fact>}
         {metric.target !== null && metric.target !== undefined && (
           <Fact name={t('lifeMetricTarget')}><LifeScore text={targetText(current, quiet, language, t)} t={t} /></Fact>
         )}
@@ -78,6 +96,16 @@ function LifeMetricScores({ stats, picker, words, language, quiet, t }: LifeMetr
         )}
       </dl>
       {metric.direction !== 'neutral' && allTime.average !== null && <p className="life-muted">{t(metric.type === 'boolean' ? 'lifeScoresRunsYesNo' : 'lifeScoresRunsHelp')}</p>}
+      {plain && canMoveAverage(metric) && (
+        <div className="life-scores-pick">
+          <label htmlFor={`${id}-moving`}>{t('lifeChartMoving')}</label>
+          <select id={`${id}-moving`} className="life-input" value={movingWindow} onChange={(event) => setMovingWindow(Number(event.target.value))}>
+            {MOVING_WINDOWS.map((each) => (
+              <option key={each} value={each}>{each === 0 ? t('lifeChartMovingNone') : t('lifeChartMovingOver', { count: each })}</option>
+            ))}
+          </select>
+        </div>
+      )}
       {chart && <LifeTrendChart data={chart} t={t} />}
       {(allTime.count > 0 || allTime.missing > 0) && tables(current, metricCaption(metric, t))}
       {earlier.map((series) => (

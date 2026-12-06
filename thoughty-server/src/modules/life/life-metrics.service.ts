@@ -118,6 +118,7 @@ export class LifeMetricsService {
         ...feed,
         rollup,
         ...storedPlan(plan),
+        scoreWeight: dto.scoreWeight ?? 1,
         formula: formula.formula,
         checkIn: asksInCheckIn(scaled.definition, dto.checkIn ?? true),
         archivedAt: null,
@@ -155,6 +156,7 @@ export class LifeMetricsService {
     if (dto.helpText !== undefined) metric.helpText = dto.helpText;
     if (dto.direction !== undefined) metric.direction = dto.direction;
     if (dto.checkIn !== undefined) metric.checkIn = dto.checkIn;
+    if (dto.scoreWeight !== undefined) metric.scoreWeight = dto.scoreWeight;
     if (dto.archived !== undefined) metric.archivedAt = dto.archived ? (metric.archivedAt ?? new Date()) : null;
     Object.assign(metric, storedDefinition(definition), { frequency, scaleId, rollup }, storedPlan(plan), dates, sources, feed);
     metric.checkIn = asksInCheckIn(definition, metric.checkIn);
@@ -210,6 +212,7 @@ export class LifeMetricsService {
         ...feed,
         rollup,
         ...storedPlan(plan),
+        scoreWeight: dto.scoreWeight ?? archived.scoreWeight,
         formula: formula.formula,
         checkIn: asksInCheckIn(scaled.definition, dto.checkIn ?? archived.checkIn),
         archivedAt: null,
@@ -375,6 +378,7 @@ export function toLifeMetricResponse(metric: LifeMetric, valueCount: number, rep
     logId: metric.logId ?? null,
     logFieldId: metric.logFieldId ?? null,
     ...planOf(metric),
+    scoreWeight: metric.scoreWeight ?? 1,
     archived: metric.archivedAt !== null,
     valueCount,
   };

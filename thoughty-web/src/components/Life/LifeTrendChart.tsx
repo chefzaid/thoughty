@@ -6,6 +6,10 @@ import { LifeScore, LifeTableScroll } from './LifeScoreTables';
 
 interface LifeTrendChartProps {
   readonly data: LifeChartData;
+  /** Lines (the default) or bars side by side in each period. */
+  readonly kind?: 'line' | 'bar';
+  /** The id of a heading outside that names it (a dashboard widget's): it then has no heading of its own. */
+  readonly labelledBy?: string;
   readonly t: TranslationFunction;
 }
 
@@ -31,20 +35,26 @@ function lineRuns(points: readonly ({ x: number; y: number } | null)[]): string[
   return runs.filter((run) => run.length > 1).map((run) => run.map(({ x, y }) => `${x},${y}`).join(' '));
 }
 
+/** Where bars stand: on zero when the scale holds it, on the scale's bottom otherwise. */
+const baselineOf = (low: number, high: number) => (low <= 0 && high >= 0 ? 0 : low);
+
 /**
- * A line chart of scores over time, drawn as an image named by its title and described by each line's range and latest
- * value, with a switch to the same values as a table for readers who cannot see the lines or prefer numbers. Each line
- * has its own colour, dashes and marker. The lines and the table's values follow the privacy blur.
+ * A line or bar chart of scores over time, drawn as an image named by its title and described by each line's range and
+ * latest value, with a switch to the same values as a table for readers who cannot see the lines or prefer numbers. Each
+ * line has its own colour, dashes and marker; each series of bars its colour and dashed outline. The drawing and the
+ * table's values follow the privacy blur.
  */
-function LifeTrendChart({ data, t }: LifeTrendChartProps) {
+function LifeTrendChart({ data, kind = 'line', labelledBy, t }: LifeTrendChartProps) {
   const { title, periodHeader, periods, ticks, series, scale, levels, format, formatLevel } = data;
   const id = useId();
   const [showTable, setShowTable] = useState(false);
-  const titleId = `${id}-title`;
+  const titleId = labelledBy ?? `${id}-title`;
   const step = WIDTH / Math.max(1, periods.length);
   const xOf = (index: number) => step * index + step / 2;
   const yOf = (value: number) => BOTTOM - ((value - scale.low) / (scale.high - scale.low)) * (BOTTOM - TOP);
   const percent = (value: number, total: number) => `${(value / total) * 100}%`;
+  const barWidth = (step * 0.8) / Math.max(1, series.length);
+  const baseline = yOf(baselineOf(scale.low, scale.high));
 
   const describe = (line: LifeChartSeries): string | null => {
     const present = line.values.flatMap((value, index) => (value === null ? [] : [{ value, index }]));
@@ -63,7 +73,7 @@ function LifeTrendChart({ data, t }: LifeTrendChartProps) {
   return (
     <div className="life-chart">
       <div className="life-section-header">
-        <h3 id={titleId} className="life-group-title">{title}</h3>
+        {labelledBy ? <span /> : <h3 id={titleId} className="life-group-title">{title}</h3>}
         <button type="button" className="life-button" aria-pressed={showTable} onClick={() => setShowTable((shown) => !shown)}>
           {t('lifeChartTable')}
         </button>
@@ -110,7 +120,23 @@ function LifeTrendChart({ data, t }: LifeTrendChartProps) {
                 {levels.map((level) => (
                   <line key={level} x1={0} x2={WIDTH} y1={yOf(level)} y2={yOf(level)} className="life-chart-gridline" vectorEffect="non-scaling-stroke" />
                 ))}
-                {series.map((line, index) => lineRuns(line.values.map((value, at) => (value === null ? null : { x: xOf(at), y: yOf(value) }))).map((run) => (
+                {kind === 'bar' && series.map((line, index) => line.values.map((value, at) => {
+                  if (value === null) return null;
+                  const top = Math.min(yOf(value), baseline);
+                  return (
+                    <rect
+                      key={`${line.key}-${periods[at]}`}
+                      x={xOf(at) - (step * 0.4) + (barWidth * index)}
+                      y={top}
+                      width={barWidth}
+                      height={Math.max(1, Math.abs(yOf(value) - baseline))}
+                      className={`life-chart-bar life-series-${styleOf(index)}`}
+                      strokeDasharray={DASHES[index % DASHES.length] || undefined}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  );
+                }))}
+                {kind === 'line' && series.map((line, index) => lineRuns(line.values.map((value, at) => (value === null ? null : { x: xOf(at), y: yOf(value) }))).map((run) => (
                   <polyline
                     key={`${line.key}-${run}`}
                     points={run}
@@ -120,7 +146,7 @@ function LifeTrendChart({ data, t }: LifeTrendChartProps) {
                   />
                 )))}
               </svg>
-              {series.map((line, index) => line.values.map((value, at) => {
+              {kind === 'line' && series.map((line, index) => line.values.map((value, at) => {
                 const alone = (line.values[at - 1] ?? null) === null && (line.values[at + 1] ?? null) === null;
                 if (value === null || (periods.length > MARKED_PERIODS && !alone)) return null;
                 return (
@@ -142,9 +168,11 @@ function LifeTrendChart({ data, t }: LifeTrendChartProps) {
             {series.map((line, index) => (
               <li key={line.key}>
                 <svg className="life-chart-key" viewBox="0 0 28 10" aria-hidden="true">
-                  <line x1={0} x2={28} y1={5} y2={5} className={`life-chart-line life-series-${styleOf(index)}`} strokeDasharray={DASHES[index % DASHES.length] || undefined} />
+                  {kind === 'bar'
+                    ? <rect x={4} y={0} width={20} height={10} className={`life-chart-bar life-series-${styleOf(index)}`} strokeDasharray={DASHES[index % DASHES.length] || undefined} />
+                    : <line x1={0} x2={28} y1={5} y2={5} className={`life-chart-line life-series-${styleOf(index)}`} strokeDasharray={DASHES[index % DASHES.length] || undefined} />}
                 </svg>
-                <span className={`life-chart-marker life-chart-marker--key life-series-${styleOf(index)}`} />
+                {kind === 'line' && <span className={`life-chart-marker life-chart-marker--key life-series-${styleOf(index)}`} />}
                 {line.name}
               </li>
             ))}

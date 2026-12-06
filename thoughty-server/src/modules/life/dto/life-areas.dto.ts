@@ -2,6 +2,7 @@ import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { Transform, type TransformFnParams } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsOptional, IsString, Matches, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 import { StrictBoolean, StrictInt } from '@/common/validation';
+import { ScoreWeightProperty, ScoreWeightResponse } from './life-dashboards.dto';
 import { EndsOnResponse, EraIdResponse, LifeDateProperty, LifeEraProperty, StartsOnResponse } from './life-dates';
 import { COLOR_PATTERN, isSet, optionalText, trim, upperColor } from './life-text';
 
@@ -86,6 +87,9 @@ export class CreateLifeAreaDto {
   @IsString({ each: true })
   @MaxLength(LIFE_AREA_TAG_MAX_LENGTH, { each: true })
   tags?: string[];
+
+  @ScoreWeightProperty('How much the area counts in the life score, from 0 (left out) to 10; 1 unless you say otherwise')
+  scoreWeight?: number;
 }
 
 /** The fields to change, and whether the area is archived; the others stay as they are. */
@@ -148,6 +152,9 @@ export class LifeAreaResponseDto {
 
   @ApiProperty({ type: [String], example: ['sport'], description: 'The tags whose entries the area shows' })
   tags!: string[];
+
+  @ScoreWeightResponse('How much the area counts in the life score, from 0 (left out) to 10')
+  scoreWeight!: number;
 
   @ApiProperty({ example: false })
   archived!: boolean;

@@ -1,5 +1,6 @@
 import type { LifeArea, LifeMetric, LifeValue } from '../../services/api';
 import { periodInRange, rangeOf } from './lifeDates';
+import { anchorOf } from './lifeRollups';
 import { periodOfDay, periodsFrom, shiftPeriod, yearOfPeriod } from './lifeSequence';
 import { predecessorOf } from './lifeSuccession';
 
@@ -27,12 +28,21 @@ export interface LifeSummary {
   readonly average: number | null;
   readonly lowest: LifeExtreme | null;
   readonly highest: LifeExtreme | null;
+  /** The middle value (the mean of the two middle ones for an even count); null for a choice, or with no value. */
+  readonly median: number | null;
+  /** How far the values spread around their mean (the population's standard deviation); null with fewer than two. */
+  readonly deviation: number | null;
   /** How many periods hold each value, for the metrics read on a scale of their own words or scores. */
   readonly shares: ReadonlyMap<number, number>;
 }
 
 export interface LifeYearSummary extends LifeSummary {
   readonly year: number;
+}
+
+export interface LifeQuarterSummary extends LifeSummary {
+  /** `YYYY-Qn`. */
+  readonly quarter: string;
 }
 
 /** Consecutive periods each better (or worse) than the series' average: from the first to the last. */
@@ -56,6 +66,8 @@ export interface LifeSeries {
   readonly allTime: LifeSummary;
   /** From the earliest year with a value or a tracked period. */
   readonly years: readonly LifeYearSummary[];
+  /** Quarter by quarter, for a metric tracked monthly or more often (none otherwise), from the earliest. */
+  readonly quarters: readonly LifeQuarterSummary[];
   /** From the first period with a value or tracked to the last, each with its value. */
   readonly points: readonly LifePoint[];
   readonly best: LifeRun | null;
@@ -122,8 +134,18 @@ function summarize(metric: LifeMetric, values: readonly LifeValue[], missing: nu
     }
   }
   const average = hasAverage(metric) && numbers.length > 0 ? numbers.reduce((sum, { value }) => sum + value, 0) / numbers.length : null;
-  return { count: numbers.length, notApplicable: values.length - numbers.length, missing, average, lowest, highest, shares };
+  const sorted = average === null ? [] : numbers.map(({ value }) => value).sort((left, right) => left - right);
+  const middle = Math.floor(sorted.length / 2);
+  let median: number | null = null;
+  if (sorted.length > 0) median = sorted.length % 2 === 1 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2;
+  const deviation = average !== null && sorted.length >= 2
+    ? Math.sqrt(sorted.reduce((sum, value) => sum + (value - average) ** 2, 0) / sorted.length)
+    : null;
+  return { count: numbers.length, notApplicable: values.length - numbers.length, missing, average, lowest, highest, median, deviation, shares };
 }
+
+/** The frequencies whose periods fall within one quarter, so they have quarterly scores. */
+const BY_QUARTER: readonly LifeMetric['frequency'][] = ['day', 'week', 'month'];
 
 /** The longest run of consecutive points whose value passes `test`, if it lasts two periods or more. */
 function longestRun(points: readonly LifePoint[], test: (value: number) => boolean): LifeRun | null {
@@ -173,8 +195,14 @@ function seriesOf(area: LifeArea, metrics: readonly LifeMetric[], valuesOf: (met
     year,
     ...summarize(metric, values.filter((value) => yearOf(value.period) === year), missing.filter((period) => yearOf(period) === year).length),
   }));
+  const quarterOf = (period: string) => periodOfDay('quarter', anchorOf(frequency, period));
+  const quarterList = BY_QUARTER.includes(frequency) ? [...new Set(periods.map(quarterOf))].sort() : [];
+  const quarters = quarterList.map((quarter) => ({
+    quarter,
+    ...summarize(metric, values.filter((value) => quarterOf(value.period) === quarter), missing.filter((period) => quarterOf(period) === quarter).length),
+  }));
   const allTime = summarize(metric, values, missing.length);
-  return { metric, metrics, allTime, years, points, ...runsOf(metric, points, allTime.average) };
+  return { metric, metrics, allTime, years, quarters, points, ...runsOf(metric, points, allTime.average) };
 }
 
 /**

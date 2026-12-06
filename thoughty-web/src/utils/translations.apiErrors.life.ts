@@ -56,6 +56,11 @@ export type LifeApiErrorTranslationKey = Extract<
   | 'apiError_LIFE_GOAL_NOT_FOUND'
   | 'apiError_LIFE_GOAL_INVALID'
   | 'apiError_LIFE_GOAL_LIMIT_REACHED'
+  | 'apiError_LIFE_DASHBOARD_NOT_FOUND'
+  | 'apiError_LIFE_DASHBOARD_LIMIT_REACHED'
+  | 'apiError_LIFE_WIDGET_NOT_FOUND'
+  | 'apiError_LIFE_WIDGET_LIMIT_REACHED'
+  | 'apiError_LIFE_WIDGET_INVALID'
 >;
 
 export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTranslationKey, string>> = {
@@ -112,6 +117,11 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_GOAL_NOT_FOUND: 'This goal no longer exists.',
     apiError_LIFE_GOAL_INVALID: 'This goal cannot be measured: check what it measures and its span.',
     apiError_LIFE_GOAL_LIMIT_REACHED: 'You have reached the most goals you can have. Let one go to set another.',
+    apiError_LIFE_DASHBOARD_NOT_FOUND: 'This dashboard no longer exists.',
+    apiError_LIFE_DASHBOARD_LIMIT_REACHED: 'You have reached the most dashboards you can have. Delete one to add another.',
+    apiError_LIFE_WIDGET_NOT_FOUND: 'This widget is no longer on the dashboard.',
+    apiError_LIFE_WIDGET_LIMIT_REACHED: 'This dashboard holds as many widgets as it can. Take one off to add another.',
+    apiError_LIFE_WIDGET_INVALID: 'This widget cannot show that: check its metric or log, its chart and its periods.',
   },
   fr: {
     apiError_LIFE_AREA_NOT_FOUND: 'Ce domaine n’existe plus.',
@@ -166,6 +176,11 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_GOAL_NOT_FOUND: 'Cet objectif n’existe plus.',
     apiError_LIFE_GOAL_INVALID: 'Cet objectif ne peut pas être mesuré : vérifiez ce qu’il mesure et sa période.',
     apiError_LIFE_GOAL_LIMIT_REACHED: 'Vous avez atteint le nombre maximal d’objectifs. Retirez-en un pour en fixer un autre.',
+    apiError_LIFE_DASHBOARD_NOT_FOUND: 'Ce tableau de bord n’existe plus.',
+    apiError_LIFE_DASHBOARD_LIMIT_REACHED: 'Vous avez atteint le nombre maximal de tableaux de bord. Supprimez-en un pour en ajouter un autre.',
+    apiError_LIFE_WIDGET_NOT_FOUND: 'Ce widget n’est plus sur le tableau de bord.',
+    apiError_LIFE_WIDGET_LIMIT_REACHED: 'Ce tableau de bord contient autant de widgets que possible. Retirez-en un pour en ajouter un autre.',
+    apiError_LIFE_WIDGET_INVALID: 'Ce widget ne peut pas afficher cela : vérifiez sa mesure ou son journal, son graphique et ses périodes.',
   },
   es: {
     apiError_LIFE_AREA_NOT_FOUND: 'Este ámbito ya no existe.',
@@ -220,5 +235,10 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_GOAL_NOT_FOUND: 'Este objetivo ya no existe.',
     apiError_LIFE_GOAL_INVALID: 'Este objetivo no se puede medir: revisa qué mide y su periodo.',
     apiError_LIFE_GOAL_LIMIT_REACHED: 'Has alcanzado el máximo de objetivos. Deja uno para fijar otro.',
+    apiError_LIFE_DASHBOARD_NOT_FOUND: 'Este panel ya no existe.',
+    apiError_LIFE_DASHBOARD_LIMIT_REACHED: 'Has alcanzado el máximo de paneles. Elimina uno para añadir otro.',
+    apiError_LIFE_WIDGET_NOT_FOUND: 'Este widget ya no está en el panel.',
+    apiError_LIFE_WIDGET_LIMIT_REACHED: 'Este panel tiene todos los widgets que puede. Quita uno para añadir otro.',
+    apiError_LIFE_WIDGET_INVALID: 'Este widget no puede mostrar eso: revisa su métrica o registro, su gráfico y sus periodos.',
   },
 };

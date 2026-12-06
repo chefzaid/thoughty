@@ -16,6 +16,8 @@ interface LifeGoalCardProps {
   readonly language: Language;
   readonly onEdit?: () => void;
   readonly onDelete?: () => void;
+  /** The name's heading level: 3 on the goals page, 4 in a dashboard's widget. */
+  readonly level?: 3 | 4;
   readonly t: TranslationFunction;
 }
 
@@ -32,7 +34,8 @@ const STATE_ICONS: Record<LifeGoalProgress['state'], string> = {
  * One goal: what it measures and aims for, a bar of its progress with the numbers, where it stands, and a gentle word
  * when it is not where it aims. Quiet mode leaves the numbers and the bar out, and keeps where it stands in words.
  */
-function LifeGoalCard({ goal, topic, progress, today, language, onEdit, onDelete, t }: LifeGoalCardProps) {
+function LifeGoalCard({ goal, topic, progress, today, language, onEdit, onDelete, level = 3, t }: LifeGoalCardProps) {
+  const Heading = level === 3 ? 'h3' : 'h4';
   const quiet = useQuietMode();
   const id = useId();
   const name = goal.name ?? topicName(topic);
@@ -45,7 +48,7 @@ function LifeGoalCard({ goal, topic, progress, today, language, onEdit, onDelete
     <article className={`life-card life-goal ${accent}`} aria-labelledby={`${id}-name`}>
       <span className="life-card-icon" aria-hidden="true">{topic.log ? '📚' : '🎯'}</span>
       <div className="life-card-text">
-        <h3 id={`${id}-name`} className="life-goal-name">{name}</h3>
+        <Heading id={`${id}-name`} className="life-goal-name">{name}</Heading>
         <p className="life-muted privacy-text">{goal.name ? `${topicName(topic)} · ${sentence}` : sentence}</p>
         {showBar && (
           <progress

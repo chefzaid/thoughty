@@ -99,8 +99,8 @@ test.describe('Life tracking scores and charts', () => {
     // One metric's scores: facts, runs, chart and tables
     const facts = section.locator('.life-scores-facts');
     await expect(facts.getByRole('definition')).toHaveText([
-      '3.8 · Good', '2 · BadApril 2025', '5 · ExcellentMarch 2026', '5 months in a row, January 2026 to May 2026',
-      '2 months in a row, October 2025 to November 2025', '15', '1', '1',
+      '3.8 · Good', '2 · BadApril 2025', '5 · ExcellentMarch 2026', '4.0 · Good', '0.83', 'May 2026: your 4th best month of 15',
+      '5 months in a row, January 2026 to May 2026', '2 months in a row, October 2025 to November 2025', '15', '1', '1',
     ]);
     await expect(section.getByRole('img', { name: 'Happiness over time' })).toBeVisible();
     await expect(section.getByText('Before, as Happiness (Rating 1–10 · Monthly) until December 31, 2024, on another scale: its scores stay apart.')).toBeVisible();
@@ -121,7 +121,7 @@ test.describe('Life tracking scores and charts', () => {
     // Another metric, lower is better
     await section.getByLabel('Scores of').selectOption({ label: 'Stress' });
     await expect(section.getByRole('img', { name: 'Stress over time' })).toBeVisible();
-    await expect(facts.getByRole('definition').nth(3)).toHaveText('4 months in a row, January 2026 to April 2026');
+    await expect(facts.locator('div').filter({ hasText: 'Best run' }).getByRole('definition')).toHaveText('4 months in a row, January 2026 to April 2026');
 
     // A value saved changes the scores at once: December 2025 is no longer missing
     await page.getByRole('textbox', { name: 'Happiness, December 2025', exact: true }).fill('1');
@@ -134,9 +134,9 @@ test.describe('Life tracking scores and charts', () => {
     await openScores(page, 'fr', { theme: 'light', quietMode: true });
     const section = page.getByRole('region', { name: 'Scores et graphiques' });
     await expect(rowOf(page, 'Moyennes', 'Bonheur').getByRole('cell').first()).toHaveText('3,8 · Bon');
-    await expect(section.locator('.life-scores-facts').getByRole('term')).toHaveText(['Moyenne', 'Plus bas', 'Plus haut', 'Meilleure série', 'Pire série']);
-    await expect(tableOf(page, 'Bonheur par année').getByRole('columnheader')).toHaveText(['Année', 'Moyenne', 'Plus bas', 'Plus haut']);
-    await expect(section.locator('.life-scores-facts').getByRole('definition').nth(3)).toHaveText('5 mois d’affilée, de janvier 2026 à mai 2026');
+    await expect(section.locator('.life-scores-facts').getByRole('term')).toHaveText(['Moyenne', 'Plus bas', 'Plus haut', 'Médiane', 'Écart type', 'Meilleure série', 'Pire série']);
+    await expect(tableOf(page, 'Bonheur par année').getByRole('columnheader')).toHaveText(['Année', 'Moyenne', 'Médiane', 'Plus bas', 'Plus haut']);
+    await expect(section.locator('.life-scores-facts div').filter({ hasText: 'Meilleure série' }).getByRole('definition')).toHaveText('5 mois d’affilée, de janvier 2026 à mai 2026');
     await expect(page.getByText('Moins bien', { exact: true })).toBeVisible();
     await expect(section.getByRole('img', { name: 'Bonheur au fil du temps' })).toBeVisible();
     await expectAccessible(page);

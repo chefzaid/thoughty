@@ -43,6 +43,8 @@ the names it lists).
 | wishlist (a log item's status) | envie | deseo |
 | goal, target (Life tracking) | objectif, cible | objetivo, meta |
 | habit, check off, week's program | habitude, cocher, programme de la semaine | hábito, marcar, programa de la semana |
+| dashboard, widget, arrange (Life tracking) | tableau de bord, widget, organiser | panel, widget, organizar |
+| area score, life score, wheel of life, weight | score du domaine, score de vie, roue de la vie, poids | puntuación del ámbito, puntuación vital, rueda de la vida, peso |
 | recycle bin | corbeille | papelera |
 | feed, public feed | fil public | feed, feed público |
 | Following (feed tab) | Abonnements | Siguiendo |

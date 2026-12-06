@@ -24,6 +24,7 @@ import StatsMoodPanel from './StatsMoodPanel';
 import StatsMoodTags from './StatsMoodTags';
 import StatsGoalPanel from './StatsGoalPanel';
 import StatsLifeGoalsPanel from './StatsLifeGoalsPanel';
+import StatsLifeRecordsPanel from './StatsLifeRecordsPanel';
 import StatsPagination from './StatsPagination';
 import StatsBarChart, { type StatsChartPoint } from './StatsBarChart';
 import StatsSummaryCards from './StatsSummaryCards';
@@ -403,6 +404,7 @@ function Stats({ theme, t, diaryId, diaryName, onOpenJournalDay, onOpenJournalTa
                     onOpenEntry={onOpenEntry}
                     onOpenJournalDay={onOpenJournalDay}
                 />
+                {!quiet && lifeErp && lifeTracking && <StatsLifeRecordsPanel themeClass={themeClass} language={uiLanguage} t={t} />}
 
                 {hasEntries && (
                     <StatsCorrelationGraph

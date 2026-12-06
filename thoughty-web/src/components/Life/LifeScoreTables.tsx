@@ -5,7 +5,7 @@ import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 import { lifeOptions, TREND_MARKS, type LifeWords } from './lifeCells';
 import { hasAverage, type LifeSeries, type LifeSummary } from './lifeStats';
-import { extremeProps, headlineText, shareText } from './lifeStatsFormat';
+import { averageText, extremeProps, headlineText, lifePeriodText, shareText } from './lifeStatsFormat';
 import { lifeNumberFormat } from './lifeValues';
 
 /** The most scores a table of shares has a column for (a rating from 0 to 10, say); longer scales have none. */
@@ -47,14 +47,18 @@ interface TableProps {
   readonly t: TranslationFunction;
 }
 
-/** A series' scores year by year: the average (or the option chosen most), lowest and highest, and what was recorded. */
-export function LifeYearTable({ series, caption, words, language, quiet, t }: TableProps) {
+/**
+ * A series' scores year by year, or quarter by quarter (`by`): the average (or the option chosen most), the median, the
+ * lowest and highest, and what was recorded. The quarters leave out the all-time row the years end with.
+ */
+export function LifeYearTable({ series, caption, words, language, quiet, t, by = 'year' }: TableProps & { readonly by?: 'year' | 'quarter' }) {
   const { metric } = series;
   const count = lifeNumberFormat(language);
   const numbers = hasAverage(metric);
   const cell = (summary: LifeSummary) => (
     <>
       <td><LifeScore text={headlineText(metric, summary, words, language, t)} t={t} /></td>
+      {numbers && <td><LifeScore text={summary.median === null ? null : averageText(metric, summary.median, words, language, t)} t={t} /></td>}
       {numbers && <td><LifeScore {...extremeProps(metric, summary.lowest, words, language, t)} t={t} /></td>}
       {numbers && <td><LifeScore {...extremeProps(metric, summary.highest, words, language, t)} t={t} /></td>}
       {!quiet && <td>{count(summary.count)}</td>}
@@ -68,8 +72,9 @@ export function LifeYearTable({ series, caption, words, language, quiet, t }: Ta
         <caption>{caption}</caption>
         <thead>
           <tr>
-            <th scope="col">{t('lifeYear')}</th>
+            <th scope="col">{t(by === 'year' ? 'lifeYear' : 'lifeScoresQuarter')}</th>
             <th scope="col">{t(numbers ? 'lifeScoresAverage' : 'lifeScoresMostOften')}</th>
+            {numbers && <th scope="col">{t('lifeScoresMedian')}</th>}
             {numbers && <th scope="col">{t('lifeScoresLowest')}</th>}
             {numbers && <th scope="col">{t('lifeScoresHighest')}</th>}
             {!quiet && <th scope="col">{t('lifeScoresValues')}</th>}
@@ -78,8 +83,11 @@ export function LifeYearTable({ series, caption, words, language, quiet, t }: Ta
           </tr>
         </thead>
         <tbody>
-          {series.years.map((year) => <tr key={year.year}><th scope="row">{year.year}</th>{cell(year)}</tr>)}
-          <tr><th scope="row">{t('lifeScoresAllTime')}</th>{cell(series.allTime)}</tr>
+          {by === 'year' && series.years.map((year) => <tr key={year.year}><th scope="row">{year.year}</th>{cell(year)}</tr>)}
+          {by === 'quarter' && series.quarters.map((quarter) => (
+            <tr key={quarter.quarter}><th scope="row">{lifePeriodText('quarter', quarter.quarter, language, t)}</th>{cell(quarter)}</tr>
+          ))}
+          {by === 'year' && <tr><th scope="row">{t('lifeScoresAllTime')}</th>{cell(series.allTime)}</tr>}
         </tbody>
       </table>
     </LifeTableScroll>

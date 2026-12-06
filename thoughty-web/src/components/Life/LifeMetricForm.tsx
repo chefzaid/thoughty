@@ -8,11 +8,13 @@ import LifeDatesFields from './LifeDatesFields';
 import LifeFormulaField from './LifeFormulaField';
 import LifeLogFeedFields from './LifeLogFeedFields';
 import LifeMetricPlanFields from './LifeMetricPlanFields';
+import LifeScoreWeightField from './LifeScoreWeightField';
 import LifeMetricTypeFields from './LifeMetricTypeFields';
 import { FREQUENCY_KEYS, LIFE_TYPE_KEYS } from './lifeMetricSummary';
 import { canRollUp, LIFE_ROLLUPS } from './lifeRollups';
 import type { LifeSourceLog } from './lifeSources';
 import {
+  canBeScored,
   hasDirection,
   METRIC_HELP_MAX_LENGTH,
   METRIC_NAME_MAX_LENGTH,
@@ -216,6 +218,7 @@ function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras 
           register={(element) => { firstFieldOf.current.target = element; }}
           t={t}
         />
+        {canBeScored(fields) && <LifeScoreWeightField id={id} of="metric" value={fields.scoreWeight} onChange={(weight) => set('scoreWeight', weight)} t={t} />}
         <label className="life-field life-field--full" htmlFor={`${id}-help`}>
           <span>{t('lifeMetricHelpText')}</span>
           <textarea

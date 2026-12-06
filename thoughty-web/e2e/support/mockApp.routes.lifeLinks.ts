@@ -189,11 +189,11 @@ function mockCheckIn({ state }: RouteContext, today: string): Schemas['LifeCheck
   const ids = new Set(metrics.map((metric) => metric.id));
   const detail = (metric: (typeof metrics)[number]) => ({
     startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null,
-    rollup: null, logId: null, logFieldId: null, target: null, habit: false, plannedDays: [], ...metric,
+    rollup: null, logId: null, logFieldId: null, target: null, habit: false, plannedDays: [], scoreWeight: 1, ...metric,
     valueCount: state.life.values.filter((value) => value.metricId === metric.id).length, replacedByMetricId: null,
   });
   return {
-    areas: areas.map((area) => ({ startsOn: null, endsOn: null, eraId: null, diaryId: null, tags: [], ...area, metricCount: 0 })),
+    areas: areas.map((area) => ({ startsOn: null, endsOn: null, eraId: null, diaryId: null, tags: [], scoreWeight: 1, ...area, metricCount: 0 })),
     metrics: metrics.map(detail),
     values: state.life.values.filter((value) => ids.has(value.metricId) && value.period.slice(0, 4) >= since).map((value) => ({ ...value, counted: false })),
     links: linksOf(state, ids).filter((link) => (link.period ?? '').slice(0, 4) >= since),

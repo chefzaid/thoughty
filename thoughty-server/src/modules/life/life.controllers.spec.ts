@@ -1,4 +1,5 @@
 import { LifeAreasController } from './life-areas.controller';
+import { LifeDashboardsController } from './life-dashboards.controller';
 import { LifeGoalsController } from './life-goals.controller';
 import { LifeLinksController } from './life-links.controller';
 import { LifeLogsController } from './life-logs.controller';
@@ -170,5 +171,28 @@ describe('Life ERP controllers', () => {
     expect(goals.create).toHaveBeenCalledWith(7, goal);
     expect(goals.update).toHaveBeenCalledWith(7, 4, { target: 3 });
     expect(goals.delete).toHaveBeenCalledWith(7, 4);
+  });
+
+  it('passes the writer and the request to the dashboards and their widgets', async () => {
+    const names = ['list', 'create', 'reorder', 'rename', 'delete', 'addWidget', 'reorderWidgets', 'updateWidget', 'deleteWidget'] as const;
+    const dashboards = Object.fromEntries(names.map((name) => [name, jest.fn().mockResolvedValue(name)])) as Record<(typeof names)[number], jest.Mock>;
+    const controller = new LifeDashboardsController(dashboards as never);
+
+    await expect(controller.list(user)).resolves.toBe('list');
+    await expect(controller.create(user, { name: 'Overview' })).resolves.toBe('create');
+    await expect(controller.reorder(user, { ids: [3, 2] })).resolves.toBe('reorder');
+    await expect(controller.rename(user, 2, { name: 'Life' })).resolves.toBe('rename');
+    await expect(controller.delete(user, 2)).resolves.toBe('delete');
+    await expect(controller.addWidget(user, 2, { kind: 'goals' })).resolves.toBe('addWidget');
+    await expect(controller.reorderWidgets(user, 2, { ids: [6, 5] })).resolves.toBe('reorderWidgets');
+    await expect(controller.updateWidget(user, 5, { chart: 'bar' })).resolves.toBe('updateWidget');
+    await expect(controller.deleteWidget(user, 5)).resolves.toBe('deleteWidget');
+    expect(dashboards.create).toHaveBeenCalledWith(7, { name: 'Overview' });
+    expect(dashboards.reorder).toHaveBeenCalledWith(7, [3, 2]);
+    expect(dashboards.rename).toHaveBeenCalledWith(7, 2, { name: 'Life' });
+    expect(dashboards.addWidget).toHaveBeenCalledWith(7, 2, { kind: 'goals' });
+    expect(dashboards.reorderWidgets).toHaveBeenCalledWith(7, 2, [6, 5]);
+    expect(dashboards.updateWidget).toHaveBeenCalledWith(7, 5, { chart: 'bar' });
+    expect(dashboards.deleteWidget).toHaveBeenCalledWith(7, 5);
   });
 });

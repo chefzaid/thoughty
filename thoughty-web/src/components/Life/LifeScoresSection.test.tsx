@@ -121,7 +121,8 @@ describe('LifeScoresSection', () => {
     expect(within(averages).getAllByRole('row')[3]).toHaveTextContent('Weight (kg)80.5 kg—No data80.5 kg');
 
     expect(screen.getAllByRole('definition').map((item) => item.textContent)).toEqual([
-      '4.2 · Good', '3November 2025', '5 · ExcellentApril 2026', '—No data', '2 months in a row, November 2025 to December 2025', '5', '1', '0',
+      '4.2 · Good', '3November 2025', '5 · ExcellentApril 2026', '4.0 · Good', '0.75', 'April 2026: your best month of 5',
+      '—No data', '2 months in a row, November 2025 to December 2025', '5', '1', '0',
     ]);
     expect(screen.getByRole('img', { name: 'Happiness over time' })).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Share of periods at each value: Happiness' })).toBeInTheDocument();
@@ -139,10 +140,22 @@ describe('LifeScoresSection', () => {
     expect(screen.queryByLabelText('Scale')).not.toBeInTheDocument();
   });
 
-  it('leaves out the counts in quiet mode', () => {
+  it('leaves out the counts and the records in quiet mode', () => {
     renderSection({ wrapper: QuietModeOn });
     expect(screen.queryByText('Values')).not.toBeInTheDocument();
-    expect(within(screen.getByRole('table', { name: 'Happiness by year' })).getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Year', 'Average', 'Lowest', 'Highest']);
+    expect(screen.queryByText('Latest record')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('table', { name: 'Happiness by year' })).getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Year', 'Average', 'Median', 'Lowest', 'Highest']);
+  });
+
+  it('scores a metric quarter by quarter, and draws its moving average when asked', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderSection();
+
+    const quarters = screen.getByRole('table', { name: 'Happiness by quarter' });
+    expect(within(quarters).getAllByRole('rowheader').map((header) => header.textContent)).toEqual(['Quarter 4 2025', 'Quarter 1 2026', 'Quarter 2 2026']);
+    await user.selectOptions(screen.getByLabelText('Moving average'), '3');
+    expect(screen.getByRole('img', { name: 'Happiness over time' }).getAttribute('aria-describedby')).toBeTruthy();
+    expect(screen.getAllByText('Moving average (3 periods)').length).toBeGreaterThan(0);
   });
 
   it('chooses among the scales the area’s metrics share, and says when there is nothing to score', async () => {

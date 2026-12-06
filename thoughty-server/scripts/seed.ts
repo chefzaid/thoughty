@@ -44,6 +44,7 @@ import { createAssetUploader, createSeedAsset } from './lib/seed-assets';
 import { insertSessionsAndSocialData } from './lib/seed-social';
 import { insertMemoir } from './lib/seed-memoir';
 import { buildLifeSeed, countLifeValues, findInvalidLifeValues, insertLife } from './lib/seed-life';
+import { insertLifeDashboards } from './lib/seed-life-dashboards';
 import { insertLifeGoals } from './lib/seed-life-goals';
 import { countLifeLogItems } from './lib/seed-life-logs';
 
@@ -421,6 +422,7 @@ async function seed(): Promise<void> {
                 log.success(`Started the guided memoir with ${memoirAnswers} answered questions`);
                 await insertLife(lifeSeed);
                 await insertLifeGoals(today);
+                await insertLifeDashboards();
                 log.success(`Set up Life tracking with ${lifeSeed.areas.length} areas, ${countLifeValues(lifeSeed)} values and ${countLifeLogItems(lifeSeed.logs)} log items`);
             }
             return userId;

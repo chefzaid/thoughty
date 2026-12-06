@@ -188,6 +188,11 @@ export const API_ERROR_MESSAGES = {
   LIFE_GOAL_NOT_FOUND: 'Goal not found',
   LIFE_GOAL_INVALID: 'This goal cannot be measured: check what it measures and its span',
   LIFE_GOAL_LIMIT_REACHED: 'Goal limit reached',
+  LIFE_DASHBOARD_NOT_FOUND: 'Dashboard not found',
+  LIFE_DASHBOARD_LIMIT_REACHED: 'Dashboard limit reached',
+  LIFE_WIDGET_NOT_FOUND: 'Widget not found',
+  LIFE_WIDGET_LIMIT_REACHED: 'This dashboard holds as many widgets as it can',
+  LIFE_WIDGET_INVALID: 'This widget cannot show that: check its metric or log, its chart and its periods',
 
   // Imported calendars.
   CALENDAR_FILE_INVALID: 'This file is not a calendar (.ics)',

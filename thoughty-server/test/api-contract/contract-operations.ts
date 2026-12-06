@@ -394,6 +394,12 @@ export const CONTRACT_SUITES = {
   'life-values-batch': ['PUT /api/life/values'],
   // Life ERP slice 12: goals on metrics and logs (targets, habits and the typical week are on the metrics' routes)
   'life-goals': ['GET /api/life/goals', 'POST /api/life/goals', 'PATCH /api/life/goals/{id}', 'DELETE /api/life/goals/{id}'],
+  // Life ERP slice 13: dashboards and their widgets (the score weights are on the areas' and metrics' routes)
+  'life-dashboards': [
+    'GET /api/life/dashboards', 'POST /api/life/dashboards', 'PUT /api/life/dashboards/order', 'PATCH /api/life/dashboards/{id}',
+    'DELETE /api/life/dashboards/{id}', 'POST /api/life/dashboards/{id}/widgets', 'PUT /api/life/dashboards/{id}/widgets/order',
+    'PATCH /api/life/widgets/{id}', 'DELETE /api/life/widgets/{id}',
+  ],
   // The writer's time zone and week start (ADR 0030), chosen and reported by the device
   'writers-calendar': ['GET /api/config/calendar', 'PUT /api/config/calendar', 'PUT /api/config/calendar/device'],
   calendar: ['GET /api/calendar', 'GET /api/calendar/events', 'GET /api/calendar/days', 'POST /api/calendar/import', 'DELETE /api/calendar'],

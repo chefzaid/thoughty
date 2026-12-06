@@ -22,13 +22,14 @@ interface DownloadQueryRunner {
  * of other areas (all in this download), and a log metric carries the log and field it reads (`logId`, `logFieldId`,
  * a log and a field of this download) and only the values typed by hand in its `values` (the fed ones come from the log).
  * Since slice 12, a metric carries its `target`, whether it is a `habit`, and the days of the week its typical week plans
- * it on (`plannedDays`, 1 for Monday to 7 for Sunday).
+ * it on (`plannedDays`, 1 for Monday to 7 for Sunday). Since slice 13, areas and metrics carry how much they count in
+ * the life score and their area's score (`scoreWeight`, 0 to 10).
  */
 export async function collectLifeErpForDownload(runner: DownloadQueryRunner, userId: number) {
   return (await runner.query(
     `SELECT a.id, a.name, a.icon, a.color, a.description, a.position, a.archived_at AS "archivedAt",
             to_char(a.starts_on, 'YYYY-MM-DD') AS "startsOn", to_char(a.ends_on, 'YYYY-MM-DD') AS "endsOn", a.era_id AS "eraId",
-            a.diary_id AS "diaryId", a.tags, a.created_at AS "createdAt", a.updated_at AS "updatedAt",
+            a.diary_id AS "diaryId", a.tags, a.score_weight AS "scoreWeight", a.created_at AS "createdAt", a.updated_at AS "updatedAt",
             (SELECT COALESCE(json_agg(json_build_object('id', s.id, 'name', s.name, 'position', s.position, 'createdAt', s.created_at)
                                       ORDER BY s.position, s.id), '[]'::json)
                FROM life_sub_areas s WHERE s.area_id = a.id) AS "subAreas",
@@ -40,7 +41,7 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
                       'replacesMetricId', m.replaces_metric_id, 'checkIn', m.check_in,
                       'counterTags', m.counter_tags, 'counterPersonIds', m.counter_person_ids, 'counterGroups', m.counter_groups,
                       'formula', m.formula, 'rollup', m.rollup, 'logId', m.log_id, 'logFieldId', m.log_field_id,
-                      'target', m.target, 'habit', m.habit, 'plannedDays', m.planned_days,
+                      'target', m.target, 'habit', m.habit, 'plannedDays', m.planned_days, 'scoreWeight', m.score_weight,
                       'createdAt', m.created_at, 'updatedAt', m.updated_at,
                       'notes', (SELECT COALESCE(json_agg(json_build_object(
                                          'periodStart', to_char(n.period_start, 'YYYY-MM-DD'), 'entryId', n.entry_id, 'createdAt', n.created_at)
@@ -125,21 +126,37 @@ export async function collectLifeGoalsForDownload(runner: DownloadQueryRunner, u
   )) as Array<Record<string, unknown>>;
 }
 
+/** The writer's dashboards for their data download, in their order: each with its widgets in theirs, and what each shows. */
+export async function collectLifeDashboardsForDownload(runner: DownloadQueryRunner, userId: number) {
+  return (await runner.query(
+    `SELECT d.id, d.name, d.position, d.created_at AS "createdAt", d.updated_at AS "updatedAt",
+            (SELECT COALESCE(json_agg(json_build_object(
+                      'id', w.id, 'kind', w.kind, 'metricId', w.metric_id, 'logId', w.log_id, 'chart', w.chart, 'span', w.span,
+                      'position', w.position, 'createdAt', w.created_at, 'updatedAt', w.updated_at)
+                    ORDER BY w.position, w.id), '[]'::json)
+               FROM life_dashboard_widgets w WHERE w.dashboard_id = d.id) AS widgets
+       FROM life_dashboards d WHERE d.user_id = $1 ORDER BY d.position, d.id`,
+    [userId],
+  )) as Array<Record<string, unknown>>;
+}
+
 /**
  * Everything of Life tracking's for the writer's data download (ADR 0029), under the keys the download gives them:
  * - `lifeErp`: areas, sub-areas, metrics and their values, and logs with their items;
  * - `lifeErpScales`: the scale presets ratings share;
  * - `lifeCheckInReminder` (slice 7): its hour, zone, email and devices switches;
  * - `lifeCheckInReflections` (slice 8): each entry kept with the day of its check-in;
- * - `lifeErpGoals` (slice 12): the goals on metrics and logs.
+ * - `lifeErpGoals` (slice 12): the goals on metrics and logs;
+ * - `lifeErpDashboards` (slice 13): the dashboards and their widgets.
  */
 export async function collectLifeForDownload(runner: DownloadQueryRunner, userId: number) {
-  const [lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals] = await Promise.all([
+  const [lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals, lifeErpDashboards] = await Promise.all([
     collectLifeErpForDownload(runner, userId),
     collectLifeScalesForDownload(runner, userId),
     collectLifeCheckInReminderForDownload(runner, userId),
     collectLifeCheckInReflectionsForDownload(runner, userId),
     collectLifeGoalsForDownload(runner, userId),
+    collectLifeDashboardsForDownload(runner, userId),
   ]);
-  return { lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals };
+  return { lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals, lifeErpDashboards };
 }

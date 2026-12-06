@@ -10,6 +10,8 @@ vi.mock('../components/Life/LifeSetupPage', () => ({ default: () => <p>setup</p>
 vi.mock('../components/Life/LifeCheckInPage', () => ({ default: () => <p>check-in</p> }));
 vi.mock('../components/Life/LifeImportPage', () => ({ default: () => <p>import</p> }));
 vi.mock('../components/Life/LifeGoalsPage', () => ({ default: () => <p>goals</p> }));
+vi.mock('../components/Life/LifeDashboardPage', () => ({ default: () => <p>dashboards</p> }));
+vi.mock('../components/Life/LifeScoresPage', () => ({ default: () => <p>area scores</p> }));
 vi.mock('../components/Life/LifeAreaPage', () => ({ default: ({ areaId }: { areaId: number }) => <p>area {areaId}</p> }));
 
 const t = (key: string) => key;
@@ -24,6 +26,8 @@ function renderAt(path: string, props: { tracking?: boolean; ready?: boolean } =
           <Route path="/life/check-in" element={<LifeRoute tracking ready checkIn t={t} {...props} />} />
           <Route path="/life/import" element={<LifeRoute tracking ready spreadsheet t={t} {...props} />} />
           <Route path="/life/goals" element={<LifeRoute tracking ready goals t={t} {...props} />} />
+          <Route path="/life/dashboard" element={<LifeRoute tracking ready dashboard t={t} {...props} />} />
+          <Route path="/life/scores" element={<LifeRoute tracking ready scores t={t} {...props} />} />
           <Route path="/life/:areaId" element={<LifeRoute tracking ready t={t} {...props} />} />
           <Route path="/journal" element={<p>journal</p>} />
         </Routes>
@@ -51,6 +55,16 @@ describe('LifeRoute', () => {
   it('opens the check-in at /life/check-in, and leads it to the journal while Life tracking is off', () => {
     renderAt('/life/check-in');
     expect(screen.getByText('check-in')).toBeInTheDocument();
+  });
+
+  it('opens the dashboards at /life/dashboard', () => {
+    renderAt('/life/dashboard');
+    expect(screen.getByText('dashboards')).toBeInTheDocument();
+  });
+
+  it('opens the area scores and the wheel of life at /life/scores', () => {
+    renderAt('/life/scores');
+    expect(screen.getByText('area scores')).toBeInTheDocument();
   });
 
   it('opens the goals, habits and week program at /life/goals', () => {

@@ -1,4 +1,4 @@
-import { collectLifeCheckInReflectionsForDownload, collectLifeErpForDownload, collectLifeForDownload, collectLifeGoalsForDownload, collectLifeScalesForDownload } from './life-download';
+import { collectLifeCheckInReflectionsForDownload, collectLifeDashboardsForDownload, collectLifeErpForDownload, collectLifeForDownload, collectLifeGoalsForDownload, collectLifeScalesForDownload } from './life-download';
 
 describe('collectLifeErpForDownload', () => {
   it('reads every area of the writer with its sub-areas, metrics and their values', async () => {
@@ -39,7 +39,8 @@ describe('collectLifeErpForDownload', () => {
     expect(runner.query.mock.calls[0][0]).toContain("'counterTags', m.counter_tags, 'counterPersonIds', m.counter_person_ids, 'counterGroups', m.counter_groups");
     expect(runner.query.mock.calls[0][0]).toContain("'formula', m.formula");
     expect(runner.query.mock.calls[0][0]).toContain("'rollup', m.rollup, 'logId', m.log_id, 'logFieldId', m.log_field_id");
-    expect(runner.query.mock.calls[0][0]).toContain("'target', m.target, 'habit', m.habit, 'plannedDays', m.planned_days");
+    expect(runner.query.mock.calls[0][0]).toContain("'target', m.target, 'habit', m.habit, 'plannedDays', m.planned_days, 'scoreWeight', m.score_weight");
+    expect(runner.query.mock.calls[0][0]).toContain('a.score_weight AS "scoreWeight"');
 
     await expect(collectLifeCheckInReflectionsForDownload(runner, 7)).resolves.toEqual([]);
     const [sql, parameters] = runner.query.mock.calls[1] as [string, unknown[]];
@@ -63,7 +64,19 @@ describe('collectLifeErpForDownload', () => {
     await expect(collectLifeGoalsForDownload(runner, 7)).resolves.toBe(goals);
     expect(runner.query).toHaveBeenCalledWith(expect.stringContaining('FROM life_goals WHERE user_id = $1 ORDER BY id'), [7]);
     await expect(collectLifeForDownload(runner, 7)).resolves.toEqual({
-      lifeErp: [], lifeErpScales: [], lifeCheckInReminder: null, lifeCheckInReflections: [], lifeErpGoals: goals,
+      lifeErp: [], lifeErpScales: [], lifeCheckInReminder: null, lifeCheckInReflections: [], lifeErpGoals: goals, lifeErpDashboards: [],
     });
+  });
+
+  it('reads the writer’s dashboards in their order, each with its widgets in theirs', async () => {
+    const dashboards = [{ id: 2, name: 'Overview', widgets: [{ id: 5, kind: 'scores', chart: 'line', span: 'month' }] }];
+    const runner = { query: jest.fn().mockResolvedValue(dashboards) };
+
+    await expect(collectLifeDashboardsForDownload(runner, 7)).resolves.toBe(dashboards);
+    const [sql, parameters] = runner.query.mock.calls[0] as [string, unknown[]];
+    expect(sql).toContain('FROM life_dashboards d WHERE d.user_id = $1 ORDER BY d.position, d.id');
+    expect(sql).toContain('FROM life_dashboard_widgets w WHERE w.dashboard_id = d.id');
+    expect(sql).toContain("'metricId', w.metric_id, 'logId', w.log_id, 'chart', w.chart, 'span', w.span");
+    expect(parameters).toEqual([7]);
   });
 });

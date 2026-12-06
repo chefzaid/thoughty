@@ -4387,6 +4387,111 @@ export interface paths {
         patch: operations["LifeGoalsController_update"];
         trace?: never;
     };
+    "/api/life/dashboards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The writer’s dashboards in their order, each with its widgets in theirs; what they show is worked out from the values */
+        get: operations["LifeDashboardsController_list"];
+        put?: never;
+        /** Add a dashboard, last in the order, with its first widgets if given */
+        post: operations["LifeDashboardsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/dashboards/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put the writer’s dashboards in a new order */
+        put: operations["LifeDashboardsController_reorder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/dashboards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a dashboard with its widgets; what they showed stays as it is */
+        delete: operations["LifeDashboardsController_delete"];
+        options?: never;
+        head?: never;
+        /** Rename a dashboard */
+        patch: operations["LifeDashboardsController_rename"];
+        trace?: never;
+    };
+    "/api/life/dashboards/{id}/widgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a widget to a dashboard, last in its order */
+        post: operations["LifeDashboardsController_addWidget"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/dashboards/{id}/widgets/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put a dashboard’s widgets in a new order */
+        put: operations["LifeDashboardsController_reorderWidgets"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/widgets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a widget off its dashboard */
+        delete: operations["LifeDashboardsController_deleteWidget"];
+        options?: never;
+        head?: never;
+        /** Change a widget; naming a new kind replaces what it shows */
+        patch: operations["LifeDashboardsController_updateWidget"];
+        trace?: never;
+    };
     "/api/life/check-in/reminder": {
         parameters: {
             query?: never;
@@ -16443,6 +16548,7 @@ export interface components {
          *       "tags": [
          *         "sport"
          *       ],
+         *       "scoreWeight": 1,
          *       "archived": false,
          *       "metricCount": 4,
          *       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -16494,6 +16600,11 @@ export interface components {
              *     ]
              */
             tags: string[];
+            /**
+             * @description How much the area counts in the life score, from 0 (left out) to 10
+             * @example 1
+             */
+            scoreWeight: number;
             /** @example false */
             archived: boolean;
             /**
@@ -16529,6 +16640,7 @@ export interface components {
          *           "tags": [
          *             "sport"
          *           ],
+         *           "scoreWeight": 1,
          *           "archived": false,
          *           "metricCount": 4,
          *           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -16560,7 +16672,8 @@ export interface components {
          *       "tags": [
          *         "sport",
          *         "sleep"
-         *       ]
+         *       ],
+         *       "scoreWeight": 1
          *     }
          */
         CreateLifeAreaDto: {
@@ -16608,6 +16721,11 @@ export interface components {
              *     ]
              */
             tags?: string[];
+            /**
+             * @description How much the area counts in the life score, from 0 (left out) to 10; 1 unless you say otherwise
+             * @example 1
+             */
+            scoreWeight?: number;
         };
         /**
          * @example {
@@ -16699,6 +16817,7 @@ export interface components {
          *       "target": null,
          *       "habit": false,
          *       "plannedDays": [],
+         *       "scoreWeight": 1,
          *       "archived": false,
          *       "valueCount": 24
          *     }
@@ -16837,6 +16956,11 @@ export interface components {
              * @example []
              */
             plannedDays: number[];
+            /**
+             * @description How much it counts in its area’s score, from 0 (left out) to 10
+             * @example 1
+             */
+            scoreWeight: number;
             /** @example false */
             archived: boolean;
             /**
@@ -16873,6 +16997,7 @@ export interface components {
          *         "tags": [
          *           "sport"
          *         ],
+         *         "scoreWeight": 1,
          *         "archived": false,
          *         "metricCount": 4,
          *         "createdAt": "2026-12-03T09:30:00.000Z",
@@ -16923,6 +17048,7 @@ export interface components {
          *           "target": null,
          *           "habit": false,
          *           "plannedDays": [],
+         *           "scoreWeight": 1,
          *           "archived": false,
          *           "valueCount": 24
          *         }
@@ -16955,6 +17081,7 @@ export interface components {
          *         "sport",
          *         "sleep"
          *       ],
+         *       "scoreWeight": 1,
          *       "archived": true
          *     }
          */
@@ -17003,6 +17130,11 @@ export interface components {
              *     ]
              */
             tags?: string[];
+            /**
+             * @description How much the area counts in the life score, from 0 (left out) to 10; 1 unless you say otherwise
+             * @example 1
+             */
+            scoreWeight?: number;
             /** @description True archives the area (its metrics and values are kept), false brings it back */
             archived?: boolean;
         };
@@ -17169,6 +17301,7 @@ export interface components {
          *           "target": null,
          *           "habit": false,
          *           "plannedDays": [],
+         *           "scoreWeight": 1,
          *           "archived": false,
          *           "valueCount": 24
          *         }
@@ -17251,7 +17384,8 @@ export interface components {
          *         1,
          *         3,
          *         5
-         *       ]
+         *       ],
+         *       "scoreWeight": 1
          *     }
          */
         CreateLifeMetricDto: {
@@ -17388,6 +17522,11 @@ export interface components {
              *     ]
              */
             plannedDays?: number[];
+            /**
+             * @description How much it counts in its area’s score, from 0 (left out) to 10; 1 unless you say otherwise. Only a metric on a scale with a better way has a score
+             * @example 1
+             */
+            scoreWeight?: number;
         };
         /**
          * @example {
@@ -17486,6 +17625,7 @@ export interface components {
          *         3,
          *         5
          *       ],
+         *       "scoreWeight": 1,
          *       "archived": true
          *     }
          */
@@ -17623,6 +17763,11 @@ export interface components {
              *     ]
              */
             plannedDays?: number[];
+            /**
+             * @description How much it counts in its area’s score, from 0 (left out) to 10; 1 unless you say otherwise. Only a metric on a scale with a better way has a score
+             * @example 1
+             */
+            scoreWeight?: number;
             /** @description True archives the metric (its values are kept), false tracks it again */
             archived?: boolean;
         };
@@ -17666,6 +17811,7 @@ export interface components {
          *         3,
          *         5
          *       ],
+         *       "scoreWeight": 1,
          *       "startsOn": "2019-03-01"
          *     }
          */
@@ -17793,6 +17939,11 @@ export interface components {
              */
             plannedDays?: number[];
             /**
+             * @description How much it counts in its area’s score, from 0 (left out) to 10; 1 unless you say otherwise. Only a metric on a scale with a better way has a score
+             * @example 1
+             */
+            scoreWeight?: number;
+            /**
              * Format: date
              * @description The first day the new definition applies; the metric it succeeds ends the day before
              * @example 2019-03-01
@@ -17837,6 +17988,7 @@ export interface components {
          *         "target": null,
          *         "habit": false,
          *         "plannedDays": [],
+         *         "scoreWeight": 1,
          *         "archived": false,
          *         "valueCount": 24
          *       },
@@ -17876,6 +18028,7 @@ export interface components {
          *         "target": null,
          *         "habit": false,
          *         "plannedDays": [],
+         *         "scoreWeight": 1,
          *         "archived": false,
          *         "valueCount": 24
          *       }
@@ -19593,6 +19746,7 @@ export interface components {
          *           "tags": [
          *             "sport"
          *           ],
+         *           "scoreWeight": 1,
          *           "archived": false,
          *           "metricCount": 4,
          *           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -19636,6 +19790,7 @@ export interface components {
          *           "target": null,
          *           "habit": false,
          *           "plannedDays": [],
+         *           "scoreWeight": 1,
          *           "archived": false,
          *           "valueCount": 24
          *         }
@@ -19936,6 +20091,226 @@ export interface components {
              * @example 2019-03-01
              */
             endsOn?: string | null;
+        };
+        /**
+         * @example {
+         *       "id": 5,
+         *       "dashboardId": 2,
+         *       "kind": "metric",
+         *       "metricId": 12,
+         *       "logId": null,
+         *       "chart": "line",
+         *       "span": null,
+         *       "position": 0
+         *     }
+         */
+        LifeWidgetResponseDto: {
+            /** @example 5 */
+            id: number;
+            /** @example 2 */
+            dashboardId: number;
+            /**
+             * @example metric
+             * @enum {string}
+             */
+            kind: "metric" | "latest" | "scores" | "wheel" | "log" | "goals" | "habits" | "activity" | "moods";
+            /** @example 12 */
+            metricId: number | null;
+            /** @example null */
+            logId: number | null;
+            /**
+             * @example line
+             * @enum {string|null}
+             */
+            chart: "line" | "bar" | "heatmap" | null;
+            /**
+             * @example null
+             * @enum {string|null}
+             */
+            span: "month" | "quarter" | "year" | null;
+            /**
+             * @description Its place on the dashboard, from 0
+             * @example 0
+             */
+            position: number;
+        };
+        /**
+         * @example {
+         *       "id": 2,
+         *       "name": "Overview",
+         *       "position": 0,
+         *       "widgets": [
+         *         {
+         *           "id": 5,
+         *           "dashboardId": 2,
+         *           "kind": "metric",
+         *           "metricId": 12,
+         *           "logId": null,
+         *           "chart": "line",
+         *           "span": null,
+         *           "position": 0
+         *         }
+         *       ]
+         *     }
+         */
+        LifeDashboardResponseDto: {
+            /** @example 2 */
+            id: number;
+            /** @example Overview */
+            name: string;
+            /**
+             * @description Its place among the writer’s dashboards, from 0
+             * @example 0
+             */
+            position: number;
+            /** @description In their order */
+            widgets: components["schemas"]["LifeWidgetResponseDto"][];
+        };
+        /**
+         * @example {
+         *       "dashboards": [
+         *         {
+         *           "id": 2,
+         *           "name": "Overview",
+         *           "position": 0,
+         *           "widgets": [
+         *             {
+         *               "id": 5,
+         *               "dashboardId": 2,
+         *               "kind": "metric",
+         *               "metricId": 12,
+         *               "logId": null,
+         *               "chart": "line",
+         *               "span": null,
+         *               "position": 0
+         *             }
+         *           ]
+         *         }
+         *       ],
+         *       "limit": 10,
+         *       "widgetLimit": 20
+         *     }
+         */
+        LifeDashboardListResponseDto: {
+            /** @description In the writer’s order */
+            dashboards: components["schemas"]["LifeDashboardResponseDto"][];
+            /**
+             * @description How many dashboards a writer keeps
+             * @example 10
+             */
+            limit: number;
+            /**
+             * @description How many widgets a dashboard holds
+             * @example 20
+             */
+            widgetLimit: number;
+        };
+        /**
+         * @example {
+         *       "kind": "metric",
+         *       "metricId": 12,
+         *       "logId": 12,
+         *       "chart": "line",
+         *       "span": "month"
+         *     }
+         */
+        CreateLifeWidgetDto: {
+            /**
+             * @description A metric’s chart (`metric`) or latest value (`latest`), the area and life scores (`scores`), the wheel of life (`wheel`), a log’s latest items (`log`), the goals, the habits’ streaks, or the journal’s writing activity and moods
+             * @example metric
+             * @enum {string}
+             */
+            kind: "metric" | "latest" | "scores" | "wheel" | "log" | "goals" | "habits" | "activity" | "moods";
+            /**
+             * @description A metric of yours holding numbers, for a `metric` or `latest` widget; null for the other kinds
+             * @example 12
+             */
+            metricId?: number | null;
+            /**
+             * @description A log of yours, for a `log` widget; null for the other kinds
+             * @example 12
+             */
+            logId?: number | null;
+            /**
+             * @description How a `metric` or `scores` widget draws: lines, bars, or a heatmap (a metric tracked quarterly or more often); null for the other kinds
+             * @example line
+             * @enum {string|null}
+             */
+            chart?: "line" | "bar" | "heatmap" | null;
+            /**
+             * @description The periods a `scores` widget reads (the last 12 months, the last 8 quarters, or every year) and a `wheel` widget compares (this one and the one before); null for the other kinds
+             * @example month
+             * @enum {string|null}
+             */
+            span?: "month" | "quarter" | "year" | null;
+        };
+        /**
+         * @example {
+         *       "name": "Overview",
+         *       "widgets": [
+         *         {
+         *           "kind": "metric",
+         *           "metricId": 12,
+         *           "logId": 12,
+         *           "chart": "line",
+         *           "span": "month"
+         *         }
+         *       ]
+         *     }
+         */
+        CreateLifeDashboardDto: {
+            /** @example Overview */
+            name: string;
+            /** @description Its first widgets, in their order */
+            widgets?: components["schemas"]["CreateLifeWidgetDto"][];
+        };
+        /**
+         * @example {
+         *       "name": "Money"
+         *     }
+         */
+        UpdateLifeDashboardDto: {
+            /** @example Money */
+            name: string;
+        };
+        /**
+         * @example {
+         *       "kind": "metric",
+         *       "metricId": 12,
+         *       "logId": 12,
+         *       "chart": "line",
+         *       "span": "month"
+         *     }
+         */
+        UpdateLifeWidgetDto: {
+            /**
+             * @description A metric’s chart (`metric`) or latest value (`latest`), the area and life scores (`scores`), the wheel of life (`wheel`), a log’s latest items (`log`), the goals, the habits’ streaks, or the journal’s writing activity and moods
+             * @example metric
+             * @enum {string}
+             */
+            kind?: "metric" | "latest" | "scores" | "wheel" | "log" | "goals" | "habits" | "activity" | "moods";
+            /**
+             * @description A metric of yours holding numbers, for a `metric` or `latest` widget; null for the other kinds
+             * @example 12
+             */
+            metricId?: number | null;
+            /**
+             * @description A log of yours, for a `log` widget; null for the other kinds
+             * @example 12
+             */
+            logId?: number | null;
+            /**
+             * @description How a `metric` or `scores` widget draws: lines, bars, or a heatmap (a metric tracked quarterly or more often); null for the other kinds
+             * @example line
+             * @enum {string|null}
+             */
+            chart?: "line" | "bar" | "heatmap" | null;
+            /**
+             * @description The periods a `scores` widget reads (the last 12 months, the last 8 quarters, or every year) and a `wheel` widget compares (this one and the one before); null for the other kinds
+             * @example month
+             * @enum {string|null}
+             */
+            span?: "month" | "quarter" | "year" | null;
         };
         /**
          * @example {
@@ -21860,7 +22235,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "LIFE_AREA_NOT_FOUND" | "LIFE_AREA_NAME_TAKEN" | "LIFE_AREA_LIMIT_REACHED" | "LIFE_SUB_AREA_NOT_FOUND" | "LIFE_SUB_AREA_NAME_TAKEN" | "LIFE_SUB_AREA_LIMIT_REACHED" | "LIFE_METRIC_NOT_FOUND" | "LIFE_METRIC_NAME_TAKEN" | "LIFE_METRIC_LIMIT_REACHED" | "LIFE_METRIC_SCALE_INVALID" | "LIFE_METRIC_HAS_VALUES" | "LIFE_METRIC_VALUES_OUT_OF_RANGE" | "LIFE_METRIC_ARCHIVED" | "LIFE_ORDER_INVALID" | "LIFE_PERIOD_INVALID" | "LIFE_VALUE_OUT_OF_RANGE" | "LIFE_TEMPLATE_UNKNOWN" | "LIFE_SCALE_NOT_FOUND" | "LIFE_SCALE_NAME_TAKEN" | "LIFE_SCALE_LIMIT_REACHED" | "LIFE_DATES_INVALID" | "LIFE_METRIC_SUCCEEDED" | "LIFE_LOG_NOT_FOUND" | "LIFE_LOG_NAME_TAKEN" | "LIFE_LOG_LIMIT_REACHED" | "LIFE_LOG_ARCHIVED" | "LIFE_LOG_FIELD_NOT_FOUND" | "LIFE_LOG_FIELD_NAME_TAKEN" | "LIFE_LOG_FIELD_LIMIT_REACHED" | "LIFE_LOG_FIELD_HAS_VALUES" | "LIFE_LOG_ITEM_NOT_FOUND" | "LIFE_LOG_ITEM_LIMIT_REACHED" | "LIFE_LOG_VALUE_INVALID" | "LIFE_ENTRY_LINK_NOT_FOUND" | "LIFE_ENTRY_LINK_LIMIT_REACHED" | "LIFE_COUNTER_SOURCE_REQUIRED" | "LIFE_COUNTER_COUNTED" | "LIFE_REFLECTION_LIMIT_REACHED" | "LIFE_REFLECTION_NOT_FOUND" | "LIFE_FORMULA_INVALID" | "LIFE_FORMULA_LOOP" | "LIFE_FORMULA_CALCULATED" | "LIFE_METRIC_USED_IN_FORMULA" | "LIFE_LOG_FEED_INVALID" | "LIFE_LOG_FED" | "LIFE_LOG_FEEDS_METRIC" | "LIFE_METRIC_TARGET_INVALID" | "LIFE_METRIC_HABIT_INVALID" | "LIFE_METRIC_PLAN_INVALID" | "LIFE_GOAL_NOT_FOUND" | "LIFE_GOAL_INVALID" | "LIFE_GOAL_LIMIT_REACHED" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "LIFE_AREA_NOT_FOUND" | "LIFE_AREA_NAME_TAKEN" | "LIFE_AREA_LIMIT_REACHED" | "LIFE_SUB_AREA_NOT_FOUND" | "LIFE_SUB_AREA_NAME_TAKEN" | "LIFE_SUB_AREA_LIMIT_REACHED" | "LIFE_METRIC_NOT_FOUND" | "LIFE_METRIC_NAME_TAKEN" | "LIFE_METRIC_LIMIT_REACHED" | "LIFE_METRIC_SCALE_INVALID" | "LIFE_METRIC_HAS_VALUES" | "LIFE_METRIC_VALUES_OUT_OF_RANGE" | "LIFE_METRIC_ARCHIVED" | "LIFE_ORDER_INVALID" | "LIFE_PERIOD_INVALID" | "LIFE_VALUE_OUT_OF_RANGE" | "LIFE_TEMPLATE_UNKNOWN" | "LIFE_SCALE_NOT_FOUND" | "LIFE_SCALE_NAME_TAKEN" | "LIFE_SCALE_LIMIT_REACHED" | "LIFE_DATES_INVALID" | "LIFE_METRIC_SUCCEEDED" | "LIFE_LOG_NOT_FOUND" | "LIFE_LOG_NAME_TAKEN" | "LIFE_LOG_LIMIT_REACHED" | "LIFE_LOG_ARCHIVED" | "LIFE_LOG_FIELD_NOT_FOUND" | "LIFE_LOG_FIELD_NAME_TAKEN" | "LIFE_LOG_FIELD_LIMIT_REACHED" | "LIFE_LOG_FIELD_HAS_VALUES" | "LIFE_LOG_ITEM_NOT_FOUND" | "LIFE_LOG_ITEM_LIMIT_REACHED" | "LIFE_LOG_VALUE_INVALID" | "LIFE_ENTRY_LINK_NOT_FOUND" | "LIFE_ENTRY_LINK_LIMIT_REACHED" | "LIFE_COUNTER_SOURCE_REQUIRED" | "LIFE_COUNTER_COUNTED" | "LIFE_REFLECTION_LIMIT_REACHED" | "LIFE_REFLECTION_NOT_FOUND" | "LIFE_FORMULA_INVALID" | "LIFE_FORMULA_LOOP" | "LIFE_FORMULA_CALCULATED" | "LIFE_METRIC_USED_IN_FORMULA" | "LIFE_LOG_FEED_INVALID" | "LIFE_LOG_FED" | "LIFE_LOG_FEEDS_METRIC" | "LIFE_METRIC_TARGET_INVALID" | "LIFE_METRIC_HABIT_INVALID" | "LIFE_METRIC_PLAN_INVALID" | "LIFE_GOAL_NOT_FOUND" | "LIFE_GOAL_INVALID" | "LIFE_GOAL_LIMIT_REACHED" | "LIFE_DASHBOARD_NOT_FOUND" | "LIFE_DASHBOARD_LIMIT_REACHED" | "LIFE_WIDGET_NOT_FOUND" | "LIFE_WIDGET_LIMIT_REACHED" | "LIFE_WIDGET_INVALID" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
         /**
          * @example {
          *       "statusCode": 401,
@@ -41431,6 +41806,7 @@ export interface operations {
                      *           "tags": [
                      *             "sport"
                      *           ],
+                     *           "scoreWeight": 1,
                      *           "archived": false,
                      *           "metricCount": 4,
                      *           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -41484,7 +41860,8 @@ export interface operations {
                  *       "tags": [
                  *         "sport",
                  *         "sleep"
-                 *       ]
+                 *       ],
+                 *       "scoreWeight": 1
                  *     }
                  */
                 "application/json": components["schemas"]["CreateLifeAreaDto"];
@@ -41512,6 +41889,7 @@ export interface operations {
                      *       "tags": [
                      *         "sport"
                      *       ],
+                     *       "scoreWeight": 1,
                      *       "archived": false,
                      *       "metricCount": 4,
                      *       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -41636,6 +42014,7 @@ export interface operations {
                      *           "tags": [
                      *             "sport"
                      *           ],
+                     *           "scoreWeight": 1,
                      *           "archived": false,
                      *           "metricCount": 4,
                      *           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -41717,6 +42096,7 @@ export interface operations {
                      *         "tags": [
                      *           "sport"
                      *         ],
+                     *         "scoreWeight": 1,
                      *         "archived": false,
                      *         "metricCount": 4,
                      *         "createdAt": "2026-12-03T09:30:00.000Z",
@@ -41767,6 +42147,7 @@ export interface operations {
                      *           "target": null,
                      *           "habit": false,
                      *           "plannedDays": [],
+                     *           "scoreWeight": 1,
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }
@@ -41919,6 +42300,7 @@ export interface operations {
                  *         "sport",
                  *         "sleep"
                  *       ],
+                 *       "scoreWeight": 1,
                  *       "archived": true
                  *     }
                  */
@@ -41947,6 +42329,7 @@ export interface operations {
                      *       "tags": [
                      *         "sport"
                      *       ],
+                     *       "scoreWeight": 1,
                      *       "archived": false,
                      *       "metricCount": 4,
                      *       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -42338,6 +42721,7 @@ export interface operations {
                      *           "target": null,
                      *           "habit": false,
                      *           "plannedDays": [],
+                     *           "scoreWeight": 1,
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }
@@ -42447,7 +42831,8 @@ export interface operations {
                  *         1,
                  *         3,
                  *         5
-                 *       ]
+                 *       ],
+                 *       "scoreWeight": 1
                  *     }
                  */
                 "application/json": components["schemas"]["CreateLifeMetricDto"];
@@ -42497,6 +42882,7 @@ export interface operations {
                      *       "target": null,
                      *       "habit": false,
                      *       "plannedDays": [],
+                     *       "scoreWeight": 1,
                      *       "archived": false,
                      *       "valueCount": 24
                      *     }
@@ -42620,6 +43006,7 @@ export interface operations {
                      *         "tags": [
                      *           "sport"
                      *         ],
+                     *         "scoreWeight": 1,
                      *         "archived": false,
                      *         "metricCount": 4,
                      *         "createdAt": "2026-12-03T09:30:00.000Z",
@@ -42670,6 +43057,7 @@ export interface operations {
                      *           "target": null,
                      *           "habit": false,
                      *           "plannedDays": [],
+                     *           "scoreWeight": 1,
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }
@@ -42937,6 +43325,7 @@ export interface operations {
                  *         3,
                  *         5
                  *       ],
+                 *       "scoreWeight": 1,
                  *       "archived": true
                  *     }
                  */
@@ -42987,6 +43376,7 @@ export interface operations {
                      *       "target": null,
                      *       "habit": false,
                      *       "plannedDays": [],
+                     *       "scoreWeight": 1,
                      *       "archived": false,
                      *       "valueCount": 24
                      *     }
@@ -43115,6 +43505,7 @@ export interface operations {
                  *         3,
                  *         5
                  *       ],
+                 *       "scoreWeight": 1,
                  *       "startsOn": "2019-03-01"
                  *     }
                  */
@@ -43166,6 +43557,7 @@ export interface operations {
                      *         "target": null,
                      *         "habit": false,
                      *         "plannedDays": [],
+                     *         "scoreWeight": 1,
                      *         "archived": false,
                      *         "valueCount": 24
                      *       },
@@ -43205,6 +43597,7 @@ export interface operations {
                      *         "target": null,
                      *         "habit": false,
                      *         "plannedDays": [],
+                     *         "scoreWeight": 1,
                      *         "archived": false,
                      *         "valueCount": 24
                      *       }
@@ -45893,6 +46286,7 @@ export interface operations {
                      *           "tags": [
                      *             "sport"
                      *           ],
+                     *           "scoreWeight": 1,
                      *           "archived": false,
                      *           "metricCount": 4,
                      *           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -45936,6 +46330,7 @@ export interface operations {
                      *           "target": null,
                      *           "habit": false,
                      *           "plannedDays": [],
+                     *           "scoreWeight": 1,
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }
@@ -46472,6 +46867,775 @@ export interface operations {
                      * @example {
                      *       "statusCode": 404,
                      *       "message": "Goal not found (`LIFE_GOAL_NOT_FOUND`), or The metric, log or field is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`, `LIFE_LOG_FIELD_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeDashboardsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The dashboards */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "dashboards": [
+                     *         {
+                     *           "id": 2,
+                     *           "name": "Overview",
+                     *           "position": 0,
+                     *           "widgets": [
+                     *             {
+                     *               "id": 5,
+                     *               "dashboardId": 2,
+                     *               "kind": "metric",
+                     *               "metricId": 12,
+                     *               "logId": null,
+                     *               "chart": "line",
+                     *               "span": null,
+                     *               "position": 0
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "limit": 10,
+                     *       "widgetLimit": 20
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeDashboardListResponseDto"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeDashboardsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Overview",
+                 *       "widgets": [
+                 *         {
+                 *           "kind": "metric",
+                 *           "metricId": 12,
+                 *           "logId": 12,
+                 *           "chart": "line",
+                 *           "span": "month"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateLifeDashboardDto"];
+            };
+        };
+        responses: {
+            /** @description Dashboard added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 2,
+                     *       "name": "Overview",
+                     *       "position": 0,
+                     *       "widgets": [
+                     *         {
+                     *           "id": 5,
+                     *           "dashboardId": 2,
+                     *           "kind": "metric",
+                     *           "metricId": 12,
+                     *           "logId": null,
+                     *           "chart": "line",
+                     *           "span": null,
+                     *           "position": 0
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeDashboardResponseDto"];
+                };
+            };
+            /** @description A field the widget’s kind does not read, a metric or a log missing for a kind that shows one, a metric holding no numbers, or a heatmap of a yearly metric (`LIFE_WIDGET_INVALID`), or the dashboard limit is reached (`LIFE_DASHBOARD_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A field the widget’s kind does not read, a metric or a log missing for a kind that shows one, a metric holding no numbers, or a heatmap of a yearly metric (`LIFE_WIDGET_INVALID`), or the dashboard limit is reached (`LIFE_DASHBOARD_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The metric or log is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "The metric or log is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeDashboardsController_reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "ids": [
+                 *         3,
+                 *         1,
+                 *         2
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["ReorderLifeItemsDto"];
+            };
+        };
+        responses: {
+            /** @description The dashboards in their new order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "dashboards": [
+                     *         {
+                     *           "id": 2,
+                     *           "name": "Overview",
+                     *           "position": 0,
+                     *           "widgets": [
+                     *             {
+                     *               "id": 5,
+                     *               "dashboardId": 2,
+                     *               "kind": "metric",
+                     *               "metricId": 12,
+                     *               "logId": null,
+                     *               "chart": "line",
+                     *               "span": null,
+                     *               "position": 0
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "limit": 10,
+                     *       "widgetLimit": 20
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeDashboardListResponseDto"];
+                };
+            };
+            /** @description The ids are not every dashboard once (`LIFE_ORDER_INVALID`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "The ids are not every dashboard once (`LIFE_ORDER_INVALID`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeDashboardsController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dashboard deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeDashboardsController_rename: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Money"
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateLifeDashboardDto"];
+            };
+        };
+        responses: {
+            /** @description Dashboard renamed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 2,
+                     *       "name": "Overview",
+                     *       "position": 0,
+                     *       "widgets": [
+                     *         {
+                     *           "id": 5,
+                     *           "dashboardId": 2,
+                     *           "kind": "metric",
+                     *           "metricId": 12,
+                     *           "logId": null,
+                     *           "chart": "line",
+                     *           "span": null,
+                     *           "position": 0
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeDashboardResponseDto"];
+                };
+            };
+            /** @description Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeDashboardsController_addWidget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "kind": "metric",
+                 *       "metricId": 12,
+                 *       "logId": 12,
+                 *       "chart": "line",
+                 *       "span": "month"
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateLifeWidgetDto"];
+            };
+        };
+        responses: {
+            /** @description Widget added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 5,
+                     *       "dashboardId": 2,
+                     *       "kind": "metric",
+                     *       "metricId": 12,
+                     *       "logId": null,
+                     *       "chart": "line",
+                     *       "span": null,
+                     *       "position": 0
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeWidgetResponseDto"];
+                };
+            };
+            /** @description A field the widget’s kind does not read, a metric or a log missing for a kind that shows one, a metric holding no numbers, or a heatmap of a yearly metric (`LIFE_WIDGET_INVALID`), or the dashboard is full (`LIFE_WIDGET_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A field the widget’s kind does not read, a metric or a log missing for a kind that shows one, a metric holding no numbers, or a heatmap of a yearly metric (`LIFE_WIDGET_INVALID`), or the dashboard is full (`LIFE_WIDGET_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`), or The metric or log is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`), or The metric or log is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeDashboardsController_reorderWidgets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "ids": [
+                 *         3,
+                 *         1,
+                 *         2
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["ReorderLifeItemsDto"];
+            };
+        };
+        responses: {
+            /** @description The dashboard with its widgets in their new order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 2,
+                     *       "name": "Overview",
+                     *       "position": 0,
+                     *       "widgets": [
+                     *         {
+                     *           "id": 5,
+                     *           "dashboardId": 2,
+                     *           "kind": "metric",
+                     *           "metricId": 12,
+                     *           "logId": null,
+                     *           "chart": "line",
+                     *           "span": null,
+                     *           "position": 0
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeDashboardResponseDto"];
+                };
+            };
+            /** @description The ids are not every widget of the dashboard once (`LIFE_ORDER_INVALID`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "The ids are not every widget of the dashboard once (`LIFE_ORDER_INVALID`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeDashboardsController_deleteWidget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Widget deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description Widget not found (`LIFE_WIDGET_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Widget not found (`LIFE_WIDGET_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeDashboardsController_updateWidget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "kind": "metric",
+                 *       "metricId": 12,
+                 *       "logId": 12,
+                 *       "chart": "line",
+                 *       "span": "month"
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateLifeWidgetDto"];
+            };
+        };
+        responses: {
+            /** @description Widget changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 5,
+                     *       "dashboardId": 2,
+                     *       "kind": "metric",
+                     *       "metricId": 12,
+                     *       "logId": null,
+                     *       "chart": "line",
+                     *       "span": null,
+                     *       "position": 0
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeWidgetResponseDto"];
+                };
+            };
+            /** @description A field the widget’s kind does not read, a metric or a log missing for a kind that shows one, a metric holding no numbers, or a heatmap of a yearly metric (`LIFE_WIDGET_INVALID`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A field the widget’s kind does not read, a metric or a log missing for a kind that shows one, a metric holding no numbers, or a heatmap of a yearly metric (`LIFE_WIDGET_INVALID`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Widget not found (`LIFE_WIDGET_NOT_FOUND`), or The metric or log is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Widget not found (`LIFE_WIDGET_NOT_FOUND`), or The metric or log is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`)",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
                      *     }

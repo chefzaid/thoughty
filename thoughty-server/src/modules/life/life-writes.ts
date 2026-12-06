@@ -39,7 +39,7 @@ export async function nextPosition(manager: EntityManager, table: string, column
  */
 export async function applyOrder(
   manager: EntityManager,
-  table: 'life_areas' | 'life_metrics',
+  table: 'life_areas' | 'life_metrics' | 'life_dashboards' | 'life_dashboard_widgets',
   existing: readonly number[],
   ids: readonly number[],
 ): Promise<void> {

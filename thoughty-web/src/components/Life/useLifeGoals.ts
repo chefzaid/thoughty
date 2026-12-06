@@ -16,11 +16,9 @@ import {
   type ServiceResult,
 } from '../../services/api';
 import { habitsOf } from './lifeHabits';
-import { withCalculatedValues } from './lifeFormulaEval';
-import { lifeSources } from './lifeSources';
-import { lifeCellKey } from './lifeValues';
 import { plannedMetrics } from './lifeWeekPlan';
-import { useLifeAreas, useLifeInputs, type LifeOutcome } from './useLife';
+import { useLifeInputs, type LifeOutcome } from './useLife';
+import { useLifeAreasValues } from './useLifeAreasValues';
 
 const LIFE_GOALS_KEY = ['life', 'goals'] as const;
 
@@ -69,10 +67,8 @@ export interface LifeGoalsData {
  * writer's day `today`), and the items of the logs goals count.
  */
 export function useLifeGoalsData(goals: readonly LifeGoal[] | undefined, today: string, enabled = true): LifeGoalsData {
-  const life = useAuthenticatedService(createLifeService);
   const logService = useAuthenticatedService(createLifeLogService);
   const inputs = useLifeInputs();
-  const areas = useLifeAreas();
   const metrics = useMemo(() => inputs.data?.metrics ?? [], [inputs.data]);
   const areaIds = useMemo(() => {
     const goalMetrics = new Set((goals ?? []).map((goal) => goal.metricId));
@@ -80,14 +76,7 @@ export function useLifeGoalsData(goals: readonly LifeGoal[] | undefined, today: 
     return [...new Set(needed.map((metric) => metric.areaId))].sort((left, right) => left - right);
   }, [goals, metrics]);
   const logIds = useMemo(() => [...new Set((goals ?? []).flatMap((goal) => (goal.logId === null ? [] : [goal.logId])))], [goals]);
-  const valueLists = useQueries({
-    queries: areaIds.map((areaId) => ({
-      queryKey: ['life', 'values', areaId] as const,
-      queryFn: async () => loaded(await life.values(areaId)),
-      enabled,
-    })),
-    combine: (results) => ({ lists: results.map((result) => result.data as LifeValueList | undefined), failed: results.some((result) => result.isError) }),
-  });
+  const areaValues = useLifeAreasValues(areaIds, today, enabled);
   const itemLists = useQueries({
     queries: logIds.map((logId) => ({
       queryKey: ['life', 'logItems', logId] as const,
@@ -96,19 +85,6 @@ export function useLifeGoalsData(goals: readonly LifeGoal[] | undefined, today: 
     })),
     combine: (results) => ({ lists: results.map((result) => result.data?.items), failed: results.some((result) => result.isError) }),
   });
-
-  const values = useMemo(() => {
-    const merged = new Map<string, LifeValue>();
-    areaIds.forEach((areaId, index) => {
-      const list = valueLists.lists[index];
-      const area = areas.data?.areas.find((each) => each.id === areaId);
-      if (!list || !area) return;
-      const own = new Map(list.values.map((value) => [lifeCellKey(value.metricId, value.period), value] as const));
-      const sources = lifeSources(areaId, metrics.filter((metric) => metric.areaId === areaId), inputs.data, areas.data?.areas);
-      for (const [key, value] of withCalculatedValues(area, sources.metrics, own, today, sources.areas)) merged.set(key, value);
-    });
-    return merged;
-  }, [areaIds, areas.data, inputs.data, metrics, today, valueLists.lists]);
   const items = useMemo(() => new Map(logIds.flatMap((logId, index) => {
     const list = itemLists.lists[index];
     return list ? [[logId, list] as const] : [];
@@ -116,10 +92,10 @@ export function useLifeGoalsData(goals: readonly LifeGoal[] | undefined, today: 
 
   return {
     metrics,
-    values,
+    values: areaValues.values,
     items,
-    ready: inputs.isSuccess && areas.isSuccess && valueLists.lists.every(Boolean) && itemLists.lists.every(Boolean),
-    failed: inputs.isError || areas.isError || valueLists.failed || itemLists.failed,
+    ready: areaValues.ready && itemLists.lists.every(Boolean),
+    failed: areaValues.failed || itemLists.failed,
   };
 }
 

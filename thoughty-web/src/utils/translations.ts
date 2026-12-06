@@ -18,6 +18,8 @@ import { lifeRollupsTranslations } from "./translations.lifeRollups";
 import { lifeImportTranslations } from "./translations.lifeImport";
 import { lifeGoalsTranslations } from "./translations.lifeGoals";
 import { lifeHabitsTranslations } from "./translations.lifeHabits";
+import { lifeAreaScoresTranslations } from "./translations.lifeAreaScores";
+import { lifeDashboardTranslations } from "./translations.lifeDashboard";
 import { appImportTranslations } from "./translations.appImport";
 import { memoirTranslations } from "./translations.memoir";
 import { memoirSimpleTranslations } from "./translations.memoirSimple";
@@ -253,6 +255,8 @@ const FEATURE_TABLES = [
   lifeImportTranslations,
   lifeGoalsTranslations,
   lifeHabitsTranslations,
+  lifeAreaScoresTranslations,
+  lifeDashboardTranslations,
   onThisDayEmailTranslations,
   monthlyRecapEmailTranslations,
   writingReminderEmailTranslations,

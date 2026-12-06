@@ -4,6 +4,7 @@ import type { LifeArea, LifeAreaDraft, LifeEra } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { datesDraft, datesFields } from './lifeDates';
 import LifeDatesFields from './LifeDatesFields';
+import LifeScoreWeightField from './LifeScoreWeightField';
 
 /** The API's limits on an area's fields. */
 const NAME_MAX_LENGTH = 50;
@@ -30,6 +31,7 @@ function LifeAreaForm({ area, eras = [], onSubmit, onCancel, t }: LifeAreaFormPr
   const [color, setColor] = useState(area?.color ?? DEFAULT_COLOR);
   const [description, setDescription] = useState(area?.description ?? '');
   const [dates, setDates] = useState(() => datesFields(area));
+  const [scoreWeight, setScoreWeight] = useState(area?.scoreWeight ?? 1);
   const [problem, setProblem] = useState<{ on: 'name' | 'dates' | null; message: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -57,6 +59,7 @@ function LifeAreaForm({ area, eras = [], onSubmit, onCancel, t }: LifeAreaFormPr
       color: useColor ? color.toUpperCase() : null,
       description: description.trim() || null,
       ...checked.dates,
+      scoreWeight,
     });
     setSaving(false);
     if (error) setProblem({ on: null, message: error });
@@ -121,6 +124,7 @@ function LifeAreaForm({ area, eras = [], onSubmit, onCancel, t }: LifeAreaFormPr
               onChange={(event) => setDescription(event.target.value)}
             />
           </label>
+          <LifeScoreWeightField id={id} of="area" value={scoreWeight} onChange={setScoreWeight} t={t} />
         </div>
         <LifeDatesFields id={`${id}-dates`} fields={dates} onChange={setDates} eras={eras} errorId={problem?.on === 'dates' ? errorId : undefined} t={t} />
         {problem && <p id={errorId} className="life-error" role="alert">{problem.message}</p>}

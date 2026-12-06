@@ -24016,6 +24016,7 @@
                       "tags": [
                         "sport"
                       ],
+                      "scoreWeight": 1,
                       "archived": false,
                       "metricCount": 4,
                       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24076,7 +24077,8 @@
                 "tags": [
                   "sport",
                   "sleep"
-                ]
+                ],
+                "scoreWeight": 1
               }
             }
           }
@@ -24103,6 +24105,7 @@
                   "tags": [
                     "sport"
                   ],
+                  "scoreWeight": 1,
                   "archived": false,
                   "metricCount": 4,
                   "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24232,6 +24235,7 @@
                       "tags": [
                         "sport"
                       ],
+                      "scoreWeight": 1,
                       "archived": false,
                       "metricCount": 4,
                       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24323,6 +24327,7 @@
                     "tags": [
                       "sport"
                     ],
+                    "scoreWeight": 1,
                     "archived": false,
                     "metricCount": 4,
                     "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24373,6 +24378,7 @@
                       "target": null,
                       "habit": false,
                       "plannedDays": [],
+                      "scoreWeight": 1,
                       "archived": false,
                       "valueCount": 24
                     }
@@ -24460,6 +24466,7 @@
                   "sport",
                   "sleep"
                 ],
+                "scoreWeight": 1,
                 "archived": true
               }
             }
@@ -24487,6 +24494,7 @@
                   "tags": [
                     "sport"
                   ],
+                  "scoreWeight": 1,
                   "archived": false,
                   "metricCount": 4,
                   "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24997,6 +25005,7 @@
                       "target": null,
                       "habit": false,
                       "plannedDays": [],
+                      "scoreWeight": 1,
                       "archived": false,
                       "valueCount": 24
                     }
@@ -25122,7 +25131,8 @@
                   1,
                   3,
                   5
-                ]
+                ],
+                "scoreWeight": 1
               }
             }
           }
@@ -25171,6 +25181,7 @@
                   "target": null,
                   "habit": false,
                   "plannedDays": [],
+                  "scoreWeight": 1,
                   "archived": false,
                   "valueCount": 24
                 }
@@ -25306,6 +25317,7 @@
                     "tags": [
                       "sport"
                     ],
+                    "scoreWeight": 1,
                     "archived": false,
                     "metricCount": 4,
                     "createdAt": "2026-12-03T09:30:00.000Z",
@@ -25356,6 +25368,7 @@
                       "target": null,
                       "habit": false,
                       "plannedDays": [],
+                      "scoreWeight": 1,
                       "archived": false,
                       "valueCount": 24
                     }
@@ -25569,6 +25582,7 @@
                   3,
                   5
                 ],
+                "scoreWeight": 1,
                 "archived": true
               }
             }
@@ -25618,6 +25632,7 @@
                   "target": null,
                   "habit": false,
                   "plannedDays": [],
+                  "scoreWeight": 1,
                   "archived": false,
                   "valueCount": 24
                 }
@@ -25844,6 +25859,7 @@
                   3,
                   5
                 ],
+                "scoreWeight": 1,
                 "startsOn": "2019-03-01"
               }
             }
@@ -25894,6 +25910,7 @@
                     "target": null,
                     "habit": false,
                     "plannedDays": [],
+                    "scoreWeight": 1,
                     "archived": false,
                     "valueCount": 24
                   },
@@ -25933,6 +25950,7 @@
                     "target": null,
                     "habit": false,
                     "plannedDays": [],
+                    "scoreWeight": 1,
                     "archived": false,
                     "valueCount": 24
                   }
@@ -28902,6 +28920,7 @@
                       "tags": [
                         "sport"
                       ],
+                      "scoreWeight": 1,
                       "archived": false,
                       "metricCount": 4,
                       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -28945,6 +28964,7 @@
                       "target": null,
                       "habit": false,
                       "plannedDays": [],
+                      "scoreWeight": 1,
                       "archived": false,
                       "valueCount": 24
                     }
@@ -29555,6 +29575,859 @@
           }
         ],
         "summary": "Let a goal go; what it measured stays as it is",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/dashboards": {
+      "get": {
+        "operationId": "LifeDashboardsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The dashboards",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeDashboardListResponseDto"
+                },
+                "example": {
+                  "dashboards": [
+                    {
+                      "id": 2,
+                      "name": "Overview",
+                      "position": 0,
+                      "widgets": [
+                        {
+                          "id": 5,
+                          "dashboardId": 2,
+                          "kind": "metric",
+                          "metricId": 12,
+                          "logId": null,
+                          "chart": "line",
+                          "span": null,
+                          "position": 0
+                        }
+                      ]
+                    }
+                  ],
+                  "limit": 10,
+                  "widgetLimit": 20
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The writer’s dashboards in their order, each with its widgets in theirs; what they show is worked out from the values",
+        "tags": [
+          "Life ERP"
+        ]
+      },
+      "post": {
+        "operationId": "LifeDashboardsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLifeDashboardDto"
+              },
+              "example": {
+                "name": "Overview",
+                "widgets": [
+                  {
+                    "kind": "metric",
+                    "metricId": 12,
+                    "logId": 12,
+                    "chart": "line",
+                    "span": "month"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Dashboard added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeDashboardResponseDto"
+                },
+                "example": {
+                  "id": 2,
+                  "name": "Overview",
+                  "position": 0,
+                  "widgets": [
+                    {
+                      "id": 5,
+                      "dashboardId": 2,
+                      "kind": "metric",
+                      "metricId": 12,
+                      "logId": null,
+                      "chart": "line",
+                      "span": null,
+                      "position": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field the widget’s kind does not read, a metric or a log missing for a kind that shows one, a metric holding no numbers, or a heatmap of a yearly metric (`LIFE_WIDGET_INVALID`), or the dashboard limit is reached (`LIFE_DASHBOARD_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A field the widget’s kind does not read, a metric or a log missing for a kind that shows one, a metric holding no numbers, or a heatmap of a yearly metric (`LIFE_WIDGET_INVALID`), or the dashboard limit is reached (`LIFE_DASHBOARD_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The metric or log is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The metric or log is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a dashboard, last in the order, with its first widgets if given",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/dashboards/order": {
+      "put": {
+        "operationId": "LifeDashboardsController_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderLifeItemsDto"
+              },
+              "example": {
+                "ids": [
+                  3,
+                  1,
+                  2
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The dashboards in their new order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeDashboardListResponseDto"
+                },
+                "example": {
+                  "dashboards": [
+                    {
+                      "id": 2,
+                      "name": "Overview",
+                      "position": 0,
+                      "widgets": [
+                        {
+                          "id": 5,
+                          "dashboardId": 2,
+                          "kind": "metric",
+                          "metricId": 12,
+                          "logId": null,
+                          "chart": "line",
+                          "span": null,
+                          "position": 0
+                        }
+                      ]
+                    }
+                  ],
+                  "limit": 10,
+                  "widgetLimit": 20
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The ids are not every dashboard once (`LIFE_ORDER_INVALID`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "The ids are not every dashboard once (`LIFE_ORDER_INVALID`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Put the writer’s dashboards in a new order",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/dashboards/{id}": {
+      "patch": {
+        "operationId": "LifeDashboardsController_rename",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLifeDashboardDto"
+              },
+              "example": {
+                "name": "Money"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dashboard renamed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeDashboardResponseDto"
+                },
+                "example": {
+                  "id": 2,
+                  "name": "Overview",
+                  "position": 0,
+                  "widgets": [
+                    {
+                      "id": 5,
+                      "dashboardId": 2,
+                      "kind": "metric",
+                      "metricId": 12,
+                      "logId": null,
+                      "chart": "line",
+                      "span": null,
+                      "position": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a dashboard",
+        "tags": [
+          "Life ERP"
+        ]
+      },
+      "delete": {
+        "operationId": "LifeDashboardsController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dashboard deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a dashboard with its widgets; what they showed stays as it is",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/dashboards/{id}/widgets": {
+      "post": {
+        "operationId": "LifeDashboardsController_addWidget",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLifeWidgetDto"
+              },
+              "example": {
+                "kind": "metric",
+                "metricId": 12,
+                "logId": 12,
+                "chart": "line",
+                "span": "month"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Widget added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeWidgetResponseDto"
+                },
+                "example": {
+                  "id": 5,
+                  "dashboardId": 2,
+                  "kind": "metric",
+                  "metricId": 12,
+                  "logId": null,
+                  "chart": "line",
+                  "span": null,
+                  "position": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field the widget’s kind does not read, a metric or a log missing for a kind that shows one, a metric holding no numbers, or a heatmap of a yearly metric (`LIFE_WIDGET_INVALID`), or the dashboard is full (`LIFE_WIDGET_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A field the widget’s kind does not read, a metric or a log missing for a kind that shows one, a metric holding no numbers, or a heatmap of a yearly metric (`LIFE_WIDGET_INVALID`), or the dashboard is full (`LIFE_WIDGET_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`), or The metric or log is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`), or The metric or log is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a widget to a dashboard, last in its order",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/dashboards/{id}/widgets/order": {
+      "put": {
+        "operationId": "LifeDashboardsController_reorderWidgets",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderLifeItemsDto"
+              },
+              "example": {
+                "ids": [
+                  3,
+                  1,
+                  2
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The dashboard with its widgets in their new order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeDashboardResponseDto"
+                },
+                "example": {
+                  "id": 2,
+                  "name": "Overview",
+                  "position": 0,
+                  "widgets": [
+                    {
+                      "id": 5,
+                      "dashboardId": 2,
+                      "kind": "metric",
+                      "metricId": 12,
+                      "logId": null,
+                      "chart": "line",
+                      "span": null,
+                      "position": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The ids are not every widget of the dashboard once (`LIFE_ORDER_INVALID`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "The ids are not every widget of the dashboard once (`LIFE_ORDER_INVALID`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Dashboard not found (`LIFE_DASHBOARD_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Put a dashboard’s widgets in a new order",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/widgets/{id}": {
+      "patch": {
+        "operationId": "LifeDashboardsController_updateWidget",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLifeWidgetDto"
+              },
+              "example": {
+                "kind": "metric",
+                "metricId": 12,
+                "logId": 12,
+                "chart": "line",
+                "span": "month"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Widget changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeWidgetResponseDto"
+                },
+                "example": {
+                  "id": 5,
+                  "dashboardId": 2,
+                  "kind": "metric",
+                  "metricId": 12,
+                  "logId": null,
+                  "chart": "line",
+                  "span": null,
+                  "position": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field the widget’s kind does not read, a metric or a log missing for a kind that shows one, a metric holding no numbers, or a heatmap of a yearly metric (`LIFE_WIDGET_INVALID`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A field the widget’s kind does not read, a metric or a log missing for a kind that shows one, a metric holding no numbers, or a heatmap of a yearly metric (`LIFE_WIDGET_INVALID`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Widget not found (`LIFE_WIDGET_NOT_FOUND`), or The metric or log is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Widget not found (`LIFE_WIDGET_NOT_FOUND`), or The metric or log is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a widget; naming a new kind replaces what it shows",
+        "tags": [
+          "Life ERP"
+        ]
+      },
+      "delete": {
+        "operationId": "LifeDashboardsController_deleteWidget",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Widget deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Widget not found (`LIFE_WIDGET_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Widget not found (`LIFE_WIDGET_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take a widget off its dashboard",
         "tags": [
           "Life ERP"
         ]
@@ -51396,6 +52269,13 @@
               "type": "string"
             }
           },
+          "scoreWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "example": 1,
+            "description": "How much the area counts in the life score, from 0 (left out) to 10"
+          },
           "archived": {
             "type": "boolean",
             "example": false
@@ -51428,6 +52308,7 @@
           "eraId",
           "diaryId",
           "tags",
+          "scoreWeight",
           "archived",
           "metricCount",
           "createdAt",
@@ -51447,6 +52328,7 @@
           "tags": [
             "sport"
           ],
+          "scoreWeight": 1,
           "archived": false,
           "metricCount": 4,
           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -51489,6 +52371,7 @@
               "tags": [
                 "sport"
               ],
+              "scoreWeight": 1,
               "archived": false,
               "metricCount": 4,
               "createdAt": "2026-12-03T09:30:00.000Z",
@@ -51563,6 +52446,13 @@
             "items": {
               "type": "string"
             }
+          },
+          "scoreWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "example": 1,
+            "description": "How much the area counts in the life score, from 0 (left out) to 10; 1 unless you say otherwise"
           }
         },
         "required": [
@@ -51580,7 +52470,8 @@
           "tags": [
             "sport",
             "sleep"
-          ]
+          ],
+          "scoreWeight": 1
         }
       },
       "ReorderLifeItemsDto": {
@@ -51877,6 +52768,13 @@
               "type": "number"
             }
           },
+          "scoreWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "example": 1,
+            "description": "How much it counts in its area’s score, from 0 (left out) to 10"
+          },
           "archived": {
             "type": "boolean",
             "example": false
@@ -51918,6 +52816,7 @@
           "target",
           "habit",
           "plannedDays",
+          "scoreWeight",
           "archived",
           "valueCount"
         ],
@@ -51957,6 +52856,7 @@
           "target": null,
           "habit": false,
           "plannedDays": [],
+          "scoreWeight": 1,
           "archived": false,
           "valueCount": 24
         }
@@ -52027,6 +52927,7 @@
             "tags": [
               "sport"
             ],
+            "scoreWeight": 1,
             "archived": false,
             "metricCount": 4,
             "createdAt": "2026-12-03T09:30:00.000Z",
@@ -52077,6 +52978,7 @@
               "target": null,
               "habit": false,
               "plannedDays": [],
+              "scoreWeight": 1,
               "archived": false,
               "valueCount": 24
             }
@@ -52153,6 +53055,13 @@
               "type": "string"
             }
           },
+          "scoreWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "example": 1,
+            "description": "How much the area counts in the life score, from 0 (left out) to 10; 1 unless you say otherwise"
+          },
           "archived": {
             "type": "boolean",
             "description": "True archives the area (its metrics and values are kept), false brings it back"
@@ -52171,6 +53080,7 @@
             "sport",
             "sleep"
           ],
+          "scoreWeight": 1,
           "archived": true
         }
       },
@@ -52436,6 +53346,7 @@
               "target": null,
               "habit": false,
               "plannedDays": [],
+              "scoreWeight": 1,
               "archived": false,
               "valueCount": 24
             }
@@ -52678,6 +53589,13 @@
             "items": {
               "type": "number"
             }
+          },
+          "scoreWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "example": 1,
+            "description": "How much it counts in its area’s score, from 0 (left out) to 10; 1 unless you say otherwise. Only a metric on a scale with a better way has a score"
           }
         },
         "required": [
@@ -52725,7 +53643,8 @@
             1,
             3,
             5
-          ]
+          ],
+          "scoreWeight": 1
         }
       },
       "LifeValueResponseDto": {
@@ -53015,6 +53934,13 @@
               "type": "number"
             }
           },
+          "scoreWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "example": 1,
+            "description": "How much it counts in its area’s score, from 0 (left out) to 10; 1 unless you say otherwise. Only a metric on a scale with a better way has a score"
+          },
           "archived": {
             "type": "boolean",
             "description": "True archives the metric (its values are kept), false tracks it again"
@@ -53061,6 +53987,7 @@
             3,
             5
           ],
+          "scoreWeight": 1,
           "archived": true
         }
       },
@@ -53259,6 +54186,13 @@
               "type": "number"
             }
           },
+          "scoreWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "example": 1,
+            "description": "How much it counts in its area’s score, from 0 (left out) to 10; 1 unless you say otherwise. Only a metric on a scale with a better way has a score"
+          },
           "startsOn": {
             "type": "string",
             "format": "date",
@@ -53312,6 +54246,7 @@
             3,
             5
           ],
+          "scoreWeight": 1,
           "startsOn": "2019-03-01"
         }
       },
@@ -53376,6 +54311,7 @@
             "target": null,
             "habit": false,
             "plannedDays": [],
+            "scoreWeight": 1,
             "archived": false,
             "valueCount": 24
           },
@@ -53415,6 +54351,7 @@
             "target": null,
             "habit": false,
             "plannedDays": [],
+            "scoreWeight": 1,
             "archived": false,
             "valueCount": 24
           }
@@ -55957,6 +56894,7 @@
               "tags": [
                 "sport"
               ],
+              "scoreWeight": 1,
               "archived": false,
               "metricCount": 4,
               "createdAt": "2026-12-03T09:30:00.000Z",
@@ -56000,6 +56938,7 @@
               "target": null,
               "habit": false,
               "plannedDays": [],
+              "scoreWeight": 1,
               "archived": false,
               "valueCount": 24
             }
@@ -56395,6 +57334,365 @@
           "span": "year",
           "startsOn": "2019-03-01",
           "endsOn": "2019-03-01"
+        }
+      },
+      "LifeWidgetResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 5
+          },
+          "dashboardId": {
+            "type": "number",
+            "example": 2
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "latest",
+              "scores",
+              "wheel",
+              "log",
+              "goals",
+              "habits",
+              "activity",
+              "moods"
+            ],
+            "example": "metric"
+          },
+          "metricId": {
+            "type": "number",
+            "nullable": true,
+            "example": 12
+          },
+          "logId": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "chart": {
+            "type": "string",
+            "enum": [
+              "line",
+              "bar",
+              "heatmap"
+            ],
+            "nullable": true,
+            "example": "line"
+          },
+          "span": {
+            "type": "string",
+            "enum": [
+              "month",
+              "quarter",
+              "year"
+            ],
+            "nullable": true,
+            "example": null
+          },
+          "position": {
+            "type": "number",
+            "example": 0,
+            "description": "Its place on the dashboard, from 0"
+          }
+        },
+        "required": [
+          "id",
+          "dashboardId",
+          "kind",
+          "metricId",
+          "logId",
+          "chart",
+          "span",
+          "position"
+        ],
+        "example": {
+          "id": 5,
+          "dashboardId": 2,
+          "kind": "metric",
+          "metricId": 12,
+          "logId": null,
+          "chart": "line",
+          "span": null,
+          "position": 0
+        }
+      },
+      "LifeDashboardResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 2
+          },
+          "name": {
+            "type": "string",
+            "example": "Overview"
+          },
+          "position": {
+            "type": "number",
+            "example": 0,
+            "description": "Its place among the writer’s dashboards, from 0"
+          },
+          "widgets": {
+            "description": "In their order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeWidgetResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "position",
+          "widgets"
+        ],
+        "example": {
+          "id": 2,
+          "name": "Overview",
+          "position": 0,
+          "widgets": [
+            {
+              "id": 5,
+              "dashboardId": 2,
+              "kind": "metric",
+              "metricId": 12,
+              "logId": null,
+              "chart": "line",
+              "span": null,
+              "position": 0
+            }
+          ]
+        }
+      },
+      "LifeDashboardListResponseDto": {
+        "type": "object",
+        "properties": {
+          "dashboards": {
+            "description": "In the writer’s order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeDashboardResponseDto"
+            }
+          },
+          "limit": {
+            "type": "number",
+            "example": 10,
+            "description": "How many dashboards a writer keeps"
+          },
+          "widgetLimit": {
+            "type": "number",
+            "example": 20,
+            "description": "How many widgets a dashboard holds"
+          }
+        },
+        "required": [
+          "dashboards",
+          "limit",
+          "widgetLimit"
+        ],
+        "example": {
+          "dashboards": [
+            {
+              "id": 2,
+              "name": "Overview",
+              "position": 0,
+              "widgets": [
+                {
+                  "id": 5,
+                  "dashboardId": 2,
+                  "kind": "metric",
+                  "metricId": 12,
+                  "logId": null,
+                  "chart": "line",
+                  "span": null,
+                  "position": 0
+                }
+              ]
+            }
+          ],
+          "limit": 10,
+          "widgetLimit": 20
+        }
+      },
+      "CreateLifeWidgetDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "latest",
+              "scores",
+              "wheel",
+              "log",
+              "goals",
+              "habits",
+              "activity",
+              "moods"
+            ],
+            "example": "metric",
+            "description": "A metric’s chart (`metric`) or latest value (`latest`), the area and life scores (`scores`), the wheel of life (`wheel`), a log’s latest items (`log`), the goals, the habits’ streaks, or the journal’s writing activity and moods"
+          },
+          "metricId": {
+            "type": "number",
+            "nullable": true,
+            "example": 12,
+            "description": "A metric of yours holding numbers, for a `metric` or `latest` widget; null for the other kinds"
+          },
+          "logId": {
+            "type": "number",
+            "nullable": true,
+            "example": 12,
+            "description": "A log of yours, for a `log` widget; null for the other kinds"
+          },
+          "chart": {
+            "type": "string",
+            "enum": [
+              "line",
+              "bar",
+              "heatmap"
+            ],
+            "nullable": true,
+            "example": "line",
+            "description": "How a `metric` or `scores` widget draws: lines, bars, or a heatmap (a metric tracked quarterly or more often); null for the other kinds"
+          },
+          "span": {
+            "type": "string",
+            "enum": [
+              "month",
+              "quarter",
+              "year"
+            ],
+            "nullable": true,
+            "example": "month",
+            "description": "The periods a `scores` widget reads (the last 12 months, the last 8 quarters, or every year) and a `wheel` widget compares (this one and the one before); null for the other kinds"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "example": {
+          "kind": "metric",
+          "metricId": 12,
+          "logId": 12,
+          "chart": "line",
+          "span": "month"
+        }
+      },
+      "CreateLifeDashboardDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Overview",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "widgets": {
+            "maxItems": 20,
+            "description": "Its first widgets, in their order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateLifeWidgetDto"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "example": {
+          "name": "Overview",
+          "widgets": [
+            {
+              "kind": "metric",
+              "metricId": 12,
+              "logId": 12,
+              "chart": "line",
+              "span": "month"
+            }
+          ]
+        }
+      },
+      "UpdateLifeDashboardDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Money",
+            "minLength": 1,
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "example": {
+          "name": "Money"
+        }
+      },
+      "UpdateLifeWidgetDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "latest",
+              "scores",
+              "wheel",
+              "log",
+              "goals",
+              "habits",
+              "activity",
+              "moods"
+            ],
+            "example": "metric",
+            "description": "A metric’s chart (`metric`) or latest value (`latest`), the area and life scores (`scores`), the wheel of life (`wheel`), a log’s latest items (`log`), the goals, the habits’ streaks, or the journal’s writing activity and moods"
+          },
+          "metricId": {
+            "type": "number",
+            "nullable": true,
+            "example": 12,
+            "description": "A metric of yours holding numbers, for a `metric` or `latest` widget; null for the other kinds"
+          },
+          "logId": {
+            "type": "number",
+            "nullable": true,
+            "example": 12,
+            "description": "A log of yours, for a `log` widget; null for the other kinds"
+          },
+          "chart": {
+            "type": "string",
+            "enum": [
+              "line",
+              "bar",
+              "heatmap"
+            ],
+            "nullable": true,
+            "example": "line",
+            "description": "How a `metric` or `scores` widget draws: lines, bars, or a heatmap (a metric tracked quarterly or more often); null for the other kinds"
+          },
+          "span": {
+            "type": "string",
+            "enum": [
+              "month",
+              "quarter",
+              "year"
+            ],
+            "nullable": true,
+            "example": "month",
+            "description": "The periods a `scores` widget reads (the last 12 months, the last 8 quarters, or every year) and a `wheel` widget compares (this one and the one before); null for the other kinds"
+          }
+        },
+        "example": {
+          "kind": "metric",
+          "metricId": 12,
+          "logId": 12,
+          "chart": "line",
+          "span": "month"
         }
       },
       "LifeCheckInReminderDto": {
@@ -59376,6 +60674,11 @@
           "LIFE_GOAL_NOT_FOUND",
           "LIFE_GOAL_INVALID",
           "LIFE_GOAL_LIMIT_REACHED",
+          "LIFE_DASHBOARD_NOT_FOUND",
+          "LIFE_DASHBOARD_LIMIT_REACHED",
+          "LIFE_WIDGET_NOT_FOUND",
+          "LIFE_WIDGET_LIMIT_REACHED",
+          "LIFE_WIDGET_INVALID",
           "CALENDAR_FILE_INVALID",
           "CALENDAR_EVENT_LIMIT_REACHED",
           "PERSON_NOT_FOUND",

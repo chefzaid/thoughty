@@ -12,6 +12,7 @@ import { writersWeekOf } from './mockApp.routes.writers-calendar';
 import type { MockAppState } from './mockApp.shared';
 import { handleLifeValueBatchRoutes } from './mockApp.routes.lifeValuesBatch';
 import { handleLifeGoalRoutes, type MockLifeGoal } from './mockApp.routes.lifeGoals';
+import { handleLifeDashboardRoutes, type MockLifeDashboard } from './mockApp.routes.lifeDashboards';
 
 type Schemas = components['schemas'];
 type LifeArea = Schemas['LifeAreaResponseDto'];
@@ -20,7 +21,9 @@ type LifeMetric = Schemas['LifeMetricResponseDto'];
 type Dated = 'startsOn' | 'endsOn' | 'eraId';
 /** An area's diary and tags (slice 7): none unless given. */
 type Linked = 'diaryId' | 'tags';
-export type MockLifeArea = Omit<LifeArea, 'metricCount' | Dated | Linked> & Partial<Pick<LifeArea, Dated | Linked>>;
+/** How much an area or a metric counts in the scores (slice 13): 1 unless given. */
+type Weighted = 'scoreWeight';
+export type MockLifeArea = Omit<LifeArea, 'metricCount' | Dated | Linked | Weighted> & Partial<Pick<LifeArea, Dated | Linked | Weighted>>;
 export type MockLifeSubArea = Schemas['LifeSubAreaResponseDto'];
 /** What a counter counts (slice 8): nothing unless given. */
 type Counted = 'counterTags' | 'counterPersonIds' | 'counterGroups';
@@ -29,8 +32,8 @@ type Fed = 'rollup' | 'logId' | 'logFieldId';
 /** What slice 12 adds: a target, a habit and the days of the week planned. */
 type Planned = 'target' | 'habit' | 'plannedDays';
 /** A metric as kept; its dates, scale preset, the metric it succeeds, a counter's sources, a formula, a roll-up and a log are none unless given. */
-export type MockLifeMetric = Omit<LifeMetric, 'valueCount' | 'replacedByMetricId' | Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula' | Fed | Planned>
-  & Partial<Pick<LifeMetric, Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula' | Fed | Planned>>;
+export type MockLifeMetric = Omit<LifeMetric, 'valueCount' | 'replacedByMetricId' | Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula' | Fed | Planned | Weighted>
+  & Partial<Pick<LifeMetric, Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula' | Fed | Planned | Weighted>>;
 /** A value as kept: typed, never counted (a counter's counts are worked out from the entries when answered). */
 export type MockLifeValue = Omit<Schemas['LifeValueResponseDto'], 'counted'> & { counted?: boolean };
 
@@ -52,6 +55,8 @@ export interface MockLifeState {
   reflections: MockLifeReflection[];
   /** The goals on metrics and logs (slice 12). */
   goals: MockLifeGoal[];
+  /** The dashboards, each with its widgets (slice 13). */
+  dashboards: MockLifeDashboard[];
 }
 
 export type MockLifeOptions = Partial<MockLifeState>;
@@ -61,15 +66,15 @@ export const MOCK_LIFE_LIMITS = { areas: 50, subAreas: 20, metrics: 100 } as con
 export function createMockLifeState(options: MockLifeOptions = {}): MockLifeState {
   const reminder: MockCheckInReminder = { enabled: false, push: false, deliveryHour: 19 };
   const life = structuredClone({
-    areas: [], subAreas: [], metrics: [], values: [], scales: [], logs: [], logFields: [], logItems: [], entryLinks: [], checkInReminder: reminder, reflections: [], goals: [], ...options,
+    areas: [], subAreas: [], metrics: [], values: [], scales: [], logs: [], logFields: [], logItems: [], entryLinks: [], checkInReminder: reminder, reflections: [], goals: [], dashboards: [], ...options,
   });
   const none = { startsOn: null, endsOn: null, eraId: null };
   return {
     ...life,
-    areas: life.areas.map((area) => ({ ...none, diaryId: null, tags: [], ...area })),
+    areas: life.areas.map((area) => ({ ...none, diaryId: null, tags: [], scoreWeight: 1, ...area })),
     metrics: life.metrics.map((metric) => ({
       ...none, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, rollup: null, logId: null, logFieldId: null,
-      target: null, habit: false, plannedDays: [], ...metric,
+      target: null, habit: false, plannedDays: [], scoreWeight: 1, ...metric,
     })),
     values: life.values.map((value) => ({ ...value, counted: false })),
   };
@@ -83,13 +88,13 @@ const byPosition = <T extends { position: number; id: number }>(items: readonly 
 const sameName = (left: string, right: string) => left.toLowerCase() === right.toLowerCase();
 
 function areaOf(life: MockLifeState, area: MockLifeArea): LifeArea {
-  return { startsOn: null, endsOn: null, eraId: null, diaryId: null, tags: [], ...area, metricCount: life.metrics.filter((metric) => metric.areaId === area.id && !metric.archived).length };
+  return { startsOn: null, endsOn: null, eraId: null, diaryId: null, tags: [], scoreWeight: 1, ...area, metricCount: life.metrics.filter((metric) => metric.areaId === area.id && !metric.archived).length };
 }
 
 function metricOf(life: MockLifeState, metric: MockLifeMetric): LifeMetric {
   return {
     startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null,
-    rollup: null, logId: null, logFieldId: null, target: null, habit: false, plannedDays: [],
+    rollup: null, logId: null, logFieldId: null, target: null, habit: false, plannedDays: [], scoreWeight: 1,
     ...metric,
     valueCount: life.values.filter((value) => value.metricId === metric.id).length,
     replacedByMetricId: life.metrics.find((other) => other.replacesMetricId === metric.id)?.id ?? null,
@@ -130,7 +135,7 @@ const areaRoutes: [string, RegExp, Handler][] = [
     const area: MockLifeArea = {
       id: nextId(life.areas), name: draft.name.trim(), icon: clean(draft.icon), color: clean(draft.color)?.toUpperCase() ?? null,
       description: clean(draft.description), position: Math.max(-1, ...life.areas.map((item) => item.position)) + 1, ...dates,
-      diaryId: draft.diaryId ?? null, tags: mockAreaTags(draft.tags), archived: false, createdAt: now, updatedAt: now,
+      diaryId: draft.diaryId ?? null, tags: mockAreaTags(draft.tags), scoreWeight: draft.scoreWeight ?? 1, archived: false, createdAt: now, updatedAt: now,
     };
     life.areas.push(area);
     await fulfillJson(route, areaOf(life, area), { status: 201 });
@@ -161,6 +166,7 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
       ...(changes.archived === undefined ? {} : { archived: changes.archived }),
       ...(changes.diaryId === undefined ? {} : { diaryId: changes.diaryId }),
       ...(changes.tags === undefined ? {} : { tags: mockAreaTags(changes.tags) }),
+      ...(changes.scoreWeight === undefined ? {} : { scoreWeight: changes.scoreWeight }),
       updatedAt: new Date().toISOString(),
     });
     await fulfillJson(route, areaOf(state.life, area));
@@ -212,7 +218,7 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
       id: nextId(life.metrics), areaId: area.id, subAreaId: draft.subAreaId ?? null, name: draft.name.trim(), helpText: clean(draft.helpText),
       frequency: draft.frequency, direction: draft.direction ?? 'higher', ...scaled.definition, scaleId: scaled.scaleId, ...dates,
       replacesMetricId: null, position: Math.max(-1, ...siblings.map((item) => item.position)) + 1, ...sources, formula: formula.formula, ...feed, ...rollup, ...plan,
-      checkIn: !['counter', 'formula', 'log'].includes(scaled.definition.type) && (draft.checkIn ?? true), archived: false,
+      checkIn: !['counter', 'formula', 'log'].includes(scaled.definition.type) && (draft.checkIn ?? true), scoreWeight: draft.scoreWeight ?? 1, archived: false,
     };
     life.metrics.push(metric);
     await fulfillJson(route, metricOf(life, metric), { status: 201 });
@@ -297,6 +303,7 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
     ...(changes.direction === undefined ? {} : { direction: changes.direction }),
     ...(changes.checkIn === undefined ? {} : { checkIn: changes.checkIn }),
     ...(changes.archived === undefined ? {} : { archived: changes.archived }),
+    ...(changes.scoreWeight === undefined ? {} : { scoreWeight: changes.scoreWeight }),
     ...sources,
     formula: formula.formula,
     ...feed,
@@ -352,6 +359,7 @@ export async function handleLifeRoutes(context: RouteContext): Promise<boolean> 
   if (await handleLifeInputRoutes(context, (metric) => metricOf(state.life, metric))) return true;
   if (await handleLifeValueBatchRoutes(context)) return true;
   if (await handleLifeGoalRoutes(context)) return true;
+  if (await handleLifeDashboardRoutes(context)) return true;
   const method = request.method();
 
   for (const [verb, pattern, handle] of areaRoutes) {

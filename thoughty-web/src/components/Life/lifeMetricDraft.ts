@@ -70,6 +70,8 @@ export interface MetricFields {
   habit: boolean;
   /** The days of the week its typical week plans it on (ISO: 1 for Monday). */
   plannedDays: number[];
+  /** How much it counts in its area's score (slice 13), from 0 to 10. */
+  scoreWeight: number;
 }
 
 /** A field the writer must fix, with the translation key of why (and its parameters). */
@@ -94,6 +96,13 @@ export const canHaveTarget = (fields: Pick<MetricFields, 'type' | 'direction'>):
 /** A yes or no tracked daily or weekly can be a habit. */
 export const canBeHabit = (fields: Pick<MetricFields, 'type' | 'frequency'>): boolean =>
   fields.type === 'boolean' && (fields.frequency === 'day' || fields.frequency === 'week');
+/**
+ * A metric on a scale with a better way has a score that counts in its area's (slice 13): a rating, yes or no, how
+ * often or a trend, or a number or a duration with both ends of its range.
+ */
+export const canBeScored = (fields: Pick<MetricFields, 'type' | 'direction' | 'minValue' | 'maxValue'>): boolean =>
+  fields.direction !== 'neutral' && (['rating', 'boolean', 'frequency', 'trend'].includes(fields.type)
+    || (hasRange(fields.type) && fields.minValue.trim() !== '' && fields.maxValue.trim() !== ''));
 /** Types with a range the writer may set. */
 export const hasRange = (type: LifeMetric['type']): boolean => type === 'number' || type === 'duration';
 
@@ -130,6 +139,7 @@ export function metricFields(metric: LifeMetric | undefined, subAreas: readonly 
     target: text(metric?.target ?? null),
     habit: metric?.habit ?? false,
     plannedDays: metric?.plannedDays ?? [],
+    scoreWeight: metric?.scoreWeight ?? 1,
   };
 }
 
@@ -263,7 +273,7 @@ export function metricDraft(
  * A metric's target, habit and planned days as the API takes them (slice 12): each only where the metric takes it, and
  * none otherwise, so a metric changed into another type lets them go. A target typed that is not a number is a problem.
  */
-function planDraft(fields: MetricFields): { plan: Pick<LifeMetricDraft, 'target' | 'habit' | 'plannedDays'> } | { problem: MetricProblem } {
+function planDraft(fields: MetricFields): { plan: Pick<LifeMetricDraft, 'target' | 'habit' | 'plannedDays' | 'scoreWeight'> } | { problem: MetricProblem } {
   const target = canHaveTarget(fields) ? numberOf(fields.target) : null;
   if (Number.isNaN(target)) return { problem: { field: 'target', key: 'lifeMetricTargetInvalid' } };
   return {
@@ -271,6 +281,7 @@ function planDraft(fields: MetricFields): { plan: Pick<LifeMetricDraft, 'target'
       target,
       habit: canBeHabit(fields) && fields.habit,
       plannedDays: canBePlanned(fields) ? [...new Set(fields.plannedDays)].sort((left, right) => left - right) : [],
+      scoreWeight: fields.scoreWeight,
     },
   };
 }
