@@ -82,6 +82,13 @@ const article: HelpArticle = {
         'En una fórmula, `share("En pareja")` es la parte de cada periodo pasada en ese estado, de 0 a 1, según todas las etapas que lo nombran. `round(share("En pareja") * 12, 1)` en una fórmula anual da los meses pasados en pareja cada año; el periodo en curso cuenta hasta hoy.',
       ],
     },
+    {
+      heading: 'Marcar un momento en la celda de una métrica',
+      paragraphs: [
+        'Cuando un acontecimiento vital sería demasiado amplio, escribe `|` después de un valor en la cuadrícula de un ámbito, con unas palabras si quieres: `2 | ruptura` en un mes de Vida amorosa. La marca se guarda con el valor y aparece en la celda tal como la escribiste.',
+        'El gráfico de la métrica dibuja cada marca como una línea discontinua en medio de su periodo, que también se lee en la descripción del gráfico y bajo su tabla. Escribe el valor solo para quitar la marca. Una marca siempre acompaña a un valor o a n/a, y admite hasta 100 caracteres.',
+      ],
+    },
   ],
   tips: [
     'Cada marca de la línea es un botón y cada fecha bajo ella acerca la vista: la línea de vida se usa por completo con el teclado.',

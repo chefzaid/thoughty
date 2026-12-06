@@ -12,7 +12,7 @@ import LifeMetricScores from './LifeMetricScores';
 import { LifeScore, LifeTableScroll } from './LifeScoreTables';
 import { hasScores, lifeMetricStats } from './lifeStats';
 import { extremeProps, headlineText } from './lifeStatsFormat';
-import type { LifeChartContext } from './lifeChartContext';
+import { withMarkers, type LifeChartContext } from './lifeChartContext';
 import LifeTrendChart from './LifeTrendChart';
 import './LifeScores.css';
 
@@ -90,7 +90,7 @@ function LifeScoresSection({ area, metrics, values, context, language, t }: Life
             <LifeMetricScores
               key={selected.current.metric.id}
               stats={selected}
-              context={context}
+              context={withMarkers(context ?? { bands: [], marks: [], today }, selected.current.metric, values.values(), t)}
               words={words}
               language={language}
               quiet={quiet}

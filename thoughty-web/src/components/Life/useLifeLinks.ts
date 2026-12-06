@@ -134,10 +134,11 @@ export function useLifeAreaLinkSave() {
   }, [queryClient, service]);
 }
 
-/** What a period's value is sent as: not applicable, a text metric's words, or a number (a choice's option key). */
+/** What a period's value is sent as: not applicable, a text metric's words, or a number (a choice's option key), with its marker. */
 const valueInput = (value: LifeCellValue) => {
-  if (value.notApplicable) return { notApplicable: true };
-  return value.text === null ? { value: value.value } : { text: value.text };
+  const marker = value.marker === undefined ? {} : { marker: value.marker };
+  if (value.notApplicable) return { notApplicable: true, ...marker };
+  return value.text === null ? { value: value.value, ...marker } : { text: value.text, ...marker };
 };
 
 /**

@@ -142,8 +142,9 @@ export function useLifeActions() {
 
 /** What a period's value is sent as: not applicable, a text metric's words, or a number (a choice's option key). */
 function valueInput(value: LifeCellValue): LifeValueInput {
-  if (value.notApplicable) return { notApplicable: true };
-  return value.text === null ? { value: value.value } : { text: value.text };
+  const marker = value.marker === undefined ? {} : { marker: value.marker };
+  if (value.notApplicable) return { notApplicable: true, ...marker };
+  return value.text === null ? { value: value.value, ...marker } : { text: value.text, ...marker };
 }
 
 /**
@@ -176,7 +177,7 @@ export const LIFE_VALUE_BATCH_LIMIT = 200;
 export interface LifeValueWrite {
   readonly metricId: number;
   readonly period: string;
-  readonly value: Pick<LifeCellValue, 'value' | 'text' | 'notApplicable'> | null;
+  readonly value: Pick<LifeCellValue, 'value' | 'text' | 'notApplicable' | 'marker'> | null;
 }
 
 /**

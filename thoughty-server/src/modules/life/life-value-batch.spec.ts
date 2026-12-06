@@ -31,14 +31,14 @@ describe('LifeValueBatchService', () => {
 
   it('records the cells the metrics take, with what each held before, and reports the others without stopping', async () => {
     metrics.manager.query.mockResolvedValueOnce([
-      { metricId: 12, periodStart: '2026-01-01', numberValue: '2.000000', choiceValue: null, textValue: null, notApplicable: false },
-      { metricId: 12, periodStart: '2026-04-01', numberValue: null, choiceValue: null, textValue: null, notApplicable: true },
+      { metricId: 12, periodStart: '2026-01-01', numberValue: '2.000000', choiceValue: null, textValue: null, notApplicable: false, marker: 'flu' },
+      { metricId: 12, periodStart: '2026-04-01', numberValue: null, choiceValue: null, textValue: null, notApplicable: true, marker: null },
     ]);
 
     const answer = await service.setMany(7, {
       cells: [
         { metricId: 12, period: '2026-01', value: 4 },
-        { metricId: 13, period: '2026-02', value: 2 },
+        { metricId: 13, period: '2026-02', value: 2, marker: 'moved' },
         { metricId: 14, period: '2026', text: 'Move' },
         { metricId: 12, period: '2026-02', notApplicable: true },
         { metricId: 12, period: '2026-04' },
@@ -53,12 +53,13 @@ describe('LifeValueBatchService', () => {
         { metricId: 14, period: '2025', value: 3 },
         { metricId: 12, period: '2026-06', value: 1, text: 'Two' },
         { metricId: 12, period: '2026-01', value: 5 },
+        { metricId: 12, period: '2026-07', marker: 'alone' },
       ],
     });
 
     expect(answer.saved).toEqual([
-      { metricId: 12, period: '2026-01', before: { value: 2, text: null, notApplicable: false }, after: { value: 4, text: null, notApplicable: false } },
-      { metricId: 13, period: '2026-02', before: null, after: { value: 2, text: null, notApplicable: false } },
+      { metricId: 12, period: '2026-01', before: { value: 2, text: null, notApplicable: false, marker: 'flu' }, after: { value: 4, text: null, notApplicable: false } },
+      { metricId: 13, period: '2026-02', before: null, after: { value: 2, text: null, notApplicable: false, marker: 'moved' } },
       { metricId: 14, period: '2026', before: null, after: { value: null, text: 'Move', notApplicable: false } },
       { metricId: 12, period: '2026-02', before: null, after: { value: null, text: null, notApplicable: true } },
       { metricId: 12, period: '2026-04', before: { value: null, text: null, notApplicable: true }, after: null },
@@ -75,6 +76,7 @@ describe('LifeValueBatchService', () => {
       [14, '2025', 'LIFE_VALUE_OUT_OF_RANGE'],
       [12, '2026-06', 'VALIDATION_FAILED'],
       [12, '2026-01', 'VALIDATION_FAILED'],
+      [12, '2026-07', 'VALIDATION_FAILED'],
     ]);
     // Only the writer's metrics, whose counted and fed periods are read once
     expect(metrics.queryBuilder.where).toHaveBeenCalledWith('metric.id IN (:...ids) AND area.user_id = :userId', { ids: [12, 13, 14, 99, 15, 16, 17, 18], userId: 7 });
@@ -90,6 +92,7 @@ describe('LifeValueBatchService', () => {
       [null, 2, null, null, null],
       [null, null, 'Move', null, null],
       [false, false, false, true, false],
+      [null, 'moved', null, null, null],
     ]);
     expect(metrics.manager.query).toHaveBeenNthCalledWith(3, expect.stringContaining('DELETE FROM life_metric_values'), [[12], ['2026-04-01']]);
   });
@@ -122,6 +125,9 @@ describe('valueColumns', () => {
     expect(valueColumns(rating, { value: null, text: null, notApplicable: false })).toBeNull();
     expect(valueColumns(rating, { value: 3, notApplicable: true })).toBe('VALIDATION_FAILED');
     expect(valueColumns(rating, { text: 'Good' })).toBe('LIFE_VALUE_OUT_OF_RANGE');
-    expect(valueColumns(rating, { value: 3 })).toEqual({ numberValue: '3', choiceValue: null, textValue: null, notApplicable: false });
+    expect(valueColumns(rating, { value: 3 })).toEqual({ numberValue: '3', choiceValue: null, textValue: null, notApplicable: false, marker: null });
+    expect(valueColumns(rating, { value: 3, marker: '' })).toMatchObject({ numberValue: '3', marker: '' });
+    expect(valueColumns(rating, { marker: 'breakup' })).toBe('VALIDATION_FAILED');
+    expect(valueColumns(rating, { marker: null })).toBeNull();
   });
 });

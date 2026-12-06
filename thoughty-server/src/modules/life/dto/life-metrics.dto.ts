@@ -43,6 +43,8 @@ export const LIFE_FIXED_SCALES = {
 export const LIFE_CHOICE_OPTIONS = { min: 2, max: 20 } as const;
 /** The longest text a text metric holds for a period. */
 export const LIFE_TEXT_VALUE_MAX_LENGTH = 500;
+/** The longest marker typed beside a value (`3 | breakup`, ADR 0029 › Markers typed in a cell). */
+export const LIFE_MARKER_MAX_LENGTH = 100;
 /** How many metrics one area can hold, archived ones included. */
 export const LIFE_METRIC_LIMIT = 100;
 export const LIFE_METRIC_NAME_MAX_LENGTH = 80;

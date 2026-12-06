@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
 import { StrictBoolean, StrictInt, StrictNumber } from '@/common/validation';
-import { LIFE_NUMBER_LIMIT, LIFE_TEXT_VALUE_MAX_LENGTH } from './life-metrics.dto';
+import { LIFE_MARKER_MAX_LENGTH, LIFE_NUMBER_LIMIT, LIFE_TEXT_VALUE_MAX_LENGTH } from './life-metrics.dto';
 import { trim } from './life-text';
 
 /** The most cells one request records: a pasted block, a fill, or a part of a spreadsheet import (ADR 0029 › Bringing history in). */
@@ -63,6 +63,22 @@ export class LifeValueCellDto {
   @IsOptional()
   @StrictBoolean()
   notApplicable?: boolean;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    required: false,
+    example: 'breakup',
+    maxLength: LIFE_MARKER_MAX_LENGTH,
+    description: 'A marker on the period, typed after `|` in its cell: its words, trimmed, or empty for a marker without words; '
+      + 'only beside a value, a text or not applicable. Null or left out for none',
+  })
+  @IsOptional()
+  @Transform(trim)
+  @ValidateIf((dto: { marker?: unknown }) => isGiven(dto.marker))
+  @IsString()
+  @MaxLength(LIFE_MARKER_MAX_LENGTH)
+  marker?: string | null;
 }
 
 export class SetLifeValuesDto {
@@ -90,6 +106,9 @@ export class LifeValueStateDto {
 
   @ApiProperty({ example: false })
   notApplicable!: boolean;
+
+  @ApiProperty({ type: String, required: false, example: 'breakup', description: 'Its marker; left out when it has none' })
+  marker?: string;
 }
 
 /** A period recorded: what it held before and holds now (null for no data), so the change can be taken back. */

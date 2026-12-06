@@ -6,7 +6,8 @@ interface DownloadQueryRunner {
 /**
  * The writer's Life ERP data for their data download (ADR 0029): every area in their order, archived ones included,
  * with its sub-areas and its metrics, each metric with its definition (a choice's options in `labels`) and every value
- * it holds: `value` (a number, or a choice's option key), `text` (a text metric's words) or `notApplicable`. A period
+ * it holds: `value` (a number, or a choice's option key), `text` (a text metric's words) or `notApplicable`, with its
+ * `marker` (typed after `|` in its cell; null for none). A period
  * without a value has no data and is not listed. `periodStart` is the period's first day (a week's Monday). Areas and
  * metrics carry the days they are tracked between (`startsOn`, `endsOn`) and the life era those come from (`eraId`); a
  * metric the scale preset it follows (`scaleId`) and the metric it succeeds (`replacesMetricId`). Each area's logs come with
@@ -50,7 +51,7 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
                       'values', (SELECT COALESCE(json_agg(json_build_object(
                                           'periodStart', to_char(v.period_start, 'YYYY-MM-DD'),
                                           'value', COALESCE(v.number_value, v.choice_value), 'text', v.text_value,
-                                          'notApplicable', v.not_applicable, 'updatedAt', v.updated_at)
+                                          'notApplicable', v.not_applicable, 'marker', v.marker, 'updatedAt', v.updated_at)
                                         ORDER BY v.period_start), '[]'::json)
                                    FROM life_metric_values v WHERE v.metric_id = m.id))
                     ORDER BY m.position, m.id), '[]'::json)

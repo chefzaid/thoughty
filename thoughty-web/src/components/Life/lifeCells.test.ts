@@ -93,6 +93,24 @@ describe('lifeCells', () => {
     expect(lifeCellHint(metric(), undefined, english)).toBeNull();
   });
 
+  it('reads a marker typed after | beside a value, and shows it as typed', () => {
+    const mood = metric({ name: 'Love life' });
+    expect(parseLifeCell(mood, '2 | breakup ', english, format)).toEqual({ kind: 'value', value: { value: 2, text: null, notApplicable: false, marker: 'breakup' } });
+    expect(parseLifeCell(mood, '2|', english, format)).toEqual({ kind: 'value', value: { value: 2, text: null, notApplicable: false, marker: '' } });
+    expect(parseLifeCell(notes, 'Moved | new city | again', english, format)).toEqual({ kind: 'value', value: { value: null, text: 'Moved', notApplicable: false, marker: 'new city | again' } });
+    expect(parseLifeCell(mood, 'n/a | abroad', english, format)).toEqual({ kind: 'value', value: { value: null, text: null, notApplicable: true, marker: 'abroad' } });
+    expect(parseLifeCell(gym, 'yes | first time', english, format)).toMatchObject({ value: { value: 1, marker: 'first time' } });
+    // Never on its own, nor past 100 characters; a value the metric refuses is said first
+    expect(parseLifeCell(mood, ' | breakup', english, format)).toEqual({ kind: 'invalid', problem: { key: 'lifeValueMarkerAlone' } });
+    expect(parseLifeCell(mood, `2 | ${'x'.repeat(101)}`, english, format)).toEqual({ kind: 'invalid', problem: { key: 'lifeValueMarkerTooLong', params: { count: 100 } } });
+    expect(parseLifeCell(mood, '9 | breakup', english, format)).toMatchObject({ kind: 'invalid', problem: { key: 'lifeValueRatingRange' } });
+
+    expect(lifeCellText(mood, { value: 2, text: null, notApplicable: false, marker: 'breakup' }, english, format)).toBe('2 | breakup');
+    expect(lifeCellText(mood, { value: 2, text: null, notApplicable: false, marker: '' }, english, format)).toBe('2 |');
+    expect(lifeCellText(mood, { value: null, text: null, notApplicable: true, marker: 'abroad' }, english, format)).toBe('n/a | abroad');
+    expect(lifeCellText(mood, { value: 2, text: null, notApplicable: false }, english, format)).toBe('2');
+  });
+
   it('lists the words each type takes under its grid, and which cells take words', () => {
     expect(legendItems(program, english, format)).toEqual(['1 Push', '2 Pull', '3 Legs']);
     expect(legendItems(skin, english, format)[0]).toBe('-- Much worse');

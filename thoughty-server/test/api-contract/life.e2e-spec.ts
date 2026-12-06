@@ -70,6 +70,12 @@ describeContract('life', (context) => {
     const put = (id: number, period: string, json: object, status = 200) =>
       call('PUT /api/life/metrics/{id}/values/{period}', { as: alice, params: { id, period }, json, status });
     expect((await put(mood.id, '2026-03', { value: 4 })).body).toEqual({ metricId: mood.id, period: '2026-03', value: 4, text: null, notApplicable: false, counted: false });
+    // A marker typed beside the value (`4 | met Sam`), trimmed; never on its own, nor past 100 characters
+    expect((await put(mood.id, '2026-03', { value: 4, marker: '  met Sam ' })).body).toEqual({
+      metricId: mood.id, period: '2026-03', value: 4, text: null, notApplicable: false, marker: 'met Sam', counted: false,
+    });
+    await call('PUT /api/life/metrics/{id}/values/{period}', { as: alice, params: { id: mood.id, period: '2026-05' }, json: { marker: 'moved' }, status: 400, code: 'VALIDATION_FAILED' });
+    await call('PUT /api/life/metrics/{id}/values/{period}', { as: alice, params: { id: mood.id, period: '2026-05' }, json: { value: 3, marker: 'x'.repeat(101) }, status: 400, code: 'VALIDATION_FAILED' });
     await put(mood.id, '2026-04', { notApplicable: true });
     await put(weight.id, '2026', { value: 0 });
     await call('PUT /api/life/metrics/{id}/values/{period}', { as: alice, params: { id: mood.id, period: '2026-05' }, json: { value: 9 }, status: 400, code: 'LIFE_VALUE_OUT_OF_RANGE' });
@@ -80,7 +86,7 @@ describeContract('life', (context) => {
     const listed = await call('GET /api/life/areas/{id}/values', { as: alice, params: { id: health.id }, status: 200 });
     expect(listed.body).toEqual({
       values: [
-        { metricId: mood.id, period: '2026-03', value: 4, text: null, notApplicable: false, counted: false },
+        { metricId: mood.id, period: '2026-03', value: 4, text: null, notApplicable: false, marker: 'met Sam', counted: false },
         { metricId: weight.id, period: '2026', value: 0, text: null, notApplicable: false, counted: false },
       ],
     });
@@ -100,7 +106,7 @@ describeContract('life', (context) => {
     const download = await call('GET /api/config/download-data', { as: alice, status: 200, contentType: /^application\/json/ });
     const downloaded = (download.body as { lifeErp: Array<{ name: string; metrics: unknown[] }> }).lifeErp.find((item) => item.name === 'Body');
     expect(downloaded?.metrics).toEqual([
-      expect.objectContaining({ name: 'Happiness', archivedAt: expect.any(String), values: [{ periodStart: '2026-03-01', value: 4, text: null, notApplicable: false, updatedAt: expect.any(String) }] }),
+      expect.objectContaining({ name: 'Happiness', archivedAt: expect.any(String), values: [{ periodStart: '2026-03-01', value: 4, text: null, notApplicable: false, marker: 'met Sam', updatedAt: expect.any(String) }] }),
     ]);
   });
 

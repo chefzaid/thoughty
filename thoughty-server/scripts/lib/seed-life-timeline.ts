@@ -4,7 +4,8 @@
  * Work ratings apply and the In a relationship metric says yes; a Months together formula in Socials measures the
  * share of each year in a relationship; and a dozen of the journal's moments are marked as life events, good and hard.
  * Slice 14b adds last year's and this year's outlooks: the score hoped for the life as a whole and three areas, and
- * intentions in the writer's words.
+ * intentions in the writer's words, and markers typed beside a month's value where a life event would be too broad
+ * (a breakup in Love life, a layoff in Work's Stress).
  */
 import { query } from './db';
 
@@ -46,6 +47,13 @@ export const LIFE_SEED_OUTLOOKS: readonly { yearsAgo: number; area: string | nul
     { yearsAgo: 0, area: 'Finances', hope: 6, intention: 'Save a fifth of every pay.' },
 ];
 
+/** Markers typed beside a monthly value (`2 | breakup`): the area and metric by name, the month and the marker's words. */
+export const LIFE_SEED_MARKERS: readonly { area: string; metric: string; month: string; marker: string }[] = [
+    { area: 'Socials', metric: 'Love life', month: '2020-06', marker: 'breakup' },
+    { area: 'Socials', metric: 'Love life', month: '2024-05', marker: 'met Morgan' },
+    { area: 'Work', metric: 'Stress', month: '2020-03', marker: 'laid off' },
+];
+
 /** The formula measuring each year's months in a relationship from the state spans. */
 export const LIFE_SEED_SHARE_FORMULA = { area: 'Socials', name: 'Months together', formula: 'round(share("In a relationship") * 12, 1)' } as const;
 
@@ -85,6 +93,14 @@ export async function insertLifeTimeline(): Promise<number> {
         await query(
             'INSERT INTO life_year_outlooks (user_id, year, area_id, hope, intention) VALUES ($1, $2, $3, $4, $5)',
             [TEST, thisYear - outlook.yearsAgo, await areaId(outlook.area), outlook.hope, outlook.intention],
+        );
+    }
+    for (const marker of LIFE_SEED_MARKERS) {
+        await query(
+            `UPDATE life_metric_values v SET marker = $4
+               FROM life_metrics m JOIN life_areas a ON a.id = m.area_id
+              WHERE v.metric_id = m.id AND a.user_id = $1 AND a.name = $2 AND m.name = $3 AND v.period_start = $5::date`,
+            [TEST, marker.area, marker.metric, marker.marker, `${marker.month}-01`],
         );
     }
     return marked;

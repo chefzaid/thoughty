@@ -82,6 +82,13 @@ const article: HelpArticle = {
         'In a formula, `share("In a relationship")` is the share of each period spent in that state, from 0 to 1, from every era naming it. `round(share("In a relationship") * 12, 1)` in a yearly formula gives the months spent together each year; the current period counts as far as it has gone.',
       ],
     },
+    {
+      heading: 'Mark a moment in one metric’s cell',
+      paragraphs: [
+        'When a life event would be too broad, type `|` after a value in an area’s grid, with a few words if you like: `2 | breakup` in a month of Love life. The marker is saved with the value and shows in the cell as you typed it.',
+        'The metric’s chart draws each marker as a dashed line in the middle of its period, also said in the chart’s description and under its table. Type the value alone to take the marker off. A marker always goes beside a value or n/a, and holds up to 100 characters.',
+      ],
+    },
   ],
   tips: [
     'Every mark on the timeline is a button, and every date under it zooms in, so the timeline works from the keyboard.',

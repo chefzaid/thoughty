@@ -7,7 +7,9 @@ import { writersWeekOf } from './mockApp.routes.writers-calendar';
 type Schemas = components['schemas'];
 type State = Schemas['LifeValueStateDto'];
 
-const stateOf = (value: MockLifeValue | undefined): State | null => (value ? { value: value.value, text: value.text, notApplicable: value.notApplicable } : null);
+const stateOf = (value: MockLifeValue | undefined): State | null => (value
+  ? { value: value.value, text: value.text, notApplicable: value.notApplicable, ...(value.marker !== undefined && { marker: value.marker }) }
+  : null);
 
 /**
  * `PUT /api/life/values` as the API answers it (slice 11): each cell checked as one period's value is, a refused one
@@ -32,7 +34,9 @@ export async function handleLifeValueBatchRoutes({ route, request, pathname, sta
     const checked = mockCheckValue(state, metric, cell.period, empty ? { value: 0 } : cell);
     const code = 'saved' in checked ? null : checked.code;
     // An empty cell only needs the period to be one the metric can hold a value for
-    if ((code && !(empty && code === 'LIFE_VALUE_OUT_OF_RANGE')) || seen.has(`${metric.id}:${period}`)) {
+    // A marker goes only beside a value
+    const lone = empty && typeof cell.marker === 'string';
+    if ((code && !(empty && code === 'LIFE_VALUE_OUT_OF_RANGE')) || lone || seen.has(`${metric.id}:${period}`)) {
       refuse((code ?? 'VALIDATION_FAILED') as Schemas['LifeValueRefusalDto']['code']);
       continue;
     }

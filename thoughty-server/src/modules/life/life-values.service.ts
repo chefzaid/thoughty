@@ -21,14 +21,16 @@ interface StoredValueRow {
   choiceValue: number | null;
   textValue: string | null;
   notApplicable: boolean;
+  marker: string | null;
 }
 
-const VALUE_COLUMNS = `v.number_value AS "numberValue", v.choice_value AS "choiceValue", v.text_value AS "textValue", v.not_applicable AS "notApplicable"`;
+const VALUE_COLUMNS = `v.number_value AS "numberValue", v.choice_value AS "choiceValue", v.text_value AS "textValue", v.not_applicable AS "notApplicable",
+  v.marker`;
 
 /**
  * The values of the writer's metrics, one per metric and period (ADR 0029). A period without a row has no data; a row
  * holds a number (zero is a number), a choice's option or a text, or says the period does not apply. An archived
- * metric keeps its values as they are (`409 LIFE_METRIC_ARCHIVED`). A counter's periods in which the writer wrote an
+ * metric keeps its values as they are (`409 LIFE_METRIC_ARCHIVED`). A value may carry a marker typed after `|` in its cell. A counter's periods in which the writer wrote an
  * entry are counted from the entries, not typed (`409 LIFE_COUNTER_COUNTED`); its other periods take a count by hand, and
  * so does a log metric outside the periods its log feeds (`409 LIFE_LOG_FED`). A formula is calculated from the others
  * in the browser (ADR 0031) and holds no value (`409 LIFE_FORMULA_CALCULATED`).
@@ -118,7 +120,7 @@ export class LifeValuesService {
     const definition = definitionOf(metric);
     const columns = valueColumns(definition, dto);
     if (columns === null || columns === 'VALIDATION_FAILED') {
-      throw apiError(BadRequestException, 'VALIDATION_FAILED', 'A period has one value, a text or not applicable');
+      throw apiError(BadRequestException, 'VALIDATION_FAILED', 'A period has one value, a text or not applicable, and a marker only beside one');
     }
     if (definition.type === 'counter' && await this.counters.isCounted(userId, metric.frequency, periodStart)) {
       throw apiError(ConflictException, 'LIFE_COUNTER_COUNTED');
@@ -130,13 +132,13 @@ export class LifeValuesService {
       throw apiError(BadRequestException, 'LIFE_VALUE_OUT_OF_RANGE');
     }
     const [row] = (await this.valueRepository.query(
-      `INSERT INTO life_metric_values AS v (metric_id, period_start, number_value, choice_value, text_value, not_applicable)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO life_metric_values AS v (metric_id, period_start, number_value, choice_value, text_value, not_applicable, marker)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        ON CONFLICT (metric_id, period_start)
        DO UPDATE SET number_value = EXCLUDED.number_value, choice_value = EXCLUDED.choice_value, text_value = EXCLUDED.text_value,
-                     not_applicable = EXCLUDED.not_applicable, updated_at = CURRENT_TIMESTAMP
+                     not_applicable = EXCLUDED.not_applicable, marker = EXCLUDED.marker, updated_at = CURRENT_TIMESTAMP
        RETURNING v.metric_id AS "metricId", to_char(v.period_start, 'YYYY-MM-DD') AS "periodStart", ${VALUE_COLUMNS}`,
-      [metric.id, periodStart, columns.numberValue, columns.choiceValue, columns.textValue, columns.notApplicable],
+      [metric.id, periodStart, columns.numberValue, columns.choiceValue, columns.textValue, columns.notApplicable, columns.marker],
     )) as Omit<StoredValueRow, 'frequency'>[];
     return toLifeValueResponse({ ...row, frequency: metric.frequency });
   }
@@ -163,6 +165,7 @@ function toLifeValueResponse(row: StoredValueRow): LifeValueResponseDto {
     value: row.choiceValue ?? (row.numberValue === null ? null : Number(row.numberValue)),
     text: row.textValue,
     notApplicable: row.notApplicable,
+    ...(row.marker !== null && { marker: row.marker }),
     counted: false,
   };
 }

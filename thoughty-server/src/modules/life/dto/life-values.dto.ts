@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 import { StrictBoolean, StrictNumber } from '@/common/validation';
-import { LIFE_NUMBER_LIMIT, LIFE_TEXT_VALUE_MAX_LENGTH } from './life-metrics.dto';
+import { LIFE_MARKER_MAX_LENGTH, LIFE_NUMBER_LIMIT, LIFE_TEXT_VALUE_MAX_LENGTH } from './life-metrics.dto';
 import { trim } from './life-text';
 
 /**
@@ -39,6 +39,22 @@ export class SetLifeValueDto {
   @IsOptional()
   @StrictBoolean()
   notApplicable?: boolean;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    required: false,
+    example: 'breakup',
+    maxLength: LIFE_MARKER_MAX_LENGTH,
+    description: 'A marker on the period, typed after `|` in its cell: its words, trimmed, or empty for a marker without words; '
+      + 'only beside a value, a text or not applicable. Null or left out for none',
+  })
+  @IsOptional()
+  @Transform(trim)
+  @ValidateIf((dto: { marker?: unknown }) => isGiven(dto.marker))
+  @IsString()
+  @MaxLength(LIFE_MARKER_MAX_LENGTH)
+  marker?: string | null;
 }
 
 function isGiven(value: unknown): boolean {
@@ -64,6 +80,9 @@ export class LifeValueResponseDto {
 
   @ApiProperty({ example: false })
   notApplicable!: boolean;
+
+  @ApiProperty({ type: String, required: false, example: 'breakup', description: 'The period’s marker, typed after `|` in its cell (empty for one without words); left out when it has none' })
+  marker?: string;
 
   @ApiProperty({ example: false, description: 'A counter’s count of the period’s entries, worked out from them, not typed (read-only)' })
   counted!: boolean;

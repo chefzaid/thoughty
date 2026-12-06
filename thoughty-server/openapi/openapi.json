@@ -25496,6 +25496,7 @@
                       "value": 4,
                       "text": null,
                       "notApplicable": false,
+                      "marker": "breakup",
                       "counted": false
                     }
                   ]
@@ -26079,7 +26080,8 @@
                     "period": "2026-03",
                     "value": 4,
                     "text": null,
-                    "notApplicable": false
+                    "notApplicable": false,
+                    "marker": "breakup"
                   }
                 ]
               }
@@ -26102,12 +26104,14 @@
                       "before": {
                         "value": 4,
                         "text": null,
-                        "notApplicable": false
+                        "notApplicable": false,
+                        "marker": "breakup"
                       },
                       "after": {
                         "value": 4,
                         "text": null,
-                        "notApplicable": false
+                        "notApplicable": false,
+                        "marker": "breakup"
                       }
                     }
                   ],
@@ -26199,7 +26203,8 @@
               "example": {
                 "value": 4,
                 "text": "Moved to Lisbon",
-                "notApplicable": false
+                "notApplicable": false,
+                "marker": "breakup"
               }
             }
           }
@@ -26218,6 +26223,7 @@
                   "value": 4,
                   "text": null,
                   "notApplicable": false,
+                  "marker": "breakup",
                   "counted": false
                 }
               }
@@ -29002,6 +29008,7 @@
                       "value": 4,
                       "text": null,
                       "notApplicable": false,
+                      "marker": "breakup",
                       "counted": false
                     }
                   ],
@@ -54163,6 +54170,11 @@
             "type": "boolean",
             "example": false
           },
+          "marker": {
+            "type": "string",
+            "example": "breakup",
+            "description": "The period’s marker, typed after `|` in its cell (empty for one without words); left out when it has none"
+          },
           "counted": {
             "type": "boolean",
             "example": false,
@@ -54183,6 +54195,7 @@
           "value": 4,
           "text": null,
           "notApplicable": false,
+          "marker": "breakup",
           "counted": false
         }
       },
@@ -54208,6 +54221,7 @@
               "value": 4,
               "text": null,
               "notApplicable": false,
+              "marker": "breakup",
               "counted": false
             }
           ]
@@ -54874,6 +54888,13 @@
             "type": "boolean",
             "example": false,
             "description": "True: the period does not apply"
+          },
+          "marker": {
+            "type": "string",
+            "nullable": true,
+            "example": "breakup",
+            "maxLength": 100,
+            "description": "A marker on the period, typed after `|` in its cell: its words, trimmed, or empty for a marker without words; only beside a value, a text or not applicable. Null or left out for none"
           }
         },
         "required": [
@@ -54885,7 +54906,8 @@
           "period": "2026-03",
           "value": 4,
           "text": null,
-          "notApplicable": false
+          "notApplicable": false,
+          "marker": "breakup"
         }
       },
       "SetLifeValuesDto": {
@@ -54911,7 +54933,8 @@
               "period": "2026-03",
               "value": 4,
               "text": null,
-              "notApplicable": false
+              "notApplicable": false,
+              "marker": "breakup"
             }
           ]
         }
@@ -54933,6 +54956,11 @@
           "notApplicable": {
             "type": "boolean",
             "example": false
+          },
+          "marker": {
+            "type": "string",
+            "example": "breakup",
+            "description": "Its marker; left out when it has none"
           }
         },
         "required": [
@@ -54943,7 +54971,8 @@
         "example": {
           "value": 4,
           "text": null,
-          "notApplicable": false
+          "notApplicable": false,
+          "marker": "breakup"
         }
       },
       "LifeValueChangeDto": {
@@ -54991,12 +55020,14 @@
           "before": {
             "value": 4,
             "text": null,
-            "notApplicable": false
+            "notApplicable": false,
+            "marker": "breakup"
           },
           "after": {
             "value": 4,
             "text": null,
-            "notApplicable": false
+            "notApplicable": false,
+            "marker": "breakup"
           }
         }
       },
@@ -55067,12 +55098,14 @@
               "before": {
                 "value": 4,
                 "text": null,
-                "notApplicable": false
+                "notApplicable": false,
+                "marker": "breakup"
               },
               "after": {
                 "value": 4,
                 "text": null,
-                "notApplicable": false
+                "notApplicable": false,
+                "marker": "breakup"
               }
             }
           ],
@@ -55106,12 +55139,20 @@
             "type": "boolean",
             "example": false,
             "description": "True: the period does not apply (no value). Not the same as no data or zero"
+          },
+          "marker": {
+            "type": "string",
+            "nullable": true,
+            "example": "breakup",
+            "maxLength": 100,
+            "description": "A marker on the period, typed after `|` in its cell: its words, trimmed, or empty for a marker without words; only beside a value, a text or not applicable. Null or left out for none"
           }
         },
         "example": {
           "value": 4,
           "text": "Moved to Lisbon",
-          "notApplicable": false
+          "notApplicable": false,
+          "marker": "breakup"
         }
       },
       "LifeScaleResponseDto": {
@@ -57437,6 +57478,7 @@
               "value": 4,
               "text": null,
               "notApplicable": false,
+              "marker": "breakup",
               "counted": false
             }
           ],

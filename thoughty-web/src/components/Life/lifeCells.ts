@@ -34,6 +34,10 @@ export const TREND_MARKS = ['--', '-', '=', '+', '++'] as const;
 const CALCULATED_DECIMALS = 2;
 /** The longest text a text metric holds for a period, as the API takes it. */
 export const LIFE_TEXT_MAX_LENGTH = 500;
+/** What sets a marker apart from the value in a cell: `2 | breakup` (ADR 0029 › Markers typed in a cell). */
+export const LIFE_MARKER_SEPARATOR = '|';
+/** The longest marker, as the API takes it. */
+export const LIFE_MARKER_MAX_LENGTH = 100;
 const FREQUENCY_KEYS = ['lifeOftenNever', 'lifeOftenRarely', 'lifeOftenSometimes', 'lifeOftenOften', 'lifeOftenMany'];
 const TREND_KEYS = ['lifeTrendMuchWorse', 'lifeTrendWorse', 'lifeTrendSame', 'lifeTrendBetter', 'lifeTrendMuchBetter'];
 /** Yes and no in every language the app speaks, besides the reader's own words, without accents. */
@@ -97,8 +101,30 @@ function hoursAndMinutes(text: string, unit: string | null): number | null {
 
 const value = (number: number | null, text: string | null = null): ParsedLifeCell => ({ kind: 'value', value: { value: number, text, notApplicable: false } });
 
-/** Reads a cell's text for its metric's type, in the reader's words. */
+/**
+ * Reads a cell's text for its metric's type, in the reader's words: a value, then perhaps a marker after `|` (`2 | breakup`,
+ * or `2 |` for one without words), which goes only beside a value, a text or not applicable.
+ */
 export function parseLifeCell(metric: LifeMetric, typed: string, words: LifeWords, format: (value: number) => string): ParsedLifeCell {
+  const split = typed.indexOf(LIFE_MARKER_SEPARATOR);
+  if (split < 0) return parseValue(metric, typed, words, format);
+  const marker = typed.slice(split + 1).trim();
+  if (marker.length > LIFE_MARKER_MAX_LENGTH) return { kind: 'invalid', problem: { key: 'lifeValueMarkerTooLong', params: { count: LIFE_MARKER_MAX_LENGTH } } };
+  const parsed = parseValue(metric, typed.slice(0, split), words, format);
+  switch (parsed.kind) {
+    case 'empty':
+      return { kind: 'invalid', problem: { key: 'lifeValueMarkerAlone' } };
+    case 'notApplicable':
+      return { kind: 'value', value: { value: null, text: null, notApplicable: true, marker } };
+    case 'value':
+      return { kind: 'value', value: { ...parsed.value, marker } };
+    default:
+      return parsed;
+  }
+}
+
+/** Reads a cell's value, without a marker. */
+function parseValue(metric: LifeMetric, typed: string, words: LifeWords, format: (value: number) => string): ParsedLifeCell {
   const trimmed = typed.trim();
   // A trend's `-` is a mark (worse); every other cell reads it as no data
   if (NO_DATA_TEXT.has(trimmed) && !(metric.type === 'trend' && trimmed === '-')) return { kind: 'empty' };
@@ -148,8 +174,17 @@ export function hoursText(hours: number, format: (value: number) => string): str
   return `${Math.trunc(minutes / 60)}:${String(Math.abs(minutes % 60)).padStart(2, '0')}`;
 }
 
-/** A cell's text: empty for no data, the short word for not applicable, or the value in its metric's words. */
+/**
+ * A cell's text: empty for no data, the short word for not applicable, or the value in its metric's words, with its
+ * marker after `|` as it is typed (`2 | breakup`).
+ */
 export function lifeCellText(metric: LifeMetric, cell: LifeCellValue | undefined, words: LifeWords, format: (value: number) => string): string {
+  const text = valueText(metric, cell, words, format);
+  if (cell?.marker === undefined || cell.marker === null || text === '') return text;
+  return cell.marker === '' ? `${text} ${LIFE_MARKER_SEPARATOR}` : `${text} ${LIFE_MARKER_SEPARATOR} ${cell.marker}`;
+}
+
+function valueText(metric: LifeMetric, cell: LifeCellValue | undefined, words: LifeWords, format: (value: number) => string): string {
   if (!cell) return '';
   if (cell.notApplicable) return words.notApplicable;
   if (metric.type === 'text') return cell.text ?? '';

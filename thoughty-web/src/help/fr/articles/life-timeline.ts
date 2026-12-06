@@ -82,6 +82,13 @@ const article: HelpArticle = {
         'Dans une formule, `share("En couple")` est la part de chaque période passée dans cet état, de 0 à 1, d’après toutes les périodes qui le nomment. `round(share("En couple") * 12, 1)` dans une formule annuelle donne les mois passés ensemble chaque année ; la période en cours compte jusqu’à aujourd’hui.',
       ],
     },
+    {
+      heading: 'Marquer un moment dans la case d’une métrique',
+      paragraphs: [
+        'Quand un événement de vie serait trop large, tapez `|` après une valeur dans la grille d’un domaine, avec quelques mots si vous voulez : `2 | rupture` dans un mois de Vie amoureuse. Le repère est enregistré avec la valeur et s’affiche dans la case tel que vous l’avez tapé.',
+        'Le graphique de la métrique trace chaque repère en pointillés au milieu de sa période, aussi dit dans la description du graphique et sous son tableau. Tapez la valeur seule pour retirer le repère. Un repère accompagne toujours une valeur ou s.o., et tient en 100 caractères.',
+      ],
+    },
   ],
   tips: [
     'Chaque marque de la frise est un bouton, et chaque date sous la ligne zoome : la frise s’utilise entièrement au clavier.',

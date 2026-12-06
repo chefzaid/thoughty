@@ -17642,6 +17642,7 @@ export interface components {
          *       "value": 4,
          *       "text": null,
          *       "notApplicable": false,
+         *       "marker": "breakup",
          *       "counted": false
          *     }
          */
@@ -17667,6 +17668,11 @@ export interface components {
             /** @example false */
             notApplicable: boolean;
             /**
+             * @description The period’s marker, typed after `|` in its cell (empty for one without words); left out when it has none
+             * @example breakup
+             */
+            marker?: string;
+            /**
              * @description A counter’s count of the period’s entries, worked out from them, not typed (read-only)
              * @example false
              */
@@ -17681,6 +17687,7 @@ export interface components {
          *           "value": 4,
          *           "text": null,
          *           "notApplicable": false,
+         *           "marker": "breakup",
          *           "counted": false
          *         }
          *       ]
@@ -18153,7 +18160,8 @@ export interface components {
          *       "period": "2026-03",
          *       "value": 4,
          *       "text": null,
-         *       "notApplicable": false
+         *       "notApplicable": false,
+         *       "marker": "breakup"
          *     }
          */
         LifeValueCellDto: {
@@ -18180,6 +18188,11 @@ export interface components {
              * @example false
              */
             notApplicable?: boolean;
+            /**
+             * @description A marker on the period, typed after `|` in its cell: its words, trimmed, or empty for a marker without words; only beside a value, a text or not applicable. Null or left out for none
+             * @example breakup
+             */
+            marker?: string | null;
         };
         /**
          * @example {
@@ -18189,7 +18202,8 @@ export interface components {
          *           "period": "2026-03",
          *           "value": 4,
          *           "text": null,
-         *           "notApplicable": false
+         *           "notApplicable": false,
+         *           "marker": "breakup"
          *         }
          *       ]
          *     }
@@ -18202,7 +18216,8 @@ export interface components {
          * @example {
          *       "value": 4,
          *       "text": null,
-         *       "notApplicable": false
+         *       "notApplicable": false,
+         *       "marker": "breakup"
          *     }
          */
         LifeValueStateDto: {
@@ -18215,6 +18230,11 @@ export interface components {
             text: string | null;
             /** @example false */
             notApplicable: boolean;
+            /**
+             * @description Its marker; left out when it has none
+             * @example breakup
+             */
+            marker?: string;
         };
         /**
          * @example {
@@ -18223,12 +18243,14 @@ export interface components {
          *       "before": {
          *         "value": 4,
          *         "text": null,
-         *         "notApplicable": false
+         *         "notApplicable": false,
+         *         "marker": "breakup"
          *       },
          *       "after": {
          *         "value": 4,
          *         "text": null,
-         *         "notApplicable": false
+         *         "notApplicable": false,
+         *         "marker": "breakup"
          *       }
          *     }
          */
@@ -18272,12 +18294,14 @@ export interface components {
          *           "before": {
          *             "value": 4,
          *             "text": null,
-         *             "notApplicable": false
+         *             "notApplicable": false,
+         *             "marker": "breakup"
          *           },
          *           "after": {
          *             "value": 4,
          *             "text": null,
-         *             "notApplicable": false
+         *             "notApplicable": false,
+         *             "marker": "breakup"
          *           }
          *         }
          *       ],
@@ -18300,7 +18324,8 @@ export interface components {
          * @example {
          *       "value": 4,
          *       "text": "Moved to Lisbon",
-         *       "notApplicable": false
+         *       "notApplicable": false,
+         *       "marker": "breakup"
          *     }
          */
         SetLifeValueDto: {
@@ -18320,6 +18345,11 @@ export interface components {
              * @example false
              */
             notApplicable?: boolean;
+            /**
+             * @description A marker on the period, typed after `|` in its cell: its words, trimmed, or empty for a marker without words; only beside a value, a text or not applicable. Null or left out for none
+             * @example breakup
+             */
+            marker?: string | null;
         };
         /**
          * @example {
@@ -19909,6 +19939,7 @@ export interface components {
          *           "value": 4,
          *           "text": null,
          *           "notApplicable": false,
+         *           "marker": "breakup",
          *           "counted": false
          *         }
          *       ],
@@ -43496,6 +43527,7 @@ export interface operations {
                      *           "value": 4,
                      *           "text": null,
                      *           "notApplicable": false,
+                     *           "marker": "breakup",
                      *           "counted": false
                      *         }
                      *       ]
@@ -44039,7 +44071,8 @@ export interface operations {
                  *           "period": "2026-03",
                  *           "value": 4,
                  *           "text": null,
-                 *           "notApplicable": false
+                 *           "notApplicable": false,
+                 *           "marker": "breakup"
                  *         }
                  *       ]
                  *     }
@@ -44063,12 +44096,14 @@ export interface operations {
                      *           "before": {
                      *             "value": 4,
                      *             "text": null,
-                     *             "notApplicable": false
+                     *             "notApplicable": false,
+                     *             "marker": "breakup"
                      *           },
                      *           "after": {
                      *             "value": 4,
                      *             "text": null,
-                     *             "notApplicable": false
+                     *             "notApplicable": false,
+                     *             "marker": "breakup"
                      *           }
                      *         }
                      *       ],
@@ -44137,7 +44172,8 @@ export interface operations {
                  * @example {
                  *       "value": 4,
                  *       "text": "Moved to Lisbon",
-                 *       "notApplicable": false
+                 *       "notApplicable": false,
+                 *       "marker": "breakup"
                  *     }
                  */
                 "application/json": components["schemas"]["SetLifeValueDto"];
@@ -44157,6 +44193,7 @@ export interface operations {
                      *       "value": 4,
                      *       "text": null,
                      *       "notApplicable": false,
+                     *       "marker": "breakup",
                      *       "counted": false
                      *     }
                      */
@@ -46688,6 +46725,7 @@ export interface operations {
                      *           "value": 4,
                      *           "text": null,
                      *           "notApplicable": false,
+                     *           "marker": "breakup",
                      *           "counted": false
                      *         }
                      *       ],

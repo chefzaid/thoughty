@@ -15,14 +15,24 @@ describeContract('life-values-batch', (context) => {
 
     const answer = (await call('PUT /api/life/values', {
       as: alice,
-      json: { cells: [{ metricId: mood, period: '2026-01', value: 4 }, { metricId: mood, period: '2026-02', notApplicable: true }, { metricId: mood, period: '2026-03', value: 9 }] },
+      json: {
+        cells: [
+          { metricId: mood, period: '2026-01', value: 4, marker: ' flu ' },
+          { metricId: mood, period: '2026-02', notApplicable: true },
+          { metricId: mood, period: '2026-03', value: 9 },
+          { metricId: mood, period: '2026-04', marker: 'alone' },
+        ],
+      },
       status: 200,
     })).body as { saved: Change[]; refused: Refusal[] };
     expect(answer.saved.map((cell) => [cell.period, cell.before?.value ?? null, cell.after])).toEqual([
-      ['2026-01', 2, { value: 4, text: null, notApplicable: false }],
+      ['2026-01', 2, { value: 4, text: null, notApplicable: false, marker: 'flu' }],
       ['2026-02', null, { value: null, text: null, notApplicable: true }],
     ]);
-    expect(answer.refused).toEqual([{ metricId: mood, period: '2026-03', code: 'LIFE_VALUE_OUT_OF_RANGE' }]);
+    expect(answer.refused).toEqual([
+      { metricId: mood, period: '2026-03', code: 'LIFE_VALUE_OUT_OF_RANGE' },
+      { metricId: mood, period: '2026-04', code: 'VALIDATION_FAILED' },
+    ]);
 
     // Another writer's metric is refused as not found, and nothing of it is written
     const theirs = (await call('PUT /api/life/values', { as: bob, json: { cells: [{ metricId: mood, period: '2026-04', value: 3 }] }, status: 200 })).body as { saved: Change[]; refused: Refusal[] };
@@ -30,7 +40,8 @@ describeContract('life-values-batch', (context) => {
     await call('PUT /api/life/values', { as: alice, json: { cells: [] }, status: 400, code: 'VALIDATION_FAILED' });
 
     await call('PUT /api/life/values', { as: alice, json: { cells: answer.saved.map((cell) => ({ metricId: cell.metricId, period: cell.period, ...(cell.before ?? {}) })) }, status: 200 });
-    const { values } = (await call('GET /api/life/areas/{id}/values', { as: alice, params: { id: area }, status: 200 })).body as { values: { period: string; value: number | null }[] };
-    expect(values.map((value) => [value.period, value.value])).toEqual([['2026-01', 2]]);
+    const { values } = (await call('GET /api/life/areas/{id}/values', { as: alice, params: { id: area }, status: 200 })).body as { values: { period: string; value: number | null; marker?: string }[] };
+    // Taken back, the period holds its value again, without the marker
+    expect(values.map((value) => [value.period, value.value, value.marker])).toEqual([['2026-01', 2, undefined]]);
   });
 });

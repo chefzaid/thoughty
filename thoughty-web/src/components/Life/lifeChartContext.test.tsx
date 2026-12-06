@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import type { LifeEra, LifeEvent } from '../../services/api';
-import { t } from './life.test-helpers';
-import { areaChartContext, chartPlace, placeContext } from './lifeChartContext';
+import type { LifeEra, LifeEvent, LifeValue } from '../../services/api';
+import { metric, t } from './life.test-helpers';
+import { areaChartContext, chartPlace, placeContext, withMarkers } from './lifeChartContext';
 import type { LifeChartData } from './lifeCharts';
 import LifeTrendChart from './LifeTrendChart';
 
@@ -37,6 +37,20 @@ describe('state spans and life events on an area’s charts', () => {
     expect(placed.marks).toEqual([expect.objectContaining({ key: 'm', left: 2 / 3, mark: '▼▼', tone: 'hard' })]);
     expect(placed.text).toBe('States: Employed, June 1, 2025 to January 31, 2026. Life events: Breakup, March 1, 2026, Very hard.');
     expect(placeContext([], { bands: [], marks: [], today: '2026-03-10' }, 'en', t)).toEqual({ bands: [], marks: [], text: '' });
+  });
+
+  it('adds the markers typed beside the metric’s values, at the middle of their period, and says them apart', () => {
+    const value = (metricId: number, period: string, marker?: string): LifeValue => ({ metricId, period, value: 2, text: null, notApplicable: false, counted: false, ...(marker !== undefined && { marker }) });
+    const context = withMarkers(areaChartContext(2, [], [event({})], '2026-03-10', t), metric({ id: 5 }), [value(5, '2026-02', 'met Sam'), value(5, '2026-03', ''), value(5, '2026-01'), value(6, '2026-01', 'not this one')], t);
+    expect(context.marks.slice(1)).toEqual([
+      { key: 'marker-5-2026-02', label: 'met Sam', date: '2026-02-14', impact: null },
+      { key: 'marker-5-2026-03', label: 'Marker', date: '2026-03-16', impact: null },
+    ]);
+    const placed = placeContext(bounds, context, 'en', t);
+    expect(placed.marks.map((mark) => [mark.key, mark.mark, mark.tone])).toEqual([['event-1', '▼', 'hard'], ['marker-5-2026-02', '|', 'marker'], ['marker-5-2026-03', '|', 'marker']]);
+    expect(placed.text).toBe('Life events: Breakup, January 16, 2026, Hard. Markers: met Sam, February 14, 2026; Marker, March 16, 2026.');
+    const none = areaChartContext(2, [], [], '2026-03-10', t);
+    expect(withMarkers(none, metric({ id: 5 }), [value(5, '2026-01')], t)).toBe(none);
   });
 
   it('draws them behind the lines, says them in the description and under the table', async () => {

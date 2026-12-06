@@ -1,17 +1,19 @@
-import type { LifeEra, LifeEvent } from '../../services/api';
+import type { LifeEra, LifeEvent, LifeMetric, LifeValue } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
-import { formatLifeDay } from './lifeDates';
+import { formatLifeDay, periodBounds } from './lifeDates';
 import { impactLabelKey, impactMark, impactTone } from './lifeTimeline';
 
 /**
  * What an area's charts show behind their lines (ADR 0029 › Life timeline, events and state spans): the area's state
- * spans as bands (In a relationship from May 2018) and its life events as marks at their day (`|` for a breakup), placed
- * by the days each period of the chart covers.
+ * spans as bands (In a relationship from May 2018) and its life events as marks at their day (`▼` for a breakup), and on
+ * a metric's chart the markers typed beside its values (`|`, ADR 0029 › Markers typed in a cell), placed by the days each
+ * period of the chart covers.
  */
 export interface LifeChartContext {
   readonly bands: readonly { readonly key: string; readonly label: string; readonly start: string; readonly end: string | null }[];
-  readonly marks: readonly { readonly key: string; readonly label: string; readonly date: string; readonly impact: number }[];
+  /** Life events, with their impact, and markers typed in a cell (`impact` null), at their day. */
+  readonly marks: readonly { readonly key: string; readonly label: string; readonly date: string; readonly impact: number | null }[];
   /** The writer's day, where an ongoing span stops. */
   readonly today: string;
 }
@@ -25,6 +27,33 @@ export function areaChartContext(areaId: number, eras: readonly LifeEra[], event
     })),
     today,
   };
+}
+
+/** The middle day of a period, where its marker is drawn. */
+function middleDay(frequency: LifeMetric['frequency'], period: string): string {
+  const { first, last } = periodBounds(frequency, period);
+  const days = Math.floor((dayNumber(first) + dayNumber(last)) / 2);
+  return new Date(days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** The context with the markers typed beside a metric's values added, each at its period's middle day. */
+export function withMarkers(context: LifeChartContext, metric: LifeMetric, values: Iterable<LifeValue>, t: TranslationFunction): LifeChartContext {
+  const marks = [...values].flatMap((value) => (value.metricId !== metric.id || value.marker === undefined ? [] : [{
+    key: `marker-${metric.id}-${value.period}`, label: value.marker || t('lifeMarkerUnnamed'), date: middleDay(metric.frequency, value.period), impact: null,
+  }]));
+  return marks.length === 0 ? context : { ...context, marks: [...context.marks, ...marks] };
+}
+
+/** A life event's mark or a marker, placed on a chart, with what it says. */
+interface PlacedMark {
+  readonly key: string;
+  readonly label: string;
+  readonly left: number;
+  readonly mark: string;
+  readonly tone: 'good' | 'hard' | 'neither' | 'marker';
+  readonly text: string;
+  /** A life event, rather than a marker typed in a cell. */
+  readonly event: boolean;
 }
 
 type Bounds = readonly { readonly first: string; readonly last: string }[];
@@ -55,13 +84,18 @@ export function placeContext(bounds: Bounds, context: LifeChartContext, language
     const when = band.end === null ? t('lifeTimelineSince', { start: day(band.start) }) : t('lifeTimelineFromTo', { start: day(band.start), end: day(band.end) });
     return [{ key: band.key, label: band.label, left, width: Math.max(right - left, 0.002), text: `${band.label}, ${when}` }];
   });
-  const marks = context.marks.flatMap((mark) => {
-    const left = chartPlace(bounds, mark.date);
-    return left === null ? [] : [{ key: mark.key, label: mark.label, left, mark: impactMark(mark.impact), tone: impactTone(mark.impact), text: `${mark.label}, ${day(mark.date)}, ${t(impactLabelKey(mark.impact))}` }];
+  const marks = context.marks.flatMap(({ key, label, date, impact }): PlacedMark[] => {
+    const left = chartPlace(bounds, date);
+    if (left === null) return [];
+    if (impact === null) return [{ key, label, left, mark: '|', tone: 'marker', text: `${label}, ${day(date)}`, event: false }];
+    return [{ key, label, left, mark: impactMark(impact), tone: impactTone(impact), text: `${label}, ${day(date)}, ${t(impactLabelKey(impact))}`, event: true }];
   });
+  const events = marks.filter((mark) => mark.event);
+  const markers = marks.filter((mark) => !mark.event);
   const parts = [
     bands.length > 0 ? t('lifeChartStates', { list: bands.map((band) => band.text).join('; ') }) : null,
-    marks.length > 0 ? t('lifeChartEvents', { list: marks.map((mark) => mark.text).join('; ') }) : null,
+    events.length > 0 ? t('lifeChartEvents', { list: events.map((mark) => mark.text).join('; ') }) : null,
+    markers.length > 0 ? t('lifeChartMarkers', { list: markers.map((mark) => mark.text).join('; ') }) : null,
   ];
   return { bands, marks, text: parts.filter(Boolean).join(' ') };
 }

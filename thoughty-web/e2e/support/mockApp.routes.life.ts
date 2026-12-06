@@ -336,14 +336,16 @@ export function mockCheckValue(state: MockAppState, metric: MockLifeMetric, name
   const notApplicable = body.notApplicable === true;
   const value = body.value ?? null;
   const text = body.text?.trim() || null;
-  if ([value, text, notApplicable || null].filter((given) => given !== null).length !== 1) {
-    return { status: 400, code: 'VALIDATION_FAILED', message: 'A period has one value, a text or not applicable' };
+  // A marker typed after `|` beside the value (slice 14b), trimmed: never on its own, at most 100 characters
+  const marker = typeof body.marker === 'string' ? body.marker.trim() : null;
+  if ([value, text, notApplicable || null].filter((given) => given !== null).length !== 1 || (marker?.length ?? 0) > 100) {
+    return { status: 400, code: 'VALIDATION_FAILED', message: 'A period has one value, a text or not applicable, and a marker only beside one' };
   }
   const wrongKind = metric.type === 'text' ? value !== null : text !== null;
   if (mockIsCounted(state, metric, period)) return { status: 409, code: 'LIFE_COUNTER_COUNTED', message: 'This period has entries: the counter counts them itself' };
   if (mockIsFed(state.life, metric, period)) return { status: 409, code: 'LIFE_LOG_FED', message: 'This period has items in the log: the metric adds them up itself' };
   if (wrongKind || (value !== null && !fits(metric, value))) return { status: 400, code: 'LIFE_VALUE_OUT_OF_RANGE', message: 'This value is not one the metric takes' };
-  return { saved: { metricId: metric.id, period, value, text, notApplicable, counted: false } };
+  return { saved: { metricId: metric.id, period, value, text, notApplicable, ...(marker !== null && { marker }), counted: false } };
 }
 
 async function setValue({ route, request, state }: RouteContext, metric: MockLifeMetric, named: string): Promise<void> {

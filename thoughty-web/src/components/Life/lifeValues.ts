@@ -1,10 +1,10 @@
 import type { LifeMetric, LifeValue } from '../../services/api';
 
 /**
- * What a cell holds: a number (zero included, a choice's option key), a text metric's words, or not applicable. A
- * period without one has no data.
+ * What a cell holds: a number (zero included, a choice's option key), a text metric's words, or not applicable, with a
+ * marker typed after `|` beside it (ADR 0029 › Markers typed in a cell). A period without one has no data.
  */
-export type LifeCellValue = Pick<LifeValue, 'value' | 'text' | 'notApplicable'> & { readonly counted?: boolean };
+export type LifeCellValue = Pick<LifeValue, 'value' | 'text' | 'notApplicable' | 'marker'> & { readonly counted?: boolean };
 
 /** What a cell's text says: no data (empty, `-` or `?`), not applicable, a number, or nothing the app can read. */
 export type ParsedLifeValue =

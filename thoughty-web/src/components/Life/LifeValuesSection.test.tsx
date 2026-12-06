@@ -181,7 +181,9 @@ describe('LifeAreaPage values', () => {
     service.current = life;
     life.area.mockResolvedValue(ok(detailOf([happiness])));
     life.values.mockResolvedValue(valuesOf(recorded.slice(0, 1)));
-    life.setValue.mockImplementation(async (metricId, period, value) => ok({ metricId, period, value: value.value ?? null, text: value.text ?? null, notApplicable: value.notApplicable ?? false, counted: false }));
+    life.setValue.mockImplementation(async (metricId, period, value) => ok({
+      metricId, period, value: value.value ?? null, text: value.text ?? null, notApplicable: value.notApplicable ?? false, ...(typeof value.marker === 'string' && { marker: value.marker }), counted: false,
+    }));
     life.clearValue.mockResolvedValue(ok({ success: true }));
   });
 
@@ -203,6 +205,15 @@ describe('LifeAreaPage values', () => {
     await user.click(cell('Happiness, March 2026'));
     await user.keyboard('n/a{Enter}');
     expect(life.setValue).toHaveBeenLastCalledWith(6, '2026-03', { notApplicable: true });
+
+    // A marker typed after | beside the value is saved with it, and shown as typed
+    await user.clear(cell('Happiness, February 2026'));
+    await user.type(cell('Happiness, February 2026'), '2 |  breakup {Enter}');
+    expect(life.setValue).toHaveBeenLastCalledWith(6, '2026-02', { value: 2, marker: 'breakup' });
+    await waitFor(() => expect(cell('Happiness, February 2026')).toHaveValue('2 | breakup'));
+    await user.clear(cell('Happiness, April 2026'));
+    await user.type(cell('Happiness, April 2026'), '| moved{Enter}');
+    expect(await screen.findByText(/Happiness, April 2026: A marker goes beside a value/)).toBeInTheDocument();
 
     await user.clear(cell('Happiness, March 2026'));
     await user.keyboard('{Enter}');

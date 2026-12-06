@@ -38,6 +38,10 @@ export class LifeMetricValue {
   @Column({ name: 'not_applicable', type: 'boolean', default: false })
   notApplicable: boolean;
 
+  /** A marker typed after `|` in the period's cell (`3 | breakup`): its words, empty for none, null for no marker. */
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  marker: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

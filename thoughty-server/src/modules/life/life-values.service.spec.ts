@@ -119,11 +119,21 @@ describe('LifeValuesService', () => {
     const stored = (row: object) => [{ metricId: 12, periodStart: '2026-03-01', numberValue: null, choiceValue: null, textValue: null, notApplicable: false, ...row }];
     values.repository.query.mockResolvedValue(stored({ numberValue: '4.000000' }));
     await expect(service.set(7, 12, '2026-03', { value: 4 })).resolves.toEqual({ metricId: 12, period: '2026-03', value: 4, text: null, notApplicable: false, counted: false });
-    expect(values.repository.query).toHaveBeenCalledWith(expect.stringContaining('ON CONFLICT (metric_id, period_start)'), [12, '2026-03-01', '4', null, null, false]);
+    expect(values.repository.query).toHaveBeenCalledWith(expect.stringContaining('ON CONFLICT (metric_id, period_start)'), [12, '2026-03-01', '4', null, null, false, null]);
 
     values.repository.query.mockResolvedValue(stored({ periodStart: '2026-04-01', notApplicable: true }));
     await expect(service.set(7, 12, '2026-04', { notApplicable: true })).resolves.toMatchObject({ value: null, notApplicable: true });
-    expect(values.repository.query).toHaveBeenLastCalledWith(expect.any(String), [12, '2026-04-01', null, null, null, true]);
+    expect(values.repository.query).toHaveBeenLastCalledWith(expect.any(String), [12, '2026-04-01', null, null, null, true, null]);
+
+    // A marker typed beside the value, or beside not applicable; none beside no value at all
+    values.repository.query.mockResolvedValue(stored({ periodStart: '2026-05-01', numberValue: '2.000000', marker: 'breakup' }));
+    await expect(service.set(7, 12, '2026-05', { value: 2, marker: 'breakup' })).resolves.toEqual({
+      metricId: 12, period: '2026-05', value: 2, text: null, notApplicable: false, marker: 'breakup', counted: false,
+    });
+    expect(values.repository.query).toHaveBeenLastCalledWith(expect.any(String), [12, '2026-05-01', '2', null, null, false, 'breakup']);
+    await service.set(7, 12, '2026-06', { notApplicable: true, marker: '' });
+    expect(values.repository.query).toHaveBeenLastCalledWith(expect.any(String), [12, '2026-06-01', null, null, null, true, '']);
+    await expectApiError(service.set(7, 12, '2026-07', { marker: 'moved' }), BadRequestException, 'VALIDATION_FAILED');
   });
 
   it('keeps a choice’s option in its own column and a text metric’s words in theirs', async () => {
@@ -131,13 +141,13 @@ describe('LifeValuesService', () => {
     metrics.findOwn.mockResolvedValue(happinessMetric({ type: 'choice', frequency: 'week', minValue: null, maxValue: null, labels: options }));
     values.repository.query.mockResolvedValue([{ metricId: 12, periodStart: '2026-03-02', numberValue: null, choiceValue: 3, textValue: null, notApplicable: false }]);
     await expect(service.set(7, 12, '2026-03-02', { value: 3 })).resolves.toMatchObject({ period: '2026-03-02', value: 3 });
-    expect(values.repository.query).toHaveBeenLastCalledWith(expect.any(String), [12, '2026-03-02', null, 3, null, false]);
+    expect(values.repository.query).toHaveBeenLastCalledWith(expect.any(String), [12, '2026-03-02', null, 3, null, false, null]);
     await expectApiError(service.set(7, 12, '2026-03-02', { value: 2 }), BadRequestException, 'LIFE_VALUE_OUT_OF_RANGE');
 
     metrics.findOwn.mockResolvedValue(happinessMetric({ type: 'text', frequency: 'quarter', minValue: null, maxValue: null, labels: [] }));
     values.repository.query.mockResolvedValue([{ metricId: 12, periodStart: '2026-01-01', numberValue: null, choiceValue: null, textValue: 'New job', notApplicable: false }]);
     await expect(service.set(7, 12, '2026-Q1', { text: 'New job' })).resolves.toMatchObject({ period: '2026-Q1', value: null, text: 'New job' });
-    expect(values.repository.query).toHaveBeenLastCalledWith(expect.any(String), [12, '2026-01-01', null, null, 'New job', false]);
+    expect(values.repository.query).toHaveBeenLastCalledWith(expect.any(String), [12, '2026-01-01', null, null, 'New job', false, null]);
     await expectApiError(service.set(7, 12, '2026-Q1', { value: 1 }), BadRequestException, 'LIFE_VALUE_OUT_OF_RANGE');
   });
 
