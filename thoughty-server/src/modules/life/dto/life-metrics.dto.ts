@@ -60,6 +60,8 @@ export const DEFAULT_RATING_SCALE = { min: 1, max: 5 } as const;
 export const MAX_RATING_SCALE_SPAN = 100;
 /** The largest number a value or a bound may be, either side of zero. */
 export const LIFE_NUMBER_LIMIT = 1_000_000_000_000;
+/** The days of the week a typical week plans a metric on, as ISO numbers them: 1 for Monday to 7 for Sunday. */
+export const LIFE_WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
 export class LifeMetricLabelDto {
   @ApiProperty({ example: 5, description: 'A value of the rating’s scale, or a choice option’s key (a whole number from 1, kept when the option is renamed)' })
@@ -277,6 +279,41 @@ export class CreateLifeMetricDto {
   @ValidateIf(isSet)
   @StrictInt()
   logFieldId?: number | null;
+
+  @ApiProperty({
+    type: Number,
+    format: 'double',
+    nullable: true,
+    required: false,
+    example: 4,
+    description: 'The value each period aims for: at least it when higher is better, at most it when lower is; one the metric takes. '
+      + 'Not for yes or no, a choice, a text, or a metric where neither way is better; null for none',
+  })
+  @IsOptional()
+  @ValidateIf(isSet)
+  @StrictNumber()
+  @Min(-LIFE_NUMBER_LIMIT)
+  @Max(LIFE_NUMBER_LIMIT)
+  target?: number | null;
+
+  @ApiProperty({ required: false, example: false, description: 'A daily or weekly yes or no only: whether it is a habit, checked off on the goals page with its streak' })
+  @IsOptional()
+  @StrictBoolean()
+  habit?: boolean;
+
+  @ApiProperty({
+    type: [Number],
+    required: false,
+    example: [1, 3, 5],
+    description: 'The days of the week your typical week plans it on (1 for Monday to 7 for Sunday): a daily yes or no, '
+      + 'or a number, counter, log or formula metric counting days, tracked weekly or less often; empty for none',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(LIFE_WEEKDAYS.length)
+  @StrictInt({ each: true })
+  @IsIn(LIFE_WEEKDAYS, { each: true })
+  plannedDays?: number[];
 }
 
 /**
@@ -380,6 +417,15 @@ export class LifeMetricResponseDto {
 
   @ApiProperty({ type: Number, nullable: true, example: null, description: 'The field a log metric sums; null when it counts the items, and for the other types' })
   logFieldId!: number | null;
+
+  @ApiProperty({ type: Number, format: 'double', nullable: true, example: null, description: 'The value each period aims for, read with its direction; null for none' })
+  target!: number | null;
+
+  @ApiProperty({ example: false, description: 'Whether a daily or weekly yes or no is a habit' })
+  habit!: boolean;
+
+  @ApiProperty({ type: [Number], example: [], description: 'The days of the week the typical week plans it on (1 for Monday to 7 for Sunday)' })
+  plannedDays!: number[];
 
   @ApiProperty({ example: false })
   archived!: boolean;

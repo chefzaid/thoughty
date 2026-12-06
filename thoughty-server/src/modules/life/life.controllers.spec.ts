@@ -1,4 +1,5 @@
 import { LifeAreasController } from './life-areas.controller';
+import { LifeGoalsController } from './life-goals.controller';
 import { LifeLinksController } from './life-links.controller';
 import { LifeLogsController } from './life-logs.controller';
 import { LifeMetricsController } from './life-metrics.controller';
@@ -154,5 +155,20 @@ describe('Life ERP controllers', () => {
     expect(links.linkItem).toHaveBeenCalledWith(7, 120, 9);
     expect(reflections.create).toHaveBeenCalledWith(7, { day: '2026-12-06', entryId: 9 });
     expect(reflections.delete).toHaveBeenCalledWith(7, 4);
+  });
+
+  it('passes the writer and the request to the goals', async () => {
+    const answer = (name: string) => jest.fn().mockResolvedValue(name);
+    const goals = { list: answer('goals'), create: answer('created'), update: answer('updated'), delete: answer('deleted') };
+    const controller = new LifeGoalsController(goals as never);
+    const goal = { metricId: 12, measure: 'average', comparison: 'at_least', target: 4, span: 'year' } as const;
+
+    await expect(controller.list(user)).resolves.toBe('goals');
+    await expect(controller.create(user, goal)).resolves.toBe('created');
+    await expect(controller.update(user, 4, { target: 3 })).resolves.toBe('updated');
+    await expect(controller.delete(user, 4)).resolves.toBe('deleted');
+    expect(goals.create).toHaveBeenCalledWith(7, goal);
+    expect(goals.update).toHaveBeenCalledWith(7, 4, { target: 3 });
+    expect(goals.delete).toHaveBeenCalledWith(7, 4);
   });
 });

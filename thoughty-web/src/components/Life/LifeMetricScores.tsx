@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
+import { pluralPhrase } from '../../utils/pluralPhrase';
 
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
@@ -8,6 +9,7 @@ import { formatLifeDay } from './lifeDates';
 import { lifeDefinitionSummary, lifeMetricSummary, metricCaption } from './lifeMetricSummary';
 import { LifeScore, LifeSharesTable, LifeYearTable } from './LifeScoreTables';
 import type { LifeMetricStats, LifeRun, LifeSeries } from './lifeStats';
+import { meetsTarget } from './lifeGoals';
 import { extremeProps, headlineText, runText } from './lifeStatsFormat';
 import LifeTrendChart from './LifeTrendChart';
 import { lifeNumberFormat } from './lifeValues';
@@ -58,6 +60,9 @@ function LifeMetricScores({ stats, picker, words, language, quiet, t }: LifeMetr
         )}
         {allTime.lowest && <Fact name={t('lifeScoresLowest')}><LifeScore {...extremeProps(metric, allTime.lowest, words, language, t)} t={t} /></Fact>}
         {allTime.highest && <Fact name={t('lifeScoresHighest')}><LifeScore {...extremeProps(metric, allTime.highest, words, language, t)} t={t} /></Fact>}
+        {metric.target !== null && metric.target !== undefined && (
+          <Fact name={t('lifeMetricTarget')}><LifeScore text={targetText(current, quiet, language, t)} t={t} /></Fact>
+        )}
         {metric.direction !== 'neutral' && allTime.average !== null && (
           <>
             <Fact name={t('lifeScoresBestRun')}>{run(current.best)}</Fact>
@@ -87,6 +92,19 @@ function LifeMetricScores({ stats, picker, words, language, quiet, t }: LifeMetr
       ))}
     </div>
   );
+}
+
+/**
+ * A metric's target read with its direction (at least 4), and out of quiet mode how many of its periods with a value
+ * met it (slice 12).
+ */
+function targetText({ metric, points }: LifeSeries, quiet: boolean, language: Language, t: TranslationFunction): string {
+  const format = lifeNumberFormat(language);
+  const target = `${t(metric.direction === 'lower' ? 'lifeGoalComparisonWord_at_most' : 'lifeGoalComparisonWord_at_least')} ${format(metric.target ?? 0)}`;
+  const recorded = points.flatMap((point) => (point.value === null ? [] : [point.value]));
+  if (quiet || recorded.length === 0) return target;
+  const met = recorded.filter((value) => meetsTarget(metric, value)).length;
+  return pluralPhrase(t, 'lifeScoresTargetMet', recorded.length, language, { target, met: format(met) });
 }
 
 export default LifeMetricScores;

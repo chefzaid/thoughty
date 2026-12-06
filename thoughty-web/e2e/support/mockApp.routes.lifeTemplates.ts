@@ -27,6 +27,7 @@ interface TemplatesDocument {
       key: string; subArea?: string; type: Schemas['LifeMetricResponseDto']['type']; frequency: Schemas['LifeMetricResponseDto']['frequency']; direction: 'higher' | 'lower' | 'neutral';
       scale?: string; options?: string; min?: number; max?: number; unit?: string; name: Localized; help?: Localized; formula?: string;
       log?: { area: string; log: string; field?: string };
+      plan?: number[];
     }>;
     logs?: Array<{
       key: string; icon: string; name: Localized;
@@ -73,6 +74,7 @@ export function mockLifeTemplates(language: Language): Catalog {
           formula: metric.formula?.replaceAll(FORMULA_KEY, (_match, key: string) => `[${(area.metrics.find((item) => item.key === key)?.name[language] ?? key).replaceAll(']', ']]')}]`) ?? null,
           inputs: [...new Set([...(metric.formula ?? '').matchAll(FORMULA_KEY)].map((match) => match[1]!))],
           log: metric.log ? logSourceOf(document, metric.log, language) : null,
+          plannedDays: metric.plan ?? [],
         };
       }),
       logs: (area.logs ?? []).map((log) => ({
@@ -186,6 +188,7 @@ function applyTemplate(life: MockLifeState, body: Schemas['ApplyLifeTemplateDto'
         scaleId: preset?.id ?? null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null,
         position: nextPosition(siblings), archived: false,
         formula: 'formula' in draft && draft.formula ? mockStoredFormula(life, areaId, draft.formula) : null,
+        plannedDays: 'plannedDays' in draft ? draft.plannedDays : [],
         checkIn: draft.type !== 'formula',
       };
       if (draft.type === 'log') {

@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Track the areas of your life',
   summary: 'Follow the areas of your life, such as Health, Work or Friends, with your own ratings, numbers, durations, yes or no, choices, trends and notes, each day, week, month, quarter or year, see their averages and charts, and keep logs of trips, books or anything else, fill everything due in one check-in, write notes on values and log items in your journal, count the entries of a tag or a person, calculate metrics from others with formulas, and bring your history in from a spreadsheet.',
   route: '/life',
-  related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
+  related: ['life-eras', 'life-goals', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
     {
       heading: 'Turn it on',

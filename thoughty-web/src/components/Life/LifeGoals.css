@@ -1,0 +1,89 @@
+/* Life tracking's goals, habits and week program (ADR 0029 › Goals, targets and habits) */
+.life-goal-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.life-goal.is-reached {
+  --life-accent: #2563eb;
+}
+
+.life-goal-bar {
+  width: 100%;
+  max-width: 28rem;
+  height: 0.6rem;
+  margin: 0.4rem 0 0.2rem;
+  accent-color: var(--life-accent);
+}
+
+.life-goal-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  margin: 0.2rem 0 0;
+}
+
+.life-goal-state {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+  font-weight: 600;
+}
+
+.life-habit-streak {
+  margin: 0.2rem 0 0;
+  font-weight: 600;
+}
+
+.life-habit-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life-habit-mark {
+  display: inline-flex;
+  width: 1.6rem;
+  height: 1.6rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--life-border);
+  border-radius: 999px;
+  color: var(--life-muted);
+}
+
+.life-habit-mark.is-done {
+  border-color: var(--life-accent);
+  color: inherit;
+  font-weight: 700;
+}
+
+.life-habit-mark.is-outside {
+  border-style: dashed;
+}
+
+.life-habit-check.is-done {
+  border-color: var(--life-accent);
+}
+
+.life-program td,
+.life-program th {
+  padding: 0.35rem 0.6rem;
+  text-align: start;
+}
+
+.life-program-day {
+  min-width: 2.5rem;
+  text-align: center;
+}
+
+.life-program-day.is-done,
+.life-program-day.is-extra {
+  font-weight: 700;
+}

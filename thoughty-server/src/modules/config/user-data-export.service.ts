@@ -51,7 +51,7 @@ import { collectAiChatsForDownload } from '@/modules/ai/ai-chat-download';
 import { collectPushDevicesForDownload } from '@/modules/push-notifications/push-download';
 import { collectSharedDiariesForDownload } from '@/modules/shared-diaries/shared-diaries-download';
 import { collectEntryDiariesForDownload } from '@/modules/entry-diaries/entry-diaries-download';
-import { collectLifeCheckInReflectionsForDownload, collectLifeCheckInReminderForDownload, collectLifeErpForDownload, collectLifeScalesForDownload } from '@/modules/life/life-download';
+import { collectLifeForDownload } from '@/modules/life/life-download';
 
 @Injectable()
 export class UserDataExportService {
@@ -132,7 +132,7 @@ export class UserDataExportService {
     if (!isContentUnlocked(userId) && (await holdsLockedContent(this.entryRepository, userId))) {
       throw apiError(ContentLockedException, 'CONTENT_LOCKED');
     }
-    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail, audiences, aiAccess, pushDevices, aiChats, sharedDiaries, entryDiaries, lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections] = await Promise.all([
+    const [user, diaries, entries, revisions, attachments, settings, social, memoir, yearReviewMoods, savedSearches, lifeEras, people, onThisDayEmail, monthlyRecapEmail, capsules, shareLinks, composerDraft, accountEvents, newBrowserEmail, weeklyReflections, accessTokens, writingReminderEmail, calendarEvents, yearReviewEmail, audiences, aiAccess, pushDevices, aiChats, sharedDiaries, entryDiaries, life] = await Promise.all([
       this.userRepository.findOne({ where: { id: userId } }),
       // With each diary's own writing reminder hour, when it has one
       this.diaryRepository.find({ where: { userId }, order: { position: 'ASC' }, relations: { writingReminder: true } }),
@@ -171,10 +171,7 @@ export class UserDataExportService {
       collectAiChatsForDownload(this.entryRepository, userId),
       collectSharedDiariesForDownload(this.entryRepository, userId),
       collectEntryDiariesForDownload(this.entryRepository, userId),
-      collectLifeErpForDownload(this.entryRepository, userId),
-      collectLifeScalesForDownload(this.entryRepository, userId),
-      collectLifeCheckInReminderForDownload(this.entryRepository, userId),
-      collectLifeCheckInReflectionsForDownload(this.entryRepository, userId),
+      collectLifeForDownload(this.entryRepository, userId),
     ]);
 
     const safeUser = user
@@ -331,13 +328,8 @@ export class UserDataExportService {
         createdAt: era.createdAt,
         updatedAt: era.updatedAt,
       })),
-      // Life ERP: areas, sub-areas, metrics and their values, and the scale presets ratings share (ADR 0029)
-      lifeErp,
-      lifeErpScales,
-      // The check-in reminder (slice 7): its hour, zone, email and devices switches
-      lifeCheckInReminder,
-      // The check-ins' reflections (slice 8): each entry kept with the day of its check-in
-      lifeCheckInReflections,
+      // Life ERP (ADR 0029): areas, metrics, values and logs, scale presets, the check-in's reminder and reflections, and goals
+      ...life,
       people,
       onThisDayEmail: exportOptInEmail(onThisDayEmail),
       monthlyRecapEmail: exportOptInEmail(monthlyRecapEmail),

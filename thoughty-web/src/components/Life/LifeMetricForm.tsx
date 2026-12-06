@@ -7,6 +7,7 @@ import type { Language } from '../../utils/translations';
 import LifeDatesFields from './LifeDatesFields';
 import LifeFormulaField from './LifeFormulaField';
 import LifeLogFeedFields from './LifeLogFeedFields';
+import LifeMetricPlanFields from './LifeMetricPlanFields';
 import LifeMetricTypeFields from './LifeMetricTypeFields';
 import { FREQUENCY_KEYS, LIFE_TYPE_KEYS } from './lifeMetricSummary';
 import { canRollUp, LIFE_ROLLUPS } from './lifeRollups';
@@ -206,6 +207,15 @@ function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras 
             t={t}
           />
         )}
+        <LifeMetricPlanFields
+          id={id}
+          fields={fields}
+          language={language}
+          set={set}
+          invalid={invalid('target')}
+          register={(element) => { firstFieldOf.current.target = element; }}
+          t={t}
+        />
         <label className="life-field life-field--full" htmlFor={`${id}-help`}>
           <span>{t('lifeMetricHelpText')}</span>
           <textarea

@@ -21,6 +21,8 @@ interface DownloadQueryRunner {
  * its `rollup` (a daily or weekly one's roll-up into months and years, worked out, not kept), a formula may read metrics
  * of other areas (all in this download), and a log metric carries the log and field it reads (`logId`, `logFieldId`,
  * a log and a field of this download) and only the values typed by hand in its `values` (the fed ones come from the log).
+ * Since slice 12, a metric carries its `target`, whether it is a `habit`, and the days of the week its typical week plans
+ * it on (`plannedDays`, 1 for Monday to 7 for Sunday).
  */
 export async function collectLifeErpForDownload(runner: DownloadQueryRunner, userId: number) {
   return (await runner.query(
@@ -38,6 +40,7 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
                       'replacesMetricId', m.replaces_metric_id, 'checkIn', m.check_in,
                       'counterTags', m.counter_tags, 'counterPersonIds', m.counter_person_ids, 'counterGroups', m.counter_groups,
                       'formula', m.formula, 'rollup', m.rollup, 'logId', m.log_id, 'logFieldId', m.log_field_id,
+                      'target', m.target, 'habit', m.habit, 'plannedDays', m.planned_days,
                       'createdAt', m.created_at, 'updatedAt', m.updated_at,
                       'notes', (SELECT COALESCE(json_agg(json_build_object(
                                          'periodStart', to_char(n.period_start, 'YYYY-MM-DD'), 'entryId', n.entry_id, 'createdAt', n.created_at)
@@ -109,4 +112,34 @@ export async function collectLifeCheckInReflectionsForDownload(runner: DownloadQ
        FROM life_check_in_reflections WHERE user_id = $1 ORDER BY day, id`,
     [userId],
   )) as Array<Record<string, unknown>>;
+}
+
+/** The writer's goals for their data download, in the order they were set: each with the metric or log (and field) it measures. */
+export async function collectLifeGoalsForDownload(runner: DownloadQueryRunner, userId: number) {
+  return (await runner.query(
+    `SELECT id, name, metric_id AS "metricId", log_id AS "logId", log_field_id AS "logFieldId", measure, comparison, target, span,
+            to_char(starts_on, 'YYYY-MM-DD') AS "startsOn", to_char(ends_on, 'YYYY-MM-DD') AS "endsOn",
+            created_at AS "createdAt", updated_at AS "updatedAt"
+       FROM life_goals WHERE user_id = $1 ORDER BY id`,
+    [userId],
+  )) as Array<Record<string, unknown>>;
+}
+
+/**
+ * Everything of Life tracking's for the writer's data download (ADR 0029), under the keys the download gives them:
+ * - `lifeErp`: areas, sub-areas, metrics and their values, and logs with their items;
+ * - `lifeErpScales`: the scale presets ratings share;
+ * - `lifeCheckInReminder` (slice 7): its hour, zone, email and devices switches;
+ * - `lifeCheckInReflections` (slice 8): each entry kept with the day of its check-in;
+ * - `lifeErpGoals` (slice 12): the goals on metrics and logs.
+ */
+export async function collectLifeForDownload(runner: DownloadQueryRunner, userId: number) {
+  const [lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals] = await Promise.all([
+    collectLifeErpForDownload(runner, userId),
+    collectLifeScalesForDownload(runner, userId),
+    collectLifeCheckInReminderForDownload(runner, userId),
+    collectLifeCheckInReflectionsForDownload(runner, userId),
+    collectLifeGoalsForDownload(runner, userId),
+  ]);
+  return { lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals };
 }

@@ -12,6 +12,8 @@ interface StatsRouteProps {
   readonly currentDiaryId: number | null;
   readonly onDiaryChange: (diaryId: number | null) => void;
   readonly onManageDiaries: () => void;
+  /** The writer turned Life tracking on in Profile: its goals show beside the writing goal. */
+  readonly lifeTracking?: boolean;
   readonly onOpenJournalDay?: (date: string) => void | Promise<void>;
   readonly onOpenJournalTag?: (tag: string) => void;
   readonly onSearchJournal?: (word: string) => void;
@@ -26,6 +28,7 @@ function StatsRoute({
   currentDiaryId,
   onDiaryChange,
   onManageDiaries,
+  lifeTracking,
   onOpenJournalDay,
   onOpenJournalTag,
   onSearchJournal,
@@ -56,6 +59,7 @@ function StatsRoute({
         onSearchJournal={onSearchJournal}
         onOpenEntry={(entryId) => navigate(`${getPathForView('journal')}?${ENTRY_PERMALINK_PARAM}=${entryId}`)}
         onManageDiaries={onManageDiaries}
+        lifeTracking={lifeTracking}
         tagMetadata={tagMetadata}
         language={language}
       />

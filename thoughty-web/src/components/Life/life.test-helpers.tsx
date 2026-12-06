@@ -57,6 +57,9 @@ export const metric = (overrides: Partial<LifeMetric> = {}): LifeMetric => ({
   rollup: null,
   logId: null,
   logFieldId: null,
+  target: null,
+  habit: false,
+  plannedDays: [],
   archived: false,
   valueCount: 0,
   ...overrides,
@@ -116,6 +119,11 @@ export function lifeServiceMock() {
     updateField: vi.fn(),
     deleteField: vi.fn(),
     items: vi.fn().mockResolvedValue(ok({ items: [] })),
+    /** The writer's goals (slice 12): none unless a test says otherwise. */
+    goals: vi.fn().mockResolvedValue(ok({ goals: [], limit: 50 })),
+    createGoal: vi.fn(),
+    updateGoal: vi.fn(),
+    deleteGoal: vi.fn(),
     createItem: vi.fn(),
     updateItem: vi.fn(),
     deleteItem: vi.fn(),
@@ -138,7 +146,7 @@ export function lifeServiceMock() {
 }
 
 const templateMetric = (overrides: Partial<LifeTemplateMetric> & Pick<LifeTemplateMetric, 'key' | 'name'>): LifeTemplateMetric => ({
-  helpText: null, subArea: null, type: 'rating', frequency: 'month', direction: 'higher', minValue: 1, maxValue: 5, unit: null, labels: [], scale: null, formula: null, inputs: [], log: null, ...overrides,
+  helpText: null, subArea: null, type: 'rating', frequency: 'month', direction: 'higher', minValue: 1, maxValue: 5, unit: null, labels: [], scale: null, formula: null, inputs: [], log: null, plannedDays: [], ...overrides,
 });
 
 /** A small catalogue of templates: Life (Happiness, and Outlook's General) and Work (Stress, Pay, and a Projects log), with two templates. */

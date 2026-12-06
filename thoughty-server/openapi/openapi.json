@@ -24370,6 +24370,9 @@
                       "rollup": null,
                       "logId": null,
                       "logFieldId": null,
+                      "target": null,
+                      "habit": false,
+                      "plannedDays": [],
                       "archived": false,
                       "valueCount": 24
                     }
@@ -24991,6 +24994,9 @@
                       "rollup": null,
                       "logId": null,
                       "logFieldId": null,
+                      "target": null,
+                      "habit": false,
+                      "plannedDays": [],
                       "archived": false,
                       "valueCount": 24
                     }
@@ -25109,7 +25115,14 @@
                 "formula": "ratio({14}, {12}) * 100",
                 "rollup": "average",
                 "logId": 4,
-                "logFieldId": 9
+                "logFieldId": 9,
+                "target": 4,
+                "habit": false,
+                "plannedDays": [
+                  1,
+                  3,
+                  5
+                ]
               }
             }
           }
@@ -25155,6 +25168,9 @@
                   "rollup": null,
                   "logId": null,
                   "logFieldId": null,
+                  "target": null,
+                  "habit": false,
+                  "plannedDays": [],
                   "archived": false,
                   "valueCount": 24
                 }
@@ -25337,6 +25353,9 @@
                       "rollup": null,
                       "logId": null,
                       "logFieldId": null,
+                      "target": null,
+                      "habit": false,
+                      "plannedDays": [],
                       "archived": false,
                       "valueCount": 24
                     }
@@ -25543,6 +25562,13 @@
                 "rollup": "average",
                 "logId": 4,
                 "logFieldId": 9,
+                "target": 4,
+                "habit": false,
+                "plannedDays": [
+                  1,
+                  3,
+                  5
+                ],
                 "archived": true
               }
             }
@@ -25589,6 +25615,9 @@
                   "rollup": null,
                   "logId": null,
                   "logFieldId": null,
+                  "target": null,
+                  "habit": false,
+                  "plannedDays": [],
                   "archived": false,
                   "valueCount": 24
                 }
@@ -25808,6 +25837,13 @@
                 "rollup": "average",
                 "logId": 4,
                 "logFieldId": 9,
+                "target": 4,
+                "habit": false,
+                "plannedDays": [
+                  1,
+                  3,
+                  5
+                ],
                 "startsOn": "2019-03-01"
               }
             }
@@ -25855,6 +25891,9 @@
                     "rollup": null,
                     "logId": null,
                     "logFieldId": null,
+                    "target": null,
+                    "habit": false,
+                    "plannedDays": [],
                     "archived": false,
                     "valueCount": 24
                   },
@@ -25891,6 +25930,9 @@
                     "rollup": null,
                     "logId": null,
                     "logFieldId": null,
+                    "target": null,
+                    "habit": false,
+                    "plannedDays": [],
                     "archived": false,
                     "valueCount": 24
                   }
@@ -26763,7 +26805,12 @@
                             "area": "Travels",
                             "log": "Trips",
                             "field": "Expenses"
-                          }
+                          },
+                          "plannedDays": [
+                            1,
+                            3,
+                            5
+                          ]
                         }
                       ],
                       "logs": [
@@ -28895,6 +28942,9 @@
                       "rollup": null,
                       "logId": null,
                       "logFieldId": null,
+                      "target": null,
+                      "habit": false,
+                      "plannedDays": [],
                       "archived": false,
                       "valueCount": 24
                     }
@@ -29148,6 +29198,363 @@
           }
         ],
         "summary": "Let a check-in’s reflection go; the entry stays as it is",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/goals": {
+      "get": {
+        "operationId": "LifeGoalsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The goals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeGoalListResponseDto"
+                },
+                "example": {
+                  "goals": [
+                    {
+                      "id": 3,
+                      "name": null,
+                      "metricId": 12,
+                      "logId": null,
+                      "logFieldId": null,
+                      "measure": "average",
+                      "comparison": "at_least",
+                      "target": 4,
+                      "span": "year",
+                      "startsOn": null,
+                      "endsOn": null
+                    }
+                  ],
+                  "limit": 50
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The writer’s goals on their metrics and logs, in the order they were set; their progress is worked out from the values",
+        "tags": [
+          "Life ERP"
+        ]
+      },
+      "post": {
+        "operationId": "LifeGoalsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLifeGoalDto"
+              },
+              "example": {
+                "name": "Read more",
+                "metricId": 12,
+                "logId": 12,
+                "logFieldId": 12,
+                "measure": "average",
+                "comparison": "at_least",
+                "target": 4,
+                "span": "year",
+                "startsOn": "2019-03-01",
+                "endsOn": "2019-03-01"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Goal set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeGoalResponseDto"
+                },
+                "example": {
+                  "id": 3,
+                  "name": null,
+                  "metricId": 12,
+                  "logId": null,
+                  "logFieldId": null,
+                  "measure": "average",
+                  "comparison": "at_least",
+                  "target": 4,
+                  "span": "year",
+                  "startsOn": null,
+                  "endsOn": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A goal measuring both or neither of a metric and a log, a metric holding no numbers or tracked less often than the span, periods counted against a metric without a target, a log’s field missing or not a number, amount or rating (`LIFE_GOAL_INVALID`), or days missing or upside down for a goal between two days (`LIFE_DATES_INVALID`), or the goal limit is reached (`LIFE_GOAL_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A goal measuring both or neither of a metric and a log, a metric holding no numbers or tracked less often than the span, periods counted against a metric without a target, a log’s field missing or not a number, amount or rating (`LIFE_GOAL_INVALID`), or days missing or upside down for a goal between two days (`LIFE_DATES_INVALID`), or the goal limit is reached (`LIFE_GOAL_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The metric, log or field is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`, `LIFE_LOG_FIELD_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The metric, log or field is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`, `LIFE_LOG_FIELD_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set a goal on a metric or a log: an average, a total or a count to reach or stay within over a span",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/goals/{id}": {
+      "patch": {
+        "operationId": "LifeGoalsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLifeGoalDto"
+              },
+              "example": {
+                "name": "Read more",
+                "metricId": 12,
+                "logId": 12,
+                "logFieldId": 12,
+                "measure": "average",
+                "comparison": "at_least",
+                "target": 4,
+                "span": "year",
+                "startsOn": "2019-03-01",
+                "endsOn": "2019-03-01"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Goal changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeGoalResponseDto"
+                },
+                "example": {
+                  "id": 3,
+                  "name": null,
+                  "metricId": 12,
+                  "logId": null,
+                  "logFieldId": null,
+                  "measure": "average",
+                  "comparison": "at_least",
+                  "target": 4,
+                  "span": "year",
+                  "startsOn": null,
+                  "endsOn": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A goal measuring both or neither of a metric and a log, a metric holding no numbers or tracked less often than the span, periods counted against a metric without a target, a log’s field missing or not a number, amount or rating (`LIFE_GOAL_INVALID`), or days missing or upside down for a goal between two days (`LIFE_DATES_INVALID`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A goal measuring both or neither of a metric and a log, a metric holding no numbers or tracked less often than the span, periods counted against a metric without a target, a log’s field missing or not a number, amount or rating (`LIFE_GOAL_INVALID`), or days missing or upside down for a goal between two days (`LIFE_DATES_INVALID`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Goal not found (`LIFE_GOAL_NOT_FOUND`), or The metric, log or field is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`, `LIFE_LOG_FIELD_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Goal not found (`LIFE_GOAL_NOT_FOUND`), or The metric, log or field is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`, `LIFE_LOG_FIELD_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a goal; naming a metric or a log replaces what it measures",
+        "tags": [
+          "Life ERP"
+        ]
+      },
+      "delete": {
+        "operationId": "LifeGoalsController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Goal deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Goal not found (`LIFE_GOAL_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Goal not found (`LIFE_GOAL_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Let a goal go; what it measured stays as it is",
         "tags": [
           "Life ERP"
         ]
@@ -51450,6 +51857,26 @@
             "example": null,
             "description": "The field a log metric sums; null when it counts the items, and for the other types"
           },
+          "target": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": null,
+            "description": "The value each period aims for, read with its direction; null for none"
+          },
+          "habit": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether a daily or weekly yes or no is a habit"
+          },
+          "plannedDays": {
+            "example": [],
+            "description": "The days of the week the typical week plans it on (1 for Monday to 7 for Sunday)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
           "archived": {
             "type": "boolean",
             "example": false
@@ -51488,6 +51915,9 @@
           "rollup",
           "logId",
           "logFieldId",
+          "target",
+          "habit",
+          "plannedDays",
           "archived",
           "valueCount"
         ],
@@ -51524,6 +51954,9 @@
           "rollup": null,
           "logId": null,
           "logFieldId": null,
+          "target": null,
+          "habit": false,
+          "plannedDays": [],
           "archived": false,
           "valueCount": 24
         }
@@ -51641,6 +52074,9 @@
               "rollup": null,
               "logId": null,
               "logFieldId": null,
+              "target": null,
+              "habit": false,
+              "plannedDays": [],
               "archived": false,
               "valueCount": 24
             }
@@ -51997,6 +52433,9 @@
               "rollup": null,
               "logId": null,
               "logFieldId": null,
+              "target": null,
+              "habit": false,
+              "plannedDays": [],
               "archived": false,
               "valueCount": 24
             }
@@ -52215,6 +52654,30 @@
             "nullable": true,
             "example": 9,
             "description": "A log metric only: the number or amount field of its log summed in each period; null to count the items"
+          },
+          "target": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 4,
+            "description": "The value each period aims for: at least it when higher is better, at most it when lower is; one the metric takes. Not for yes or no, a choice, a text, or a metric where neither way is better; null for none"
+          },
+          "habit": {
+            "type": "boolean",
+            "example": false,
+            "description": "A daily or weekly yes or no only: whether it is a habit, checked off on the goals page with its streak"
+          },
+          "plannedDays": {
+            "example": [
+              1,
+              3,
+              5
+            ],
+            "description": "The days of the week your typical week plans it on (1 for Monday to 7 for Sunday): a daily yes or no, or a number, counter, log or formula metric counting days, tracked weekly or less often; empty for none",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           }
         },
         "required": [
@@ -52255,7 +52718,14 @@
           "formula": "ratio({14}, {12}) * 100",
           "rollup": "average",
           "logId": 4,
-          "logFieldId": 9
+          "logFieldId": 9,
+          "target": 4,
+          "habit": false,
+          "plannedDays": [
+            1,
+            3,
+            5
+          ]
         }
       },
       "LifeValueResponseDto": {
@@ -52521,6 +52991,30 @@
             "example": 9,
             "description": "A log metric only: the number or amount field of its log summed in each period; null to count the items"
           },
+          "target": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 4,
+            "description": "The value each period aims for: at least it when higher is better, at most it when lower is; one the metric takes. Not for yes or no, a choice, a text, or a metric where neither way is better; null for none"
+          },
+          "habit": {
+            "type": "boolean",
+            "example": false,
+            "description": "A daily or weekly yes or no only: whether it is a habit, checked off on the goals page with its streak"
+          },
+          "plannedDays": {
+            "example": [
+              1,
+              3,
+              5
+            ],
+            "description": "The days of the week your typical week plans it on (1 for Monday to 7 for Sunday): a daily yes or no, or a number, counter, log or formula metric counting days, tracked weekly or less often; empty for none",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
           "archived": {
             "type": "boolean",
             "description": "True archives the metric (its values are kept), false tracks it again"
@@ -52560,6 +53054,13 @@
           "rollup": "average",
           "logId": 4,
           "logFieldId": 9,
+          "target": 4,
+          "habit": false,
+          "plannedDays": [
+            1,
+            3,
+            5
+          ],
           "archived": true
         }
       },
@@ -52734,6 +53235,30 @@
             "example": 9,
             "description": "A log metric only: the number or amount field of its log summed in each period; null to count the items"
           },
+          "target": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 4,
+            "description": "The value each period aims for: at least it when higher is better, at most it when lower is; one the metric takes. Not for yes or no, a choice, a text, or a metric where neither way is better; null for none"
+          },
+          "habit": {
+            "type": "boolean",
+            "example": false,
+            "description": "A daily or weekly yes or no only: whether it is a habit, checked off on the goals page with its streak"
+          },
+          "plannedDays": {
+            "example": [
+              1,
+              3,
+              5
+            ],
+            "description": "The days of the week your typical week plans it on (1 for Monday to 7 for Sunday): a daily yes or no, or a number, counter, log or formula metric counting days, tracked weekly or less often; empty for none",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
           "startsOn": {
             "type": "string",
             "format": "date",
@@ -52780,6 +53305,13 @@
           "rollup": "average",
           "logId": 4,
           "logFieldId": 9,
+          "target": 4,
+          "habit": false,
+          "plannedDays": [
+            1,
+            3,
+            5
+          ],
           "startsOn": "2019-03-01"
         }
       },
@@ -52841,6 +53373,9 @@
             "rollup": null,
             "logId": null,
             "logFieldId": null,
+            "target": null,
+            "habit": false,
+            "plannedDays": [],
             "archived": false,
             "valueCount": 24
           },
@@ -52877,6 +53412,9 @@
             "rollup": null,
             "logId": null,
             "logFieldId": null,
+            "target": null,
+            "habit": false,
+            "plannedDays": [],
             "archived": false,
             "valueCount": 24
           }
@@ -53495,6 +54033,18 @@
                 "$ref": "#/components/schemas/LifeTemplateMetricLogDto"
               }
             ]
+          },
+          "plannedDays": {
+            "example": [
+              1,
+              3,
+              5
+            ],
+            "description": "The days of the week its typical week plans it on (1 for Monday to 7 for Sunday), such as a workout program’s; empty for none",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           }
         },
         "required": [
@@ -53512,7 +54062,8 @@
           "scale",
           "formula",
           "inputs",
-          "log"
+          "log",
+          "plannedDays"
         ],
         "example": {
           "key": "happiness",
@@ -53538,7 +54089,12 @@
             "area": "Travels",
             "log": "Trips",
             "field": "Expenses"
-          }
+          },
+          "plannedDays": [
+            1,
+            3,
+            5
+          ]
         }
       },
       "LifeTemplateLogFieldDto": {
@@ -53758,7 +54314,12 @@
                 "area": "Travels",
                 "log": "Trips",
                 "field": "Expenses"
-              }
+              },
+              "plannedDays": [
+                1,
+                3,
+                5
+              ]
             }
           ],
           "logs": [
@@ -53949,7 +54510,12 @@
                     "area": "Travels",
                     "log": "Trips",
                     "field": "Expenses"
-                  }
+                  },
+                  "plannedDays": [
+                    1,
+                    3,
+                    5
+                  ]
                 }
               ],
               "logs": [
@@ -55431,6 +55997,9 @@
               "rollup": null,
               "logId": null,
               "logFieldId": null,
+              "target": null,
+              "habit": false,
+              "plannedDays": [],
               "archived": false,
               "valueCount": 24
             }
@@ -55496,6 +56065,336 @@
         "example": {
           "day": "2026-12-06",
           "entryId": 120
+        }
+      },
+      "LifeGoalResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 3
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "metricId": {
+            "type": "number",
+            "nullable": true,
+            "example": 12
+          },
+          "logId": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "logFieldId": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "average",
+              "total",
+              "count"
+            ],
+            "example": "average"
+          },
+          "comparison": {
+            "type": "string",
+            "enum": [
+              "at_least",
+              "at_most"
+            ],
+            "example": "at_least"
+          },
+          "target": {
+            "type": "number",
+            "format": "double",
+            "example": 4
+          },
+          "span": {
+            "type": "string",
+            "enum": [
+              "week",
+              "month",
+              "quarter",
+              "year",
+              "dates"
+            ],
+            "example": "year"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": null
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "metricId",
+          "logId",
+          "logFieldId",
+          "measure",
+          "comparison",
+          "target",
+          "span",
+          "startsOn",
+          "endsOn"
+        ],
+        "example": {
+          "id": 3,
+          "name": null,
+          "metricId": 12,
+          "logId": null,
+          "logFieldId": null,
+          "measure": "average",
+          "comparison": "at_least",
+          "target": 4,
+          "span": "year",
+          "startsOn": null,
+          "endsOn": null
+        }
+      },
+      "LifeGoalListResponseDto": {
+        "type": "object",
+        "properties": {
+          "goals": {
+            "description": "In the order they were set",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeGoalResponseDto"
+            }
+          },
+          "limit": {
+            "type": "number",
+            "example": 50
+          }
+        },
+        "required": [
+          "goals",
+          "limit"
+        ],
+        "example": {
+          "goals": [
+            {
+              "id": 3,
+              "name": null,
+              "metricId": 12,
+              "logId": null,
+              "logFieldId": null,
+              "measure": "average",
+              "comparison": "at_least",
+              "target": 4,
+              "span": "year",
+              "startsOn": null,
+              "endsOn": null
+            }
+          ],
+          "limit": 50
+        }
+      },
+      "CreateLifeGoalDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Read more",
+            "maxLength": 80,
+            "description": "Your own words for it; null to describe it from what it measures"
+          },
+          "metricId": {
+            "type": "number",
+            "nullable": true,
+            "example": 12,
+            "description": "A metric of yours holding numbers (not a choice or a text), in any area; null for a log’s goal"
+          },
+          "logId": {
+            "type": "number",
+            "nullable": true,
+            "example": 12,
+            "description": "A log of yours, whose items done it counts or whose field it averages or adds up; null for a metric’s goal"
+          },
+          "logFieldId": {
+            "type": "number",
+            "nullable": true,
+            "example": 12,
+            "description": "A number, amount or rating field of the log to average or add up; null to count the items done"
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "average",
+              "total",
+              "count"
+            ],
+            "example": "average",
+            "description": "A metric’s `average` or `total` of its values, or the `count` of its periods meeting its target (or yes); a log’s `count` of items done, or the `average` or `total` of its field over them"
+          },
+          "comparison": {
+            "type": "string",
+            "enum": [
+              "at_least",
+              "at_most"
+            ],
+            "example": "at_least",
+            "description": "Reach the target (`at_least`) or stay within it (`at_most`)"
+          },
+          "target": {
+            "type": "number",
+            "format": "double",
+            "example": 4,
+            "description": "The number to reach or stay within, up to 6 decimals"
+          },
+          "span": {
+            "type": "string",
+            "enum": [
+              "week",
+              "month",
+              "quarter",
+              "year",
+              "dates"
+            ],
+            "example": "year",
+            "description": "Your current week, month, quarter or year, each in turn (in your calendar), or `dates` between `startsOn` and `endsOn`; a metric’s periods must fit in it"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2019-03-01",
+            "description": "The first day of a goal between two days; none for the other spans"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2019-03-01",
+            "description": "The last day of a goal between two days; none for the other spans"
+          }
+        },
+        "required": [
+          "measure",
+          "comparison",
+          "target",
+          "span"
+        ],
+        "example": {
+          "name": "Read more",
+          "metricId": 12,
+          "logId": 12,
+          "logFieldId": 12,
+          "measure": "average",
+          "comparison": "at_least",
+          "target": 4,
+          "span": "year",
+          "startsOn": "2019-03-01",
+          "endsOn": "2019-03-01"
+        }
+      },
+      "UpdateLifeGoalDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Read more",
+            "maxLength": 80,
+            "description": "Your own words for it; null to describe it from what it measures"
+          },
+          "metricId": {
+            "type": "number",
+            "nullable": true,
+            "example": 12,
+            "description": "A metric of yours holding numbers (not a choice or a text), in any area; null for a log’s goal"
+          },
+          "logId": {
+            "type": "number",
+            "nullable": true,
+            "example": 12,
+            "description": "A log of yours, whose items done it counts or whose field it averages or adds up; null for a metric’s goal"
+          },
+          "logFieldId": {
+            "type": "number",
+            "nullable": true,
+            "example": 12,
+            "description": "A number, amount or rating field of the log to average or add up; null to count the items done"
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "average",
+              "total",
+              "count"
+            ],
+            "example": "average",
+            "description": "A metric’s `average` or `total` of its values, or the `count` of its periods meeting its target (or yes); a log’s `count` of items done, or the `average` or `total` of its field over them"
+          },
+          "comparison": {
+            "type": "string",
+            "enum": [
+              "at_least",
+              "at_most"
+            ],
+            "example": "at_least",
+            "description": "Reach the target (`at_least`) or stay within it (`at_most`)"
+          },
+          "target": {
+            "type": "number",
+            "format": "double",
+            "example": 4,
+            "description": "The number to reach or stay within, up to 6 decimals"
+          },
+          "span": {
+            "type": "string",
+            "enum": [
+              "week",
+              "month",
+              "quarter",
+              "year",
+              "dates"
+            ],
+            "example": "year",
+            "description": "Your current week, month, quarter or year, each in turn (in your calendar), or `dates` between `startsOn` and `endsOn`; a metric’s periods must fit in it"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2019-03-01",
+            "description": "The first day of a goal between two days; none for the other spans"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2019-03-01",
+            "description": "The last day of a goal between two days; none for the other spans"
+          }
+        },
+        "example": {
+          "name": "Read more",
+          "metricId": 12,
+          "logId": 12,
+          "logFieldId": 12,
+          "measure": "average",
+          "comparison": "at_least",
+          "target": 4,
+          "span": "year",
+          "startsOn": "2019-03-01",
+          "endsOn": "2019-03-01"
         }
       },
       "LifeCheckInReminderDto": {
@@ -58471,6 +59370,12 @@
           "LIFE_LOG_FEED_INVALID",
           "LIFE_LOG_FED",
           "LIFE_LOG_FEEDS_METRIC",
+          "LIFE_METRIC_TARGET_INVALID",
+          "LIFE_METRIC_HABIT_INVALID",
+          "LIFE_METRIC_PLAN_INVALID",
+          "LIFE_GOAL_NOT_FOUND",
+          "LIFE_GOAL_INVALID",
+          "LIFE_GOAL_LIMIT_REACHED",
           "CALENDAR_FILE_INVALID",
           "CALENDAR_EVENT_LIMIT_REACHED",
           "PERSON_NOT_FOUND",

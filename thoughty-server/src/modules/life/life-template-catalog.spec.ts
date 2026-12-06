@@ -23,6 +23,7 @@ import { COLOR_PATTERN } from './dto/life-text';
 import { checkLifeFormula, lifeFormulaFromNames, parseLifeFormula } from './life-formula';
 import { resolveFieldDefinition } from './life-log-fields';
 import { resolveDefinition } from './life-metric-definition';
+import { canBePlanned } from './life-metric-plan';
 import {
   chooseLifeTemplateAreas,
   LIFE_TEMPLATE_CATALOG,
@@ -83,6 +84,8 @@ describe('the setup templates document', () => {
         expect(LIFE_METRIC_API_TYPES).toContain(metric.type);
         expect(LIFE_METRIC_API_FREQUENCIES).toContain(metric.frequency);
         if (metric.subArea !== null) expect(area.subAreas.map((subArea) => subArea.key)).toContain(metric.subArea);
+        // A typical week plans only a daily yes or no or a count of days (slice 12)
+        if (metric.plannedDays.length > 0) expect(canBePlanned(metric.type, metric.frequency)).toBe(true);
         // Each definition is one the API takes as it is
         expect(resolveDefinition(null, { ...metric, labels: metric.labels })).toEqual({
           type: metric.type, minValue: metric.minValue, maxValue: metric.maxValue, unit: metric.unit, labels: metric.labels,
@@ -135,6 +138,13 @@ describe('the setup templates document', () => {
       expect(metric).toMatchObject({ frequency: 'year', minValue: null, maxValue: null });
     }
     expect(localized.flatMap((area) => area.metrics).filter((metric) => metric.type !== 'log').every((metric) => metric.log === null)).toBe(true);
+  });
+
+  it('plans the workout program’s lifting, cardio and days off on days of the week (slice 12)', () => {
+    const workout = localizeLifeTemplates('en').areas.find((area) => area.key === 'workout')!;
+    const planned = workout.metrics.filter((metric) => metric.plannedDays.length > 0).map((metric) => [metric.key, metric.plannedDays]);
+    expect(planned).toEqual([['lifting-days', [1, 3, 5]], ['cardio-days', [2, 4]], ['days-off', [6, 7]]]);
+    expect(localizeLifeTemplates('en').areas.flatMap((area) => area.metrics).filter((metric) => metric.plannedDays.length > 0)).toHaveLength(3);
   });
 
   it('chooses only areas and metrics of the catalogue in every template', () => {

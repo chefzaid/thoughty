@@ -19,6 +19,7 @@ import { assertLifeDates, datesOf, dayBefore, resolveLifeDates } from './life-da
 import { assertNotReadByFormula, resolveLifeFormula, saveLifeFormulaInputs } from './life-formulas';
 import { resolveLogFeed } from './life-log-feeds';
 import { definitionOf, numberOf, resolveDefinition, resolveRollup, type LifeMetricDefinition } from './life-metric-definition';
+import { planOf, resolveMetricPlan, storedPlan } from './life-metric-plan';
 import { applyOrder, lockList, nextPosition, withNameCheck } from './life-writes';
 
 /** A metric's definition with the scale preset it follows, if any. */
@@ -93,6 +94,7 @@ export class LifeMetricsService {
     const sources = await resolveCounterSources(this.metricRepository, userId, scaled.definition.type, null, dto);
     const feed = await resolveLogFeed(this.metricRepository, userId, scaled.definition.type, null, dto);
     const rollup = resolveRollup(scaled.definition.type, dto.frequency, dto.rollup, null);
+    const plan = resolveMetricPlan({ definition: scaled.definition, frequency: dto.frequency, direction: dto.direction ?? 'higher' }, dto, null);
     const dates = await resolveLifeDates(this.metricRepository.manager, userId, null, dto);
     const subAreaId = await this.checkSubArea(area.id, dto.subAreaId ?? null);
     const metric = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.metricRepository.manager.transaction(async (manager) => {
@@ -115,6 +117,7 @@ export class LifeMetricsService {
         ...sources,
         ...feed,
         rollup,
+        ...storedPlan(plan),
         formula: formula.formula,
         checkIn: asksInCheckIn(scaled.definition, dto.checkIn ?? true),
         archivedAt: null,
@@ -139,6 +142,7 @@ export class LifeMetricsService {
       await this.assertValuesFit(metric.id, definition);
     }
     const rollup = resolveRollup(definition.type, frequency, dto.rollup, metric.rollup);
+    const plan = resolveMetricPlan({ definition, frequency, direction: dto.direction ?? metric.direction }, dto, planOf(metric));
     // A formula may read the metric bare through its roll-up
     const rollupGone = metric.rollup !== null && rollup === null;
     if (definition.type !== current.type || frequency !== metric.frequency || rollupGone) await assertNotReadByFormula(this.metricRepository, metric.id);
@@ -152,7 +156,7 @@ export class LifeMetricsService {
     if (dto.direction !== undefined) metric.direction = dto.direction;
     if (dto.checkIn !== undefined) metric.checkIn = dto.checkIn;
     if (dto.archived !== undefined) metric.archivedAt = dto.archived ? (metric.archivedAt ?? new Date()) : null;
-    Object.assign(metric, storedDefinition(definition), { frequency, scaleId, rollup }, dates, sources, feed);
+    Object.assign(metric, storedDefinition(definition), { frequency, scaleId, rollup }, storedPlan(plan), dates, sources, feed);
     metric.checkIn = asksInCheckIn(definition, metric.checkIn);
     const saved = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.saveWithFormula(userId, metric, wasFormula, dto.formula));
     const successor = await this.metricRepository.findOne({ where: { replacesMetricId: saved.id }, select: { id: true } });
@@ -177,6 +181,7 @@ export class LifeMetricsService {
     const sources = await resolveCounterSources(this.metricRepository, userId, scaled.definition.type, null, dto);
     const feed = await resolveLogFeed(this.metricRepository, userId, scaled.definition.type, null, dto);
     const rollup = resolveRollup(scaled.definition.type, dto.frequency, dto.rollup, null);
+    const plan = resolveMetricPlan({ definition: scaled.definition, frequency: dto.frequency, direction: dto.direction ?? 'higher' }, dto, null);
     const subAreaId = dto.subAreaId === undefined ? old.subAreaId : await this.checkSubArea(old.areaId, dto.subAreaId);
     const valueCount = (await this.valueCounts([old.id])).get(old.id) ?? 0;
     const [predecessor, successor] = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.metricRepository.manager.transaction(async (manager) => {
@@ -204,6 +209,7 @@ export class LifeMetricsService {
         ...sources,
         ...feed,
         rollup,
+        ...storedPlan(plan),
         formula: formula.formula,
         checkIn: asksInCheckIn(scaled.definition, dto.checkIn ?? archived.checkIn),
         archivedAt: null,
@@ -368,6 +374,7 @@ export function toLifeMetricResponse(metric: LifeMetric, valueCount: number, rep
     rollup: metric.rollup ?? null,
     logId: metric.logId ?? null,
     logFieldId: metric.logFieldId ?? null,
+    ...planOf(metric),
     archived: metric.archivedAt !== null,
     valueCount,
   };

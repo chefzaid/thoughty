@@ -50,6 +50,12 @@ export type LifeApiErrorTranslationKey = Extract<
   | 'apiError_LIFE_LOG_FEED_INVALID'
   | 'apiError_LIFE_LOG_FED'
   | 'apiError_LIFE_LOG_FEEDS_METRIC'
+  | 'apiError_LIFE_METRIC_TARGET_INVALID'
+  | 'apiError_LIFE_METRIC_HABIT_INVALID'
+  | 'apiError_LIFE_METRIC_PLAN_INVALID'
+  | 'apiError_LIFE_GOAL_NOT_FOUND'
+  | 'apiError_LIFE_GOAL_INVALID'
+  | 'apiError_LIFE_GOAL_LIMIT_REACHED'
 >;
 
 export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTranslationKey, string>> = {
@@ -100,6 +106,12 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_LOG_FEED_INVALID: 'A metric fed by a log counts the items of one of your logs, or adds up one of its number or amount fields.',
     apiError_LIFE_LOG_FED: 'This period has items in the log: the metric adds them up itself.',
     apiError_LIFE_LOG_FEEDS_METRIC: 'A metric is fed by this log or field: change that metric first.',
+    apiError_LIFE_METRIC_TARGET_INVALID: 'A target is a value the metric takes, on a metric holding numbers where one way is better.',
+    apiError_LIFE_METRIC_HABIT_INVALID: 'Only a daily or weekly yes or no metric can be a habit.',
+    apiError_LIFE_METRIC_PLAN_INVALID: 'The week’s program plans a daily yes or no, or a number of days counted each week or less often.',
+    apiError_LIFE_GOAL_NOT_FOUND: 'This goal no longer exists.',
+    apiError_LIFE_GOAL_INVALID: 'This goal cannot be measured: check what it measures and its span.',
+    apiError_LIFE_GOAL_LIMIT_REACHED: 'You have reached the most goals you can have. Let one go to set another.',
   },
   fr: {
     apiError_LIFE_AREA_NOT_FOUND: 'Ce domaine n’existe plus.',
@@ -148,6 +160,12 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_LOG_FEED_INVALID: 'Un indicateur alimenté par un carnet compte les éléments de l’un de vos carnets, ou additionne l’un de ses champs nombre ou montant.',
     apiError_LIFE_LOG_FED: 'Cette période a des éléments dans le carnet : l’indicateur les additionne lui-même.',
     apiError_LIFE_LOG_FEEDS_METRIC: 'Un indicateur est alimenté par ce carnet ou ce champ : changez d’abord cet indicateur.',
+    apiError_LIFE_METRIC_TARGET_INVALID: 'Une cible est une valeur que l’indicateur accepte, sur un indicateur chiffré où un sens est meilleur.',
+    apiError_LIFE_METRIC_HABIT_INVALID: 'Seul un indicateur oui ou non quotidien ou hebdomadaire peut être une habitude.',
+    apiError_LIFE_METRIC_PLAN_INVALID: 'Le programme de la semaine prévoit un oui ou non quotidien, ou un nombre de jours compté chaque semaine ou moins souvent.',
+    apiError_LIFE_GOAL_NOT_FOUND: 'Cet objectif n’existe plus.',
+    apiError_LIFE_GOAL_INVALID: 'Cet objectif ne peut pas être mesuré : vérifiez ce qu’il mesure et sa période.',
+    apiError_LIFE_GOAL_LIMIT_REACHED: 'Vous avez atteint le nombre maximal d’objectifs. Retirez-en un pour en fixer un autre.',
   },
   es: {
     apiError_LIFE_AREA_NOT_FOUND: 'Este ámbito ya no existe.',
@@ -196,5 +214,11 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_LOG_FEED_INVALID: 'Un indicador alimentado por un registro cuenta los elementos de uno de tus registros, o suma uno de sus campos de número o importe.',
     apiError_LIFE_LOG_FED: 'Este periodo tiene elementos en el registro: el indicador los suma solo.',
     apiError_LIFE_LOG_FEEDS_METRIC: 'Un indicador se alimenta de este registro o campo: cambia primero ese indicador.',
+    apiError_LIFE_METRIC_TARGET_INVALID: 'Una meta es un valor que el indicador acepta, en un indicador numérico donde un sentido es mejor.',
+    apiError_LIFE_METRIC_HABIT_INVALID: 'Solo un indicador de sí o no diario o semanal puede ser un hábito.',
+    apiError_LIFE_METRIC_PLAN_INVALID: 'El programa de la semana planifica un sí o no diario, o un número de días contado cada semana o con menos frecuencia.',
+    apiError_LIFE_GOAL_NOT_FOUND: 'Este objetivo ya no existe.',
+    apiError_LIFE_GOAL_INVALID: 'Este objetivo no se puede medir: revisa qué mide y su periodo.',
+    apiError_LIFE_GOAL_LIMIT_REACHED: 'Has alcanzado el máximo de objetivos. Deja uno para fijar otro.',
   },
 };

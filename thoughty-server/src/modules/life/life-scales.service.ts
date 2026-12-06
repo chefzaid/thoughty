@@ -56,12 +56,14 @@ export class LifeScalesService {
     const definition = ratingDefinition(dto.minValue ?? scale.minValue, dto.maxValue ?? scale.maxValue, dto.labels ?? scale.labels);
     const saved = await withNameCheck('LIFE_SCALE_NAME_TAKEN', () => this.scaleRepository.manager.transaction(async (manager) => {
       const [{ outside }] = (await manager.query(
-        `SELECT COUNT(*)::int AS outside FROM life_metric_values v JOIN life_metrics m ON m.id = v.metric_id
-          WHERE m.scale_id = $1 AND v.number_value IS NOT NULL AND (v.number_value < $2 OR v.number_value > $3)`,
+        `SELECT (SELECT COUNT(*) FROM life_metric_values v JOIN life_metrics m ON m.id = v.metric_id
+                  WHERE m.scale_id = $1 AND v.number_value IS NOT NULL AND (v.number_value < $2 OR v.number_value > $3))
+              + (SELECT COUNT(*) FROM life_metrics m WHERE m.scale_id = $1 AND (m.target < $2 OR m.target > $3)) AS outside`,
         [scale.id, definition.minValue, definition.maxValue],
-      )) as { outside: number }[];
-      if (outside > 0) {
-        throw apiError(ConflictException, 'LIFE_METRIC_VALUES_OUT_OF_RANGE', `${outside} value(s) fall outside this scale`);
+      )) as { outside: number | string }[];
+      if (Number(outside) > 0) {
+        // A rating's target is one of its values too (slice 12)
+        throw apiError(ConflictException, 'LIFE_METRIC_VALUES_OUT_OF_RANGE', `${outside} value(s) or target(s) fall outside this scale`);
       }
       Object.assign(scale, { name: dto.name ?? scale.name, minValue: definition.minValue!, maxValue: definition.maxValue!, labels: definition.labels });
       const written = await manager.getRepository(LifeScale).save(scale);

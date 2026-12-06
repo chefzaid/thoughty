@@ -4351,6 +4351,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/life/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The writer’s goals on their metrics and logs, in the order they were set; their progress is worked out from the values */
+        get: operations["LifeGoalsController_list"];
+        put?: never;
+        /** Set a goal on a metric or a log: an average, a total or a count to reach or stay within over a span */
+        post: operations["LifeGoalsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/goals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Let a goal go; what it measured stays as it is */
+        delete: operations["LifeGoalsController_delete"];
+        options?: never;
+        head?: never;
+        /** Change a goal; naming a metric or a log replaces what it measures */
+        patch: operations["LifeGoalsController_update"];
+        trace?: never;
+    };
     "/api/life/check-in/reminder": {
         parameters: {
             query?: never;
@@ -16660,6 +16696,9 @@ export interface components {
          *       "rollup": null,
          *       "logId": null,
          *       "logFieldId": null,
+         *       "target": null,
+         *       "habit": false,
+         *       "plannedDays": [],
          *       "archived": false,
          *       "valueCount": 24
          *     }
@@ -16782,6 +16821,22 @@ export interface components {
              * @example null
              */
             logFieldId: number | null;
+            /**
+             * Format: double
+             * @description The value each period aims for, read with its direction; null for none
+             * @example null
+             */
+            target: number | null;
+            /**
+             * @description Whether a daily or weekly yes or no is a habit
+             * @example false
+             */
+            habit: boolean;
+            /**
+             * @description The days of the week the typical week plans it on (1 for Monday to 7 for Sunday)
+             * @example []
+             */
+            plannedDays: number[];
             /** @example false */
             archived: boolean;
             /**
@@ -16865,6 +16920,9 @@ export interface components {
          *           "rollup": null,
          *           "logId": null,
          *           "logFieldId": null,
+         *           "target": null,
+         *           "habit": false,
+         *           "plannedDays": [],
          *           "archived": false,
          *           "valueCount": 24
          *         }
@@ -17108,6 +17166,9 @@ export interface components {
          *           "rollup": null,
          *           "logId": null,
          *           "logFieldId": null,
+         *           "target": null,
+         *           "habit": false,
+         *           "plannedDays": [],
          *           "archived": false,
          *           "valueCount": 24
          *         }
@@ -17183,7 +17244,14 @@ export interface components {
          *       "formula": "ratio({14}, {12}) * 100",
          *       "rollup": "average",
          *       "logId": 4,
-         *       "logFieldId": 9
+         *       "logFieldId": 9,
+         *       "target": 4,
+         *       "habit": false,
+         *       "plannedDays": [
+         *         1,
+         *         3,
+         *         5
+         *       ]
          *     }
          */
         CreateLifeMetricDto: {
@@ -17300,6 +17368,26 @@ export interface components {
              * @example 9
              */
             logFieldId?: number | null;
+            /**
+             * Format: double
+             * @description The value each period aims for: at least it when higher is better, at most it when lower is; one the metric takes. Not for yes or no, a choice, a text, or a metric where neither way is better; null for none
+             * @example 4
+             */
+            target?: number | null;
+            /**
+             * @description A daily or weekly yes or no only: whether it is a habit, checked off on the goals page with its streak
+             * @example false
+             */
+            habit?: boolean;
+            /**
+             * @description The days of the week your typical week plans it on (1 for Monday to 7 for Sunday): a daily yes or no, or a number, counter, log or formula metric counting days, tracked weekly or less often; empty for none
+             * @example [
+             *       1,
+             *       3,
+             *       5
+             *     ]
+             */
+            plannedDays?: number[];
         };
         /**
          * @example {
@@ -17391,6 +17479,13 @@ export interface components {
          *       "rollup": "average",
          *       "logId": 4,
          *       "logFieldId": 9,
+         *       "target": 4,
+         *       "habit": false,
+         *       "plannedDays": [
+         *         1,
+         *         3,
+         *         5
+         *       ],
          *       "archived": true
          *     }
          */
@@ -17508,6 +17603,26 @@ export interface components {
              * @example 9
              */
             logFieldId?: number | null;
+            /**
+             * Format: double
+             * @description The value each period aims for: at least it when higher is better, at most it when lower is; one the metric takes. Not for yes or no, a choice, a text, or a metric where neither way is better; null for none
+             * @example 4
+             */
+            target?: number | null;
+            /**
+             * @description A daily or weekly yes or no only: whether it is a habit, checked off on the goals page with its streak
+             * @example false
+             */
+            habit?: boolean;
+            /**
+             * @description The days of the week your typical week plans it on (1 for Monday to 7 for Sunday): a daily yes or no, or a number, counter, log or formula metric counting days, tracked weekly or less often; empty for none
+             * @example [
+             *       1,
+             *       3,
+             *       5
+             *     ]
+             */
+            plannedDays?: number[];
             /** @description True archives the metric (its values are kept), false tracks it again */
             archived?: boolean;
         };
@@ -17544,6 +17659,13 @@ export interface components {
          *       "rollup": "average",
          *       "logId": 4,
          *       "logFieldId": 9,
+         *       "target": 4,
+         *       "habit": false,
+         *       "plannedDays": [
+         *         1,
+         *         3,
+         *         5
+         *       ],
          *       "startsOn": "2019-03-01"
          *     }
          */
@@ -17651,6 +17773,26 @@ export interface components {
              */
             logFieldId?: number | null;
             /**
+             * Format: double
+             * @description The value each period aims for: at least it when higher is better, at most it when lower is; one the metric takes. Not for yes or no, a choice, a text, or a metric where neither way is better; null for none
+             * @example 4
+             */
+            target?: number | null;
+            /**
+             * @description A daily or weekly yes or no only: whether it is a habit, checked off on the goals page with its streak
+             * @example false
+             */
+            habit?: boolean;
+            /**
+             * @description The days of the week your typical week plans it on (1 for Monday to 7 for Sunday): a daily yes or no, or a number, counter, log or formula metric counting days, tracked weekly or less often; empty for none
+             * @example [
+             *       1,
+             *       3,
+             *       5
+             *     ]
+             */
+            plannedDays?: number[];
+            /**
              * Format: date
              * @description The first day the new definition applies; the metric it succeeds ends the day before
              * @example 2019-03-01
@@ -17692,6 +17834,9 @@ export interface components {
          *         "rollup": null,
          *         "logId": null,
          *         "logFieldId": null,
+         *         "target": null,
+         *         "habit": false,
+         *         "plannedDays": [],
          *         "archived": false,
          *         "valueCount": 24
          *       },
@@ -17728,6 +17873,9 @@ export interface components {
          *         "rollup": null,
          *         "logId": null,
          *         "logFieldId": null,
+         *         "target": null,
+         *         "habit": false,
+         *         "plannedDays": [],
          *         "archived": false,
          *         "valueCount": 24
          *       }
@@ -18093,7 +18241,12 @@ export interface components {
          *         "area": "Travels",
          *         "log": "Trips",
          *         "field": "Expenses"
-         *       }
+         *       },
+         *       "plannedDays": [
+         *         1,
+         *         3,
+         *         5
+         *       ]
          *     }
          */
         LifeTemplateMetricDto: {
@@ -18160,6 +18313,15 @@ export interface components {
             inputs: string[];
             /** @description A log metric’s log, in this area or another: applying reads the writer’s log of these names (a number they type in, without one); null for the other types */
             log: components["schemas"]["LifeTemplateMetricLogDto"] | null;
+            /**
+             * @description The days of the week its typical week plans it on (1 for Monday to 7 for Sunday), such as a workout program’s; empty for none
+             * @example [
+             *       1,
+             *       3,
+             *       5
+             *     ]
+             */
+            plannedDays: number[];
         };
         /**
          * @example {
@@ -18278,7 +18440,12 @@ export interface components {
          *             "area": "Travels",
          *             "log": "Trips",
          *             "field": "Expenses"
-         *           }
+         *           },
+         *           "plannedDays": [
+         *             1,
+         *             3,
+         *             5
+         *           ]
          *         }
          *       ],
          *       "logs": [
@@ -18429,7 +18596,12 @@ export interface components {
          *                 "area": "Travels",
          *                 "log": "Trips",
          *                 "field": "Expenses"
-         *               }
+         *               },
+         *               "plannedDays": [
+         *                 1,
+         *                 3,
+         *                 5
+         *               ]
          *             }
          *           ],
          *           "logs": [
@@ -19461,6 +19633,9 @@ export interface components {
          *           "rollup": null,
          *           "logId": null,
          *           "logFieldId": null,
+         *           "target": null,
+         *           "habit": false,
+         *           "plannedDays": [],
          *           "archived": false,
          *           "valueCount": 24
          *         }
@@ -19534,6 +19709,233 @@ export interface components {
              * @example 120
              */
             entryId: number;
+        };
+        /**
+         * @example {
+         *       "id": 3,
+         *       "name": null,
+         *       "metricId": 12,
+         *       "logId": null,
+         *       "logFieldId": null,
+         *       "measure": "average",
+         *       "comparison": "at_least",
+         *       "target": 4,
+         *       "span": "year",
+         *       "startsOn": null,
+         *       "endsOn": null
+         *     }
+         */
+        LifeGoalResponseDto: {
+            /** @example 3 */
+            id: number;
+            /** @example null */
+            name: string | null;
+            /** @example 12 */
+            metricId: number | null;
+            /** @example null */
+            logId: number | null;
+            /** @example null */
+            logFieldId: number | null;
+            /**
+             * @example average
+             * @enum {string}
+             */
+            measure: "average" | "total" | "count";
+            /**
+             * @example at_least
+             * @enum {string}
+             */
+            comparison: "at_least" | "at_most";
+            /**
+             * Format: double
+             * @example 4
+             */
+            target: number;
+            /**
+             * @example year
+             * @enum {string}
+             */
+            span: "week" | "month" | "quarter" | "year" | "dates";
+            /**
+             * Format: date
+             * @example null
+             */
+            startsOn: string | null;
+            /**
+             * Format: date
+             * @example null
+             */
+            endsOn: string | null;
+        };
+        /**
+         * @example {
+         *       "goals": [
+         *         {
+         *           "id": 3,
+         *           "name": null,
+         *           "metricId": 12,
+         *           "logId": null,
+         *           "logFieldId": null,
+         *           "measure": "average",
+         *           "comparison": "at_least",
+         *           "target": 4,
+         *           "span": "year",
+         *           "startsOn": null,
+         *           "endsOn": null
+         *         }
+         *       ],
+         *       "limit": 50
+         *     }
+         */
+        LifeGoalListResponseDto: {
+            /** @description In the order they were set */
+            goals: components["schemas"]["LifeGoalResponseDto"][];
+            /** @example 50 */
+            limit: number;
+        };
+        /**
+         * @example {
+         *       "name": "Read more",
+         *       "metricId": 12,
+         *       "logId": 12,
+         *       "logFieldId": 12,
+         *       "measure": "average",
+         *       "comparison": "at_least",
+         *       "target": 4,
+         *       "span": "year",
+         *       "startsOn": "2019-03-01",
+         *       "endsOn": "2019-03-01"
+         *     }
+         */
+        CreateLifeGoalDto: {
+            /**
+             * @description Your own words for it; null to describe it from what it measures
+             * @example Read more
+             */
+            name?: string | null;
+            /**
+             * @description A metric of yours holding numbers (not a choice or a text), in any area; null for a log’s goal
+             * @example 12
+             */
+            metricId?: number | null;
+            /**
+             * @description A log of yours, whose items done it counts or whose field it averages or adds up; null for a metric’s goal
+             * @example 12
+             */
+            logId?: number | null;
+            /**
+             * @description A number, amount or rating field of the log to average or add up; null to count the items done
+             * @example 12
+             */
+            logFieldId?: number | null;
+            /**
+             * @description A metric’s `average` or `total` of its values, or the `count` of its periods meeting its target (or yes); a log’s `count` of items done, or the `average` or `total` of its field over them
+             * @example average
+             * @enum {string}
+             */
+            measure: "average" | "total" | "count";
+            /**
+             * @description Reach the target (`at_least`) or stay within it (`at_most`)
+             * @example at_least
+             * @enum {string}
+             */
+            comparison: "at_least" | "at_most";
+            /**
+             * Format: double
+             * @description The number to reach or stay within, up to 6 decimals
+             * @example 4
+             */
+            target: number;
+            /**
+             * @description Your current week, month, quarter or year, each in turn (in your calendar), or `dates` between `startsOn` and `endsOn`; a metric’s periods must fit in it
+             * @example year
+             * @enum {string}
+             */
+            span: "week" | "month" | "quarter" | "year" | "dates";
+            /**
+             * Format: date
+             * @description The first day of a goal between two days; none for the other spans
+             * @example 2019-03-01
+             */
+            startsOn?: string | null;
+            /**
+             * Format: date
+             * @description The last day of a goal between two days; none for the other spans
+             * @example 2019-03-01
+             */
+            endsOn?: string | null;
+        };
+        /**
+         * @example {
+         *       "name": "Read more",
+         *       "metricId": 12,
+         *       "logId": 12,
+         *       "logFieldId": 12,
+         *       "measure": "average",
+         *       "comparison": "at_least",
+         *       "target": 4,
+         *       "span": "year",
+         *       "startsOn": "2019-03-01",
+         *       "endsOn": "2019-03-01"
+         *     }
+         */
+        UpdateLifeGoalDto: {
+            /**
+             * @description Your own words for it; null to describe it from what it measures
+             * @example Read more
+             */
+            name?: string | null;
+            /**
+             * @description A metric of yours holding numbers (not a choice or a text), in any area; null for a log’s goal
+             * @example 12
+             */
+            metricId?: number | null;
+            /**
+             * @description A log of yours, whose items done it counts or whose field it averages or adds up; null for a metric’s goal
+             * @example 12
+             */
+            logId?: number | null;
+            /**
+             * @description A number, amount or rating field of the log to average or add up; null to count the items done
+             * @example 12
+             */
+            logFieldId?: number | null;
+            /**
+             * @description A metric’s `average` or `total` of its values, or the `count` of its periods meeting its target (or yes); a log’s `count` of items done, or the `average` or `total` of its field over them
+             * @example average
+             * @enum {string}
+             */
+            measure?: "average" | "total" | "count";
+            /**
+             * @description Reach the target (`at_least`) or stay within it (`at_most`)
+             * @example at_least
+             * @enum {string}
+             */
+            comparison?: "at_least" | "at_most";
+            /**
+             * Format: double
+             * @description The number to reach or stay within, up to 6 decimals
+             * @example 4
+             */
+            target?: number;
+            /**
+             * @description Your current week, month, quarter or year, each in turn (in your calendar), or `dates` between `startsOn` and `endsOn`; a metric’s periods must fit in it
+             * @example year
+             * @enum {string}
+             */
+            span?: "week" | "month" | "quarter" | "year" | "dates";
+            /**
+             * Format: date
+             * @description The first day of a goal between two days; none for the other spans
+             * @example 2019-03-01
+             */
+            startsOn?: string | null;
+            /**
+             * Format: date
+             * @description The last day of a goal between two days; none for the other spans
+             * @example 2019-03-01
+             */
+            endsOn?: string | null;
         };
         /**
          * @example {
@@ -21458,7 +21860,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "LIFE_AREA_NOT_FOUND" | "LIFE_AREA_NAME_TAKEN" | "LIFE_AREA_LIMIT_REACHED" | "LIFE_SUB_AREA_NOT_FOUND" | "LIFE_SUB_AREA_NAME_TAKEN" | "LIFE_SUB_AREA_LIMIT_REACHED" | "LIFE_METRIC_NOT_FOUND" | "LIFE_METRIC_NAME_TAKEN" | "LIFE_METRIC_LIMIT_REACHED" | "LIFE_METRIC_SCALE_INVALID" | "LIFE_METRIC_HAS_VALUES" | "LIFE_METRIC_VALUES_OUT_OF_RANGE" | "LIFE_METRIC_ARCHIVED" | "LIFE_ORDER_INVALID" | "LIFE_PERIOD_INVALID" | "LIFE_VALUE_OUT_OF_RANGE" | "LIFE_TEMPLATE_UNKNOWN" | "LIFE_SCALE_NOT_FOUND" | "LIFE_SCALE_NAME_TAKEN" | "LIFE_SCALE_LIMIT_REACHED" | "LIFE_DATES_INVALID" | "LIFE_METRIC_SUCCEEDED" | "LIFE_LOG_NOT_FOUND" | "LIFE_LOG_NAME_TAKEN" | "LIFE_LOG_LIMIT_REACHED" | "LIFE_LOG_ARCHIVED" | "LIFE_LOG_FIELD_NOT_FOUND" | "LIFE_LOG_FIELD_NAME_TAKEN" | "LIFE_LOG_FIELD_LIMIT_REACHED" | "LIFE_LOG_FIELD_HAS_VALUES" | "LIFE_LOG_ITEM_NOT_FOUND" | "LIFE_LOG_ITEM_LIMIT_REACHED" | "LIFE_LOG_VALUE_INVALID" | "LIFE_ENTRY_LINK_NOT_FOUND" | "LIFE_ENTRY_LINK_LIMIT_REACHED" | "LIFE_COUNTER_SOURCE_REQUIRED" | "LIFE_COUNTER_COUNTED" | "LIFE_REFLECTION_LIMIT_REACHED" | "LIFE_REFLECTION_NOT_FOUND" | "LIFE_FORMULA_INVALID" | "LIFE_FORMULA_LOOP" | "LIFE_FORMULA_CALCULATED" | "LIFE_METRIC_USED_IN_FORMULA" | "LIFE_LOG_FEED_INVALID" | "LIFE_LOG_FED" | "LIFE_LOG_FEEDS_METRIC" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "LIFE_AREA_NOT_FOUND" | "LIFE_AREA_NAME_TAKEN" | "LIFE_AREA_LIMIT_REACHED" | "LIFE_SUB_AREA_NOT_FOUND" | "LIFE_SUB_AREA_NAME_TAKEN" | "LIFE_SUB_AREA_LIMIT_REACHED" | "LIFE_METRIC_NOT_FOUND" | "LIFE_METRIC_NAME_TAKEN" | "LIFE_METRIC_LIMIT_REACHED" | "LIFE_METRIC_SCALE_INVALID" | "LIFE_METRIC_HAS_VALUES" | "LIFE_METRIC_VALUES_OUT_OF_RANGE" | "LIFE_METRIC_ARCHIVED" | "LIFE_ORDER_INVALID" | "LIFE_PERIOD_INVALID" | "LIFE_VALUE_OUT_OF_RANGE" | "LIFE_TEMPLATE_UNKNOWN" | "LIFE_SCALE_NOT_FOUND" | "LIFE_SCALE_NAME_TAKEN" | "LIFE_SCALE_LIMIT_REACHED" | "LIFE_DATES_INVALID" | "LIFE_METRIC_SUCCEEDED" | "LIFE_LOG_NOT_FOUND" | "LIFE_LOG_NAME_TAKEN" | "LIFE_LOG_LIMIT_REACHED" | "LIFE_LOG_ARCHIVED" | "LIFE_LOG_FIELD_NOT_FOUND" | "LIFE_LOG_FIELD_NAME_TAKEN" | "LIFE_LOG_FIELD_LIMIT_REACHED" | "LIFE_LOG_FIELD_HAS_VALUES" | "LIFE_LOG_ITEM_NOT_FOUND" | "LIFE_LOG_ITEM_LIMIT_REACHED" | "LIFE_LOG_VALUE_INVALID" | "LIFE_ENTRY_LINK_NOT_FOUND" | "LIFE_ENTRY_LINK_LIMIT_REACHED" | "LIFE_COUNTER_SOURCE_REQUIRED" | "LIFE_COUNTER_COUNTED" | "LIFE_REFLECTION_LIMIT_REACHED" | "LIFE_REFLECTION_NOT_FOUND" | "LIFE_FORMULA_INVALID" | "LIFE_FORMULA_LOOP" | "LIFE_FORMULA_CALCULATED" | "LIFE_METRIC_USED_IN_FORMULA" | "LIFE_LOG_FEED_INVALID" | "LIFE_LOG_FED" | "LIFE_LOG_FEEDS_METRIC" | "LIFE_METRIC_TARGET_INVALID" | "LIFE_METRIC_HABIT_INVALID" | "LIFE_METRIC_PLAN_INVALID" | "LIFE_GOAL_NOT_FOUND" | "LIFE_GOAL_INVALID" | "LIFE_GOAL_LIMIT_REACHED" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
         /**
          * @example {
          *       "statusCode": 401,
@@ -41362,6 +41764,9 @@ export interface operations {
                      *           "rollup": null,
                      *           "logId": null,
                      *           "logFieldId": null,
+                     *           "target": null,
+                     *           "habit": false,
+                     *           "plannedDays": [],
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }
@@ -41930,6 +42335,9 @@ export interface operations {
                      *           "rollup": null,
                      *           "logId": null,
                      *           "logFieldId": null,
+                     *           "target": null,
+                     *           "habit": false,
+                     *           "plannedDays": [],
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }
@@ -42032,7 +42440,14 @@ export interface operations {
                  *       "formula": "ratio({14}, {12}) * 100",
                  *       "rollup": "average",
                  *       "logId": 4,
-                 *       "logFieldId": 9
+                 *       "logFieldId": 9,
+                 *       "target": 4,
+                 *       "habit": false,
+                 *       "plannedDays": [
+                 *         1,
+                 *         3,
+                 *         5
+                 *       ]
                  *     }
                  */
                 "application/json": components["schemas"]["CreateLifeMetricDto"];
@@ -42079,6 +42494,9 @@ export interface operations {
                      *       "rollup": null,
                      *       "logId": null,
                      *       "logFieldId": null,
+                     *       "target": null,
+                     *       "habit": false,
+                     *       "plannedDays": [],
                      *       "archived": false,
                      *       "valueCount": 24
                      *     }
@@ -42249,6 +42667,9 @@ export interface operations {
                      *           "rollup": null,
                      *           "logId": null,
                      *           "logFieldId": null,
+                     *           "target": null,
+                     *           "habit": false,
+                     *           "plannedDays": [],
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }
@@ -42509,6 +42930,13 @@ export interface operations {
                  *       "rollup": "average",
                  *       "logId": 4,
                  *       "logFieldId": 9,
+                 *       "target": 4,
+                 *       "habit": false,
+                 *       "plannedDays": [
+                 *         1,
+                 *         3,
+                 *         5
+                 *       ],
                  *       "archived": true
                  *     }
                  */
@@ -42556,6 +42984,9 @@ export interface operations {
                      *       "rollup": null,
                      *       "logId": null,
                      *       "logFieldId": null,
+                     *       "target": null,
+                     *       "habit": false,
+                     *       "plannedDays": [],
                      *       "archived": false,
                      *       "valueCount": 24
                      *     }
@@ -42677,6 +43108,13 @@ export interface operations {
                  *       "rollup": "average",
                  *       "logId": 4,
                  *       "logFieldId": 9,
+                 *       "target": 4,
+                 *       "habit": false,
+                 *       "plannedDays": [
+                 *         1,
+                 *         3,
+                 *         5
+                 *       ],
                  *       "startsOn": "2019-03-01"
                  *     }
                  */
@@ -42725,6 +43163,9 @@ export interface operations {
                      *         "rollup": null,
                      *         "logId": null,
                      *         "logFieldId": null,
+                     *         "target": null,
+                     *         "habit": false,
+                     *         "plannedDays": [],
                      *         "archived": false,
                      *         "valueCount": 24
                      *       },
@@ -42761,6 +43202,9 @@ export interface operations {
                      *         "rollup": null,
                      *         "logId": null,
                      *         "logFieldId": null,
+                     *         "target": null,
+                     *         "habit": false,
+                     *         "plannedDays": [],
                      *         "archived": false,
                      *         "valueCount": 24
                      *       }
@@ -43549,7 +43993,12 @@ export interface operations {
                      *                 "area": "Travels",
                      *                 "log": "Trips",
                      *                 "field": "Expenses"
-                     *               }
+                     *               },
+                     *               "plannedDays": [
+                     *                 1,
+                     *                 3,
+                     *                 5
+                     *               ]
                      *             }
                      *           ],
                      *           "logs": [
@@ -45484,6 +45933,9 @@ export interface operations {
                      *           "rollup": null,
                      *           "logId": null,
                      *           "logFieldId": null,
+                     *           "target": null,
+                     *           "habit": false,
+                     *           "plannedDays": [],
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }
@@ -45692,6 +46144,334 @@ export interface operations {
                      * @example {
                      *       "statusCode": 404,
                      *       "message": "Reflection not found (`LIFE_REFLECTION_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeGoalsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The goals */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "goals": [
+                     *         {
+                     *           "id": 3,
+                     *           "name": null,
+                     *           "metricId": 12,
+                     *           "logId": null,
+                     *           "logFieldId": null,
+                     *           "measure": "average",
+                     *           "comparison": "at_least",
+                     *           "target": 4,
+                     *           "span": "year",
+                     *           "startsOn": null,
+                     *           "endsOn": null
+                     *         }
+                     *       ],
+                     *       "limit": 50
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeGoalListResponseDto"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeGoalsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Read more",
+                 *       "metricId": 12,
+                 *       "logId": 12,
+                 *       "logFieldId": 12,
+                 *       "measure": "average",
+                 *       "comparison": "at_least",
+                 *       "target": 4,
+                 *       "span": "year",
+                 *       "startsOn": "2019-03-01",
+                 *       "endsOn": "2019-03-01"
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateLifeGoalDto"];
+            };
+        };
+        responses: {
+            /** @description Goal set */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 3,
+                     *       "name": null,
+                     *       "metricId": 12,
+                     *       "logId": null,
+                     *       "logFieldId": null,
+                     *       "measure": "average",
+                     *       "comparison": "at_least",
+                     *       "target": 4,
+                     *       "span": "year",
+                     *       "startsOn": null,
+                     *       "endsOn": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeGoalResponseDto"];
+                };
+            };
+            /** @description A goal measuring both or neither of a metric and a log, a metric holding no numbers or tracked less often than the span, periods counted against a metric without a target, a log’s field missing or not a number, amount or rating (`LIFE_GOAL_INVALID`), or days missing or upside down for a goal between two days (`LIFE_DATES_INVALID`), or the goal limit is reached (`LIFE_GOAL_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A goal measuring both or neither of a metric and a log, a metric holding no numbers or tracked less often than the span, periods counted against a metric without a target, a log’s field missing or not a number, amount or rating (`LIFE_GOAL_INVALID`), or days missing or upside down for a goal between two days (`LIFE_DATES_INVALID`), or the goal limit is reached (`LIFE_GOAL_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The metric, log or field is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`, `LIFE_LOG_FIELD_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "The metric, log or field is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`, `LIFE_LOG_FIELD_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeGoalsController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Goal deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description Goal not found (`LIFE_GOAL_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Goal not found (`LIFE_GOAL_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeGoalsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Read more",
+                 *       "metricId": 12,
+                 *       "logId": 12,
+                 *       "logFieldId": 12,
+                 *       "measure": "average",
+                 *       "comparison": "at_least",
+                 *       "target": 4,
+                 *       "span": "year",
+                 *       "startsOn": "2019-03-01",
+                 *       "endsOn": "2019-03-01"
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateLifeGoalDto"];
+            };
+        };
+        responses: {
+            /** @description Goal changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 3,
+                     *       "name": null,
+                     *       "metricId": 12,
+                     *       "logId": null,
+                     *       "logFieldId": null,
+                     *       "measure": "average",
+                     *       "comparison": "at_least",
+                     *       "target": 4,
+                     *       "span": "year",
+                     *       "startsOn": null,
+                     *       "endsOn": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeGoalResponseDto"];
+                };
+            };
+            /** @description A goal measuring both or neither of a metric and a log, a metric holding no numbers or tracked less often than the span, periods counted against a metric without a target, a log’s field missing or not a number, amount or rating (`LIFE_GOAL_INVALID`), or days missing or upside down for a goal between two days (`LIFE_DATES_INVALID`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A goal measuring both or neither of a metric and a log, a metric holding no numbers or tracked less often than the span, periods counted against a metric without a target, a log’s field missing or not a number, amount or rating (`LIFE_GOAL_INVALID`), or days missing or upside down for a goal between two days (`LIFE_DATES_INVALID`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Goal not found (`LIFE_GOAL_NOT_FOUND`), or The metric, log or field is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`, `LIFE_LOG_FIELD_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Goal not found (`LIFE_GOAL_NOT_FOUND`), or The metric, log or field is not yours (`LIFE_METRIC_NOT_FOUND`, `LIFE_LOG_NOT_FOUND`, `LIFE_LOG_FIELD_NOT_FOUND`)",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
                      *     }

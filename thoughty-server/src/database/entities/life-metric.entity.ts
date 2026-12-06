@@ -137,6 +137,24 @@ export class LifeMetric {
   @Column({ name: 'log_field_id', type: 'integer', nullable: true })
   logFieldId: number | null;
 
+  /**
+   * The value each period aims for (ADR 0029 › Goals, targets and habits): at least it when higher is better, at most it
+   * when lower is; null for none, and always for yes or no, a choice, a text and a metric where neither way is better.
+   */
+  @Column({ type: 'numeric', precision: 20, scale: 6, nullable: true })
+  target: string | null;
+
+  /** Whether a daily or weekly yes or no metric is a habit, checked off on the goals page with its streak. */
+  @Column({ type: 'boolean', default: false })
+  habit: boolean;
+
+  /**
+   * The days of the week (ISO: 1 for Monday to 7 for Sunday) the writer's typical week plans it on: a daily yes or no on
+   * those days, or a number of days counted weekly or less often (as many as those days in each period). Empty for none.
+   */
+  @Column({ name: 'planned_days', type: 'smallint', array: true, default: () => "'{}'" })
+  plannedDays: number[];
+
   /** Whether the periodic check-in asks for it; on unless the writer turns it off. Never for a counter, a formula or a log metric. */
   @Column({ name: 'check_in', type: 'boolean', default: true })
   checkIn: boolean;

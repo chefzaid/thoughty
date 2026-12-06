@@ -41,6 +41,8 @@ the names it lists).
 | roll-up, fed by a log (Life tracking) | synthèse, alimenté par un carnet | resumen, alimentado por un registro |
 | spreadsheet, fill down / right, paste (Life tracking) | tableur, recopier vers le bas / à droite, coller | hoja de cálculo, rellenar hacia abajo / a la derecha, pegar |
 | wishlist (a log item's status) | envie | deseo |
+| goal, target (Life tracking) | objectif, cible | objetivo, meta |
+| habit, check off, week's program | habitude, cocher, programme de la semaine | hábito, marcar, programa de la semana |
 | recycle bin | corbeille | papelera |
 | feed, public feed | fil public | feed, feed público |
 | Following (feed tab) | Abonnements | Siguiendo |

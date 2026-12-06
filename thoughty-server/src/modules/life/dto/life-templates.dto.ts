@@ -103,6 +103,9 @@ export class LifeTemplateMetricDto {
     description: 'A log metric’s log, in this area or another: applying reads the writer’s log of these names (a number they type in, without one); null for the other types',
   })
   log!: LifeTemplateMetricLogDto | null;
+
+  @ApiProperty({ type: [Number], example: [1, 3, 5], description: 'The days of the week its typical week plans it on (1 for Monday to 7 for Sunday), such as a workout program’s; empty for none' })
+  plannedDays!: number[];
 }
 
 export class LifeTemplateSubAreaDto {

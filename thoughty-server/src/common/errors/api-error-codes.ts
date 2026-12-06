@@ -182,6 +182,12 @@ export const API_ERROR_MESSAGES = {
   LIFE_LOG_FEED_INVALID: 'A log metric counts the items of one of your logs, or sums one of its number or amount fields',
   LIFE_LOG_FED: 'This period has items in the log: the metric adds them up itself',
   LIFE_LOG_FEEDS_METRIC: 'A metric is fed by this log or field: change the metric first',
+  LIFE_METRIC_TARGET_INVALID: 'A target is a value the metric takes, on a metric holding numbers where one way is better',
+  LIFE_METRIC_HABIT_INVALID: 'Only a daily or weekly yes or no metric is a habit',
+  LIFE_METRIC_PLAN_INVALID: 'A week’s program plans a daily yes or no, or a number of days counted weekly or less often',
+  LIFE_GOAL_NOT_FOUND: 'Goal not found',
+  LIFE_GOAL_INVALID: 'This goal cannot be measured: check what it measures and its span',
+  LIFE_GOAL_LIMIT_REACHED: 'Goal limit reached',
 
   // Imported calendars.
   CALENDAR_FILE_INVALID: 'This file is not a calendar (.ics)',

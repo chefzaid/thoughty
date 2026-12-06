@@ -23,6 +23,7 @@ import StatsCorrelationGraph from './StatsCorrelationGraph';
 import StatsMoodPanel from './StatsMoodPanel';
 import StatsMoodTags from './StatsMoodTags';
 import StatsGoalPanel from './StatsGoalPanel';
+import StatsLifeGoalsPanel from './StatsLifeGoalsPanel';
 import StatsPagination from './StatsPagination';
 import StatsBarChart, { type StatsChartPoint } from './StatsBarChart';
 import StatsSummaryCards from './StatsSummaryCards';
@@ -64,6 +65,8 @@ interface StatsProps {
     /** Opens one entry through its permalink, for the personal records. */
     readonly onOpenEntry?: (entryId: number) => void;
     readonly onManageDiaries?: () => void;
+    /** The writer turned Life tracking on: its goals show beside the writing goal. */
+    readonly lifeTracking?: boolean;
     readonly tagMetadata?: TagMetadataMap;
     readonly language?: string;
 }
@@ -84,12 +87,13 @@ const TAG_COLORS = [
     'rgba(234, 179, 8, 0.7)',
 ];
 
-function Stats({ theme, t, diaryId, diaryName, onOpenJournalDay, onOpenJournalTag, onSearchJournal, onOpenEntry, onManageDiaries, tagMetadata, language }: StatsProps) {
+function Stats({ theme, t, diaryId, diaryName, onOpenJournalDay, onOpenJournalTag, onSearchJournal, onOpenEntry, onManageDiaries, lifeTracking = false, tagMetadata, language }: StatsProps) {
     const { authFetch } = useAuth();
     // Quiet mode keeps the readings of the journal (insights, moods, personality, links) and leaves out its counts and goals
     const quiet = useQuietMode();
     // The AI reading of writing tendencies is left out while AI is switched off
     const aiOn = useFeatureFlag('ai');
+    const lifeErp = useFeatureFlag('lifeErp');
     // A diary with AI off has no AI reading; all diaries leave those with AI off out
     const diaryAi = useDiaryAiScope(diaryId);
     // The writing times are read in the writer's own time zone
@@ -279,6 +283,8 @@ function Stats({ theme, t, diaryId, diaryName, onOpenJournalDay, onOpenJournalTa
                         onManageDiaries={onManageDiaries}
                     />
                 )}
+
+                {!quiet && lifeErp && lifeTracking && <StatsLifeGoalsPanel themeClass={themeClass} language={uiLanguage} t={t} />}
 
                 {!quiet && (
                     <StatsActivityHeatmap

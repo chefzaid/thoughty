@@ -82,3 +82,30 @@ export function periodFits(frequency: Metric['frequency'], period: string): bool
   const exists = day.toISOString().slice(0, 10) === period;
   return exists && (frequency === 'day' || [1, 6, 0].includes(day.getUTCDay()));
 }
+
+type Plan = Pick<Metric, 'target' | 'habit' | 'plannedDays'>;
+type PlanSubject = Definition & Pick<Metric, 'frequency' | 'direction'>;
+
+/**
+ * A metric's target, habit and planned days (slice 12), as `life-metric-plan.ts` settles them: each given to a metric
+ * that cannot take it is refused, each kept from before let go once the metric no longer takes it; a target is a value
+ * the metric takes. The refusal's code otherwise.
+ */
+export function mockPlan(metric: PlanSubject, draft: Partial<MetricDraft>, current: Partial<Plan> | null): Plan | { status: number; code: string } {
+  const numbers = metric.type !== 'choice' && metric.type !== 'text';
+  const takesTarget = numbers && metric.type !== 'boolean' && metric.direction !== 'neutral';
+  const takesHabit = metric.type === 'boolean' && (metric.frequency === 'day' || metric.frequency === 'week');
+  const takesPlan = (metric.type === 'boolean' && metric.frequency === 'day') || (['number', 'counter', 'log', 'formula'].includes(metric.type) && metric.frequency !== 'day');
+  let target = draft.target === undefined ? current?.target ?? null : draft.target;
+  if (!takesTarget) {
+    if (draft.target !== undefined && draft.target !== null) return { status: 400, code: 'LIFE_METRIC_TARGET_INVALID' };
+    target = null;
+  } else if (target !== null && metric.type !== 'formula' && !fits(metric, target)) {
+    return { status: 400, code: 'LIFE_METRIC_TARGET_INVALID' };
+  }
+  const habit = draft.habit ?? current?.habit ?? false;
+  if (habit && !takesHabit && draft.habit) return { status: 400, code: 'LIFE_METRIC_HABIT_INVALID' };
+  const plannedDays = draft.plannedDays === undefined ? current?.plannedDays ?? [] : [...new Set(draft.plannedDays)].sort((a, b) => a - b);
+  if (plannedDays.length > 0 && !takesPlan && draft.plannedDays !== undefined) return { status: 400, code: 'LIFE_METRIC_PLAN_INVALID' };
+  return { target, habit: habit && takesHabit, plannedDays: takesPlan ? plannedDays : [] };
+}

@@ -45,6 +45,8 @@ interface CatalogMetric {
   formula?: string;
   /** A log metric's log, by the keys of its area, the log and the field summed (none to count the items). */
   log?: { area: string; log: string; field?: string };
+  /** The days of the week a typical week plans it on (1 for Monday to 7 for Sunday), such as a workout program's. */
+  plan?: number[];
 }
 
 /** A field of a catalogue log: its type, with a rating's scale, a choice's options or an amount's range and currency, as metrics have them. */
@@ -128,6 +130,8 @@ export interface LifeTemplateMetric {
   inputs: string[];
   /** A log metric's log, by the names in this language of its area, the log and the field summed; null for another type. */
   log: { area: string; log: string; field: string | null } | null;
+  /** The days of the week its typical week plans it on (1 for Monday to 7 for Sunday); empty for none. */
+  plannedDays: number[];
 }
 
 /** A catalogue log's field in one language, as the API shows it and as it is created. */
@@ -216,6 +220,7 @@ function localizeMetric(catalog: LifeTemplateCatalog, area: CatalogArea, metric:
       : metric.formula.replaceAll(FORMULA_KEY, (_match, key: string) => lifeFormulaName(area.metrics.find((input) => input.key === key)?.name[language] ?? key)),
     inputs: catalogFormulaInputs(metric.formula),
     log: metric.log === undefined ? null : localizeLogSource(catalog, metric.log, language),
+    plannedDays: metric.plan ?? [],
   };
 }
 

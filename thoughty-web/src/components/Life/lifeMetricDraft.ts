@@ -4,6 +4,7 @@ import { formulaForDisplay } from './lifeFormula';
 import { readFormula } from './lifeFormulaCheck';
 import { datesDraft, datesFields, type DatesFields } from './lifeDates';
 import { canRollUp } from './lifeRollups';
+import { canBePlanned } from './lifeWeekPlan';
 
 /** The API's limits on a metric's fields. */
 export const METRIC_NAME_MAX_LENGTH = 80;
@@ -63,11 +64,17 @@ export interface MetricFields {
   /** A log metric's log and the field it sums, by id; empty for none (a field left empty counts the items). */
   logId: string;
   logFieldId: string;
+  /** The value each period aims for, as typed (slice 12); empty for none. */
+  target: string;
+  /** Whether a daily or weekly yes or no is a habit. */
+  habit: boolean;
+  /** The days of the week its typical week plans it on (ISO: 1 for Monday). */
+  plannedDays: number[];
 }
 
 /** A field the writer must fix, with the translation key of why (and its parameters). */
 export interface MetricProblem {
-  readonly field: 'name' | 'scale' | 'range' | 'options' | 'dates' | 'counter' | 'formula' | 'log';
+  readonly field: 'name' | 'scale' | 'range' | 'options' | 'dates' | 'counter' | 'formula' | 'log' | 'target';
   readonly key: string;
   readonly params?: Record<string, string | number>;
 }
@@ -81,6 +88,12 @@ export interface FormulaContext {
 const text = (value: number | null) => (value === null ? '' : String(value));
 /** Types whose values have no better way: the form does not ask which way is better. */
 export const hasDirection = (type: LifeMetric['type']): boolean => type !== 'choice' && type !== 'text';
+/** A metric holding numbers other than yes or no, with a better way, aims for a target. */
+export const canHaveTarget = (fields: Pick<MetricFields, 'type' | 'direction'>): boolean =>
+  !['boolean', 'choice', 'text'].includes(fields.type) && fields.direction !== 'neutral';
+/** A yes or no tracked daily or weekly can be a habit. */
+export const canBeHabit = (fields: Pick<MetricFields, 'type' | 'frequency'>): boolean =>
+  fields.type === 'boolean' && (fields.frequency === 'day' || fields.frequency === 'week');
 /** Types with a range the writer may set. */
 export const hasRange = (type: LifeMetric['type']): boolean => type === 'number' || type === 'duration';
 
@@ -114,6 +127,9 @@ export function metricFields(metric: LifeMetric | undefined, subAreas: readonly 
     rollup: metric?.rollup ?? '',
     logId: metric?.logId ? String(metric.logId) : '',
     logFieldId: metric?.logFieldId ? String(metric.logFieldId) : '',
+    target: text(metric?.target ?? null),
+    habit: metric?.habit ?? false,
+    plannedDays: metric?.plannedDays ?? [],
   };
 }
 
@@ -180,6 +196,8 @@ export function metricDraft(
   if (!name) return { problem: { field: 'name', key: 'lifeMetricNameRequired' } };
   const dates = datesDraft(fields.dates);
   if ('problem' in dates) return { problem: { field: 'dates', key: dates.problem } };
+  const plan = planDraft(fields);
+  if ('problem' in plan) return plan;
   const common = {
     name,
     type: fields.type,
@@ -192,6 +210,7 @@ export function metricDraft(
     checkIn: fields.checkIn,
     // Only a daily or weekly metric holding numbers rolls up (none chosen sends none); the API lets another's go
     ...(canRollUp(fields) ? { rollup: (fields.rollup || null) as LifeMetricDraft['rollup'] } : {}),
+    ...plan.plan,
   };
   const none = { minValue: null, maxValue: null, unit: null, labels: [] };
   const preset = fields.type === 'rating' ? scales.find((scale) => String(scale.id) === fields.scaleId) : undefined;
@@ -238,4 +257,20 @@ export function metricDraft(
     default:
       return { draft: { ...common, ...none } };
   }
+}
+
+/**
+ * A metric's target, habit and planned days as the API takes them (slice 12): each only where the metric takes it, and
+ * none otherwise, so a metric changed into another type lets them go. A target typed that is not a number is a problem.
+ */
+function planDraft(fields: MetricFields): { plan: Pick<LifeMetricDraft, 'target' | 'habit' | 'plannedDays'> } | { problem: MetricProblem } {
+  const target = canHaveTarget(fields) ? numberOf(fields.target) : null;
+  if (Number.isNaN(target)) return { problem: { field: 'target', key: 'lifeMetricTargetInvalid' } };
+  return {
+    plan: {
+      target,
+      habit: canBeHabit(fields) && fields.habit,
+      plannedDays: canBePlanned(fields) ? [...new Set(fields.plannedDays)].sort((left, right) => left - right) : [],
+    },
+  };
 }

@@ -49,6 +49,8 @@ interface MetricDraft {
   formula?: string | null;
   /** A log metric's log, by the names of its area, the log and the field summed. */
   log?: LifeTemplateArea['metrics'][number]['log'];
+  /** The days of the week its typical week plans it on (slice 12). */
+  plannedDays?: number[];
 }
 
 /** A template's log metric, created once every chosen area has its logs, where its place in its area was kept. */
@@ -202,6 +204,7 @@ export class LifeTemplatesService {
         direction: draft.direction,
         ...storedDefinition(preset ? resolveDefinition(definition, { labels: preset.labels }) : definition),
         scaleId: preset?.id ?? null,
+        plannedDays: draft.plannedDays ?? [],
         position: position++,
         archivedAt: null,
       });

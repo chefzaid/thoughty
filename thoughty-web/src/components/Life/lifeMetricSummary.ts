@@ -2,7 +2,9 @@ import type { LifeMetric } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 import type { DURATION_UNITS } from './lifeMetricDraft';
+import { weekdayName } from '../../utils/calendarNames';
 import { lifeNumberFormat } from './lifeValues';
+import { isoWeekdaysInOrder } from './lifeWeekPlan';
 
 /** What decides a metric's summary: a metric of the writer's, or one a template offers. */
 export type LifeMetricShape = Pick<LifeMetric, 'type' | 'minValue' | 'maxValue' | 'unit' | 'direction' | 'frequency' | 'labels'>;
@@ -95,3 +97,19 @@ export function lifeDefinitionSummary(metric: LifeMetricShape, language: Languag
   return [kind, t(FREQUENCY_KEYS[metric.frequency])].join(' · ');
 }
 
+
+/**
+ * What a metric aims for, in words (slice 12): its target read with its direction, whether it is a habit, and the days
+ * of the week it is planned on, in the writer's order; null for none.
+ */
+export function lifePlanSummary(metric: Pick<LifeMetric, 'target' | 'habit' | 'plannedDays' | 'direction'>, language: Language, t: TranslationFunction): string | null {
+  const parts: string[] = [];
+  if (metric.target !== null && metric.target !== undefined) {
+    const comparison = t(metric.direction === 'lower' ? 'lifeGoalComparisonWord_at_most' : 'lifeGoalComparisonWord_at_least');
+    parts.push(t('lifeMetricTargetSummary', { comparison, target: lifeNumberFormat(language)(metric.target) }));
+  }
+  if (metric.habit) parts.push(t('lifeMetricHabitSummary'));
+  const days = isoWeekdaysInOrder().filter((day) => (metric.plannedDays ?? []).includes(day));
+  if (days.length > 0) parts.push(t('lifeMetricPlanSummary', { days: days.map((day) => weekdayName(day % 7, language, 'short')).join(', ') }));
+  return parts.length > 0 ? parts.join(' · ') : null;
+}

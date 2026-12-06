@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "scales": {
     "quality": {
       "name": { "en": "Quality", "fr": "Qualité", "es": "Calidad" },
@@ -275,9 +275,9 @@
           "name": { "en": "Program", "fr": "Programme", "es": "Programa" },
           "help": { "en": "The training pattern you mostly followed this month.", "fr": "Le programme d’entraînement suivi la plupart du mois.", "es": "El programa de entrenamiento que seguiste casi todo el mes." }
         },
-        { "key": "lifting-days", "subArea": "training", "type": "number", "frequency": "month", "direction": "higher", "min": 0, "max": 31, "unit": "days", "name": { "en": "Lifting days", "fr": "Jours de musculation", "es": "Días de pesas" } },
-        { "key": "cardio-days", "subArea": "training", "type": "number", "frequency": "month", "direction": "higher", "min": 0, "max": 31, "unit": "days", "name": { "en": "Cardio days", "fr": "Jours de cardio", "es": "Días de cardio" } },
-        { "key": "days-off", "subArea": "training", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "max": 31, "unit": "days", "name": { "en": "Days off", "fr": "Jours de repos", "es": "Días de descanso" } },
+        { "key": "lifting-days", "subArea": "training", "type": "number", "frequency": "month", "direction": "higher", "min": 0, "max": 31, "unit": "days", "plan": [1, 3, 5], "name": { "en": "Lifting days", "fr": "Jours de musculation", "es": "Días de pesas" } },
+        { "key": "cardio-days", "subArea": "training", "type": "number", "frequency": "month", "direction": "higher", "min": 0, "max": 31, "unit": "days", "plan": [2, 4], "name": { "en": "Cardio days", "fr": "Jours de cardio", "es": "Días de cardio" } },
+        { "key": "days-off", "subArea": "training", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "max": 31, "unit": "days", "plan": [6, 7], "name": { "en": "Days off", "fr": "Jours de repos", "es": "Días de descanso" } },
         { "key": "motivation", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Motivation", "fr": "Motivation", "es": "Motivación" } },
         { "key": "strength", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Strength", "fr": "Force", "es": "Fuerza" } },
         { "key": "stamina", "type": "rating", "frequency": "month", "direction": "higher", "scale": "quality", "name": { "en": "Stamina", "fr": "Endurance", "es": "Resistencia" } },

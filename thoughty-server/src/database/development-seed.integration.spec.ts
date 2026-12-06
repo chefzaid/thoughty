@@ -67,7 +67,11 @@ describePostgres('Development seed on a migrated database', () => {
       (SELECT COUNT(*) FROM life_metrics WHERE type = 'counter' AND counter_tags = '{friends}' AND NOT check_in) AS counters,
       (SELECT COUNT(*) FROM life_entry_links WHERE log_item_id IS NOT NULL) AS item_notes,
       (SELECT COUNT(*) FROM life_metrics WHERE type = 'formula' AND NOT check_in) AS formulas,
-      (SELECT COUNT(*) FROM life_metric_inputs) AS formula_inputs`);
+      (SELECT COUNT(*) FROM life_metric_inputs) AS formula_inputs,
+      (SELECT COUNT(*) FROM life_metrics WHERE cardinality(planned_days) > 0) AS planned,
+      (SELECT COUNT(*) FROM life_metrics WHERE habit) AS habits,
+      (SELECT COUNT(*) FROM life_metrics WHERE target IS NOT NULL) AS targets,
+      (SELECT COUNT(*) FROM life_goals WHERE user_id = 1) AS goals`);
     expect(Number(counts.entries)).toBeGreaterThan(5000);
     expect(Number(counts.follows)).toBeGreaterThan(0);
     expect(Number(counts.areas)).toBe(11);
@@ -91,5 +95,10 @@ describePostgres('Development seed on a migrated database', () => {
     // Slice 9: the example's five formulas with what each reads (weight and savings are read twice)
     expect(Number(counts.formulas)).toBe(5);
     expect(Number(counts.formula_inputs)).toBe(14);
+    // Slice 12: the workout program's three planned metrics, a daily habit, Happiness's target and four goals
+    expect(Number(counts.planned)).toBe(3);
+    expect(Number(counts.habits)).toBe(1);
+    expect(Number(counts.targets)).toBe(1);
+    expect(Number(counts.goals)).toBe(4);
   }, SEED_TIMEOUT_MS + 60_000);
 });

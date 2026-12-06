@@ -332,11 +332,12 @@ async function insertMetric(
     const formula = metric.formula === null ? null : lifeFormulaFromNames(metric.formula, (name) => named.get(name));
     const [{ id: metricId }] = await query<{ id: number }>(
         `INSERT INTO life_metrics (area_id, sub_area_id, name, help_text, type, frequency, direction, min_value, max_value, unit, labels, position,
-                                   scale_id, starts_on, ends_on, replaces_metric_id, archived_at, formula, check_in, log_id, log_field_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21) RETURNING id`,
+                                   scale_id, starts_on, ends_on, replaces_metric_id, archived_at, formula, check_in, log_id, log_field_id, planned_days)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22) RETURNING id`,
         [areaId, subAreaId, metric.name, metric.helpText, definition.type, metric.frequency, metric.direction, definition.minValue, definition.maxValue,
             definition.unit, JSON.stringify(definition.labels), extra.position, extra.scaleId, extra.startsOn, extra.endsOn, extra.replaces,
-            extra.archived ? new Date() : null, formula, formula === null && definition.type !== 'log', extra.logId ?? null, extra.logFieldId ?? null],
+            extra.archived ? new Date() : null, formula, formula === null && definition.type !== 'log', extra.logId ?? null, extra.logFieldId ?? null,
+            metric.plannedDays ?? []],
     );
     if (formula !== null) {
         await query('INSERT INTO life_metric_inputs (metric_id, input_metric_id) SELECT $1, unnest($2::int[])', [metricId, lifeFormulaInputs(parseLifeFormula(formula))]);

@@ -57,6 +57,21 @@ describe('LifeMetricsService', () => {
     await expectApiError(service.create(7, 3, { name: 'Sleep', type: 'number', frequency: 'year', subAreaId: 9 }), NotFoundException, 'LIFE_SUB_AREA_NOT_FOUND');
   });
 
+  it('keeps a target, a habit and planned days where the metric takes them, and lets them go when it changes (slice 12)', async () => {
+    await expect(service.create(7, 3, { name: 'Happiness', type: 'rating', frequency: 'month', target: 4 })).resolves.toMatchObject({ target: 4, habit: false, plannedDays: [] });
+    await expect(service.create(7, 3, { name: 'Stretched', type: 'boolean', frequency: 'day', habit: true, plannedDays: [7, 1] }))
+      .resolves.toMatchObject({ habit: true, plannedDays: [1, 7] });
+    await expectApiError(service.create(7, 3, { name: 'Mood', type: 'choice', frequency: 'month', labels: [{ value: 1, label: 'A' }, { value: 2, label: 'B' }], target: 1 }),
+      BadRequestException, 'LIFE_METRIC_TARGET_INVALID');
+    metrics.queryBuilder.getOne.mockResolvedValue(happinessMetric({ target: '4.000000' }));
+    await expect(service.update(7, 12, { direction: 'neutral' })).resolves.toMatchObject({ target: null });
+    metrics.queryBuilder.getOne.mockResolvedValue(happinessMetric({ target: '4.000000' }));
+    await expectApiError(service.update(7, 12, { maxValue: 3 }), BadRequestException, 'LIFE_METRIC_TARGET_INVALID');
+    metrics.queryBuilder.getOne.mockResolvedValue(happinessMetric());
+    await expect(service.succeed(7, 12, { name: 'Happiness', type: 'rating', frequency: 'month', startsOn: '2026-01-01', target: 3 }))
+      .resolves.toMatchObject({ successor: { target: 3 } });
+  });
+
   it('answers another writer’s metric as not found', async () => {
     metrics.queryBuilder.getOne.mockResolvedValue(null);
     await expectApiError(service.update(8, 12, { name: 'Joy' }), NotFoundException, 'LIFE_METRIC_NOT_FOUND');

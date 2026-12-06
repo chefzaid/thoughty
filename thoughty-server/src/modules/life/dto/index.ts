@@ -6,3 +6,4 @@ export * from './life-templates.dto';
 export * from './life-scales.dto';
 export * from './life-logs.dto';
 export * from './life-links.dto';
+export * from './life-goals.dto';

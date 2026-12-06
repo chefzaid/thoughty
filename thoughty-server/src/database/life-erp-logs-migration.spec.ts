@@ -2,6 +2,7 @@ import type { QueryRunner } from 'typeorm';
 import { LifeErpLogs1792713600000 } from './migrations/1792713600000-life-erp-logs';
 import { LifeErpCountersItemLinks1792886400000 } from './migrations/1792886400000-life-erp-counters-item-links';
 import { LifeErpRollupsLogFeeds1793145600000 } from './migrations/1793145600000-life-erp-rollups-log-feeds';
+import { LifeErpGoalsHabits1793232000000 } from './migrations/1793232000000-life-erp-goals-habits';
 import {
   createPostgresTestDatabase,
   describePostgres,
@@ -69,6 +70,7 @@ describePostgres('LifeErpLogs1792713600000 on PostgreSQL', () => {
     const runner = database.dataSource.createQueryRunner();
     try {
       // The log metrics (slice 10) and the entries' links to items (slice 8) hang from the logs: they go first and come back last
+      await new LifeErpGoalsHabits1793232000000().down(runner);
       await new LifeErpRollupsLogFeeds1793145600000().down(runner);
       await new LifeErpCountersItemLinks1792886400000().down(runner);
       await new LifeErpLogs1792713600000().down(runner);
@@ -76,6 +78,7 @@ describePostgres('LifeErpLogs1792713600000 on PostgreSQL', () => {
       await new LifeErpLogs1792713600000().up(runner);
       await new LifeErpCountersItemLinks1792886400000().up(runner);
       await new LifeErpRollupsLogFeeds1793145600000().up(runner);
+      await new LifeErpGoalsHabits1793232000000().up(runner);
       expect(await runner.hasColumn('life_log_item_values', 'date_value')).toBe(true);
     } finally {
       await runner.release();

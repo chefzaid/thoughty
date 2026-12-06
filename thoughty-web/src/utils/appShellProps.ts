@@ -295,6 +295,7 @@ export function buildAuthenticatedRoutesProps({
       currentDiaryId: diariesState.currentDiaryId,
       onDiaryChange: routingState.handleDiaryChange,
       onManageDiaries: () => routingState.handleManageDiaries('stats'),
+      lifeTracking: config.lifeTracking === true,
       onOpenJournalDay: (date: string) => {
         entriesState.setFilterDateObj(new Date(`${date}T00:00:00.000Z`));
         routingState.handleViewChange('journal');

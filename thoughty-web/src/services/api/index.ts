@@ -18,6 +18,7 @@ export * from './lifeErasService';
 export * from './lifeService';
 export * from './lifeLogService';
 export * from './lifeLinkService';
+export * from './lifeGoalService';
 export * from './calendarEventsService';
 export * from './peopleService';
 export * from './entryCalendarService';

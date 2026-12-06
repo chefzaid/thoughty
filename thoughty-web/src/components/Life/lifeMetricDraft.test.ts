@@ -11,7 +11,7 @@ const tEs = (key: string, params?: Record<string, string | number>) => getTransl
 
 const happiness: LifeMetric = {
   id: 6, areaId: 1, subAreaId: 3, name: 'Happiness', helpText: '5 = great', type: 'rating', frequency: 'month', direction: 'higher',
-  minValue: 1, maxValue: 5, unit: null, labels: [{ value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null, replacedByMetricId: null, position: 0, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, rollup: null, logId: null, logFieldId: null, archived: false, valueCount: 2,
+  minValue: 1, maxValue: 5, unit: null, labels: [{ value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null, replacedByMetricId: null, position: 0, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, rollup: null, logId: null, logFieldId: null, target: null, habit: false, plannedDays: [], archived: false, valueCount: 2,
 };
 const sleep = { id: 3, areaId: 1, name: 'Sleep', position: 0 };
 
@@ -29,6 +29,7 @@ describe('lifeMetricDraft', () => {
       draft: {
         name: 'Happiness', type: 'rating', frequency: 'month', subAreaId: 3, direction: 'higher', helpText: '5 = great',
         minValue: 1, maxValue: 5, unit: null, labels: [{ value: 1, label: 'Abysmal' }, { value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, checkIn: true,
+        target: null, habit: false, plannedDays: [],
       },
     });
     expect(metricDraft({ ...fields, scaleMin: '5', scaleMax: '5' })).toEqual({ problem: { field: 'scale', key: 'lifeMetricScaleInvalid' } });
@@ -44,6 +45,7 @@ describe('lifeMetricDraft', () => {
       draft: {
         name: 'Happiness', type: 'number', frequency: 'year', subAreaId: null, direction: 'higher', helpText: '5 = great',
         minValue: 0, maxValue: 250.5, unit: 'kg', labels: [], scaleId: null, startsOn: null, endsOn: null, eraId: null, checkIn: true,
+        target: null, habit: false, plannedDays: [],
       },
     });
     expect(metricDraft({ ...fields, minValue: '10', maxValue: '5' })).toEqual({ problem: { field: 'range', key: 'lifeMetricRangeInvalid' } });

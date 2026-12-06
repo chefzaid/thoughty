@@ -392,6 +392,8 @@ export const CONTRACT_SUITES = {
   'life-rollups': ['GET /api/life/inputs'],
   // Life ERP slice 11: several periods recorded at once (a pasted block, a fill, a spreadsheet import) and taken back
   'life-values-batch': ['PUT /api/life/values'],
+  // Life ERP slice 12: goals on metrics and logs (targets, habits and the typical week are on the metrics' routes)
+  'life-goals': ['GET /api/life/goals', 'POST /api/life/goals', 'PATCH /api/life/goals/{id}', 'DELETE /api/life/goals/{id}'],
   // The writer's time zone and week start (ADR 0030), chosen and reported by the device
   'writers-calendar': ['GET /api/config/calendar', 'PUT /api/config/calendar', 'PUT /api/config/calendar/device'],
   calendar: ['GET /api/calendar', 'GET /api/calendar/events', 'GET /api/calendar/days', 'POST /api/calendar/import', 'DELETE /api/calendar'],
