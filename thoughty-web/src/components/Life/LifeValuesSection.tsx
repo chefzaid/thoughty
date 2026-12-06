@@ -1,9 +1,12 @@
 import { Fragment, useId, useMemo, useState } from 'react';
 
-import type { LifeArea, LifeMetric, LifeValue } from '../../services/api';
+import type { LifeArea, LifeEntryLink, LifeMetric, LifeValue } from '../../services/api';
+import { usePeopleList } from '../People/usePeople';
 import type { TranslationFunction } from '../../types';
 import { writersToday } from '../../utils/entryDate';
 import type { Language } from '../../utils/translations';
+import LifeCellNotes from './LifeCellNotes';
+import { counterSourcesText } from './lifeCounters';
 import LifeDailyGrid from './LifeDailyGrid';
 import LifeLegend from './LifeLegend';
 import LifeHeatKey from './LifeHeatKey';
@@ -17,6 +20,8 @@ import { periodYear, yearPeriod } from './lifePeriods';
 import { periodGrid } from './lifePeriodGrids';
 import { FIRST_LIFE_YEAR, lifeCellKey, lifeNumberFormat, type LifeCellValue } from './lifeValues';
 import type { LifeOutcome } from './useLife';
+import { useLifeEntryLinks, useLifeNoteActions } from './useLifeLinks';
+import './LifeCounters.css';
 import './LifeGrids.css';
 import './LifeScores.css';
 
@@ -42,7 +47,9 @@ interface LifeValuesSectionProps {
  * period does not apply. Each cell reads and shows its metric's type: a number, a duration, yes or no, an option, a
  * trend or a text. Periods outside a metric's dates (and its area's) are greyed, as they are not missing; before a
  * metric starts, the values of the metric it succeeds show greyed in their own words, when it was tracked as often.
- * Values on a scale take its heatmap colours, explained once above the grids.
+ * Values on a scale take its heatmap colours, explained once above the grids. A counter's periods with entries show
+ * their count, not typed in; the others take a count by hand. A cell with notes is marked, and under each grid the cell
+ * last used lists its notes and writes a new one.
  */
 function LifeValuesSection({ area, metrics, values, language, onSave, onReport, t }: LifeValuesSectionProps) {
   const today = writersToday();
@@ -53,6 +60,9 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
   );
   const [extraYears, setExtraYears] = useState(0);
   const id = useId();
+  const links = useLifeEntryLinks();
+  const noteActions = useLifeNoteActions();
+  const { people } = usePeopleList(metrics.some((metric) => metric.type === 'counter'));
   const firstYear = Math.max(FIRST_LIFE_YEAR, earliest - extraYears);
   const years = Array.from({ length: thisYear - firstYear + 1 }, (_, index) => firstYear + index);
   const format = lifeNumberFormat(language);
@@ -73,8 +83,18 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
     const shown = before && metric.startsOn
       ? t('lifeEarlierValues', { name: before.name, summary: lifeDefinitionSummary(before, language, t), date: formatLifeDay(metric.startsOn, language) })
       : null;
-    return [dates, shown].filter((note): note is string => note !== null);
+    const counts = metric.type === 'counter' ? [counterSourcesText(metric, people, t), t('lifeCounterByHand')] : [];
+    return [...counts, dates, shown].filter((note): note is string => note !== null);
   };
+  const notesByCell = useMemo(() => {
+    const byCell = new Map<string, LifeEntryLink[]>();
+    for (const link of links.data ?? []) {
+      if (link.metricId === null || link.period === null) continue;
+      const key = lifeCellKey(link.metricId, link.period);
+      byCell.set(key, [...(byCell.get(key) ?? []), link]);
+    }
+    return byCell;
+  }, [links.data]);
   /** The first year the metric a metric succeeds has a value in, to show its values from there. */
   const earliestYear = (before: LifeMetric | null | undefined): number | null => {
     if (!before) return null;
@@ -94,7 +114,16 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
       hint: lifeCellHint(metric, saved, words),
       words: takesWords(metric),
       describedBy: hasLegend(metric) ? legendId(metric) : undefined,
+      noteCount: notesByCell.get(lifeCellKey(metric.id, period))?.length ?? 0,
     };
+    if (saved?.counted) {
+      const note = t('lifeCellCounted');
+      return {
+        ...base, readOnly: true, counted: true, note, hint: note,
+        heat: heatOf(metric, heatScales.get(metric.id) ?? null, saved.value),
+        readOut: t('lifeCellCountedRead', { cell: base.label, value: base.saved }) + (base.noteCount > 0 ? ` ${t('lifeCellHasNotes')}` : ''),
+      };
+    }
     const tracked = periodInRange(metric.frequency, period, ranges.get(metric.id) ?? { start: null, end: null });
     const before = earlier.get(metric.id);
     if (!saved && before && metric.startsOn && periodBefore(metric.frequency, period, metric.startsOn)) {
@@ -128,6 +157,25 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
     return null;
   };
 
+  const writeNote = async ({ metric, period, label }: GridCell, text: string) => {
+    const outcome = await noteActions.write(metric, period, text, area.diaryId);
+    if (!outcome) onReport(null, t('lifeNoteSaved', { value: label }));
+    return outcome;
+  };
+  const unlink = async (link: LifeEntryLink) => onReport(await noteActions.unlink(link.id), t('lifeNoteUnlinked'));
+  const cellTools = (cell: GridCell) => (
+    <LifeCellNotes
+      key={lifeCellKey(cell.metric.id, cell.period)}
+      cell={cell}
+      notes={notesByCell.get(lifeCellKey(cell.metric.id, cell.period)) ?? []}
+      language={language}
+      onWrite={writeNote}
+      onUnlink={(link) => void unlink(link)}
+      t={t}
+    />
+  );
+  const gridNotes = { cellTools, notedLabel: t('lifeCellHasNotes') };
+
   const legend = (metric: LifeMetric, named = false) => (
     <LifeLegend key={metric.id} id={legendId(metric)} metric={metric} items={items.get(metric.id) ?? []} named={named} notes={notesOf(metric)} />
   );
@@ -154,6 +202,7 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
           language={language}
           cellOf={cellOf}
           onSave={save}
+          {...gridNotes}
           legends={daily.map((metric) => legend(metric, daily.length > 1))}
           t={t}
         />
@@ -163,7 +212,7 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
         const { columns, rows } = periodGrid(metric, rangeYears(years, range, earliestYear(earlier.get(metric.id))), language, cellOf, t);
         return (
           <div key={metric.id} className="life-grid-block">
-            <LifeValueGrid caption={metricCaption(metric, t)} cornerLabel={t('lifeYear')} columns={columns} rows={rows} onSave={save} />
+            <LifeValueGrid caption={metricCaption(metric, t)} cornerLabel={t('lifeYear')} columns={columns} rows={rows} onSave={save} {...gridNotes} />
             {legend(metric)}
           </div>
         );
@@ -180,6 +229,7 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
               cells: years.map((year) => cellOf(metric, yearPeriod(year), String(year))),
             }))}
             onSave={save}
+            {...gridNotes}
           />
           {yearly.map((metric) => <Fragment key={metric.id}>{legend(metric, true)}</Fragment>)}
         </div>

@@ -13,6 +13,7 @@ import { LifeAreasService } from './life-areas.service';
 import { LifeMetricsService } from './life-metrics.service';
 import { LifeTemplatesService } from './life-templates.service';
 import { LifeValuesService } from './life-values.service';
+import { LifeCountersService } from './life-counters';
 
 describePostgres('PostgreSQL Life ERP templates', () => {
   let database: PostgresTestDatabase;
@@ -29,7 +30,7 @@ describePostgres('PostgreSQL Life ERP templates', () => {
     dataSource = database.dataSource;
     areas = new LifeAreasService(dataSource.getRepository(LifeArea), dataSource.getRepository(LifeSubArea));
     metrics = new LifeMetricsService(dataSource.getRepository(LifeMetric), areas);
-    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics);
+    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric)));
     templates = new LifeTemplatesService(dataSource.getRepository(LifeArea));
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });

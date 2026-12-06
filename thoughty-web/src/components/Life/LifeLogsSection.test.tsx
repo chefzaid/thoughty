@@ -34,7 +34,7 @@ const item = (overrides: Partial<LifeLogItem>): LifeLogItem => ({
 const japan = item({ id: 121, title: 'Japan', status: 'wishlist', occurredOn: null, endedOn: null, values: [{ fieldId: 32, value: 2, text: null, date: null }] });
 let life: ReturnType<typeof lifeServiceMock>;
 
-const renderLogs = () => renderLife(<LifeLogsSection areaId={1} language="en" onReport={vi.fn()} theme="dark" t={t} />, '/life/1');
+const renderLogs = () => renderLife(<LifeLogsSection diaryId={null} areaId={1} language="en" onReport={vi.fn()} theme="dark" t={t} />, '/life/1');
 
 describe('LifeLogsSection', () => {
   beforeEach(() => {
@@ -181,7 +181,7 @@ describe('LifeLogsSection', () => {
     const user = userEvent.setup();
     life.updateLog.mockResolvedValue(ok(trips()));
     life.deleteLog.mockResolvedValue(ok({ success: true }));
-    renderLife(<QuietModeOn><LifeLogsSection areaId={1} language="en" onReport={vi.fn()} theme="dark" t={t} /></QuietModeOn>, '/life/1');
+    renderLife(<QuietModeOn><LifeLogsSection diaryId={null} areaId={1} language="en" onReport={vi.fn()} theme="dark" t={t} /></QuietModeOn>, '/life/1');
 
     await user.click(await screen.findByRole('button', { name: /Old trips/ }));
     expect(screen.queryByText(/· \d+ items?/)).not.toBeInTheDocument();

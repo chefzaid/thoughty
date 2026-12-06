@@ -1,6 +1,7 @@
 import type { components } from '../../src/generated/openapi';
 import { isMockEntryLocked } from './mockApp.content-lock';
 import { periodFits } from './mockApp.life-definitions';
+import { handleLifeReflectionRoutes, mockReflectionsOf } from './mockApp.routes.lifeCounters';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import { nextSendAt } from './mockApp.routes.opt-in-emails';
 import { mockPushDevices } from './mockApp.routes.push-devices';
@@ -10,12 +11,13 @@ import { ownEntries, ownEntry } from './mockApp.social-shared';
 type Schemas = components['schemas'];
 type Reminder = Schemas['LifeCheckInReminderDto'];
 
-/** A note on a value: one of the writer's entries linked to a period of a metric (slice 7). */
+/** A note on a value: one of the writer's entries linked to a period of a metric (slice 7), or to a log item (slice 8). */
 export interface MockLifeEntryLink {
   id: number;
   entryId: number;
-  metricId: number;
-  period: string;
+  metricId: number | null;
+  period: string | null;
+  logItemId?: number | null;
 }
 
 /** The check-in reminder as kept: off, at 19:00, until saved. */
@@ -29,22 +31,26 @@ const periodStart = (period: string) => (period.length === 4 ? `${period}-01-01`
 function linkOf(state: MockAppState, link: MockLifeEntryLink): Schemas['LifeEntryLinkResponseDto'] | null {
   const entry = ownEntry(state, link.entryId);
   const metric = state.life.metrics.find((item) => item.id === link.metricId);
-  const area = metric ? state.life.areas.find((item) => item.id === metric.areaId) : undefined;
-  if (!entry || !metric || !area) return null;
+  const item = state.life.logItems.find((each) => each.id === link.logItemId);
+  const log = item ? state.life.logs.find((each) => each.id === item.logId) : undefined;
+  const area = state.life.areas.find((each) => each.id === (metric?.areaId ?? log?.areaId));
+  if (!entry || !area || (!metric && !log)) return null;
   const sealed = Boolean(entry.capsule && !entry.capsule.openedAt);
   return {
-    id: link.id, entryId: entry.id, entryDate: entry.date, entryTitle: sealed ? null : entry.title ?? null, metricId: metric.id,
-    metricName: metric.name, frequency: metric.frequency, period: link.period, areaId: area.id, areaName: area.name, areaIcon: area.icon,
+    id: link.id, entryId: entry.id, entryDate: entry.date, entryTitle: sealed ? null : entry.title ?? null, metricId: metric?.id ?? null,
+    metricName: metric?.name ?? null, frequency: metric?.frequency ?? null, period: metric ? link.period : null,
+    logItemId: item?.id ?? null, logItemTitle: item?.title ?? null, logId: log?.id ?? null, logName: log?.name ?? null,
+    areaId: area.id, areaName: area.name, areaIcon: area.icon,
   };
 }
 
 /** Every link whose entry is out of the recycle bin, the latest period first. */
 function linksOf(state: MockAppState, metricIds: ReadonlySet<number> | null = null): Schemas['LifeEntryLinkResponseDto'][] {
   return state.life.entryLinks
-    .filter((link) => metricIds === null || metricIds.has(link.metricId))
+    .filter((link) => metricIds === null || (link.metricId !== null && metricIds.has(link.metricId)))
     .map((link) => linkOf(state, link))
     .filter((link): link is Schemas['LifeEntryLinkResponseDto'] => link !== null)
-    .sort((left, right) => periodStart(right.period).localeCompare(periodStart(left.period)) || right.entryDate.localeCompare(left.entryDate) || right.id - left.id);
+    .sort((left, right) => periodStart(right.period ?? '0000').localeCompare(periodStart(left.period ?? '0000')) || right.entryDate.localeCompare(left.entryDate) || right.id - left.id);
 }
 
 const excerpt = (entry: MockEntry) => entry.content.replaceAll(/^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s*)?/gm, '').replaceAll(/[#*_>`]/g, '').replaceAll(/\s+/g, ' ').trim().slice(0, 160);
@@ -86,6 +92,27 @@ export async function handleLifeLinkRoutes(context: RouteContext): Promise<boole
   const method = request.method();
   const life = state.life;
 
+  if (await handleLifeReflectionRoutes(context)) return true;
+  const itemMatch = /^\/api\/life\/log-items\/(\d+)\/entry-links$/.exec(pathname);
+  if (itemMatch && method === 'POST') {
+    const item = life.logItems.find((each) => each.id === Number(itemMatch[1]));
+    const { entryId } = request.postDataJSON() as Schemas['CreateLifeItemEntryLinkDto'];
+    if (!item) return fulfillApiError(route, 404, 'LIFE_LOG_ITEM_NOT_FOUND', 'Log item not found').then(() => true);
+    if (life.logs.find((log) => log.id === item.logId)?.archived) return fulfillApiError(route, 409, 'LIFE_LOG_ARCHIVED', 'An archived log keeps its items as they are').then(() => true);
+    if (!ownEntry(state, entryId)) return fulfillApiError(route, 404, 'ENTRY_NOT_FOUND', 'Entry not found').then(() => true);
+    let link = life.entryLinks.find((each) => each.logItemId === item.id && each.entryId === entryId);
+    if (!link) {
+      const forItem = life.entryLinks.filter((each) => each.logItemId === item.id).length;
+      const forEntry = life.entryLinks.filter((each) => each.entryId === entryId).length;
+      if (forItem >= MOCK_LIFE_LINK_LIMIT || forEntry >= MOCK_LIFE_LINK_LIMIT) {
+        return fulfillApiError(route, 400, 'LIFE_ENTRY_LINK_LIMIT_REACHED', 'Note limit reached for this value or entry').then(() => true);
+      }
+      link = { id: nextId(life.entryLinks), entryId, metricId: null, period: null, logItemId: item.id };
+      life.entryLinks.push(link);
+    }
+    await fulfillJson(route, linkOf(state, link), { status: 201 });
+    return true;
+  }
   if (pathname === '/api/life/entry-links' && method === 'GET') {
     await fulfillJson(route, { links: linksOf(state) });
     return true;
@@ -105,7 +132,7 @@ export async function handleLifeLinkRoutes(context: RouteContext): Promise<boole
       if (forValue >= MOCK_LIFE_LINK_LIMIT || forEntry >= MOCK_LIFE_LINK_LIMIT) {
         return fulfillApiError(route, 400, 'LIFE_ENTRY_LINK_LIMIT_REACHED', 'Note limit reached for this value or entry').then(() => true);
       }
-      link = { id: nextId(life.entryLinks), entryId, metricId: metric.id, period };
+      link = { id: nextId(life.entryLinks), entryId, metricId: metric.id, period, logItemId: null };
       life.entryLinks.push(link);
     }
     await fulfillJson(route, linkOf(state, link), { status: 201 });
@@ -154,13 +181,14 @@ function mockCheckIn({ state }: RouteContext, today: string): Schemas['LifeCheck
     .sort((left, right) => (order.get(left.areaId) ?? 0) - (order.get(right.areaId) ?? 0) || left.position - right.position || left.id - right.id);
   const ids = new Set(metrics.map((metric) => metric.id));
   const detail = (metric: (typeof metrics)[number]) => ({
-    startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true, ...metric,
+    startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], ...metric,
     valueCount: state.life.values.filter((value) => value.metricId === metric.id).length, replacedByMetricId: null,
   });
   return {
     areas: areas.map((area) => ({ startsOn: null, endsOn: null, eraId: null, diaryId: null, tags: [], ...area, metricCount: 0 })),
     metrics: metrics.map(detail),
-    values: state.life.values.filter((value) => ids.has(value.metricId) && value.period.slice(0, 4) >= since),
-    links: linksOf(state, ids).filter((link) => link.period.slice(0, 4) >= since),
+    values: state.life.values.filter((value) => ids.has(value.metricId) && value.period.slice(0, 4) >= since).map((value) => ({ ...value, counted: false })),
+    links: linksOf(state, ids).filter((link) => (link.period ?? '').slice(0, 4) >= since),
+    reflections: mockReflectionsOf(state, today),
   };
 }

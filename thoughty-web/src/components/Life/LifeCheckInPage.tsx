@@ -6,15 +6,18 @@ import type { LifeEntryLink, LifeMetric } from '../../services/api';
 import { getPathForView } from '../../types';
 import { writersToday } from '../../utils/entryDate';
 import { resolveLanguage } from '../../utils/language';
+import { pluralPhrase } from '../../utils/pluralPhrase';
 import { legendItems, lifeCellText, lifeWords, parseLifeCell, takesWords } from './lifeCells';
-import { checkInKey, checkInPlan, type CheckInField } from './lifeCheckIn';
+import { checkInKey, checkInPlan, lastPeriodValues, type CheckInField } from './lifeCheckIn';
 import LifeCheckInField from './LifeCheckInField';
+import LifeCheckInReflection from './LifeCheckInReflection';
 import LifeCheckInReminderSection from './LifeCheckInReminderSection';
 import { formatLifeDay } from './lifeDates';
 import type { LifePageProps } from './LifeOverviewPage';
 import { lifePeriodText } from './lifeStatsFormat';
 import { lifeCellKey, lifeNumberFormat, type LifeCellValue } from './lifeValues';
 import { useLifeCheckIn, useLifeCheckInSave, useLifeEntryLinks, useLifeNoteActions } from './useLifeLinks';
+import './LifeCounters.css';
 import './Life.css';
 import './LifeLinks.css';
 
@@ -30,9 +33,10 @@ const CURRENT_KEYS: Record<LifeMetric['frequency'], string> = {
 /**
  * `/life/check-in` (ADR 0029 › Links and check-ins): every value due across the writer's tracked areas, filled in one place
  * from the keyboard. Each metric the check-in asks for shows its current period (today, this week, this month, this
- * quarter, this year) while that period is tracked (`periodInRange`), and the period before it when that one was left
- * empty. Each value saves when left, and Enter goes to the next; a note can be written about any of them. The reminder's
- * setting is at the end.
+ * quarter, this year) while that period is tracked (`periodInRange`), the period before it when that one was left
+ * empty, and earlier periods still empty to back-fill (slice 8). Each value saves when left, and Enter goes to the next;
+ * a note can be written about any of them, and last period's values copied as a starting point. It ends with an
+ * optional reflection from the **Life check-in** template, then the reminder's setting.
  */
 function LifeCheckInPage({ theme = 'dark', language: rawLanguage, t }: LifePageProps) {
   const language = resolveLanguage(rawLanguage);
@@ -64,7 +68,10 @@ function LifeCheckInPage({ theme = 'dark', language: rawLanguage, t }: LifePageP
     );
   }
 
-  missingAtOpen.current ??= new Set(checkInPlan(checkIn.data, today).missing.map(checkInKey));
+  if (!missingAtOpen.current) {
+    const opened = checkInPlan(checkIn.data, today);
+    missingAtOpen.current = new Set([...opened.missing, ...opened.earlier].map(checkInKey));
+  }
   const plan = checkInPlan(checkIn.data, today, missingAtOpen.current);
   const values = new Map(checkIn.data.values.map((value) => [lifeCellKey(value.metricId, value.period), value]));
   const fields = [...plan.missing, ...plan.current.flatMap((group) => group.fields)];
@@ -95,6 +102,28 @@ function LifeCheckInPage({ theme = 'dark', language: rawLanguage, t }: LifePageP
     const outcome = await notes.write(field.metric, field.period, text, field.area.diaryId);
     if (!outcome) setStatus(t('lifeNoteSaved', { value: `${field.metric.name} · ${periodText(field)}` }));
     return outcome;
+  };
+
+  const report = (outcome: string | null, done: string) => {
+    setError(outcome ? t(outcome) : '');
+    if (!outcome) setStatus(done);
+  };
+
+  /** Fills each empty field of a group with its previous period's value, as a starting point to change. */
+  const copyLast = async (group: readonly CheckInField[]) => {
+    const copies = lastPeriodValues(group, values);
+    if (copies.length === 0) {
+      setStatus(t('lifeCheckInNothingToCopy'));
+      return;
+    }
+    for (const { field, value } of copies) {
+      const outcome = await save(field.metric, field.period, { value: value.value, text: value.text, notApplicable: value.notApplicable });
+      if (outcome) {
+        report(outcome, '');
+        return;
+      }
+    }
+    report(null, pluralPhrase(t, 'lifeCheckInCopied', copies.length, language));
   };
 
   const unlink = async (link: LifeEntryLink) => {
@@ -142,16 +171,30 @@ function LifeCheckInPage({ theme = 'dark', language: rawLanguage, t }: LifePageP
         {plan.current.map((group) => {
           const titleId = `life-checkin-${group.frequency}`;
           const sample = group.fields[0];
+          const title = t(CURRENT_KEYS[group.frequency], { period: sample ? periodText(sample) : group.period });
           return (
             <section key={group.frequency} className="life-section" aria-labelledby={titleId}>
-              <h2 id={titleId} className="life-section-title">
-                {t(CURRENT_KEYS[group.frequency], { period: sample ? periodText(sample) : group.period })}
-              </h2>
+              <div className="life-section-header">
+                <h2 id={titleId} className="life-section-title">{title}</h2>
+                {lastPeriodValues(group.fields, values).length > 0 && (
+                  <button type="button" className="life-button life-button--small" aria-label={t('lifeCheckInCopyLabel', { period: title })} onClick={() => void copyLast(group.fields)}>
+                    {t('lifeCheckInCopy')}
+                  </button>
+                )}
+              </div>
               <ul className="life-checkin-list">{group.fields.map((field) => renderField(field, false))}</ul>
             </section>
           );
         })}
+        {plan.earlier.length > 0 && (
+          <details className="life-section life-checkin-earlier">
+            <summary className="life-section-title">{pluralPhrase(t, 'lifeCheckInEarlier', plan.earlier.length, language)}</summary>
+            <p className="life-muted">{t('lifeCheckInEarlierHelp')}</p>
+            <ul className="life-checkin-list">{plan.earlier.map((field) => renderField(field, true))}</ul>
+          </details>
+        )}
       </div>
+      <LifeCheckInReflection today={today} reflections={checkIn.data.reflections} language={language} onReport={report} t={t} />
       <LifeCheckInReminderSection language={language} t={t} />
     </div>
   );

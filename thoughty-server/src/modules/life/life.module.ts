@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { LifeArea, LifeEntryLink, LifeEra, LifeLog, LifeLogField, LifeLogItem, LifeLogItemValue, LifeMetric, LifeMetricValue, LifeScale, LifeSubArea } from '@/database/entities';
+import { LifeArea, LifeCheckInReflection, LifeEntryLink, LifeEra, LifeLog, LifeLogField, LifeLogItem, LifeLogItemValue, LifeMetric, LifeMetricValue, LifeScale, LifeSubArea } from '@/database/entities';
 import { LifeAreaEntriesService } from './life-area-entries.service';
+import { LifeCheckInReflectionsService } from './life-check-in-reflections.service';
 import { LifeCheckInService } from './life-check-in.service';
+import { LifeCountersService } from './life-counters';
 import { LifeEntryLinksService } from './life-entry-links.service';
 import { LifeLinksController } from './life-links.controller';
 import { LifeAreasController } from './life-areas.controller';
@@ -18,11 +20,11 @@ import { LifeTemplatesController } from './life-templates.controller';
 import { LifeTemplatesService } from './life-templates.service';
 import { LifeValuesService } from './life-values.service';
 
-/** Life ERP (ADR 0029): the writer's areas of life, their metrics, scale presets, the metrics' values, the logs, notes on values and the check-in, behind the `lifeErp` flag. */
+/** Life ERP (ADR 0029): the writer's areas of life, their metrics, scale presets, the metrics' values, the logs, notes on values and items, counters, the check-in and its reflections, behind the `lifeErp` flag. */
 @Module({
-  imports: [TypeOrmModule.forFeature([LifeArea, LifeSubArea, LifeMetric, LifeMetricValue, LifeScale, LifeEra, LifeLog, LifeLogField, LifeLogItem, LifeLogItemValue, LifeEntryLink])],
+  imports: [TypeOrmModule.forFeature([LifeArea, LifeSubArea, LifeMetric, LifeMetricValue, LifeScale, LifeEra, LifeLog, LifeLogField, LifeLogItem, LifeLogItemValue, LifeEntryLink, LifeCheckInReflection])],
   controllers: [LifeAreasController, LifeMetricsController, LifeScalesController, LifeTemplatesController, LifeLogsController, LifeLinksController],
-  providers: [LifeAreasService, LifeMetricsService, LifeScalesService, LifeValuesService, LifeTemplatesService, LifeLogsService, LifeLogItemsService, LifeEntryLinksService, LifeAreaEntriesService, LifeCheckInService],
+  providers: [LifeAreasService, LifeMetricsService, LifeScalesService, LifeValuesService, LifeTemplatesService, LifeLogsService, LifeLogItemsService, LifeEntryLinksService, LifeAreaEntriesService, LifeCheckInService, LifeCountersService, LifeCheckInReflectionsService],
   exports: [LifeCheckInService],
 })
 export class LifeModule {}

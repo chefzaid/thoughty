@@ -26,7 +26,18 @@ export class CreateLifeEntryLinkDto {
   entryId!: number;
 }
 
-/** An entry written about a period of a metric, with what the journal and the area need to show it. */
+/** A journal entry to link to a log item, as an entry about it (a trip, a book). */
+export class CreateLifeItemEntryLinkDto {
+  @ApiProperty({ example: 120, description: 'One of your entries, out of the recycle bin' })
+  @StrictInt()
+  @Min(1)
+  entryId!: number;
+}
+
+/**
+ * An entry written about a period of a metric (a note on a value) or about a log item, with what the journal and the
+ * area need to show it: the metric and period, or the item and its log.
+ */
 export class LifeEntryLinkResponseDto {
   @ApiProperty({ example: 31 })
   id!: number;
@@ -40,17 +51,29 @@ export class LifeEntryLinkResponseDto {
   @ApiProperty({ type: String, nullable: true, example: 'A long walk', description: 'The entry’s title; null for none, or while it is a sealed time capsule' })
   entryTitle!: string | null;
 
-  @ApiProperty({ example: 12 })
-  metricId!: number;
+  @ApiProperty({ type: Number, nullable: true, example: 12, description: 'The metric whose value it is a note on; null for a link to a log item' })
+  metricId!: number | null;
 
-  @ApiProperty({ example: 'Happiness' })
-  metricName!: string;
+  @ApiProperty({ type: String, nullable: true, example: 'Happiness' })
+  metricName!: string | null;
 
-  @ApiProperty({ enum: LIFE_METRIC_FREQUENCIES, example: 'month' })
-  frequency!: LifeMetricFrequency;
+  @ApiProperty({ enum: LIFE_METRIC_FREQUENCIES, nullable: true, example: 'month' })
+  frequency!: LifeMetricFrequency | null;
 
-  @ApiProperty({ example: '2026-03', description: PERIOD_DESCRIPTION })
-  period!: string;
+  @ApiProperty({ type: String, nullable: true, example: '2026-03', description: `${PERIOD_DESCRIPTION}; null for a link to a log item` })
+  period!: string | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: null, description: 'The log item the entry is about; null for a note on a value' })
+  logItemId!: number | null;
+
+  @ApiProperty({ type: String, nullable: true, example: null, description: 'The log item’s title' })
+  logItemTitle!: string | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: null, description: 'The log the item is in' })
+  logId!: number | null;
+
+  @ApiProperty({ type: String, nullable: true, example: null, description: 'The log’s name' })
+  logName!: string | null;
 
   @ApiProperty({ example: 3 })
   areaId!: number;
@@ -65,7 +88,7 @@ export class LifeEntryLinkResponseDto {
 export class LifeEntryLinkListResponseDto {
   @ApiProperty({
     type: [LifeEntryLinkResponseDto],
-    description: 'Every entry written about a value, the latest period first; entries in the recycle bin are left out',
+    description: 'Every entry written about a value, the latest period first, then about a log item, the latest entry first; entries in the recycle bin are left out',
   })
   links!: LifeEntryLinkResponseDto[];
 }
@@ -118,6 +141,39 @@ export class LifeCheckInQueryDto {
   today!: string;
 }
 
+/** How many reflections one day's check-in keeps. */
+export const LIFE_REFLECTION_LIMIT = 20;
+
+/** The reflection entry written at the end of a check-in, kept with the writer's day. */
+export class CreateLifeCheckInReflectionDto {
+  @ApiProperty({ example: '2026-12-06', description: 'The writer’s day of the check-in (`YYYY-MM-DD`)' })
+  @IsDateString({ strict: true })
+  day!: string;
+
+  @ApiProperty({ example: 120, description: 'One of your entries, out of the recycle bin' })
+  @StrictInt()
+  @Min(1)
+  entryId!: number;
+}
+
+/** A check-in's reflection: the entry, with what the check-in needs to show it. */
+export class LifeCheckInReflectionResponseDto {
+  @ApiProperty({ example: 4 })
+  id!: number;
+
+  @ApiProperty({ example: '2026-12-06', description: 'The writer’s day of the check-in' })
+  day!: string;
+
+  @ApiProperty({ example: 120 })
+  entryId!: number;
+
+  @ApiProperty({ example: '2026-12-06', description: 'The entry’s day' })
+  entryDate!: string;
+
+  @ApiProperty({ type: String, nullable: true, example: 'December check-in', description: 'The entry’s title; null for none, or while it is a sealed time capsule' })
+  entryTitle!: string | null;
+}
+
 /** Everything the check-in screen needs to work out what is due across the areas. */
 export class LifeCheckInResponseDto {
   @ApiProperty({ type: [LifeAreaResponseDto], description: 'The areas still tracked (not archived), in the writer’s order' })
@@ -131,4 +187,7 @@ export class LifeCheckInResponseDto {
 
   @ApiProperty({ type: [LifeEntryLinkResponseDto], description: 'The entries written about those values' })
   links!: LifeEntryLinkResponseDto[];
+
+  @ApiProperty({ type: [LifeCheckInReflectionResponseDto], description: 'The reflections written at the end of a check-in on `today`' })
+  reflections!: LifeCheckInReflectionResponseDto[];
 }

@@ -8,7 +8,7 @@ import { happinessMetric, healthArea, repositoryDouble } from './life.test-helpe
 
 const linkRow = (changes: object = {}) => ({
   id: 31, entryId: 120, entryDate: '2026-03-04', entryTitle: 'A long walk', metricId: 12, metricName: 'Happiness', frequency: 'month',
-  periodStart: '2026-03-01', areaId: 3, areaName: 'Health', areaIcon: '🏃', ...changes,
+  periodStart: '2026-03-01', logItemId: null, logItemTitle: null, logId: null, logName: null, areaId: 3, areaName: 'Health', areaIcon: '🏃', ...changes,
 });
 
 describe('life check-in periods', () => {
@@ -46,12 +46,16 @@ describe('life check-in periods', () => {
 describe('LifeEntryLinksService', () => {
   let links: ReturnType<typeof repositoryDouble>;
   let metrics: { findOwn: jest.Mock };
+  let items: { findOwn: jest.Mock };
+  let logs: { findOwn: jest.Mock };
   let service: LifeEntryLinksService;
 
   beforeEach(() => {
     links = repositoryDouble();
     metrics = { findOwn: jest.fn().mockResolvedValue(happinessMetric()) };
-    service = new LifeEntryLinksService(links.repository as never, metrics as never);
+    items = { findOwn: jest.fn().mockResolvedValue({ id: 120, logId: 4 }) };
+    logs = { findOwn: jest.fn().mockResolvedValue({ id: 4, archivedAt: null }) };
+    service = new LifeEntryLinksService(links.repository as never, metrics as never, items as never, logs as never);
   });
 
   it('lists the writer’s links named by their metric’s period, and the check-in’s only from a day', async () => {
@@ -70,10 +74,10 @@ describe('LifeEntryLinksService', () => {
 
   it('links one of the writer’s entries once, under the limits, and refuses an archived metric or someone else’s entry', async () => {
     links.repository.query.mockResolvedValueOnce([{ id: 120 }]).mockResolvedValueOnce([linkRow()]);
-    links.manager.query.mockResolvedValueOnce(undefined).mockResolvedValueOnce([{ forValue: 0, forEntry: 0 }]);
+    links.manager.query.mockResolvedValueOnce(undefined).mockResolvedValueOnce([{ forTarget: 0, forEntry: 0 }]);
     links.repository.findOne.mockResolvedValue(null);
     await expect(service.link(7, 12, { period: '2026-03', entryId: 120 })).resolves.toMatchObject({ id: 31, period: '2026-03' });
-    expect(links.repository.save).toHaveBeenCalledWith({ entryId: 120, metricId: 12, periodStart: '2026-03-01' });
+    expect(links.repository.save).toHaveBeenCalledWith({ entryId: 120, metricId: 12, periodStart: '2026-03-01', logItemId: null });
 
     // Linked already: kept as it is
     links.repository.save.mockClear();
@@ -84,7 +88,7 @@ describe('LifeEntryLinksService', () => {
 
     links.repository.findOne.mockResolvedValue(null);
     links.repository.query.mockResolvedValueOnce([{ id: 120 }]);
-    links.manager.query.mockResolvedValueOnce(undefined).mockResolvedValueOnce([{ forValue: 20, forEntry: 1 }]);
+    links.manager.query.mockResolvedValueOnce(undefined).mockResolvedValueOnce([{ forTarget: 20, forEntry: 1 }]);
     await expectApiError(service.link(7, 12, { period: '2026-03', entryId: 120 }), BadRequestException, 'LIFE_ENTRY_LINK_LIMIT_REACHED');
 
     links.repository.query.mockResolvedValueOnce([]);
@@ -92,6 +96,21 @@ describe('LifeEntryLinksService', () => {
     await expectApiError(service.link(7, 12, { period: '2026', entryId: 9 }), BadRequestException, 'LIFE_PERIOD_INVALID');
     metrics.findOwn.mockResolvedValue(happinessMetric({ archivedAt: new Date() }));
     await expectApiError(service.link(7, 12, { period: '2026-03', entryId: 120 }), ConflictException, 'LIFE_METRIC_ARCHIVED');
+  });
+
+  it('links an entry to one of the writer’s log items once, and refuses an item of an archived log', async () => {
+    const itemRow = linkRow({ id: 40, metricId: null, metricName: null, frequency: null, periodStart: null, logItemId: 120, logItemTitle: 'Lisbon', logId: 4, logName: 'Trips' });
+    links.repository.query.mockResolvedValueOnce([{ id: 9 }]).mockResolvedValueOnce([itemRow]);
+    links.manager.query.mockResolvedValueOnce(undefined).mockResolvedValueOnce([{ forTarget: 1, forEntry: 0 }]);
+    links.repository.findOne.mockResolvedValue(null);
+    links.repository.save.mockResolvedValueOnce({ id: 40, createdAt: new Date(), updatedAt: new Date() });
+    await expect(service.linkItem(7, 120, 9)).resolves.toMatchObject({ id: 40, period: null, logItemId: 120, logItemTitle: 'Lisbon', logName: 'Trips' });
+    expect(items.findOwn).toHaveBeenCalledWith(7, 120);
+    expect(links.repository.findOne).toHaveBeenCalledWith({ where: { logItemId: 120, entryId: 9 } });
+    expect(links.repository.save).toHaveBeenCalledWith({ entryId: 9, metricId: null, periodStart: null, logItemId: 120 });
+
+    logs.findOwn.mockResolvedValue({ id: 4, archivedAt: new Date() });
+    await expectApiError(service.linkItem(7, 120, 9), ConflictException, 'LIFE_LOG_ARCHIVED');
   });
 
   it('takes a link of the writer’s away, and says when there is none', async () => {
@@ -130,8 +149,9 @@ describe('LifeCheckInService', () => {
     const metrics = { valueCounts: jest.fn().mockResolvedValue(new Map([[12, 2]])) };
     const values = { listSince: jest.fn().mockResolvedValue([{ metricId: 12 }]) };
     const links = { linksOf: jest.fn().mockResolvedValue([]) };
+    const reflections = { ofDay: jest.fn().mockResolvedValue([]) };
     repository.find.mockResolvedValue([happinessMetric({ id: 13, areaId: 5 }), happinessMetric()]);
-    const service = new LifeCheckInService(repository as never, areas as never, metrics as never, values as never, links as never);
+    const service = new LifeCheckInService(repository as never, areas as never, metrics as never, values as never, links as never, reflections as never);
 
     const described = await service.describe(7, '2026-12-05');
     expect(described.areas).toEqual([areaList[0], areaList[2]]);
@@ -142,7 +162,7 @@ describe('LifeCheckInService', () => {
 
   it('counts the values due on a day, reading only the periods that day ends', async () => {
     const { repository } = repositoryDouble();
-    const service = new LifeCheckInService(repository as never, {} as never, {} as never, {} as never, {} as never);
+    const service = new LifeCheckInService(repository as never, {} as never, {} as never, {} as never, {} as never, {} as never);
     await expect(service.dueCount(7, '2026-03-31')).resolves.toBe(0);
 
     const row = (id: number, frequency: string) => ({ id, frequency, startsOn: null, endsOn: null, areaStartsOn: null, areaEndsOn: null });

@@ -1,5 +1,6 @@
 import type { LifeScale } from '../../services/api';
 import type { TranslationFunction } from '../../types';
+import LifeCounterFields from './LifeCounterFields';
 import { DURATION_UNIT_KEYS } from './lifeMetricSummary';
 import {
   CHOICE_OPTIONS,
@@ -11,6 +12,7 @@ import {
   type MetricFields,
   type MetricProblem,
 } from './lifeMetricDraft';
+import './LifeCounters.css';
 import './LifeGrids.css';
 
 /** What a field needs to be marked invalid, when it is the one to fix. */
@@ -39,7 +41,8 @@ const TYPE_HELP: Partial<Record<MetricFields['type'], string>> = {
 
 /**
  * The settings that depend on a metric's type: a rating's scale and labels, a number's unit and range, a duration's
- * unit of time and range, a choice's options; yes or no, how often, a trend and a text only say how they are recorded.
+ * unit of time and range, a choice's options, what a counter counts; yes or no, how often, a trend and a text only say
+ * how they are recorded.
  */
 function LifeMetricTypeFields({ id, fields, preset, fixed, set, invalid, register, t }: LifeMetricTypeFieldsProps) {
   const ownScale = fields.type === 'rating' && !preset;
@@ -123,6 +126,9 @@ function LifeMetricTypeFields({ id, fields, preset, fixed, set, invalid, registe
             </div>
           )}
         </fieldset>
+      )}
+      {fields.type === 'counter' && (
+        <LifeCounterFields id={id} fields={fields} set={set} invalid={invalid('counter')} register={(element) => register('counter', element)} t={t} />
       )}
       {fields.type === 'choice' && (
         <fieldset className="life-labels">

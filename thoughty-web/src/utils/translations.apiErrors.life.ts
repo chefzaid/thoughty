@@ -39,6 +39,10 @@ export type LifeApiErrorTranslationKey = Extract<
   | 'apiError_LIFE_LOG_VALUE_INVALID'
   | 'apiError_LIFE_ENTRY_LINK_NOT_FOUND'
   | 'apiError_LIFE_ENTRY_LINK_LIMIT_REACHED'
+  | 'apiError_LIFE_COUNTER_SOURCE_REQUIRED'
+  | 'apiError_LIFE_COUNTER_COUNTED'
+  | 'apiError_LIFE_REFLECTION_LIMIT_REACHED'
+  | 'apiError_LIFE_REFLECTION_NOT_FOUND'
 >;
 
 export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTranslationKey, string>> = {
@@ -78,6 +82,10 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_LOG_VALUE_INVALID: 'A value is not one its field takes.',
     apiError_LIFE_ENTRY_LINK_NOT_FOUND: 'This note is no longer linked to the value.',
     apiError_LIFE_ENTRY_LINK_LIMIT_REACHED: 'A value holds at most 20 notes, and an entry is a note on 20 values at most.',
+    apiError_LIFE_COUNTER_SOURCE_REQUIRED: 'A counter counts the entries of at least one tag, person or group.',
+    apiError_LIFE_COUNTER_COUNTED: 'This period has entries: the counter counts them itself.',
+    apiError_LIFE_REFLECTION_LIMIT_REACHED: 'A day’s check-in keeps 20 reflections at most.',
+    apiError_LIFE_REFLECTION_NOT_FOUND: 'This reflection no longer exists.',
   },
   fr: {
     apiError_LIFE_AREA_NOT_FOUND: 'Ce domaine n’existe plus.',
@@ -115,6 +123,10 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_LOG_VALUE_INVALID: 'Une valeur ne convient pas à son champ.',
     apiError_LIFE_ENTRY_LINK_NOT_FOUND: 'Cette note n’est plus liée à la valeur.',
     apiError_LIFE_ENTRY_LINK_LIMIT_REACHED: 'Une valeur a au plus 20 notes, et une entrée est une note sur 20 valeurs au plus.',
+    apiError_LIFE_COUNTER_SOURCE_REQUIRED: 'Un compteur compte les entrées d’au moins une étiquette, une personne ou un groupe.',
+    apiError_LIFE_COUNTER_COUNTED: 'Cette période a des entrées : le compteur les compte lui-même.',
+    apiError_LIFE_REFLECTION_LIMIT_REACHED: 'Le point d’un jour garde au plus 20 réflexions.',
+    apiError_LIFE_REFLECTION_NOT_FOUND: 'Cette réflexion n’existe plus.',
   },
   es: {
     apiError_LIFE_AREA_NOT_FOUND: 'Este ámbito ya no existe.',
@@ -152,5 +164,9 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_LOG_VALUE_INVALID: 'Un valor no es uno que su campo admita.',
     apiError_LIFE_ENTRY_LINK_NOT_FOUND: 'Esta nota ya no está vinculada al valor.',
     apiError_LIFE_ENTRY_LINK_LIMIT_REACHED: 'Un valor tiene como mucho 20 notas, y una entrada es nota de 20 valores como mucho.',
+    apiError_LIFE_COUNTER_SOURCE_REQUIRED: 'Un contador cuenta las entradas de al menos una etiqueta, persona o grupo.',
+    apiError_LIFE_COUNTER_COUNTED: 'Este periodo tiene entradas: el contador las cuenta solo.',
+    apiError_LIFE_REFLECTION_LIMIT_REACHED: 'El repaso de un día guarda como mucho 20 reflexiones.',
+    apiError_LIFE_REFLECTION_NOT_FOUND: 'Esta reflexión ya no existe.',
   },
 };

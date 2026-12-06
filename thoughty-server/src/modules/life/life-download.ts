@@ -14,6 +14,9 @@ interface DownloadQueryRunner {
  * fills (`value`, a number or a choice's key; `text`, words or a link; `date`, a day). Since slice 7, an area carries the
  * diary and tags whose entries it shows (`diaryId`, `tags`), and a metric whether the check-in asks for it (`checkIn`) and
  * its notes: the entries written about its periods (`notes`: `periodStart`, `entryId`, the entry being in `entries`).
+ * Since slice 8, a counter carries what it counts (`counterTags`, `counterPersonIds`, `counterGroups`) and only the counts
+ * typed by hand in its `values` (the counted ones come from the entries), and a log item the entries written about it
+ * (`notes`: `entryId`).
  */
 export async function collectLifeErpForDownload(runner: DownloadQueryRunner, userId: number) {
   return (await runner.query(
@@ -29,6 +32,7 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
                       'unit', m.unit, 'labels', m.labels, 'scaleId', m.scale_id, 'position', m.position, 'archivedAt', m.archived_at,
                       'startsOn', to_char(m.starts_on, 'YYYY-MM-DD'), 'endsOn', to_char(m.ends_on, 'YYYY-MM-DD'), 'eraId', m.era_id,
                       'replacesMetricId', m.replaces_metric_id, 'checkIn', m.check_in,
+                      'counterTags', m.counter_tags, 'counterPersonIds', m.counter_person_ids, 'counterGroups', m.counter_groups,
                       'createdAt', m.created_at, 'updatedAt', m.updated_at,
                       'notes', (SELECT COALESCE(json_agg(json_build_object(
                                          'periodStart', to_char(n.period_start, 'YYYY-MM-DD'), 'entryId', n.entry_id, 'createdAt', n.created_at)
@@ -54,6 +58,9 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
                                          'id', i.id, 'title', i.title, 'status', i.status,
                                          'occurredOn', to_char(i.occurred_on, 'YYYY-MM-DD'), 'endedOn', to_char(i.ended_on, 'YYYY-MM-DD'),
                                          'createdAt', i.created_at, 'updatedAt', i.updated_at,
+                                         'notes', (SELECT COALESCE(json_agg(json_build_object('entryId', n.entry_id, 'createdAt', n.created_at)
+                                                                   ORDER BY n.entry_id), '[]'::json)
+                                                     FROM life_entry_links n WHERE n.log_item_id = i.id),
                                          'values', (SELECT COALESCE(json_agg(json_build_object(
                                                              'fieldId', iv.field_id, 'value', COALESCE(iv.number_value, iv.choice_value),
                                                              'text', iv.text_value, 'date', to_char(iv.date_value, 'YYYY-MM-DD'))
@@ -88,4 +95,13 @@ export async function collectLifeCheckInReminderForDownload(runner: DownloadQuer
     [userId],
   )) as Array<Record<string, unknown>>;
   return rows[0] ?? null;
+}
+
+/** The reflections written at the end of the writer's check-ins for their data download: each entry with its check-in's day. */
+export async function collectLifeCheckInReflectionsForDownload(runner: DownloadQueryRunner, userId: number) {
+  return (await runner.query(
+    `SELECT to_char(day, 'YYYY-MM-DD') AS day, entry_id AS "entryId", created_at AS "createdAt"
+       FROM life_check_in_reflections WHERE user_id = $1 ORDER BY day, id`,
+    [userId],
+  )) as Array<Record<string, unknown>>;
 }

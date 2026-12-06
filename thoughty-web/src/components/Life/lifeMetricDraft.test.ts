@@ -11,7 +11,7 @@ const tEs = (key: string, params?: Record<string, string | number>) => getTransl
 
 const happiness: LifeMetric = {
   id: 6, areaId: 1, subAreaId: 3, name: 'Happiness', helpText: '5 = great', type: 'rating', frequency: 'month', direction: 'higher',
-  minValue: 1, maxValue: 5, unit: null, labels: [{ value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null, replacedByMetricId: null, position: 0, checkIn: true, archived: false, valueCount: 2,
+  minValue: 1, maxValue: 5, unit: null, labels: [{ value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null, replacedByMetricId: null, position: 0, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], archived: false, valueCount: 2,
 };
 const sleep = { id: 3, areaId: 1, name: 'Sleep', position: 0 };
 

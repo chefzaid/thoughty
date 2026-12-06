@@ -69,7 +69,7 @@ describeContract('life', (context) => {
 
     const put = (id: number, period: string, json: object, status = 200) =>
       call('PUT /api/life/metrics/{id}/values/{period}', { as: alice, params: { id, period }, json, status });
-    expect((await put(mood.id, '2026-03', { value: 4 })).body).toEqual({ metricId: mood.id, period: '2026-03', value: 4, text: null, notApplicable: false });
+    expect((await put(mood.id, '2026-03', { value: 4 })).body).toEqual({ metricId: mood.id, period: '2026-03', value: 4, text: null, notApplicable: false, counted: false });
     await put(mood.id, '2026-04', { notApplicable: true });
     await put(weight.id, '2026', { value: 0 });
     await call('PUT /api/life/metrics/{id}/values/{period}', { as: alice, params: { id: mood.id, period: '2026-05' }, json: { value: 9 }, status: 400, code: 'LIFE_VALUE_OUT_OF_RANGE' });
@@ -80,8 +80,8 @@ describeContract('life', (context) => {
     const listed = await call('GET /api/life/areas/{id}/values', { as: alice, params: { id: health.id }, status: 200 });
     expect(listed.body).toEqual({
       values: [
-        { metricId: mood.id, period: '2026-03', value: 4, text: null, notApplicable: false },
-        { metricId: weight.id, period: '2026', value: 0, text: null, notApplicable: false },
+        { metricId: mood.id, period: '2026-03', value: 4, text: null, notApplicable: false, counted: false },
+        { metricId: weight.id, period: '2026', value: 0, text: null, notApplicable: false, counted: false },
       ],
     });
 

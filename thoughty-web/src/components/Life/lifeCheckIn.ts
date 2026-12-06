@@ -18,12 +18,23 @@ export interface CheckInField {
 /** The key of a field's value: its metric and period. */
 export const checkInKey = (field: Pick<CheckInField, 'metric' | 'period'>): string => lifeCellKey(field.metric.id, field.period);
 
-/** What the check-in asks for on a day: each frequency's current period, and the periods just before them still empty. */
+/** How many earlier periods still empty the check-in offers to fill, by metric, the latest first. */
+export const EARLIER_PERIODS_SHOWN = 12;
+
+/**
+ * What the check-in asks for on a day: each frequency's current period, the periods just before them still empty, and
+ * earlier ones still empty to back-fill.
+ */
 export interface CheckInPlan {
   /** The current period of each frequency (today, this week…), with its fields; frequencies without one are left out. */
   readonly current: readonly { frequency: Frequency; period: string; fields: CheckInField[] }[];
   /** The period before the current one of each metric, when it is over, tracked and still has no value. */
   readonly missing: readonly CheckInField[];
+  /**
+   * Earlier periods still missing, back to 1 January of the year before `today` (the values the check-in reads):
+   * `EARLIER_PERIODS_SHOWN` at most per metric, the latest first, metric by metric.
+   */
+  readonly earlier: readonly CheckInField[];
 }
 
 /**
@@ -43,8 +54,8 @@ function isMissing(field: CheckInField, values: ReadonlyMap<string, LifeValue>, 
 
 /**
  * The check-in for the writer's day `today`: every metric the API sent (the tracked metrics of tracked areas that the
- * check-in asks for), in the current period of its frequency when that period is tracked, and in the one before it when
- * that one is missing. Periods outside a metric's dates, or its area's, are never asked for (`periodInRange`). `keep`
+ * check-in asks for), in the current period of its frequency when that period is tracked, in the one before it when
+ * that one is missing, and in earlier ones still missing (to back-fill). Periods outside a metric's dates, or its area's, are never asked for (`periodInRange`). `keep`
  * holds the fields (`metricId:period`) found missing when the check-in opened, so one filled since stays in place.
  */
 export function checkInPlan(data: LifeCheckIn, today: string, keep: ReadonlySet<string> = new Set()): CheckInPlan {
@@ -64,7 +75,30 @@ export function checkInPlan(data: LifeCheckIn, today: string, keep: ReadonlySet<
   const missing = fields
     .map((field) => ({ ...field, period: shiftPeriod(field.metric.frequency, periodOfDay(field.metric.frequency, today), -1) }))
     .filter((field) => keep.has(checkInKey(field)) || isMissing(field, values, data.values));
-  return { current, missing };
+  const since = `${Number(today.slice(0, 4)) - 1}-01-01`;
+  const earlier = fields.flatMap((field) => {
+    const found: CheckInField[] = [];
+    let period = shiftPeriod(field.metric.frequency, periodOfDay(field.metric.frequency, today), -2);
+    while (found.length < EARLIER_PERIODS_SHOWN && periodBounds(field.metric.frequency, period).first >= since) {
+      const candidate = { ...field, period };
+      if (keep.has(checkInKey(candidate)) || isMissing(candidate, values, data.values)) found.push(candidate);
+      period = shiftPeriod(field.metric.frequency, period, -1);
+    }
+    return found;
+  });
+  return { current, missing, earlier };
+}
+
+/**
+ * The value of each empty field of `fields` that the period before it holds, to copy as a starting point: the fields
+ * whose metric has a value (or not applicable) in its previous period and none in this one.
+ */
+export function lastPeriodValues(fields: readonly CheckInField[], values: ReadonlyMap<string, LifeValue>): { field: CheckInField; value: LifeValue }[] {
+  return fields.flatMap((field) => {
+    if (values.has(checkInKey(field))) return [];
+    const before = values.get(lifeCellKey(field.metric.id, shiftPeriod(field.metric.frequency, field.period, -1)));
+    return before ? [{ field, value: before }] : [];
+  });
 }
 
 /** The tags as typed, separated by commas: trimmed, without a leading `#`, each once. */

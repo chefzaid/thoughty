@@ -125,10 +125,11 @@ describe('Life ERP controllers', () => {
 
   it('passes the writer and the request to the notes on values, an area’s entries and the check-in', async () => {
     const answer = (name: string) => jest.fn().mockResolvedValue(name);
-    const links = { list: answer('links'), link: answer('linked'), unlink: answer('unlinked') };
+    const links = { list: answer('links'), link: answer('linked'), linkItem: answer('item linked'), unlink: answer('unlinked') };
     const areaEntries = { list: answer('entries') };
     const checkIn = { describe: answer('check-in') };
-    const controller = new LifeLinksController(links as never, areaEntries as never, checkIn as never);
+    const reflections = { create: answer('reflection'), delete: answer('reflection removed') };
+    const controller = new LifeLinksController(links as never, areaEntries as never, checkIn as never, reflections as never);
 
     await expect(controller.listLinks(user)).resolves.toBe('links');
     await expect(controller.link(user, 12, { period: '2026-03', entryId: 120 })).resolves.toBe('linked');
@@ -138,5 +139,11 @@ describe('Life ERP controllers', () => {
     expect(links.link).toHaveBeenCalledWith(7, 12, { period: '2026-03', entryId: 120 });
     expect(areaEntries.list).toHaveBeenCalledWith(7, 3, 20);
     expect(checkIn.describe).toHaveBeenCalledWith(7, '2026-12-05');
+    await expect(controller.linkItem(user, 120, { entryId: 9 })).resolves.toBe('item linked');
+    await expect(controller.createReflection(user, { day: '2026-12-06', entryId: 9 })).resolves.toBe('reflection');
+    await expect(controller.deleteReflection(user, 4)).resolves.toBe('reflection removed');
+    expect(links.linkItem).toHaveBeenCalledWith(7, 120, 9);
+    expect(reflections.create).toHaveBeenCalledWith(7, { day: '2026-12-06', entryId: 9 });
+    expect(reflections.delete).toHaveBeenCalledWith(7, 4);
   });
 });

@@ -50,6 +50,9 @@ export const metric = (overrides: Partial<LifeMetric> = {}): LifeMetric => ({
   replacedByMetricId: null,
   position: 0,
   checkIn: true,
+  counterTags: [],
+  counterPersonIds: [],
+  counterGroups: [],
   archived: false,
   valueCount: 0,
   ...overrides,
@@ -111,7 +114,11 @@ export function lifeServiceMock() {
     /** Notes on values, an area's entries, the check-in and its reminder (slice 7). */
     entryLinks: vi.fn().mockResolvedValue(ok({ links: [] })),
     linkEntry: vi.fn(),
+    linkItemEntry: vi.fn(),
     unlinkEntry: vi.fn(),
+    /** The check-in's reflections (slice 8). */
+    keepReflection: vi.fn(),
+    dropReflection: vi.fn(),
     areaEntries: vi.fn().mockResolvedValue(ok({ entries: [], hasMore: false })),
     checkIn: vi.fn(),
     reminder: vi.fn().mockResolvedValue(ok({ enabled: false, push: false, deliveryHour: 19, timeZone: null, nextSendAt: null, emailAvailable: true, pushAvailable: false })),

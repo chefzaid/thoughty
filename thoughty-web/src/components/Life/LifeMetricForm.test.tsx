@@ -18,7 +18,7 @@ describe('LifeMetricForm types', () => {
     const type = screen.getByRole('combobox', { name: 'Type' });
 
     expect(within(type).getAllByRole('option').map((option) => option.textContent)).toEqual(
-      ['Rating', 'Number', 'Duration', 'Yes or no', 'Choice', 'How often', 'Trend', 'Text'],
+      ['Rating', 'Number', 'Duration', 'Yes or no', 'Choice', 'How often', 'Trend', 'Text', 'Counter of entries'],
     );
     expect(within(screen.getByRole('combobox', { name: 'Tracked' })).getAllByRole('option').map((option) => option.textContent)).toEqual(
       ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Yearly'],

@@ -15,9 +15,9 @@ const sleep = metric({ id: 7, name: 'Sleep', type: 'duration', unit: 'hours', fr
 const health = area({ id: 1, name: 'Health', diaryId: 4 });
 const note: LifeEntryLink = {
   id: 31, entryId: 120, entryDate: '2026-12-01', entryTitle: 'A calm month', metricId: 6, metricName: 'Happiness', frequency: 'month',
-  period: '2026-12', areaId: 1, areaName: 'Health', areaIcon: '🏃',
+  period: '2026-12', logItemId: null, logItemTitle: null, logId: null, logName: null, areaId: 1, areaName: 'Health', areaIcon: '🏃',
 };
-const checkInOf = (changes: Partial<LifeCheckIn> = {}): LifeCheckIn => ({ areas: [health], metrics: [happiness, sleep], values: [], links: [], ...changes });
+const checkInOf = (changes: Partial<LifeCheckIn> = {}): LifeCheckIn => ({ areas: [health], metrics: [happiness, sleep], values: [], links: [], reflections: [], ...changes });
 let life: ReturnType<typeof lifeServiceMock>;
 
 describe('LifeCheckInPage', () => {

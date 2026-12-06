@@ -1,12 +1,15 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LifeMetric, LifeValue } from '../../services/api';
 import { getTranslation } from '../../utils/translations';
 import LifeValuesSection from './LifeValuesSection';
-import { area, metric, t } from './life.test-helpers';
+import { area, lifeServiceMock, metric, renderLife, t } from './life.test-helpers';
 import { lifeCellKey } from './lifeValues';
+
+const service = vi.hoisted(() => ({ current: null as unknown }));
+vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service.current }));
 
 const sleep = metric({ id: 10, name: 'Sleep', type: 'duration', frequency: 'day', unit: 'hours', minValue: null, maxValue: 24, labels: [] });
 const gym = metric({ id: 11, name: 'Gym', type: 'boolean', frequency: 'day', minValue: 0, maxValue: 1, labels: [] });
@@ -15,17 +18,18 @@ const rest = metric({ id: 13, name: 'Rest', type: 'frequency', frequency: 'quart
 const form = metric({ id: 14, name: 'Form', type: 'trend', frequency: 'year', minValue: -2, maxValue: 2, labels: [] });
 const notes = metric({ id: 15, name: 'Notes', type: 'text', frequency: 'year', minValue: null, maxValue: null, labels: [] });
 const recorded: LifeValue[] = [
-  { metricId: 10, period: '2026-06-02', value: 7.5, text: null, notApplicable: false },
-  { metricId: 11, period: '2026-06-02', value: 1, text: null, notApplicable: false },
-  { metricId: 12, period: '2026-03-02', value: 2, text: null, notApplicable: false },
-  { metricId: 13, period: '2026-Q1', value: 3, text: null, notApplicable: false },
-  { metricId: 14, period: '2025', value: 2, text: null, notApplicable: false },
-  { metricId: 15, period: '2025', value: null, text: 'Moved to Lisbon', notApplicable: false },
+  { metricId: 10, period: '2026-06-02', value: 7.5, text: null, notApplicable: false, counted: false },
+  { metricId: 11, period: '2026-06-02', value: 1, text: null, notApplicable: false, counted: false },
+  { metricId: 12, period: '2026-03-02', value: 2, text: null, notApplicable: false, counted: false },
+  { metricId: 13, period: '2026-Q1', value: 3, text: null, notApplicable: false, counted: false },
+  { metricId: 14, period: '2025', value: 2, text: null, notApplicable: false, counted: false },
+  { metricId: 15, period: '2025', value: null, text: 'Moved to Lisbon', notApplicable: false, counted: false },
 ];
 
 function renderSection(metrics: LifeMetric[], language: 'en' | 'fr' = 'en', onSave = vi.fn().mockResolvedValue(null)) {
   const translate = (key: string, params?: Record<string, string | number>) => getTranslation(language, key, params);
-  render(
+  service.current = lifeServiceMock();
+  renderLife(
     <LifeValuesSection
       area={area()}
       metrics={metrics}

@@ -18,7 +18,7 @@ vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService:
 
 const link = (changes: Partial<LifeEntryLink> = {}): LifeEntryLink => ({
   id: 31, entryId: 120, entryDate: '2026-06-02', entryTitle: 'A calm month', metricId: 6, metricName: 'Happiness', frequency: 'month',
-  period: '2026-06', areaId: 1, areaName: 'Health', areaIcon: '🏃', ...changes,
+  period: '2026-06', logItemId: null, logItemTitle: null, logId: null, logName: null, areaId: 1, areaName: 'Health', areaIcon: '🏃', ...changes,
 });
 let life: ReturnType<typeof lifeServiceMock>;
 const onReport = vi.fn();
@@ -111,8 +111,9 @@ describe('Life tracking’s links to the journal', () => {
     expect(await screen.findByText('No entries in this diary or with these tags yet.')).toBeInTheDocument();
   });
 
-  it('links an entry back to the values it is a note on, only while Life tracking is on', async () => {
-    life.entryLinks.mockResolvedValue(ok({ links: [link()] }));
+  it('links an entry back to the values and log items it is about, only while Life tracking is on', async () => {
+    const story = link({ id: 41, entryId: 99, metricId: null, metricName: null, frequency: null, period: null, logItemId: 120, logItemTitle: 'Lisbon', logId: 4, logName: 'Trips', areaId: 2, areaName: 'Travels' });
+    life.entryLinks.mockResolvedValue(ok({ links: [link(), story] }));
     const renderBadge = (enabled: boolean, lifeErp = true) => render(
       <QueryClientProvider client={createTestQueryClient()}>
         <FeatureFlagsContext.Provider value={{ lifeErp }}>
@@ -128,7 +129,10 @@ describe('Life tracking’s links to the journal', () => {
     const { unmount } = renderBadge(true);
     const back = await screen.findByRole('link', { name: 'A note on Happiness · June 2026, in Life tracking’s Health' });
     expect(back).toHaveAttribute('href', '/life/1');
-    expect(screen.getAllByRole('link')).toHaveLength(1);
+    const about = screen.getByRole('link', { name: 'About Trips › Lisbon, in Life tracking’s Travels' });
+    expect(about).toHaveAttribute('href', '/life/2');
+    expect(within(about).getByText('Trips › Lisbon')).toHaveClass('privacy-text');
+    expect(screen.getAllByRole('link')).toHaveLength(2);
     unmount();
 
     life.entryLinks.mockClear();

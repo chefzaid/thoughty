@@ -10,6 +10,7 @@ import {
   type LifeAreaChanges,
   type LifeCheckIn,
   type LifeCheckInReminderChanges,
+  type LifeLogItem,
   type LifeMetric,
   type ServiceResult,
 } from '../../services/api';
@@ -82,7 +83,44 @@ export function useLifeNoteActions() {
     return result.data ? null : result.error ?? 'lifeNoteUnlinkFailed';
   }, [links, settle]);
 
-  return { write, unlink };
+  /** Writes an entry about a log item (a trip, a book): a private entry for the writer's day, linked to the item. */
+  const writeAboutItem = useCallback(async (item: Pick<LifeLogItem, 'id'>, text: string, diaryId: number | null): LifeOutcome => {
+    const created = await entries.createEntry({ text, tags: [], date: writersToday(), visibility: 'private', format: 'plain', diaryId });
+    if (!created.success || !created.entryId) return created.error || 'lifeNoteSaveFailed';
+    const linked = await links.linkItemEntry(item.id, created.entryId);
+    await settle();
+    return linked.data ? null : linked.error ?? 'lifeNoteSaveFailed';
+  }, [entries, links, settle]);
+
+  return { write, unlink, writeAboutItem };
+}
+
+/**
+ * The check-in's reflection (ADR 0029 › Counters, item links and reflections): writing one saves a private entry for the
+ * writer's day `today` from the **Life check-in** template (its text as edited, its tags and format), in the default
+ * diary, and keeps it with that day's check-in; letting it go keeps the entry.
+ */
+export function useLifeReflectionActions(today: string) {
+  const entries = useAuthenticatedService(createEntriesService);
+  const links = useAuthenticatedService(createLifeLinkService);
+  const queryClient = useQueryClient();
+  const settle = useCallback(() => queryClient.invalidateQueries({ queryKey: checkInKey(today) }), [queryClient, today]);
+
+  const write = useCallback(async (text: string, template: { tags: string[]; format: 'plain' | 'markdown' }): LifeOutcome => {
+    const created = await entries.createEntry({ text, tags: template.tags, date: today, visibility: 'private', format: template.format, diaryId: null });
+    if (!created.success || !created.entryId) return created.error || 'lifeReflectionSaveFailed';
+    const kept = await links.keepReflection(today, created.entryId);
+    await settle();
+    return kept.data ? null : kept.error ?? 'lifeReflectionSaveFailed';
+  }, [entries, links, settle, today]);
+
+  const drop = useCallback(async (id: number): LifeOutcome => {
+    const result = await links.dropReflection(id);
+    await settle();
+    return result.data ? null : result.error ?? 'lifeReflectionRemoveFailed';
+  }, [links, settle]);
+
+  return { write, drop };
 }
 
 /** Links an area to a diary and tags. */
@@ -115,7 +153,7 @@ export function useLifeCheckInSave(today: string) {
     queryClient.setQueryData<LifeCheckIn>(checkInKey(today), (current) => {
       if (!current) return current;
       const others = current.values.filter((item) => item.metricId !== metric.id || item.period !== period);
-      return { ...current, values: value ? [...others, { metricId: metric.id, period, ...value }] : others };
+      return { ...current, values: value ? [...others, { metricId: metric.id, period, ...value, counted: false }] : others };
     });
     await queryClient.invalidateQueries({ queryKey: ['life', 'values', metric.areaId] });
     await queryClient.invalidateQueries({ queryKey: ['life', 'area', metric.areaId] });

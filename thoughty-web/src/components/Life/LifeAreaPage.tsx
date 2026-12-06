@@ -93,7 +93,7 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
       )}
       <LifeNotesSection area={area} metrics={metrics} language={language} onReport={report} t={t} />
       <LifeAreaEntriesSection key={`${area.diaryId}-${area.tags.join(',')}`} area={area} language={language} onReport={report} t={t} />
-      <LifeLogsSection areaId={area.id} language={language} onReport={report} theme={theme} t={t} />
+      <LifeLogsSection areaId={area.id} diaryId={area.diaryId} language={language} onReport={report} theme={theme} t={t} />
       <LifeMetricList
         metrics={metrics}
         subAreas={subAreas}

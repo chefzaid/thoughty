@@ -61,7 +61,7 @@ test.describe('Life tracking links and check-ins', () => {
     await page.getByRole('link', { name: 'Check-in' }).click();
     await expect(page).toHaveURL(/\/life\/check-in$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Check-in' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Still empty from last time', 'Today, June 15, 2026', 'This month, June 2026', 'Reminder']);
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Still empty from last time', 'Today, June 15, 2026', 'This month, June 2026', 'Reflection', 'Reminder']);
     await expectAccessible(page);
 
     // Yesterday's sleep, today's, then this month's happiness, from the keyboard
@@ -93,7 +93,7 @@ test.describe('Life tracking links and check-ins', () => {
     await expect(form).toBeHidden();
     const written = app.state.entries.find((entry) => entry.content === 'A light month: long runs and early nights.');
     expect(written).toMatchObject({ date: '2026-06-15', visibility: 'private' });
-    expect(app.state.life.entryLinks).toEqual([{ id: 1, entryId: written!.id, metricId: 6, period: '2026-06' }]);
+    expect(app.state.life.entryLinks).toEqual([{ id: 1, entryId: written!.id, metricId: 6, period: '2026-06', logItemId: null }]);
     await expect(page.getByRole('link', { name: 'Entry of June 15, 2026' })).toHaveAttribute('href', `/journal?entry=${written!.id}`);
 
     // The reminder, by email at 20:00
@@ -163,6 +163,6 @@ test.describe('Life tracking links and check-ins', () => {
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect.poll(() => app.state.life.metrics.find((metric) => metric.id === 7)?.checkIn).toBe(false);
     await page.goto('/life/check-in');
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Este mes, junio de 2026', 'Recordatorio']);
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Este mes, junio de 2026', 'Reflexión', 'Recordatorio']);
   });
 });

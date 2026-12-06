@@ -17,6 +17,7 @@ export const LIFE_TYPE_KEYS: Record<LifeMetric['type'], string> = {
   frequency: 'lifeMetricTypeFrequency',
   trend: 'lifeMetricTypeTrend',
   text: 'lifeMetricTypeText',
+  counter: 'lifeMetricTypeCounter',
 };
 
 export const FREQUENCY_KEYS: Record<LifeMetric['frequency'], string> = {

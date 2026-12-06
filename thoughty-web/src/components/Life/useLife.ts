@@ -138,7 +138,7 @@ export function useLifeValueSave(areaId: number) {
     if (!result.data) return result.error ?? 'lifeValueSaveFailed';
     queryClient.setQueryData<LifeValueList>(lifeValuesKey(areaId), (current) => {
       const others = (current?.values ?? []).filter((item) => item.metricId !== metric.id || item.period !== period);
-      return { values: value ? [...others, { metricId: metric.id, period, ...value }] : others };
+      return { values: value ? [...others, { metricId: metric.id, period, ...value, counted: false }] : others };
     });
     // The metric's value count changes with it
     await queryClient.invalidateQueries({ queryKey: lifeAreaKey(areaId) });

@@ -325,7 +325,15 @@ export const LIFE_SEED_AREA_TAGS: Readonly<Record<string, readonly string[]>> = 
 export const LIFE_SEED_NOTED_METRIC = 'life/happiness';
 const LIFE_SEED_NOTES = 3;
 
-/** Writes the example's scale presets, areas, sub-areas, metrics (and the one a metric succeeds), values and logs for test (1). */
+/** A counter of test's entries tagged `friends` in Socials (slice 8), with counts typed by hand for 2015, before the journal. */
+export const LIFE_SEED_COUNTER = { area: 'socials', name: 'Friend events', tags: ['friends'], typedYear: 2015 } as const;
+/** The log whose latest item done gets test's latest `travel` entry as an entry about it (slice 8). */
+export const LIFE_SEED_ITEM_NOTE_AREA = 'travels';
+
+/**
+ * Writes the example's scale presets, areas, sub-areas, metrics (and the one a metric succeeds), values and logs for test
+ * (1); then a counter of tagged entries, and an entry about a trip (slice 8).
+ */
 export async function insertLife(seed: LifeSeed): Promise<void> {
     const scales = await insertScales(seed);
     for (const [areaPosition, area] of seed.areas.entries()) {
@@ -361,7 +369,35 @@ export async function insertLife(seed: LifeSeed): Promise<void> {
             if (key === LIFE_SEED_NOTED_METRIC) await insertNotes(metricId);
         }
         await insertLifeLogs(areaId, area, seed.logs);
+        if (area.key === LIFE_SEED_COUNTER.area) await insertCounter(areaId, area.metrics.length);
+        if (area.key === LIFE_SEED_ITEM_NOTE_AREA) await insertItemNote(areaId);
     }
+}
+
+/** The counter, last in its area, never asked in the check-in, with a count typed for each month of a year before the journal. */
+async function insertCounter(areaId: number, position: number): Promise<void> {
+    const [{ id }] = await query<{ id: number }>(
+        `INSERT INTO life_metrics (area_id, name, help_text, type, frequency, direction, min_value, position, check_in, counter_tags)
+         VALUES ($1, $2, 'Dinners, trips and evenings out with friends', 'counter', 'month', 'neutral', 0, $3, FALSE, $4) RETURNING id`,
+        [areaId, LIFE_SEED_COUNTER.name, position, LIFE_SEED_COUNTER.tags],
+    );
+    const typed = Array.from({ length: 12 }, (_, month) => ({
+        metric: `${LIFE_SEED_COUNTER.area}/friend-events`, period: `${LIFE_SEED_COUNTER.typedYear}-${String(month + 1).padStart(2, '0')}`, value: (month * 7) % 5,
+    }));
+    await insertValues(id, false, typed);
+}
+
+/** Links test's latest `travel` entry to the latest item done of the area's logs, as an entry about it. */
+async function insertItemNote(areaId: number): Promise<void> {
+    await query(
+        `INSERT INTO life_entry_links (entry_id, log_item_id)
+         SELECT e.id, i.id
+           FROM (SELECT id FROM entries WHERE user_id = $1 AND deleted_at IS NULL AND sealed_until IS NULL AND 'travel' = ANY(tags)
+                  ORDER BY date DESC, id DESC LIMIT 1) e,
+                (SELECT i.id FROM life_log_items i JOIN life_logs l ON l.id = i.log_id
+                  WHERE l.area_id = $2 AND i.status = 'done' ORDER BY i.occurred_on DESC NULLS LAST, i.id DESC LIMIT 1) i`,
+        [TEST, areaId],
+    );
 }
 
 /** Links test's latest open entries to their month of a monthly metric, as notes on its values. */

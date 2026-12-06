@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Track the areas of your life',
-  summary: 'Follow the areas of your life, such as Health, Work or Friends, with your own ratings, numbers, durations, yes or no, choices, trends and notes, each day, week, month, quarter or year, see their averages and charts, and keep logs of trips, books or anything else, fill everything due in one check-in, and write notes on values in your journal.',
+  summary: 'Follow the areas of your life, such as Health, Work or Friends, with your own ratings, numbers, durations, yes or no, choices, trends and notes, each day, week, month, quarter or year, see their averages and charts, and keep logs of trips, books or anything else, fill everything due in one check-in, write notes on values and log items in your journal, and count the entries of a tag or a person.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -227,7 +227,7 @@ const article: HelpArticle = {
       ],
       screenshot: {
         id: 'life-tracking-check-in',
-        alt: 'The check-in on Thursday 14 May: yesterday’s sleep still empty, then today’s sleep and walk outside, this week’s energy and this month’s happiness, each with the words it takes and a button to add a note.',
+        alt: 'The check-in on Thursday 14 May: yesterday’s sleep still empty, then today’s sleep and walk outside, this week’s energy and this month’s happiness, each with the words it takes and a button to add a note. Each period offers Copy last period’s values.',
         caption: 'Everything due across your areas, in one place.',
       },
       paragraphs: [
@@ -259,6 +259,59 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'Write a note from the grid',
+      steps: [
+        'In a grid, click a value or reach it with the arrow keys.',
+        'Press `Tab`: under the grid, its notes are listed, with **Write a note**.',
+        'Write what lay behind the value, then press **Save the note**.',
+      ],
+      paragraphs: [
+        'A value with notes has a mark in its corner, and a screen reader says it has notes after its name.',
+      ],
+    },
+    {
+      heading: 'Count entries with a counter',
+      steps: [
+        'On an area’s page, press **Add a metric** and choose the type **Counter of entries**.',
+        'Under **What it counts**, type tags separated by commas, groups of people, or tick people you mention, then save.',
+      ],
+      screenshot: {
+        id: 'life-tracking-counter',
+        alt: 'An Outdoors area: January’s happiness, marked with a note, with its note Walk by the river listed under the grid and Write a note; then Days outside, counting the entries tagged walks or garden, from 2 in January to 9 in April, typed, and 2 in May, counted from the journal.',
+        caption: 'A counter counts your entries; a note can be written from any cell.',
+      },
+      paragraphs: [
+        'Each period you wrote in counts your entries carrying one of the tags, mentioning one of the people or someone in one of the groups, zero when none does. These counts are shown greyed in the grid and cannot be typed over; they count in the scores and charts like any value.',
+        'A period without any entry, such as a year before you kept a journal, takes a count you type. Locked entries count once you have unlocked them, and sealed time capsules never do. The check-in never asks for a counter, and merging two people keeps their counters counting.',
+      ],
+    },
+    {
+      heading: 'Write about a log item',
+      steps: [
+        'In a log, press the note button of an item: it shows how many entries are about it.',
+        'Press **Write about it**, write, then press **Save the note**.',
+      ],
+      paragraphs: [
+        'The entry is a private entry for today, in the area’s diary if it has one. In the journal, it links back to the item; **Unlink** takes the link away and keeps the entry.',
+      ],
+    },
+    {
+      heading: 'Catch up and write a reflection',
+      steps: [
+        'In the check-in, open the earlier periods still empty and fill in what you remember.',
+        'To start from last time, press **Copy last period’s values** next to a period: each empty field takes the value of the period before it, to change if needed.',
+        'At the end, press **Write a reflection**, change the text of the **Life check-in** template, then press **Save the reflection**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-reflection',
+        alt: 'The check-in: two earlier months of happiness still empty, March and February, each with a field and Add a note; then the Reflection, with the Life check-in template’s text ready to fill and Save the reflection.',
+        caption: 'Back-fill the months you missed, then end with a reflection.',
+      },
+      paragraphs: [
+        'Earlier periods go back to January of last year, up to 12 for each metric, the latest first. The reflection is a private entry for today, in your default diary, with the template’s tags; it stays listed in today’s check-in, and **Unlink** keeps the entry.',
+      ],
+    },
+    {
       heading: 'Show an area’s entries',
       paragraphs: [
         'On an area’s page, under **Entries**, press **Choose the diary and tags**, then pick a diary, tags separated by commas, or both. The area then shows your latest entries in that diary or with any of these tags, next to its metrics, each opening in the journal.',
@@ -273,7 +326,8 @@ const article: HelpArticle = {
   limits: [
     'You can have up to 50 areas, 20 sub-areas and 100 metrics in each area, and 50 scales.',
     'Each area holds up to 20 logs, each with up to 30 fields and 5,000 items.',
-    'A value holds up to 20 notes, an entry is a note on up to 20 values, and an area shows the entries of one diary and up to 10 tags.',
+    'A value or a log item holds up to 20 notes, an entry is a note on up to 20 values and items, and an area shows the entries of one diary and up to 10 tags.',
+    'A counter counts the entries of up to 10 tags, 20 people and 5 groups, and a day’s check-in keeps up to 20 reflections.',
   ],
 };
 

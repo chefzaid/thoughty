@@ -18,7 +18,7 @@ export const LIFE_AREA_TAG_LIMIT = 10;
 export const LIFE_AREA_TAG_MAX_LENGTH = 50;
 
 /** The tags as given, each trimmed, empty ones and repeats left out; anything else stays as sent for the validator. */
-const areaTags = ({ value }: TransformFnParams): unknown => {
+export const areaTags = ({ value }: TransformFnParams): unknown => {
   if (!Array.isArray(value)) return value;
   const trimmed = value.map((tag: unknown) => (typeof tag === 'string' ? tag.trim() : tag));
   return [...new Set(trimmed.filter((tag) => tag !== ''))];

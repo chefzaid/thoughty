@@ -1,0 +1,94 @@
+/* Life tracking slice 8 (ADR 0029 › Counters, item links and reflections) */
+
+/* A counter's count of a period's entries: shown, not typed in, with its heat */
+.life-grid td.life-grid-counted {
+  padding: 0 0.4rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.life-grid td.life-grid-counted:not(.life-heat) {
+  background: var(--life-surface);
+}
+
+/* A value with notes: a corner mark, as well as "Has notes" read after its label */
+.life-grid td.life-grid-noted {
+  position: relative;
+}
+
+.life-grid td.life-grid-noted::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-top: 0.5rem solid var(--life-accent);
+  border-left: 0.5rem solid transparent;
+  content: '';
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .life-grid td.life-grid-noted::after {
+    border-top-color: CanvasText;
+  }
+}
+
+.life-cell-notes,
+.life-item-notes {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.5rem;
+}
+
+.life-cell-notes > .life-button {
+  justify-self: start;
+}
+
+.life-cell-notes-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.life-counter-people-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.25rem 1rem;
+  max-height: 12rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.life-counter-people {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.life-counter-people legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.life-item-notes-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.life-checkin-earlier > summary {
+  cursor: pointer;
+}
+
+.life-checkin-earlier[open] > summary {
+  margin-bottom: 0.5rem;
+}

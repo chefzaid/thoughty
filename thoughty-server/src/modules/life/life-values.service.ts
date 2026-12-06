@@ -5,6 +5,7 @@ import { apiError } from '@/common/errors';
 import { LifeMetricValue, type LifeMetricFrequency } from '@/database/entities';
 import { LifeValueListResponseDto, LifeValueResponseDto, SetLifeValueDto } from './dto';
 import { LifeAreasService } from './life-areas.service';
+import { LifeCountersService } from './life-counters';
 import { definitionOf, holdsNumbers, valueFits } from './life-metric-definition';
 import { LifeMetricsService } from './life-metrics.service';
 import { periodNameOf, periodStartOf } from './life-periods';
@@ -24,7 +25,8 @@ const VALUE_COLUMNS = `v.number_value AS "numberValue", v.choice_value AS "choic
 /**
  * The values of the writer's metrics, one per metric and period (ADR 0029). A period without a row has no data; a row
  * holds a number (zero is a number), a choice's option or a text, or says the period does not apply. An archived
- * metric keeps its values as they are (`409 LIFE_METRIC_ARCHIVED`).
+ * metric keeps its values as they are (`409 LIFE_METRIC_ARCHIVED`). A counter's periods in which the writer wrote an
+ * entry are counted from the entries, not typed (`409 LIFE_COUNTER_COUNTED`); its other periods take a count by hand.
  */
 @Injectable()
 export class LifeValuesService {
@@ -33,8 +35,13 @@ export class LifeValuesService {
     private readonly valueRepository: Repository<LifeMetricValue>,
     private readonly areas: LifeAreasService,
     private readonly metrics: LifeMetricsService,
+    private readonly counters: LifeCountersService,
   ) {}
 
+  /**
+   * Every value of the area's metrics, by metric and period. A counter's counted periods come from the entries (`counted`),
+   * in place of a count typed by hand before the period had entries; its other periods keep what was typed.
+   */
   async list(userId: number, areaId: number): Promise<LifeValueListResponseDto> {
     const area = await this.areas.findOwn(userId, areaId);
     const rows = (await this.valueRepository.query(
@@ -44,7 +51,27 @@ export class LifeValuesService {
         ORDER BY m.position, m.id, v.period_start`,
       [area.id],
     )) as StoredValueRow[];
-    return { values: rows.map(toLifeValueResponse) };
+    const metrics = (await this.valueRepository.query(
+      'SELECT id, frequency, type FROM life_metrics WHERE area_id = $1 ORDER BY position, id',
+      [area.id],
+    )) as { id: number; frequency: LifeMetricFrequency; type: string }[];
+    const counters = metrics.filter((metric) => metric.type === 'counter');
+    if (counters.length === 0) return { values: rows.map(toLifeValueResponse) };
+    const counts = await this.counters.counts(userId, counters.map((metric) => metric.id));
+    const typed = rows.filter((row) => !counts.get(row.metricId)?.has(row.periodStart)).map(toLifeValueResponse);
+    const counted = counters.flatMap((metric) => [...(counts.get(metric.id) ?? [])].map(([periodStart, count]): LifeValueResponseDto => ({
+      metricId: metric.id,
+      period: periodNameOf(metric.frequency, periodStart),
+      value: count,
+      text: null,
+      notApplicable: false,
+      counted: true,
+    })));
+    // In the metrics' order, then by period (period names of one metric sort as their days do)
+    const order = new Map(metrics.map((metric, index) => [metric.id, index]));
+    const values = [...typed, ...counted].sort((left, right) =>
+      (order.get(left.metricId) ?? 0) - (order.get(right.metricId) ?? 0) || left.period.localeCompare(right.period));
+    return { values };
   }
 
   /** The values of some metrics (the writer's, already checked) in periods starting on or after `since` (`YYYY-MM-DD`). */
@@ -73,6 +100,9 @@ export class LifeValuesService {
       throw apiError(BadRequestException, 'VALIDATION_FAILED', 'A period has one value, a text or not applicable');
     }
     const definition = definitionOf(metric);
+    if (definition.type === 'counter' && await this.counters.isCounted(userId, metric.frequency, periodStart)) {
+      throw apiError(ConflictException, 'LIFE_COUNTER_COUNTED');
+    }
     // A text metric takes words, every other type a number (a choice its option's key)
     const wrongKind = definition.type === 'text' ? value !== null : text !== null;
     if (wrongKind || (value !== null && !valueFits(definition, value))) {
@@ -111,5 +141,6 @@ function toLifeValueResponse(row: StoredValueRow): LifeValueResponseDto {
     value: row.choiceValue ?? (row.numberValue === null ? null : Number(row.numberValue)),
     text: row.textValue,
     notApplicable: row.notApplicable,
+    counted: false,
   };
 }

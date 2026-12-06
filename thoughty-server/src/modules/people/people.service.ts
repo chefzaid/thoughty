@@ -112,7 +112,7 @@ export class PeopleService {
    * Moves a duplicate's handles, entries, dates (but a second birthday or a date the person already has) and, when the
    * person has none, reach-out reminder to the person, keeps the later of their last contacts, adds the duplicate's
    * notes after the person's and the duplicate's groups the person is not in (ignoring case) after theirs, then deletes
-   * the duplicate.
+   * the duplicate. Life tracking counters that counted the duplicate count the person.
    */
   async merge(userId: number, id: number, dto: MergePersonDto): Promise<PersonResponseDto> {
     const duplicateId = dto.duplicateId;
@@ -161,13 +161,26 @@ export class PeopleService {
           WHERE user_id = $1 AND filters->>'personId' = $3`,
         [userId, id, String(duplicateId)],
       );
+      // Life tracking counters that counted the duplicate count the person instead, once each
+      await manager.query(
+        `UPDATE life_metrics m
+            SET counter_person_ids = ARRAY(
+                  SELECT p FROM unnest(array_replace(m.counter_person_ids, $2, $1)) WITH ORDINALITY AS u(p, n)
+                   GROUP BY p ORDER BY MIN(n))
+           FROM life_areas a
+          WHERE a.id = m.area_id AND a.user_id = $3 AND $2 = ANY(m.counter_person_ids)`,
+        [id, duplicateId, userId],
+      );
       await manager.getRepository(Person).delete({ id: duplicateId, userId });
       await manager.getRepository(Person).update({ id, userId }, { updatedAt: new Date() });
       return this.summary(manager, userId, id);
     });
   }
 
-  /** Deletes a person and their links; entries keep their text, and saved searches for them widen to anyone. */
+  /**
+   * Deletes a person and their links; entries keep their text, saved searches for them widen to anyone, and Life tracking
+   * counters stop counting them.
+   */
   async delete(userId: number, id: number): Promise<{ success: boolean }> {
     await this.personRepository.manager.transaction(async (manager) => {
       await manager.query('SELECT pg_advisory_xact_lock(hashtext($1), $2)', [PEOPLE_LOCK_NAMESPACE, userId]);
@@ -179,6 +192,11 @@ export class PeopleService {
         `UPDATE saved_searches SET filters = jsonb_set(filters, '{personId}', 'null'::jsonb), updated_at = CURRENT_TIMESTAMP
           WHERE user_id = $1 AND filters->>'personId' = $2`,
         [userId, String(id)],
+      );
+      await manager.query(
+        `UPDATE life_metrics m SET counter_person_ids = array_remove(m.counter_person_ids, $2)
+           FROM life_areas a WHERE a.id = m.area_id AND a.user_id = $1 AND $2 = ANY(m.counter_person_ids)`,
+        [userId, id],
       );
     });
     return { success: true };

@@ -188,6 +188,8 @@ describe('PeopleService', () => {
     expect(statements[3][0]).toContain('WHERE lower(g) <> ALL (SELECT lower(own) FROM unnest(p.groups) AS own) ORDER BY n)');
     expect(statements[4][0]).toContain('INSERT INTO entry_people (entry_id, person_id) SELECT entry_id, $1 FROM entry_people WHERE person_id = $2 ON CONFLICT DO NOTHING');
     expect(statements[5]).toEqual([expect.stringContaining("jsonb_set(filters, '{personId}', to_jsonb($2::int))"), [7, 12, '14']]);
+    expect(statements[6]).toEqual([expect.stringContaining('array_replace(m.counter_person_ids, $2, $1)'), [12, 14, 7]]);
+    expect(statements[6][0]).toContain('a.user_id = $3 AND $2 = ANY(m.counter_person_ids)');
     expect(manager.getRepository).toHaveBeenCalledWith(Person);
     expect(repository.delete).toHaveBeenCalledWith({ id: 14, userId: 7 });
     expect(repository.update).toHaveBeenCalledWith({ id: 12, userId: 7 }, { updatedAt: expect.any(Date) });
@@ -201,10 +203,11 @@ describe('PeopleService', () => {
     expect(repository.delete).not.toHaveBeenCalled();
   });
 
-  it('deletes a person and widens the saved searches for them, or says they are not found', async () => {
+  it('deletes a person, widens the saved searches for them and stops counters counting them, or says they are not found', async () => {
     await expect(service.delete(7, 12)).resolves.toEqual({ success: true });
     expect(repository.delete).toHaveBeenCalledWith({ id: 12, userId: 7 });
-    expect(manager.query).toHaveBeenLastCalledWith(expect.stringContaining("jsonb_set(filters, '{personId}', 'null'::jsonb)"), [7, '12']);
+    expect(manager.query).toHaveBeenCalledWith(expect.stringContaining("jsonb_set(filters, '{personId}', 'null'::jsonb)"), [7, '12']);
+    expect(manager.query).toHaveBeenLastCalledWith(expect.stringContaining('array_remove(m.counter_person_ids, $2)'), [7, 12]);
 
     repository.delete.mockResolvedValue({ affected: 0 });
     await expectApiError(service.delete(7, 99), NotFoundException, 'PERSON_NOT_FOUND');

@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Sigue los ámbitos de tu vida',
-  summary: 'Sigue los ámbitos de tu vida, como Salud, Trabajo o Amigos, con tus propias puntuaciones, números, duraciones, sí o no, opciones, tendencias y textos, cada día, semana, mes, trimestre o año, consulta sus medias y gráficos, y lleva registros de viajes, libros o cualquier otra cosa, rellena todo lo que toca en un solo repaso y escribe notas sobre tus valores en tu diario.',
+  summary: 'Sigue los ámbitos de tu vida, como Salud, Trabajo o Amigos, con tus propias puntuaciones, números, duraciones, sí o no, opciones, tendencias y textos, cada día, semana, mes, trimestre o año, consulta sus medias y gráficos, y lleva registros de viajes, libros o cualquier otra cosa, rellena todo lo que toca en un solo repaso escribe notas sobre tus valores y los elementos de tus registros en tu diario, y cuenta las entradas de una etiqueta o una persona.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -227,7 +227,7 @@ const article: HelpArticle = {
       ],
       screenshot: {
         id: 'life-tracking-check-in',
-        alt: 'El repaso del jueves 14 de mayo: el sueño de ayer aún vacío, luego el sueño y el paseo de hoy, la energía de la semana y la felicidad del mes, cada uno con las palabras que admite y un botón para añadir una nota.',
+        alt: 'El repaso del jueves 14 de mayo: el sueño de ayer aún vacío, luego el sueño y el paseo de hoy, la energía de la semana y la felicidad del mes, cada uno con las palabras que admite y un botón para añadir una nota. Cada periodo ofrece Copiar los valores del periodo anterior.',
         caption: 'Todo lo que toca rellenar en tus ámbitos, en un solo lugar.',
       },
       paragraphs: [
@@ -259,6 +259,59 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'Escribir una nota desde la cuadrícula',
+      steps: [
+        'En una cuadrícula, haz clic en un valor o llega a él con las flechas.',
+        'Pulsa `Tab`: bajo la cuadrícula aparecen sus notas, con **Escribir una nota**.',
+        'Escribe lo que había detrás del valor y pulsa **Guardar la nota**.',
+      ],
+      paragraphs: [
+        'Un valor con notas lleva una marca en su esquina, y un lector de pantalla dice que tiene notas tras su nombre.',
+      ],
+    },
+    {
+      heading: 'Contar entradas con un contador',
+      steps: [
+        'En la página de un ámbito, pulsa **Añadir un indicador** y elige el tipo **Contador de entradas**.',
+        'En **Lo que cuenta**, escribe etiquetas separadas por comas, grupos de personas, o marca personas que mencionas, y guarda.',
+      ],
+      screenshot: {
+        id: 'life-tracking-counter',
+        alt: 'Un ámbito Aire libre: la felicidad de enero, marcada con una nota, con su nota Paseo junto al río bajo la cuadrícula y Escribir una nota; después Días fuera, que cuenta las entradas con la etiqueta paseos o huerto, de 2 en enero a 9 en abril, escritos, y 2 en mayo, contados desde el diario.',
+        caption: 'Un contador cuenta tus entradas; una nota se escribe desde cualquier celda.',
+      },
+      paragraphs: [
+        'Cada periodo en el que escribiste cuenta tus entradas con una de las etiquetas, que mencionan a una de las personas o a alguien de uno de los grupos, cero cuando ninguna lo hace. Estas cuentas se ven en gris en la cuadrícula y no se escriben; cuentan en las puntuaciones y los gráficos como cualquier valor.',
+        'Un periodo sin ninguna entrada, como un año anterior a tu diario, toma una cuenta que escribes. Las entradas bloqueadas cuentan una vez desbloqueadas, y las cápsulas del tiempo selladas nunca. El repaso nunca pide un contador, y fusionar a dos personas mantiene sus contadores.',
+      ],
+    },
+    {
+      heading: 'Escribir sobre un elemento de un registro',
+      steps: [
+        'En un registro, pulsa el botón de nota de un elemento: indica cuántas entradas hablan de él.',
+        'Pulsa **Escribir sobre esto**, escribe y pulsa **Guardar la nota**.',
+      ],
+      paragraphs: [
+        'La entrada es una entrada privada de hoy, en el diario del ámbito si tiene uno. En el diario, enlaza de vuelta al elemento; **Desvincular** quita el enlace y conserva la entrada.',
+      ],
+    },
+    {
+      heading: 'Ponerse al día y escribir una reflexión',
+      steps: [
+        'En el repaso, abre los periodos anteriores aún vacíos y rellena lo que recuerdes.',
+        'Para partir de la última vez, pulsa **Copiar los valores del periodo anterior** junto a un periodo: cada campo vacío toma el valor del periodo anterior, para cambiarlo si hace falta.',
+        'Al final, pulsa **Escribir una reflexión**, cambia el texto de la plantilla **Balance de vida** y pulsa **Guardar la reflexión**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-reflection',
+        alt: 'El repaso: dos meses anteriores de felicidad aún vacíos, marzo y febrero, cada uno con un campo y Añadir una nota; después la Reflexión, con el texto de la plantilla Balance de vida listo para rellenar y Guardar la reflexión.',
+        caption: 'Recupera los meses que faltan y termina con una reflexión.',
+      },
+      paragraphs: [
+        'Los periodos anteriores llegan hasta enero del año pasado, 12 como mucho por indicador, el más reciente primero. La reflexión es una entrada privada de hoy, en tu diario predeterminado, con las etiquetas de la plantilla; sigue en la lista del repaso de hoy, y **Desvincular** conserva la entrada.',
+      ],
+    },
+    {
       heading: 'Mostrar las entradas de un ámbito',
       paragraphs: [
         'En la página de un ámbito, en **Entradas**, pulsa **Elegir el diario y las etiquetas** y elige un diario, etiquetas separadas por comas, o ambos. El ámbito muestra entonces tus últimas entradas de ese diario o con cualquiera de esas etiquetas, junto a sus indicadores, cada una abriéndose en el diario.',
@@ -273,7 +326,8 @@ const article: HelpArticle = {
   limits: [
     'Puedes tener hasta 50 ámbitos, 20 subámbitos y 100 indicadores en cada ámbito, y 50 escalas.',
     'Cada ámbito tiene hasta 20 registros, cada uno con hasta 30 campos y 5000 elementos.',
-    'Un valor tiene hasta 20 notas, una entrada es nota de 20 valores como mucho, y un ámbito muestra las entradas de un diario y de hasta 10 etiquetas.',
+    'Un valor o un elemento de un registro tiene hasta 20 notas, una entrada es nota de 20 valores y elementos como mucho, y un ámbito muestra las entradas de un diario y de hasta 10 etiquetas.',
+    'Un contador cuenta las entradas de hasta 10 etiquetas, 20 personas y 5 grupos, y el repaso de un día guarda hasta 20 reflexiones.',
   ],
 };
 

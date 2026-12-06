@@ -171,6 +171,10 @@ export const API_ERROR_MESSAGES = {
   LIFE_LOG_VALUE_INVALID: 'This value is not one the field takes',
   LIFE_ENTRY_LINK_NOT_FOUND: 'Note link not found',
   LIFE_ENTRY_LINK_LIMIT_REACHED: 'Note limit reached for this value or entry',
+  LIFE_COUNTER_SOURCE_REQUIRED: 'A counter counts the entries of at least one tag, person or group',
+  LIFE_COUNTER_COUNTED: 'This period has entries: the counter counts them itself',
+  LIFE_REFLECTION_LIMIT_REACHED: 'Reflection limit reached for this day',
+  LIFE_REFLECTION_NOT_FOUND: 'Reflection not found',
 
   // Imported calendars.
   CALENDAR_FILE_INVALID: 'This file is not a calendar (.ics)',

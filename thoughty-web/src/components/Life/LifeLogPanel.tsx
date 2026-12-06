@@ -3,13 +3,16 @@ import { useId, useState } from 'react';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import type { LifeLog, LifeLogItem, LifeLogItemDraft } from '../../services/api';
 import type { TranslationFunction } from '../../types';
+import type { Language } from '../../utils/translations';
 import { lifeWords } from './lifeCells';
 import LifeLogCards from './LifeLogCards';
 import LifeLogItemForm from './LifeLogItemForm';
+import LifeLogItemNotes from './LifeLogItemNotes';
 import LifeLogMatrixView from './LifeLogMatrixView';
 import LifeLogSettings from './LifeLogSettings';
 import LifeLogTable from './LifeLogTable';
 import { filterLogItems, groupLogItems, LIFE_LOG_STATUSES, LIFE_LOG_STATUS_KEYS, type LifeLogFilter } from './lifeLogs';
+import { useLifeEntryLinks } from './useLifeLinks';
 import { useLifeLogItems, type LifeLogActions } from './useLifeLogs';
 
 type LogView = 'table' | 'cards' | 'matrix';
@@ -21,6 +24,8 @@ const VIEWS: readonly { view: LogView; key: string; icon: string }[] = [
 
 interface LifeLogPanelProps {
   readonly log: LifeLog;
+  /** The area's diary, where an entry about an item goes; null for the default diary. */
+  readonly diaryId: number | null;
   readonly fieldLimit: number;
   readonly actions: LifeLogActions;
   readonly language: string;
@@ -32,10 +37,10 @@ interface LifeLogPanelProps {
 
 /**
  * One log: its items as a table, as cards or as the year × month matrix, narrowed to a status (the wishlist among
- * them) and grouped by a choice field (a bucket list by region); an item added or changed in its form; and the log's
- * settings. An archived log's items stay as they are.
+ * them) and grouped by a choice field (a bucket list by region); an item added or changed in its form; the entries
+ * written about an item, and a new one; and the log's settings. An archived log's items stay as they are.
  */
-function LifeLogPanel({ log, fieldLimit, actions, language, onReport, onDeleted, theme, t }: LifeLogPanelProps) {
+function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, onDeleted, theme, t }: LifeLogPanelProps) {
   const id = useId();
   const items = useLifeLogItems(log.id);
   const words = lifeWords(t);
@@ -46,6 +51,12 @@ function LifeLogPanel({ log, fieldLimit, actions, language, onReport, onDeleted,
   const [settings, setSettings] = useState(false);
   const [pendingItem, setPendingItem] = useState<LifeLogItem | null>(null);
   const [pendingLog, setPendingLog] = useState(false);
+  const [notesOf, setNotesOf] = useState<number | null>(null);
+  const links = useLifeEntryLinks();
+  const itemLinks = (links.data ?? []).filter((link) => link.logId === log.id);
+  const noteCounts = new Map<number, number>();
+  for (const link of itemLinks) if (link.logItemId !== null) noteCounts.set(link.logItemId, (noteCounts.get(link.logItemId) ?? 0) + 1);
+  const notesItem = (items.data?.items ?? []).find((item) => item.id === notesOf) ?? null;
   const choices = log.fields.filter((field) => field.type === 'choice');
   const groupField = choices.find((field) => String(field.id) === groupBy) ?? null;
   const editable = !log.archived;
@@ -65,6 +76,8 @@ function LifeLogPanel({ log, fieldLimit, actions, language, onReport, onDeleted,
     language,
     onEdit: editable ? (item: LifeLogItem) => setForm(item) : null,
     onDelete: editable ? setPendingItem : null,
+    onNotes: (item: LifeLogItem) => setNotesOf(item.id),
+    noteCounts,
     t,
   };
 
@@ -100,6 +113,20 @@ function LifeLogPanel({ log, fieldLimit, actions, language, onReport, onDeleted,
           language={language}
           onSubmit={(draft) => saveItem(draft, form === 'add' ? undefined : form)}
           onCancel={() => setForm(null)}
+          t={t}
+        />
+      )}
+
+      {notesItem && (
+        <LifeLogItemNotes
+          key={notesItem.id}
+          item={notesItem}
+          notes={itemLinks.filter((link) => link.logItemId === notesItem.id)}
+          diaryId={diaryId}
+          editable={editable}
+          language={language as Language}
+          onReport={onReport}
+          onClose={() => setNotesOf(null)}
           t={t}
         />
       )}

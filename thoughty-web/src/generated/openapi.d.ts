@@ -4132,7 +4132,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every entry written about a value of your metrics (notes on values), the latest period first */
+        /** Every entry written about a value of your metrics (notes on values) or about a log item, the latest first */
         get: operations["LifeLinksController_listLinks"];
         put?: never;
         post?: never;
@@ -4162,6 +4162,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/life/log-items/{id}/entry-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link one of your entries to a log item, as an entry about it (a trip, a book)
+         * @description Linking it again changes nothing. An item holds at most 20 entries, and an entry is about 20 values and items at most.
+         */
+        post: operations["LifeLinksController_linkItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/life/entry-links/{id}": {
         parameters: {
             query?: never;
@@ -4172,7 +4192,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Take a note’s link to a value away; the entry stays as it is */
+        /** Take an entry’s link to a value or a log item away; the entry stays as it is */
         delete: operations["LifeLinksController_unlink"];
         options?: never;
         head?: never;
@@ -4211,6 +4231,43 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/check-in/reflections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep one of your entries as the reflection of a day’s check-in
+         * @description An entry is one day’s reflection at most: keeping it again moves it to that day. A day keeps 20 at most.
+         */
+        post: operations["LifeLinksController_createReflection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/life/check-in/reflections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Let a check-in’s reflection go; the entry stays as it is */
+        delete: operations["LifeLinksController_deleteReflection"];
         options?: never;
         head?: never;
         patch?: never;
@@ -16435,6 +16492,9 @@ export interface components {
          *       "replacedByMetricId": null,
          *       "position": 0,
          *       "checkIn": true,
+         *       "counterTags": [],
+         *       "counterPersonIds": [],
+         *       "counterGroups": [],
          *       "archived": false,
          *       "valueCount": 24
          *     }
@@ -16454,7 +16514,7 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter";
             /**
              * @example month
              * @enum {string}
@@ -16521,6 +16581,21 @@ export interface components {
              * @example true
              */
             checkIn: boolean;
+            /**
+             * @description A counter’s tags; empty for the other types
+             * @example []
+             */
+            counterTags: string[];
+            /**
+             * @description A counter’s people; empty for the other types
+             * @example []
+             */
+            counterPersonIds: number[];
+            /**
+             * @description A counter’s groups of people; empty for the other types
+             * @example []
+             */
+            counterGroups: string[];
             /** @example false */
             archived: boolean;
             /**
@@ -16597,6 +16672,9 @@ export interface components {
          *           "replacedByMetricId": null,
          *           "position": 0,
          *           "checkIn": true,
+         *           "counterTags": [],
+         *           "counterPersonIds": [],
+         *           "counterGroups": [],
          *           "archived": false,
          *           "valueCount": 24
          *         }
@@ -16719,7 +16797,16 @@ export interface components {
          *       "startsOn": "2019-03-01",
          *       "endsOn": "2019-03-01",
          *       "eraId": 4,
-         *       "checkIn": true
+         *       "checkIn": true,
+         *       "counterTags": [
+         *         "friends"
+         *       ],
+         *       "counterPersonIds": [
+         *         4
+         *       ],
+         *       "counterGroups": [
+         *         "Family"
+         *       ]
          *     }
          */
         CreateLifeMetricDto: {
@@ -16729,7 +16816,7 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter";
             /**
              * @example month
              * @enum {string}
@@ -16790,10 +16877,31 @@ export interface components {
              */
             eraId?: number | null;
             /**
-             * @description Whether the periodic check-in asks for it (true unless turned off)
+             * @description Whether the periodic check-in asks for it (true unless turned off; never for a counter)
              * @example true
              */
             checkIn?: boolean;
+            /**
+             * @description A counter only: it counts the entries carrying one of these tags, as the journal writes them (trimmed, each once)
+             * @example [
+             *       "friends"
+             *     ]
+             */
+            counterTags?: string[];
+            /**
+             * @description A counter only: it counts the entries mentioning one of these people of yours
+             * @example [
+             *       4
+             *     ]
+             */
+            counterPersonIds?: number[];
+            /**
+             * @description A counter only: it counts the entries mentioning someone in one of these groups of your people (ignoring case)
+             * @example [
+             *       "Family"
+             *     ]
+             */
+            counterGroups?: string[];
         };
         /**
          * @example {
@@ -16801,7 +16909,8 @@ export interface components {
          *       "period": "2026-03",
          *       "value": 4,
          *       "text": null,
-         *       "notApplicable": false
+         *       "notApplicable": false,
+         *       "counted": false
          *     }
          */
         LifeValueResponseDto: {
@@ -16825,6 +16934,11 @@ export interface components {
             text: string | null;
             /** @example false */
             notApplicable: boolean;
+            /**
+             * @description A counter’s count of the period’s entries, worked out from them, not typed (read-only)
+             * @example false
+             */
+            counted: boolean;
         };
         /**
          * @example {
@@ -16834,7 +16948,8 @@ export interface components {
          *           "period": "2026-03",
          *           "value": 4,
          *           "text": null,
-         *           "notApplicable": false
+         *           "notApplicable": false,
+         *           "counted": false
          *         }
          *       ]
          *     }
@@ -16865,6 +16980,15 @@ export interface components {
          *       "endsOn": "2019-03-01",
          *       "eraId": 4,
          *       "checkIn": true,
+         *       "counterTags": [
+         *         "friends"
+         *       ],
+         *       "counterPersonIds": [
+         *         4
+         *       ],
+         *       "counterGroups": [
+         *         "Family"
+         *       ],
          *       "archived": true
          *     }
          */
@@ -16875,7 +16999,7 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type?: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text";
+            type?: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter";
             /**
              * @example month
              * @enum {string}
@@ -16936,10 +17060,31 @@ export interface components {
              */
             eraId?: number | null;
             /**
-             * @description Whether the periodic check-in asks for it (true unless turned off)
+             * @description Whether the periodic check-in asks for it (true unless turned off; never for a counter)
              * @example true
              */
             checkIn?: boolean;
+            /**
+             * @description A counter only: it counts the entries carrying one of these tags, as the journal writes them (trimmed, each once)
+             * @example [
+             *       "friends"
+             *     ]
+             */
+            counterTags?: string[];
+            /**
+             * @description A counter only: it counts the entries mentioning one of these people of yours
+             * @example [
+             *       4
+             *     ]
+             */
+            counterPersonIds?: number[];
+            /**
+             * @description A counter only: it counts the entries mentioning someone in one of these groups of your people (ignoring case)
+             * @example [
+             *       "Family"
+             *     ]
+             */
+            counterGroups?: string[];
             /** @description True archives the metric (its values are kept), false tracks it again */
             archived?: boolean;
         };
@@ -16963,6 +17108,15 @@ export interface components {
          *       "scaleId": 2,
          *       "endsOn": "2019-03-01",
          *       "checkIn": true,
+         *       "counterTags": [
+         *         "friends"
+         *       ],
+         *       "counterPersonIds": [
+         *         4
+         *       ],
+         *       "counterGroups": [
+         *         "Family"
+         *       ],
          *       "startsOn": "2019-03-01"
          *     }
          */
@@ -16973,7 +17127,7 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter";
             /**
              * @example month
              * @enum {string}
@@ -17023,10 +17177,31 @@ export interface components {
              */
             endsOn?: string | null;
             /**
-             * @description Whether the periodic check-in asks for it (true unless turned off)
+             * @description Whether the periodic check-in asks for it (true unless turned off; never for a counter)
              * @example true
              */
             checkIn?: boolean;
+            /**
+             * @description A counter only: it counts the entries carrying one of these tags, as the journal writes them (trimmed, each once)
+             * @example [
+             *       "friends"
+             *     ]
+             */
+            counterTags?: string[];
+            /**
+             * @description A counter only: it counts the entries mentioning one of these people of yours
+             * @example [
+             *       4
+             *     ]
+             */
+            counterPersonIds?: number[];
+            /**
+             * @description A counter only: it counts the entries mentioning someone in one of these groups of your people (ignoring case)
+             * @example [
+             *       "Family"
+             *     ]
+             */
+            counterGroups?: string[];
             /**
              * Format: date
              * @description The first day the new definition applies; the metric it succeeds ends the day before
@@ -17062,6 +17237,9 @@ export interface components {
          *         "replacedByMetricId": null,
          *         "position": 0,
          *         "checkIn": true,
+         *         "counterTags": [],
+         *         "counterPersonIds": [],
+         *         "counterGroups": [],
          *         "archived": false,
          *         "valueCount": 24
          *       },
@@ -17091,6 +17269,9 @@ export interface components {
          *         "replacedByMetricId": null,
          *         "position": 0,
          *         "checkIn": true,
+         *         "counterTags": [],
+         *         "counterPersonIds": [],
+         *         "counterGroups": [],
          *         "archived": false,
          *         "valueCount": 24
          *       }
@@ -17298,7 +17479,7 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter";
             /**
              * @example month
              * @enum {string}
@@ -18450,6 +18631,10 @@ export interface components {
          *       "metricName": "Happiness",
          *       "frequency": "month",
          *       "period": "2026-03",
+         *       "logItemId": null,
+         *       "logItemTitle": null,
+         *       "logId": null,
+         *       "logName": null,
          *       "areaId": 3,
          *       "areaName": "Health",
          *       "areaIcon": "🏃"
@@ -18470,20 +18655,43 @@ export interface components {
              * @example A long walk
              */
             entryTitle: string | null;
-            /** @example 12 */
-            metricId: number;
+            /**
+             * @description The metric whose value it is a note on; null for a link to a log item
+             * @example 12
+             */
+            metricId: number | null;
             /** @example Happiness */
-            metricName: string;
+            metricName: string | null;
             /**
              * @example month
-             * @enum {string}
+             * @enum {string|null}
              */
-            frequency: "day" | "week" | "month" | "quarter" | "year";
+            frequency: "day" | "week" | "month" | "quarter" | "year" | null;
             /**
-             * @description The period, named as its metric’s values are: `YYYY-MM-DD` for a day or a week (its Monday), `YYYY-MM`, `YYYY-Qn` or `YYYY`
+             * @description The period, named as its metric’s values are: `YYYY-MM-DD` for a day or a week (its Monday), `YYYY-MM`, `YYYY-Qn` or `YYYY`; null for a link to a log item
              * @example 2026-03
              */
-            period: string;
+            period: string | null;
+            /**
+             * @description The log item the entry is about; null for a note on a value
+             * @example null
+             */
+            logItemId: number | null;
+            /**
+             * @description The log item’s title
+             * @example null
+             */
+            logItemTitle: string | null;
+            /**
+             * @description The log the item is in
+             * @example null
+             */
+            logId: number | null;
+            /**
+             * @description The log’s name
+             * @example null
+             */
+            logName: string | null;
             /** @example 3 */
             areaId: number;
             /** @example Health */
@@ -18503,6 +18711,10 @@ export interface components {
          *           "metricName": "Happiness",
          *           "frequency": "month",
          *           "period": "2026-03",
+         *           "logItemId": null,
+         *           "logItemTitle": null,
+         *           "logId": null,
+         *           "logName": null,
          *           "areaId": 3,
          *           "areaName": "Health",
          *           "areaIcon": "🏃"
@@ -18511,7 +18723,7 @@ export interface components {
          *     }
          */
         LifeEntryLinkListResponseDto: {
-            /** @description Every entry written about a value, the latest period first; entries in the recycle bin are left out */
+            /** @description Every entry written about a value, the latest period first, then about a log item, the latest entry first; entries in the recycle bin are left out */
             links: components["schemas"]["LifeEntryLinkResponseDto"][];
         };
         /**
@@ -18526,6 +18738,18 @@ export interface components {
              * @example 2026-03
              */
             period: string;
+            /**
+             * @description One of your entries, out of the recycle bin
+             * @example 120
+             */
+            entryId: number;
+        };
+        /**
+         * @example {
+         *       "entryId": 120
+         *     }
+         */
+        CreateLifeItemEntryLinkDto: {
             /**
              * @description One of your entries, out of the recycle bin
              * @example 120
@@ -18596,6 +18820,36 @@ export interface components {
         };
         /**
          * @example {
+         *       "id": 4,
+         *       "day": "2026-12-06",
+         *       "entryId": 120,
+         *       "entryDate": "2026-12-06",
+         *       "entryTitle": "December check-in"
+         *     }
+         */
+        LifeCheckInReflectionResponseDto: {
+            /** @example 4 */
+            id: number;
+            /**
+             * @description The writer’s day of the check-in
+             * @example 2026-12-06
+             */
+            day: string;
+            /** @example 120 */
+            entryId: number;
+            /**
+             * @description The entry’s day
+             * @example 2026-12-06
+             */
+            entryDate: string;
+            /**
+             * @description The entry’s title; null for none, or while it is a sealed time capsule
+             * @example December check-in
+             */
+            entryTitle: string | null;
+        };
+        /**
+         * @example {
          *       "areas": [
          *         {
          *           "id": 3,
@@ -18644,6 +18898,9 @@ export interface components {
          *           "replacedByMetricId": null,
          *           "position": 0,
          *           "checkIn": true,
+         *           "counterTags": [],
+         *           "counterPersonIds": [],
+         *           "counterGroups": [],
          *           "archived": false,
          *           "valueCount": 24
          *         }
@@ -18654,7 +18911,8 @@ export interface components {
          *           "period": "2026-03",
          *           "value": 4,
          *           "text": null,
-         *           "notApplicable": false
+         *           "notApplicable": false,
+         *           "counted": false
          *         }
          *       ],
          *       "links": [
@@ -18667,9 +18925,22 @@ export interface components {
          *           "metricName": "Happiness",
          *           "frequency": "month",
          *           "period": "2026-03",
+         *           "logItemId": null,
+         *           "logItemTitle": null,
+         *           "logId": null,
+         *           "logName": null,
          *           "areaId": 3,
          *           "areaName": "Health",
          *           "areaIcon": "🏃"
+         *         }
+         *       ],
+         *       "reflections": [
+         *         {
+         *           "id": 4,
+         *           "day": "2026-12-06",
+         *           "entryId": 120,
+         *           "entryDate": "2026-12-06",
+         *           "entryTitle": "December check-in"
          *         }
          *       ]
          *     }
@@ -18683,6 +18954,26 @@ export interface components {
             values: components["schemas"]["LifeValueResponseDto"][];
             /** @description The entries written about those values */
             links: components["schemas"]["LifeEntryLinkResponseDto"][];
+            /** @description The reflections written at the end of a check-in on `today` */
+            reflections: components["schemas"]["LifeCheckInReflectionResponseDto"][];
+        };
+        /**
+         * @example {
+         *       "day": "2026-12-06",
+         *       "entryId": 120
+         *     }
+         */
+        CreateLifeCheckInReflectionDto: {
+            /**
+             * @description The writer’s day of the check-in (`YYYY-MM-DD`)
+             * @example 2026-12-06
+             */
+            day: string;
+            /**
+             * @description One of your entries, out of the recycle bin
+             * @example 120
+             */
+            entryId: number;
         };
         /**
          * @example {
@@ -20622,7 +20913,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "LIFE_AREA_NOT_FOUND" | "LIFE_AREA_NAME_TAKEN" | "LIFE_AREA_LIMIT_REACHED" | "LIFE_SUB_AREA_NOT_FOUND" | "LIFE_SUB_AREA_NAME_TAKEN" | "LIFE_SUB_AREA_LIMIT_REACHED" | "LIFE_METRIC_NOT_FOUND" | "LIFE_METRIC_NAME_TAKEN" | "LIFE_METRIC_LIMIT_REACHED" | "LIFE_METRIC_SCALE_INVALID" | "LIFE_METRIC_HAS_VALUES" | "LIFE_METRIC_VALUES_OUT_OF_RANGE" | "LIFE_METRIC_ARCHIVED" | "LIFE_ORDER_INVALID" | "LIFE_PERIOD_INVALID" | "LIFE_VALUE_OUT_OF_RANGE" | "LIFE_TEMPLATE_UNKNOWN" | "LIFE_SCALE_NOT_FOUND" | "LIFE_SCALE_NAME_TAKEN" | "LIFE_SCALE_LIMIT_REACHED" | "LIFE_DATES_INVALID" | "LIFE_METRIC_SUCCEEDED" | "LIFE_LOG_NOT_FOUND" | "LIFE_LOG_NAME_TAKEN" | "LIFE_LOG_LIMIT_REACHED" | "LIFE_LOG_ARCHIVED" | "LIFE_LOG_FIELD_NOT_FOUND" | "LIFE_LOG_FIELD_NAME_TAKEN" | "LIFE_LOG_FIELD_LIMIT_REACHED" | "LIFE_LOG_FIELD_HAS_VALUES" | "LIFE_LOG_ITEM_NOT_FOUND" | "LIFE_LOG_ITEM_LIMIT_REACHED" | "LIFE_LOG_VALUE_INVALID" | "LIFE_ENTRY_LINK_NOT_FOUND" | "LIFE_ENTRY_LINK_LIMIT_REACHED" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "LIFE_AREA_NOT_FOUND" | "LIFE_AREA_NAME_TAKEN" | "LIFE_AREA_LIMIT_REACHED" | "LIFE_SUB_AREA_NOT_FOUND" | "LIFE_SUB_AREA_NAME_TAKEN" | "LIFE_SUB_AREA_LIMIT_REACHED" | "LIFE_METRIC_NOT_FOUND" | "LIFE_METRIC_NAME_TAKEN" | "LIFE_METRIC_LIMIT_REACHED" | "LIFE_METRIC_SCALE_INVALID" | "LIFE_METRIC_HAS_VALUES" | "LIFE_METRIC_VALUES_OUT_OF_RANGE" | "LIFE_METRIC_ARCHIVED" | "LIFE_ORDER_INVALID" | "LIFE_PERIOD_INVALID" | "LIFE_VALUE_OUT_OF_RANGE" | "LIFE_TEMPLATE_UNKNOWN" | "LIFE_SCALE_NOT_FOUND" | "LIFE_SCALE_NAME_TAKEN" | "LIFE_SCALE_LIMIT_REACHED" | "LIFE_DATES_INVALID" | "LIFE_METRIC_SUCCEEDED" | "LIFE_LOG_NOT_FOUND" | "LIFE_LOG_NAME_TAKEN" | "LIFE_LOG_LIMIT_REACHED" | "LIFE_LOG_ARCHIVED" | "LIFE_LOG_FIELD_NOT_FOUND" | "LIFE_LOG_FIELD_NAME_TAKEN" | "LIFE_LOG_FIELD_LIMIT_REACHED" | "LIFE_LOG_FIELD_HAS_VALUES" | "LIFE_LOG_ITEM_NOT_FOUND" | "LIFE_LOG_ITEM_LIMIT_REACHED" | "LIFE_LOG_VALUE_INVALID" | "LIFE_ENTRY_LINK_NOT_FOUND" | "LIFE_ENTRY_LINK_LIMIT_REACHED" | "LIFE_COUNTER_SOURCE_REQUIRED" | "LIFE_COUNTER_COUNTED" | "LIFE_REFLECTION_LIMIT_REACHED" | "LIFE_REFLECTION_NOT_FOUND" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
         /**
          * @example {
          *       "statusCode": 401,
@@ -40375,6 +40666,9 @@ export interface operations {
                      *           "replacedByMetricId": null,
                      *           "position": 0,
                      *           "checkIn": true,
+                     *           "counterTags": [],
+                     *           "counterPersonIds": [],
+                     *           "counterGroups": [],
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }
@@ -40907,7 +41201,16 @@ export interface operations {
                  *       "startsOn": "2019-03-01",
                  *       "endsOn": "2019-03-01",
                  *       "eraId": 4,
-                 *       "checkIn": true
+                 *       "checkIn": true,
+                 *       "counterTags": [
+                 *         "friends"
+                 *       ],
+                 *       "counterPersonIds": [
+                 *         4
+                 *       ],
+                 *       "counterGroups": [
+                 *         "Family"
+                 *       ]
                  *     }
                  */
                 "application/json": components["schemas"]["CreateLifeMetricDto"];
@@ -40947,6 +41250,9 @@ export interface operations {
                      *       "replacedByMetricId": null,
                      *       "position": 0,
                      *       "checkIn": true,
+                     *       "counterTags": [],
+                     *       "counterPersonIds": [],
+                     *       "counterGroups": [],
                      *       "archived": false,
                      *       "valueCount": 24
                      *     }
@@ -41110,6 +41416,9 @@ export interface operations {
                      *           "replacedByMetricId": null,
                      *           "position": 0,
                      *           "checkIn": true,
+                     *           "counterTags": [],
+                     *           "counterPersonIds": [],
+                     *           "counterGroups": [],
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }
@@ -41201,7 +41510,8 @@ export interface operations {
                      *           "period": "2026-03",
                      *           "value": 4,
                      *           "text": null,
-                     *           "notApplicable": false
+                     *           "notApplicable": false,
+                     *           "counted": false
                      *         }
                      *       ]
                      *     }
@@ -41339,6 +41649,15 @@ export interface operations {
                  *       "endsOn": "2019-03-01",
                  *       "eraId": 4,
                  *       "checkIn": true,
+                 *       "counterTags": [
+                 *         "friends"
+                 *       ],
+                 *       "counterPersonIds": [
+                 *         4
+                 *       ],
+                 *       "counterGroups": [
+                 *         "Family"
+                 *       ],
                  *       "archived": true
                  *     }
                  */
@@ -41379,6 +41698,9 @@ export interface operations {
                      *       "replacedByMetricId": null,
                      *       "position": 0,
                      *       "checkIn": true,
+                     *       "counterTags": [],
+                     *       "counterPersonIds": [],
+                     *       "counterGroups": [],
                      *       "archived": false,
                      *       "valueCount": 24
                      *     }
@@ -41487,6 +41809,15 @@ export interface operations {
                  *       "scaleId": 2,
                  *       "endsOn": "2019-03-01",
                  *       "checkIn": true,
+                 *       "counterTags": [
+                 *         "friends"
+                 *       ],
+                 *       "counterPersonIds": [
+                 *         4
+                 *       ],
+                 *       "counterGroups": [
+                 *         "Family"
+                 *       ],
                  *       "startsOn": "2019-03-01"
                  *     }
                  */
@@ -41528,6 +41859,9 @@ export interface operations {
                      *         "replacedByMetricId": null,
                      *         "position": 0,
                      *         "checkIn": true,
+                     *         "counterTags": [],
+                     *         "counterPersonIds": [],
+                     *         "counterGroups": [],
                      *         "archived": false,
                      *         "valueCount": 24
                      *       },
@@ -41557,6 +41891,9 @@ export interface operations {
                      *         "replacedByMetricId": null,
                      *         "position": 0,
                      *         "checkIn": true,
+                     *         "counterTags": [],
+                     *         "counterPersonIds": [],
+                     *         "counterGroups": [],
                      *         "archived": false,
                      *         "valueCount": 24
                      *       }
@@ -41671,7 +42008,8 @@ export interface operations {
                      *       "period": "2026-03",
                      *       "value": 4,
                      *       "text": null,
-                     *       "notApplicable": false
+                     *       "notApplicable": false,
+                     *       "counted": false
                      *     }
                      */
                     "application/json": components["schemas"]["LifeValueResponseDto"];
@@ -43658,6 +43996,10 @@ export interface operations {
                      *           "metricName": "Happiness",
                      *           "frequency": "month",
                      *           "period": "2026-03",
+                     *           "logItemId": null,
+                     *           "logItemTitle": null,
+                     *           "logId": null,
+                     *           "logName": null,
                      *           "areaId": 3,
                      *           "areaName": "Health",
                      *           "areaIcon": "🏃"
@@ -43724,6 +44066,10 @@ export interface operations {
                      *       "metricName": "Happiness",
                      *       "frequency": "month",
                      *       "period": "2026-03",
+                     *       "logItemId": null,
+                     *       "logItemTitle": null,
+                     *       "logId": null,
+                     *       "logName": null,
                      *       "areaId": 3,
                      *       "areaName": "Health",
                      *       "areaIcon": "🏃"
@@ -43776,6 +44122,124 @@ export interface operations {
                      * @example {
                      *       "statusCode": 409,
                      *       "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLinksController_linkItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "entryId": 120
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateLifeItemEntryLinkDto"];
+            };
+        };
+        responses: {
+            /** @description The link */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 31,
+                     *       "entryId": 120,
+                     *       "entryDate": "2026-03-04",
+                     *       "entryTitle": "A long walk",
+                     *       "metricId": 12,
+                     *       "metricName": "Happiness",
+                     *       "frequency": "month",
+                     *       "period": "2026-03",
+                     *       "logItemId": null,
+                     *       "logItemTitle": null,
+                     *       "logId": null,
+                     *       "logName": null,
+                     *       "areaId": 3,
+                     *       "areaName": "Health",
+                     *       "areaIcon": "🏃"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeEntryLinkResponseDto"];
+                };
+            };
+            /** @description The limit is reached (`LIFE_ENTRY_LINK_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "The limit is reached (`LIFE_ENTRY_LINK_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Item not found (`LIFE_LOG_ITEM_NOT_FOUND`), or the entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Item not found (`LIFE_LOG_ITEM_NOT_FOUND`), or the entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The item’s log is archived (`LIFE_LOG_ARCHIVED`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The item’s log is archived (`LIFE_LOG_ARCHIVED`)",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
                      *     }
@@ -44007,6 +44471,9 @@ export interface operations {
                      *           "replacedByMetricId": null,
                      *           "position": 0,
                      *           "checkIn": true,
+                     *           "counterTags": [],
+                     *           "counterPersonIds": [],
+                     *           "counterGroups": [],
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }
@@ -44017,7 +44484,8 @@ export interface operations {
                      *           "period": "2026-03",
                      *           "value": 4,
                      *           "text": null,
-                     *           "notApplicable": false
+                     *           "notApplicable": false,
+                     *           "counted": false
                      *         }
                      *       ],
                      *       "links": [
@@ -44030,9 +44498,22 @@ export interface operations {
                      *           "metricName": "Happiness",
                      *           "frequency": "month",
                      *           "period": "2026-03",
+                     *           "logItemId": null,
+                     *           "logItemTitle": null,
+                     *           "logId": null,
+                     *           "logName": null,
                      *           "areaId": 3,
                      *           "areaName": "Health",
                      *           "areaIcon": "🏃"
+                     *         }
+                     *       ],
+                     *       "reflections": [
+                     *         {
+                     *           "id": 4,
+                     *           "day": "2026-12-06",
+                     *           "entryId": 120,
+                     *           "entryDate": "2026-12-06",
+                     *           "entryTitle": "December check-in"
                      *         }
                      *       ]
                      *     }
@@ -44052,6 +44533,157 @@ export interface operations {
                      *       "message": "A day that is not `YYYY-MM-DD` (`VALIDATION_FAILED`)",
                      *       "error": "Bad Request",
                      *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLinksController_createReflection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "day": "2026-12-06",
+                 *       "entryId": 120
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateLifeCheckInReflectionDto"];
+            };
+        };
+        responses: {
+            /** @description The reflection */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 4,
+                     *       "day": "2026-12-06",
+                     *       "entryId": 120,
+                     *       "entryDate": "2026-12-06",
+                     *       "entryTitle": "December check-in"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeCheckInReflectionResponseDto"];
+                };
+            };
+            /** @description A day that is not `YYYY-MM-DD` (`VALIDATION_FAILED`), or the limit is reached (`LIFE_REFLECTION_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A day that is not `YYYY-MM-DD` (`VALIDATION_FAILED`), or the limit is reached (`LIFE_REFLECTION_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "The entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLinksController_deleteReflection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reflection removed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description Reflection not found (`LIFE_REFLECTION_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Reflection not found (`LIFE_REFLECTION_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
                      *     }
                      */
                     "application/json": components["schemas"]["ApiErrorResponse"];

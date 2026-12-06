@@ -28,8 +28,10 @@ describe('UserDataExportService Life ERP', () => {
       metrics: [{ id: 12, name: 'Rest', type: 'rating', values: [{ periodStart: '2026-03-01', value: 0, notApplicable: false }] }],
     }];
     const scales = [{ id: 2, name: 'Quality', minValue: 1, maxValue: 5, labels: [{ value: 5, label: 'Excellent' }] }];
+    const reflections = [{ day: '2026-12-06', entryId: 40 }];
     entries.query.mockImplementation(async (sql: string) => {
       if (sql.includes('FROM life_areas a')) return areas;
+      if (sql.includes('FROM life_check_in_reflections')) return reflections;
       return sql.includes('FROM life_scales') ? scales : [];
     });
 
@@ -37,6 +39,7 @@ describe('UserDataExportService Life ERP', () => {
 
     expect(data.lifeErp).toEqual(areas);
     expect(data.lifeErpScales).toEqual(scales);
+    expect(data.lifeCheckInReflections).toEqual(reflections);
     const [[, parameters]] = entries.query.mock.calls.filter(([statement]) => String(statement).includes('FROM life_areas a'));
     expect(parameters).toEqual([1]);
   });
@@ -45,5 +48,6 @@ describe('UserDataExportService Life ERP', () => {
     const data = await build(emptyRepository()).downloadData(1);
     expect(data.lifeErp).toEqual([]);
     expect(data.lifeErpScales).toEqual([]);
+    expect(data.lifeCheckInReflections).toEqual([]);
   });
 });

@@ -12,6 +12,8 @@ import './LifeLogs.css';
 
 interface LifeLogsSectionProps {
   readonly areaId: number;
+  /** The area's diary, where an entry about an item goes; null for the default diary. */
+  readonly diaryId: number | null;
   readonly language: Language;
   /** Says what was done, or why it was not (a translation key). */
   readonly onReport: (outcome: string | null, done: string) => void;
@@ -24,7 +26,7 @@ interface LifeLogsSectionProps {
  * purchases. One log is open at a time, picked from the list; a new one starts with a name and gets its fields after.
  * Quiet mode leaves out how many items each holds.
  */
-function LifeLogsSection({ areaId, language, onReport, theme, t }: LifeLogsSectionProps) {
+function LifeLogsSection({ areaId, diaryId, language, onReport, theme, t }: LifeLogsSectionProps) {
   const logs = useLifeLogs(areaId);
   const actions = useLifeLogActions(areaId);
   const quiet = useQuietMode();
@@ -80,6 +82,7 @@ function LifeLogsSection({ areaId, language, onReport, theme, t }: LifeLogsSecti
         <LifeLogPanel
           key={open.id}
           log={open}
+          diaryId={diaryId}
           fieldLimit={logs.data.limits.fields}
           actions={actions}
           language={language}

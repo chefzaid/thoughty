@@ -4,7 +4,7 @@ import type { LifeMetric, LifeValue } from '../../services/api';
  * What a cell holds: a number (zero included, a choice's option key), a text metric's words, or not applicable. A
  * period without one has no data.
  */
-export type LifeCellValue = Pick<LifeValue, 'value' | 'text' | 'notApplicable'>;
+export type LifeCellValue = Pick<LifeValue, 'value' | 'text' | 'notApplicable'> & { readonly counted?: boolean };
 
 /** What a cell's text says: no data (empty, `-` or `?`), not applicable, a number, or nothing the app can read. */
 export type ParsedLifeValue =
@@ -55,7 +55,7 @@ function decimalsOf(value: number): number {
 
 /**
  * Why the metric cannot hold this number, or null when it can: a rating takes a whole value of its scale; a number or
- * a duration one within its range (a duration none below zero).
+ * a duration one within its range (a duration none below zero); a counter a whole count from zero.
  */
 export function checkLifeValue(metric: LifeMetric, value: number, format: (value: number) => string): LifeValueProblem | null {
   const { minValue: min, maxValue: max } = metric;
@@ -67,6 +67,8 @@ export function checkLifeValue(metric: LifeMetric, value: number, format: (value
       ? null
       : { key: 'lifeValueRatingRange', params: { min: format(low), max: format(high) } };
   }
+  // A counter counts whole entries, from zero
+  if (metric.type === 'counter' && (!Number.isInteger(value) || value < 0)) return { key: 'lifeValueCount' };
   if (decimalsOf(value) > MAX_DECIMALS) return { key: 'lifeValueTooPrecise', params: { count: MAX_DECIMALS } };
   if (metric.type === 'duration' && value < 0 && min === null) return { key: 'lifeValueAtLeast', params: { min: format(0) } };
   if (min !== null && max !== null && (value < min || value > max)) return { key: 'lifeValueBetween', params: { min: format(min), max: format(max) } };

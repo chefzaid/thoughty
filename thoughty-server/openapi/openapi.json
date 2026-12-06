@@ -24198,6 +24198,9 @@
                       "replacedByMetricId": null,
                       "position": 0,
                       "checkIn": true,
+                      "counterTags": [],
+                      "counterPersonIds": [],
+                      "counterGroups": [],
                       "archived": false,
                       "valueCount": 24
                     }
@@ -24796,7 +24799,16 @@
                 "startsOn": "2019-03-01",
                 "endsOn": "2019-03-01",
                 "eraId": 4,
-                "checkIn": true
+                "checkIn": true,
+                "counterTags": [
+                  "friends"
+                ],
+                "counterPersonIds": [
+                  4
+                ],
+                "counterGroups": [
+                  "Family"
+                ]
               }
             }
           }
@@ -24835,6 +24847,9 @@
                   "replacedByMetricId": null,
                   "position": 0,
                   "checkIn": true,
+                  "counterTags": [],
+                  "counterPersonIds": [],
+                  "counterGroups": [],
                   "archived": false,
                   "valueCount": 24
                 }
@@ -25010,6 +25025,9 @@
                       "replacedByMetricId": null,
                       "position": 0,
                       "checkIn": true,
+                      "counterTags": [],
+                      "counterPersonIds": [],
+                      "counterGroups": [],
                       "archived": false,
                       "valueCount": 24
                     }
@@ -25110,7 +25128,8 @@
                       "period": "2026-03",
                       "value": 4,
                       "text": null,
-                      "notApplicable": false
+                      "notApplicable": false,
+                      "counted": false
                     }
                   ]
                 }
@@ -25202,6 +25221,15 @@
                 "endsOn": "2019-03-01",
                 "eraId": 4,
                 "checkIn": true,
+                "counterTags": [
+                  "friends"
+                ],
+                "counterPersonIds": [
+                  4
+                ],
+                "counterGroups": [
+                  "Family"
+                ],
                 "archived": true
               }
             }
@@ -25241,6 +25269,9 @@
                   "replacedByMetricId": null,
                   "position": 0,
                   "checkIn": true,
+                  "counterTags": [],
+                  "counterPersonIds": [],
+                  "counterGroups": [],
                   "archived": false,
                   "valueCount": 24
                 }
@@ -25431,6 +25462,15 @@
                 "scaleId": 2,
                 "endsOn": "2019-03-01",
                 "checkIn": true,
+                "counterTags": [
+                  "friends"
+                ],
+                "counterPersonIds": [
+                  4
+                ],
+                "counterGroups": [
+                  "Family"
+                ],
                 "startsOn": "2019-03-01"
               }
             }
@@ -25471,6 +25511,9 @@
                     "replacedByMetricId": null,
                     "position": 0,
                     "checkIn": true,
+                    "counterTags": [],
+                    "counterPersonIds": [],
+                    "counterGroups": [],
                     "archived": false,
                     "valueCount": 24
                   },
@@ -25500,6 +25543,9 @@
                     "replacedByMetricId": null,
                     "position": 0,
                     "checkIn": true,
+                    "counterTags": [],
+                    "counterPersonIds": [],
+                    "counterGroups": [],
                     "archived": false,
                     "valueCount": 24
                   }
@@ -25634,7 +25680,8 @@
                   "period": "2026-03",
                   "value": 4,
                   "text": null,
-                  "notApplicable": false
+                  "notApplicable": false,
+                  "counted": false
                 }
               }
             }
@@ -27808,6 +27855,10 @@
                       "metricName": "Happiness",
                       "frequency": "month",
                       "period": "2026-03",
+                      "logItemId": null,
+                      "logItemTitle": null,
+                      "logId": null,
+                      "logName": null,
                       "areaId": 3,
                       "areaName": "Health",
                       "areaIcon": "🏃"
@@ -27839,7 +27890,7 @@
             "bearer": []
           }
         ],
-        "summary": "Every entry written about a value of your metrics (notes on values), the latest period first",
+        "summary": "Every entry written about a value of your metrics (notes on values) or about a log item, the latest first",
         "tags": [
           "Life ERP"
         ]
@@ -27890,6 +27941,10 @@
                   "metricName": "Happiness",
                   "frequency": "month",
                   "period": "2026-03",
+                  "logItemId": null,
+                  "logItemTitle": null,
+                  "logId": null,
+                  "logName": null,
                   "areaId": 3,
                   "areaName": "Health",
                   "areaIcon": "🏃"
@@ -27973,6 +28028,137 @@
         ]
       }
     },
+    "/api/life/log-items/{id}/entry-links": {
+      "post": {
+        "description": "Linking it again changes nothing. An item holds at most 20 entries, and an entry is about 20 values and items at most.",
+        "operationId": "LifeLinksController_linkItem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLifeItemEntryLinkDto"
+              },
+              "example": {
+                "entryId": 120
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeEntryLinkResponseDto"
+                },
+                "example": {
+                  "id": 31,
+                  "entryId": 120,
+                  "entryDate": "2026-03-04",
+                  "entryTitle": "A long walk",
+                  "metricId": 12,
+                  "metricName": "Happiness",
+                  "frequency": "month",
+                  "period": "2026-03",
+                  "logItemId": null,
+                  "logItemTitle": null,
+                  "logId": null,
+                  "logName": null,
+                  "areaId": 3,
+                  "areaName": "Health",
+                  "areaIcon": "🏃"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The limit is reached (`LIFE_ENTRY_LINK_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "The limit is reached (`LIFE_ENTRY_LINK_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item not found (`LIFE_LOG_ITEM_NOT_FOUND`), or the entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Item not found (`LIFE_LOG_ITEM_NOT_FOUND`), or the entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The item’s log is archived (`LIFE_LOG_ARCHIVED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "The item’s log is archived (`LIFE_LOG_ARCHIVED`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Link one of your entries to a log item, as an entry about it (a trip, a book)",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
     "/api/life/entry-links/{id}": {
       "delete": {
         "operationId": "LifeLinksController_unlink",
@@ -28038,7 +28224,7 @@
             "bearer": []
           }
         ],
-        "summary": "Take a note’s link to a value away; the entry stays as it is",
+        "summary": "Take an entry’s link to a value or a log item away; the entry stays as it is",
         "tags": [
           "Life ERP"
         ]
@@ -28212,6 +28398,9 @@
                       "replacedByMetricId": null,
                       "position": 0,
                       "checkIn": true,
+                      "counterTags": [],
+                      "counterPersonIds": [],
+                      "counterGroups": [],
                       "archived": false,
                       "valueCount": 24
                     }
@@ -28222,7 +28411,8 @@
                       "period": "2026-03",
                       "value": 4,
                       "text": null,
-                      "notApplicable": false
+                      "notApplicable": false,
+                      "counted": false
                     }
                   ],
                   "links": [
@@ -28235,9 +28425,22 @@
                       "metricName": "Happiness",
                       "frequency": "month",
                       "period": "2026-03",
+                      "logItemId": null,
+                      "logItemTitle": null,
+                      "logId": null,
+                      "logName": null,
                       "areaId": 3,
                       "areaName": "Health",
                       "areaIcon": "🏃"
+                    }
+                  ],
+                  "reflections": [
+                    {
+                      "id": 4,
+                      "day": "2026-12-06",
+                      "entryId": 120,
+                      "entryDate": "2026-12-06",
+                      "entryTitle": "December check-in"
                     }
                   ]
                 }
@@ -28283,6 +28486,174 @@
           }
         ],
         "summary": "What the periodic check-in fills: the metrics it asks for across your tracked areas, with their recent values and notes",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/check-in/reflections": {
+      "post": {
+        "description": "An entry is one day’s reflection at most: keeping it again moves it to that day. A day keeps 20 at most.",
+        "operationId": "LifeLinksController_createReflection",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLifeCheckInReflectionDto"
+              },
+              "example": {
+                "day": "2026-12-06",
+                "entryId": 120
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The reflection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeCheckInReflectionResponseDto"
+                },
+                "example": {
+                  "id": 4,
+                  "day": "2026-12-06",
+                  "entryId": 120,
+                  "entryDate": "2026-12-06",
+                  "entryTitle": "December check-in"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A day that is not `YYYY-MM-DD` (`VALIDATION_FAILED`), or the limit is reached (`LIFE_REFLECTION_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A day that is not `YYYY-MM-DD` (`VALIDATION_FAILED`), or the limit is reached (`LIFE_REFLECTION_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Keep one of your entries as the reflection of a day’s check-in",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/check-in/reflections/{id}": {
+      "delete": {
+        "operationId": "LifeLinksController_deleteReflection",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reflection removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Reflection not found (`LIFE_REFLECTION_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Reflection not found (`LIFE_REFLECTION_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Let a check-in’s reflection go; the entry stays as it is",
         "tags": [
           "Life ERP"
         ]
@@ -50305,7 +50676,8 @@
               "choice",
               "frequency",
               "trend",
-              "text"
+              "text",
+              "counter"
             ],
             "example": "rating"
           },
@@ -50401,6 +50773,30 @@
             "example": true,
             "description": "Whether the periodic check-in asks for it"
           },
+          "counterTags": {
+            "example": [],
+            "description": "A counter’s tags; empty for the other types",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "counterPersonIds": {
+            "example": [],
+            "description": "A counter’s people; empty for the other types",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "counterGroups": {
+            "example": [],
+            "description": "A counter’s groups of people; empty for the other types",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "archived": {
             "type": "boolean",
             "example": false
@@ -50432,6 +50828,9 @@
           "replacedByMetricId",
           "position",
           "checkIn",
+          "counterTags",
+          "counterPersonIds",
+          "counterGroups",
           "archived",
           "valueCount"
         ],
@@ -50461,6 +50860,9 @@
           "replacedByMetricId": null,
           "position": 0,
           "checkIn": true,
+          "counterTags": [],
+          "counterPersonIds": [],
+          "counterGroups": [],
           "archived": false,
           "valueCount": 24
         }
@@ -50571,6 +50973,9 @@
               "replacedByMetricId": null,
               "position": 0,
               "checkIn": true,
+              "counterTags": [],
+              "counterPersonIds": [],
+              "counterGroups": [],
               "archived": false,
               "valueCount": 24
             }
@@ -50721,7 +51126,8 @@
               "choice",
               "frequency",
               "trend",
-              "text"
+              "text",
+              "counter"
             ],
             "example": "rating"
           },
@@ -50815,7 +51221,40 @@
           "checkIn": {
             "type": "boolean",
             "example": true,
-            "description": "Whether the periodic check-in asks for it (true unless turned off)"
+            "description": "Whether the periodic check-in asks for it (true unless turned off; never for a counter)"
+          },
+          "counterTags": {
+            "example": [
+              "friends"
+            ],
+            "maxItems": 10,
+            "description": "A counter only: it counts the entries carrying one of these tags, as the journal writes them (trimmed, each once)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "counterPersonIds": {
+            "example": [
+              4
+            ],
+            "maxItems": 20,
+            "description": "A counter only: it counts the entries mentioning one of these people of yours",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "counterGroups": {
+            "example": [
+              "Family"
+            ],
+            "maxItems": 5,
+            "description": "A counter only: it counts the entries mentioning someone in one of these groups of your people (ignoring case)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -50843,7 +51282,16 @@
           "startsOn": "2019-03-01",
           "endsOn": "2019-03-01",
           "eraId": 4,
-          "checkIn": true
+          "checkIn": true,
+          "counterTags": [
+            "friends"
+          ],
+          "counterPersonIds": [
+            4
+          ],
+          "counterGroups": [
+            "Family"
+          ]
         }
       },
       "LifeValueResponseDto": {
@@ -50874,6 +51322,11 @@
           "notApplicable": {
             "type": "boolean",
             "example": false
+          },
+          "counted": {
+            "type": "boolean",
+            "example": false,
+            "description": "A counter’s count of the period’s entries, worked out from them, not typed (read-only)"
           }
         },
         "required": [
@@ -50881,14 +51334,16 @@
           "period",
           "value",
           "text",
-          "notApplicable"
+          "notApplicable",
+          "counted"
         ],
         "example": {
           "metricId": 12,
           "period": "2026-03",
           "value": 4,
           "text": null,
-          "notApplicable": false
+          "notApplicable": false,
+          "counted": false
         }
       },
       "LifeValueListResponseDto": {
@@ -50912,7 +51367,8 @@
               "period": "2026-03",
               "value": 4,
               "text": null,
-              "notApplicable": false
+              "notApplicable": false,
+              "counted": false
             }
           ]
         }
@@ -50936,7 +51392,8 @@
               "choice",
               "frequency",
               "trend",
-              "text"
+              "text",
+              "counter"
             ],
             "example": "rating"
           },
@@ -51030,7 +51487,40 @@
           "checkIn": {
             "type": "boolean",
             "example": true,
-            "description": "Whether the periodic check-in asks for it (true unless turned off)"
+            "description": "Whether the periodic check-in asks for it (true unless turned off; never for a counter)"
+          },
+          "counterTags": {
+            "example": [
+              "friends"
+            ],
+            "maxItems": 10,
+            "description": "A counter only: it counts the entries carrying one of these tags, as the journal writes them (trimmed, each once)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "counterPersonIds": {
+            "example": [
+              4
+            ],
+            "maxItems": 20,
+            "description": "A counter only: it counts the entries mentioning one of these people of yours",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "counterGroups": {
+            "example": [
+              "Family"
+            ],
+            "maxItems": 5,
+            "description": "A counter only: it counts the entries mentioning someone in one of these groups of your people (ignoring case)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "archived": {
             "type": "boolean",
@@ -51058,6 +51548,15 @@
           "endsOn": "2019-03-01",
           "eraId": 4,
           "checkIn": true,
+          "counterTags": [
+            "friends"
+          ],
+          "counterPersonIds": [
+            4
+          ],
+          "counterGroups": [
+            "Family"
+          ],
           "archived": true
         }
       },
@@ -51080,7 +51579,8 @@
               "choice",
               "frequency",
               "trend",
-              "text"
+              "text",
+              "counter"
             ],
             "example": "rating"
           },
@@ -51161,7 +51661,40 @@
           "checkIn": {
             "type": "boolean",
             "example": true,
-            "description": "Whether the periodic check-in asks for it (true unless turned off)"
+            "description": "Whether the periodic check-in asks for it (true unless turned off; never for a counter)"
+          },
+          "counterTags": {
+            "example": [
+              "friends"
+            ],
+            "maxItems": 10,
+            "description": "A counter only: it counts the entries carrying one of these tags, as the journal writes them (trimmed, each once)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "counterPersonIds": {
+            "example": [
+              4
+            ],
+            "maxItems": 20,
+            "description": "A counter only: it counts the entries mentioning one of these people of yours",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "counterGroups": {
+            "example": [
+              "Family"
+            ],
+            "maxItems": 5,
+            "description": "A counter only: it counts the entries mentioning someone in one of these groups of your people (ignoring case)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "startsOn": {
             "type": "string",
@@ -51196,6 +51729,15 @@
           "scaleId": 2,
           "endsOn": "2019-03-01",
           "checkIn": true,
+          "counterTags": [
+            "friends"
+          ],
+          "counterPersonIds": [
+            4
+          ],
+          "counterGroups": [
+            "Family"
+          ],
           "startsOn": "2019-03-01"
         }
       },
@@ -51250,6 +51792,9 @@
             "replacedByMetricId": null,
             "position": 0,
             "checkIn": true,
+            "counterTags": [],
+            "counterPersonIds": [],
+            "counterGroups": [],
             "archived": false,
             "valueCount": 24
           },
@@ -51279,6 +51824,9 @@
             "replacedByMetricId": null,
             "position": 0,
             "checkIn": true,
+            "counterTags": [],
+            "counterPersonIds": [],
+            "counterGroups": [],
             "archived": false,
             "valueCount": 24
           }
@@ -51544,7 +52092,8 @@
               "choice",
               "frequency",
               "trend",
-              "text"
+              "text",
+              "counter"
             ],
             "example": "rating"
           },
@@ -53266,10 +53815,13 @@
           },
           "metricId": {
             "type": "number",
-            "example": 12
+            "nullable": true,
+            "example": 12,
+            "description": "The metric whose value it is a note on; null for a link to a log item"
           },
           "metricName": {
             "type": "string",
+            "nullable": true,
             "example": "Happiness"
           },
           "frequency": {
@@ -53281,12 +53833,38 @@
               "quarter",
               "year"
             ],
+            "nullable": true,
             "example": "month"
           },
           "period": {
             "type": "string",
+            "nullable": true,
             "example": "2026-03",
-            "description": "The period, named as its metric’s values are: `YYYY-MM-DD` for a day or a week (its Monday), `YYYY-MM`, `YYYY-Qn` or `YYYY`"
+            "description": "The period, named as its metric’s values are: `YYYY-MM-DD` for a day or a week (its Monday), `YYYY-MM`, `YYYY-Qn` or `YYYY`; null for a link to a log item"
+          },
+          "logItemId": {
+            "type": "number",
+            "nullable": true,
+            "example": null,
+            "description": "The log item the entry is about; null for a note on a value"
+          },
+          "logItemTitle": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The log item’s title"
+          },
+          "logId": {
+            "type": "number",
+            "nullable": true,
+            "example": null,
+            "description": "The log the item is in"
+          },
+          "logName": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The log’s name"
           },
           "areaId": {
             "type": "number",
@@ -53311,6 +53889,10 @@
           "metricName",
           "frequency",
           "period",
+          "logItemId",
+          "logItemTitle",
+          "logId",
+          "logName",
           "areaId",
           "areaName",
           "areaIcon"
@@ -53324,6 +53906,10 @@
           "metricName": "Happiness",
           "frequency": "month",
           "period": "2026-03",
+          "logItemId": null,
+          "logItemTitle": null,
+          "logId": null,
+          "logName": null,
           "areaId": 3,
           "areaName": "Health",
           "areaIcon": "🏃"
@@ -53333,7 +53919,7 @@
         "type": "object",
         "properties": {
           "links": {
-            "description": "Every entry written about a value, the latest period first; entries in the recycle bin are left out",
+            "description": "Every entry written about a value, the latest period first, then about a log item, the latest entry first; entries in the recycle bin are left out",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LifeEntryLinkResponseDto"
@@ -53354,6 +53940,10 @@
               "metricName": "Happiness",
               "frequency": "month",
               "period": "2026-03",
+              "logItemId": null,
+              "logItemTitle": null,
+              "logId": null,
+              "logName": null,
               "areaId": 3,
               "areaName": "Health",
               "areaIcon": "🏃"
@@ -53381,6 +53971,22 @@
         ],
         "example": {
           "period": "2026-03",
+          "entryId": 120
+        }
+      },
+      "CreateLifeItemEntryLinkDto": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "number",
+            "example": 120,
+            "description": "One of your entries, out of the recycle bin"
+          }
+        },
+        "required": [
+          "entryId"
+        ],
+        "example": {
           "entryId": 120
         }
       },
@@ -53476,6 +54082,49 @@
           "hasMore": false
         }
       },
+      "LifeCheckInReflectionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 4
+          },
+          "day": {
+            "type": "string",
+            "example": "2026-12-06",
+            "description": "The writer’s day of the check-in"
+          },
+          "entryId": {
+            "type": "number",
+            "example": 120
+          },
+          "entryDate": {
+            "type": "string",
+            "example": "2026-12-06",
+            "description": "The entry’s day"
+          },
+          "entryTitle": {
+            "type": "string",
+            "nullable": true,
+            "example": "December check-in",
+            "description": "The entry’s title; null for none, or while it is a sealed time capsule"
+          }
+        },
+        "required": [
+          "id",
+          "day",
+          "entryId",
+          "entryDate",
+          "entryTitle"
+        ],
+        "example": {
+          "id": 4,
+          "day": "2026-12-06",
+          "entryId": 120,
+          "entryDate": "2026-12-06",
+          "entryTitle": "December check-in"
+        }
+      },
       "LifeCheckInResponseDto": {
         "type": "object",
         "properties": {
@@ -53506,13 +54155,21 @@
             "items": {
               "$ref": "#/components/schemas/LifeEntryLinkResponseDto"
             }
+          },
+          "reflections": {
+            "description": "The reflections written at the end of a check-in on `today`",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeCheckInReflectionResponseDto"
+            }
           }
         },
         "required": [
           "areas",
           "metrics",
           "values",
-          "links"
+          "links",
+          "reflections"
         ],
         "example": {
           "areas": [
@@ -53563,6 +54220,9 @@
               "replacedByMetricId": null,
               "position": 0,
               "checkIn": true,
+              "counterTags": [],
+              "counterPersonIds": [],
+              "counterGroups": [],
               "archived": false,
               "valueCount": 24
             }
@@ -53573,7 +54233,8 @@
               "period": "2026-03",
               "value": 4,
               "text": null,
-              "notApplicable": false
+              "notApplicable": false,
+              "counted": false
             }
           ],
           "links": [
@@ -53586,11 +54247,47 @@
               "metricName": "Happiness",
               "frequency": "month",
               "period": "2026-03",
+              "logItemId": null,
+              "logItemTitle": null,
+              "logId": null,
+              "logName": null,
               "areaId": 3,
               "areaName": "Health",
               "areaIcon": "🏃"
             }
+          ],
+          "reflections": [
+            {
+              "id": 4,
+              "day": "2026-12-06",
+              "entryId": 120,
+              "entryDate": "2026-12-06",
+              "entryTitle": "December check-in"
+            }
           ]
+        }
+      },
+      "CreateLifeCheckInReflectionDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "example": "2026-12-06",
+            "description": "The writer’s day of the check-in (`YYYY-MM-DD`)"
+          },
+          "entryId": {
+            "type": "number",
+            "example": 120,
+            "description": "One of your entries, out of the recycle bin"
+          }
+        },
+        "required": [
+          "day",
+          "entryId"
+        ],
+        "example": {
+          "day": "2026-12-06",
+          "entryId": 120
         }
       },
       "LifeCheckInReminderDto": {
@@ -56587,6 +57284,10 @@
           "LIFE_LOG_VALUE_INVALID",
           "LIFE_ENTRY_LINK_NOT_FOUND",
           "LIFE_ENTRY_LINK_LIMIT_REACHED",
+          "LIFE_COUNTER_SOURCE_REQUIRED",
+          "LIFE_COUNTER_COUNTED",
+          "LIFE_REFLECTION_LIMIT_REACHED",
+          "LIFE_REFLECTION_NOT_FOUND",
           "CALENDAR_FILE_INVALID",
           "CALENDAR_EVENT_LIMIT_REACHED",
           "PERSON_NOT_FOUND",

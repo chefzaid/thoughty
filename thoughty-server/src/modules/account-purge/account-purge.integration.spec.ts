@@ -121,6 +121,10 @@ describePostgres('PostgreSQL account purge', () => {
       `INSERT INTO life_check_in_reminders (user_id, enabled, push, delivery_hour, time_zone, next_send_at) VALUES ($1, TRUE, TRUE, 19, 'Europe/Paris', NOW())`,
       [userId],
     );
+    // An entry about a log item, a counter and a check-in's reflection (slice 8)
+    await dataSource.query('INSERT INTO life_entry_links (entry_id, log_item_id) VALUES ($1, $2)', [entryId, itemId]);
+    await dataSource.query(`INSERT INTO life_metrics (area_id, name, type, frequency, min_value, counter_tags) VALUES ($1, 'Runs', 'counter', 'month', 0, '{run}')`, [lifeAreaId]);
+    await dataSource.query(`INSERT INTO life_check_in_reflections (user_id, entry_id, day) VALUES ($1, $2, '2026-12-06')`, [userId, entryId]);
     await dataSource.query(
       `INSERT INTO calendar_events (user_id, uid, summary, all_day, start_date, end_date) VALUES ($1, 'trip@example', 'Trip', TRUE, '2026-01-02', '2026-01-03')`,
       [userId],
@@ -228,9 +232,10 @@ describePostgres('PostgreSQL account purge', () => {
       `SELECT (SELECT COUNT(*) FROM life_sub_areas)::int AS "subAreas", (SELECT COUNT(*) FROM life_metrics)::int AS metrics,
               (SELECT COUNT(*) FROM life_metric_values)::int AS "values", (SELECT COUNT(*) FROM life_logs)::int AS logs,
               (SELECT COUNT(*) FROM life_log_fields)::int AS fields, (SELECT COUNT(*) FROM life_log_items)::int AS items,
-              (SELECT COUNT(*) FROM life_log_item_values)::int AS "itemValues", (SELECT COUNT(*) FROM life_entry_links)::int AS notes`,
+              (SELECT COUNT(*) FROM life_log_item_values)::int AS "itemValues", (SELECT COUNT(*) FROM life_entry_links)::int AS notes,
+              (SELECT COUNT(*) FROM life_check_in_reflections)::int AS reflections`,
     );
-    expect(lifeLeft).toEqual({ subAreas: 1, metrics: 1, values: 1, logs: 1, fields: 1, items: 1, itemValues: 1, notes: 1 });
+    expect(lifeLeft).toEqual({ subAreas: 1, metrics: 2, values: 1, logs: 1, fields: 1, items: 1, itemValues: 1, notes: 2, reflections: 1 });
 
     // Nothing of the writer is left behind on what others own: their comment and the friend's
     // comment on the writer's entry, likes both ways, and votes on the writer's feature request.

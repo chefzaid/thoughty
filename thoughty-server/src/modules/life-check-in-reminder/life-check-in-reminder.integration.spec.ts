@@ -5,14 +5,18 @@ import {
   POSTGRES_SETUP_TIMEOUT_MS,
   type PostgresTestDatabase,
 } from '@/database/postgres-test-database.test-helpers';
-import { LifeArea, LifeCheckInReminder, LifeEntryLink, LifeMetric, LifeMetricValue, LifeSubArea, Setting, User } from '@/database/entities';
+import { LifeArea, LifeCheckInReflection, LifeCheckInReminder, LifeEntryLink, LifeLog, LifeLogField, LifeLogItem, LifeMetric, LifeMetricValue, LifeSubArea, Setting, User } from '@/database/entities';
 import type { RenderedEmail } from '@/modules/auth/services/email.service';
 import { ConfigService } from '@/modules/config';
 import { LifeAreasService } from '@/modules/life/life-areas.service';
+import { LifeCheckInReflectionsService } from '@/modules/life/life-check-in-reflections.service';
 import { LifeCheckInService } from '@/modules/life/life-check-in.service';
 import { LifeEntryLinksService } from '@/modules/life/life-entry-links.service';
+import { LifeLogItemsService } from '@/modules/life/life-log-items.service';
+import { LifeLogsService } from '@/modules/life/life-logs.service';
 import { LifeMetricsService } from '@/modules/life/life-metrics.service';
 import { LifeValuesService } from '@/modules/life/life-values.service';
+import { LifeCountersService } from '@/modules/life/life-counters';
 import { LifeCheckInReminderDeliveryService, LifeCheckInReminderPushChannel } from './life-check-in-reminder-delivery.service';
 import { LifeCheckInReminderService } from './life-check-in-reminder.service';
 
@@ -47,9 +51,11 @@ describePostgres('PostgreSQL check-in reminder', () => {
     const nestConfig = { get: (key: string, fallback?: string) => ({ UNSUBSCRIBE_SECRET: SECRET, FRONTEND_URL: 'https://thoughty.example.com' })[key] ?? fallback };
     areas = new LifeAreasService(dataSource.getRepository(LifeArea), dataSource.getRepository(LifeSubArea));
     metrics = new LifeMetricsService(dataSource.getRepository(LifeMetric), areas);
-    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics);
+    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric)));
+    const logs = new LifeLogsService(dataSource.getRepository(LifeLog), dataSource.getRepository(LifeLogField), areas);
+    const links = new LifeEntryLinksService(dataSource.getRepository(LifeEntryLink), metrics, new LifeLogItemsService(dataSource.getRepository(LifeLogItem), logs), logs);
     const checkIn = new LifeCheckInService(
-      dataSource.getRepository(LifeMetric), areas, metrics, values, new LifeEntryLinksService(dataSource.getRepository(LifeEntryLink), metrics),
+      dataSource.getRepository(LifeMetric), areas, metrics, values, links, new LifeCheckInReflectionsService(dataSource.getRepository(LifeCheckInReflection)),
     );
     reminders = new LifeCheckInReminderService(
       dataSource.getRepository(LifeCheckInReminder), dataSource.getRepository(User), emailService as never, pushDelivery as never, devices as never,

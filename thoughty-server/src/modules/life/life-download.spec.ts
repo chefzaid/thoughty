@@ -1,4 +1,4 @@
-import { collectLifeErpForDownload, collectLifeScalesForDownload } from './life-download';
+import { collectLifeCheckInReflectionsForDownload, collectLifeErpForDownload, collectLifeScalesForDownload } from './life-download';
 
 describe('collectLifeErpForDownload', () => {
   it('reads every area of the writer with its sub-areas, metrics and their values', async () => {
@@ -29,6 +29,19 @@ describe('collectLifeErpForDownload', () => {
     expect(sql).toContain("'value', COALESCE(iv.number_value, iv.choice_value)");
     expect(sql).toContain("'date', to_char(iv.date_value, 'YYYY-MM-DD')");
     expect(sql).toContain("'status', i.status");
+    expect(sql).toContain('FROM life_entry_links n WHERE n.log_item_id = i.id');
+  });
+
+  it('reads what each counter counts, and the reflections of the check-ins', async () => {
+    const runner = { query: jest.fn().mockResolvedValue([]) };
+
+    await collectLifeErpForDownload(runner, 7);
+    expect(runner.query.mock.calls[0][0]).toContain("'counterTags', m.counter_tags, 'counterPersonIds', m.counter_person_ids, 'counterGroups', m.counter_groups");
+
+    await expect(collectLifeCheckInReflectionsForDownload(runner, 7)).resolves.toEqual([]);
+    const [sql, parameters] = runner.query.mock.calls[1] as [string, unknown[]];
+    expect(sql).toContain('FROM life_check_in_reflections WHERE user_id = $1');
+    expect(parameters).toEqual([7]);
   });
 
   it('reads the writer’s scale presets by name', async () => {

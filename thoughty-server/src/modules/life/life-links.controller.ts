@@ -4,21 +4,25 @@ import { AuthenticatedUser, CurrentUser } from '@/common/decorators';
 import { SuccessResponseDto } from '@/common/dto';
 import { RequireFeature } from '@/common/feature-flags';
 import {
+  CreateLifeCheckInReflectionDto,
   CreateLifeEntryLinkDto,
+  CreateLifeItemEntryLinkDto,
   LifeAreaEntriesQueryDto,
   LifeAreaEntriesResponseDto,
   LifeCheckInQueryDto,
+  LifeCheckInReflectionResponseDto,
   LifeCheckInResponseDto,
   LifeEntryLinkListResponseDto,
   LifeEntryLinkResponseDto,
 } from './dto';
 import { LifeAreaEntriesService } from './life-area-entries.service';
+import { LifeCheckInReflectionsService } from './life-check-in-reflections.service';
 import { LifeCheckInService } from './life-check-in.service';
 import { LifeEntryLinksService } from './life-entry-links.service';
 
 /**
- * Life ERP's links to the journal and the check-in (ADR 0029 › Links and check-ins): entries written about a value, the
- * entries of an area's diary and tags, and what the periodic check-in asks for.
+ * Life ERP's links to the journal and the check-in (ADR 0029 › Links and check-ins): entries written about a value or a
+ * log item, the entries of an area's diary and tags, what the periodic check-in asks for and its reflections.
  */
 @ApiTags('Life ERP')
 @ApiBearerAuth()
@@ -29,10 +33,11 @@ export class LifeLinksController {
     private readonly links: LifeEntryLinksService,
     private readonly areaEntries: LifeAreaEntriesService,
     private readonly checkIn: LifeCheckInService,
+    private readonly reflections: LifeCheckInReflectionsService,
   ) {}
 
   @Get('entry-links')
-  @ApiOperation({ summary: 'Every entry written about a value of your metrics (notes on values), the latest period first' })
+  @ApiOperation({ summary: 'Every entry written about a value of your metrics (notes on values) or about a log item, the latest first' })
   @ApiResponse({ status: 200, description: 'The links', type: LifeEntryLinkListResponseDto })
   listLinks(@CurrentUser() user: AuthenticatedUser): Promise<LifeEntryLinkListResponseDto> {
     return this.links.list(user.userId);
@@ -56,8 +61,26 @@ export class LifeLinksController {
     return this.links.link(user.userId, id, dto);
   }
 
+  @Post('log-items/:id/entry-links')
+  @ApiOperation({
+    summary: 'Link one of your entries to a log item, as an entry about it (a trip, a book)',
+    description: 'Linking it again changes nothing. An item holds at most 20 entries, and an entry is about 20 values and items at most.',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiResponse({ status: 201, description: 'The link', type: LifeEntryLinkResponseDto })
+  @ApiResponse({ status: 400, description: 'The limit is reached (`LIFE_ENTRY_LINK_LIMIT_REACHED`)' })
+  @ApiResponse({ status: 404, description: 'Item not found (`LIFE_LOG_ITEM_NOT_FOUND`), or the entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)' })
+  @ApiResponse({ status: 409, description: 'The item’s log is archived (`LIFE_LOG_ARCHIVED`)' })
+  linkItem(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateLifeItemEntryLinkDto,
+  ): Promise<LifeEntryLinkResponseDto> {
+    return this.links.linkItem(user.userId, id, dto.entryId);
+  }
+
   @Delete('entry-links/:id')
-  @ApiOperation({ summary: 'Take a note’s link to a value away; the entry stays as it is' })
+  @ApiOperation({ summary: 'Take an entry’s link to a value or a log item away; the entry stays as it is' })
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Link removed', type: SuccessResponseDto })
   @ApiResponse({ status: 404, description: 'Link not found (`LIFE_ENTRY_LINK_NOT_FOUND`)' })
@@ -87,5 +110,26 @@ export class LifeLinksController {
   @ApiResponse({ status: 400, description: 'A day that is not `YYYY-MM-DD` (`VALIDATION_FAILED`)' })
   describeCheckIn(@CurrentUser() user: AuthenticatedUser, @Query() query: LifeCheckInQueryDto): Promise<LifeCheckInResponseDto> {
     return this.checkIn.describe(user.userId, query.today);
+  }
+
+  @Post('check-in/reflections')
+  @ApiOperation({
+    summary: 'Keep one of your entries as the reflection of a day’s check-in',
+    description: 'An entry is one day’s reflection at most: keeping it again moves it to that day. A day keeps 20 at most.',
+  })
+  @ApiResponse({ status: 201, description: 'The reflection', type: LifeCheckInReflectionResponseDto })
+  @ApiResponse({ status: 400, description: 'A day that is not `YYYY-MM-DD` (`VALIDATION_FAILED`), or the limit is reached (`LIFE_REFLECTION_LIMIT_REACHED`)' })
+  @ApiResponse({ status: 404, description: 'The entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)' })
+  createReflection(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateLifeCheckInReflectionDto): Promise<LifeCheckInReflectionResponseDto> {
+    return this.reflections.create(user.userId, dto);
+  }
+
+  @Delete('check-in/reflections/:id')
+  @ApiOperation({ summary: 'Let a check-in’s reflection go; the entry stays as it is' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiResponse({ status: 200, description: 'Reflection removed', type: SuccessResponseDto })
+  @ApiResponse({ status: 404, description: 'Reflection not found (`LIFE_REFLECTION_NOT_FOUND`)' })
+  deleteReflection(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseIntPipe) id: number): Promise<SuccessResponseDto> {
+    return this.reflections.delete(user.userId, id);
   }
 }

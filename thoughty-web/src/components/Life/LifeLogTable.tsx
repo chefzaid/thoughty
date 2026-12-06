@@ -12,6 +12,10 @@ interface LifeLogItemsViewProps {
   /** Null for an archived log, whose items stay as they are. */
   readonly onEdit: ((item: LifeLogItem) => void) | null;
   readonly onDelete: ((item: LifeLogItem) => void) | null;
+  /** Opens the entries written about an item. */
+  readonly onNotes: (item: LifeLogItem) => void;
+  /** How many entries are written about each item, by id. */
+  readonly noteCounts: ReadonlyMap<number, number>;
   readonly t: TranslationFunction;
 }
 
@@ -23,23 +27,32 @@ export function LifeLogValue({ text }: Readonly<{ text: string }>) {
   return <span className="privacy-text">{text}</span>;
 }
 
-/** The buttons to change or delete an item, named after it. */
-export function LifeLogItemActions({ item, onEdit, onDelete, t }: Readonly<{ item: LifeLogItem; onEdit: LifeLogItemsViewProps['onEdit']; onDelete: LifeLogItemsViewProps['onDelete']; t: TranslationFunction }>) {
-  if (!onEdit || !onDelete) return null;
+type ItemActionsProps = Pick<LifeLogItemsViewProps, 'onEdit' | 'onDelete' | 'onNotes' | 'noteCounts' | 't'> & { item: LifeLogItem };
+
+/** The buttons to open the entries about an item (with how many there are), and to change or delete it, named after it. */
+export function LifeLogItemActions({ item, onEdit, onDelete, onNotes, noteCounts, t }: Readonly<ItemActionsProps>) {
+  const count = noteCounts.get(item.id) ?? 0;
   return (
     <div className="life-card-actions">
-      <button type="button" className="life-icon-button" onClick={() => onEdit(item)} aria-label={t('lifeEditNamed', { name: item.title })} title={t('lifeEdit')}>
-        <span className="codicon codicon-edit" aria-hidden="true" />
+      <button type="button" className="life-icon-button life-item-notes-button" onClick={() => onNotes(item)} aria-label={t('lifeItemNotesLabel', { title: item.title, count })} title={t('lifeItemNotesTitle')}>
+        <span className="codicon codicon-note" aria-hidden="true" />{count > 0 && <span aria-hidden="true">{count}</span>}
       </button>
-      <button type="button" className="life-icon-button life-danger" onClick={() => onDelete(item)} aria-label={t('lifeDeleteNamed', { name: item.title })} title={t('lifeDelete')}>
-        <span className="codicon codicon-trash" aria-hidden="true" />
-      </button>
+      {onEdit && onDelete && (
+        <>
+          <button type="button" className="life-icon-button" onClick={() => onEdit(item)} aria-label={t('lifeEditNamed', { name: item.title })} title={t('lifeEdit')}>
+            <span className="codicon codicon-edit" aria-hidden="true" />
+          </button>
+          <button type="button" className="life-icon-button life-danger" onClick={() => onDelete(item)} aria-label={t('lifeDeleteNamed', { name: item.title })} title={t('lifeDelete')}>
+            <span className="codicon codicon-trash" aria-hidden="true" />
+          </button>
+        </>
+      )}
     </div>
   );
 }
 
 /** A log's items as a table: a row per item, a column for its days, its status and each field. */
-function LifeLogTable({ log, groups, words, language, onEdit, onDelete, t }: LifeLogItemsViewProps) {
+function LifeLogTable({ log, groups, words, language, onEdit, onDelete, onNotes, noteCounts, t }: LifeLogItemsViewProps) {
   return (
     <>
       {groups.map((group) => (
@@ -53,7 +66,7 @@ function LifeLogTable({ log, groups, words, language, onEdit, onDelete, t }: Lif
                   <th scope="col">{t('lifeLogItemDays')}</th>
                   <th scope="col">{t('lifeLogItemStatus')}</th>
                   {log.fields.map((field) => <th key={field.id} scope="col">{field.name}</th>)}
-                  {onEdit && <th scope="col"><span className="sr-only">{t('lifeLogItemActions')}</span></th>}
+                  <th scope="col"><span className="sr-only">{t('lifeLogItemActions')}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -63,7 +76,7 @@ function LifeLogTable({ log, groups, words, language, onEdit, onDelete, t }: Lif
                     <td className="life-log-days">{itemDaysText(item, language)}</td>
                     <td><span className={`life-log-status life-log-status--${item.status}`}>{t(LIFE_LOG_STATUS_KEYS[item.status])}</span></td>
                     {log.fields.map((field) => <td key={field.id} className={['money', 'number', 'rating', 'date'].includes(field.type) ? 'life-log-days' : undefined}><LifeLogValue text={fieldValueText(field, valueOf(item, field.id), words, language)} /></td>)}
-                    {onEdit && <td><LifeLogItemActions item={item} onEdit={onEdit} onDelete={onDelete} t={t} /></td>}
+                    <td><LifeLogItemActions item={item} onEdit={onEdit} onDelete={onDelete} onNotes={onNotes} noteCounts={noteCounts} t={t} /></td>
                   </tr>
                 ))}
               </tbody>

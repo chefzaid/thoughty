@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 
 import type { LifeMetric } from '../../services/api';
 import { heatClass, type LifeHeat } from './lifeHeat';
@@ -30,6 +30,10 @@ export interface GridCell {
   readonly readOut?: string;
   /** Where its value falls on the metric's scale, as a colour and a bar (none without a value or a scale). */
   readonly heat?: LifeHeat | null;
+  /** A counter's count of the period's entries: shown, not typed in, with its heat. */
+  readonly counted?: boolean;
+  /** How many notes (entries) are written about the value; marked in the cell when there are some. */
+  readonly noteCount?: number;
 }
 
 export interface GridRow {
@@ -57,6 +61,13 @@ interface LifeValueGridProps {
   /** Saves a cell's text; resolves to why it was refused, or null once saved. */
   readonly onSave: (cell: GridCell, text: string) => Promise<string | null>;
   readonly disabled?: boolean;
+  /**
+   * What is offered under the grid for the cell last used (its notes, and writing one), once a cell has had the focus:
+   * the next stop of Tab after the grid.
+   */
+  readonly cellTools?: (cell: GridCell) => ReactNode;
+  /** Read after the label of a cell with notes (Has notes). */
+  readonly notedLabel?: string;
 }
 
 /** The cell that takes Tab: the one asked for if it is typed in, or else the first that is. */
@@ -78,22 +89,32 @@ const MOVES: Record<GridMove, [number, number]> = { up: [-1, 0], down: [1, 0], l
  * cell, marked, with why under the table. Periods outside a metric's dates, and the values of the metric it succeeds,
  * are shown greyed and are not typed in. A value on a scale takes its heatmap colour and bar.
  */
-function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled = false }: LifeValueGridProps) {
+function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled = false, cellTools, notedLabel }: LifeValueGridProps) {
   const [active, setActive] = useState<[number, number]>([0, 0]);
+  const [used, setUsed] = useState(false);
   const [problem, setProblem] = useState<{ row: number; col: number; text: string } | null>(null);
   const inputs = useRef(new Map<string, HTMLInputElement>());
   const id = useId();
   const errorId = `${id}-error`;
+  const notedId = `${id}-noted`;
   // Rows or columns gone since (a metric archived, say): the last cell left takes Tab; a cell shown, not typed in (an
   // earlier definition's value, a period not tracked), passes Tab on to the first cell that is typed in
   const [activeRow, activeCol] = tabCell(rows, Math.min(active[0], rows.length - 1), Math.min(active[1], columns.length - 1));
 
+  /** Moves to the next cell typed in that way, over the cells shown but not typed in (a counter's counts, say). */
   const move = (row: number, col: number, direction: GridMove): boolean => {
     const [rowStep, colStep] = MOVES[direction];
-    const target = inputs.current.get(`${row + rowStep}:${col + colStep}`);
-    target?.focus();
-    return target !== undefined;
+    const span = Math.max(rows.length, columns.length);
+    for (let step = 1; step <= span; step += 1) {
+      const target = inputs.current.get(`${row + rowStep * step}:${col + colStep * step}`);
+      if (target) {
+        target.focus();
+        return true;
+      }
+    }
+    return false;
   };
+  const usedCell = used ? rows[activeRow]?.cells[activeCol] : null;
 
   const commit = async (row: number, col: number, cell: GridCell, text: string): Promise<boolean> => {
     const refused = await onSave(cell, text);
@@ -123,16 +144,18 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
                 <th scope="row" abbr={row.fullHeader} title={row.fullHeader}>{row.header}</th>
                 {row.cells.map((cell, colIndex) => {
                   if (!cell) return <td key={`none-${columns[colIndex]?.key}`} className="life-grid-none" />;
+                  const noted = (cell.noteCount ?? 0) > 0 ? 'life-grid-noted' : null;
                   if (cell.readOnly) {
+                    const kind = cell.counted ? ['life-grid-counted', cell.heat && heatClass(cell.heat)] : [cell.saved ? 'life-grid-earlier' : 'life-grid-outside'];
                     return (
-                      <td key={cell.period + cell.metric.id} className={cell.saved ? 'life-grid-earlier' : 'life-grid-outside'} title={cell.hint ?? cell.note}>
+                      <td key={cell.period + cell.metric.id} className={[...kind, noted].filter(Boolean).join(' ')} title={cell.hint ?? cell.note}>
                         <span className="sr-only">{cell.readOut}</span>
                         <span className="privacy-text" aria-hidden="true">{cell.saved}</span>
                       </td>
                     );
                   }
                   const invalid = problem?.row === rowIndex && problem.col === colIndex;
-                  const className = [cell.outside && 'life-grid-outside', cell.heat && heatClass(cell.heat)].filter(Boolean).join(' ');
+                  const className = [cell.outside && 'life-grid-outside', cell.heat && heatClass(cell.heat), noted].filter(Boolean).join(' ');
                   return (
                     <td key={cell.period + cell.metric.id} className={className || undefined}>
                       <LifeValueCell
@@ -140,7 +163,7 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
                         label={cell.label}
                         hint={cell.outside ? [cell.hint, cell.note].filter(Boolean).join(' · ') : cell.hint}
                         words={cell.words}
-                        describedBy={cell.describedBy}
+                        describedBy={[noted && notedLabel && notedId, cell.describedBy].filter(Boolean).join(' ') || undefined}
                         active={activeRow === rowIndex && activeCol === colIndex}
                         disabled={disabled}
                         errorId={invalid ? errorId : undefined}
@@ -149,7 +172,10 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
                           if (input) inputs.current.set(key, input);
                           else inputs.current.delete(key);
                         }}
-                        onFocus={() => setActive([rowIndex, colIndex])}
+                        onFocus={() => {
+                          setActive([rowIndex, colIndex]);
+                          setUsed(true);
+                        }}
                         onMove={(direction) => move(rowIndex, colIndex, direction)}
                         onCommit={(text) => commit(rowIndex, colIndex, cell, text)}
                         onRevert={() => invalid && setProblem(null)}
@@ -163,6 +189,8 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
         </table>
       </div>
       <p id={errorId} className="life-error life-grid-error" role="alert">{problem?.text}</p>
+      {notedLabel && <span id={notedId} className="sr-only">{notedLabel}</span>}
+      {cellTools && usedCell && cellTools(usedCell)}
     </>
   );
 }

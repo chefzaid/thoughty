@@ -2,7 +2,7 @@ import { fieldValueText, itemDaysText, LIFE_LOG_STATUS_KEYS, valueOf } from './l
 import { LifeLogItemActions, LifeLogValue, type LifeLogItemsViewProps } from './LifeLogTable';
 
 /** A log's items as cards: the title, the days and status, then each field it fills with its name. */
-function LifeLogCards({ log, groups, words, language, onEdit, onDelete, t }: LifeLogItemsViewProps) {
+function LifeLogCards({ log, groups, words, language, onEdit, onDelete, onNotes, noteCounts, t }: LifeLogItemsViewProps) {
   return (
     <>
       {groups.map((group) => (
@@ -13,7 +13,7 @@ function LifeLogCards({ log, groups, words, language, onEdit, onDelete, t }: Lif
               <li key={item.id} className="life-log-card">
                 <div className="life-log-card-head">
                   <p className="life-metric-name privacy-text">{item.title}</p>
-                  <LifeLogItemActions item={item} onEdit={onEdit} onDelete={onDelete} t={t} />
+                  <LifeLogItemActions item={item} onEdit={onEdit} onDelete={onDelete} onNotes={onNotes} noteCounts={noteCounts} t={t} />
                 </div>
                 <p className="life-muted">
                   <span className={`life-log-status life-log-status--${item.status}`}>{t(LIFE_LOG_STATUS_KEYS[item.status])}</span>

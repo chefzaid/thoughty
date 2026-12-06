@@ -8,15 +8,19 @@ import {
   POSTGRES_SETUP_TIMEOUT_MS,
   type PostgresTestDatabase,
 } from '@/database/postgres-test-database.test-helpers';
-import { LifeArea, LifeEntryLink, LifeMetric, LifeMetricValue, LifeSubArea, User } from '@/database/entities';
+import { LifeArea, LifeCheckInReflection, LifeEntryLink, LifeLog, LifeLogField, LifeLogItem, LifeMetric, LifeMetricValue, LifeSubArea, User } from '@/database/entities';
 import { LIFE_ENTRY_LINK_LIMIT } from './dto';
 import { LifeAreaEntriesService } from './life-area-entries.service';
 import { LifeAreasService } from './life-areas.service';
+import { LifeCheckInReflectionsService } from './life-check-in-reflections.service';
 import { LifeCheckInService } from './life-check-in.service';
 import { collectLifeErpForDownload } from './life-download';
 import { LifeEntryLinksService } from './life-entry-links.service';
+import { LifeLogItemsService } from './life-log-items.service';
+import { LifeLogsService } from './life-logs.service';
 import { LifeMetricsService } from './life-metrics.service';
 import { LifeValuesService } from './life-values.service';
+import { LifeCountersService } from './life-counters';
 
 describePostgres('PostgreSQL Life ERP links and check-ins', () => {
   let database: PostgresTestDatabase;
@@ -27,6 +31,9 @@ describePostgres('PostgreSQL Life ERP links and check-ins', () => {
   let links: LifeEntryLinksService;
   let areaEntries: LifeAreaEntriesService;
   let checkIn: LifeCheckInService;
+  let logs: LifeLogsService;
+  let items: LifeLogItemsService;
+  let reflections: LifeCheckInReflectionsService;
   let writerId: number;
   let otherId: number;
 
@@ -35,10 +42,13 @@ describePostgres('PostgreSQL Life ERP links and check-ins', () => {
     dataSource = database.dataSource;
     areas = new LifeAreasService(dataSource.getRepository(LifeArea), dataSource.getRepository(LifeSubArea));
     metrics = new LifeMetricsService(dataSource.getRepository(LifeMetric), areas);
-    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics);
-    links = new LifeEntryLinksService(dataSource.getRepository(LifeEntryLink), metrics);
+    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric)));
+    logs = new LifeLogsService(dataSource.getRepository(LifeLog), dataSource.getRepository(LifeLogField), areas);
+    items = new LifeLogItemsService(dataSource.getRepository(LifeLogItem), logs);
+    links = new LifeEntryLinksService(dataSource.getRepository(LifeEntryLink), metrics, items, logs);
+    reflections = new LifeCheckInReflectionsService(dataSource.getRepository(LifeCheckInReflection));
     areaEntries = new LifeAreaEntriesService(dataSource.getRepository(LifeArea), areas);
-    checkIn = new LifeCheckInService(dataSource.getRepository(LifeMetric), areas, metrics, values, links);
+    checkIn = new LifeCheckInService(dataSource.getRepository(LifeMetric), areas, metrics, values, links, reflections);
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });
 
@@ -151,7 +161,7 @@ describePostgres('PostgreSQL Life ERP links and check-ins', () => {
     const described = await checkIn.describe(writerId, '2026-12-31');
     expect(described.areas.map((area) => area.name)).toEqual(['Life', 'Health']);
     expect(described.metrics.map((metric) => metric.name)).toEqual(['Happiness', 'Sleep', 'Weight', 'Smoking']);
-    expect(described.values).toEqual([{ metricId: happiness.id, period: '2025-12', value: 4, text: null, notApplicable: false }]);
+    expect(described.values).toEqual([{ metricId: happiness.id, period: '2025-12', value: 4, text: null, notApplicable: false, counted: false }]);
     expect(described.links.map((link) => link.period)).toEqual(['2025-12']);
 
     // 31 December 2026 is a Thursday: the day, the month and the year end; Smoking ended with 2021

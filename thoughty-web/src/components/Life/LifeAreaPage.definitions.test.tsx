@@ -23,9 +23,9 @@ describe('LifeAreaPage: scale presets, dates and succession', () => {
     service.current = life;
     life.area.mockResolvedValue(ok(detailOf([old, happiness, commute])));
     life.values.mockResolvedValue(valuesOf([
-      { metricId: 5, period: '2026-01', value: 8, text: null, notApplicable: false },
-      { metricId: 6, period: '2026-04', value: 4, text: null, notApplicable: false },
-      { metricId: 7, period: '2023', value: 12, text: null, notApplicable: false },
+      { metricId: 5, period: '2026-01', value: 8, text: null, notApplicable: false, counted: false },
+      { metricId: 6, period: '2026-04', value: 4, text: null, notApplicable: false, counted: false },
+      { metricId: 7, period: '2023', value: 12, text: null, notApplicable: false, counted: false },
     ]));
     life.scales.mockResolvedValue(ok({ scales: [quality], limit: 50 }));
     life.list.mockResolvedValue(ok({ lifeEras: [era], limit: 100 }));

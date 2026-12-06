@@ -36,8 +36,8 @@ const TYPES = Object.keys(LIFE_TYPE_KEYS) as MetricFields['type'][];
 const FREQUENCIES = Object.keys(FREQUENCY_KEYS) as MetricFields['frequency'][];
 
 /**
- * A metric's settings: its name, type (a rating, a number, a duration, yes or no, a choice, how often, a trend or a
- * text) with what the type needs, how often it is tracked (each day, week, month, quarter or year), its sub-area,
+ * A metric's settings: its name, type (a rating, a number, a duration, yes or no, a choice, how often, a trend, a text
+ * or a counter of entries) with what the type needs, how often it is tracked (each day, week, month, quarter or year), its sub-area,
  * which way is better, its help text and when it is tracked; a rating may follow one of the writer's scale presets.
  * Once values are recorded, the type, the frequency and a duration's unit stay as they are (ADR 0029): redefining the
  * metric makes a new one that succeeds it from a chosen day, with every field open again.
@@ -165,10 +165,12 @@ function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras 
             onChange={(event) => set('helpText', event.target.value)}
           />
         </label>
-        <label className="life-check life-field--full">
-          <input type="checkbox" checked={fields.checkIn} onChange={(event) => set('checkIn', event.target.checked)} />
-          <span>{t('lifeMetricCheckIn')}</span>
-        </label>
+        {fields.type === 'counter' ? <p className="life-muted">{t('lifeCounterNoCheckIn')}</p> : (
+          <label className="life-check life-field--full">
+            <input type="checkbox" checked={fields.checkIn} onChange={(event) => set('checkIn', event.target.checked)} />
+            <span>{t('lifeMetricCheckIn')}</span>
+          </label>
+        )}
         {redefine ? (
           <label className="life-field" htmlFor={`${id}-from`}>
             <span>{t('lifeRedefineFrom')}</span>

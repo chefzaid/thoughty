@@ -9,14 +9,15 @@ export type LifeAreaEntries = Schemas['LifeAreaEntriesResponseDto'];
 export type LifeCheckIn = Schemas['LifeCheckInResponseDto'];
 export type LifeCheckInReminder = Schemas['LifeCheckInReminderDto'];
 export type LifeCheckInReminderChanges = Schemas['UpdateLifeCheckInReminderDto'];
+export type LifeCheckInReflection = Schemas['LifeCheckInReflectionResponseDto'];
 type Success = Schemas['SuccessResponseDto'];
 
 const json = (body: unknown) => ({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 /**
  * Life tracking's links to the journal and its check-in (ADR 0029 › Links and check-ins): entries written about a value
- * (notes), the entries of an area's diary and tags, what the check-in asks for, and its reminder. Errors are translation
- * keys, or the API's coded reason.
+ * or a log item (notes), the entries of an area's diary and tags, what the check-in asks for, its reflections and its
+ * reminder. Errors are translation keys, or the API's coded reason.
  */
 export const createLifeLinkService = (authFetch: AuthFetchFunction) => ({
   /** Every note on a value, the latest period first. */
@@ -26,6 +27,10 @@ export const createLifeLinkService = (authFetch: AuthFetchFunction) => ({
   /** Links one of the writer's entries to a period of a metric, as a note on its value. */
   linkEntry(metricId: number, period: string, entryId: number): Promise<ServiceResult<LifeEntryLink>> {
     return requestJson(authFetch(`/api/life/metrics/${metricId}/entry-links`, { method: 'POST', ...json({ period, entryId }) }), 'lifeNoteSaveFailed');
+  },
+  /** Links one of the writer's entries to a log item, as an entry about it. */
+  linkItemEntry(itemId: number, entryId: number): Promise<ServiceResult<LifeEntryLink>> {
+    return requestJson(authFetch(`/api/life/log-items/${itemId}/entry-links`, { method: 'POST', ...json({ entryId }) }), 'lifeNoteSaveFailed');
   },
   unlinkEntry(id: number): Promise<ServiceResult<Success>> {
     return requestJson(authFetch(`/api/life/entry-links/${id}`, { method: 'DELETE' }), 'lifeNoteUnlinkFailed');
@@ -37,6 +42,14 @@ export const createLifeLinkService = (authFetch: AuthFetchFunction) => ({
   /** What the check-in fills on the writer's day `today`. */
   checkIn(today: string): Promise<ServiceResult<LifeCheckIn>> {
     return requestJson(authFetch(`/api/life/check-in?${new URLSearchParams({ today })}`), 'lifeLoadFailed');
+  },
+  /** Keeps one of the writer's entries as the reflection of the check-in of `day`. */
+  keepReflection(day: string, entryId: number): Promise<ServiceResult<LifeCheckInReflection>> {
+    return requestJson(authFetch('/api/life/check-in/reflections', { method: 'POST', ...json({ day, entryId }) }), 'lifeReflectionSaveFailed');
+  },
+  /** Lets a reflection go; the entry stays. */
+  dropReflection(id: number): Promise<ServiceResult<Success>> {
+    return requestJson(authFetch(`/api/life/check-in/reflections/${id}`, { method: 'DELETE' }), 'lifeReflectionRemoveFailed');
   },
   reminder(): Promise<ServiceResult<LifeCheckInReminder>> {
     return requestJson(authFetch('/api/life/check-in/reminder'), 'lifeCheckInReminderLoadFailed');

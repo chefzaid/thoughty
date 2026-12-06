@@ -7,7 +7,7 @@ import { monthOfPeriod, periodOfDay, periodsFrom, shiftPeriod, yearOfPeriod } fr
 import { hasAverage, hasScores, hasShares, lifeMetricStats, sameScale } from './lifeStats';
 import { lifeCellKey } from './lifeValues';
 
-const value = (metricId: number, period: string, number: number | null, notApplicable = false): LifeValue => ({ metricId, period, value: number, text: null, notApplicable });
+const value = (metricId: number, period: string, number: number | null, notApplicable = false): LifeValue => ({ metricId, period, value: number, text: null, notApplicable, counted: false });
 const mapOf = (values: LifeValue[]) => new Map(values.map((each) => [lifeCellKey(each.metricId, each.period), each]));
 
 describe('lifeSequence', () => {

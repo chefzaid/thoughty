@@ -10,11 +10,11 @@ import {
 } from '@/database/entities';
 import { EndsOnResponse, EraIdResponse, LifeDateProperty, LifeEraProperty, StartsOnResponse } from './life-dates';
 import { isSet, optionalText, trim } from './life-text';
-import { LifeAreaResponseDto, LifeSubAreaResponseDto } from './life-areas.dto';
+import { areaTags, LIFE_AREA_TAG_LIMIT, LIFE_AREA_TAG_MAX_LENGTH, LifeAreaResponseDto, LifeSubAreaResponseDto } from './life-areas.dto';
 
-/** The metric types built so far (ADR 0029); the database already takes the others the epic plans (counters, formulas). */
+/** The metric types built so far (ADR 0029); the database already takes the others the epic plans (formulas). */
 export const LIFE_METRIC_API_TYPES = [
-  'rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text',
+  'rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter',
 ] as const satisfies readonly LifeMetricType[];
 export type LifeMetricApiType = (typeof LIFE_METRIC_API_TYPES)[number];
 /** One value a day, a week (starting on Monday), a month, a quarter or a year. */
@@ -44,6 +44,10 @@ export const LIFE_METRIC_NAME_MAX_LENGTH = 80;
 export const LIFE_METRIC_HELP_MAX_LENGTH = 500;
 export const LIFE_METRIC_UNIT_MAX_LENGTH = 20;
 export const LIFE_METRIC_LABEL_MAX_LENGTH = 40;
+/** How many tags, people and groups of people a counter counts the entries of, at most. */
+export const LIFE_COUNTER_LIMITS = { tags: LIFE_AREA_TAG_LIMIT, people: 20, groups: 5 } as const;
+/** As long as a group of people's name can be. */
+export const LIFE_COUNTER_GROUP_MAX_LENGTH = 40;
 /** A rating's scale when none is given: 1 to 5. */
 export const DEFAULT_RATING_SCALE = { min: 1, max: 5 } as const;
 /** The widest rating scale, 0 to 100 for instance: one label at most for each of its values. */
@@ -166,10 +170,54 @@ export class CreateLifeMetricDto {
   @LifeEraProperty()
   eraId?: number | null;
 
-  @ApiProperty({ required: false, example: true, description: 'Whether the periodic check-in asks for it (true unless turned off)' })
+  @ApiProperty({ required: false, example: true, description: 'Whether the periodic check-in asks for it (true unless turned off; never for a counter)' })
   @IsOptional()
   @StrictBoolean()
   checkIn?: boolean;
+
+  @ApiProperty({
+    type: [String],
+    required: false,
+    example: ['friends'],
+    maxItems: LIFE_COUNTER_LIMITS.tags,
+    description: 'A counter only: it counts the entries carrying one of these tags, as the journal writes them (trimmed, each once)',
+  })
+  @IsOptional()
+  @Transform(areaTags)
+  @IsArray()
+  @ArrayMaxSize(LIFE_COUNTER_LIMITS.tags)
+  @IsString({ each: true })
+  @MaxLength(LIFE_AREA_TAG_MAX_LENGTH, { each: true })
+  counterTags?: string[];
+
+  @ApiProperty({
+    type: [Number],
+    required: false,
+    example: [4],
+    maxItems: LIFE_COUNTER_LIMITS.people,
+    description: 'A counter only: it counts the entries mentioning one of these people of yours',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(LIFE_COUNTER_LIMITS.people)
+  @StrictInt({ each: true })
+  @Min(1, { each: true })
+  counterPersonIds?: number[];
+
+  @ApiProperty({
+    type: [String],
+    required: false,
+    example: ['Family'],
+    maxItems: LIFE_COUNTER_LIMITS.groups,
+    description: 'A counter only: it counts the entries mentioning someone in one of these groups of your people (ignoring case)',
+  })
+  @IsOptional()
+  @Transform(areaTags)
+  @IsArray()
+  @ArrayMaxSize(LIFE_COUNTER_LIMITS.groups)
+  @IsString({ each: true })
+  @MaxLength(LIFE_COUNTER_GROUP_MAX_LENGTH, { each: true })
+  counterGroups?: string[];
 }
 
 /**
@@ -252,6 +300,15 @@ export class LifeMetricResponseDto {
 
   @ApiProperty({ example: true, description: 'Whether the periodic check-in asks for it' })
   checkIn!: boolean;
+
+  @ApiProperty({ type: [String], example: [], description: 'A counter’s tags; empty for the other types' })
+  counterTags!: string[];
+
+  @ApiProperty({ type: [Number], example: [], description: 'A counter’s people; empty for the other types' })
+  counterPersonIds!: number[];
+
+  @ApiProperty({ type: [String], example: [], description: 'A counter’s groups of people; empty for the other types' })
+  counterGroups!: string[];
 
   @ApiProperty({ example: false })
   archived!: boolean;

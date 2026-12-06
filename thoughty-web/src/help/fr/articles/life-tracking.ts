@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Suivre les domaines de votre vie',
-  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année, voyez leurs moyennes et leurs graphiques, et tenez des carnets de voyages, de livres ou de tout autre chose, remplissez tout ce qui est dû en un seul point, et écrivez des notes sur vos valeurs dans votre journal.',
+  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année, voyez leurs moyennes et leurs graphiques, et tenez des carnets de voyages, de livres ou de tout autre chose, remplissez tout ce qui est dû en un seul point, écrivez des notes sur vos valeurs et les éléments de vos carnets dans votre journal, et comptez les entrées d’une étiquette ou d’une personne.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -227,7 +227,7 @@ const article: HelpArticle = {
       ],
       screenshot: {
         id: 'life-tracking-check-in',
-        alt: 'Le point du jeudi 14 mai : le sommeil d’hier encore vide, puis le sommeil et la sortie à pied d’aujourd’hui, l’énergie de la semaine et le bonheur du mois, chacun avec les mots qu’il accepte et un bouton pour ajouter une note.',
+        alt: 'Le point du jeudi 14 mai : le sommeil d’hier encore vide, puis le sommeil et la sortie à pied d’aujourd’hui, l’énergie de la semaine et le bonheur du mois, chacun avec les mots qu’il accepte et un bouton pour ajouter une note. Chaque période propose Copier les valeurs de la période précédente.',
         caption: 'Tout ce qui est à remplir dans vos domaines, au même endroit.',
       },
       paragraphs: [
@@ -259,6 +259,59 @@ const article: HelpArticle = {
       ],
     },
     {
+      heading: 'Écrire une note depuis la grille',
+      steps: [
+        'Dans une grille, cliquez sur une valeur ou atteignez-la avec les flèches.',
+        'Appuyez sur `Tab` : sous la grille s’affichent ses notes, avec **Écrire une note**.',
+        'Écrivez ce qu’il y avait derrière la valeur, puis appuyez sur **Enregistrer la note**.',
+      ],
+      paragraphs: [
+        'Une valeur qui a des notes porte une marque dans son coin, et un lecteur d’écran annonce qu’elle a des notes après son nom.',
+      ],
+    },
+    {
+      heading: 'Compter des entrées avec un compteur',
+      steps: [
+        'Sur la page d’un domaine, appuyez sur **Ajouter un indicateur** et choisissez le type **Compteur d’entrées**.',
+        'Sous **Ce qu’il compte**, saisissez des étiquettes séparées par des virgules, des groupes de personnes, ou cochez des personnes que vous mentionnez, puis enregistrez.',
+      ],
+      screenshot: {
+        id: 'life-tracking-counter',
+        alt: 'Un domaine Plein air : le bonheur de janvier, marqué d’une note, avec sa note Balade au bord de la rivière sous la grille et Écrire une note ; puis Jours dehors, qui compte les entrées étiquetées balades ou jardin, de 2 en janvier à 9 en avril, saisis, et 2 en mai, comptés depuis le journal.',
+        caption: 'Un compteur compte vos entrées ; une note s’écrit depuis n’importe quelle case.',
+      },
+      paragraphs: [
+        'Chaque période où vous avez écrit compte vos entrées portant l’une des étiquettes, mentionnant l’une des personnes ou quelqu’un de l’un des groupes, zéro quand aucune ne le fait. Ces comptes s’affichent grisés dans la grille et ne se saisissent pas ; ils comptent dans les scores et les graphiques comme toute valeur.',
+        'Une période sans aucune entrée, comme une année d’avant votre journal, prend un compte que vous saisissez. Les entrées verrouillées comptent une fois déverrouillées, et les capsules temporelles scellées jamais. Le point ne demande jamais un compteur, et fusionner deux personnes garde leurs compteurs.',
+      ],
+    },
+    {
+      heading: 'Écrire sur un élément d’un carnet',
+      steps: [
+        'Dans un carnet, appuyez sur le bouton de note d’un élément : il indique combien d’entrées en parlent.',
+        'Appuyez sur **Écrire à son sujet**, écrivez, puis appuyez sur **Enregistrer la note**.',
+      ],
+      paragraphs: [
+        'L’entrée est une entrée privée d’aujourd’hui, dans le journal du domaine s’il en a un. Dans le journal, elle renvoie à l’élément ; **Délier** retire le lien et garde l’entrée.',
+      ],
+    },
+    {
+      heading: 'Rattraper le retard et écrire une réflexion',
+      steps: [
+        'Dans le point, ouvrez les périodes antérieures encore vides et remplissez ce dont vous vous souvenez.',
+        'Pour repartir de la dernière fois, appuyez sur **Copier les valeurs de la période précédente** à côté d’une période : chaque champ vide prend la valeur de la période d’avant, à modifier si besoin.',
+        'À la fin, appuyez sur **Écrire une réflexion**, modifiez le texte du modèle **Bilan de vie**, puis appuyez sur **Enregistrer la réflexion**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-reflection',
+        alt: 'Le point : deux mois de bonheur antérieurs encore vides, mars et février, chacun avec un champ et Ajouter une note ; puis la Réflexion, avec le texte du modèle Bilan de vie prêt à remplir et Enregistrer la réflexion.',
+        caption: 'Rattrapez les mois manqués, puis terminez par une réflexion.',
+      },
+      paragraphs: [
+        'Les périodes antérieures remontent jusqu’à janvier de l’an dernier, 12 au plus par indicateur, la plus récente d’abord. La réflexion est une entrée privée d’aujourd’hui, dans votre journal par défaut, avec les étiquettes du modèle ; elle reste listée dans le point du jour, et **Délier** garde l’entrée.',
+      ],
+    },
+    {
       heading: 'Afficher les entrées d’un domaine',
       paragraphs: [
         'Sur la page d’un domaine, sous **Entrées**, appuyez sur **Choisir le journal et les étiquettes**, puis choisissez un journal, des étiquettes séparées par des virgules, ou les deux. Le domaine affiche alors vos dernières entrées de ce journal ou portant l’une de ces étiquettes, à côté de ses indicateurs, chacune s’ouvrant dans le journal.',
@@ -273,7 +326,8 @@ const article: HelpArticle = {
   limits: [
     'Vous pouvez avoir jusqu’à 50 domaines, 20 sous-domaines et 100 indicateurs par domaine, et 50 échelles.',
     'Chaque domaine contient jusqu’à 20 carnets, chacun avec jusqu’à 30 champs et 5 000 éléments.',
-    'Une valeur a jusqu’à 20 notes, une entrée est une note sur 20 valeurs au plus, et un domaine affiche les entrées d’un journal et de 10 étiquettes au plus.',
+    'Une valeur ou un élément d’un carnet a jusqu’à 20 notes, une entrée est une note sur 20 valeurs et éléments au plus, et un domaine affiche les entrées d’un journal et de 10 étiquettes au plus.',
+    'Un compteur compte les entrées de 10 étiquettes, 20 personnes et 5 groupes au plus, et le point d’un jour garde 20 réflexions au plus.',
   ],
 };
 

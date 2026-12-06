@@ -380,6 +380,12 @@ export const CONTRACT_SUITES = {
     'GET /api/life/check-in/reminder',
     'PUT /api/life/check-in/reminder',
   ],
+  // Life ERP slice 8: counters of tags and people, entries about log items, and the check-in's reflections
+  'life-counters': [
+    'POST /api/life/log-items/{id}/entry-links',
+    'POST /api/life/check-in/reflections',
+    'DELETE /api/life/check-in/reflections/{id}',
+  ],
   calendar: ['GET /api/calendar', 'GET /api/calendar/events', 'GET /api/calendar/days', 'POST /api/calendar/import', 'DELETE /api/calendar'],
   featureFlags: ['GET /api/config/feature-flags'],
   // The flags read from an Unleash client API instead of FEATURE_FLAGS; its route is listed above

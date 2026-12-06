@@ -14,6 +14,7 @@ import {
   UpdateLifeMetricDto,
 } from './dto';
 import { LifeAreasService } from './life-areas.service';
+import { resolveCounterSources } from './life-counters';
 import { assertLifeDates, datesOf, dayBefore, resolveLifeDates } from './life-dates';
 import { definitionOf, numberOf, resolveDefinition, type LifeMetricDefinition } from './life-metric-definition';
 import { applyOrder, lockList, nextPosition, withNameCheck } from './life-writes';
@@ -71,6 +72,7 @@ export class LifeMetricsService {
   async create(userId: number, areaId: number, dto: CreateLifeMetricDto): Promise<LifeMetricResponseDto> {
     const area = await this.areas.findOwn(userId, areaId);
     const scaled = await this.scaledDefinition(userId, null, dto);
+    const sources = await resolveCounterSources(this.metricRepository, userId, scaled.definition.type, null, dto);
     const dates = await resolveLifeDates(this.metricRepository.manager, userId, null, dto);
     const subAreaId = await this.checkSubArea(area.id, dto.subAreaId ?? null);
     const metric = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.metricRepository.manager.transaction(async (manager) => {
@@ -89,7 +91,8 @@ export class LifeMetricsService {
         ...dates,
         replacesMetricId: null,
         position: await nextPosition(manager, 'life_metrics', 'area_id', area.id),
-        checkIn: dto.checkIn ?? true,
+        ...sources,
+        checkIn: asksInCheckIn(scaled.definition, dto.checkIn ?? true),
         archivedAt: null,
       }));
     }));
@@ -109,6 +112,7 @@ export class LifeMetricsService {
       }
       await this.assertValuesFit(metric.id, definition);
     }
+    const sources = await resolveCounterSources(this.metricRepository, userId, definition.type, metric.type === 'counter' ? metric : null, dto);
     const dates = await resolveLifeDates(this.metricRepository.manager, userId, datesOf(metric), dto);
     if (dto.subAreaId !== undefined) metric.subAreaId = await this.checkSubArea(metric.areaId, dto.subAreaId);
     if (dto.name !== undefined) metric.name = dto.name;
@@ -116,7 +120,8 @@ export class LifeMetricsService {
     if (dto.direction !== undefined) metric.direction = dto.direction;
     if (dto.checkIn !== undefined) metric.checkIn = dto.checkIn;
     if (dto.archived !== undefined) metric.archivedAt = dto.archived ? (metric.archivedAt ?? new Date()) : null;
-    Object.assign(metric, storedDefinition(definition), { frequency, scaleId }, dates);
+    Object.assign(metric, storedDefinition(definition), { frequency, scaleId }, dates, sources);
+    metric.checkIn = asksInCheckIn(definition, metric.checkIn);
     const saved = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.metricRepository.save(metric));
     const successor = await this.metricRepository.findOne({ where: { replacesMetricId: saved.id }, select: { id: true } });
     return toLifeMetricResponse(saved, valueCount, successor?.id ?? null);
@@ -137,6 +142,7 @@ export class LifeMetricsService {
     // The old metric must have at least one day of its own left
     assertLifeDates({ startsOn: old.startsOn, endsOn: dayBefore(dto.startsOn) });
     const scaled = await this.scaledDefinition(userId, null, dto);
+    const sources = await resolveCounterSources(this.metricRepository, userId, scaled.definition.type, null, dto);
     const subAreaId = dto.subAreaId === undefined ? old.subAreaId : await this.checkSubArea(old.areaId, dto.subAreaId);
     const valueCount = (await this.valueCounts([old.id])).get(old.id) ?? 0;
     const [predecessor, successor] = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.metricRepository.manager.transaction(async (manager) => {
@@ -160,7 +166,8 @@ export class LifeMetricsService {
         eraId: null,
         replacesMetricId: archived.id,
         position: archived.position,
-        checkIn: dto.checkIn ?? archived.checkIn,
+        ...sources,
+        checkIn: asksInCheckIn(scaled.definition, dto.checkIn ?? archived.checkIn),
         archivedAt: null,
       }));
       return [archived, created] as const;
@@ -260,6 +267,11 @@ export function storedDefinition(definition: LifeMetricDefinition): Pick<LifeMet
   };
 }
 
+/** Whether the check-in asks for a metric: as the writer chose, but never for a counter, which counts itself. */
+function asksInCheckIn(definition: LifeMetricDefinition, chosen: boolean): boolean {
+  return definition.type !== 'counter' && chosen;
+}
+
 /** Refuses one more metric in a full area (`400 LIFE_METRIC_LIMIT_REACHED`), archived ones counted. */
 async function assertRoom(repository: Repository<LifeMetric>, areaId: number): Promise<void> {
   if (await repository.count({ where: { areaId } }) >= LIFE_METRIC_LIMIT) {
@@ -289,6 +301,9 @@ export function toLifeMetricResponse(metric: LifeMetric, valueCount: number, rep
     replacedByMetricId,
     position: metric.position,
     checkIn: metric.checkIn ?? true,
+    counterTags: metric.counterTags ?? [],
+    counterPersonIds: metric.counterPersonIds ?? [],
+    counterGroups: metric.counterGroups ?? [],
     archived: metric.archivedAt !== null,
     valueCount,
   };

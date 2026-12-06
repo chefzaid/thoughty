@@ -13,7 +13,7 @@ import { lifeMetricStats } from './lifeStats';
 import { averageText, headlineText, lifePeriodText, runText, scaleText, scoreText } from './lifeStatsFormat';
 import { lifeCellKey } from './lifeValues';
 
-const value = (metricId: number, period: string, number: number | null, notApplicable = false): LifeValue => ({ metricId, period, value: number, text: null, notApplicable });
+const value = (metricId: number, period: string, number: number | null, notApplicable = false): LifeValue => ({ metricId, period, value: number, text: null, notApplicable, counted: false });
 const mapOf = (values: LifeValue[]) => new Map(values.map((each) => [lifeCellKey(each.metricId, each.period), each]));
 const words = lifeWords(t);
 

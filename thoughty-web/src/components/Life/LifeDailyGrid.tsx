@@ -15,6 +15,9 @@ interface LifeDailyGridProps {
   readonly language: Language;
   readonly cellOf: (metric: LifeMetric, period: string, label: string) => GridCell;
   readonly onSave: (cell: GridCell, text: string) => Promise<string | null>;
+  /** The notes of the cell last used, and writing one, under the grid. */
+  readonly cellTools?: (cell: GridCell) => ReactNode;
+  readonly notedLabel?: string;
   /** The legends of the metrics, under the grid. */
   readonly legends: ReactNode;
   readonly t: TranslationFunction;
@@ -24,7 +27,7 @@ interface LifeDailyGridProps {
  * The daily metrics, one month at a time: a row for each day of the month and a column for each metric, so a day's
  * values are filled across and a metric's down. The month buttons move a month back or on.
  */
-function LifeDailyGrid({ metrics, today, language, cellOf, onSave, legends, t }: LifeDailyGridProps) {
+function LifeDailyGrid({ metrics, today, language, cellOf, onSave, cellTools, notedLabel, legends, t }: LifeDailyGridProps) {
   const [shown, setShown] = useState(() => ({ year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) }));
   const { year, month } = shown;
   const date = (day: number) => new Date(Date.UTC(year, month - 1, day));
@@ -62,6 +65,8 @@ function LifeDailyGrid({ metrics, today, language, cellOf, onSave, legends, t }:
         columns={metrics.map((metric) => ({ key: String(metric.id), label: metricCaption(metric, t) }))}
         rows={rows}
         onSave={onSave}
+        cellTools={cellTools}
+        notedLabel={notedLabel}
       />
       {legends}
     </div>

@@ -1,4 +1,5 @@
 import type { LifeMetric, LifeMetricDraft, LifeScale, LifeSubArea } from '../../services/api';
+import { parseAreaTags } from './lifeCheckIn';
 import { datesDraft, datesFields, type DatesFields } from './lifeDates';
 
 /** The API's limits on a metric's fields. */
@@ -11,6 +12,8 @@ export const MAX_SCALE_SPAN = 100;
 export const MAX_LABELLED_VALUES = 11;
 /** How many options a choice offers. */
 export const CHOICE_OPTIONS = { min: 2, max: 20 } as const;
+/** How many tags, people and groups of people a counter counts the entries of, at most. */
+export const COUNTER_LIMITS = { tags: 10, people: 20, groups: 5 } as const;
 /** The units of time a duration counts in, as the API names them; hours unless the writer chooses another. */
 export const DURATION_UNITS = ['minutes', 'hours', 'days', 'weeks', 'months', 'years'] as const;
 
@@ -44,11 +47,17 @@ export interface MetricFields {
   dates: DatesFields;
   /** Whether the periodic check-in asks for it. */
   checkIn: boolean;
+  /** A counter's tags, as typed (separated by commas). */
+  counterTags: string;
+  /** A counter's people, by id. */
+  counterPersonIds: number[];
+  /** A counter's groups of people, as typed (separated by commas). */
+  counterGroups: string;
 }
 
 /** A field the writer must fix, with the translation key of why. */
 export interface MetricProblem {
-  readonly field: 'name' | 'scale' | 'range' | 'options' | 'dates';
+  readonly field: 'name' | 'scale' | 'range' | 'options' | 'dates' | 'counter';
   readonly key: string;
 }
 
@@ -81,7 +90,23 @@ export function metricFields(metric: LifeMetric | undefined, subAreas: readonly 
     scaleId: rating && metric?.scaleId ? String(metric.scaleId) : '',
     dates: datesFields(metric),
     checkIn: metric?.checkIn ?? true,
+    counterTags: (metric?.counterTags ?? []).join(', '),
+    counterPersonIds: metric?.counterPersonIds ?? [],
+    counterGroups: (metric?.counterGroups ?? []).join(', '),
   };
+}
+
+/**
+ * A counter's sources as the API takes them: its tags and groups as typed (each once, without a leading `#`), and its
+ * people. Null when it counts nothing, or more than the API takes of any.
+ */
+export function counterSources(fields: Pick<MetricFields, 'counterTags' | 'counterPersonIds' | 'counterGroups'>): Pick<LifeMetricDraft, 'counterTags' | 'counterPersonIds' | 'counterGroups'> | null {
+  const counterTags = parseAreaTags(fields.counterTags);
+  const counterGroups = parseAreaTags(fields.counterGroups);
+  const counterPersonIds = [...new Set(fields.counterPersonIds)];
+  if (counterTags.length + counterGroups.length + counterPersonIds.length === 0) return null;
+  if (counterTags.length > COUNTER_LIMITS.tags || counterGroups.length > COUNTER_LIMITS.groups || counterPersonIds.length > COUNTER_LIMITS.people) return null;
+  return { counterTags, counterPersonIds, counterGroups };
 }
 
 /** A typed number, with a comma read as the decimal mark; NaN when it is none, null when empty. */
@@ -167,6 +192,11 @@ export function metricDraft(
     case 'choice': {
       const labels = choiceOptions(fields.options, known);
       return labels ? { draft: { ...common, ...none, labels } } : { problem: { field: 'options', key: 'lifeMetricOptionsInvalid' } };
+    }
+    case 'counter': {
+      // A counter counts itself: the check-in never asks for it
+      const sources = counterSources(fields);
+      return sources ? { draft: { ...common, ...none, ...sources, checkIn: false } } : { problem: { field: 'counter', key: 'lifeCounterSourcesInvalid' } };
     }
     default:
       return { draft: { ...common, ...none } };

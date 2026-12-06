@@ -16,6 +16,9 @@ describe('lifeLinkService', () => {
     await service.checkIn('2026-12-05');
     await service.reminder();
     await service.saveReminder({ enabled: true, push: false, deliveryHour: 19, timeZone: 'Europe/Paris' });
+    await service.linkItemEntry(120, 9);
+    await service.keepReflection('2026-12-06', 9);
+    await service.dropReflection(4);
 
     expect(authFetch.mock.calls.map(([url, options]) => [url, options?.method, options?.body])).toEqual([
       ['/api/life/entry-links', undefined, undefined],
@@ -25,6 +28,9 @@ describe('lifeLinkService', () => {
       ['/api/life/check-in?today=2026-12-05', undefined, undefined],
       ['/api/life/check-in/reminder', undefined, undefined],
       ['/api/life/check-in/reminder', 'PUT', '{"enabled":true,"push":false,"deliveryHour":19,"timeZone":"Europe/Paris"}'],
+      ['/api/life/log-items/120/entry-links', 'POST', '{"entryId":9}'],
+      ['/api/life/check-in/reflections', 'POST', '{"day":"2026-12-06","entryId":9}'],
+      ['/api/life/check-in/reflections/4', 'DELETE', undefined],
     ]);
   });
 
@@ -32,5 +38,7 @@ describe('lifeLinkService', () => {
     const service = createLifeLinkService(vi.fn().mockResolvedValue(new Response('', { status: 500 })));
     await expect(service.areaEntries(3, 10)).resolves.toMatchObject({ error: 'lifeAreaEntriesFailed' });
     await expect(service.reminder()).resolves.toMatchObject({ error: 'lifeCheckInReminderLoadFailed' });
+    await expect(service.keepReflection('2026-12-06', 9)).resolves.toMatchObject({ error: 'lifeReflectionSaveFailed' });
+    await expect(service.dropReflection(4)).resolves.toMatchObject({ error: 'lifeReflectionRemoveFailed' });
   });
 });

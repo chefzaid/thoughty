@@ -64,6 +64,9 @@ export class LifeValueResponseDto {
 
   @ApiProperty({ example: false })
   notApplicable!: boolean;
+
+  @ApiProperty({ example: false, description: 'A counter’s count of the period’s entries, worked out from them, not typed (read-only)' })
+  counted!: boolean;
 }
 
 export class LifeValueListResponseDto {

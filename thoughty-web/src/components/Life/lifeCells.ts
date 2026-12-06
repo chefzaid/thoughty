@@ -175,7 +175,7 @@ export function lifeCellHint(metric: LifeMetric, cell: LifeCellValue | undefined
 }
 
 /** Whether a cell takes words rather than a number: the keyboard it asks a phone for. */
-export const takesWords = (metric: Pick<LifeMetric, 'type'>): boolean => !['rating', 'number', 'duration'].includes(metric.type);
+export const takesWords = (metric: Pick<LifeMetric, 'type'>): boolean => !['rating', 'number', 'duration', 'counter'].includes(metric.type);
 
 /** The words a metric's cells take or show, as listed under its grid. */
 export function legendItems(metric: LifeMetric, words: LifeWords, format: (value: number) => string): string[] {

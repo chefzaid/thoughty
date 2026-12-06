@@ -5,6 +5,7 @@ import { handleLifeScaleRoutes, mockDates, mockScaledDefinition, refused, succee
 import { handleLifeLinkRoutes, type MockCheckInReminder, type MockLifeEntryLink } from './mockApp.routes.lifeLinks';
 import { handleLifeLogRoutes, removeMockLogs, type MockLifeLog, type MockLifeLogField, type MockLifeLogItem } from './mockApp.routes.lifeLogs';
 import { handleLifeTemplateRoutes } from './mockApp.routes.lifeTemplates';
+import { mockCounterSources, mockIsCounted, mockValuesWithCounts, type MockLifeReflection } from './mockApp.routes.lifeCounters';
 
 type Schemas = components['schemas'];
 type LifeArea = Schemas['LifeAreaResponseDto'];
@@ -15,10 +16,13 @@ type Dated = 'startsOn' | 'endsOn' | 'eraId';
 type Linked = 'diaryId' | 'tags';
 export type MockLifeArea = Omit<LifeArea, 'metricCount' | Dated | Linked> & Partial<Pick<LifeArea, Dated | Linked>>;
 export type MockLifeSubArea = Schemas['LifeSubAreaResponseDto'];
-/** A metric as kept; its dates, scale preset and the metric it succeeds are none unless given. */
-export type MockLifeMetric = Omit<LifeMetric, 'valueCount' | 'replacedByMetricId' | Dated | 'scaleId' | 'replacesMetricId' | 'checkIn'>
-  & Partial<Pick<LifeMetric, Dated | 'scaleId' | 'replacesMetricId' | 'checkIn'>>;
-export type MockLifeValue = Schemas['LifeValueResponseDto'];
+/** What a counter counts (slice 8): nothing unless given. */
+type Counted = 'counterTags' | 'counterPersonIds' | 'counterGroups';
+/** A metric as kept; its dates, scale preset, the metric it succeeds and a counter's sources are none unless given. */
+export type MockLifeMetric = Omit<LifeMetric, 'valueCount' | 'replacedByMetricId' | Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted>
+  & Partial<Pick<LifeMetric, Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted>>;
+/** A value as kept: typed, never counted (a counter's counts are worked out from the entries when answered). */
+export type MockLifeValue = Omit<Schemas['LifeValueResponseDto'], 'counted'> & { counted?: boolean };
 
 /** The writer's Life tracking (ADR 0029), as the API keeps it; counts are worked out when answered. */
 export interface MockLifeState {
@@ -34,6 +38,8 @@ export interface MockLifeState {
   /** Notes on values, and the check-in reminder (slice 7). */
   entryLinks: MockLifeEntryLink[];
   checkInReminder: MockCheckInReminder;
+  /** The check-ins' reflections (slice 8). */
+  reflections: MockLifeReflection[];
 }
 
 export type MockLifeOptions = Partial<MockLifeState>;
@@ -43,13 +49,14 @@ export const MOCK_LIFE_LIMITS = { areas: 50, subAreas: 20, metrics: 100 } as con
 export function createMockLifeState(options: MockLifeOptions = {}): MockLifeState {
   const reminder: MockCheckInReminder = { enabled: false, push: false, deliveryHour: 19, timeZone: null };
   const life = structuredClone({
-    areas: [], subAreas: [], metrics: [], values: [], scales: [], logs: [], logFields: [], logItems: [], entryLinks: [], checkInReminder: reminder, ...options,
+    areas: [], subAreas: [], metrics: [], values: [], scales: [], logs: [], logFields: [], logItems: [], entryLinks: [], checkInReminder: reminder, reflections: [], ...options,
   });
   const none = { startsOn: null, endsOn: null, eraId: null };
   return {
     ...life,
     areas: life.areas.map((area) => ({ ...none, diaryId: null, tags: [], ...area })),
-    metrics: life.metrics.map((metric) => ({ ...none, scaleId: null, replacesMetricId: null, checkIn: true, ...metric })),
+    metrics: life.metrics.map((metric) => ({ ...none, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], ...metric })),
+    values: life.values.map((value) => ({ ...value, counted: false })),
   };
 }
 
@@ -66,7 +73,7 @@ function areaOf(life: MockLifeState, area: MockLifeArea): LifeArea {
 
 function metricOf(life: MockLifeState, metric: MockLifeMetric): LifeMetric {
   return {
-    startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true,
+    startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [],
     ...metric,
     valueCount: life.values.filter((value) => value.metricId === metric.id).length,
     replacedByMetricId: life.metrics.find((other) => other.replacesMetricId === metric.id)?.id ?? null,
@@ -149,7 +156,7 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
     life.subAreas = life.subAreas.filter((item) => item.areaId !== area.id);
     life.metrics = life.metrics.filter((item) => !metricIds.has(item.id));
     life.values = life.values.filter((item) => !metricIds.has(item.metricId));
-    life.entryLinks = life.entryLinks.filter((item) => !metricIds.has(item.metricId));
+    life.entryLinks = life.entryLinks.filter((item) => item.metricId === null || !metricIds.has(item.metricId));
     removeMockLogs(life, life.logs.filter((log) => log.areaId === area.id).map((log) => log.id));
     await fulfillJson(route, { success: true });
   }],
@@ -173,10 +180,13 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
     const dates = mockDates(state, null, draft);
     if (refused(dates)) return fulfillApiError(route, dates.status, dates.code, 'These dates are not valid');
     if (nameTaken(life, area.id, draft.name.trim(), null)) return fulfillApiError(route, 409, 'LIFE_METRIC_NAME_TAKEN', 'A metric with this name already exists in this area');
+    const sources = mockCounterSources(state, scaled.definition.type, draft, null);
+    if (refused(sources)) return fulfillApiError(route, sources.status, sources.code, 'A counter counts the entries of at least one tag, person or group');
     const metric: MockLifeMetric = {
       id: nextId(life.metrics), areaId: area.id, subAreaId: draft.subAreaId ?? null, name: draft.name.trim(), helpText: clean(draft.helpText),
       frequency: draft.frequency, direction: draft.direction ?? 'higher', ...scaled.definition, scaleId: scaled.scaleId, ...dates,
-      replacesMetricId: null, position: Math.max(-1, ...siblings.map((item) => item.position)) + 1, checkIn: draft.checkIn ?? true, archived: false,
+      replacesMetricId: null, position: Math.max(-1, ...siblings.map((item) => item.position)) + 1, ...sources,
+      checkIn: scaled.definition.type !== 'counter' && (draft.checkIn ?? true), archived: false,
     };
     life.metrics.push(metric);
     await fulfillJson(route, metricOf(life, metric), { status: 201 });
@@ -190,9 +200,9 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
   }],
   ['GET', /^\/api\/life\/areas\/(\d+)\/values$/, async ({ route, state }, area) => {
     const metrics = byPosition(state.life.metrics.filter((metric) => metric.areaId === area.id));
-    const values = metrics.flatMap((metric) => state.life.values
+    const values = metrics.flatMap((metric) => mockValuesWithCounts(state, metric, state.life.values
       .filter((value) => value.metricId === metric.id)
-      .sort((left, right) => left.period.localeCompare(right.period)));
+      .map((value) => ({ ...value, counted: false }))));
     await fulfillJson(route, { values });
   }],
 ];
@@ -229,6 +239,8 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
   if (values.some((value) => value.value !== null && !fits(definition, value.value))) {
     return fulfillApiError(route, 409, 'LIFE_METRIC_VALUES_OUT_OF_RANGE', 'Some of the metric’s values fall outside this range or these options');
   }
+  const sources = mockCounterSources(state, definition.type, changes, metric.type === 'counter' ? metric : null);
+  if (refused(sources)) return fulfillApiError(route, sources.status, sources.code, 'A counter counts the entries of at least one tag, person or group');
   const name = changes.name?.trim() ?? metric.name;
   const archived = changes.archived ?? metric.archived;
   if (!archived && nameTaken(life, metric.areaId, name, metric.id)) {
@@ -245,7 +257,9 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
     ...(changes.direction === undefined ? {} : { direction: changes.direction }),
     ...(changes.checkIn === undefined ? {} : { checkIn: changes.checkIn }),
     ...(changes.archived === undefined ? {} : { archived: changes.archived }),
+    ...sources,
   });
+  if (metric.type === 'counter') metric.checkIn = false;
   await fulfillJson(route, metricOf(life, metric));
 }
 
@@ -260,8 +274,9 @@ async function setValue({ route, request, state }: RouteContext, metric: MockLif
     return fulfillApiError(route, 400, 'VALIDATION_FAILED', 'A period has one value, a text or not applicable');
   }
   const wrongKind = metric.type === 'text' ? value !== null : text !== null;
+  if (mockIsCounted(state, metric, period)) return fulfillApiError(route, 409, 'LIFE_COUNTER_COUNTED', 'This period has entries: the counter counts them itself');
   if (wrongKind || (value !== null && !fits(metric, value))) return fulfillApiError(route, 400, 'LIFE_VALUE_OUT_OF_RANGE', 'This value is not one the metric takes');
-  const saved = { metricId: metric.id, period, value, text, notApplicable };
+  const saved = { metricId: metric.id, period, value, text, notApplicable, counted: false };
   state.life.values = [...state.life.values.filter((item) => item.metricId !== metric.id || item.period !== period), saved];
   await fulfillJson(route, saved);
 }

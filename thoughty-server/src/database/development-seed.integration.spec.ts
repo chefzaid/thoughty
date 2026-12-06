@@ -63,7 +63,9 @@ describePostgres('Development seed on a migrated database', () => {
       (SELECT COUNT(*) FROM life_log_items) AS items,
       (SELECT COUNT(*) FROM life_log_items WHERE status = 'wishlist') AS wishes,
       (SELECT COUNT(*) FROM life_log_item_values WHERE choice_value IS NOT NULL) AS item_choices,
-      (SELECT COUNT(*) FROM life_log_item_values WHERE number_value IS NOT NULL) AS item_numbers`);
+      (SELECT COUNT(*) FROM life_log_item_values WHERE number_value IS NOT NULL) AS item_numbers,
+      (SELECT COUNT(*) FROM life_metrics WHERE type = 'counter' AND counter_tags = '{friends}' AND NOT check_in) AS counters,
+      (SELECT COUNT(*) FROM life_entry_links WHERE log_item_id IS NOT NULL) AS item_notes`);
     expect(Number(counts.entries)).toBeGreaterThan(5000);
     expect(Number(counts.follows)).toBeGreaterThan(0);
     expect(Number(counts.areas)).toBe(11);
@@ -81,5 +83,8 @@ describePostgres('Development seed on a migrated database', () => {
     expect(Number(counts.wishes)).toBeGreaterThan(5);
     expect(Number(counts.item_choices)).toBeGreaterThan(0);
     expect(Number(counts.item_numbers)).toBeGreaterThan(0);
+    // Slice 8: a counter of entries tagged friends, and an entry about a trip
+    expect(Number(counts.counters)).toBe(1);
+    expect(Number(counts.item_notes)).toBe(1);
   }, SEED_TIMEOUT_MS + 60_000);
 });

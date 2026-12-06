@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,15 +14,16 @@ vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService:
 const happiness = metric();
 const weight = metric({ id: 7, name: 'Weight', type: 'number', frequency: 'year', unit: 'kg', minValue: 0, maxValue: null, labels: [], helpText: 'Each January' });
 const recorded: LifeValue[] = [
-  { metricId: 6, period: '2026-03', value: 4, text: null, notApplicable: false },
-  { metricId: 6, period: '2026-04', value: null, text: null, notApplicable: true },
-  { metricId: 6, period: '2026-05', value: 5, text: null, notApplicable: false },
-  { metricId: 7, period: '2023', value: 0, text: null, notApplicable: false },
+  { metricId: 6, period: '2026-03', value: 4, text: null, notApplicable: false, counted: false },
+  { metricId: 6, period: '2026-04', value: null, text: null, notApplicable: true, counted: false },
+  { metricId: 6, period: '2026-05', value: 5, text: null, notApplicable: false, counted: false },
+  { metricId: 7, period: '2023', value: 0, text: null, notApplicable: false, counted: false },
 ];
 const valueMap = (values: LifeValue[]) => new Map(values.map((value) => [lifeCellKey(value.metricId, value.period), value]));
 
 function renderSection(onSave = vi.fn().mockResolvedValue(null), onReport = vi.fn()) {
-  render(<LifeValuesSection area={area()} metrics={[happiness, weight]} values={valueMap(recorded)} language="en" onSave={onSave} onReport={onReport} t={t} />);
+  service.current = lifeServiceMock();
+  renderLife(<LifeValuesSection area={area()} metrics={[happiness, weight]} values={valueMap(recorded)} language="en" onSave={onSave} onReport={onReport} t={t} />);
   return { onSave, onReport };
 }
 
@@ -163,7 +164,8 @@ describe('LifeValuesSection', () => {
   });
 
   it('asks for a metric first', () => {
-    render(<LifeValuesSection area={area()} metrics={[metric({ archived: true })]} values={new Map()} language="en" onSave={vi.fn()} onReport={vi.fn()} t={t} />);
+    service.current = lifeServiceMock();
+    renderLife(<LifeValuesSection area={area()} metrics={[metric({ archived: true })]} values={new Map()} language="en" onSave={vi.fn()} onReport={vi.fn()} t={t} />);
     expect(screen.getByText('Add a metric to start recording values.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
@@ -179,7 +181,7 @@ describe('LifeAreaPage values', () => {
     service.current = life;
     life.area.mockResolvedValue(ok(detailOf([happiness])));
     life.values.mockResolvedValue(valuesOf(recorded.slice(0, 1)));
-    life.setValue.mockImplementation(async (metricId, period, value) => ok({ metricId, period, value: value.value ?? null, text: value.text ?? null, notApplicable: value.notApplicable ?? false }));
+    life.setValue.mockImplementation(async (metricId, period, value) => ok({ metricId, period, value: value.value ?? null, text: value.text ?? null, notApplicable: value.notApplicable ?? false, counted: false }));
     life.clearValue.mockResolvedValue(ok({ success: true }));
   });
 

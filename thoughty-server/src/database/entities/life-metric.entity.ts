@@ -5,9 +5,9 @@ import { LifeSubArea } from './life-sub-area.entity';
 /**
  * What a metric records (ADR 0029). The database takes every type the epic plans for; the API offers those built so
  * far: a rating on a scale, a number with a unit, a duration, yes or no, a choice from the writer's list, how often
- * (Never to Many), a trend (`--` to `++`) and a text.
+ * (Never to Many), a trend (`--` to `++`), a text, and a counter of the entries carrying a tag or mentioning someone.
  */
-export const LIFE_METRIC_TYPES = ['rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text'] as const;
+export const LIFE_METRIC_TYPES = ['rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter'] as const;
 export type LifeMetricType = (typeof LIFE_METRIC_TYPES)[number];
 
 /** How often a metric is recorded: one value per day, week, month, quarter or year. */
@@ -98,7 +98,19 @@ export class LifeMetric {
   @Column({ type: 'integer', default: 0 })
   position: number;
 
-  /** Whether the periodic check-in asks for it; on unless the writer turns it off. */
+  /** A counter's tags: it counts the entries carrying one of them (as written, like an area's tags); empty otherwise. */
+  @Column({ name: 'counter_tags', type: 'text', array: true, default: () => "'{}'" })
+  counterTags: string[];
+
+  /** A counter's people (the writer's `people` rows): it counts the entries mentioning one of them; empty otherwise. */
+  @Column({ name: 'counter_person_ids', type: 'integer', array: true, default: () => "'{}'" })
+  counterPersonIds: number[];
+
+  /** A counter's groups of people, by name (ignoring case): it counts the entries mentioning someone in one of them. */
+  @Column({ name: 'counter_groups', type: 'text', array: true, default: () => "'{}'" })
+  counterGroups: string[];
+
+  /** Whether the periodic check-in asks for it; on unless the writer turns it off. Never for a counter. */
   @Column({ name: 'check_in', type: 'boolean', default: true })
   checkIn: boolean;
 

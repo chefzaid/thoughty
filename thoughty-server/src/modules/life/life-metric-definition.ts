@@ -51,7 +51,8 @@ export function definitionOf(metric: Pick<LifeMetric, 'type' | 'minValue' | 'max
  * - a number has an optional range, no words, and an optional unit;
  * - a duration counts in a unit of time (hours unless given), with an optional range from zero up;
  * - yes or no, how often and a trend have their fixed scale, and a text has none: none of them takes a range, a unit or words;
- * - a choice has 2 to 20 options, each a word with its own whole key from 1.
+ * - a choice has 2 to 20 options, each a word with its own whole key from 1;
+ * - a counter counts whole entries from zero, with no range, unit or words.
  * A metric that changes type starts from that type's defaults for what the change does not give.
  */
 export function resolveDefinition(
@@ -85,6 +86,11 @@ export function resolveDefinition(
       }
       return { type, minValue, maxValue, unit: durationUnit, labels: [] };
     }
+    case 'counter':
+      // A count of entries: whole and from zero, with no other range, unit or words
+      assertNoRange(changes, { min: 0, max: Number.NaN }, 'A counter counts from zero, with no range or unit');
+      if ((changes.labels?.length ?? 0) > 0) throw scaleInvalid('Only a rating has words for its values, and a choice options');
+      return { type, minValue: 0, maxValue: null, unit: null, labels: [] };
     case 'choice':
       assertNoRange(changes, null, 'A choice has options, not a range or a unit');
       return { type, minValue: null, maxValue: null, unit: null, labels: checkOptions(labels) };

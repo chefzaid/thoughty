@@ -35,6 +35,7 @@ the names it lists).
 | Life tracking, area, metric | Suivi de vie, domaine, indicateur | Seguimiento vital, ámbito, indicador |
 | log (Life tracking), item | carnet, élément | registro, elemento |
 | check-in (Life tracking), note on a value | point, note sur une valeur | repaso, nota sobre un valor |
+| counter (Life tracking), reflection (check-in) | compteur, réflexion | contador, reflexión |
 | wishlist (a log item's status) | envie | deseo |
 | recycle bin | corbeille | papelera |
 | feed, public feed | fil public | feed, feed público |

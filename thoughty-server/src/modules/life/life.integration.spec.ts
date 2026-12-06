@@ -13,6 +13,7 @@ import { collectLifeErpForDownload } from './life-download';
 import { LifeAreasService } from './life-areas.service';
 import { LifeMetricsService } from './life-metrics.service';
 import { LifeValuesService } from './life-values.service';
+import { LifeCountersService } from './life-counters';
 
 describePostgres('PostgreSQL Life ERP', () => {
   let database: PostgresTestDatabase;
@@ -28,7 +29,7 @@ describePostgres('PostgreSQL Life ERP', () => {
     dataSource = database.dataSource;
     areas = new LifeAreasService(dataSource.getRepository(LifeArea), dataSource.getRepository(LifeSubArea));
     metrics = new LifeMetricsService(dataSource.getRepository(LifeMetric), areas);
-    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics);
+    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric)));
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });
 
@@ -74,10 +75,10 @@ describePostgres('PostgreSQL Life ERP', () => {
     await expectApiError(values.set(otherId, mood.id, '2026-03', { value: 3 }), NotFoundException, 'LIFE_METRIC_NOT_FOUND');
 
     expect((await values.list(writerId, health.id)).values).toEqual([
-      { metricId: mood.id, period: '2026-01', value: 5, text: null, notApplicable: false },
-      { metricId: mood.id, period: '2026-02', value: null, text: null, notApplicable: true },
-      { metricId: hours.id, period: '2025', value: 0, text: null, notApplicable: false },
-      { metricId: hours.id, period: '2026', value: 7.25, text: null, notApplicable: false },
+      { metricId: mood.id, period: '2026-01', value: 5, text: null, notApplicable: false, counted: false },
+      { metricId: mood.id, period: '2026-02', value: null, text: null, notApplicable: true, counted: false },
+      { metricId: hours.id, period: '2025', value: 0, text: null, notApplicable: false, counted: false },
+      { metricId: hours.id, period: '2026', value: 7.25, text: null, notApplicable: false, counted: false },
     ]);
 
     await values.clear(writerId, mood.id, '2026-02');

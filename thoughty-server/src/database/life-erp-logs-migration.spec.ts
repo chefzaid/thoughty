@@ -1,5 +1,6 @@
 import type { QueryRunner } from 'typeorm';
 import { LifeErpLogs1792713600000 } from './migrations/1792713600000-life-erp-logs';
+import { LifeErpCountersItemLinks1792886400000 } from './migrations/1792886400000-life-erp-counters-item-links';
 import {
   createPostgresTestDatabase,
   describePostgres,
@@ -66,9 +67,12 @@ describePostgres('LifeErpLogs1792713600000 on PostgreSQL', () => {
 
     const runner = database.dataSource.createQueryRunner();
     try {
+      // The entries' links to items (slice 8) hang from the items: they go first and come back last
+      await new LifeErpCountersItemLinks1792886400000().down(runner);
       await new LifeErpLogs1792713600000().down(runner);
       expect(await runner.hasTable('life_logs')).toBe(false);
       await new LifeErpLogs1792713600000().up(runner);
+      await new LifeErpCountersItemLinks1792886400000().up(runner);
       expect(await runner.hasColumn('life_log_item_values', 'date_value')).toBe(true);
     } finally {
       await runner.release();

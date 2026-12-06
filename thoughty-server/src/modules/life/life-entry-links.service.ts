@@ -4,6 +4,8 @@ import { Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
 import { LifeEntryLink, type LifeMetricFrequency } from '@/database/entities';
 import { CreateLifeEntryLinkDto, LIFE_ENTRY_LINK_LIMIT, LifeEntryLinkListResponseDto, LifeEntryLinkResponseDto } from './dto';
+import { LifeLogItemsService } from './life-log-items.service';
+import { LifeLogsService } from './life-logs.service';
 import { LifeMetricsService } from './life-metrics.service';
 import { periodNameOf, periodStartOf } from './life-periods';
 import { lockList } from './life-writes';
@@ -13,35 +15,44 @@ interface LinkRow {
   entryId: number;
   entryDate: string;
   entryTitle: string | null;
-  metricId: number;
-  metricName: string;
-  frequency: LifeMetricFrequency;
-  periodStart: string;
+  metricId: number | null;
+  metricName: string | null;
+  frequency: LifeMetricFrequency | null;
+  periodStart: string | null;
+  logItemId: number | null;
+  logItemTitle: string | null;
+  logId: number | null;
+  logName: string | null;
   areaId: number;
   areaName: string;
   areaIcon: string | null;
 }
 
 /**
- * The writer's links between a link `l` and its metric, area and entry, the entry's title left out while it is a sealed
- * time capsule. The caller adds the conditions after `WHERE` (`$1` is the writer).
+ * The writer's links: a link `l` with its metric (a note on a value) or its log item and log, its area and its entry, the
+ * entry's title left out while it is a sealed time capsule. The caller adds the conditions after `WHERE` (`$1` is the
+ * writer).
  */
 const LINKS_SQL = `
   SELECT l.id, l.entry_id AS "entryId", to_char(e.date, 'YYYY-MM-DD') AS "entryDate",
          CASE WHEN e.sealed_until IS NULL THEN e.title END AS "entryTitle",
          l.metric_id AS "metricId", m.name AS "metricName", m.frequency, to_char(l.period_start, 'YYYY-MM-DD') AS "periodStart",
+         l.log_item_id AS "logItemId", i.title AS "logItemTitle", g.id AS "logId", g.name AS "logName",
          a.id AS "areaId", a.name AS "areaName", a.icon AS "areaIcon"
     FROM life_entry_links l
-    JOIN life_metrics m ON m.id = l.metric_id
-    JOIN life_areas a ON a.id = m.area_id
+    LEFT JOIN life_metrics m ON m.id = l.metric_id
+    LEFT JOIN life_log_items i ON i.id = l.log_item_id
+    LEFT JOIN life_logs g ON g.id = i.log_id
+    JOIN life_areas a ON a.id = COALESCE(m.area_id, g.area_id)
     JOIN entries e ON e.id = l.entry_id
    WHERE a.user_id = $1 AND e.user_id = $1 AND e.deleted_at IS NULL`;
-const LINK_ORDER = 'ORDER BY l.period_start DESC, e.date DESC, l.id DESC';
+const LINK_ORDER = 'ORDER BY l.period_start DESC NULLS LAST, e.date DESC, l.id DESC';
 
 /**
- * Journal entries written about a period of a metric: notes on its values (ADR 0029 › Links and check-ins). The entry
- * stays the place for the words, with its diary's privacy and lock; a link only says which value it is about, and goes
- * with either side. Only the writer's own entries and metrics link, and an archived metric keeps its notes as they are.
+ * Journal entries written about a period of a metric (notes on its values, ADR 0029 › Links and check-ins) or about a log
+ * item (slice 8). The entry stays the place for the words, with its diary's privacy and lock; a link only says what it is
+ * about, and goes with either side. Only the writer's own entries, metrics and items link; an archived metric keeps its
+ * notes as they are, and an archived log its items' entries.
  */
 @Injectable()
 export class LifeEntryLinksService {
@@ -49,6 +60,8 @@ export class LifeEntryLinksService {
     @InjectRepository(LifeEntryLink)
     private readonly linkRepository: Repository<LifeEntryLink>,
     private readonly metrics: LifeMetricsService,
+    private readonly items: LifeLogItemsService,
+    private readonly logs: LifeLogsService,
   ) {}
 
   /** Every link of the writer's, the latest period first; entries in the recycle bin are left out until restored. */
@@ -68,34 +81,60 @@ export class LifeEntryLinksService {
 
   /**
    * Links one of the writer's entries to a period of one of their metrics. Linking it again changes nothing. A value
-   * holds at most `LIFE_ENTRY_LINK_LIMIT` entries, and an entry is about as many values at most
+   * holds at most `LIFE_ENTRY_LINK_LIMIT` entries, and an entry is about as many values and items at most
    * (`400 LIFE_ENTRY_LINK_LIMIT_REACHED`).
    */
   async link(userId: number, metricId: number, dto: CreateLifeEntryLinkDto): Promise<LifeEntryLinkResponseDto> {
     const metric = await this.metrics.findOwn(userId, metricId);
     const periodStart = periodStartOf(metric.frequency, dto.period);
     if (metric.archivedAt !== null) throw apiError(ConflictException, 'LIFE_METRIC_ARCHIVED');
+    return this.save(userId, dto.entryId, { metricId: metric.id, periodStart, logItemId: null });
+  }
+
+  /**
+   * Links one of the writer's entries to one of their log items (a trip, a book), as an entry about it. Linking it again
+   * changes nothing; an item holds at most `LIFE_ENTRY_LINK_LIMIT` entries, an entry is about as many values and items
+   * at most, and an archived log keeps its items' entries as they are (`409 LIFE_LOG_ARCHIVED`).
+   */
+  async linkItem(userId: number, itemId: number, entryId: number): Promise<LifeEntryLinkResponseDto> {
+    const item = await this.items.findOwn(userId, itemId);
+    const log = await this.logs.findOwn(userId, item.logId);
+    if (log.archivedAt !== null) throw apiError(ConflictException, 'LIFE_LOG_ARCHIVED');
+    return this.save(userId, entryId, { metricId: null, periodStart: null, logItemId: item.id });
+  }
+
+  /** Saves a link of the entry to `target` (a metric's period or an item) once, under the writer's lock and both limits. */
+  private async save(
+    userId: number,
+    entryId: number,
+    target: Pick<LifeEntryLink, 'metricId' | 'periodStart' | 'logItemId'>,
+  ): Promise<LifeEntryLinkResponseDto> {
     const entry = (await this.linkRepository.query(
       'SELECT id FROM entries WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL',
-      [dto.entryId, userId],
+      [entryId, userId],
     )) as { id: number }[];
     if (entry.length === 0) throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
 
     const id = await this.linkRepository.manager.transaction(async (manager) => {
       // One lock per writer: both limits are counted under it
       await lockList(manager, 'life_entry_links', userId);
-      const existing = await manager.getRepository(LifeEntryLink).findOne({ where: { metricId: metric.id, periodStart, entryId: dto.entryId } });
-      if (existing) return existing.id;
-      const [{ forValue, forEntry }] = (await manager.query(
-        `SELECT (SELECT COUNT(*) FROM life_entry_links WHERE metric_id = $1 AND period_start = $2)::int AS "forValue",
-                (SELECT COUNT(*) FROM life_entry_links WHERE entry_id = $3)::int AS "forEntry"`,
-        [metric.id, periodStart, dto.entryId],
-      )) as { forValue: number; forEntry: number }[];
-      if (forValue >= LIFE_ENTRY_LINK_LIMIT || forEntry >= LIFE_ENTRY_LINK_LIMIT) {
-        throw apiError(BadRequestException, 'LIFE_ENTRY_LINK_LIMIT_REACHED', `At most ${LIFE_ENTRY_LINK_LIMIT} notes per value and values per entry`);
-      }
       const repository = manager.getRepository(LifeEntryLink);
-      return (await repository.save(repository.create({ entryId: dto.entryId, metricId: metric.id, periodStart }))).id;
+      const existing = await repository.findOne({
+        where: target.logItemId === null
+          ? { metricId: target.metricId ?? undefined, periodStart: target.periodStart ?? undefined, entryId }
+          : { logItemId: target.logItemId, entryId },
+      });
+      if (existing) return existing.id;
+      const [{ forTarget, forEntry }] = (await manager.query(
+        `SELECT (SELECT COUNT(*) FROM life_entry_links
+                  WHERE ($1::int IS NOT NULL AND metric_id = $1 AND period_start = $2::date) OR log_item_id = $3)::int AS "forTarget",
+                (SELECT COUNT(*) FROM life_entry_links WHERE entry_id = $4)::int AS "forEntry"`,
+        [target.metricId, target.periodStart, target.logItemId, entryId],
+      )) as { forTarget: number; forEntry: number }[];
+      if (forTarget >= LIFE_ENTRY_LINK_LIMIT || forEntry >= LIFE_ENTRY_LINK_LIMIT) {
+        throw apiError(BadRequestException, 'LIFE_ENTRY_LINK_LIMIT_REACHED', `At most ${LIFE_ENTRY_LINK_LIMIT} notes per value or item, and links per entry`);
+      }
+      return (await repository.save(repository.create({ entryId, ...target }))).id;
     });
     const [row] = (await this.linkRepository.query(`${LINKS_SQL} AND l.id = $2`, [userId, id])) as LinkRow[];
     return toLinkResponse(row);
@@ -105,8 +144,12 @@ export class LifeEntryLinksService {
   async unlink(userId: number, id: number): Promise<{ success: boolean }> {
     const removed = (await this.linkRepository.query(
       `WITH removed AS (
-         DELETE FROM life_entry_links l USING life_metrics m, life_areas a
-          WHERE l.id = $1 AND m.id = l.metric_id AND a.id = m.area_id AND a.user_id = $2
+         DELETE FROM life_entry_links l
+          WHERE l.id = $1 AND EXISTS (
+            SELECT 1 FROM life_areas a
+             WHERE a.user_id = $2 AND a.id IN (
+               (SELECT m.area_id FROM life_metrics m WHERE m.id = l.metric_id),
+               (SELECT g.area_id FROM life_log_items i JOIN life_logs g ON g.id = i.log_id WHERE i.id = l.log_item_id)))
           RETURNING l.id
        )
        SELECT id FROM removed`,
@@ -126,7 +169,11 @@ function toLinkResponse(row: LinkRow): LifeEntryLinkResponseDto {
     metricId: row.metricId,
     metricName: row.metricName,
     frequency: row.frequency,
-    period: periodNameOf(row.frequency, row.periodStart),
+    period: row.frequency !== null && row.periodStart !== null ? periodNameOf(row.frequency, row.periodStart) : null,
+    logItemId: row.logItemId,
+    logItemTitle: row.logItemTitle,
+    logId: row.logId,
+    logName: row.logName,
     areaId: row.areaId,
     areaName: row.areaName,
     areaIcon: row.areaIcon,

@@ -5,6 +5,7 @@ import { LifeMetric, type LifeMetricFrequency } from '@/database/entities';
 import { LifeCheckInResponseDto } from './dto';
 import { LifeAreasService } from './life-areas.service';
 import { type CheckInMetric, dueOn, periodAround } from './life-check-in-due';
+import { LifeCheckInReflectionsService } from './life-check-in-reflections.service';
 import { LifeEntryLinksService } from './life-entry-links.service';
 import { LifeMetricsService, toLifeMetricResponse } from './life-metrics.service';
 import { LifeValuesService } from './life-values.service';
@@ -31,11 +32,13 @@ export class LifeCheckInService {
     private readonly metrics: LifeMetricsService,
     private readonly values: LifeValuesService,
     private readonly links: LifeEntryLinksService,
+    private readonly reflections: LifeCheckInReflectionsService,
   ) {}
 
   /**
    * The tracked areas and their tracked metrics the check-in asks for, in the writer's order, with their values and
-   * notes from 1 January of the year before `today` (the periods the screen shows: this one and the one before).
+   * notes from 1 January of the year before `today` (the periods the screen shows: this one, the one before and the
+   * earlier ones still empty), and the reflections written on `today`.
    */
   async describe(userId: number, today: string): Promise<LifeCheckInResponseDto> {
     const areas = (await this.areas.list(userId)).areas.filter((area) => !area.archived);
@@ -46,12 +49,13 @@ export class LifeCheckInService {
     })).sort((left, right) => (order.get(left.areaId) ?? 0) - (order.get(right.areaId) ?? 0));
     const ids = metrics.map((metric) => metric.id);
     const since = `${Number(today.slice(0, 4)) - 1}-01-01`;
-    const [counts, values, links] = await Promise.all([
+    const [counts, values, links, reflections] = await Promise.all([
       this.metrics.valueCounts(ids),
       this.values.listSince(ids, since),
       this.links.linksOf(userId, { metricIds: ids, since }),
+      this.reflections.ofDay(userId, today),
     ]);
-    return { areas, metrics: metrics.map((metric) => toLifeMetricResponse(metric, counts.get(metric.id) ?? 0)), values, links };
+    return { areas, metrics: metrics.map((metric) => toLifeMetricResponse(metric, counts.get(metric.id) ?? 0)), values, links, reflections };
   }
 
   /** How many values the check-in asks for on the writer's day `day`: those of the periods that end that day, still empty. */

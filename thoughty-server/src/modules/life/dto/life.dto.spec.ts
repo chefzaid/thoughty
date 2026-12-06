@@ -1,3 +1,4 @@
+import { plainToInstance } from 'class-transformer';
 import { invalidPropertiesLikeApi, parseLikeApi } from '@/common/validation/dto-validation.test-helpers';
 import { CreateLifeAreaDto, CreateLifeSubAreaDto, ReorderLifeItemsDto, UpdateLifeAreaDto } from './life-areas.dto';
 import { CreateLifeMetricDto, SucceedLifeMetricDto, UpdateLifeMetricDto } from './life-metrics.dto';
@@ -39,6 +40,12 @@ describe('life area DTOs', () => {
 describe('life metric DTOs', () => {
   const rating = { name: 'Happiness', type: 'rating', frequency: 'month' };
 
+  it('takes a counter with its tags, people and groups, trimmed and each once', async () => {
+    const counter = { name: 'Friend events', type: 'counter', frequency: 'month', counterTags: [' friends ', 'friends', ''], counterPersonIds: [4], counterGroups: ['Family'] };
+    await expect(invalidPropertiesLikeApi(CreateLifeMetricDto, counter)).resolves.toEqual([]);
+    expect(plainToInstance(CreateLifeMetricDto, counter).counterTags).toEqual(['friends']);
+  });
+
   it('takes a rating or a number, monthly or yearly, with its scale, words, unit, help and direction', async () => {
     await expect(invalidPropertiesLikeApi(CreateLifeMetricDto, rating)).resolves.toEqual([]);
     await expect(invalidPropertiesLikeApi(CreateLifeMetricDto, {
@@ -51,7 +58,9 @@ describe('life metric DTOs', () => {
 
   it.each([
     ['type', 'stars'],
-    ['type', 'counter'],
+    ['counterTags', ['x'.repeat(51)]],
+    ['counterPersonIds', [0]],
+    ['counterGroups', ['a', 'b', 'c', 'd', 'e', 'f']],
     ['type', 'formula'],
     ['frequency', 'hour'],
     ['frequency', 'decade'],
