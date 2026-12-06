@@ -1620,6 +1620,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/config/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The writer’s time zone and week start: chosen, reported by their device, and in use */
+        get: operations["WritersCalendarController_get"];
+        /**
+         * Choose the time zone and week start, or follow the device with null
+         * @description A change of the zone in use moves every reminder to it, each at its own hour; a change of the week start in use moves weekly Life tracking values and their notes to the week holding their fourth day.
+         */
+        put: operations["WritersCalendarController_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/config/calendar/device": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Report the browser’s time zone and week start
+         * @description Kept apart from the writer’s choice and used while they have not chosen, for work done without a browser (reminders, the check-in’s due periods). Moves reminders and weekly values as a choice does when what is in use changes.
+         */
+        put: operations["WritersCalendarController_reportDevice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/io/format": {
         parameters: {
             query?: never;
@@ -9502,14 +9543,14 @@ export interface components {
              */
             goalTarget: number;
             /**
-             * @description Weeks run from Monday to Sunday
+             * @description Weeks start on the writer’s week start (Monday unless their profile or device says otherwise)
              * @example week
              * @enum {string}
              */
             period: "day" | "week";
             /**
              * Format: date
-             * @description Today, or the Monday of this week
+             * @description Today, or the first day of this week
              * @example 2026-10-26
              */
             periodStart: string;
@@ -10357,6 +10398,89 @@ export interface components {
          */
         PersonalityAnalysisResponseDto: {
             analysis: components["schemas"]["PersonalityAnalysisDto"] | null;
+        };
+        /**
+         * @example {
+         *       "timeZone": null,
+         *       "weekStart": null,
+         *       "deviceTimeZone": "America/New_York",
+         *       "deviceWeekStart": "sunday",
+         *       "effectiveTimeZone": "America/New_York",
+         *       "effectiveWeekStart": "sunday"
+         *     }
+         */
+        WritersCalendarDto: {
+            /**
+             * @description The zone the writer chose in Profile; null to follow the device
+             * @example null
+             */
+            timeZone: string | null;
+            /**
+             * @description The day the writer chose for weeks to start on; null to follow the device
+             * @example null
+             * @enum {string|null}
+             */
+            weekStart: "monday" | "saturday" | "sunday" | null;
+            /**
+             * @description The zone the writer’s browser last reported; null until it has
+             * @example America/New_York
+             */
+            deviceTimeZone: string | null;
+            /**
+             * @description The week start the writer’s browser last reported; null until it has, or when it could not tell
+             * @example sunday
+             * @enum {string|null}
+             */
+            deviceWeekStart: "monday" | "saturday" | "sunday" | null;
+            /**
+             * @description The zone used: the writer’s choice, else the device’s, else Europe/Paris
+             * @example America/New_York
+             */
+            effectiveTimeZone: string;
+            /**
+             * @description The week start used: the writer’s choice, else the device’s, else Monday
+             * @example sunday
+             * @enum {string}
+             */
+            effectiveWeekStart: "monday" | "saturday" | "sunday";
+        };
+        /**
+         * @example {
+         *       "timeZone": "Asia/Tokyo",
+         *       "weekStart": "sunday"
+         *     }
+         */
+        UpdateWritersCalendarDto: {
+            /**
+             * @description An IANA time zone, or null to follow the device
+             * @example Asia/Tokyo
+             */
+            timeZone: string | null;
+            /**
+             * @description The day weeks start on, or null to follow the device
+             * @example sunday
+             * @enum {string|null}
+             */
+            weekStart: "monday" | "saturday" | "sunday" | null;
+        };
+        /**
+         * @example {
+         *       "timeZone": "America/New_York",
+         *       "weekStart": "sunday"
+         *     }
+         */
+        ReportDeviceCalendarDto: {
+            /**
+             * @description The browser’s IANA time zone
+             * @example America/New_York
+             */
+            timeZone: string;
+            /**
+             * @description The locale’s first day of the week; null when the browser cannot tell or names another day
+             * @example sunday
+             * @enum {string|null}
+             */
+            weekStart: "monday" | "saturday" | "sunday" | null;
         };
         /**
          * @example {
@@ -19003,10 +19127,10 @@ export interface components {
              */
             deliveryHour: number;
             /**
-             * @description IANA time zone of the hour; null until first saved
+             * @description IANA time zone of the hour: the writer’s, from Profile (or their device)
              * @example Europe/Paris
              */
-            timeZone: string | null;
+            timeZone: string;
             /**
              * @description When it is next looked at, sent only if something is due then; null while it is off
              * @example 2026-12-05T18:00:00.000Z
@@ -19027,8 +19151,7 @@ export interface components {
          * @example {
          *       "enabled": true,
          *       "push": false,
-         *       "deliveryHour": 19,
-         *       "timeZone": "Europe/Paris"
+         *       "deliveryHour": 19
          *     }
          */
         UpdateLifeCheckInReminderDto: {
@@ -19038,8 +19161,6 @@ export interface components {
             push: boolean;
             /** @example 19 */
             deliveryHour: number;
-            /** @example Europe/Paris */
-            timeZone: string;
         };
         /**
          * @example {
@@ -19646,10 +19767,10 @@ export interface components {
              */
             deliveryHour: number;
             /**
-             * @description IANA time zone of the delivery hour; null until the setting is first saved
+             * @description IANA time zone of the delivery hour: the writer’s, from Profile (or their device)
              * @example Europe/Paris
              */
-            timeZone: string | null;
+            timeZone: string;
             /**
              * @description The diary the email reads; null for all diaries
              * @example 4
@@ -19670,7 +19791,6 @@ export interface components {
          * @example {
          *       "enabled": true,
          *       "deliveryHour": 8,
-         *       "timeZone": "Europe/Paris",
          *       "diaryId": null
          *     }
          */
@@ -19679,8 +19799,6 @@ export interface components {
             enabled: boolean;
             /** @example 8 */
             deliveryHour: number;
-            /** @example Europe/Paris */
-            timeZone: string;
             /**
              * @description One of your diaries, or null for all of them
              * @example null
@@ -19709,10 +19827,10 @@ export interface components {
              */
             deliveryHour: number;
             /**
-             * @description IANA time zone of the delivery hour; null until the setting is first saved
+             * @description IANA time zone of the delivery hour: the writer’s, from Profile (or their device)
              * @example Europe/Paris
              */
-            timeZone: string | null;
+            timeZone: string;
             /**
              * @description The diary the email reads; null for all diaries
              * @example 4
@@ -19733,7 +19851,6 @@ export interface components {
          * @example {
          *       "enabled": true,
          *       "deliveryHour": 8,
-         *       "timeZone": "Europe/Paris",
          *       "diaryId": null
          *     }
          */
@@ -19742,8 +19859,6 @@ export interface components {
             enabled: boolean;
             /** @example 8 */
             deliveryHour: number;
-            /** @example Europe/Paris */
-            timeZone: string;
             /**
              * @description One of your diaries, or null for all of them
              * @example null
@@ -19767,7 +19882,7 @@ export interface components {
              */
             deliveryHour: number;
             /**
-             * @description IANA time zone of the hour: the account reminder’s
+             * @description IANA time zone of the hour: the writer’s, from Profile (or their device)
              * @example Europe/Paris
              */
             timeZone: string;
@@ -19801,8 +19916,7 @@ export interface components {
         };
         /**
          * @example {
-         *       "deliveryHour": 8,
-         *       "timeZone": "Europe/Paris"
+         *       "deliveryHour": 8
          *     }
          */
         UpdateDiaryWritingReminderDto: {
@@ -19811,11 +19925,6 @@ export interface components {
              * @example 8
              */
             deliveryHour: number | null;
-            /**
-             * @description The browser’s zone, used only while the account reminder was never saved; otherwise its zone is kept
-             * @example Europe/Paris
-             */
-            timeZone: string;
         };
         /**
          * @example {
@@ -28798,6 +28907,150 @@ export interface operations {
                      *       "message": "FEATURE_DISABLED: the `ai` feature is turned off on this server",
                      *       "error": "Service Unavailable",
                      *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    WritersCalendarController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The writer’s choice, their device’s values and those in use */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "timeZone": null,
+                     *       "weekStart": null,
+                     *       "deviceTimeZone": "America/New_York",
+                     *       "deviceWeekStart": "sunday",
+                     *       "effectiveTimeZone": "America/New_York",
+                     *       "effectiveWeekStart": "sunday"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WritersCalendarDto"];
+                };
+            };
+        };
+    };
+    WritersCalendarController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "timeZone": "Asia/Tokyo",
+                 *       "weekStart": "sunday"
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateWritersCalendarDto"];
+            };
+        };
+        responses: {
+            /** @description Saved; the calendar as it now stands */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "timeZone": null,
+                     *       "weekStart": null,
+                     *       "deviceTimeZone": "America/New_York",
+                     *       "deviceWeekStart": "sunday",
+                     *       "effectiveTimeZone": "America/New_York",
+                     *       "effectiveWeekStart": "sunday"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WritersCalendarDto"];
+                };
+            };
+            /** @description An unknown time zone or week start (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "An unknown time zone or week start (VALIDATION_FAILED)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    WritersCalendarController_reportDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "timeZone": "America/New_York",
+                 *       "weekStart": "sunday"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ReportDeviceCalendarDto"];
+            };
+        };
+        responses: {
+            /** @description Kept; the calendar as it now stands */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "timeZone": null,
+                     *       "weekStart": null,
+                     *       "deviceTimeZone": "America/New_York",
+                     *       "deviceWeekStart": "sunday",
+                     *       "effectiveTimeZone": "America/New_York",
+                     *       "effectiveWeekStart": "sunday"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["WritersCalendarDto"];
+                };
+            };
+            /** @description An unknown time zone or week start (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "An unknown time zone or week start (VALIDATION_FAILED)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
                      *     }
                      */
                     "application/json": components["schemas"]["ApiErrorResponse"];
@@ -44769,8 +45022,7 @@ export interface operations {
                  * @example {
                  *       "enabled": true,
                  *       "push": false,
-                 *       "deliveryHour": 19,
-                 *       "timeZone": "Europe/Paris"
+                 *       "deliveryHour": 19
                  *     }
                  */
                 "application/json": components["schemas"]["UpdateLifeCheckInReminderDto"];
@@ -45837,7 +46089,6 @@ export interface operations {
                  * @example {
                  *       "enabled": true,
                  *       "deliveryHour": 8,
-                 *       "timeZone": "Europe/Paris",
                  *       "diaryId": null
                  *     }
                  */
@@ -45988,7 +46239,6 @@ export interface operations {
                  * @example {
                  *       "enabled": true,
                  *       "deliveryHour": 8,
-                 *       "timeZone": "Europe/Paris",
                  *       "diaryId": null
                  *     }
                  */
@@ -46094,7 +46344,6 @@ export interface operations {
                  * @example {
                  *       "enabled": true,
                  *       "deliveryHour": 8,
-                 *       "timeZone": "Europe/Paris",
                  *       "diaryId": null
                  *     }
                  */
@@ -46203,8 +46452,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "deliveryHour": 8,
-                 *       "timeZone": "Europe/Paris"
+                 *       "deliveryHour": 8
                  *     }
                  */
                 "application/json": components["schemas"]["UpdateDiaryWritingReminderDto"];
@@ -46312,7 +46560,6 @@ export interface operations {
                  * @example {
                  *       "enabled": true,
                  *       "deliveryHour": 8,
-                 *       "timeZone": "Europe/Paris",
                  *       "diaryId": null
                  *     }
                  */

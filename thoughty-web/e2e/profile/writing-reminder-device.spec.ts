@@ -40,10 +40,10 @@ test.describe('Writing reminder on your devices', () => {
     await expect(devices.getByRole('listitem')).toHaveCount(1);
     await expect(devices.getByText('Chrome on Linux')).toBeVisible();
     await expect(devices.getByText('This device')).toBeVisible();
-    // The schedule was never saved: it is, in the browser's zone, with the email still off
+    // The schedule is saved, in the writer's time zone (the browser's here), with the email still off
     expect(state.writingReminderEmail).toMatchObject({ enabled: false, deliveryHour: 20, timeZone: 'Europe/Paris' });
     const email = page.getByRole('region', { name: 'Writing reminder by email' });
-    await expect(email.getByText('This hour, time zone and diary are also those of the reminder on your devices.')).toBeVisible();
+    await expect(email.getByText('This hour and diary are also those of the reminder on your devices.')).toBeVisible();
     await expect(email.getByLabel('Delivery time')).toHaveValue('20');
     await expectNoAccessibilityViolations(page);
 

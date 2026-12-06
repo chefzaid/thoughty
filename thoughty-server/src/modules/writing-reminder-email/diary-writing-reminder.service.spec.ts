@@ -1,10 +1,11 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
+import { calendarDouble } from '@/modules/writers-calendar/writers-calendar.test-helpers';
 import { DiaryWritingReminderService } from './diary-writing-reminder.service';
 
 describe('DiaryWritingReminderService', () => {
   let reminders: { find: jest.Mock; upsert: jest.Mock; delete: jest.Mock; update: jest.Mock };
-  let account: { findOne: jest.Mock };
+  let calendar: ReturnType<typeof calendarDouble>;
   let diaries: { exists: jest.Mock };
   let users: { findOne: jest.Mock };
   let emailService: { isConfigured: jest.Mock };
@@ -19,11 +20,11 @@ describe('DiaryWritingReminderService', () => {
       delete: jest.fn().mockResolvedValue(undefined),
       update: jest.fn().mockResolvedValue(undefined),
     };
-    account = { findOne: jest.fn().mockResolvedValue(null) };
+    calendar = calendarDouble();
     diaries = { exists: jest.fn().mockResolvedValue(true) };
     users = { findOne: jest.fn().mockResolvedValue({ id: 3, email: 'writer@example.com', emailVerified: true }) };
     emailService = { isConfigured: jest.fn().mockReturnValue(true) };
-    service = new DiaryWritingReminderService(reminders as never, account as never, diaries as never, users as never, emailService as never);
+    service = new DiaryWritingReminderService(reminders as never, diaries as never, users as never, emailService as never, calendar as never);
   });
 
   afterEach(() => jest.useRealTimers());
@@ -43,8 +44,8 @@ describe('DiaryWritingReminderService', () => {
     expect((await service.list(3)).emailAvailable).toBe(false);
   });
 
-  it('gives a diary its hour in the browser’s zone while the account reminder was never saved', async () => {
-    await service.update(3, 4, { deliveryHour: 20, timeZone: 'Europe/Paris' });
+  it('gives a diary its hour in the writer’s time zone', async () => {
+    await service.update(3, 4, { deliveryHour: 20 });
 
     expect(diaries.exists).toHaveBeenCalledWith({ where: { id: 4, userId: 3 } });
     expect(reminders.upsert).toHaveBeenCalledWith(
@@ -53,10 +54,10 @@ describe('DiaryWritingReminderService', () => {
     );
   });
 
-  it('keeps the account reminder’s zone over the browser’s, and schedules tomorrow once the hour has passed', async () => {
-    account.findOne.mockResolvedValue({ userId: 3, timeZone: 'Asia/Tokyo' });
+  it('follows the zone of the writer’s profile, and schedules the hour as it next comes round there', async () => {
+    calendar.effective.mockResolvedValue({ timeZone: 'Asia/Tokyo', weekStart: 'monday' });
 
-    await service.update(3, 4, { deliveryHour: 7, timeZone: 'Europe/Paris' });
+    await service.update(3, 4, { deliveryHour: 7 });
 
     // 18:00 UTC is 03:00 on the 23rd in Tokyo, so 07:00 there is still ahead that day.
     expect(reminders.upsert).toHaveBeenCalledWith(
@@ -66,34 +67,17 @@ describe('DiaryWritingReminderService', () => {
   });
 
   it('removes the diary’s own hour with null', async () => {
-    await service.update(3, 4, { deliveryHour: null, timeZone: 'UTC' });
+    await service.update(3, 4, { deliveryHour: null });
 
     expect(reminders.delete).toHaveBeenCalledWith({ diaryId: 4, userId: 3 });
     expect(reminders.upsert).not.toHaveBeenCalled();
   });
 
-  it('refuses another writer’s diary and an unknown zone', async () => {
+  it('refuses another writer’s diary', async () => {
     diaries.exists.mockResolvedValue(false);
-    await expectApiError(service.update(3, 99, { deliveryHour: 7, timeZone: 'UTC' }), NotFoundException, 'DIARY_NOT_FOUND');
-    await expectApiError(service.update(3, 4, { deliveryHour: 7, timeZone: 'Mars/Olympus' }), BadRequestException, 'VALIDATION_FAILED');
+    await expectApiError(service.update(3, 99, { deliveryHour: 7 }), NotFoundException, 'DIARY_NOT_FOUND');
     expect(reminders.upsert).not.toHaveBeenCalled();
     expect(reminders.delete).not.toHaveBeenCalled();
   });
 
-  it('moves the diary reminders in another zone to the account reminder’s new zone, each at its own hour', async () => {
-    reminders.find.mockResolvedValue([
-      { diaryId: 4, deliveryHour: 7, timeZone: 'Europe/Paris' },
-      { diaryId: 5, deliveryHour: 21, timeZone: 'America/New_York' },
-    ]);
-
-    await service.followTimeZone(3, 'America/New_York');
-
-    expect(reminders.find).toHaveBeenCalledWith({ where: { userId: 3 } });
-    expect(reminders.update).toHaveBeenCalledTimes(1);
-    // 18:00 UTC is 13:00 in New York, so 07:00 there comes round tomorrow.
-    expect(reminders.update).toHaveBeenCalledWith(
-      { diaryId: 4 },
-      { timeZone: 'America/New_York', nextSendAt: new Date('2026-11-23T12:00:00Z') },
-    );
-  });
 });

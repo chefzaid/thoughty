@@ -6,12 +6,13 @@ import {
   calendarDate,
   daysInMonth,
   formatCalendarMonth,
-  mondayWeekday,
+  dayOfWeek,
   monthOfDate,
   moveCalendarFocus,
   parseCalendarMonth,
   sameMonth,
 } from './calendarMonth';
+import { setWritersCalendar } from './writersCalendar';
 
 describe('calendar months', () => {
   it('reads and writes YYYY-MM months', () => {
@@ -41,9 +42,19 @@ describe('calendar months', () => {
     expect(calendarDate({ year: 2026, month: 10 }, 5)).toBe('2026-10-05');
   });
 
+  it('lays a month out in weeks from the writer’s first day: Sunday, or Saturday', () => {
+    expect(dayOfWeek('2026-10-04', 'sunday')).toBe(0);
+    expect(buildCalendarWeeks({ year: 2026, month: 10 }, 'sunday')[0]).toEqual([null, null, null, null, '2026-10-01', '2026-10-02', '2026-10-03']);
+    expect(buildCalendarWeeks({ year: 2026, month: 10 }, 'saturday')[0]).toEqual([null, null, null, null, null, '2026-10-01', '2026-10-02']);
+    setWritersCalendar({ timeZone: 'America/New_York', weekStart: 'sunday' });
+    // Home and End go to the writer's week's first and last days
+    expect(moveCalendarFocus('2026-10-07', 'Home')).toBe('2026-10-04');
+    expect(moveCalendarFocus('2026-10-07', 'End')).toBe('2026-10-10');
+  });
+
   it('lays a month out in weeks from Monday to Sunday', () => {
-    expect(mondayWeekday('2026-10-05')).toBe(0);
-    expect(mondayWeekday('2026-10-04')).toBe(6);
+    expect(dayOfWeek('2026-10-05')).toBe(0);
+    expect(dayOfWeek('2026-10-04')).toBe(6);
     const october = buildCalendarWeeks({ year: 2026, month: 10 });
     expect(october).toHaveLength(5);
     expect(october[0]).toEqual([null, null, null, '2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04']);

@@ -24,6 +24,11 @@ vi.mock('../components/ContentLock/useContentLockController', () => ({
   useContentLockController: () => ({ api: lockApi, epoch: lockController.epoch, dialog: null }),
 }));
 
+// The writer's calendar reads the API; its provider is covered by its own tests
+vi.mock('../components/WritersCalendar/WritersCalendarProvider', () => ({
+  default: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 function UnblurProbe() {
   const contentLock = useContentLock();
   return <button type="button" onClick={() => void contentLock?.unblur()}>unblur probe</button>;

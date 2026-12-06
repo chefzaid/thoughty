@@ -10,7 +10,7 @@ const service = vi.hoisted(() => ({ list: vi.fn(), save: vi.fn() }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service }));
 vi.mock('../../utils/timeZone', async (importOriginal) => ({
     ...(await importOriginal<typeof import('../../utils/timeZone')>()),
-    browserTimeZone: () => 'Asia/Tokyo',
+    writersTimeZone: () => 'Asia/Tokyo',
 }));
 
 const reminders = (entries: Array<[number, number]>, emailAvailable = true) => ({
@@ -37,7 +37,7 @@ describe('useDiaryWritingReminders', () => {
         await waitFor(() => expect(result.current.reminders).toEqual({ hours: { 2: 7 }, emailAvailable: true }));
         await act(() => result.current.save(4, 20));
 
-        expect(service.save).toHaveBeenCalledWith(4, { deliveryHour: 20, timeZone: 'Asia/Tokyo' });
+        expect(service.save).toHaveBeenCalledWith(4, { deliveryHour: 20 });
         await waitFor(() => expect(result.current.reminders).toEqual({ hours: { 2: 7, 4: 20 }, emailAvailable: false }));
     });
 

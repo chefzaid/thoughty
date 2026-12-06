@@ -46,7 +46,7 @@ const article: HelpArticle = {
   ],
   tips: [
     'Choisissez un journal partagé avec vous pour le compter en entier : les entrées de tous ses membres que vous pouvez lire, et combien chacun en a écrit. Votre série, vos objectifs et vos records personnels restent les vôtres.',
-    'Les semaines commencent le lundi, et les jours suivent votre propre horloge.',
+    'Les semaines commencent votre premier jour de la semaine et les jours suivent votre propre horloge, tous deux réglés dans **Profil** › **Heure et calendrier**.',
   ],
   limits: [
     'Les entrées de la corbeille ne sont jamais comptées.',

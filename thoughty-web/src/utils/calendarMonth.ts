@@ -1,3 +1,5 @@
+import { weekdayIndex, writersWeekStart, type WeekStart } from './writersCalendar';
+
 /** A calendar month: `month` runs from 1 (January) to 12. */
 export interface CalendarMonth {
   readonly year: number;
@@ -56,14 +58,14 @@ function fromUtc(utc: Date): string {
   return `${pad(utc.getUTCFullYear(), 4)}-${pad(utc.getUTCMonth() + 1)}-${pad(utc.getUTCDate())}`;
 }
 
-/** Days from Monday (0) to Sunday (6). */
-export function mondayWeekday(date: string): number {
-  return (toUtc(date).getUTCDay() + 6) % 7;
+/** Where a day falls in the writer's week: 0 on its first day (Monday unless they or their browser say otherwise), 6 on its last. */
+export function dayOfWeek(date: string, weekStart: WeekStart = writersWeekStart()): number {
+  return weekdayIndex(toUtc(date).getUTCDay(), weekStart);
 }
 
-/** The weeks of the month from Monday to Sunday, each day as its date, or null outside the month. */
-export function buildCalendarWeeks(calendarMonth: CalendarMonth): (string | null)[][] {
-  const leading = mondayWeekday(calendarDate(calendarMonth, 1));
+/** The weeks of the month from the writer's first day of the week, each day as its date, or null outside the month. */
+export function buildCalendarWeeks(calendarMonth: CalendarMonth, weekStart: WeekStart = writersWeekStart()): (string | null)[][] {
+  const leading = dayOfWeek(calendarDate(calendarMonth, 1), weekStart);
   const days: (string | null)[] = [
     ...Array.from({ length: leading }, () => null),
     ...Array.from({ length: daysInMonth(calendarMonth) }, (_, index) => calendarDate(calendarMonth, index + 1)),
@@ -82,7 +84,7 @@ function shiftMonths(date: string, count: number): string {
 
 /**
  * The day the focus moves to for a key of the month grid, as the date picker pattern has it: arrows by
- * a day or a week, Home and End to the week's Monday and Sunday, Page Up and Page Down by a month, and
+ * a day or a week, Home and End to the week's first and last days, Page Up and Page Down by a month, and
  * by a year with Shift. Null for any other key.
  */
 export function moveCalendarFocus(date: string, key: string, shiftKey = false): string | null {
@@ -98,8 +100,8 @@ function focusTarget(date: string, key: string, shiftKey: boolean): string | nul
     case 'ArrowRight': return shiftDays(date, 1);
     case 'ArrowUp': return shiftDays(date, -7);
     case 'ArrowDown': return shiftDays(date, 7);
-    case 'Home': return shiftDays(date, -mondayWeekday(date));
-    case 'End': return shiftDays(date, 6 - mondayWeekday(date));
+    case 'Home': return shiftDays(date, -dayOfWeek(date));
+    case 'End': return shiftDays(date, 6 - dayOfWeek(date));
     case 'PageUp': return shiftMonths(date, shiftKey ? -12 : -1);
     case 'PageDown': return shiftMonths(date, shiftKey ? 12 : 1);
     default: return null;

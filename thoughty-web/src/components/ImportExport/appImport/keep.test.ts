@@ -19,7 +19,7 @@ const noFiles: KeepFileLookup = () => undefined;
 // 10:30 UTC on 31 October 2026, in microseconds as Keep writes it
 const OCTOBER_31 = Date.UTC(2026, 9, 31, 10, 30) * 1000;
 const browserZone = vi.hoisted(() => ({ current: 'UTC' }));
-vi.mock('../../../utils/timeZone', () => ({ browserTimeZone: () => browserZone.current }));
+vi.mock('../../../utils/timeZone', () => ({ writersTimeZone: () => browserZone.current }));
 
 function inZone(timeZone: string): void {
   browserZone.current = timeZone;

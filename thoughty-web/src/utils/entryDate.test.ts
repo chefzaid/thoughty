@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatEntryDate, writersDayOf, writersToday } from './entryDate';
-import { browserTimeZone } from './timeZone';
+import { writersTimeZone } from './timeZone';
 
 describe('the writer’s day', () => {
   afterEach(() => {
@@ -41,6 +41,6 @@ describe('the writer’s day of a moment', () => {
   });
 
   it('reads the browser’s time zone by default', () => {
-    expect(writersDayOf('2026-07-19T22:30:00.000Z')).toBe(writersDayOf('2026-07-19T22:30:00.000Z', browserTimeZone()));
+    expect(writersDayOf('2026-07-19T22:30:00.000Z')).toBe(writersDayOf('2026-07-19T22:30:00.000Z', writersTimeZone()));
   });
 });

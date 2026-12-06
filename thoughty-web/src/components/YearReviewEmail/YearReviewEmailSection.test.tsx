@@ -12,14 +12,14 @@ const service = vi.hoisted(() => ({ get: vi.fn(), save: vi.fn() }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service }));
 vi.mock('../../utils/timeZone', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../utils/timeZone')>()),
-  browserTimeZone: () => 'Asia/Tokyo',
+  writersTimeZone: () => 'Asia/Tokyo',
   timeZoneOptions: (current: string) => [...new Set(['Asia/Tokyo', 'Europe/Paris', 'UTC', current])].sort(),
 }));
 
 const settings = (overrides: Partial<OptInEmailSettings> = {}): OptInEmailSettings => ({
   enabled: false,
   deliveryHour: 9,
-  timeZone: null,
+  timeZone: 'Asia/Tokyo',
   diaryId: null,
   nextSendAt: null,
   emailAvailable: true,
@@ -47,7 +47,7 @@ describe('YearReviewEmailSection', () => {
 
   afterEach(() => vi.clearAllMocks());
 
-  it('is off by default, turns on in the browser’s zone, and says when the next email can arrive', async () => {
+  it('is off by default, turns on in the writer’s time zone, and says when the next email can arrive', async () => {
     renderSection();
 
     expect(screen.getByRole('region', { name: 'Year in review by email' })).toHaveAttribute('id', 'year-review-email');
@@ -57,7 +57,7 @@ describe('YearReviewEmailSection', () => {
 
     fireEvent.click(toggle);
 
-    await waitFor(() => expect(service.save).toHaveBeenCalledWith({ enabled: true, deliveryHour: 9, timeZone: 'Asia/Tokyo', diaryId: null }));
+    await waitFor(() => expect(service.save).toHaveBeenCalledWith({ enabled: true, deliveryHour: 9, diaryId: null }));
     expect(await screen.findByText('Year in review emails are on.')).toBeInTheDocument();
     expect(screen.getByText('Next possible email: Friday, January 1, 2027 at 9:00 AM.')).toBeInTheDocument();
     expect(screen.getByText(/holds no text from your entries/)).toBeInTheDocument();
@@ -68,7 +68,7 @@ describe('YearReviewEmailSection', () => {
   });
 
   it('turns off again', async () => {
-    service.get.mockResolvedValueOnce({ data: settings({ enabled: true, timeZone: 'UTC' }), error: null });
+    service.get.mockResolvedValueOnce({ data: settings({ enabled: true }), error: null });
     renderSection();
     fireEvent.click(await screen.findByRole('switch', { name: 'Email me my year in review' }));
     expect(await screen.findByText('Year in review emails are off.')).toBeInTheDocument();

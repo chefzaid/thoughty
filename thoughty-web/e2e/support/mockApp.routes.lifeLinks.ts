@@ -7,6 +7,7 @@ import { nextSendAt } from './mockApp.routes.opt-in-emails';
 import { mockPushDevices } from './mockApp.routes.push-devices';
 import type { MockAppState, MockEntry } from './mockApp.shared';
 import { ownEntries, ownEntry } from './mockApp.social-shared';
+import { mockCalendarInUse, writersWeekOf } from './mockApp.routes.writers-calendar';
 
 type Schemas = components['schemas'];
 type Reminder = Schemas['LifeCheckInReminderDto'];
@@ -21,7 +22,7 @@ export interface MockLifeEntryLink {
 }
 
 /** The check-in reminder as kept: off, at 19:00, until saved. */
-export type MockCheckInReminder = Pick<Reminder, 'enabled' | 'push' | 'deliveryHour' | 'timeZone'>;
+export type MockCheckInReminder = Pick<Reminder, 'enabled' | 'push' | 'deliveryHour'>;
 
 export const MOCK_LIFE_LINK_LIMIT = 20;
 const nextId = (items: readonly { id: number }[]) => Math.max(0, ...items.map((item) => item.id)) + 1;
@@ -75,9 +76,12 @@ function areaEntries(state: MockAppState, area: { diaryId?: number | null; tags?
 function reminderOf(state: MockAppState): Reminder {
   const reminder = state.life.checkInReminder;
   const on = reminder.enabled || reminder.push;
+  // The reminder follows the writer's time zone (ADR 0030)
+  const { timeZone } = mockCalendarInUse(state);
   return {
     ...reminder,
-    nextSendAt: on ? nextSendAt(reminder.deliveryHour, reminder.timeZone ?? 'UTC', 'day') : null,
+    timeZone,
+    nextSendAt: on ? nextSendAt(reminder.deliveryHour, timeZone, 'day') : null,
     emailAvailable: true,
     pushAvailable: mockPushDevices(state).devices.length > 0,
   };
@@ -120,9 +124,12 @@ export async function handleLifeLinkRoutes(context: RouteContext): Promise<boole
   const linkMatch = /^\/api\/life\/metrics\/(\d+)\/entry-links$/.exec(pathname);
   if (linkMatch && method === 'POST') {
     const metric = life.metrics.find((item) => item.id === Number(linkMatch[1]));
-    const { period, entryId } = request.postDataJSON() as Schemas['CreateLifeEntryLinkDto'];
+    const body = request.postDataJSON() as Schemas['CreateLifeEntryLinkDto'];
+    const { entryId } = body;
+    let { period } = body;
     if (!metric) return fulfillApiError(route, 404, 'LIFE_METRIC_NOT_FOUND', 'Metric not found').then(() => true);
     if (!periodFits(metric.frequency, period)) return fulfillApiError(route, 400, 'LIFE_PERIOD_INVALID', 'This period does not match the metric’s frequency').then(() => true);
+    period = writersWeekOf(state, metric.frequency, period);
     if (metric.archived) return fulfillApiError(route, 409, 'LIFE_METRIC_ARCHIVED', 'An archived metric keeps its values as they are').then(() => true);
     if (!ownEntry(state, entryId)) return fulfillApiError(route, 404, 'ENTRY_NOT_FOUND', 'Entry not found').then(() => true);
     let link = life.entryLinks.find((item) => item.metricId === metric.id && item.period === period && item.entryId === entryId);
@@ -163,7 +170,7 @@ export async function handleLifeLinkRoutes(context: RouteContext): Promise<boole
   if (pathname === '/api/life/check-in/reminder') {
     if (method === 'PUT') {
       const changes = request.postDataJSON() as Schemas['UpdateLifeCheckInReminderDto'];
-      life.checkInReminder = { enabled: changes.enabled, push: changes.push, deliveryHour: changes.deliveryHour, timeZone: changes.timeZone };
+      life.checkInReminder = { enabled: changes.enabled, push: changes.push, deliveryHour: changes.deliveryHour };
     } else if (method !== 'GET') return false;
     await fulfillJson(route, reminderOf(state));
     return true;

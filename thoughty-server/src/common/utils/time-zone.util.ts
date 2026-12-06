@@ -22,6 +22,11 @@ export function isValidTimeZone(timeZone: string): boolean {
   }
 }
 
+/** The zone's own spelling (`europe/paris` is `Europe/Paris`), so one zone is always stored the same way. */
+export function canonicalTimeZone(timeZone: string): string {
+  return new Intl.DateTimeFormat('en-US', { timeZone }).resolvedOptions().timeZone;
+}
+
 /**
  * One formatter per zone name, kept: building one costs far more than formatting with it. Names are
  * read case aside (`europe/paris` is valid), so the cache starts over past `MAX_FORMATTERS` names.

@@ -189,6 +189,10 @@ export class UserDataExportService {
           followersByApproval: user.followersByApproval,
           messageRequestsEnabled: user.messageRequestsEnabled,
           publicFeed: user.publicFeed,
+          // Chosen in Profile (null follows the device), then the device's (ADR 0030)
+          timeZone: user.timeZone, weekStart: user.weekStart,
+          deviceTimeZone: user.deviceTimeZone,
+          deviceWeekStart: user.deviceWeekStart,
           createdAt: user.createdAt,
           updatedAt: user.updatedAt,
         }

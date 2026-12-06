@@ -10,7 +10,7 @@ import { CALENDAR_DAYS_LIMIT, CALENDAR_QUERY_KEY } from './useCalendarEvents';
 
 const service = vi.hoisted(() => ({ summary: vi.fn(), eventsOnDays: vi.fn() }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service }));
-vi.mock('../../utils/timeZone', () => ({ browserTimeZone: () => 'Europe/Paris' }));
+vi.mock('../../utils/timeZone', () => ({ writersTimeZone: () => 'Europe/Paris' }));
 
 const event = (id: number, summary: string, overrides: Partial<CalendarEvent> = {}): CalendarEvent => ({
   id,

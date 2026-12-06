@@ -6,7 +6,7 @@ import LocalDay from './LocalDay';
 const zone = vi.hoisted(() => ({ current: 'Europe/Paris' }));
 vi.mock('../../utils/timeZone', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../utils/timeZone')>(),
-  browserTimeZone: () => zone.current,
+  writersTimeZone: () => zone.current,
 }));
 
 // 00:30 on 20 July in Paris (UTC+2), still 19 July on the UTC clock

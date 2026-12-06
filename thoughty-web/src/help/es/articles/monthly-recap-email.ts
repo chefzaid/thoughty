@@ -13,7 +13,7 @@ const article: HelpArticle = {
       steps: [
         'Abre **Perfil** y busca **Resumen mensual por correo**.',
         'Activa **Enviarme un resumen mensual por correo**.',
-        'Elige la **Hora de envío**, la **Zona horaria** y el **Diario**, o **Todos los diarios**.',
+        'Elige la **Hora de envío** y el **Diario**, o **Todos los diarios**. La hora es la de tu zona horaria, configurada en **Perfil** › **Hora y calendario**.',
       ],
     },
     {

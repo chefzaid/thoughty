@@ -12,9 +12,10 @@ import { WritingReminderDeliveryService } from './writing-reminder-delivery.serv
 import { WritingReminderEmailController } from './writing-reminder-email.controller';
 import { WritingReminderEmailService } from './writing-reminder-email.service';
 import { WritingReminderPushChannel } from './writing-reminder-push';
+import { WritersCalendarModule } from '@/modules/writers-calendar';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([WritingReminderEmail, DiaryWritingReminder, Diary, User]), AuthModule, StatsModule, UserConfigModule, PushNotificationsModule],
+  imports: [TypeOrmModule.forFeature([WritingReminderEmail, DiaryWritingReminder, Diary, User]), AuthModule, StatsModule, UserConfigModule, WritersCalendarModule, PushNotificationsModule],
   controllers: [WritingReminderEmailController],
   providers: [
     WritingReminderEmailService,

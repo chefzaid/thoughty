@@ -3,7 +3,6 @@ import type { Language } from './translations';
 /** What the opt-in emails' Profile sections share, and the unsubscribe page their links open. */
 export type OptInEmailTranslationKey =
   | 'optInEmailHour'
-  | 'optInEmailTimeZone'
   | 'optInEmailDiary'
   | 'optInEmailAllDiaries'
   | 'optInEmailUnavailable'
@@ -16,7 +15,6 @@ export type OptInEmailTranslationKey =
 export const optInEmailTranslations: Record<Language, Record<OptInEmailTranslationKey, string>> = {
   en: {
     optInEmailHour: 'Delivery time',
-    optInEmailTimeZone: 'Time zone',
     optInEmailDiary: 'Diary',
     optInEmailAllDiaries: 'All diaries',
     optInEmailUnavailable:
@@ -29,7 +27,6 @@ export const optInEmailTranslations: Record<Language, Record<OptInEmailTranslati
   },
   fr: {
     optInEmailHour: 'Heure d’envoi',
-    optInEmailTimeZone: 'Fuseau horaire',
     optInEmailDiary: 'Journal',
     optInEmailAllDiaries: 'Tous les journaux',
     optInEmailUnavailable:
@@ -42,7 +39,6 @@ export const optInEmailTranslations: Record<Language, Record<OptInEmailTranslati
   },
   es: {
     optInEmailHour: 'Hora de envío',
-    optInEmailTimeZone: 'Zona horaria',
     optInEmailDiary: 'Diario',
     optInEmailAllDiaries: 'Todos los diarios',
     optInEmailUnavailable:

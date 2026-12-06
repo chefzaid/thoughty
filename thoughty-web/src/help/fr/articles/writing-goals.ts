@@ -35,7 +35,7 @@ const article: HelpArticle = {
     'Choisissez **Aucun objectif** pour le retirer.',
   ],
   limits: [
-    'Un journal a au plus un objectif. Les semaines vont du lundi au dimanche.',
+    'Un journal a au plus un objectif. Les semaines commencent votre premier jour de la semaine (le lundi sauf si vous ou votre appareil en décidez autrement, dans **Profil** › **Heure et calendrier**).',
     'Une semaine ou un jour encore en cours ne casse pas votre série.',
     'Le mode calme masque l’objectif et ses progrès.',
   ],

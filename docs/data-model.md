@@ -309,6 +309,12 @@ Progress is computed on request (`StatsGoalService`, in `GET /api/stats` as `goa
 - `sent_count` (from 1, `chk_sign_up_requests_sent_count`) and `last_sent_at` space the emails to one address (one a minute, five until it expires); `expires_at` is 24 hours after the last email, indexed (`idx_sign_up_requests_expires_at`) for the worker's hourly purge.
 - Rows are not part of any data download: until its link is used, a request belongs to no account.
 
+## Writer's Time Zone and Week Start
+
+Migration `1792972800000-writers-calendar` ([ADR 0030](./adr/0030-writers-time-zone-and-week-start.md)) adds four nullable columns to `users`: `time_zone` and `week_start`, what the writer chose in **Profile › Time and calendar** (null follows the device), and `device_time_zone` and `device_week_start`, what their browser last reported (`PUT /api/config/calendar/device`). A week start is `monday`, `saturday` or `sunday` (`chk_users_week_start`, `chk_users_device_week_start`). The zone and week start in use are the choice, else the device's, else Europe/Paris and Monday. The migration started each `device_time_zone` from the zone the writer's reminders were saved with (the check-in reminder's first, else the one changed last), so no reminder moved.
+
+When the week start in use changes, the writer's weekly `life_metric_values` and the `life_entry_links` on them move to the week of the new start holding their fourth day, in the same transaction (`moveLifeWeeks`). When the zone in use changes, every reminder row (`life_check_in_reminders`, `writing_reminder_emails`, `diary_writing_reminders`, `on_this_day_emails`, `monthly_recap_emails`, `year_review_emails`, `memoir_programs`) takes it in `time_zone` with its next time worked out again at its own hour, and the `cloud_*_sync_time_zone` settings follow (`moveRemindersTo`).
+
 ## Life Eras
 
 `life_eras` keeps named periods of the writer's life (`LifeErasModule`, `/api/life-eras`): a `name` (`VARCHAR(50)`, not blank), `start_date` (`DATE`), `end_date` (`DATE`, null while the era is ongoing, never before the start: `chk_life_eras_dates`), and optional `color` (`#RRGGBB` in capitals), `emoji` (16 characters) and `note` (500 characters).

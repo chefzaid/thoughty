@@ -9512,6 +9512,171 @@
         ]
       }
     },
+    "/api/config/calendar": {
+      "get": {
+        "operationId": "WritersCalendarController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The writer’s choice, their device’s values and those in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WritersCalendarDto"
+                },
+                "example": {
+                  "timeZone": null,
+                  "weekStart": null,
+                  "deviceTimeZone": "America/New_York",
+                  "deviceWeekStart": "sunday",
+                  "effectiveTimeZone": "America/New_York",
+                  "effectiveWeekStart": "sunday"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The writer’s time zone and week start: chosen, reported by their device, and in use",
+        "tags": [
+          "Config"
+        ]
+      },
+      "put": {
+        "description": "A change of the zone in use moves every reminder to it, each at its own hour; a change of the week start in use moves weekly Life tracking values and their notes to the week holding their fourth day.",
+        "operationId": "WritersCalendarController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWritersCalendarDto"
+              },
+              "example": {
+                "timeZone": "Asia/Tokyo",
+                "weekStart": "sunday"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved; the calendar as it now stands",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WritersCalendarDto"
+                },
+                "example": {
+                  "timeZone": null,
+                  "weekStart": null,
+                  "deviceTimeZone": "America/New_York",
+                  "deviceWeekStart": "sunday",
+                  "effectiveTimeZone": "America/New_York",
+                  "effectiveWeekStart": "sunday"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An unknown time zone or week start (VALIDATION_FAILED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "An unknown time zone or week start (VALIDATION_FAILED)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Choose the time zone and week start, or follow the device with null",
+        "tags": [
+          "Config"
+        ]
+      }
+    },
+    "/api/config/calendar/device": {
+      "put": {
+        "description": "Kept apart from the writer’s choice and used while they have not chosen, for work done without a browser (reminders, the check-in’s due periods). Moves reminders and weekly values as a choice does when what is in use changes.",
+        "operationId": "WritersCalendarController_reportDevice",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDeviceCalendarDto"
+              },
+              "example": {
+                "timeZone": "America/New_York",
+                "weekStart": "sunday"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kept; the calendar as it now stands",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WritersCalendarDto"
+                },
+                "example": {
+                  "timeZone": null,
+                  "weekStart": null,
+                  "deviceTimeZone": "America/New_York",
+                  "deviceWeekStart": "sunday",
+                  "effectiveTimeZone": "America/New_York",
+                  "effectiveWeekStart": "sunday"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An unknown time zone or week start (VALIDATION_FAILED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "An unknown time zone or week start (VALIDATION_FAILED)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Report the browser’s time zone and week start",
+        "tags": [
+          "Config"
+        ]
+      }
+    },
     "/api/io/format": {
       "get": {
         "operationId": "IoController_getFormat",
@@ -28724,8 +28889,7 @@
               "example": {
                 "enabled": true,
                 "push": false,
-                "deliveryHour": 19,
-                "timeZone": "Europe/Paris"
+                "deliveryHour": 19
               }
             }
           }
@@ -29998,7 +30162,6 @@
               "example": {
                 "enabled": true,
                 "deliveryHour": 8,
-                "timeZone": "Europe/Paris",
                 "diaryId": null
               }
             }
@@ -30168,7 +30331,6 @@
               "example": {
                 "enabled": true,
                 "deliveryHour": 8,
-                "timeZone": "Europe/Paris",
                 "diaryId": null
               }
             }
@@ -30285,7 +30447,6 @@
               "example": {
                 "enabled": true,
                 "deliveryHour": 8,
-                "timeZone": "Europe/Paris",
                 "diaryId": null
               }
             }
@@ -30414,8 +30575,7 @@
                 "$ref": "#/components/schemas/UpdateDiaryWritingReminderDto"
               },
               "example": {
-                "deliveryHour": 8,
-                "timeZone": "Europe/Paris"
+                "deliveryHour": 8
               }
             }
           }
@@ -30534,7 +30694,6 @@
               "example": {
                 "enabled": true,
                 "deliveryHour": 8,
-                "timeZone": "Europe/Paris",
                 "diaryId": null
               }
             }
@@ -39784,13 +39943,13 @@
               "week"
             ],
             "example": "week",
-            "description": "Weeks run from Monday to Sunday"
+            "description": "Weeks start on the writer’s week start (Monday unless their profile or device says otherwise)"
           },
           "periodStart": {
             "type": "string",
             "example": "2026-10-26",
             "format": "date",
-            "description": "Today, or the Monday of this week"
+            "description": "Today, or the first day of this week"
           },
           "progress": {
             "type": "number",
@@ -40999,6 +41158,137 @@
             "fromDate": "2024-01-03",
             "toDate": "2025-12-19"
           }
+        }
+      },
+      "WritersCalendarDto": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The zone the writer chose in Profile; null to follow the device"
+          },
+          "weekStart": {
+            "type": "string",
+            "enum": [
+              "monday",
+              "saturday",
+              "sunday"
+            ],
+            "nullable": true,
+            "example": null,
+            "description": "The day the writer chose for weeks to start on; null to follow the device"
+          },
+          "deviceTimeZone": {
+            "type": "string",
+            "nullable": true,
+            "example": "America/New_York",
+            "description": "The zone the writer’s browser last reported; null until it has"
+          },
+          "deviceWeekStart": {
+            "type": "string",
+            "enum": [
+              "monday",
+              "saturday",
+              "sunday"
+            ],
+            "nullable": true,
+            "example": "sunday",
+            "description": "The week start the writer’s browser last reported; null until it has, or when it could not tell"
+          },
+          "effectiveTimeZone": {
+            "type": "string",
+            "example": "America/New_York",
+            "description": "The zone used: the writer’s choice, else the device’s, else Europe/Paris"
+          },
+          "effectiveWeekStart": {
+            "type": "string",
+            "enum": [
+              "monday",
+              "saturday",
+              "sunday"
+            ],
+            "example": "sunday",
+            "description": "The week start used: the writer’s choice, else the device’s, else Monday"
+          }
+        },
+        "required": [
+          "timeZone",
+          "weekStart",
+          "deviceTimeZone",
+          "deviceWeekStart",
+          "effectiveTimeZone",
+          "effectiveWeekStart"
+        ],
+        "example": {
+          "timeZone": null,
+          "weekStart": null,
+          "deviceTimeZone": "America/New_York",
+          "deviceWeekStart": "sunday",
+          "effectiveTimeZone": "America/New_York",
+          "effectiveWeekStart": "sunday"
+        }
+      },
+      "UpdateWritersCalendarDto": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 64,
+            "example": "Asia/Tokyo",
+            "description": "An IANA time zone, or null to follow the device"
+          },
+          "weekStart": {
+            "type": "string",
+            "enum": [
+              "monday",
+              "saturday",
+              "sunday"
+            ],
+            "nullable": true,
+            "example": "sunday",
+            "description": "The day weeks start on, or null to follow the device"
+          }
+        },
+        "required": [
+          "timeZone",
+          "weekStart"
+        ],
+        "example": {
+          "timeZone": "Asia/Tokyo",
+          "weekStart": "sunday"
+        }
+      },
+      "ReportDeviceCalendarDto": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string",
+            "maxLength": 64,
+            "example": "America/New_York",
+            "description": "The browser’s IANA time zone"
+          },
+          "weekStart": {
+            "type": "string",
+            "enum": [
+              "monday",
+              "saturday",
+              "sunday"
+            ],
+            "nullable": true,
+            "example": "sunday",
+            "description": "The locale’s first day of the week; null when the browser cannot tell or names another day"
+          }
+        },
+        "required": [
+          "timeZone",
+          "weekStart"
+        ],
+        "example": {
+          "timeZone": "America/New_York",
+          "weekStart": "sunday"
         }
       },
       "FormatConfigResponseDto": {
@@ -54313,8 +54603,7 @@
           "timeZone": {
             "type": "string",
             "example": "Europe/Paris",
-            "nullable": true,
-            "description": "IANA time zone of the hour; null until first saved"
+            "description": "IANA time zone of the hour: the writer’s, from Profile (or their device)"
           },
           "nextSendAt": {
             "type": "string",
@@ -54368,24 +54657,17 @@
             "example": 19,
             "minimum": 0,
             "maximum": 23
-          },
-          "timeZone": {
-            "type": "string",
-            "example": "Europe/Paris",
-            "maxLength": 64
           }
         },
         "required": [
           "enabled",
           "push",
-          "deliveryHour",
-          "timeZone"
+          "deliveryHour"
         ],
         "example": {
           "enabled": true,
           "push": false,
-          "deliveryHour": 19,
-          "timeZone": "Europe/Paris"
+          "deliveryHour": 19
         }
       },
       "PushDeviceDto": {
@@ -55230,8 +55512,7 @@
           "timeZone": {
             "type": "string",
             "example": "Europe/Paris",
-            "nullable": true,
-            "description": "IANA time zone of the delivery hour; null until the setting is first saved"
+            "description": "IANA time zone of the delivery hour: the writer’s, from Profile (or their device)"
           },
           "diaryId": {
             "type": "number",
@@ -55281,11 +55562,6 @@
             "minimum": 0,
             "maximum": 23
           },
-          "timeZone": {
-            "type": "string",
-            "example": "Europe/Paris",
-            "maxLength": 64
-          },
           "diaryId": {
             "type": "number",
             "example": null,
@@ -55296,13 +55572,11 @@
         "required": [
           "enabled",
           "deliveryHour",
-          "timeZone",
           "diaryId"
         ],
         "example": {
           "enabled": true,
           "deliveryHour": 8,
-          "timeZone": "Europe/Paris",
           "diaryId": null
         }
       },
@@ -55324,8 +55598,7 @@
           "timeZone": {
             "type": "string",
             "example": "Europe/Paris",
-            "nullable": true,
-            "description": "IANA time zone of the delivery hour; null until the setting is first saved"
+            "description": "IANA time zone of the delivery hour: the writer’s, from Profile (or their device)"
           },
           "diaryId": {
             "type": "number",
@@ -55375,11 +55648,6 @@
             "minimum": 0,
             "maximum": 23
           },
-          "timeZone": {
-            "type": "string",
-            "example": "Europe/Paris",
-            "maxLength": 64
-          },
           "diaryId": {
             "type": "number",
             "example": null,
@@ -55390,13 +55658,11 @@
         "required": [
           "enabled",
           "deliveryHour",
-          "timeZone",
           "diaryId"
         ],
         "example": {
           "enabled": true,
           "deliveryHour": 8,
-          "timeZone": "Europe/Paris",
           "diaryId": null
         }
       },
@@ -55417,7 +55683,7 @@
           "timeZone": {
             "type": "string",
             "example": "Europe/Paris",
-            "description": "IANA time zone of the hour: the account reminder’s"
+            "description": "IANA time zone of the hour: the writer’s, from Profile (or their device)"
           },
           "nextSendAt": {
             "type": "string",
@@ -55480,21 +55746,13 @@
             "minimum": 0,
             "maximum": 23,
             "description": "null removes the diary’s own reminder"
-          },
-          "timeZone": {
-            "type": "string",
-            "example": "Europe/Paris",
-            "maxLength": 64,
-            "description": "The browser’s zone, used only while the account reminder was never saved; otherwise its zone is kept"
           }
         },
         "required": [
-          "deliveryHour",
-          "timeZone"
+          "deliveryHour"
         ],
         "example": {
-          "deliveryHour": 8,
-          "timeZone": "Europe/Paris"
+          "deliveryHour": 8
         }
       },
       "EmailUnsubscribeResultDto": {

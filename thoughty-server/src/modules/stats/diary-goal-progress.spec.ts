@@ -1,18 +1,7 @@
-import { currentRun, longestRun, measureDiaryGoal, mondayOf, type DayWriting } from './diary-goal-progress';
+import { currentRun, longestRun, measureDiaryGoal, type DayWriting } from './diary-goal-progress';
 
 const days = (writing: Record<string, Partial<DayWriting>>) =>
   new Map(Object.entries(writing).map(([day, value]) => [day, { entries: 0, words: 0, ...value }]));
-
-describe('mondayOf', () => {
-  it.each([
-    ['2026-10-26', '2026-10-26'],
-    ['2026-10-27', '2026-10-26'],
-    ['2026-11-01', '2026-10-26'],
-    ['2026-01-01', '2025-12-29'],
-  ])('starts the week of %s on Monday %s', (day, monday) => {
-    expect(mondayOf(day)).toBe(monday);
-  });
-});
 
 describe('currentRun', () => {
   const met = new Set(['2026-10-24', '2026-10-25', '2026-10-26', '2026-10-27']);
@@ -59,7 +48,7 @@ describe('measureDiaryGoal', () => {
       '2026-10-25': { words: 101 },
       '2026-10-26': { words: 200 },
       '2026-10-27': { words: 40 },
-    }), '2026-10-27');
+    }), '2026-10-27', 'monday');
 
     expect(progress).toEqual({
       period: 'day',
@@ -78,7 +67,7 @@ describe('measureDiaryGoal', () => {
       '2026-10-24': { words: 10 },
       '2026-10-26': { words: 10 },
       '2026-10-27': { words: 12 },
-    }), '2026-10-27');
+    }), '2026-10-27', 'monday');
 
     expect(progress).toEqual(expect.objectContaining({ progress: 12, met: true, currentStreak: 2, longestStreak: 2 }));
   });
@@ -92,7 +81,7 @@ describe('measureDiaryGoal', () => {
       '2026-01-05': { entries: 2 },
       '2026-01-07': { entries: 1 },
       '2026-01-12': { entries: 2 },
-    }), '2026-01-14');
+    }), '2026-01-14', 'monday');
 
     expect(progress).toEqual({
       period: 'week',
@@ -105,8 +94,18 @@ describe('measureDiaryGoal', () => {
     });
   });
 
+  it('starts weeks on the writer’s week start: Sunday to Saturday, or Saturday to Friday', () => {
+    const writing = days({ '2026-01-03': { entries: 1 }, '2026-01-04': { entries: 1 }, '2026-01-10': { entries: 1 } });
+    expect(measureDiaryGoal('entries_per_week', 2, writing, '2026-01-10', 'sunday')).toEqual(expect.objectContaining({
+      periodStart: '2026-01-04', progress: 2, met: true, metPeriods: ['2026-01-04'],
+    }));
+    expect(measureDiaryGoal('entries_per_week', 2, writing, '2026-01-10', 'saturday')).toEqual(expect.objectContaining({
+      periodStart: '2026-01-10', progress: 1, met: false, metPeriods: ['2026-01-03'],
+    }));
+  });
+
   it('leaves out entries dated after today and starts from nothing without writing', () => {
-    expect(measureDiaryGoal('entries_per_week', 1, days({ '2026-10-28': { entries: 4 } }), '2026-10-27')).toEqual({
+    expect(measureDiaryGoal('entries_per_week', 1, days({ '2026-10-28': { entries: 4 } }), '2026-10-27', 'monday')).toEqual({
       period: 'week',
       periodStart: '2026-10-26',
       progress: 0,
@@ -123,7 +122,7 @@ describe('measureDiaryGoal', () => {
       '2026-09-14': { entries: 1 },
       '2026-09-21': { entries: 1 },
       '2026-10-19': { entries: 1 },
-    }), '2026-10-27');
+    }), '2026-10-27', 'monday');
 
     expect(progress).toEqual(expect.objectContaining({ currentStreak: 1, longestStreak: 3 }));
   });

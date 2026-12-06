@@ -13,7 +13,7 @@ const article: HelpArticle = {
       steps: [
         'Ouvrez **Profil** et trouvez **Bilan mensuel par e-mail**.',
         'Activez **M’envoyer un bilan mensuel par e-mail**.',
-        'Choisissez l’**Heure d’envoi**, le **Fuseau horaire** et le **Journal**, ou **Tous les journaux**.',
+        'Choisissez l’**Heure d’envoi** et le **Journal**, ou **Tous les journaux**. L’heure est celle de votre fuseau horaire, réglé dans **Profil** › **Heure et calendrier**.',
       ],
     },
     {

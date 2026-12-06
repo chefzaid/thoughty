@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, Max, MaxLength, Min, ValidateIf } from 'class-validator';
+import { Max, Min, ValidateIf } from 'class-validator';
 import { StrictInt } from '@/common/validation';
 
 /** A diary's own writing reminder hour. */
@@ -10,7 +10,7 @@ export class DiaryWritingReminderDto {
   @ApiProperty({ example: 8, minimum: 0, maximum: 23, description: 'Local hour the diary’s reminder arrives at' })
   deliveryHour!: number;
 
-  @ApiProperty({ example: 'Europe/Paris', description: 'IANA time zone of the hour: the account reminder’s' })
+  @ApiProperty({ example: 'Europe/Paris', description: 'IANA time zone of the hour: the writer’s, from Profile (or their device)' })
   timeZone!: string;
 
   @ApiProperty({ example: '2026-11-23T07:00:00.000Z', description: 'When the reminder is next due, unless the diary has an entry that day' })
@@ -34,13 +34,4 @@ export class UpdateDiaryWritingReminderDto {
   @Min(0)
   @Max(23)
   deliveryHour!: number | null;
-
-  @ApiProperty({
-    example: 'Europe/Paris',
-    maxLength: 64,
-    description: 'The browser’s zone, used only while the account reminder was never saved; otherwise its zone is kept',
-  })
-  @IsString()
-  @MaxLength(64)
-  timeZone!: string;
 }

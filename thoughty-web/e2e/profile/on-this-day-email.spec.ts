@@ -5,7 +5,7 @@ import { MOCK_ON_THIS_DAY_UNSUBSCRIBE_TOKEN } from '../support/mockApp.routes.op
 test.describe('On this day by email', () => {
   test.use({ timezoneId: 'Europe/Paris' });
 
-  test('is off until the writer opts in, then saves the hour, zone and diary, and opts out again', async ({ page }) => {
+  test('is off until the writer opts in, then saves the hour and diary, follows the profile’s time zone, and opts out again', async ({ page }) => {
     const { state } = await setupMockApp(page, { startAuthenticated: true });
     await page.goto('/profile');
 
@@ -16,21 +16,26 @@ test.describe('On this day by email', () => {
 
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
-    await expect(section.getByLabel('Time zone')).toHaveValue('Europe/Paris');
+    await expect(section.getByText('Times are in your time zone, Europe/Paris, set in Profile under Time and calendar.')).toBeVisible();
     await expect(section.getByText(/^Next possible email: /)).toBeVisible();
     expect(state.onThisDayEmail).toMatchObject({ enabled: true, deliveryHour: 8, timeZone: 'Europe/Paris', diaryId: null });
 
     await section.getByLabel('Delivery time').selectOption({ label: '7:00 AM' });
     await expect.poll(() => state.onThisDayEmail.deliveryHour).toBe(7);
-    await section.getByLabel('Time zone').selectOption('America/New_York');
+    // The zone is the profile's: choosing another there moves the email to it
+    const calendar = page.getByRole('region', { name: 'Time and calendar' });
+    await calendar.getByRole('radio', { name: 'Another time zone' }).check();
+    await calendar.getByRole('combobox', { name: 'Search time zones' }).fill('America/New_York');
+    await calendar.getByRole('button', { name: 'Save time and calendar' }).click();
     await expect.poll(() => state.onThisDayEmail.timeZone).toBe('America/New_York');
+    await expect(section.getByText(/Times are in your time zone, America\/New York/)).toBeVisible();
     const diary = state.diaries[0]!;
     await section.getByLabel('Diary').selectOption(String(diary.id));
     await expect.poll(() => state.onThisDayEmail.diaryId).toBe(diary.id);
 
     await page.reload();
     await expect(section.getByLabel('Delivery time')).toHaveValue('7');
-    await expect(section.getByLabel('Time zone')).toHaveValue('America/New_York');
+    await expect(section.getByText(/Times are in your time zone, America\/New York/)).toBeVisible();
     await expect(section.getByLabel('Diary')).toHaveValue(String(diary.id));
 
     await section.getByRole('switch', { name: 'Email me “On this day”' }).click();

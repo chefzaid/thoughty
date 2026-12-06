@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { weekdayName } from '../../utils/calendarNames';
-import { browserTimeZone, formatDeliveryDate, formatMemoirDay, localize, todayIn, WEEKDAYS } from './memoirFormat';
+import { writersTimeZone, formatDeliveryDate, formatMemoirDay, localize, todayIn, WEEKDAYS } from './memoirFormat';
 
 describe('memoirFormat', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -31,11 +31,11 @@ describe('memoirFormat', () => {
   });
 
   it('falls back to UTC when the browser cannot tell its time zone', () => {
-    expect(browserTimeZone()).toBeTruthy();
+    expect(writersTimeZone()).toBeTruthy();
     vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(() => {
       throw new RangeError('no zone');
     });
-    expect(browserTimeZone()).toBe('UTC');
+    expect(writersTimeZone()).toBe('UTC');
   });
 
   it('reads today in the memoir’s time zone, or the browser’s when the zone is unknown', () => {

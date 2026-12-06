@@ -55,7 +55,7 @@ export const writingReminderPushTranslations: Record<Language, Record<WritingRem
     writingReminderPushRemove: 'Remove',
     writingReminderPushRemoveLabel: 'Remove {device}, added {date}',
     writingReminderPushRemoved: '{device} won’t get the reminder anymore.',
-    writingReminderScheduleShared: 'This hour, time zone and diary are also those of the reminder on your devices.',
+    writingReminderScheduleShared: 'This hour and diary are also those of the reminder on your devices.',
   },
   fr: {
     writingReminderPushTitle: 'Rappel d’écriture sur vos appareils',
@@ -85,7 +85,7 @@ export const writingReminderPushTranslations: Record<Language, Record<WritingRem
     writingReminderPushRemove: 'Retirer',
     writingReminderPushRemoveLabel: 'Retirer {device}, ajouté le {date}',
     writingReminderPushRemoved: '{device} ne recevra plus le rappel.',
-    writingReminderScheduleShared: 'Cette heure, ce fuseau et ce journal sont aussi ceux du rappel sur vos appareils.',
+    writingReminderScheduleShared: 'Cette heure et ce journal sont aussi ceux du rappel sur vos appareils.',
   },
   es: {
     writingReminderPushTitle: 'Recordatorio de escritura en tus dispositivos',
@@ -116,6 +116,6 @@ export const writingReminderPushTranslations: Record<Language, Record<WritingRem
     writingReminderPushRemoveLabel: 'Quitar {device}, añadido el {date}',
     writingReminderPushRemoved: '{device} ya no recibirá el recordatorio.',
     writingReminderScheduleShared:
-      'Esta hora, esta zona horaria y este diario también son los del recordatorio en tus dispositivos.',
+      'Esta hora y este diario también son los del recordatorio en tus dispositivos.',
   },
 };

@@ -25,7 +25,7 @@ const article: HelpArticle = {
       steps: [
         'Ouvrez **Profil** et trouvez **Ce jour-là par e-mail**.',
         'Activez **M’envoyer « Ce jour-là » par e-mail**.',
-        'Choisissez l’heure, votre fuseau horaire et le journal, ou tous. Chaque changement est enregistré aussitôt.',
+        'Choisissez l’heure et le journal, ou tous. Chaque changement est enregistré aussitôt. L’heure est celle de votre fuseau horaire, réglé dans **Profil** › **Heure et calendrier**.',
       ],
       paragraphs: [
         'Les jours qui ont des entrées passées, un e-mail arrive à cette heure, avec le titre de chaque entrée, ses premières lignes et un lien pour l’ouvrir. Les jours sans entrées passées, rien n’est envoyé.',

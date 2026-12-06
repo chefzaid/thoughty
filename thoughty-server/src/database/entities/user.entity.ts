@@ -125,6 +125,22 @@ export class User {
   @Column({ name: 'deletion_reason', type: 'text', nullable: true })
   deletionReason: string | null;
 
+  /** The IANA time zone the writer chose in Profile; null while they follow their device's (ADR 0030). */
+  @Column({ name: 'time_zone', type: 'varchar', length: 64, nullable: true })
+  timeZone: string | null;
+
+  /** The day the writer's weeks start on, chosen in Profile (`monday`, `saturday`, `sunday`); null to follow the device. */
+  @Column({ name: 'week_start', type: 'varchar', length: 8, nullable: true })
+  weekStart: string | null;
+
+  /** The time zone the writer's browser last reported, used while `timeZone` is null. */
+  @Column({ name: 'device_time_zone', type: 'varchar', length: 64, nullable: true })
+  deviceTimeZone: string | null;
+
+  /** The week start the writer's browser last reported, used while `weekStart` is null. */
+  @Column({ name: 'device_week_start', type: 'varchar', length: 8, nullable: true })
+  deviceWeekStart: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

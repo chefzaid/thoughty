@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import StatsWritingTimes from './StatsWritingTimes';
 import { getTranslation, type Language } from '../../utils/translations';
 import { QuietModeOn } from '../../test/quietMode';
+import { setWritersCalendar } from '../../utils/writersCalendar';
 
 const hoursWith = (counts: Record<number, number>) => Array.from({ length: 24 }, (_, hour) => counts[hour] ?? 0);
 
@@ -43,6 +44,16 @@ describe('StatsWritingTimes', () => {
         expect(container.querySelector<HTMLElement>('.writing-times-weekday-fill')?.style.width).toBe('0%');
         expect(within(card).getByText('12 AM')).toBeInTheDocument();
         expect(within(card).getByText('6 PM')).toBeInTheDocument();
+    });
+
+    it('lists the weekdays from the writer’s first day of the week', () => {
+        setWritersCalendar({ timeZone: 'America/New_York', weekStart: 'sunday' });
+        renderTimes();
+        fireEvent.click(screen.getByRole('button', { name: 'Show as table' }));
+        const rows = within(screen.getByRole('table', { name: 'By day of the week' })).getAllByRole('rowheader').map((header) => header.textContent);
+        expect(rows).toEqual(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
+        // The busiest day is still the one written most
+        expect(screen.getByText('You write most often around 9 PM, and on Tuesday.')).toBeInTheDocument();
     });
 
     it('shows the same counts as two tables', () => {

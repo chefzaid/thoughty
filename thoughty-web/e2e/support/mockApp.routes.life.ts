@@ -6,6 +6,7 @@ import { handleLifeLinkRoutes, type MockCheckInReminder, type MockLifeEntryLink 
 import { handleLifeLogRoutes, removeMockLogs, type MockLifeLog, type MockLifeLogField, type MockLifeLogItem } from './mockApp.routes.lifeLogs';
 import { handleLifeTemplateRoutes } from './mockApp.routes.lifeTemplates';
 import { mockCounterSources, mockIsCounted, mockValuesWithCounts, type MockLifeReflection } from './mockApp.routes.lifeCounters';
+import { writersWeekOf } from './mockApp.routes.writers-calendar';
 
 type Schemas = components['schemas'];
 type LifeArea = Schemas['LifeAreaResponseDto'];
@@ -47,7 +48,7 @@ export type MockLifeOptions = Partial<MockLifeState>;
 export const MOCK_LIFE_LIMITS = { areas: 50, subAreas: 20, metrics: 100 } as const;
 
 export function createMockLifeState(options: MockLifeOptions = {}): MockLifeState {
-  const reminder: MockCheckInReminder = { enabled: false, push: false, deliveryHour: 19, timeZone: null };
+  const reminder: MockCheckInReminder = { enabled: false, push: false, deliveryHour: 19 };
   const life = structuredClone({
     areas: [], subAreas: [], metrics: [], values: [], scales: [], logs: [], logFields: [], logItems: [], entryLinks: [], checkInReminder: reminder, reflections: [], ...options,
   });
@@ -263,9 +264,11 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
   await fulfillJson(route, metricOf(life, metric));
 }
 
-async function setValue({ route, request, state }: RouteContext, metric: MockLifeMetric, period: string): Promise<void> {
+async function setValue({ route, request, state }: RouteContext, metric: MockLifeMetric, named: string): Promise<void> {
   if (metric.archived) return fulfillApiError(route, 409, 'LIFE_METRIC_ARCHIVED', 'An archived metric keeps its values as they are');
-  if (!periodFits(metric.frequency, period)) return fulfillApiError(route, 400, 'LIFE_PERIOD_INVALID', 'This period does not match the metric’s frequency');
+  if (!periodFits(metric.frequency, named)) return fulfillApiError(route, 400, 'LIFE_PERIOD_INVALID', 'This period does not match the metric’s frequency');
+  // A week named by another week start's first day is the writer's week holding its fourth day (ADR 0030)
+  const period = writersWeekOf(state, metric.frequency, named);
   const body = request.postDataJSON() as Schemas['SetLifeValueDto'];
   const notApplicable = body.notApplicable === true;
   const value = body.value ?? null;
@@ -339,7 +342,8 @@ export async function handleLifeRoutes(context: RouteContext): Promise<boolean> 
     await fulfillJson(route, { success: true });
   } else if (period !== null && method === 'PUT') await setValue(context, metric, period);
   else if (period !== null && method === 'DELETE') {
-    state.life.values = state.life.values.filter((item) => item.metricId !== metric.id || item.period !== period);
+    const cleared = writersWeekOf(state, metric.frequency, period);
+    state.life.values = state.life.values.filter((item) => item.metricId !== metric.id || item.period !== cleared);
     await fulfillJson(route, { success: true });
   } else return false;
   return true;

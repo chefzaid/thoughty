@@ -8,9 +8,10 @@ import { OnThisDayDeliveryWorkerService } from './on-this-day-delivery-worker.se
 import { OnThisDayDeliveryService } from './on-this-day-delivery.service';
 import { OnThisDayEmailController } from './on-this-day-email.controller';
 import { OnThisDayEmailService } from './on-this-day-email.service';
+import { WritersCalendarModule } from '@/modules/writers-calendar';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([OnThisDayEmail, Diary, User]), AuthModule, EntriesModule, UserConfigModule],
+  imports: [TypeOrmModule.forFeature([OnThisDayEmail, Diary, User]), AuthModule, EntriesModule, UserConfigModule, WritersCalendarModule],
   controllers: [OnThisDayEmailController],
   providers: [OnThisDayEmailService, OnThisDayDeliveryService, OnThisDayDeliveryWorkerService],
   exports: [OnThisDayDeliveryWorkerService],

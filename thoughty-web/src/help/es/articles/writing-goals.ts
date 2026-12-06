@@ -35,7 +35,7 @@ const article: HelpArticle = {
     'Elige **Sin objetivo** para quitarlo.',
   ],
   limits: [
-    'Un diario tiene un objetivo como máximo. Las semanas van de lunes a domingo.',
+    'Un diario tiene un objetivo como máximo. Las semanas empiezan tu primer día de la semana (el lunes salvo que tú o tu dispositivo digáis otra cosa, en **Perfil** › **Hora y calendario**).',
     'Una semana o un día que aún está en curso no rompe tu racha.',
     'El modo tranquilo oculta el objetivo y su progreso.',
   ],

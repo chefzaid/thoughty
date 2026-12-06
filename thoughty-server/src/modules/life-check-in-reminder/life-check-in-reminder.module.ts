@@ -9,10 +9,11 @@ import { LifeCheckInReminderController } from './life-check-in-reminder.controll
 import { LifeCheckInReminderDeliveryService, LifeCheckInReminderPushChannel } from './life-check-in-reminder-delivery.service';
 import { LifeCheckInReminderService } from './life-check-in-reminder.service';
 import { LifeCheckInReminderWorkerService } from './life-check-in-reminder-worker.service';
+import { WritersCalendarModule } from '@/modules/writers-calendar';
 
 /** The Life tracking check-in reminder (ADR 0029 › Links and check-ins): its setting, and its email and notifications. */
 @Module({
-  imports: [TypeOrmModule.forFeature([LifeCheckInReminder, User]), AuthModule, UserConfigModule, LifeModule, PushNotificationsModule],
+  imports: [TypeOrmModule.forFeature([LifeCheckInReminder, User]), AuthModule, UserConfigModule, WritersCalendarModule, LifeModule, PushNotificationsModule],
   controllers: [LifeCheckInReminderController],
   providers: [LifeCheckInReminderService, LifeCheckInReminderDeliveryService, LifeCheckInReminderPushChannel, LifeCheckInReminderWorkerService],
   exports: [LifeCheckInReminderWorkerService],

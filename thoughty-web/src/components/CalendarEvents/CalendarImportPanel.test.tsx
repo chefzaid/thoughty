@@ -8,7 +8,7 @@ import CalendarImportPanel from './CalendarImportPanel';
 
 const service = vi.hoisted(() => ({ summary: vi.fn(), importFile: vi.fn(), clear: vi.fn() }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service }));
-vi.mock('../../utils/timeZone', () => ({ browserTimeZone: () => 'Europe/Paris' }));
+vi.mock('../../utils/timeZone', () => ({ writersTimeZone: () => 'Europe/Paris' }));
 
 const summaryOf = (eventCount: number) => ({
   data: { eventCount, lastImportedAt: eventCount ? '2026-11-22T09:30:00.000Z' : null, limit: 10000 },

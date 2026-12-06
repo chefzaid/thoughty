@@ -27,6 +27,7 @@ import { YearReviewService } from '@/modules/review';
 import { YearRecapService } from './year-recap.service';
 import { YearReviewDeliveryService } from './year-review-delivery.service';
 import { YearReviewEmailService } from './year-review-email.service';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 
 const SECRET = 'y'.repeat(48);
 // 08:00 UTC on 1 January 2027 is 09:00 in Paris, the default hour, on winter time.
@@ -40,6 +41,7 @@ describePostgres('PostgreSQL year in review email', () => {
   let unsubscribe: EmailUnsubscribeService;
   let sent: Array<{ to: string; email: RenderedEmail }>;
   let writerId: number;
+  let calendar: WritersCalendarService;
   let home: Diary;
   let work: Diary;
 
@@ -60,11 +62,13 @@ describePostgres('PostgreSQL year in review email', () => {
       },
     };
     const nestConfig = { get: (key: string, fallback?: string) => ({ UNSUBSCRIBE_SECRET: SECRET, FRONTEND_URL: 'https://thoughty.example.com' })[key] ?? fallback };
+    calendar = new WritersCalendarService(dataSource);
     settings = new YearReviewEmailService(
       dataSource.getRepository(YearReviewEmail),
       dataSource.getRepository(Diary),
       dataSource.getRepository(User),
       emailService as never,
+      calendar,
     );
     delivery = new YearReviewDeliveryService(
       dataSource,
@@ -100,10 +104,11 @@ describePostgres('PostgreSQL year in review email', () => {
   const saveAt = async (at: string, changes: { userId?: number; deliveryHour?: number; timeZone?: string; diaryId?: number | null } = {}) => {
     jest.useFakeTimers({ now: new Date(at), doNotFake: ['nextTick', 'setImmediate'] });
     try {
+      // The writer's time zone, as their browser reports it
+      await calendar.reportDevice(changes.userId ?? writerId, { timeZone: changes.timeZone ?? 'Europe/Paris', weekStart: 'monday' });
       return await settings.update(changes.userId ?? writerId, {
         enabled: true,
         deliveryHour: changes.deliveryHour ?? 9,
-        timeZone: changes.timeZone ?? 'Europe/Paris',
         diaryId: changes.diaryId ?? null,
       });
     } finally {

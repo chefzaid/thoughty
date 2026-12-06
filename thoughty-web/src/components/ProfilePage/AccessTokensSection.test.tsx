@@ -12,7 +12,7 @@ const service = { list, create, revoke };
 vi.mock('../../hooks/useAuthenticatedService', () => ({
   useAuthenticatedService: () => service,
 }));
-vi.mock('../../utils/timeZone', () => ({ browserTimeZone: () => 'Europe/Paris' }));
+vi.mock('../../utils/timeZone', () => ({ writersTimeZone: () => 'Europe/Paris' }));
 
 const t = (key: string, params?: Record<string, string | number>) => getTranslation('en', key, params);
 const token = (id: number, changes: Record<string, unknown> = {}) => ({

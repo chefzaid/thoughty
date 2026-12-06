@@ -31,12 +31,12 @@ const article: HelpArticle = {
       heading: 'Elegir la hora y el diario',
       steps: [
         'Activa el correo con su interruptor, como **Recordarme escribir por correo**.',
-        'Elige la **Hora de envío** y la **Zona horaria** que sigue.',
+        'Elige la **Hora de envío**. Es una hora de tu zona horaria, configurada en **Perfil** › **Hora y calendario**.',
         'Elige el **Diario** que lee, o **Todos los diarios**. Cada cambio se guarda en el acto.',
       ],
       screenshot: {
         id: 'email-settings',
-        alt: 'La sección Recordatorio de escritura por correo, activada, con la Hora de envío 20:00, la Zona horaria Europe/Paris, el Diario Todos los diarios, el próximo recordatorio posible el jueves 14 de mayo de 2026 a las 20:00 y lo que contiene el correo.',
+        alt: 'La sección Recordatorio de escritura por correo, activada, con la Hora de envío 20:00 en la zona horaria Europe/Paris, el Diario Todos los diarios, el próximo recordatorio posible el jueves 14 de mayo de 2026 a las 20:00 y lo que contiene el correo.',
         caption: 'Cada correo dice cuándo puede llegar el siguiente, y lo que contiene.',
       },
     },

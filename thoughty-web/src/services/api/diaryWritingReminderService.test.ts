@@ -9,7 +9,7 @@ describe('diary writing reminder service', () => {
     const reminders = { reminders: [{ diaryId: 4, deliveryHour: 7, timeZone: 'UTC', nextSendAt: '2026-11-23T07:00:00.000Z' }], emailAvailable: true };
     const authFetch = vi.fn().mockImplementation(() => Promise.resolve(json(reminders)));
     const service = createDiaryWritingReminderService(authFetch);
-    const changes = { deliveryHour: 7, timeZone: 'UTC' };
+    const changes = { deliveryHour: 7 };
 
     await expect(service.list()).resolves.toEqual({ data: reminders, error: null });
     await expect(service.save(4, changes)).resolves.toEqual({ data: reminders, error: null });
@@ -21,6 +21,6 @@ describe('diary writing reminder service', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const offline = createDiaryWritingReminderService(vi.fn().mockRejectedValue(new Error('offline')));
     await expect(offline.list()).resolves.toEqual({ data: null, error: 'diaryReminderLoadFailed' });
-    await expect(offline.save(4, { deliveryHour: null, timeZone: 'UTC' })).resolves.toEqual({ data: null, error: 'diaryReminderSaveFailed' });
+    await expect(offline.save(4, { deliveryHour: null })).resolves.toEqual({ data: null, error: 'diaryReminderSaveFailed' });
   });
 });

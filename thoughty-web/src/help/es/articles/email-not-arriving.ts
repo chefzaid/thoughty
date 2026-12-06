@@ -25,7 +25,7 @@ const article: HelpArticle = {
       heading: 'Un correo que activaste',
       paragraphs: [
         '«Un día como hoy», el resumen mensual, el resumen del año, el recordatorio de escritura y la pregunta de las memorias solo se envían a una dirección verificada. Si la sección de **Perfil** dice «Todavía no podemos enviarte correos: tu dirección de correo debe estar verificada y este servidor debe poder enviar correos.», verifica antes tu dirección.',
-        'Cada uno también dice cuándo puede llegar el siguiente. Un día, un mes o un año sin nada que contar no envía nada, y un recordatorio de escritura no llega un día en que ya escribiste. Revisa la **Hora de envío** y la **Zona horaria**.',
+        'Cada uno también dice cuándo puede llegar el siguiente. Un día, un mes o un año sin nada que contar no envía nada, y un recordatorio de escritura no llega un día en que ya escribiste. Revisa la **Hora de envío**, y tu zona horaria en **Perfil** › **Hora y calendario**.',
       ],
     },
   ],

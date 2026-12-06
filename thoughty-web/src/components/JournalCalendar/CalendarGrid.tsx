@@ -7,11 +7,11 @@ import { weekdayName } from '../../utils/calendarNames';
 import { isMoodLevel, moodEmoji, moodLabelKey } from '../../utils/entryMood';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { Language } from '../../utils/translations';
+import { weekdaysFrom } from '../../utils/writersCalendar';
+import { useWritersCalendar } from '../WritersCalendar/writersCalendarContext';
 
 /** Entries a day shows by name on wide screens; the rest are counted. */
 const ENTRIES_PER_DAY = 3;
-/** Monday first: weekday numbers as `weekdayName` takes them (0 = Sunday). */
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0] as const;
 
 interface CalendarGridProps {
   readonly month: CalendarMonth;
@@ -73,7 +73,7 @@ function dayClass(theme: Theme, selected: boolean): string {
 }
 
 /**
- * The month as a grid of weeks from Monday, following the date picker grid pattern: one tab stop,
+ * The month as a grid of weeks from the writer's first day of the week (ADR 0030), following the date picker grid pattern: one tab stop,
  * arrows by day and week, Home and End within the week, Page Up and Page Down by month (with Shift,
  * by year), and Enter or Space to show the day in the list. Each day names up to three entries on wide
  * screens and shows dots on phones; a click on an entry opens it, a click elsewhere on the day shows the day.
@@ -97,6 +97,7 @@ function CalendarGrid({
   const gridRef = useRef<HTMLTableElement>(null);
   const focusTarget = useRef<string | null>(null);
   const isLight = theme === 'light';
+  const { weekStart } = useWritersCalendar().calendar;
 
   // The day a key moved to takes the focus once it is drawn, which can be a render later when the month changes
   useEffect(() => {
@@ -134,7 +135,7 @@ function CalendarGrid({
     >
       <thead>
         <tr>
-          {WEEKDAYS.map((weekday) => (
+          {weekdaysFrom(weekStart).map((weekday) => (
             <th
               key={weekday}
               scope="col"
@@ -147,7 +148,7 @@ function CalendarGrid({
         </tr>
       </thead>
       <tbody>
-        {buildCalendarWeeks(month).map((week) => (
+        {buildCalendarWeeks(month, weekStart).map((week) => (
           <tr key={week.find(Boolean)}>
             {week.map((date, position) => {
               if (date === null) {

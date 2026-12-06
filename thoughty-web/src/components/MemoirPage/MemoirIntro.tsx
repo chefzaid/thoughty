@@ -4,7 +4,7 @@ import type { MemoirChapter, MemoirTheme, MemoirThemeId, StartMemoirRequest } fr
 import type { Diary, TranslationFunction } from '../../types';
 import MemoirScheduleFields from './MemoirScheduleFields';
 import MemoirThemeFields from './MemoirThemeFields';
-import { browserTimeZone, localize, type MemoirLanguage } from './memoirFormat';
+import { writersTimeZone, localize, type MemoirLanguage } from './memoirFormat';
 
 const NEW_DIARY = 'new';
 
@@ -18,7 +18,7 @@ interface MemoirIntroProps {
 }
 
 function MemoirIntro({ chapters, themes, diaries, language, onStart, t }: MemoirIntroProps) {
-  const timeZone = browserTimeZone();
+  const timeZone = writersTimeZone();
   const [diaryChoice, setDiaryChoice] = useState(NEW_DIARY);
   const [diaryName, setDiaryName] = useState(() => t('memoirDefaultDiaryName'));
   const [weekday, setWeekday] = useState(() => new Date().getDay());

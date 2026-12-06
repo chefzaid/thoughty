@@ -1,4 +1,4 @@
-import { isValidTimeZone, localDateIn, zonedParts, zonedTimeToUtc } from './time-zone.util';
+import { canonicalTimeZone, isValidTimeZone, localDateIn, zonedParts, zonedTimeToUtc } from './time-zone.util';
 
 const at = (year: number, month: number, day: number, hour: number, timeZone: string) =>
   zonedTimeToUtc(year, month, day, hour, timeZone).toISOString();
@@ -11,6 +11,11 @@ describe('time-zone util', () => {
       year: 2026, month: 10, day: 28, hour: 7, minute: 0, second: 0, weekday: 3,
     });
     expect(localDateIn(new Date('2026-10-27T20:00:00Z'), 'Asia/Kolkata')).toBe('2026-10-28');
+  });
+
+  it('spells a zone as the zone database does, whatever the case it came in', () => {
+    expect(canonicalTimeZone('europe/paris')).toBe('Europe/Paris');
+    expect(canonicalTimeZone('America/New_York')).toBe('America/New_York');
   });
 
   it('reads the same wall clock for a zone named case aside, past as many names as its formatters keep', () => {

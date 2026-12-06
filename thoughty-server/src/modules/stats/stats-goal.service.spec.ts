@@ -1,10 +1,11 @@
 import { IsNull, Not } from 'typeorm';
+import { calendarDouble } from '@/modules/writers-calendar/writers-calendar.test-helpers';
 import { StatsGoalService } from './stats-goal.service';
 
 describe('StatsGoalService', () => {
   const diaryRepository = { find: jest.fn() };
   const entryRepository = { query: jest.fn() };
-  const service = new StatsGoalService(diaryRepository as never, entryRepository as never);
+  const service = new StatsGoalService(diaryRepository as never, entryRepository as never, calendarDouble() as never);
 
   beforeEach(() => jest.clearAllMocks());
 

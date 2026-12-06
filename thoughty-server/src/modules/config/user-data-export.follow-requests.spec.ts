@@ -35,3 +35,16 @@ describe('UserDataExportService followers by approval', () => {
     expect(data.followRequests).toEqual([{ userId: 3, username: 'omar', requestedAt: new Date('2024-02-02') }]);
   });
 });
+
+describe('UserDataExportService time zone and week start', () => {
+  it('lists the zone and week start chosen in Profile and those the device reported', async () => {
+    const users = emptyRepository();
+    users.findOne.mockResolvedValue({
+      id: 1, username: 'me', email: 'me@example.com', timeZone: null, weekStart: 'sunday', deviceTimeZone: 'America/New_York', deviceWeekStart: 'monday',
+    });
+
+    const data = await build(users, emptyRepository()).downloadData(1);
+
+    expect(data.user).toEqual(expect.objectContaining({ timeZone: null, weekStart: 'sunday', deviceTimeZone: 'America/New_York', deviceWeekStart: 'monday' }));
+  });
+});

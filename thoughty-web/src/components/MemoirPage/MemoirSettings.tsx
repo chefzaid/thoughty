@@ -7,7 +7,7 @@ import AutoDismiss from '../AutoDismiss/AutoDismiss';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import MemoirScheduleFields from './MemoirScheduleFields';
 import MemoirThemeFields from './MemoirThemeFields';
-import { browserTimeZone, type MemoirLanguage } from './memoirFormat';
+import { writersTimeZone, type MemoirLanguage } from './memoirFormat';
 
 interface MemoirSettingsProps {
   readonly program: MemoirProgram;
@@ -21,7 +21,7 @@ interface MemoirSettingsProps {
 }
 
 function MemoirSettings({ program, themes, diaries, language, theme, onUpdate, onLeave, t }: MemoirSettingsProps) {
-  const timeZone = browserTimeZone();
+  const timeZone = writersTimeZone();
   const [weekday, setWeekday] = useState(program.deliveryWeekday);
   const [emailEnabled, setEmailEnabled] = useState(program.emailEnabled);
   const [chosenThemes, setChosenThemes] = useState<MemoirThemeId[]>(program.themes);

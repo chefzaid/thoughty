@@ -26,6 +26,7 @@ import { SavedSearchesModule } from './modules/saved-searches';
 import { LifeErasModule } from './modules/life-eras';
 import { LifeModule } from './modules/life';
 import { LifeCheckInReminderModule } from './modules/life-check-in-reminder';
+import { WritersCalendarModule } from './modules/writers-calendar';
 import { CalendarModule } from './modules/calendar';
 import { PeopleModule } from './modules/people';
 import { OnThisDayEmailModule } from './modules/on-this-day-email';
@@ -110,6 +111,7 @@ import {
     LifeErasModule,
     LifeModule,
     LifeCheckInReminderModule,
+    WritersCalendarModule,
     CalendarModule,
     PeopleModule,
     OnThisDayEmailModule,

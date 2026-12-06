@@ -391,15 +391,16 @@ describeContract('account', (context) => {
       const setting = current.body as {
         enabled: boolean;
         deliveryHour: number;
-        timeZone: string | null;
+        timeZone: string;
         diaryId: number | null;
       };
+      // Every opt-in email follows the writer's time zone (ADR 0030)
+      expect(setting.timeZone).toBe('Europe/Paris');
       await call(`PUT ${route}`, {
         as: alice,
         json: {
           enabled: true,
           deliveryHour: setting.deliveryHour,
-          timeZone: setting.timeZone ?? 'Europe/Paris',
           diaryId: setting.diaryId,
         },
         status: 200,
@@ -407,13 +408,13 @@ describeContract('account', (context) => {
       const diaryId = await defaultDiaryId(context, alice);
       await call(`PUT ${route}`, {
         as: bob,
-        json: { enabled: true, deliveryHour: 8, timeZone: 'Europe/Paris', diaryId },
+        json: { enabled: true, deliveryHour: 8, diaryId },
         status: 404,
         code: 'DIARY_NOT_FOUND',
       });
       await call(`PUT ${route}`, {
         as: alice,
-        json: { enabled: false, deliveryHour: 8, timeZone: 'Mars/Olympus', diaryId: null },
+        json: { enabled: false, deliveryHour: 8, timeZone: 'Europe/Paris', diaryId: null },
         status: 400,
         code: 'VALIDATION_FAILED',
       });
@@ -444,22 +445,22 @@ describeContract('account', (context) => {
     const own = await call('PUT /api/writing-reminder-email/diaries/{diaryId}', {
       as: alice,
       params: { diaryId },
-      json: { deliveryHour: 7, timeZone: 'America/New_York' },
+      json: { deliveryHour: 7 },
       status: 200,
     });
-    // The Profile reminder was saved above, so its zone wins over the browser's
+    // The writer's time zone, as every reminder's
     expect(own.body).toMatchObject({ reminders: [{ diaryId, deliveryHour: 7, timeZone: 'Europe/Paris' }], emailAvailable: expect.any(Boolean) });
     await call('PUT /api/writing-reminder-email/diaries/{diaryId}', {
       as: bob,
       params: { diaryId },
-      json: { deliveryHour: 7, timeZone: 'Europe/Paris' },
+      json: { deliveryHour: 7 },
       status: 404,
       code: 'DIARY_NOT_FOUND',
     });
     await call('PUT /api/writing-reminder-email/diaries/{diaryId}', {
       as: alice,
       params: { diaryId },
-      json: { deliveryHour: 24, timeZone: 'Europe/Paris' },
+      json: { deliveryHour: 24 },
       status: 400,
       code: 'VALIDATION_FAILED',
     });

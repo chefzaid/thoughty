@@ -1,7 +1,7 @@
 import type { components } from '../../src/generated/openapi';
-import { fulfillApiError, fulfillJson, isTimeZone, type RouteContext } from './mockApp.route-utils';
+import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import type { MockAppState } from './mockApp.shared';
-import { followTimeZone } from './mockApp.routes.diary-reminders';
+import { mockCalendarInUse } from './mockApp.routes.writers-calendar';
 
 export type MockOptInEmail = components['schemas']['OptInEmailSettingsDto'];
 type OptInEmailChanges = components['schemas']['UpdateOptInEmailDto'];
@@ -50,7 +50,7 @@ export function nextSendAt(hour: number, timeZone: string, period: SendPeriod): 
 }
 
 export function createMockOptInEmail(overrides: Partial<MockOptInEmail> = {}): MockOptInEmail {
-  return { enabled: false, deliveryHour: 8, timeZone: null, diaryId: null, nextSendAt: null, emailAvailable: true, ...overrides };
+  return { enabled: false, deliveryHour: 8, timeZone: 'Europe/Paris', diaryId: null, nextSendAt: null, emailAvailable: true, ...overrides };
 }
 
 function turnOff(state: MockAppState, kind: OptInEmailKind) {
@@ -83,17 +83,15 @@ export async function handleOptInEmailRoutes({ route, request, pathname, searchP
   const email = Object.values(EMAILS).find((candidate) => candidate.path === pathname);
   if (!email) return false;
 
+  // Every email follows the writer's time zone (ADR 0030)
+  const { timeZone } = mockCalendarInUse(state);
   if (request.method() === 'GET') {
-    await fulfillJson(route, state[email.state]);
+    await fulfillJson(route, { ...state[email.state], timeZone });
     return true;
   }
 
   if (request.method() === 'PUT') {
     const changes = request.postDataJSON() as OptInEmailChanges;
-    if (!isTimeZone(changes.timeZone)) {
-      await fulfillApiError(route, 400, 'VALIDATION_FAILED', 'Unknown time zone');
-      return true;
-    }
     if (changes.diaryId !== null && !state.diaries.some((diary) => diary.id === changes.diaryId)) {
       await fulfillApiError(route, 404, 'DIARY_NOT_FOUND', 'Diary not found');
       return true;
@@ -101,9 +99,9 @@ export async function handleOptInEmailRoutes({ route, request, pathname, searchP
     state[email.state] = {
       ...state[email.state],
       ...changes,
-      nextSendAt: changes.enabled ? nextSendAt(changes.deliveryHour, changes.timeZone, email.period) : null,
+      timeZone,
+      nextSendAt: changes.enabled ? nextSendAt(changes.deliveryHour, timeZone, email.period) : null,
     };
-    if (email.state === 'writingReminderEmail') followTimeZone(state, changes.timeZone);
     await fulfillJson(route, state[email.state]);
     return true;
   }

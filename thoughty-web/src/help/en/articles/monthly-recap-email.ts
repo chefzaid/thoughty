@@ -13,7 +13,7 @@ const article: HelpArticle = {
       steps: [
         'Open **Profile** and find **Monthly recap by email**.',
         'Turn on **Email me a monthly recap**.',
-        'Choose the **Delivery time**, the **Time zone** and the **Diary**, or **All diaries**.',
+        'Choose the **Delivery time** and the **Diary**, or **All diaries**. The hour is in your time zone, set in **Profile** › **Time and calendar**.',
       ],
     },
     {

@@ -25,7 +25,7 @@ const article: HelpArticle = {
       heading: 'An email you turned on',
       paragraphs: [
         '“On this day”, the monthly recap, the year in review, the writing reminder and the memoir question go only to a verified address. If the section in **Profile** says “We can’t email you yet: your email address must be verified and this server must be able to send email.”, verify your address first.',
-        'Each one also says when it can come next. A day, month or year with nothing to tell sends nothing, and a writing reminder does not come on a day you already wrote. Check the **Delivery time** and **Time zone**.',
+        'Each one also says when it can come next. A day, month or year with nothing to tell sends nothing, and a writing reminder does not come on a day you already wrote. Check the **Delivery time**, and your time zone in **Profile** › **Time and calendar**.',
       ],
     },
   ],

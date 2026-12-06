@@ -5,7 +5,7 @@ import { MOCK_UNSUBSCRIBE_TOKENS } from '../support/mockApp.routes.opt-in-emails
 test.describe('Writing reminder by email', () => {
   test.use({ timezoneId: 'Europe/Paris' });
 
-  test('sits after the year in review email, is off until the writer opts in, and saves the hour, zone and diary', async ({ page }) => {
+  test('sits after the year in review email, is off until the writer opts in, and saves the hour and diary in the profile’s time zone', async ({ page }) => {
     const { state } = await setupMockApp(page, { startAuthenticated: true });
     await page.goto('/profile');
 
@@ -19,7 +19,7 @@ test.describe('Writing reminder by email', () => {
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
     await expect(section.getByLabel('Delivery time')).toHaveValue('20');
-    await expect(section.getByLabel('Time zone')).toHaveValue('Europe/Paris');
+    await expect(section.getByText('Times are in your time zone, Europe/Paris, set in Profile under Time and calendar.')).toBeVisible();
     await expect(section.getByText(/^Next possible reminder: .* 8:00 PM\.$/)).toBeVisible();
     await expect(section.getByText(/holds nothing from your journal/)).toBeVisible();
     expect(state.writingReminderEmail).toMatchObject({ enabled: true, deliveryHour: 20, timeZone: 'Europe/Paris', diaryId: null });

@@ -11,9 +11,9 @@ import { ConfigService } from '@/modules/config';
 import { createEmailUnsubscribeToken } from '@/modules/opt-in-email/email-unsubscribe-token';
 import { EmailUnsubscribeService } from '@/modules/opt-in-email/email-unsubscribe.service';
 import { StatsStreakService } from '@/modules/stats/stats-streak.service';
-import { DiaryWritingReminderService } from './diary-writing-reminder.service';
 import { WritingReminderDeliveryService } from './writing-reminder-delivery.service';
 import { WritingReminderEmailService } from './writing-reminder-email.service';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 
 const SECRET = 'w'.repeat(48);
 // 19:00 UTC on 22 November 2026 is 20:00 in Paris, the default hour, on winter time.
@@ -45,13 +45,7 @@ describePostgres('PostgreSQL writing reminder email', () => {
       dataSource.getRepository(Diary),
       dataSource.getRepository(User),
       emailService as never,
-      new DiaryWritingReminderService(
-        dataSource.getRepository(DiaryWritingReminder),
-        dataSource.getRepository(WritingReminderEmail),
-        dataSource.getRepository(Diary),
-        dataSource.getRepository(User),
-        emailService as never,
-      ),
+      new WritersCalendarService(dataSource),
     );
     delivery = new WritingReminderDeliveryService(
       dataSource,
@@ -93,7 +87,6 @@ describePostgres('PostgreSQL writing reminder email', () => {
       return await settings.update(writerId, {
         enabled: true,
         deliveryHour: changes.deliveryHour ?? 20,
-        timeZone: 'Europe/Paris',
         diaryId: changes.diaryId ?? null,
       });
     } finally {

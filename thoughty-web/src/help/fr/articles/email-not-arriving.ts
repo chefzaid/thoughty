@@ -25,7 +25,7 @@ const article: HelpArticle = {
       heading: 'Un e-mail que vous avez activé',
       paragraphs: [
         '« Ce jour-là », le bilan mensuel, le bilan de l’année, le rappel d’écriture et la question des mémoires ne partent que vers une adresse vérifiée. Si la section de **Profil** dit « Nous ne pouvons pas encore vous écrire : votre adresse e-mail doit être vérifiée et ce serveur doit pouvoir envoyer des e-mails. », vérifiez d’abord votre adresse.',
-        'Chacun indique aussi quand il peut arriver. Un jour, un mois ou une année sans rien à raconter n’envoie rien, et le rappel d’écriture n’arrive pas un jour où vous avez déjà écrit. Vérifiez l’**Heure d’envoi** et le **Fuseau horaire**.',
+        'Chacun indique aussi quand il peut arriver. Un jour, un mois ou une année sans rien à raconter n’envoie rien, et le rappel d’écriture n’arrive pas un jour où vous avez déjà écrit. Vérifiez l’**Heure d’envoi**, et votre fuseau horaire dans **Profil** › **Heure et calendrier**.',
       ],
     },
   ],

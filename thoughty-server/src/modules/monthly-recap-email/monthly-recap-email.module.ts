@@ -10,9 +10,10 @@ import { MonthlyRecapDeliveryService } from './monthly-recap-delivery.service';
 import { MonthlyRecapEmailController } from './monthly-recap-email.controller';
 import { MonthlyRecapEmailService } from './monthly-recap-email.service';
 import { MonthlyRecapService } from './monthly-recap.service';
+import { WritersCalendarModule } from '@/modules/writers-calendar';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([MonthlyRecapEmail, Diary, User]), AuthModule, EntriesModule, ReviewModule, UserConfigModule],
+  imports: [TypeOrmModule.forFeature([MonthlyRecapEmail, Diary, User]), AuthModule, EntriesModule, ReviewModule, UserConfigModule, WritersCalendarModule],
   controllers: [MonthlyRecapEmailController],
   providers: [MonthlyRecapEmailService, MonthlyRecapService, MonthlyRecapDeliveryService, MonthlyRecapDeliveryWorkerService],
   exports: [MonthlyRecapDeliveryWorkerService],

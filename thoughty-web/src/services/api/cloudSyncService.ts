@@ -1,7 +1,7 @@
 import type { components } from '../../generated/openapi';
 import { requestJson, type ServiceResult } from './base';
 import { writersToday } from '../../utils/entryDate';
-import { browserTimeZone } from '../../utils/timeZone';
+import { writersTimeZone } from '../../utils/timeZone';
 
 export type CloudProviderType = 'google_drive' | 'onedrive' | 'dropbox';
 
@@ -79,7 +79,7 @@ export const createCloudSyncService = (authFetch: CloudAuthFetch) => {
     config: { frequency: SyncFrequency; format?: string; diaryId?: number; includeVisibility?: boolean },
   ): Promise<ServiceResult<CloudActionResult>> =>
     requestJson(
-      authFetch('/api/cloud-sync/schedule', { method: 'POST', body: JSON.stringify({ provider, ...config, timeZone: browserTimeZone() }) }),
+      authFetch('/api/cloud-sync/schedule', { method: 'POST', body: JSON.stringify({ provider, ...config, timeZone: writersTimeZone() }) }),
       'cloudScheduleSaveError',
     );
 

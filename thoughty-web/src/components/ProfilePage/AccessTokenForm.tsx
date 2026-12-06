@@ -6,7 +6,7 @@ import {
   type AccessTokenScope,
   type PersonalAccessTokenDraft,
 } from '../../services/api';
-import { browserTimeZone } from '../../utils/timeZone';
+import { writersTimeZone } from '../../utils/timeZone';
 import { lifetimeLabel, SCOPE_LABELS } from './accessTokenLabels';
 import type { TranslationFunction } from './types';
 
@@ -59,7 +59,7 @@ function AccessTokenForm({ onSubmit, isDark, t }: AccessTokenFormProps) {
       name: trimmedName,
       scopes: ACCESS_TOKEN_SCOPES.filter((scope) => scopes.includes(scope)),
       expiresInDays: lifetime === 'never' ? null : (Number(lifetime) as NonNullable<PersonalAccessTokenDraft['expiresInDays']>),
-      timeZone: browserTimeZone(),
+      timeZone: writersTimeZone(),
     });
     setSaving(false);
     if (error) {

@@ -32,9 +32,10 @@ describe('life links and check-in DTOs', () => {
     await expect(invalidPropertiesLikeApi(LifeCheckInQueryDto, { today: '5 December' }, 'query')).resolves.toEqual(['today']);
   });
 
-  it('saves the check-in reminder with both switches, a whole hour and a zone', async () => {
-    const valid = { enabled: true, push: false, deliveryHour: 19, timeZone: 'Europe/Paris' };
+  it('saves the check-in reminder with both switches and a whole hour, in the writer’s time zone', async () => {
+    const valid = { enabled: true, push: false, deliveryHour: 19 };
     await expect(invalidPropertiesLikeApi(UpdateLifeCheckInReminderDto, valid)).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(UpdateLifeCheckInReminderDto, { ...valid, timeZone: 'Europe/Paris' })).resolves.toEqual(['timeZone']);
     await expect(invalidPropertiesLikeApi(UpdateLifeCheckInReminderDto, { ...valid, push: 'yes', deliveryHour: 24 })).resolves.toEqual(['push', 'deliveryHour']);
   });
 });

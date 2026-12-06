@@ -1,4 +1,5 @@
 import type { DiaryGoalType } from '@/database/entities';
+import { type WeekStart, weekStartOf } from '@/modules/writers-calendar/writers-calendar';
 
 /** What a diary wrote on one day: its entries and their words. */
 export interface DayWriting {
@@ -7,9 +8,9 @@ export interface DayWriting {
 }
 
 export interface DiaryGoalProgress {
-  /** `day` for a words-per-day goal, `week` (Monday to Sunday) for an entries-per-week goal. */
+  /** `day` for a words-per-day goal, `week` (from the writer's week start, ADR 0030) for an entries-per-week goal. */
   period: 'day' | 'week';
-  /** First day of the current period: today, or this week's Monday. */
+  /** First day of the current period: today, or this week's first day. */
   periodStart: string;
   /** Words written today, or entries written this week. */
   progress: number;
@@ -31,18 +32,12 @@ function addDays(day: string, days: number): string {
   return toDay(new Date(Date.parse(`${day}T00:00:00.000Z`) + days * DAY_IN_MS));
 }
 
-/** The Monday that starts the week of a `YYYY-MM-DD` day. */
-export function mondayOf(day: string): string {
-  const weekday = new Date(`${day}T00:00:00.000Z`).getUTCDay();
-  return addDays(day, -((weekday + 6) % 7));
-}
-
 /** Sums the days into their goal periods, keyed by the period's first day. */
-function periodTotals(type: DiaryGoalType, days: Map<string, DayWriting>, today: string): Map<string, number> {
+function periodTotals(type: DiaryGoalType, days: Map<string, DayWriting>, today: string, weekStart: WeekStart): Map<string, number> {
   const totals = new Map<string, number>();
   for (const [day, writing] of days) {
     if (day > today) continue;
-    const key = type === 'words_per_day' ? day : mondayOf(day);
+    const key = type === 'words_per_day' ? day : weekStartOf(day, weekStart);
     const value = type === 'words_per_day' ? writing.words : writing.entries;
     totals.set(key, (totals.get(key) ?? 0) + value);
   }
@@ -95,18 +90,19 @@ export function longestRun(periods: readonly string[], step: number): PeriodRun 
 }
 
 /**
- * Measures a goal against what a diary wrote up to `today`, the writer's own day. Entries dated
- * after it count towards later periods only, so they are left out.
+ * Measures a goal against what a diary wrote up to `today`, the writer's own day, weeks starting on the writer's
+ * week start. Entries dated after it count towards later periods only, so they are left out.
  */
 export function measureDiaryGoal(
   type: DiaryGoalType,
   target: number,
   days: Map<string, DayWriting>,
   today: string,
+  weekStart: WeekStart,
 ): DiaryGoalProgress {
   const step = type === 'words_per_day' ? 1 : 7;
-  const periodStart = type === 'words_per_day' ? today : mondayOf(today);
-  const totals = periodTotals(type, days, today);
+  const periodStart = type === 'words_per_day' ? today : weekStartOf(today, weekStart);
+  const totals = periodTotals(type, days, today, weekStart);
   const metPeriods = [...totals.entries()]
     .filter(([, total]) => total >= target)
     .map(([period]) => period)

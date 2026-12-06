@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import { createCalendarEventsService, type CalendarEvent, type ServiceResult } from '../../services/api';
-import { browserTimeZone } from '../../utils/timeZone';
+import { writersTimeZone } from '../../utils/timeZone';
 
 export const CALENDAR_QUERY_KEY = ['calendar'] as const;
 const NO_EVENTS: readonly CalendarEvent[] = [];
@@ -22,7 +22,7 @@ async function dataOf<T>(request: Promise<ServiceResult<T>>, fallback: string): 
 /** The imported events on a day (`YYYY-MM-DD`) in the browser's time zone; none while they load or when none were imported. */
 export function useCalendarDay(date: string): readonly CalendarEvent[] {
   const service = useAuthenticatedService(createCalendarEventsService);
-  const timeZone = browserTimeZone();
+  const timeZone = writersTimeZone();
   const day = useQuery({
     queryKey: [...CALENDAR_QUERY_KEY, 'day', date, timeZone],
     queryFn: () => dataOf(service.eventsOn(date, timeZone), 'calendarEventsLoadFailed'),
@@ -46,7 +46,7 @@ function useCalendarSummary() {
  */
 export function useCalendarDays(dates: readonly string[]): ReadonlyMap<string, readonly CalendarEvent[]> {
   const service = useAuthenticatedService(createCalendarEventsService);
-  const timeZone = browserTimeZone();
+  const timeZone = writersTimeZone();
   const imported = (useCalendarSummary().data?.eventCount ?? 0) > 0;
   const days = useMemo(() => [...new Set(dates)].sort().slice(-CALENDAR_DAYS_LIMIT), [dates]);
   const query = useQuery({
@@ -80,7 +80,7 @@ export function useCalendarImport() {
 
   return {
     summary,
-    importFile: useCallback((file: File) => run(service.importFile(file, browserTimeZone())), [run, service]),
+    importFile: useCallback((file: File) => run(service.importFile(file, writersTimeZone())), [run, service]),
     clear: useCallback(() => run(service.clear()), [run, service]),
   };
 }

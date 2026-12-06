@@ -5,6 +5,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import StatsActivityHeatmap from './StatsActivityHeatmap';
 import type { HeatmapGoal } from './heatmapDayDetails';
 import { getTranslation, type Language } from '../../utils/translations';
+import { setWritersCalendar } from '../../utils/writersCalendar';
 
 const thoughtsPerDay = { '2024-01-15': 2, '2024-01-16': 1, '2024-01-18': 4 };
 
@@ -56,6 +57,15 @@ describe('StatsActivityHeatmap', () => {
         const days = [...container.querySelectorAll('.heatmap-weekday-label')].map((label) => label.textContent);
         // Weeks run from Monday, as writing goals count them
         expect(days).toEqual([weekdays[0], '', weekdays[1], '', weekdays[2], '', '']);
+    });
+
+    it('starts its weeks on the writer’s week start, as their goals count them', () => {
+        setWritersCalendar({ timeZone: 'America/New_York', weekStart: 'sunday' });
+        const { container } = renderHeatmap('en');
+        const days = [...container.querySelectorAll('.heatmap-weekday-label')].map((label) => label.textContent);
+        expect(days).toEqual(['Sun', '', 'Tue', '', 'Thu', '', '']);
+        const firstWeek = container.querySelector('.heatmap-week');
+        expect(firstWeek?.querySelector('[role="gridcell"]')?.getAttribute('aria-label') ?? '').toMatch(/^Sunday/);
     });
 
     it('opens the journal on the clicked day, and only describes the keys without a handler', async () => {

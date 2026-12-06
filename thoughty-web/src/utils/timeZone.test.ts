@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { browserTimeZone, DELIVERY_HOURS, formatDeliveryHour, timeZoneOptions } from './timeZone';
+import { writersTimeZone, DELIVERY_HOURS, formatDeliveryHour, timeZoneOptions } from './timeZone';
 
 describe('time zones', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('reads the browser’s zone, falling back to UTC', () => {
-    expect(browserTimeZone()).toBeTruthy();
+    expect(writersTimeZone()).toBeTruthy();
     vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(() => { throw new Error('no Intl'); });
-    expect(browserTimeZone()).toBe('UTC');
+    expect(writersTimeZone()).toBe('UTC');
   });
 
   it('lists the known zones once each, sorted, with UTC and the current one', () => {

@@ -19,6 +19,7 @@ import { LifeLogItemsService } from './life-log-items.service';
 import { LifeLogsService } from './life-logs.service';
 import { LifeMetricsService } from './life-metrics.service';
 import { LifeValuesService } from './life-values.service';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 
 describePostgres('PostgreSQL Life ERP counters, item links and reflections', () => {
   let database: PostgresTestDatabase;
@@ -36,12 +37,13 @@ describePostgres('PostgreSQL Life ERP counters, item links and reflections', () 
   beforeAll(async () => {
     database = await createPostgresTestDatabase();
     dataSource = database.dataSource;
+    const calendar = new WritersCalendarService(dataSource);
     areas = new LifeAreasService(dataSource.getRepository(LifeArea), dataSource.getRepository(LifeSubArea));
     metrics = new LifeMetricsService(dataSource.getRepository(LifeMetric), areas);
-    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric)));
+    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric), calendar), calendar);
     logs = new LifeLogsService(dataSource.getRepository(LifeLog), dataSource.getRepository(LifeLogField), areas);
     items = new LifeLogItemsService(dataSource.getRepository(LifeLogItem), logs);
-    links = new LifeEntryLinksService(dataSource.getRepository(LifeEntryLink), metrics, items, logs);
+    links = new LifeEntryLinksService(dataSource.getRepository(LifeEntryLink), metrics, items, logs, calendar);
     reflections = new LifeCheckInReflectionsService(dataSource.getRepository(LifeCheckInReflection));
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });

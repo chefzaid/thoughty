@@ -3,6 +3,8 @@ import type { TranslationFunction } from '../../types';
 import { monthName, weekdayName } from '../../utils/calendarNames';
 import type { Language } from '../../utils/translations';
 import { busiestIndex, countPhrase } from './yearReviewFormat';
+import { mondayFirstOrder } from '../../utils/writersCalendar';
+import { useWritersCalendar } from '../WritersCalendar/writersCalendarContext';
 
 interface YearReviewChartsProps {
   readonly review: YearReview;
@@ -21,8 +23,9 @@ function YearReviewCharts({ review, language, t }: YearReviewChartsProps) {
   const maxMonth = Math.max(...monthCounts);
   const busiestWeekday = busiestIndex(review.weekdays);
   const maxWeekday = Math.max(...review.weekdays);
-  // Weekdays arrive Monday first; weekdayName counts from Sunday
+  // Weekdays arrive Monday first; weekdayName counts from Sunday. They show from the writer's first day of the week.
   const weekday = (index: number) => weekdayName((index + 1) % 7, language);
+  const order = mondayFirstOrder(useWritersCalendar().calendar.weekStart);
 
   return (
     <div className="review-grid">
@@ -59,7 +62,7 @@ function YearReviewCharts({ review, language, t }: YearReviewChartsProps) {
         <h2 id="review-rhythm-heading">{t('reviewRhythmTitle')}</h2>
         {busiestWeekday >= 0 && <p className="review-note">{t('reviewBusiestWeekday', { weekday: weekday(busiestWeekday) })}</p>}
         <ol className="review-rows">
-          {review.weekdays.map((count, index) => (
+          {order.map((index) => ({ index, count: review.weekdays[index] ?? 0 })).map(({ count, index }) => (
             <li key={weekday(index)}>
               <span className="review-row-label" aria-hidden="true">{weekday(index)}</span>
               <span className="review-row-track" aria-hidden="true">

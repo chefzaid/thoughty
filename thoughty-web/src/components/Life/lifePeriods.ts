@@ -1,7 +1,10 @@
+import { weekStartOf, writersWeekStart, type WeekStart } from '../../utils/writersCalendar';
+
 /**
- * Periods as the API names them (ADR 0029 › Periods): a day `YYYY-MM-DD`, a week by the Monday it starts on
- * (`YYYY-MM-DD`), a month `YYYY-MM`, a quarter `YYYY-Qn` and a year `YYYY`. Weeks start on Monday and are numbered as
- * ISO weeks: week 1 is the one holding the year's first Thursday, so a year has 52 or 53 of them.
+ * Periods as the API names them (ADR 0029 › Periods): a day `YYYY-MM-DD`, a week by the day it starts on
+ * (`YYYY-MM-DD`), a month `YYYY-MM`, a quarter `YYYY-Qn` and a year `YYYY`. Weeks start on the writer's week start
+ * (ADR 0030; Monday unless they or their browser say otherwise) and are numbered as ISO numbers them: week 1 is the one
+ * holding 4 January (its fourth day is the year's first such day), so a year has 52 or 53 of them.
  */
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -16,26 +19,23 @@ export const monthPeriod = (year: number, month: number): string => `${year}-${p
 export const quarterPeriod = (year: number, quarter: number): string => `${year}-Q${quarter}`;
 export const yearPeriod = (year: number): string => String(year);
 
-/** The year of a period's name (for a week, the year its Monday falls in). */
+/** The year of a period's name (for a week, the year its first day falls in). */
 export const periodYear = (period: string): number => Number(period.slice(0, 4));
 
 /** How many days a month has (`month` from 1). */
 export const daysInMonth = (year: number, month: number): number => new Date(Date.UTC(year, month, 0)).getUTCDate();
 
-/** The Monday of ISO week 1 of `year`: the week holding 4 January. */
-function firstMonday(year: number): Date {
-  const fourth = new Date(Date.UTC(year, 0, 4));
-  return new Date(fourth.getTime() - ((fourth.getUTCDay() + 6) % 7) * DAY_MS);
+/** The first day of week 1 of `year`: the week holding 4 January. */
+const firstWeekStart = (year: number, weekStart: WeekStart): Date => new Date(`${weekStartOf(`${year}-01-04`, weekStart)}T00:00:00Z`);
+
+/** How many weeks a year has: 52 or 53, as many as weeks from its week 1 to the next year's. */
+export function weeksInYear(year: number, weekStart: WeekStart = writersWeekStart()): number {
+  return Math.round((firstWeekStart(year + 1, weekStart).getTime() - firstWeekStart(year, weekStart).getTime()) / (7 * DAY_MS));
 }
 
-/** How many ISO weeks a year has: 53 when it starts on a Thursday, or on a Wednesday in a leap year; 52 otherwise. */
-export function isoWeeksInYear(year: number): number {
-  return Math.round((firstMonday(year + 1).getTime() - firstMonday(year).getTime()) / (7 * DAY_MS));
-}
-
-/** The period of ISO week `week` of `year`: the Monday it starts on. */
-export function weekPeriod(year: number, week: number): string {
-  return isoDate(new Date(firstMonday(year).getTime() + (week - 1) * 7 * DAY_MS));
+/** The period of week `week` of `year`: the day it starts on. */
+export function weekPeriod(year: number, week: number, weekStart: WeekStart = writersWeekStart()): string {
+  return isoDate(new Date(firstWeekStart(year, weekStart).getTime() + (week - 1) * 7 * DAY_MS));
 }
 
 /** The month `by` months after the given one (before it for a negative `by`), `month` from 1. */

@@ -2,9 +2,9 @@ import type { LifeMetric } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 import type { GridCell, GridColumn, GridRow } from './LifeValueGrid';
-import { isoWeeksInYear, monthPeriod, quarterPeriod, weekPeriod } from './lifePeriods';
+import { monthPeriod, quarterPeriod, weekPeriod, weeksInYear } from './lifePeriods';
 
-/** The most ISO weeks a year has. */
+/** The most weeks a year has. */
 const MOST_WEEKS = 53;
 
 type CellOf = (metric: LifeMetric, period: string, label: string) => GridCell;
@@ -15,8 +15,8 @@ function yearRows(years: readonly number[], columns: readonly GridColumn[], cell
 }
 
 /**
- * The grid of a weekly, monthly or quarterly metric: a row per year, and a column per ISO week (1 to 53, starting on
- * Monday; week 53 only in the years that have one), per month, or per quarter. Each cell is read out with the metric
+ * The grid of a weekly, monthly or quarterly metric: a row per year, and a column per week (1 to 53, from the writer's
+ * week start; week 53 only in the years that have one), per month, or per quarter. Each cell is read out with the metric
  * and its period in full (Happiness, March 2026; Sleep, week 10 of 2026, from 2 March 2026).
  */
 export function periodGrid(metric: LifeMetric, years: readonly number[], language: Language, cellOf: CellOf, t: TranslationFunction): { columns: GridColumn[]; rows: GridRow[] } {
@@ -30,7 +30,7 @@ export function periodGrid(metric: LifeMetric, years: readonly number[], languag
     return {
       columns,
       rows: yearRows(years, columns, (year, index) => {
-        if (index + 1 > isoWeeksInYear(year)) return null;
+        if (index + 1 > weeksInYear(year)) return null;
         const period = weekPeriod(year, index + 1);
         const date = dateFormat.format(new Date(`${period}T00:00:00Z`));
         return cellOf(metric, period, t('lifeWeekCell', { week: index + 1, year, date }));

@@ -54,6 +54,7 @@ import importGoogleKeep from './articles/import-google-keep.ts';
 import importProblems from './articles/import-problems.ts';
 import installThoughty from './articles/install-thoughty.ts';
 import languageAndTheme from './articles/language-and-theme.ts';
+import timeAndCalendar from './articles/time-and-calendar.ts';
 import leaderboard from './articles/leaderboard.ts';
 import lifeEras from './articles/life-eras.ts';
 import lifeTracking from './articles/life-tracking.ts';
@@ -227,6 +228,7 @@ const content: HelpContent = {
     pinLock,
     privacyBlur,
     languageAndTheme,
+    timeAndCalendar,
     readingComfort,
     accessTokens,
     deleteAccount,

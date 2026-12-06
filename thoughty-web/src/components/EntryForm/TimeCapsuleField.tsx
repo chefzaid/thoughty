@@ -4,7 +4,7 @@ import {
     timeCapsuleDateBounds,
     type TimeCapsuleDraft,
 } from '../../utils/timeCapsule';
-import { browserTimeZone } from '../../utils/timeZone';
+import { writersTimeZone } from '../../utils/timeZone';
 
 interface TimeCapsuleFieldProps {
     /** Prefix for the field's ids; it must not start with `entry-`, which entry cards use. */
@@ -71,7 +71,7 @@ export default function TimeCapsuleField({ id, value, onChange, inputClass, them
                         </select>
                     </div>
                     <p id={hintId} className={`basis-full text-xs ${isLight ? 'text-gray-600' : 'text-gray-400'}`}>
-                        {t('timeCapsuleSealHint', { zone: browserTimeZone() })}
+                        {t('timeCapsuleSealHint', { zone: writersTimeZone() })}
                     </p>
                 </fieldset>
             )}

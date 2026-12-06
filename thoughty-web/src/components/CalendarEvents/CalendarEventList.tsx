@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { TranslationFunction } from '../../types';
 import type { CalendarEvent } from '../../services/api';
 import { mutedTextClass } from '../../utils/tintedText';
-import { browserTimeZone } from '../../utils/timeZone';
+import { writersTimeZone } from '../../utils/timeZone';
 import type { Language } from '../../utils/translations';
 
 interface CalendarEventListProps {
@@ -18,7 +18,7 @@ interface CalendarEventListProps {
 /** "All day", or the event's hours in the browser's time zone ("19:30 – 22:00"). */
 function eventTime(event: CalendarEvent, language: Language, t: TranslationFunction): string {
     if (event.allDay || !event.startsAt) return t('calendarAllDay');
-    const format = new Intl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit', timeZone: browserTimeZone() });
+    const format = new Intl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit', timeZone: writersTimeZone() });
     const start = new Date(event.startsAt);
     const end = event.endsAt ? new Date(event.endsAt) : start;
     return end > start ? format.formatRange(start, end) : format.format(start);

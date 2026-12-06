@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, Max, MaxLength, Min } from 'class-validator';
+import { Max, Min } from 'class-validator';
 import { StrictBoolean, StrictInt } from '@/common/validation';
 
 /** The writer's check-in reminder: by email, on their devices, or both, at a local hour. */
@@ -13,8 +13,8 @@ export class LifeCheckInReminderDto {
   @ApiProperty({ example: 19, minimum: 0, maximum: 23, description: 'Local hour it arrives at' })
   deliveryHour!: number;
 
-  @ApiProperty({ example: 'Europe/Paris', type: String, nullable: true, description: 'IANA time zone of the hour; null until first saved' })
-  timeZone!: string | null;
+  @ApiProperty({ example: 'Europe/Paris', description: 'IANA time zone of the hour: the writer’s, from Profile (or their device)' })
+  timeZone!: string;
 
   @ApiProperty({
     example: '2026-12-05T18:00:00.000Z',
@@ -31,7 +31,7 @@ export class LifeCheckInReminderDto {
   pushAvailable!: boolean;
 }
 
-/** Turning the check-in reminder on or off, by email and on devices, and choosing its hour and time zone. */
+/** Turning the check-in reminder on or off, by email and on devices, and choosing its hour; it follows the writer's time zone. */
 export class UpdateLifeCheckInReminderDto {
   @ApiProperty({ example: true })
   @StrictBoolean()
@@ -46,9 +46,4 @@ export class UpdateLifeCheckInReminderDto {
   @Min(0)
   @Max(23)
   deliveryHour!: number;
-
-  @ApiProperty({ example: 'Europe/Paris', maxLength: 64 })
-  @IsString()
-  @MaxLength(64)
-  timeZone!: string;
 }

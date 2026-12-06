@@ -12,13 +12,8 @@ export class OptInEmailSettingsDto {
   @ApiProperty({ example: 8, minimum: 0, maximum: 23, description: 'Local hour the email arrives at' })
   deliveryHour!: number;
 
-  @ApiProperty({
-    example: 'Europe/Paris',
-    type: String,
-    nullable: true,
-    description: 'IANA time zone of the delivery hour; null until the setting is first saved',
-  })
-  timeZone!: string | null;
+  @ApiProperty({ example: 'Europe/Paris', description: 'IANA time zone of the delivery hour: the writer’s, from Profile (or their device)' })
+  timeZone!: string;
 
   @ApiProperty({ example: 4, type: Number, nullable: true, description: 'The diary the email reads; null for all diaries' })
   diaryId!: number | null;
@@ -35,7 +30,7 @@ export class OptInEmailSettingsDto {
   emailAvailable!: boolean;
 }
 
-/** Turning an opt-in email on or off and choosing its hour, time zone and diary. */
+/** Turning an opt-in email on or off and choosing its hour and diary; it follows the writer's time zone. */
 export class UpdateOptInEmailDto {
   @ApiProperty({ example: true })
   @StrictBoolean()
@@ -46,11 +41,6 @@ export class UpdateOptInEmailDto {
   @Min(0)
   @Max(23)
   deliveryHour!: number;
-
-  @ApiProperty({ example: 'Europe/Paris', maxLength: 64 })
-  @IsString()
-  @MaxLength(64)
-  timeZone!: string;
 
   @ApiProperty({ example: null, type: Number, nullable: true, description: 'One of your diaries, or null for all of them' })
   @ValidateIf((dto: UpdateOptInEmailDto) => dto.diaryId !== null)

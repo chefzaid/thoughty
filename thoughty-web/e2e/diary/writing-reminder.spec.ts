@@ -5,9 +5,10 @@ import { MOCK_UNSUBSCRIBE_TOKENS } from '../support/mockApp.routes.opt-in-emails
 test.describe('A diary’s own writing reminder', () => {
   test.use({ timezoneId: 'America/New_York' });
 
-  test('gives a diary its own hour in the Profile reminder’s zone, shows it on the card, and removes it', async ({ page }) => {
+  test('gives a diary its own hour in the profile’s time zone, shows it on the card, and removes it', async ({ page }) => {
     const { state } = await setupMockApp(page, {
       startAuthenticated: true,
+      calendar: { timeZone: 'Europe/Paris' },
       writingReminderEmail: { enabled: true, deliveryHour: 20, timeZone: 'Europe/Paris', nextSendAt: '2026-11-22T19:00:00.000Z' },
     });
     await page.goto('/diaries?from=journal');
@@ -23,7 +24,7 @@ test.describe('A diary’s own writing reminder', () => {
     await editor.getByRole('button', { name: 'Save' }).click();
 
     await expect(personal.getByText('Writing reminder at 7:00 AM')).toBeVisible();
-    // The Profile reminder's zone, not the browser's
+    // The zone chosen in the profile, not the browser's
     expect(state.diaryWritingReminders).toEqual([expect.objectContaining({ diaryId: 2, deliveryHour: 7, timeZone: 'Europe/Paris' })]);
     await expect(page.locator('.diary-card', { hasText: 'Work' }).getByText(/Writing reminder at/)).toHaveCount(0);
 
@@ -40,13 +41,15 @@ test.describe('A diary’s own writing reminder', () => {
     expect(state.diaryWritingReminders).toEqual([]);
   });
 
-  test('says in French when no email can reach the writer yet, and follows the browser’s zone without a Profile reminder', async ({ page }) => {
+  test('says in French when no email can reach the writer yet, and follows the browser’s zone while the profile has none', async ({ page }) => {
     const { state } = await setupMockApp(page, {
       startAuthenticated: true,
       config: { language: 'fr' },
       writingReminderEmail: { emailAvailable: false },
     });
     await page.goto('/diaries?from=journal');
+    // The browser reports its zone, which the reminders follow while the writer has chosen none
+    await expect.poll(() => state.calendar.deviceTimeZone).toBe('America/New_York');
 
     const work = page.locator('.diary-card', { hasText: 'Work' });
     await work.getByTitle('Modifier').click();

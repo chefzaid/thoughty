@@ -8,6 +8,7 @@ import {
 import { Diary, Entry, User } from '@/database/entities';
 import { DiariesService, DiaryEntryTransferService } from '@/modules/diaries';
 import { StatsGoalService } from './stats-goal.service';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 
 describePostgres('PostgreSQL diary writing goals', () => {
   let database: PostgresTestDatabase;
@@ -22,7 +23,7 @@ describePostgres('PostgreSQL diary writing goals', () => {
   beforeAll(async () => {
     database = await createPostgresTestDatabase();
     dataSource = database.dataSource;
-    service = new StatsGoalService(dataSource.getRepository(Diary), dataSource.getRepository(Entry));
+    service = new StatsGoalService(dataSource.getRepository(Diary), dataSource.getRepository(Entry), new WritersCalendarService(dataSource));
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });
 

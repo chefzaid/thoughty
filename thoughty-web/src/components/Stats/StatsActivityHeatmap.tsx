@@ -12,13 +12,15 @@ import { usePointerMoved } from './heatmapPointer';
 import { describeHeatmapDay, heatmapDateFormatter, heatmapDayLabel, type HeatmapGoal } from './heatmapDayDetails';
 import StatsHeatmapLegend from './StatsHeatmapLegend';
 import StatsHeatmapTooltip from './StatsHeatmapTooltip';
+import { weekdayIndex, weekdaysFrom, type WeekStart } from '../../utils/writersCalendar';
+import { useWritersCalendar } from '../WritersCalendar/writersCalendarContext';
 
 export type { HeatmapGoal } from './heatmapDayDetails';
 
 interface HeatmapCell {
     date: Date;
     dateKey: string;
-    /** The Monday of its week. */
+    /** The first day of its week, the writer's week start. */
     weekStart: string;
     count: number;
     words: number;
@@ -49,7 +51,7 @@ interface StatsActivityHeatmapProps {
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 const NO_WORDS: Record<string, number> = {};
-/** Rows labelled down the side of the grid, from Monday (0): Monday, Wednesday and Friday. */
+/** Rows labelled down the side of the grid, from the week's first day (0): the first, third and fifth days. */
 const LABELLED_ROWS = new Set([0, 2, 4]);
 
 function addUtcDays(date: Date, days: number): Date {
@@ -60,9 +62,9 @@ function toUtcDateOnly(date: Date): Date {
     return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 }
 
-/** Weeks run from Monday to Sunday, as writing goals count them. */
-function startOfUtcWeek(date: Date): Date {
-    return addUtcDays(date, -((date.getUTCDay() + 6) % 7));
+/** Weeks start on the writer's week start (ADR 0030), as writing goals count them. */
+function startOfUtcWeek(date: Date, weekStart: WeekStart): Date {
+    return addUtcDays(date, -weekdayIndex(date.getUTCDay(), weekStart));
 }
 
 function getActivityLevel(count: number, maxCount: number): number {
@@ -77,14 +79,14 @@ function getActivityLevel(count: number, maxCount: number): number {
     return 1;
 }
 
-function buildHeatmapWeeks(thoughtsPerDay: Record<string, number>, wordsPerDay: Record<string, number>): HeatmapCell[][] {
+function buildHeatmapWeeks(thoughtsPerDay: Record<string, number>, wordsPerDay: Record<string, number>, weekStart: WeekStart): HeatmapCell[][] {
     const allDays = Object.keys(thoughtsPerDay).sort((a, b) => a.localeCompare(b));
     const latestActivityDate = allDays.length > 0
         ? new Date(`${allDays.at(-1)}T00:00:00.000Z`)
         : new Date();
     const rangeEndDate = toUtcDateOnly(latestActivityDate);
-    const rangeStartDate = startOfUtcWeek(addUtcDays(rangeEndDate, -364));
-    const displayEndDate = addUtcDays(startOfUtcWeek(rangeEndDate), 6);
+    const rangeStartDate = startOfUtcWeek(addUtcDays(rangeEndDate, -364), weekStart);
+    const displayEndDate = addUtcDays(startOfUtcWeek(rangeEndDate, weekStart), 6);
     const maxCount = Math.max(0, ...Object.values(thoughtsPerDay));
     const weeks: HeatmapCell[][] = [];
 
@@ -117,7 +119,7 @@ function buildHeatmapWeeks(thoughtsPerDay: Record<string, number>, wordsPerDay: 
 }
 
 /**
- * A year of days, a column a week from Monday, shaded by the number of entries, like a contribution
+ * A year of days, a column a week from the writer's week start, shaded by the number of entries, like a contribution
  * graph: small rounded tiles with a gap between them. The days form one grid with a single tab stop:
  * the arrows move the active day (announced through `aria-activedescendant`), and Enter, Space or a
  * click opens it in the journal. A day's details (its date, entries, words and goal) show beside it when
@@ -140,7 +142,8 @@ export default function StatsActivityHeatmap({
     const touchPress = useRef(false);
     const pressing = useRef(false);
     const pointerMoved = usePointerMoved();
-    const heatmapWeeks = useMemo(() => buildHeatmapWeeks(thoughtsPerDay, wordsPerDay), [thoughtsPerDay, wordsPerDay]);
+    const { weekStart } = useWritersCalendar().calendar;
+    const heatmapWeeks = useMemo(() => buildHeatmapWeeks(thoughtsPerDay, wordsPerDay, weekStart), [thoughtsPerDay, wordsPerDay, weekStart]);
     const metPeriods = useMemo(() => new Set(goal?.metPeriods ?? []), [goal]);
     const [chosenDate, setChosenDate] = useState<string | null>(null);
     const [tip, setTip] = useState<HeatmapTip | null>(null);
@@ -149,10 +152,8 @@ export default function StatsActivityHeatmap({
     const lastDate = cells.at(-1)?.dateKey ?? firstDate;
     const activeDate = chosenDate && chosenDate >= firstDate && chosenDate <= lastDate ? chosenDate : lastDate;
     const weekdayLabels = useMemo(
-        () => Array.from({ length: 7 }, (_, row) => (
-            LABELLED_ROWS.has(row) ? weekdayName((row + 1) % 7, language, 'short') : ''
-        )),
-        [language],
+        () => weekdaysFrom(weekStart).map((weekday, row) => (LABELLED_ROWS.has(row) ? weekdayName(weekday, language, 'short') : '')),
+        [language, weekStart],
     );
     const dateFormatter = useMemo(() => heatmapDateFormatter(language), [language]);
     const detailsByDate = useMemo(

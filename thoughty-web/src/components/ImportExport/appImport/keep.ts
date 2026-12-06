@@ -1,5 +1,5 @@
 import { inlineImageMarkdown } from '../../../utils/inlineImages';
-import { browserTimeZone } from '../../../utils/timeZone';
+import { writersTimeZone } from '../../../utils/timeZone';
 import type { ZipEntry } from '../../../utils/zipReader';
 import { pathHash } from './appImportArchive';
 import { attachmentTypeFor, baseName, cleanTags, cleanTitle, localDate, localTime, storedMediaName } from './appImportMedia';
@@ -119,7 +119,7 @@ export function parseKeepNote(data: KeepNote, fileName: string, lookup: KeepFile
   }
   const timestamp = keepTime(data.createdTimestampUsec) ?? keepTime(data.userEditedTimestampUsec);
   // Keep keeps no zone with a note: the writer's day is the browser's, as everywhere in the app
-  const timeZone = browserTimeZone();
+  const timeZone = writersTimeZone();
   const date = timestamp === null ? '' : localDate(timestamp, timeZone);
   if (timestamp === null || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return { skipped: 'noDate', skippedMedia: 0 };

@@ -20,6 +20,7 @@ import { useLifeCheckIn, useLifeCheckInSave, useLifeEntryLinks, useLifeNoteActio
 import './LifeCounters.css';
 import './Life.css';
 import './LifeLinks.css';
+import { useWritersCalendar } from '../WritersCalendar/writersCalendarContext';
 
 /** How each frequency's current period is introduced. */
 const CURRENT_KEYS: Record<LifeMetric['frequency'], string> = {
@@ -41,6 +42,8 @@ const CURRENT_KEYS: Record<LifeMetric['frequency'], string> = {
 function LifeCheckInPage({ theme = 'dark', language: rawLanguage, t }: LifePageProps) {
   const language = resolveLanguage(rawLanguage);
   const navigate = useNavigate();
+  // The writer's day and week (ADR 0030): the check-in asks again when either changes
+  useWritersCalendar();
   const today = writersToday();
   const checkIn = useLifeCheckIn(today);
   const save = useLifeCheckInSave(today);

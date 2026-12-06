@@ -37,7 +37,7 @@ import { useQuietMode } from '../QuietMode/quietMode';
 import { monthName } from '../../utils/calendarNames';
 import { writersToday } from '../../utils/entryDate';
 import { resolveLanguage } from '../../utils/language';
-import { browserTimeZone } from '../../utils/timeZone';
+import { writersTimeZone } from '../../utils/timeZone';
 
 // Register Chart.js components
 ChartJS.register(
@@ -93,7 +93,7 @@ function Stats({ theme, t, diaryId, diaryName, onOpenJournalDay, onOpenJournalTa
     // A diary with AI off has no AI reading; all diaries leave those with AI off out
     const diaryAi = useDiaryAiScope(diaryId);
     // The writing times are read in the writer's own time zone
-    const timeZone = useMemo(() => browserTimeZone(), []);
+    const timeZone = useMemo(() => writersTimeZone(), []);
     const [stats, setStats] = useState<StatsData | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);

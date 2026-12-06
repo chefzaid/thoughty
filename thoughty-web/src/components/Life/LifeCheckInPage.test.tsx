@@ -8,7 +8,7 @@ import { area, lifeServiceMock, metric, ok, refused, renderLife, t } from './lif
 
 const service = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service.current }));
-vi.mock('../../utils/timeZone', async (importOriginal) => ({ ...await importOriginal<typeof import('../../utils/timeZone')>(), browserTimeZone: () => 'Europe/Paris' }));
+vi.mock('../../utils/timeZone', async (importOriginal) => ({ ...await importOriginal<typeof import('../../utils/timeZone')>(), writersTimeZone: () => 'Europe/Paris' }));
 
 const happiness = metric({ id: 6, name: 'Happiness', frequency: 'month', helpText: '5 = a great month', labels: [{ value: 5, label: 'Excellent' }] });
 const sleep = metric({ id: 7, name: 'Sleep', type: 'duration', unit: 'hours', frequency: 'day', minValue: null, maxValue: null, labels: [], startsOn: '2026-01-01' });
@@ -116,19 +116,20 @@ describe('LifeCheckInPage', () => {
     expect(await screen.findByRole('heading', { name: 'This month, December 2026' })).toBeInTheDocument();
   });
 
-  it('turns the reminder on by email at an hour in the browser’s zone, and says when devices cannot be reached', async () => {
+  it('turns the reminder on by email at an hour of the writer’s time zone, and says when devices cannot be reached', async () => {
     const user = userEvent.setup();
-    life.saveReminder.mockImplementation(async (changes) => ok({ ...changes, nextSendAt: '2026-12-05T18:00:00.000Z', emailAvailable: true, pushAvailable: false }));
+    life.saveReminder.mockImplementation(async (changes) => ok({ ...changes, timeZone: 'Europe/Paris', nextSendAt: '2026-12-05T18:00:00.000Z', emailAvailable: true, pushAvailable: false }));
     renderLife(<LifeCheckInPage t={t} />, '/life/check-in');
 
     const reminder = await screen.findByRole('region', { name: 'Reminder' });
     expect(await within(reminder).findByRole('checkbox', { name: 'On my devices with reminders on' })).toBeDisabled();
     expect(within(reminder).getByText(/turn reminders on for it in Profile/)).toBeInTheDocument();
     await user.click(within(reminder).getByRole('checkbox', { name: 'By email' }));
-    expect(life.saveReminder).toHaveBeenCalledWith({ enabled: true, push: false, deliveryHour: 19, timeZone: 'Europe/Paris' });
+    expect(life.saveReminder).toHaveBeenCalledWith({ enabled: true, push: false, deliveryHour: 19 });
+    expect(within(reminder).getByText(/Times are in your time zone, Europe\/Paris/)).toBeInTheDocument();
     expect(await within(reminder).findByText(/^Next look: Saturday, December 5, 2026/)).toBeInTheDocument();
     await user.selectOptions(within(reminder).getByLabelText('Delivery time'), '8');
-    expect(life.saveReminder).toHaveBeenLastCalledWith({ enabled: true, push: false, deliveryHour: 8, timeZone: 'Europe/Paris' });
+    expect(life.saveReminder).toHaveBeenLastCalledWith({ enabled: true, push: false, deliveryHour: 8 });
 
     life.saveReminder.mockResolvedValue(refused('lifeCheckInReminderSaveFailed'));
     await user.click(within(reminder).getByRole('checkbox', { name: 'By email' }));

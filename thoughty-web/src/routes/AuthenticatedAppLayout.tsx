@@ -21,6 +21,7 @@ import { tintedTextClass } from '../utils/tintedText';
 import type { TransientMessage } from '../hooks/useTransientMessage';
 import type { NoticeAction } from '../hooks/useAppNotice';
 import LifeEntryLinksProvider from '../components/Life/LifeEntryLinksProvider';
+import WritersCalendarProvider from '../components/WritersCalendar/WritersCalendarProvider';
 
 interface AuthenticatedAppLayoutProps {
   readonly children: ReactNode;
@@ -130,6 +131,7 @@ function AuthenticatedAppLayout({
   };
 
   return (
+    <WritersCalendarProvider>
     <QuietModeContext.Provider value={config.quietMode === true}>
       <LifeEntryLinksProvider enabled={config.lifeTracking === true}>
       <ContentLockContext.Provider value={contentLockApi}>
@@ -219,6 +221,7 @@ function AuthenticatedAppLayout({
       </ContentLockContext.Provider>
       </LifeEntryLinksProvider>
     </QuietModeContext.Provider>
+    </WritersCalendarProvider>
   );
 }
 

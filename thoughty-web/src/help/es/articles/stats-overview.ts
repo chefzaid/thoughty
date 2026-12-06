@@ -46,7 +46,7 @@ const article: HelpArticle = {
   ],
   tips: [
     'Elige un diario compartido contigo para contarlo entero: todas las entradas de los miembros que puedes leer, y cuántas escribió cada uno. Tu racha, tus objetivos y tus récords personales siguen siendo tuyos.',
-    'Las semanas empiezan en lunes, y los días van según tu propio reloj.',
+    'Las semanas empiezan tu primer día de la semana y los días van según tu propio reloj, ambos configurados en **Perfil** › **Hora y calendario**.',
   ],
   limits: [
     'Las entradas de la papelera nunca se cuentan.',

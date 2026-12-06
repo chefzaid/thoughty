@@ -67,7 +67,7 @@ export function fits(metric: Pick<Metric, 'type' | 'minValue' | 'maxValue' | 'la
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** Whether a period has the shape of the metric's frequency, as `periodStartOf` reads it: a week by its Monday. */
+/** Whether a period has the shape of the metric's frequency, as `periodStartOf` reads it: a week by its first day (a Monday, Saturday or Sunday). */
 export function periodFits(frequency: Metric['frequency'], period: string): boolean {
   if (frequency === 'month') return /^\d{4}-(0[1-9]|1[0-2])$/.test(period);
   if (frequency === 'quarter') return /^\d{4}-Q[1-4]$/.test(period);
@@ -76,5 +76,5 @@ export function periodFits(frequency: Metric['frequency'], period: string): bool
   if (!match) return false;
   const day = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
   const exists = day.toISOString().slice(0, 10) === period;
-  return exists && (frequency === 'day' || day.getUTCDay() === 1);
+  return exists && (frequency === 'day' || [1, 6, 0].includes(day.getUTCDay()));
 }

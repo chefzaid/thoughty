@@ -25,7 +25,7 @@ const article: HelpArticle = {
       steps: [
         'Open **Profile** and find **On this day by email**.',
         'Turn on **Email me “On this day”**.',
-        'Choose the hour, your time zone and the diary, or all of them. Each change is saved at once.',
+        'Choose the hour and the diary, or all of them. Each change is saved at once. The hour is in your time zone, set in **Profile** › **Time and calendar**.',
       ],
       paragraphs: [
         'On days with past entries, one email arrives at that hour, with each entry’s title, its first lines and a link to open it. Days without past entries send nothing.',

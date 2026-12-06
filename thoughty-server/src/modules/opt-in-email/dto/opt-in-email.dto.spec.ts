@@ -2,9 +2,10 @@ import { invalidPropertiesLikeApi } from '@/common/validation/dto-validation.tes
 import { EmailUnsubscribeQueryDto, UpdateOptInEmailDto } from './opt-in-email.dto';
 
 describe('opt-in email DTOs', () => {
-  it('accept a whole hour of the day, a zone, and a diary or all of them', async () => {
-    const valid = { enabled: true, deliveryHour: 23, timeZone: 'Europe/Paris', diaryId: null };
+  it('accept a whole hour of the day and a diary or all of them, and leave the zone to the writer’s profile', async () => {
+    const valid = { enabled: true, deliveryHour: 23, diaryId: null };
     expect(await invalidPropertiesLikeApi(UpdateOptInEmailDto, valid)).toEqual([]);
+    expect(await invalidPropertiesLikeApi(UpdateOptInEmailDto, { ...valid, timeZone: 'Europe/Paris' })).toEqual(['timeZone']);
     expect(await invalidPropertiesLikeApi(UpdateOptInEmailDto, { ...valid, deliveryHour: -1, diaryId: 0 })).toEqual(['deliveryHour', 'diaryId']);
   });
 

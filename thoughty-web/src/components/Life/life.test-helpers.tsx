@@ -121,7 +121,7 @@ export function lifeServiceMock() {
     dropReflection: vi.fn(),
     areaEntries: vi.fn().mockResolvedValue(ok({ entries: [], hasMore: false })),
     checkIn: vi.fn(),
-    reminder: vi.fn().mockResolvedValue(ok({ enabled: false, push: false, deliveryHour: 19, timeZone: null, nextSendAt: null, emailAvailable: true, pushAvailable: false })),
+    reminder: vi.fn().mockResolvedValue(ok({ enabled: false, push: false, deliveryHour: 19, timeZone: 'Europe/Paris', nextSendAt: null, emailAvailable: true, pushAvailable: false })),
     saveReminder: vi.fn(),
     /** The writer's diaries and a new entry, which the same mocked service answers for notes and an area's entries. */
     fetchDiaries: vi.fn().mockResolvedValue([]),

@@ -6,6 +6,8 @@ import { feelingLabel, moodEmoji, moodLabelKey, nearestMoodLevel, MOOD_LEVELS } 
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import { useQuietMode } from '../QuietMode/quietMode';
 import type { Language } from '../../utils/translations';
+import { mondayFirstOrder } from '../../utils/writersCalendar';
+import { useWritersCalendar } from '../WritersCalendar/writersCalendarContext';
 
 type StatsMood = components['schemas']['StatsMoodDto'];
 type MoodMonth = StatsMood['months'][number];
@@ -159,6 +161,8 @@ function StatsMoodPanel({ moods, themeClass, language, t }: StatsMoodPanelProps)
     const hasMoods = moods.recordedEntries > 0;
     const hasFeelings = moods.topFeelings.length > 0;
     const quiet = useQuietMode();
+    // The API lists weekdays Monday first; they show from the writer's first day of the week
+    const weekdayOrder = mondayFirstOrder(useWritersCalendar().calendar.weekStart);
 
     return (
         <section className={`chart-card mood-card ${themeClass}`} aria-labelledby="stats-mood-heading">
@@ -200,8 +204,9 @@ function StatsMoodPanel({ moods, themeClass, language, t }: StatsMoodPanelProps)
                             <div className="tone-mood-breakdown">
                                 <h3>{t('statsMoodByWeekday')}</h3>
                                 <ul className="tone-mood-list">
-                                    {moods.weekdays.map((weekday, index) => {
+                                    {weekdayOrder.map((index) => {
                                         // The list is Monday first; weekdayName counts from Sunday
+                                        const weekday = moods.weekdays[index] ?? { average: null, entries: 0 };
                                         const name = weekdayName((index + 1) % 7, language);
                                         return (
                                             <li key={name} className="tone-mood-list-item">

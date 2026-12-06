@@ -13,7 +13,7 @@ const service = vi.hoisted(() => ({ list: vi.fn(), add: vi.fn(), remove: vi.fn()
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service }));
 vi.mock('../../utils/timeZone', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../utils/timeZone')>()),
-  browserTimeZone: () => 'Europe/Paris',
+  writersTimeZone: () => 'Europe/Paris',
 }));
 
 const KEY = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';
@@ -102,22 +102,24 @@ describe('WritingReminderDeviceSection', () => {
     expect(browser.requestPermission).toHaveBeenCalledTimes(1);
     expect(browser.pushManager.subscribe).toHaveBeenCalledWith(expect.objectContaining({ userVisibleOnly: true }));
     expect(service.add).toHaveBeenCalledWith({ endpoint: PHONE, keys: { p256dh: 'p256', auth: 'secret' } });
-    expect(service.save).not.toHaveBeenCalled();
+    // The schedule is saved as it stands, so it exists at the writer's hour
+    expect(service.save).toHaveBeenCalledWith({ enabled: false, deliveryHour: 20, diaryId: null });
     const list = screen.getByRole('list', { name: 'Devices with the reminder' });
     expect(within(list).getByText('Chrome on Android')).toBeInTheDocument();
     expect(within(list).getByText('This device')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('The writing reminder is on for this device.');
   });
 
-  it('saves the reminder’s schedule first when it never was, in this browser’s zone', async () => {
+  it('saves the reminder’s schedule first, before subscribing the device', async () => {
     fakeBrowser();
-    service.get.mockResolvedValue({ data: schedule({ timeZone: null }), error: null });
+    service.get.mockResolvedValue({ data: schedule(), error: null });
     renderSection();
 
     fireEvent.click(await screen.findByRole('switch', { name: 'Writing reminder on this device' }));
 
     await waitFor(() => expect(service.add).toHaveBeenCalled());
-    expect(service.save).toHaveBeenCalledWith({ enabled: false, deliveryHour: 20, timeZone: 'Europe/Paris', diaryId: null });
+    expect(service.save).toHaveBeenCalledWith({ enabled: false, deliveryHour: 20, diaryId: null });
+    expect(service.save.mock.invocationCallOrder[0]).toBeLessThan(service.add.mock.invocationCallOrder[0] ?? 0);
   });
 
   it('says so when notifications are blocked, and subscribes nothing', async () => {

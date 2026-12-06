@@ -24,6 +24,7 @@ import { useLifeEntryLinks, useLifeNoteActions } from './useLifeLinks';
 import './LifeCounters.css';
 import './LifeGrids.css';
 import './LifeScores.css';
+import { useWritersCalendar } from '../WritersCalendar/writersCalendarContext';
 
 /** The years shown at first: this one and the two before, or back to the first one with a value. */
 const YEARS_SHOWN = 3;
@@ -52,6 +53,8 @@ interface LifeValuesSectionProps {
  * last used lists its notes and writes a new one.
  */
 function LifeValuesSection({ area, metrics, values, language, onSave, onReport, t }: LifeValuesSectionProps) {
+  // Weeks start on the writer's week start (ADR 0030): the grids redraw when it changes
+  useWritersCalendar();
   const today = writersToday();
   const thisYear = Number(today.slice(0, 4));
   const earliest = useMemo(

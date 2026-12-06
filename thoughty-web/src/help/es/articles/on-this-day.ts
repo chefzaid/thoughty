@@ -25,7 +25,7 @@ const article: HelpArticle = {
       steps: [
         'Abre **Perfil** y busca **Un día como hoy por correo**.',
         'Activa **Enviarme «Un día como hoy» por correo**.',
-        'Elige la hora, tu zona horaria y el diario, o todos. Cada cambio se guarda al momento.',
+        'Elige la hora y el diario, o todos. Cada cambio se guarda al momento. La hora es la de tu zona horaria, configurada en **Perfil** › **Hora y calendario**.',
       ],
       paragraphs: [
         'Los días con entradas pasadas llega un correo a esa hora, con el título de cada entrada, sus primeras líneas y un enlace para abrirla. Los días sin entradas pasadas no se envía nada.',

@@ -1,19 +1,13 @@
 import type { components } from '../../src/generated/openapi';
-import { fulfillApiError, fulfillJson, isTimeZone, type RouteContext } from './mockApp.route-utils';
+import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import { nextSendAt } from './mockApp.routes.opt-in-emails';
+import { mockCalendarInUse } from './mockApp.routes.writers-calendar';
 import type { MockAppState } from './mockApp.shared';
 
 export type MockDiaryWritingReminder = components['schemas']['DiaryWritingReminderDto'];
 type DiaryWritingReminderChanges = components['schemas']['UpdateDiaryWritingReminderDto'];
 
 const DIARY_REMINDER_PATH = /^\/api\/writing-reminder-email\/diaries\/(\d+)$/;
-
-/** The diaries' own reminders move to the account reminder's new zone, each at its own hour, as the API moves them. */
-export function followTimeZone(state: MockAppState, timeZone: string) {
-  state.diaryWritingReminders = state.diaryWritingReminders.map((reminder) =>
-    reminder.timeZone === timeZone ? reminder : { ...reminder, timeZone, nextSendAt: nextSendAt(reminder.deliveryHour, timeZone, 'day') },
-  );
-}
 
 function answer(state: MockAppState) {
   return {
@@ -24,7 +18,7 @@ function answer(state: MockAppState) {
 
 /**
  * The diaries' own writing reminder hours as the API answers them: `GET /api/writing-reminder-email/diaries`
- * and `PUT /api/writing-reminder-email/diaries/{diaryId}`, which keeps the account reminder's zone once it is saved.
+ * and `PUT /api/writing-reminder-email/diaries/{diaryId}`, at an hour of the writer's time zone (ADR 0030).
  */
 export async function handleDiaryReminderRoutes({ route, request, pathname, state }: RouteContext): Promise<boolean> {
   if (pathname === '/api/writing-reminder-email/diaries' && request.method() === 'GET') {
@@ -37,10 +31,6 @@ export async function handleDiaryReminderRoutes({ route, request, pathname, stat
 
   const diaryId = Number(match[1]);
   const changes = request.postDataJSON() as DiaryWritingReminderChanges;
-  if (!isTimeZone(changes.timeZone)) {
-    await fulfillApiError(route, 400, 'VALIDATION_FAILED', 'Unknown time zone');
-    return true;
-  }
   if (!state.diaries.some((diary) => diary.id === diaryId)) {
     await fulfillApiError(route, 404, 'DIARY_NOT_FOUND', 'Diary not found');
     return true;
@@ -50,7 +40,7 @@ export async function handleDiaryReminderRoutes({ route, request, pathname, stat
   if (changes.deliveryHour === null) {
     state.diaryWritingReminders = others;
   } else {
-    const timeZone = state.writingReminderEmail.timeZone ?? changes.timeZone;
+    const { timeZone } = mockCalendarInUse(state);
     state.diaryWritingReminders = [
       ...others,
       { diaryId, deliveryHour: changes.deliveryHour, timeZone, nextSendAt: nextSendAt(changes.deliveryHour, timeZone, 'day') },

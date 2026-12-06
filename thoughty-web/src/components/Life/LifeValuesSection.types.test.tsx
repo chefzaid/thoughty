@@ -7,6 +7,7 @@ import { getTranslation } from '../../utils/translations';
 import LifeValuesSection from './LifeValuesSection';
 import { area, lifeServiceMock, metric, renderLife, t } from './life.test-helpers';
 import { lifeCellKey } from './lifeValues';
+import { setWritersCalendar } from '../../utils/writersCalendar';
 
 const service = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service.current }));
@@ -102,6 +103,19 @@ describe('LifeValuesSection types and frequencies', () => {
     await user.click(cell('Program, week 12 of 2026, from March 16, 2026'));
     await user.keyboard('legs{Enter}');
     expect(screen.getByText('Program, week 12 of 2026, from March 16, 2026: Type one of Push, Pull, the start of it or its number.')).toBeInTheDocument();
+  });
+
+  it('starts the weeks on the writer’s week start: from Sunday, a week holds most of the Monday week of the same number', async () => {
+    setWritersCalendar({ timeZone: 'America/New_York', weekStart: 'sunday' });
+    const user = userEvent.setup();
+    const onSave = renderSection([program]);
+
+    // 4 January 2026 is a Sunday: week 1 starts on it, and 2026 has 52 weeks from Sunday
+    expect(cell('Program, week 1 of 2026, from January 4, 2026')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /Program, week 53 of 2026/ })).not.toBeInTheDocument();
+    await user.click(cell('Program, week 10 of 2026, from March 8, 2026'));
+    await user.keyboard('2{Enter}');
+    expect(onSave).toHaveBeenCalledWith(program, '2026-03-08', { value: 2, text: null, notApplicable: false });
   });
 
   it('gives a quarterly metric a year × quarter grid, in the reader’s words', async () => {

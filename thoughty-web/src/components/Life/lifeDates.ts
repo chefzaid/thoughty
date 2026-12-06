@@ -28,9 +28,9 @@ export function periodBounds(frequency: LifeMetric['frequency'], period: string)
     case 'day':
       return { first: period, last: period };
     case 'week': {
-      const sunday = new Date(`${period}T00:00:00Z`);
-      sunday.setUTCDate(sunday.getUTCDate() + 6);
-      return { first: period, last: sunday.toISOString().slice(0, 10) };
+      const last = new Date(`${period}T00:00:00Z`);
+      last.setUTCDate(last.getUTCDate() + 6);
+      return { first: period, last: last.toISOString().slice(0, 10) };
     }
     case 'month':
       return { first: `${period}-01`, last: monthEnd(Number(period.slice(5, 7))) };

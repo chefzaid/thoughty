@@ -7,7 +7,7 @@ import { BookSection } from './ImportExportBookSection';
 
 vi.mock('../../utils/timeZone', async (importOriginal) => ({
     ...await importOriginal<typeof import('../../utils/timeZone')>(),
-    browserTimeZone: () => 'Europe/Paris',
+    writersTimeZone: () => 'Europe/Paris',
 }));
 
 const version = (

@@ -7,7 +7,7 @@ import { describeShots, label, type Shot } from './shots';
 
 /**
  * The help centre's screenshots for the profile's own settings (`npm run help:screenshots`): the picture and the
- * personal information at the top of the page, and the reading comfort of the Appearance section.
+ * personal information at the top of the page, the reading comfort of the Appearance section, and Time and calendar.
  */
 
 const BIO = {
@@ -38,6 +38,15 @@ const SHOTS: Record<string, Shot> = {
     await page.evaluate(() => document.fonts.ready);
     await page.mouse.move(0, 0);
     await saveHelpScreenshot(page, language, 'reading-comfort', [appearance.getByText(label(language, 'fontType'), { exact: true }), preview], { padding: 16 });
+  },
+  'time-and-calendar': async (page, language) => {
+    // A writer who chose Tokyo's time and weeks from Sunday; the section shows the zone and week start in use
+    await openDemo(page, language, '/profile', { calendar: { timeZone: 'Asia/Tokyo', weekStart: 'sunday' } });
+    const calendar = page.locator('#profile-time-calendar');
+    await expect(calendar.getByRole('combobox', { name: label(language, 'writersCalendarZoneSearch') })).toHaveValue('Asia/Tokyo');
+    await calendar.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+    await saveHelpScreenshot(page, language, 'time-and-calendar', calendar, { padding: 8 });
   },
 };
 

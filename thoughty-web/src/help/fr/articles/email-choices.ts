@@ -31,12 +31,12 @@ const article: HelpArticle = {
       heading: 'Choisir l’heure et le journal',
       steps: [
         'Activez l’e-mail avec son interrupteur, comme **Me rappeler d’écrire par e-mail**.',
-        'Choisissez l’**Heure d’envoi** et le **Fuseau horaire** qu’elle suit.',
+        'Choisissez l’**Heure d’envoi**. C’est une heure de votre fuseau horaire, réglé dans **Profil** › **Heure et calendrier**.',
         'Choisissez le **Journal** qu’il lit, ou **Tous les journaux**. Chaque changement est enregistré aussitôt.',
       ],
       screenshot: {
         id: 'email-settings',
-        alt: 'La section Rappel d’écriture par e-mail, activée, avec l’Heure d’envoi 20:00, le Fuseau horaire Europe/Paris, le Journal Tous les journaux, le prochain rappel possible le jeudi 14 mai 2026 à 20:00, et ce que contient l’e-mail.',
+        alt: 'La section Rappel d’écriture par e-mail, activée, avec l’Heure d’envoi 20:00 dans le fuseau horaire Europe/Paris, le Journal Tous les journaux, le prochain rappel possible le jeudi 14 mai 2026 à 20:00, et ce que contient l’e-mail.',
         caption: 'Chaque e-mail dit quand il peut arriver, et ce qu’il contient.',
       },
     },

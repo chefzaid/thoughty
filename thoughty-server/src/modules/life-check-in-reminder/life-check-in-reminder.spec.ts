@@ -1,10 +1,10 @@
-import { BadRequestException, Logger } from '@nestjs/common';
-import { expectApiError } from '@/common/errors/api-error.test-helpers';
+import { Logger } from '@nestjs/common';
 import { verifyEmailUnsubscribeToken } from '@/modules/opt-in-email/email-unsubscribe-token';
 import { buildCheckInReminderEmail, buildCheckInReminderPush, CHECK_IN_PATH, checkInDueLine } from './life-check-in-reminder-content';
 import { LifeCheckInReminderController } from './life-check-in-reminder.controller';
 import { LifeCheckInReminderDeliveryService, LifeCheckInReminderPushChannel } from './life-check-in-reminder-delivery.service';
 import { LifeCheckInReminderService } from './life-check-in-reminder.service';
+import { calendarDouble } from '@/modules/writers-calendar/writers-calendar.test-helpers';
 
 const links = { frontendUrl: 'https://thoughty.test', unsubscribeUrl: 'https://thoughty.test/unsubscribe?token=t', oneClickUnsubscribeUrl: 'https://thoughty.test/api/email-unsubscribe?token=t' };
 
@@ -42,31 +42,36 @@ describe('LifeCheckInReminderService', () => {
 
   beforeEach(() => {
     reminders = { findOne: jest.fn().mockResolvedValue(null), upsert: jest.fn() };
-    service = new LifeCheckInReminderService(reminders as never, users as never, email as never, push as never, devices as never);
+    service = new LifeCheckInReminderService(reminders as never, users as never, email as never, push as never, devices as never, calendarDouble({ timeZone: 'Asia/Tokyo' }) as never);
   });
 
   it('is off until saved, at the default hour, and says which channels can reach the writer', async () => {
     await expect(service.get(7)).resolves.toEqual({
-      enabled: false, push: false, deliveryHour: 19, timeZone: null, nextSendAt: null, emailAvailable: true, pushAvailable: true,
+      enabled: false, push: false, deliveryHour: 19, timeZone: 'Asia/Tokyo', nextSendAt: null, emailAvailable: true, pushAvailable: true,
     });
     devices.hasDevices.mockResolvedValueOnce(false);
     await expect(service.get(7)).resolves.toMatchObject({ pushAvailable: false });
   });
 
-  it('saves the whole setting with its next look, and refuses an unknown zone', async () => {
-    const next = new Date('2026-12-05T18:00:00Z');
-    reminders.findOne.mockResolvedValue({ enabled: false, push: true, deliveryHour: 19, timeZone: 'Europe/Paris', nextSendAt: next });
-    await expect(service.update(7, { enabled: false, push: true, deliveryHour: 19, timeZone: 'Europe/Paris' })).resolves.toMatchObject({
-      push: true, timeZone: 'Europe/Paris', nextSendAt: next.toISOString(),
+  it('saves the whole setting with its next look, at the hour of the writer’s time zone', async () => {
+    const next = new Date('2026-12-05T10:00:00Z');
+    reminders.findOne.mockResolvedValue({ enabled: false, push: true, deliveryHour: 19, timeZone: 'Asia/Tokyo', nextSendAt: next });
+    await expect(service.update(7, { enabled: false, push: true, deliveryHour: 19 })).resolves.toMatchObject({
+      push: true, timeZone: 'Asia/Tokyo', nextSendAt: next.toISOString(),
     });
-    expect(reminders.upsert).toHaveBeenCalledWith(expect.objectContaining({ userId: 7, enabled: false, push: true, diaryId: null, nextSendAt: expect.any(Date) }), ['userId']);
-    await expectApiError(service.update(7, { enabled: true, push: false, deliveryHour: 8, timeZone: 'Mars/Olympus' }), BadRequestException, 'VALIDATION_FAILED');
+    expect(reminders.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 7, enabled: false, push: true, timeZone: 'Asia/Tokyo', diaryId: null, nextSendAt: expect.any(Date) }),
+      ['userId'],
+    );
+    const nextSendAt = (reminders.upsert.mock.calls[0][0] as { nextSendAt: Date }).nextSendAt;
+    // 19:00 in Tokyo is 10:00 UTC
+    expect(nextSendAt.getUTCHours()).toBe(10);
   });
 
   it('is what the controller reads and saves', async () => {
     const controller = new LifeCheckInReminderController(service);
     await controller.get({ userId: 7 } as never);
-    await controller.update({ userId: 7 } as never, { enabled: true, push: false, deliveryHour: 8, timeZone: 'UTC' });
+    await controller.update({ userId: 7 } as never, { enabled: true, push: false, deliveryHour: 8 });
     expect(reminders.upsert).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,10 +1,11 @@
 import type { LifeMetric } from '../../services/api';
+import { weekStartOf } from '../../utils/writersCalendar';
 import { monthPeriod, periodYear, quarterPeriod, yearPeriod } from './lifePeriods';
 
 /**
  * Periods in order, for scores and charts (ADR 0029 › Scores and charts): the period a day falls in, the one after a
- * period, and the year a period counts in. A week counts in its ISO year (the year of its Thursday), as the weekly
- * grid's rows do.
+ * period, and the year a period counts in. A week starts on the writer's week start and counts in the year of its
+ * fourth day (ISO's Thursday rule), as the weekly grid's rows do.
  */
 type Frequency = LifeMetric['frequency'];
 
@@ -21,7 +22,7 @@ export function periodOfDay(frequency: Frequency, day: string): string {
     case 'day':
       return day;
     case 'week':
-      return addDays(day, -((dateOf(day).getUTCDay() + 6) % 7));
+      return weekStartOf(day);
     case 'month':
       return monthPeriod(year, month);
     case 'quarter':
@@ -52,12 +53,12 @@ export function shiftPeriod(frequency: Frequency, period: string, by = 1): strin
   }
 }
 
-/** The year a period counts in: a week's ISO year (its Thursday's), any other period's own. */
+/** The year a period counts in: a week's year is its fourth day's (ISO's Thursday rule), any other period's own. */
 export function yearOfPeriod(frequency: Frequency, period: string): number {
   return frequency === 'week' ? periodYear(addDays(period, 3)) : periodYear(period);
 }
 
-/** The month a period counts in (`YYYY-MM`), for periods shorter than a month: a week's Thursday's month. */
+/** The month a period counts in (`YYYY-MM`), for periods shorter than a month: a week's fourth day's month. */
 export function monthOfPeriod(frequency: Frequency, period: string): string {
   return (frequency === 'week' ? addDays(period, 3) : period).slice(0, 7);
 }

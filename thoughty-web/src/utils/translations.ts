@@ -103,6 +103,7 @@ import { writingReminderEmailTranslations } from "./translations.writingReminder
 import { writingReminderPushTranslations } from "./translations.writingReminderPush";
 import { yearReviewEmailTranslations } from "./translations.yearReviewEmail";
 import { optInEmailTranslations } from "./translations.optInEmail";
+import { writersCalendarTranslations } from "./translations.writersCalendar";
 import { timeCapsuleTranslations } from "./translations.timeCapsule";
 import { shareLinksTranslations } from "./translations.shareLinks";
 import { peopleTranslations } from "./translations.people";
@@ -248,6 +249,7 @@ const FEATURE_TABLES = [
   writingReminderPushTranslations,
   yearReviewEmailTranslations,
   optInEmailTranslations,
+  writersCalendarTranslations,
   timeCapsuleTranslations,
   shareLinksTranslations,
   peopleTranslations,

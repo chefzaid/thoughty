@@ -13,7 +13,7 @@ const article: HelpArticle = {
       steps: [
         'Abre **Perfil** y busca **Recordatorio de escritura por correo**.',
         'Activa **Recordarme escribir por correo**.',
-        'Elige la **Hora de envío** (las 20:00 salvo que la cambies), la **Zona horaria** y el **Diario**, o **Todos los diarios**.',
+        'Elige la **Hora de envío** (las 20:00 salvo que la cambies), y el **Diario**, o **Todos los diarios**. La hora es la de tu zona horaria, configurada en **Perfil** › **Hora y calendario**.',
       ],
       paragraphs: [
         'Cada día sin una entrada en ese diario (o en ningún diario), el correo llega a esa hora. Dice cuántos días seguidos mantendría una entrada escrita hoy, y su enlace abre el editor en ese diario.',
@@ -41,7 +41,7 @@ const article: HelpArticle = {
         'En **Recordatorio de escritura**, elige una hora en lugar de **Como en el Perfil**, y guarda.',
       ],
       paragraphs: [
-        'Ese diario tiene entonces su propio recordatorio, cada día sin una entrada en él, aunque el de tu perfil esté desactivado. Usa la zona horaria del recordatorio de tu perfil, y también llega a tus dispositivos con el recordatorio.',
+        'Ese diario tiene entonces su propio recordatorio, cada día sin una entrada en él, aunque el de tu perfil esté desactivado. Usa tu zona horaria, como todos los recordatorios, y también llega a tus dispositivos con el recordatorio.',
       ],
     },
   ],

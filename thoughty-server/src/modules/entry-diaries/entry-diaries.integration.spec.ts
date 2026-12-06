@@ -28,6 +28,7 @@ import { buildTimeCapsuleBed } from '@/modules/time-capsules/time-capsules.integ
 import { timeCapsuleServiceOn } from '@/modules/time-capsules/time-capsules.test-helpers';
 import { EntryDiariesService } from './entry-diaries.service';
 import { importDiaryLinksOn } from '@/modules/io/import-diary-links.test-helpers';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 
 const DAY = '2026-11-20';
 
@@ -146,7 +147,7 @@ describePostgres('PostgreSQL entries in several diaries', () => {
       { analyze: jest.fn().mockResolvedValue(null) } as never,
       new StatsCorrelationService(entries),
       new StatsMoodService(entries),
-      new StatsGoalService(dataSource.getRepository(Diary), entries),
+      new StatsGoalService(dataSource.getRepository(Diary), entries, new WritersCalendarService(dataSource)),
       new StatsWritingTimesService(entries),
       new StatsRecordsService(entries),
       new StatsTopWordsService(entries),

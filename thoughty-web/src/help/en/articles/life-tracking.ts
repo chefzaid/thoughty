@@ -106,7 +106,7 @@ const article: HelpArticle = {
     {
       heading: 'Fill in the grid',
       paragraphs: [
-        'Each metric has a grid that follows how often it is tracked. Daily metrics share a grid of one month, a row per day, with buttons to go to the month before or after. A weekly metric has a row per year and a column per week (weeks start on Monday); a monthly one a column per month; a quarterly one a column per quarter. Yearly metrics share one row of years. Type a value and move on to save it.',
+        'Each metric has a grid that follows how often it is tracked. Daily metrics share a grid of one month, a row per day, with buttons to go to the month before or after. A weekly metric has a row per year and a column per week (weeks start on your first day of the week, Monday unless you or your device say otherwise, in **Profile** › **Time and calendar**); a monthly one a column per month; a quarterly one a column per quarter. Yearly metrics share one row of years. Type a value and move on to save it.',
         'Type a number for a rating, a number or a duration: a duration in hours also takes hours and minutes, such as `7:30` or `7h30`. For the other types, type the word, its start or its number in the list under the grid: `yes` or `no`, `often`, `2` for a choice’s second option, or a trend’s mark, `--`, `-`, `=`, `+` or `++`. A text takes up to 500 characters.',
         'Leave a cell empty when there is no data: that is not zero. Type `n/a` when the period does not apply, such as a job metric in a month without a job.',
         'Move between cells with the arrow keys. Enter saves and goes down, and Escape puts back what was saved. A value that does not fit stays in its cell, marked, with the reason under the grid.',
@@ -239,8 +239,8 @@ const article: HelpArticle = {
     {
       heading: 'Get a check-in reminder',
       paragraphs: [
-        'At the end of the check-in, under **Reminder**, tick **By email**, **On my devices with reminders on**, or both, and choose the hour and the time zone.',
-        'The reminder only comes on a day a period you track ends without its value: every day for a daily metric, on Sunday for a weekly one, on the month’s last day for a monthly one. In quiet mode, it leaves out how many values wait. A device gets it once you turned reminders on for it in **Profile**.',
+        'At the end of the check-in, under **Reminder**, tick **By email**, **On my devices with reminders on**, or both, and choose the hour. It comes at that hour in your time zone, set in **Profile** › **Time and calendar**.',
+        'The reminder only comes on a day a period you track ends without its value: every day for a daily metric, on the last day of your week for a weekly one, on the month’s last day for a monthly one. In quiet mode, it leaves out how many values wait. A device gets it once you turned reminders on for it in **Profile**.',
       ],
     },
     {

@@ -6,7 +6,7 @@ import { ExportTooLargeError, MAX_NOTE_BYTES } from './appImportArchive';
 import { readAppExport, UnsupportedExportError } from './readAppExport';
 import { NoKeepNotesError } from './readKeep';
 
-vi.mock('../../../utils/timeZone', () => ({ browserTimeZone: () => 'UTC' }));
+vi.mock('../../../utils/timeZone', () => ({ writersTimeZone: () => 'UTC' }));
 
 async function zipFile(files: ZipFixtureFile[]): Promise<File> {
   return new File([await buildZip(files) as BlobPart], 'takeout-20261101T120000Z-001.zip', { type: 'application/zip' });

@@ -46,7 +46,7 @@ const article: HelpArticle = {
   ],
   tips: [
     'Pick a diary shared with you to count it whole: every member’s entries you can read, and how many each wrote. Your streak, goals and personal records stay your own.',
-    'Weeks start on Monday, and days go by your own clock.',
+    'Weeks start on your first day of the week and days go by your own clock, both set in **Profile** › **Time and calendar**.',
   ],
   limits: [
     'Entries in the recycle bin are never counted.',

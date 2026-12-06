@@ -19,6 +19,7 @@ import SubscriptionSection from './SubscriptionSection';
 import PublicEntriesSection from './PublicEntriesSection';
 import AchievementsSection from './AchievementsSection';
 import LifeErasSection from '../LifeEras/LifeErasSection';
+import TimeCalendarSection from './TimeCalendarSection';
 import OnThisDayEmailSection from '../OnThisDayEmail/OnThisDayEmailSection';
 import MonthlyRecapEmailSection from '../MonthlyRecapEmail/MonthlyRecapEmailSection';
 import WritingReminderEmailSection from '../WritingReminderEmail/WritingReminderEmailSection';
@@ -288,6 +289,8 @@ function ProfilePage({ config, onUpdateConfig, onDownloadData, onBack, t, stats,
       ) : (
         <FeatureOffSection title={t('publicEntriesSettings')} message="featureOffPublicSharing" isDark={isDark} t={t} />
       )}
+
+      <TimeCalendarSection isDark={isDark} language={resolveLanguage(config.language)} t={t} />
 
       <LifeErasSection isDark={isDark} language={resolveLanguage(config.language)} t={t} />
 

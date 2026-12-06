@@ -6,6 +6,8 @@ import { hourName, weekdayName } from '../../utils/calendarNames';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { Language } from '../../utils/translations';
 import { useQuietMode } from '../QuietMode/quietMode';
+import { mondayFirstOrder } from '../../utils/writersCalendar';
+import { useWritersCalendar } from '../WritersCalendar/writersCalendarContext';
 
 type WritingTimes = components['schemas']['StatsWritingTimesDto'];
 
@@ -52,8 +54,9 @@ function StatsWritingTimes({ writingTimes, timeZone, themeClass, language, t }: 
     const headingId = `${id}-heading`;
     const [showTable, setShowTable] = useState(false);
     const hours: Slot[] = writingTimes.hours.map((count, hour) => ({ label: hourName(hour, language), count }));
-    // The list is Monday first; weekdayName counts from Sunday
-    const weekdays: Slot[] = writingTimes.weekdays.map((count, index) => ({ label: weekdayName((index + 1) % 7, language), count }));
+    // The list is Monday first; weekdayName counts from Sunday. The days show from the writer's first day of the week.
+    const mondayFirst: Slot[] = writingTimes.weekdays.map((count, index) => ({ label: weekdayName((index + 1) % 7, language), count }));
+    const weekdays = mondayFirstOrder(useWritersCalendar().calendar.weekStart).flatMap((index) => mondayFirst[index] ?? []);
     const maxHour = Math.max(0, ...writingTimes.hours);
     const maxWeekday = Math.max(0, ...writingTimes.weekdays);
     const hasEntries = maxHour > 0;
@@ -106,7 +109,7 @@ function StatsWritingTimes({ writingTimes, timeZone, themeClass, language, t }: 
             {hasEntries ? (
                 <>
                     <p className="writing-times-summary">
-                        {t('statsWritingTimesSummary', { hour: busiest(hours).label, weekday: busiest(weekdays).label })}
+                        {t('statsWritingTimesSummary', { hour: busiest(hours).label, weekday: busiest(mondayFirst).label })}
                     </p>
                     {showTable ? (
                         <div className="tone-mood-breakdowns">

@@ -35,7 +35,7 @@ const article: HelpArticle = {
     'Choose **No goal** to remove it.',
   ],
   limits: [
-    'A diary has one goal at most. Weeks run from Monday to Sunday.',
+    'A diary has one goal at most. Weeks start on your first day of the week (Monday unless you or your device say otherwise, in **Profile** › **Time and calendar**).',
     'A week or day still in progress does not break your streak.',
     'Quiet mode hides the goal and its progress.',
   ],

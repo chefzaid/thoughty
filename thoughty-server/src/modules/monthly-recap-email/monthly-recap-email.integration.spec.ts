@@ -19,6 +19,7 @@ import { MonthlyRecapService } from './monthly-recap.service';
 import { timeCapsuleServiceOn } from '@/modules/time-capsules/time-capsules.test-helpers';
 import { rereadReminderServiceOn } from '@/modules/reread-reminders/reread-reminders.test-helpers';
 import { personDatesServiceOn } from '@/modules/people/person-dates.test-helpers';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 
 const SECRET = 'i'.repeat(48);
 // 07:00 UTC on 1 November 2026 is 08:00 in Paris, the default hour, on winter time.
@@ -32,6 +33,7 @@ describePostgres('PostgreSQL monthly recap email', () => {
   let unsubscribe: EmailUnsubscribeService;
   let sent: Array<{ to: string; email: RenderedEmail }>;
   let writerId: number;
+  let calendar: WritersCalendarService;
   let home: Diary;
   let work: Diary;
 
@@ -54,11 +56,13 @@ describePostgres('PostgreSQL monthly recap email', () => {
       },
     };
     const nestConfig = { get: (key: string, fallback?: string) => ({ UNSUBSCRIBE_SECRET: SECRET, FRONTEND_URL: 'https://thoughty.example.com' })[key] ?? fallback };
+    calendar = new WritersCalendarService(dataSource);
     settings = new MonthlyRecapEmailService(
       dataSource.getRepository(MonthlyRecapEmail),
       dataSource.getRepository(Diary),
       dataSource.getRepository(User),
       emailService as never,
+      calendar,
     );
     delivery = new MonthlyRecapDeliveryService(
       dataSource,
@@ -94,10 +98,11 @@ describePostgres('PostgreSQL monthly recap email', () => {
   const saveAt = async (at: string, changes: { userId?: number; deliveryHour?: number; timeZone?: string; diaryId?: number | null } = {}) => {
     jest.useFakeTimers({ now: new Date(at), doNotFake: ['nextTick', 'setImmediate'] });
     try {
+      // The writer's time zone, as their browser reports it
+      await calendar.reportDevice(changes.userId ?? writerId, { timeZone: changes.timeZone ?? 'Europe/Paris', weekStart: 'monday' });
       return await settings.update(changes.userId ?? writerId, {
         enabled: true,
         deliveryHour: changes.deliveryHour ?? 8,
-        timeZone: changes.timeZone ?? 'Europe/Paris',
         diaryId: changes.diaryId ?? null,
       });
     } finally {

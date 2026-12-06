@@ -9,9 +9,10 @@ import { YearReviewDeliveryWorkerService } from './year-review-delivery-worker.s
 import { YearReviewDeliveryService } from './year-review-delivery.service';
 import { YearReviewEmailController } from './year-review-email.controller';
 import { YearReviewEmailService } from './year-review-email.service';
+import { WritersCalendarModule } from '@/modules/writers-calendar';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([YearReviewEmail, Diary, User]), AuthModule, ReviewModule, UserConfigModule],
+  imports: [TypeOrmModule.forFeature([YearReviewEmail, Diary, User]), AuthModule, ReviewModule, UserConfigModule, WritersCalendarModule],
   controllers: [YearReviewEmailController],
   providers: [YearReviewEmailService, YearRecapService, YearReviewDeliveryService, YearReviewDeliveryWorkerService],
   exports: [YearReviewDeliveryWorkerService],

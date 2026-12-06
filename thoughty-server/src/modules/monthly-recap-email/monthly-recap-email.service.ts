@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Diary, MonthlyRecapEmail, User } from '@/database/entities';
 import { EmailService } from '@/modules/auth/services/email.service';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 import { OptInEmailSettingsService } from '@/modules/opt-in-email/opt-in-email-settings.service';
 import { MONTHLY_RECAP_SCHEDULE } from './monthly-recap-schedule';
 
@@ -17,7 +18,8 @@ export class MonthlyRecapEmailService extends OptInEmailSettingsService {
     @InjectRepository(User)
     userRepository: Repository<User>,
     emailService: EmailService,
+    calendar: WritersCalendarService,
   ) {
-    super(settingRepository, diaryRepository, userRepository, emailService, MONTHLY_RECAP_SCHEDULE);
+    super(settingRepository, diaryRepository, userRepository, emailService, MONTHLY_RECAP_SCHEDULE, calendar);
   }
 }

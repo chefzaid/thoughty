@@ -13,7 +13,7 @@ const article: HelpArticle = {
       steps: [
         'Open **Profile** and find **Writing reminder by email**.',
         'Turn on **Remind me to write by email**.',
-        'Choose the **Delivery time** (8:00 PM unless you change it), the **Time zone** and the **Diary**, or **All diaries**.',
+        'Choose the **Delivery time** (8:00 PM unless you change it), and the **Diary**, or **All diaries**. The hour is in your time zone, set in **Profile** › **Time and calendar**.',
       ],
       paragraphs: [
         'On each day without an entry in that diary (or in any diary), the email arrives at that hour. It says how many days in a row an entry today would keep going, and its link opens the composer on that diary.',
@@ -41,7 +41,7 @@ const article: HelpArticle = {
         'Under **Writing reminder**, pick an hour instead of **As in Profile**, and save.',
       ],
       paragraphs: [
-        'That diary then has its own reminder, on each day without an entry in it, even if the one in your profile is off. It uses your profile reminder’s time zone, and comes to your devices with the reminder too.',
+        'That diary then has its own reminder, on each day without an entry in it, even if the one in your profile is off. It uses your time zone, as every reminder does, and comes to your devices with the reminder too.',
       ],
     },
   ],

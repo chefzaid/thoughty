@@ -1,5 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
+import { calendarDouble } from '@/modules/writers-calendar/writers-calendar.test-helpers';
 import { OnThisDayEmailService } from './on-this-day-email.service';
 import { createUnsubscribeToken } from './on-this-day-unsubscribe-token';
 
@@ -10,6 +11,7 @@ describe('OnThisDayEmailService', () => {
   let userRepository: { findOne: jest.Mock };
   let emailService: { isConfigured: jest.Mock };
   let service: OnThisDayEmailService;
+  let calendar: ReturnType<typeof calendarDouble>;
 
   beforeEach(() => {
     jest.useFakeTimers({ now: new Date('2026-10-27T05:00:00Z') });
@@ -21,22 +23,24 @@ describe('OnThisDayEmailService', () => {
     diaryRepository = { exists: jest.fn().mockResolvedValue(true) };
     userRepository = { findOne: jest.fn().mockResolvedValue({ id: 3, email: 'writer@example.com', emailVerified: true }) };
     emailService = { isConfigured: jest.fn().mockReturnValue(true) };
+    calendar = calendarDouble();
     service = new OnThisDayEmailService(
       settingRepository as never,
       diaryRepository as never,
       userRepository as never,
       emailService as never,
+      calendar as never,
       { get: jest.fn((key: string) => (key === 'UNSUBSCRIBE_SECRET' ? secret : undefined)) } as never,
     );
   });
 
   afterEach(() => jest.useRealTimers());
 
-  it('is off at eight for all diaries until the writer saves it, with no zone yet', async () => {
+  it('is off at eight for all diaries until the writer saves it, in the writer’s time zone', async () => {
     await expect(service.get(3)).resolves.toEqual({
       enabled: false,
       deliveryHour: 8,
-      timeZone: null,
+      timeZone: 'Europe/Paris',
       diaryId: null,
       nextSendAt: null,
       emailAvailable: true,
@@ -61,7 +65,7 @@ describe('OnThisDayEmailService', () => {
   });
 
   it('saves the setting and schedules the chosen local hour, today when it has not passed', async () => {
-    await service.update(3, { enabled: true, deliveryHour: 7, timeZone: 'Europe/Paris', diaryId: 4 });
+    await service.update(3, { enabled: true, deliveryHour: 7, diaryId: 4 });
 
     expect(diaryRepository.exists).toHaveBeenCalledWith({ where: { id: 4, userId: 3 } });
     expect(settingRepository.upsert).toHaveBeenCalledWith(
@@ -69,7 +73,8 @@ describe('OnThisDayEmailService', () => {
       ['userId'],
     );
 
-    await service.update(3, { enabled: true, deliveryHour: 5, timeZone: 'UTC', diaryId: null });
+    calendar.effective.mockResolvedValue({ timeZone: 'UTC', weekStart: 'monday' });
+    await service.update(3, { enabled: true, deliveryHour: 5, diaryId: null });
     expect(settingRepository.upsert).toHaveBeenLastCalledWith(
       expect.objectContaining({ diaryId: null, nextSendAt: new Date('2026-10-28T05:00:00Z') }),
       ['userId'],
@@ -77,15 +82,10 @@ describe('OnThisDayEmailService', () => {
     expect(diaryRepository.exists).toHaveBeenCalledTimes(1);
   });
 
-  it('refuses an unknown time zone and another writer’s diary', async () => {
-    await expectApiError(
-      service.update(3, { enabled: true, deliveryHour: 7, timeZone: 'Mars/Olympus', diaryId: null }),
-      BadRequestException,
-      'VALIDATION_FAILED',
-    );
+  it('refuses another writer’s diary', async () => {
     diaryRepository.exists.mockResolvedValue(false);
     await expectApiError(
-      service.update(3, { enabled: true, deliveryHour: 7, timeZone: 'UTC', diaryId: 99 }),
+      service.update(3, { enabled: true, deliveryHour: 7, diaryId: 99 }),
       NotFoundException,
       'DIARY_NOT_FOUND',
     );

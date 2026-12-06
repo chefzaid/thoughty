@@ -9,7 +9,7 @@ import ComposerCalendarEvents from './ComposerCalendarEvents';
 
 const service = vi.hoisted(() => ({ eventsOn: vi.fn() }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service }));
-vi.mock('../../utils/timeZone', () => ({ browserTimeZone: () => 'Europe/Paris' }));
+vi.mock('../../utils/timeZone', () => ({ writersTimeZone: () => 'Europe/Paris' }));
 
 const event = (overrides: Partial<CalendarEvent> = {}): CalendarEvent => ({
   id: 1,

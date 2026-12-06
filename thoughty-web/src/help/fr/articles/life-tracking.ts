@@ -106,7 +106,7 @@ const article: HelpArticle = {
     {
       heading: 'Remplir la grille',
       paragraphs: [
-        'Chaque indicateur a une grille qui suit sa fréquence. Les indicateurs quotidiens partagent une grille d’un mois, une ligne par jour, avec des boutons pour aller au mois précédent ou suivant. Un indicateur hebdomadaire a une ligne par année et une colonne par semaine (les semaines commencent le lundi) ; un mensuel une colonne par mois ; un trimestriel une colonne par trimestre. Les indicateurs annuels partagent une ligne d’années. Tapez une valeur puis passez à la suivante pour l’enregistrer.',
+        'Chaque indicateur a une grille qui suit sa fréquence. Les indicateurs quotidiens partagent une grille d’un mois, une ligne par jour, avec des boutons pour aller au mois précédent ou suivant. Un indicateur hebdomadaire a une ligne par année et une colonne par semaine (les semaines commencent votre premier jour de la semaine, le lundi sauf si vous ou votre appareil en décidez autrement, dans **Profil** › **Heure et calendrier**) ; un mensuel une colonne par mois ; un trimestriel une colonne par trimestre. Les indicateurs annuels partagent une ligne d’années. Tapez une valeur puis passez à la suivante pour l’enregistrer.',
         'Tapez un nombre pour une note, un nombre ou une durée : une durée en heures prend aussi des heures et des minutes, comme `7:30` ou `7h30`. Pour les autres types, tapez le mot, son début ou son numéro dans la liste sous la grille : `oui` ou `non`, `souvent`, `2` pour la deuxième option d’un choix, ou le signe d’une tendance, `--`, `-`, `=`, `+` ou `++`. Un texte prend jusqu’à 500 caractères.',
         'Laissez une case vide quand il n’y a pas de donnée : ce n’est pas zéro. Tapez `s.o.` (ou `n/a`) quand la période ne s’applique pas, comme un indicateur de travail un mois sans emploi.',
         'Passez d’une case à l’autre avec les flèches. Entrée enregistre et descend, Échap remet ce qui était enregistré. Une valeur qui ne convient pas reste dans sa case, signalée, avec la raison sous la grille.',
@@ -239,8 +239,8 @@ const article: HelpArticle = {
     {
       heading: 'Recevoir un rappel du point',
       paragraphs: [
-        'À la fin du point, sous **Rappel**, cochez **Par e-mail**, **Sur mes appareils où les rappels sont activés**, ou les deux, puis choisissez l’heure et le fuseau horaire.',
-        'Le rappel n’arrive qu’un jour où une période suivie se termine sans sa valeur : chaque jour pour un indicateur quotidien, le dimanche pour un hebdomadaire, le dernier jour du mois pour un mensuel. En mode discret, il omet le nombre de valeurs en attente. Un appareil le reçoit une fois les rappels activés pour lui dans **Profil**.',
+        'À la fin du point, sous **Rappel**, cochez **Par e-mail**, **Sur mes appareils où les rappels sont activés**, ou les deux, puis choisissez l’heure. Il arrive à cette heure dans votre fuseau horaire, réglé dans **Profil** › **Heure et calendrier**.',
+        'Le rappel n’arrive qu’un jour où une période suivie se termine sans sa valeur : chaque jour pour un indicateur quotidien, le dernier jour de votre semaine pour un hebdomadaire, le dernier jour du mois pour un mensuel. En mode discret, il omet le nombre de valeurs en attente. Un appareil le reçoit une fois les rappels activés pour lui dans **Profil**.',
       ],
     },
     {

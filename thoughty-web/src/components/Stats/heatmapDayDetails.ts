@@ -3,11 +3,11 @@ import type { Language } from '../../utils/translations';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 
-/** The days or Monday-to-Sunday weeks that met the diary's writing goal, each by its first day. */
+/** The days or weeks (from the writer's week start) that met the diary's writing goal, each by its first day. */
 export interface HeatmapGoal {
     readonly period: 'day' | 'week';
     readonly metPeriods: readonly string[];
-    /** The period still running (today, or this week's Monday): not met yet rather than missed. */
+    /** The period still running (today, or this week's first day): not met yet rather than missed. */
     readonly periodStart?: string;
 }
 
@@ -15,7 +15,7 @@ export interface HeatmapDay {
     readonly date: Date;
     /** `YYYY-MM-DD` */
     readonly dateKey: string;
-    /** The Monday of the day's week, `YYYY-MM-DD`. */
+    /** The first day of the day's week, `YYYY-MM-DD`. */
     readonly weekStart: string;
     readonly count: number;
     /** Words written that day, when the server sent them. */

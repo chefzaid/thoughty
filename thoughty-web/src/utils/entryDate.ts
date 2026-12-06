@@ -1,4 +1,4 @@
-import { browserTimeZone } from './timeZone';
+import { writersTimeZone } from './timeZone';
 
 /** A journal date such as 2026-10-21, written out for the reader's language ("October 21, 2026"). */
 export function formatJournalDate(date: string, language: string): string {
@@ -19,10 +19,10 @@ export const formatEntryDate = (date: Date): string => {
 };
 
 /**
- * The writer's own day (`YYYY-MM-DD`) at `now` in their time zone (the browser's by default), as the
+ * The writer's own day (`YYYY-MM-DD`) at `now` in their time zone (Profile's, else the browser's; ADR 0030), as the
  * API's `today` parameter takes it: "today", "this week", "this month" and "this year" go by it.
  */
-export const writersToday = (now: Date = new Date(), timeZone?: string): string => {
+export const writersToday = (now: Date = new Date(), timeZone: string = writersTimeZone()): string => {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
   const part = (type: Intl.DateTimeFormatPartTypes): string => parts.find((item) => item.type === type)?.value ?? '';
   return `${part('year')}-${part('month')}-${part('day')}`;
@@ -30,6 +30,6 @@ export const writersToday = (now: Date = new Date(), timeZone?: string): string 
 
 /**
  * The writer's own day (`YYYY-MM-DD`) of a moment such as a comment's `createdAt`: the day on their clock, in the
- * browser's time zone by default, never the UTC day its timestamp starts with (00:30 in Paris is 22:30 UTC the day before).
+ * writer's time zone by default, never the UTC day its timestamp starts with (00:30 in Paris is 22:30 UTC the day before).
  */
-export const writersDayOf = (instant: string, timeZone: string = browserTimeZone()): string => writersToday(new Date(instant), timeZone);
+export const writersDayOf = (instant: string, timeZone: string = writersTimeZone()): string => writersToday(new Date(instant), timeZone);

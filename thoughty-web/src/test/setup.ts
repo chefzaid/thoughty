@@ -1,15 +1,20 @@
 import '@testing-library/jest-dom/vitest';
 import { configure } from '@testing-library/react';
-import { vi } from 'vitest';
+import { beforeEach, vi } from 'vitest';
 import { createElement, type ChangeEvent } from 'react';
 import { installFileBroadcastChannel } from './broadcastChannel';
 import { installInertWebSocket } from './webSocket';
+import { deviceTimeZone, setWritersCalendar } from '../utils/writersCalendar';
 
 // Lazy renderers can take a few seconds to resolve on a contended CI node.
 configure({ asyncUtilTimeout: 10000 });
 
 installFileBroadcastChannel();
 installInertWebSocket();
+
+// Weeks from Monday in the process's zone, as for a writer in Paris, whatever language jsdom reports (en-US starts on
+// Sunday); a test of another week start or zone sets its own
+beforeEach(() => setWritersCalendar({ timeZone: deviceTimeZone() ?? 'UTC', weekStart: 'monday' }));
 
 // Mock the Web Speech API globally for all tests
 if (!globalThis.speechSynthesis) {

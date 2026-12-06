@@ -15,6 +15,7 @@ import { DiaryWritingReminderDeliveryService } from './diary-writing-reminder-de
 import { DiaryWritingReminderService } from './diary-writing-reminder.service';
 import { WritingReminderDeliveryService } from './writing-reminder-delivery.service';
 import { WritingReminderEmailService } from './writing-reminder-email.service';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 
 const SECRET = 'd'.repeat(48);
 // 06:00 UTC on 23 November 2026 is 07:00 in Paris, on winter time.
@@ -30,6 +31,7 @@ describePostgres('PostgreSQL diary writing reminders', () => {
   let unsubscribe: EmailUnsubscribeService;
   let sent: RenderedEmail[];
   let writerId: number;
+  let calendar: WritersCalendarService;
   let home: Diary;
   let work: Diary;
 
@@ -45,19 +47,20 @@ describePostgres('PostgreSQL diary writing reminders', () => {
     const nestConfig = { get: (key: string, fallback?: string) => ({ UNSUBSCRIBE_SECRET: SECRET, FRONTEND_URL: 'https://thoughty.example.com' })[key] ?? fallback };
     const streaks = new StatsStreakService(dataSource.getRepository(Entry));
     const config = new ConfigService(dataSource.getRepository(Setting));
+    calendar = new WritersCalendarService(dataSource);
     diaryReminders = new DiaryWritingReminderService(
       dataSource.getRepository(DiaryWritingReminder),
-      dataSource.getRepository(WritingReminderEmail),
       dataSource.getRepository(Diary),
       dataSource.getRepository(User),
       emailService as never,
+      calendar,
     );
     accountReminder = new WritingReminderEmailService(
       dataSource.getRepository(WritingReminderEmail),
       dataSource.getRepository(Diary),
       dataSource.getRepository(User),
       emailService as never,
-      diaryReminders,
+      calendar,
     );
     // No device has the reminder on in these specs (writing-reminder-push.integration.spec.ts has them)
     const noDevices = { isReady: async () => false };
@@ -105,7 +108,7 @@ describePostgres('PostgreSQL diary writing reminders', () => {
 
   it('reminds a diary at its own hour on a day without an entry in it, once, whether or not the Profile reminder is on', async () => {
     await write('2026-11-23', home.id);
-    const saved = await at('2026-11-22T20:00:00Z', () => diaryReminders.update(writerId, work.id, { deliveryHour: 7, timeZone: 'Europe/Paris' }));
+    const saved = await at('2026-11-22T20:00:00Z', () => diaryReminders.update(writerId, work.id, { deliveryHour: 7 }));
     expect(saved.reminders).toEqual([{ diaryId: work.id, deliveryHour: 7, timeZone: 'Europe/Paris', nextSendAt: '2026-11-23T06:00:00.000Z' }]);
 
     await expect(diaryDelivery.deliverDue(MORNING_IN_PARIS)).resolves.toBe(1);
@@ -113,7 +116,7 @@ describePostgres('PostgreSQL diary writing reminders', () => {
     expect(sent[0].text).toContain('for this diary in Manage Diaries');
 
     // Moving the hour later the same day does not remind again.
-    await at('2026-11-23T06:30:00Z', () => diaryReminders.update(writerId, work.id, { deliveryHour: 8, timeZone: 'Europe/Paris' }));
+    await at('2026-11-23T06:30:00Z', () => diaryReminders.update(writerId, work.id, { deliveryHour: 8 }));
     await expect(diaryDelivery.deliverDue(new Date('2026-11-23T07:00:00Z'))).resolves.toBe(0);
 
     await write('2026-11-24', work.id);
@@ -121,17 +124,17 @@ describePostgres('PostgreSQL diary writing reminders', () => {
     expect(sent).toHaveLength(1);
   });
 
-  it('overrides the Profile reminder for its diary only, and follows the Profile reminder’s time zone', async () => {
-    await at('2026-11-22T10:00:00Z', () => accountReminder.update(writerId, { enabled: true, deliveryHour: 20, timeZone: 'Europe/Paris', diaryId: work.id }));
-    await at('2026-11-22T10:00:00Z', () => diaryReminders.update(writerId, work.id, { deliveryHour: 7, timeZone: 'America/New_York' }));
+  it('overrides the Profile reminder for its diary only, and follows the writer’s time zone', async () => {
+    await at('2026-11-22T10:00:00Z', () => accountReminder.update(writerId, { enabled: true, deliveryHour: 20, diaryId: work.id }));
+    await at('2026-11-22T10:00:00Z', () => diaryReminders.update(writerId, work.id, { deliveryHour: 7 }));
     expect((await diaryReminders.list(writerId)).reminders[0].timeZone).toBe('Europe/Paris');
 
     await expect(accountDelivery.deliverDue(new Date('2026-11-22T19:00:00Z'))).resolves.toBe(0);
-    await at('2026-11-22T10:00:00Z', () => diaryReminders.update(writerId, work.id, { deliveryHour: null, timeZone: 'Europe/Paris' }));
+    await at('2026-11-22T10:00:00Z', () => diaryReminders.update(writerId, work.id, { deliveryHour: null }));
     await expect(accountDelivery.deliverDue(new Date('2026-11-23T19:00:00Z'))).resolves.toBe(1);
 
-    await at('2026-11-23T20:00:00Z', () => diaryReminders.update(writerId, home.id, { deliveryHour: 7, timeZone: 'Europe/Paris' }));
-    await at('2026-11-23T20:00:00Z', () => accountReminder.update(writerId, { enabled: true, deliveryHour: 20, timeZone: 'Asia/Tokyo', diaryId: null }));
+    await at('2026-11-23T20:00:00Z', () => diaryReminders.update(writerId, home.id, { deliveryHour: 7 }));
+    await at('2026-11-23T20:00:00Z', () => calendar.update(writerId, { timeZone: 'Asia/Tokyo', weekStart: null }));
     // 20:00 UTC on the 23rd is already 05:00 on the 24th in Tokyo, so 07:00 there is still ahead that day.
     expect((await diaryReminders.list(writerId)).reminders).toEqual([
       { diaryId: home.id, deliveryHour: 7, timeZone: 'Asia/Tokyo', nextSendAt: '2026-11-23T22:00:00.000Z' },
@@ -139,8 +142,8 @@ describePostgres('PostgreSQL diary writing reminders', () => {
   });
 
   it('stops with the writing reminder’s unsubscribe link, goes with its diary, and is in no other writer’s list', async () => {
-    await diaryReminders.update(writerId, home.id, { deliveryHour: 7, timeZone: 'Europe/Paris' });
-    await diaryReminders.update(writerId, work.id, { deliveryHour: 9, timeZone: 'Europe/Paris' });
+    await diaryReminders.update(writerId, home.id, { deliveryHour: 7 });
+    await diaryReminders.update(writerId, work.id, { deliveryHour: 9 });
     const otherId = (await dataSource.getRepository(User).save({ username: 'other', email: 'other@example.com', emailVerified: true })).id;
     expect((await diaryReminders.list(otherId)).reminders).toEqual([]);
 

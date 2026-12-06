@@ -15,7 +15,7 @@ describe('lifeLinkService', () => {
     await service.areaEntries(3, 10);
     await service.checkIn('2026-12-05');
     await service.reminder();
-    await service.saveReminder({ enabled: true, push: false, deliveryHour: 19, timeZone: 'Europe/Paris' });
+    await service.saveReminder({ enabled: true, push: false, deliveryHour: 19 });
     await service.linkItemEntry(120, 9);
     await service.keepReflection('2026-12-06', 9);
     await service.dropReflection(4);
@@ -27,7 +27,7 @@ describe('lifeLinkService', () => {
       ['/api/life/areas/3/entries?limit=10', undefined, undefined],
       ['/api/life/check-in?today=2026-12-05', undefined, undefined],
       ['/api/life/check-in/reminder', undefined, undefined],
-      ['/api/life/check-in/reminder', 'PUT', '{"enabled":true,"push":false,"deliveryHour":19,"timeZone":"Europe/Paris"}'],
+      ['/api/life/check-in/reminder', 'PUT', '{"enabled":true,"push":false,"deliveryHour":19}'],
       ['/api/life/log-items/120/entry-links', 'POST', '{"entryId":9}'],
       ['/api/life/check-in/reflections', 'POST', '{"day":"2026-12-06","entryId":9}'],
       ['/api/life/check-in/reflections/4', 'DELETE', undefined],

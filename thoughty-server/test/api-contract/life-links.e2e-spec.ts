@@ -45,8 +45,9 @@ describeContract('life-links', (context) => {
 
     const reminder = (await call('GET /api/life/check-in/reminder', { as: alice, status: 200 })).body as { enabled: boolean; deliveryHour: number };
     expect(reminder).toMatchObject({ enabled: false, deliveryHour: 19 });
-    const saved = (await call('PUT /api/life/check-in/reminder', { as: alice, json: { enabled: true, push: false, deliveryHour: 8, timeZone: 'Europe/Paris' }, status: 200 })).body;
+    const saved = (await call('PUT /api/life/check-in/reminder', { as: alice, json: { enabled: true, push: false, deliveryHour: 8 }, status: 200 })).body;
     expect(saved).toMatchObject({ enabled: true, push: false, deliveryHour: 8, timeZone: 'Europe/Paris', nextSendAt: expect.any(String) });
-    await call('PUT /api/life/check-in/reminder', { as: alice, json: { enabled: true, push: false, deliveryHour: 8, timeZone: 'Mars/Olympus' }, status: 400, code: 'VALIDATION_FAILED' });
+    // The reminder follows the writer's time zone: it takes none of its own
+    await call('PUT /api/life/check-in/reminder', { as: alice, json: { enabled: true, push: false, deliveryHour: 8, timeZone: 'Europe/Paris' }, status: 400, code: 'VALIDATION_FAILED' });
   });
 });

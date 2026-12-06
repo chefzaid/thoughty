@@ -7,7 +7,7 @@ import CommentItem from './CommentItem';
 
 vi.mock('../../utils/timeZone', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../utils/timeZone')>(),
-  browserTimeZone: () => 'Europe/Paris',
+  writersTimeZone: () => 'Europe/Paris',
 }));
 
 // Written at 00:30 on 20 July in Paris, 22:30 on 19 July on the UTC clock

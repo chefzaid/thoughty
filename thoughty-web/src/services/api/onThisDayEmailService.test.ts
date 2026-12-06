@@ -9,7 +9,7 @@ describe('onThisDayEmailService', () => {
   it('reads and saves the setting', async () => {
     const authFetch = vi.fn().mockImplementation(() => Promise.resolve(ok(settings)));
     const service = createOnThisDayEmailService(authFetch);
-    const changes = { enabled: true, deliveryHour: 8, timeZone: 'Europe/Paris', diaryId: null };
+    const changes = { enabled: true, deliveryHour: 8, diaryId: null };
 
     await expect(service.get()).resolves.toEqual({ data: settings, error: null });
     await expect(service.save(changes)).resolves.toEqual({ data: settings, error: null });
@@ -25,7 +25,7 @@ describe('onThisDayEmailService', () => {
     const service = createOnThisDayEmailService(vi.fn().mockRejectedValue(new Error('offline')));
 
     await expect(service.get()).resolves.toEqual({ data: null, error: 'onThisDayEmailLoadFailed' });
-    await expect(service.save({ enabled: false, deliveryHour: 8, timeZone: 'UTC', diaryId: null })).resolves.toEqual({
+    await expect(service.save({ enabled: false, deliveryHour: 8, diaryId: null })).resolves.toEqual({
       data: null,
       error: 'onThisDayEmailSaveFailed',
     });

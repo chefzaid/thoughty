@@ -9,6 +9,7 @@ import { LifeCheckInReflectionsService } from './life-check-in-reflections.servi
 import { LifeEntryLinksService } from './life-entry-links.service';
 import { LifeMetricsService, toLifeMetricResponse } from './life-metrics.service';
 import { LifeValuesService } from './life-values.service';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 
 interface DueMetricRow {
   id: number;
@@ -33,6 +34,7 @@ export class LifeCheckInService {
     private readonly values: LifeValuesService,
     private readonly links: LifeEntryLinksService,
     private readonly reflections: LifeCheckInReflectionsService,
+    private readonly calendar: WritersCalendarService,
   ) {}
 
   /**
@@ -74,12 +76,13 @@ export class LifeCheckInService {
       area: { start: row.areaStartsOn, end: row.areaEndsOn },
       own: { start: row.startsOn, end: row.endsOn },
     }));
-    const starts = [...new Set(metrics.map((metric) => periodAround(metric.frequency, day).start))];
+    const { weekStart } = await this.calendar.effective(userId);
+    const starts = [...new Set(metrics.map((metric) => periodAround(metric.frequency, day, weekStart).start))];
     const recorded = (await this.metricRepository.query(
       `SELECT metric_id AS "metricId", to_char(period_start, 'YYYY-MM-DD') AS "periodStart"
          FROM life_metric_values WHERE metric_id = ANY($1::int[]) AND period_start = ANY($2::date[])`,
       [metrics.map((metric) => metric.id), starts],
     )) as { metricId: number; periodStart: string }[];
-    return dueOn(day, metrics, new Set(recorded.map((row) => `${row.metricId}:${row.periodStart}`))).length;
+    return dueOn(day, metrics, new Set(recorded.map((row) => `${row.metricId}:${row.periodStart}`)), weekStart).length;
   }
 }

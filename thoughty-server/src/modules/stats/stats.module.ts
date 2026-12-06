@@ -15,9 +15,10 @@ import { StatsRecordsService } from './stats-records.service';
 import { StatsTopWordsService } from './stats-top-words.service';
 import { StatsWritersService } from './stats-writers.service';
 import { SharedDiariesModule } from '@/modules/shared-diaries/shared-diaries.module';
+import { WritersCalendarModule } from '@/modules/writers-calendar';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Diary, Entry]), AiModule, SharedDiariesModule],
+  imports: [TypeOrmModule.forFeature([Diary, Entry]), AiModule, SharedDiariesModule, WritersCalendarModule],
   controllers: [StatsController],
   providers: [
     StatsService,

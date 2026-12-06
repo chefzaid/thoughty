@@ -31,12 +31,12 @@ const article: HelpArticle = {
       heading: 'Set the hour and the diary',
       steps: [
         'Turn the email on with its switch, such as **Remind me to write by email**.',
-        'Choose the **Delivery time** and the **Time zone** it follows.',
+        'Choose the **Delivery time**. It is an hour of your time zone, set in **Profile** › **Time and calendar**.',
         'Choose the **Diary** it reads, or **All diaries**. Each change is saved at once.',
       ],
       screenshot: {
         id: 'email-settings',
-        alt: 'The Writing reminder by email section, turned on, with the Delivery time 8:00 PM, the Time zone Europe/Paris, the Diary All diaries, the next possible reminder on Thursday, May 14, 2026 at 8:00 PM, and what the email holds.',
+        alt: 'The Writing reminder by email section, turned on, with the Delivery time 8:00 PM in the time zone Europe/Paris, the Diary All diaries, the next possible reminder on Thursday, May 14, 2026 at 8:00 PM, and what the email holds.',
         caption: 'Each email says when it can come next, and what it holds.',
       },
     },

@@ -9,6 +9,7 @@ import { LifeLogsService } from './life-logs.service';
 import { LifeMetricsService } from './life-metrics.service';
 import { periodNameOf, periodStartOf } from './life-periods';
 import { lockList } from './life-writes';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 
 interface LinkRow {
   id: number;
@@ -62,6 +63,7 @@ export class LifeEntryLinksService {
     private readonly metrics: LifeMetricsService,
     private readonly items: LifeLogItemsService,
     private readonly logs: LifeLogsService,
+    private readonly calendar: WritersCalendarService,
   ) {}
 
   /** Every link of the writer's, the latest period first; entries in the recycle bin are left out until restored. */
@@ -86,7 +88,7 @@ export class LifeEntryLinksService {
    */
   async link(userId: number, metricId: number, dto: CreateLifeEntryLinkDto): Promise<LifeEntryLinkResponseDto> {
     const metric = await this.metrics.findOwn(userId, metricId);
-    const periodStart = periodStartOf(metric.frequency, dto.period);
+    const periodStart = periodStartOf(metric.frequency, dto.period, (await this.calendar.effective(userId)).weekStart);
     if (metric.archivedAt !== null) throw apiError(ConflictException, 'LIFE_METRIC_ARCHIVED');
     return this.save(userId, dto.entryId, { metricId: metric.id, periodStart, logItemId: null });
   }

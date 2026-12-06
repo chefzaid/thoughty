@@ -5,6 +5,7 @@ import { dueOn, periodAround, periodTracked, trackedRange } from './life-check-i
 import { LifeCheckInService } from './life-check-in.service';
 import { LifeEntryLinksService } from './life-entry-links.service';
 import { happinessMetric, healthArea, repositoryDouble } from './life.test-helpers';
+import { calendarDouble } from '@/modules/writers-calendar/writers-calendar.test-helpers';
 
 const linkRow = (changes: object = {}) => ({
   id: 31, entryId: 120, entryDate: '2026-03-04', entryTitle: 'A long walk', metricId: 12, metricName: 'Happiness', frequency: 'month',
@@ -13,12 +14,18 @@ const linkRow = (changes: object = {}) => ({
 
 describe('life check-in periods', () => {
   it('finds the period holding a day, weeks from Monday to Sunday', () => {
-    expect(periodAround('day', '2026-12-05')).toEqual({ start: '2026-12-05', last: '2026-12-05' });
-    expect(periodAround('week', '2026-12-05')).toEqual({ start: '2026-11-30', last: '2026-12-06' });
-    expect(periodAround('week', '2026-11-30')).toEqual({ start: '2026-11-30', last: '2026-12-06' });
-    expect(periodAround('month', '2024-02-10')).toEqual({ start: '2024-02-01', last: '2024-02-29' });
-    expect(periodAround('quarter', '2026-11-05')).toEqual({ start: '2026-10-01', last: '2026-12-31' });
-    expect(periodAround('year', '2026-11-05')).toEqual({ start: '2026-01-01', last: '2026-12-31' });
+    expect(periodAround('day', '2026-12-05', 'monday')).toEqual({ start: '2026-12-05', last: '2026-12-05' });
+    expect(periodAround('week', '2026-12-05', 'monday')).toEqual({ start: '2026-11-30', last: '2026-12-06' });
+    expect(periodAround('week', '2026-11-30', 'monday')).toEqual({ start: '2026-11-30', last: '2026-12-06' });
+    expect(periodAround('month', '2024-02-10', 'monday')).toEqual({ start: '2024-02-01', last: '2024-02-29' });
+    expect(periodAround('quarter', '2026-11-05', 'monday')).toEqual({ start: '2026-10-01', last: '2026-12-31' });
+    expect(periodAround('year', '2026-11-05', 'monday')).toEqual({ start: '2026-01-01', last: '2026-12-31' });
+  });
+
+  it('starts weeks on the writer’s week start', () => {
+    expect(periodAround('week', '2026-12-05', 'sunday')).toEqual({ start: '2026-11-29', last: '2026-12-05' });
+    expect(periodAround('week', '2026-12-06', 'sunday')).toEqual({ start: '2026-12-06', last: '2026-12-12' });
+    expect(periodAround('week', '2026-12-05', 'saturday')).toEqual({ start: '2026-12-05', last: '2026-12-11' });
   });
 
   it('tracks a period any of whose days falls within the area’s and the metric’s dates', () => {
@@ -37,9 +44,12 @@ describe('life check-in periods', () => {
       { id: 3, frequency: 'month' as const, area: always, own: { start: null, end: '2025-12-31' } },
       { id: 4, frequency: 'week' as const, area: always, own: always },
     ];
-    expect(dueOn('2026-03-31', metrics, new Set()).map((metric) => metric.id)).toEqual([1, 2]);
-    expect(dueOn('2026-03-31', metrics, new Set(['2:2026-03-01'])).map((metric) => metric.id)).toEqual([1]);
-    expect(dueOn('2026-03-29', metrics, new Set(['1:2026-03-29'])).map((metric) => metric.id)).toEqual([4]);
+    expect(dueOn('2026-03-31', metrics, new Set(), 'monday').map((metric) => metric.id)).toEqual([1, 2]);
+    expect(dueOn('2026-03-31', metrics, new Set(['2:2026-03-01']), 'monday').map((metric) => metric.id)).toEqual([1]);
+    expect(dueOn('2026-03-29', metrics, new Set(['1:2026-03-29']), 'monday').map((metric) => metric.id)).toEqual([4]);
+    // Weeks from Sunday end on Saturday
+    expect(dueOn('2026-03-29', metrics, new Set(['1:2026-03-29']), 'sunday').map((metric) => metric.id)).toEqual([]);
+    expect(dueOn('2026-03-28', metrics, new Set(['1:2026-03-28']), 'sunday').map((metric) => metric.id)).toEqual([4]);
   });
 });
 
@@ -55,7 +65,7 @@ describe('LifeEntryLinksService', () => {
     metrics = { findOwn: jest.fn().mockResolvedValue(happinessMetric()) };
     items = { findOwn: jest.fn().mockResolvedValue({ id: 120, logId: 4 }) };
     logs = { findOwn: jest.fn().mockResolvedValue({ id: 4, archivedAt: null }) };
-    service = new LifeEntryLinksService(links.repository as never, metrics as never, items as never, logs as never);
+    service = new LifeEntryLinksService(links.repository as never, metrics as never, items as never, logs as never, calendarDouble() as never);
   });
 
   it('lists the writer’s links named by their metric’s period, and the check-in’s only from a day', async () => {
@@ -151,7 +161,7 @@ describe('LifeCheckInService', () => {
     const links = { linksOf: jest.fn().mockResolvedValue([]) };
     const reflections = { ofDay: jest.fn().mockResolvedValue([]) };
     repository.find.mockResolvedValue([happinessMetric({ id: 13, areaId: 5 }), happinessMetric()]);
-    const service = new LifeCheckInService(repository as never, areas as never, metrics as never, values as never, links as never, reflections as never);
+    const service = new LifeCheckInService(repository as never, areas as never, metrics as never, values as never, links as never, reflections as never, calendarDouble() as never);
 
     const described = await service.describe(7, '2026-12-05');
     expect(described.areas).toEqual([areaList[0], areaList[2]]);
@@ -162,12 +172,20 @@ describe('LifeCheckInService', () => {
 
   it('counts the values due on a day, reading only the periods that day ends', async () => {
     const { repository } = repositoryDouble();
-    const service = new LifeCheckInService(repository as never, {} as never, {} as never, {} as never, {} as never, {} as never);
+    const calendar = calendarDouble();
+    const service = new LifeCheckInService(repository as never, {} as never, {} as never, {} as never, {} as never, {} as never, calendar as never);
     await expect(service.dueCount(7, '2026-03-31')).resolves.toBe(0);
 
     const row = (id: number, frequency: string) => ({ id, frequency, startsOn: null, endsOn: null, areaStartsOn: null, areaEndsOn: null });
     repository.query.mockResolvedValueOnce([row(1, 'day'), row(2, 'month'), row(3, 'year')]).mockResolvedValueOnce([{ metricId: 1, periodStart: '2026-03-31' }]);
     await expect(service.dueCount(7, '2026-03-31')).resolves.toBe(1);
     expect(repository.query).toHaveBeenLastCalledWith(expect.any(String), [[1, 2, 3], ['2026-03-31', '2026-03-01', '2026-01-01']]);
+
+    // A weekly metric is due on the last day of the writer's week: Saturday for weeks from Sunday
+    calendar.effective.mockResolvedValue({ timeZone: 'America/New_York', weekStart: 'sunday' });
+    repository.query.mockResolvedValueOnce([row(4, 'week')]).mockResolvedValueOnce([]);
+    await expect(service.dueCount(7, '2026-03-28')).resolves.toBe(1);
+    expect(repository.query).toHaveBeenLastCalledWith(expect.any(String), [[4], ['2026-03-22']]);
+    expect(calendar.effective).toHaveBeenCalledWith(7);
   });
 });

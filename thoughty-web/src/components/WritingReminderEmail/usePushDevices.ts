@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import { createPushDevicesService, createWritingReminderEmailService, type PushDevices } from '../../services/api';
-import { browserTimeZone } from '../../utils/timeZone';
 import { hashEndpoint, pushRegistration, subscribeThisDevice, subscriptionPayload } from '../../utils/webPush';
 import { useOptInEmail } from '../OptInEmail/useOptInEmail';
 import { PUSH_DEVICES_QUERY_KEY, WRITING_REMINDER_EMAIL_QUERY_KEY } from './writingReminderQuery';
@@ -66,12 +65,14 @@ export function usePushDevices() {
   const store = useCallback((data: PushDevices) => queryClient.setQueryData(PUSH_DEVICES_QUERY_KEY, data), [queryClient]);
   const thisDevice = devices.data?.devices.find((device) => device.endpointHash === thisEndpointHash) ?? null;
 
-  /** The schedule the devices follow is the writing reminder's: saved once, with this browser's zone, before the first device. */
+  /**
+   * The schedule the devices follow is the writing reminder's: saved as it stands before a device is turned on, so it
+   * exists at the writer's hour, in their time zone, even when the email was never turned on.
+   */
   const ensureSchedule = useCallback(async (): Promise<string | null> => {
     const setting = reminder.setting.data;
     if (!setting) return 'writingReminderEmailLoadFailed';
-    if (setting.timeZone !== null) return null;
-    const saved = await reminder.save({ enabled: setting.enabled, deliveryHour: setting.deliveryHour, timeZone: browserTimeZone(), diaryId: setting.diaryId });
+    const saved = await reminder.save({ enabled: setting.enabled, deliveryHour: setting.deliveryHour, diaryId: setting.diaryId });
     return saved.data ? null : saved.error ?? 'writingReminderEmailSaveFailed';
   }, [reminder]);
 

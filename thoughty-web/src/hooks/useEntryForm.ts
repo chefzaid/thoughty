@@ -11,7 +11,7 @@ import { speechLanguage } from '../services/speech/speechProtocol';
 import { formatEntryDate } from '../utils/entryDate';
 import { cleanEntryTitle } from '../utils/entryTime';
 import { defaultTimeCapsule, isValidTimeCapsuleDate, type TimeCapsuleDraft } from '../utils/timeCapsule';
-import { browserTimeZone } from '../utils/timeZone';
+import { writersTimeZone } from '../utils/timeZone';
 import { storePlacedFiles } from '../utils/inlineImages';
 import { useApiServices } from './useApiServices';
 import { useEntryTagSuggestions } from './useEntryTagSuggestions';
@@ -214,7 +214,7 @@ export const useEntryForm = (
         format,
         diaryId: currentDiaryId,
         alsoInDiaryIds: alsoInDiaryIds.filter((id) => id !== currentDiaryId),
-        seal: timeCapsule ? { ...timeCapsule, timeZone: browserTimeZone() } : null,
+        seal: timeCapsule ? { ...timeCapsule, timeZone: writersTimeZone() } : null,
       });
 
       if (!result.success || !result.entryId) {

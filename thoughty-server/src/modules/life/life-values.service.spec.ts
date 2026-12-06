@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { LifeValuesService } from './life-values.service';
 import { happinessMetric, healthArea, repositoryDouble } from './life.test-helpers';
+import { calendarDouble } from '@/modules/writers-calendar/writers-calendar.test-helpers';
 
 describe('LifeValuesService', () => {
   let values: ReturnType<typeof repositoryDouble>;
@@ -14,7 +15,7 @@ describe('LifeValuesService', () => {
     metrics = { findOwn: jest.fn().mockResolvedValue(happinessMetric()) };
     counters = { counts: jest.fn().mockResolvedValue(new Map()), isCounted: jest.fn().mockResolvedValue(false) };
     const areas = { findOwn: jest.fn().mockResolvedValue(healthArea()) };
-    service = new LifeValuesService(values.repository as never, areas as never, metrics as never, counters as never);
+    service = new LifeValuesService(values.repository as never, areas as never, metrics as never, counters as never, calendarDouble() as never);
   });
 
   it('lists the area’s values named by their metric’s period, no data left out', async () => {

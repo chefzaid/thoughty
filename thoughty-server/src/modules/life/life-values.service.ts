@@ -9,6 +9,7 @@ import { LifeCountersService } from './life-counters';
 import { definitionOf, holdsNumbers, valueFits } from './life-metric-definition';
 import { LifeMetricsService } from './life-metrics.service';
 import { periodNameOf, periodStartOf } from './life-periods';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 
 interface StoredValueRow {
   metricId: number;
@@ -36,6 +37,7 @@ export class LifeValuesService {
     private readonly areas: LifeAreasService,
     private readonly metrics: LifeMetricsService,
     private readonly counters: LifeCountersService,
+    private readonly calendar: WritersCalendarService,
   ) {}
 
   /**
@@ -89,7 +91,7 @@ export class LifeValuesService {
 
   async set(userId: number, metricId: number, period: string, dto: SetLifeValueDto): Promise<LifeValueResponseDto> {
     const metric = await this.metrics.findOwn(userId, metricId);
-    const periodStart = periodStartOf(metric.frequency, period);
+    const periodStart = periodStartOf(metric.frequency, period, (await this.calendar.effective(userId)).weekStart);
     if (metric.archivedAt !== null) {
       throw apiError(ConflictException, 'LIFE_METRIC_ARCHIVED');
     }
@@ -125,7 +127,7 @@ export class LifeValuesService {
   /** Leaves the period without data, whether it had a value or not. */
   async clear(userId: number, metricId: number, period: string): Promise<{ success: boolean }> {
     const metric = await this.metrics.findOwn(userId, metricId);
-    const periodStart = periodStartOf(metric.frequency, period);
+    const periodStart = periodStartOf(metric.frequency, period, (await this.calendar.effective(userId)).weekStart);
     if (metric.archivedAt !== null) {
       throw apiError(ConflictException, 'LIFE_METRIC_ARCHIVED');
     }

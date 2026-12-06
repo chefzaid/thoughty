@@ -28,6 +28,7 @@ import { handleLifeRoutes } from "./mockApp.routes.life";
 import { handleCalendarEventRoutes } from "./mockApp.routes.calendar-events";
 import { handleOptInEmailRoutes } from "./mockApp.routes.opt-in-emails";
 import { handleDiaryReminderRoutes } from "./mockApp.routes.diary-reminders";
+import { handleWritersCalendarRoutes } from "./mockApp.routes.writers-calendar";
 import { handlePeopleRoutes } from "./mockApp.routes.people";
 import { handleTimeCapsuleRoutes } from "./mockApp.routes.time-capsules";
 import { handleRereadReminderRoutes } from "./mockApp.routes.reread-reminders";
@@ -353,7 +354,7 @@ export async function registerMockAppRoutes(page: Page, state: MockAppState) {
     if (await handleFeatureFlagRoutes(context)) {
       return;
     }
-    if (await handleConfigRoutes(context)) {
+    if (await handleWritersCalendarRoutes(context) || await handleConfigRoutes(context)) {
       return;
     }
     if (await handleAiCredentialRoutes(context)) {

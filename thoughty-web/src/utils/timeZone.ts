@@ -1,11 +1,7 @@
-/** The browser's IANA time zone, or UTC when it cannot tell. */
-export function browserTimeZone(): string {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-  } catch {
-    return 'UTC';
-  }
-}
+import { writersTimeZone } from './writersCalendar';
+
+/** The writer's IANA time zone: the one chosen in Profile, else this browser's (ADR 0030). */
+export { writersTimeZone };
 
 /** Every IANA time zone the browser knows, sorted, always including `current`. */
 export function timeZoneOptions(current: string): string[] {

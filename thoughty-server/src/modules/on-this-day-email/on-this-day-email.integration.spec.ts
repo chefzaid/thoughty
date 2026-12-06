@@ -16,6 +16,7 @@ import { createUnsubscribeToken } from './on-this-day-unsubscribe-token';
 import { timeCapsuleServiceOn } from '@/modules/time-capsules/time-capsules.test-helpers';
 import { rereadReminderServiceOn } from '@/modules/reread-reminders/reread-reminders.test-helpers';
 import { personDatesServiceOn } from '@/modules/people/person-dates.test-helpers';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 
 const SECRET = 'i'.repeat(48);
 // 07:00 UTC on 2026-10-27 is 08:00 in Paris, the default hour.
@@ -48,6 +49,7 @@ describePostgres('PostgreSQL On this day email', () => {
       dataSource.getRepository(Diary),
       dataSource.getRepository(User),
       emailService as never,
+      new WritersCalendarService(dataSource),
       nestConfig as never,
     );
     delivery = new OnThisDayDeliveryService(
@@ -75,7 +77,7 @@ describePostgres('PostgreSQL On this day email', () => {
   const optIn = async (userId: number, diaryId: number | null = null) => {
     jest.useFakeTimers({ now: new Date('2026-10-26T12:00:00Z'), doNotFake: ['nextTick', 'setImmediate'] });
     try {
-      return await settings.update(userId, { enabled: true, deliveryHour: 8, timeZone: 'Europe/Paris', diaryId });
+      return await settings.update(userId, { enabled: true, deliveryHour: 8, diaryId });
     } finally {
       jest.useRealTimers();
     }
@@ -112,7 +114,7 @@ describePostgres('PostgreSQL On this day email', () => {
 
     jest.useFakeTimers({ now: new Date('2026-10-27T09:00:00Z'), doNotFake: ['nextTick', 'setImmediate'] });
     try {
-      await settings.update(writerId, { enabled: true, deliveryHour: 21, timeZone: 'Europe/Paris', diaryId: null });
+      await settings.update(writerId, { enabled: true, deliveryHour: 21, diaryId: null });
     } finally {
       jest.useRealTimers();
     }

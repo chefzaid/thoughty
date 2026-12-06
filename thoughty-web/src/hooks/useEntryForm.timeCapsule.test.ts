@@ -3,7 +3,7 @@ import { act } from "@testing-library/react";
 import { renderHook } from "./hookTestUtils";
 import { useEntryForm } from "./useEntryActions";
 import { createEntriesServiceMock } from "./useEntryActions.test-helpers";
-import { browserTimeZone } from "../utils/timeZone";
+import { writersTimeZone } from "../utils/timeZone";
 
 vi.mock("../contexts/AuthContext", async () => (await import("./useEntryActions.test-helpers")).authContextMock());
 vi.mock("../services/api", async () => (await import("./useEntryActions.test-helpers")).apiModuleMock());
@@ -30,7 +30,7 @@ describe("useEntryForm time capsules", () => {
     });
 
     expect(createEntry).toHaveBeenCalledWith(expect.objectContaining({
-      seal: { opensOn: nextYear, openHour: 18, timeZone: browserTimeZone() },
+      seal: { opensOn: nextYear, openHour: 18, timeZone: writersTimeZone() },
     }));
     expect(result.current.timeCapsule).toBeNull();
   });

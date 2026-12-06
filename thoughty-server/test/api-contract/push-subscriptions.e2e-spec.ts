@@ -73,7 +73,7 @@ describeContract(
       const diaryId = await defaultDiaryId(context, alice);
       await call('PUT /api/writing-reminder-email', {
         as: alice,
-        json: { enabled: false, deliveryHour: 20, timeZone: 'Europe/Paris', diaryId },
+        json: { enabled: false, deliveryHour: 20, diaryId },
         status: 200,
       });
 

@@ -7,6 +7,7 @@ import type { DiaryGoalProgressDto } from './dto';
 import { ENTRY_WORDS_SQL } from './stats-sql';
 import { readableEntrySql } from '@/common/content-lock';
 import { entryDiaryIdsSql } from '@/common/entry-diaries';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 
 interface DayRow {
   diaryId: number | string;
@@ -23,6 +24,7 @@ export class StatsGoalService {
     private readonly diaryRepository: Repository<Diary>,
     @InjectRepository(Entry)
     private readonly entryRepository: Repository<Entry>,
+    private readonly calendar: WritersCalendarService,
   ) {}
 
   /** The one diary's goal when `diaryId` is set, otherwise every diary's that has one, in diary order. */
@@ -32,6 +34,7 @@ export class StatsGoalService {
       order: { position: 'ASC', createdAt: 'ASC' },
     });
     if (diaries.length === 0) return [];
+    const { weekStart } = await this.calendar.effective(userId);
 
     // Each diary counts the entries homed or shown in it, so one entry moves the goal of each of its diaries (ADR 0027)
     const rows = (await this.entryRepository.query(
@@ -60,7 +63,7 @@ export class StatsGoalService {
         diaryIcon: diary.icon,
         goalType: diary.goalType,
         goalTarget: diary.goalTarget,
-        ...measureDiaryGoal(diary.goalType, diary.goalTarget, daysByDiary.get(diary.id) ?? new Map(), today),
+        ...measureDiaryGoal(diary.goalType, diary.goalTarget, daysByDiary.get(diary.id) ?? new Map(), today, weekStart),
       }];
     });
   }

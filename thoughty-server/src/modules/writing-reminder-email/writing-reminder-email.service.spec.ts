@@ -2,11 +2,11 @@ import { NotFoundException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { WritingReminderEmailController } from './writing-reminder-email.controller';
 import { WritingReminderEmailService } from './writing-reminder-email.service';
+import { calendarDouble } from '@/modules/writers-calendar/writers-calendar.test-helpers';
 
 describe('WritingReminderEmailService', () => {
   let settingRepository: { findOne: jest.Mock; upsert: jest.Mock };
   let diaryRepository: { exists: jest.Mock };
-  let diaryReminders: { followTimeZone: jest.Mock };
   let service: WritingReminderEmailService;
 
   beforeEach(() => {
@@ -19,7 +19,7 @@ describe('WritingReminderEmailService', () => {
       diaryRepository as never,
       { findOne: jest.fn().mockResolvedValue({ id: 3, email: 'writer@example.com', emailVerified: true }) } as never,
       { isConfigured: jest.fn().mockReturnValue(true) } as never,
-      (diaryReminders = { followTimeZone: jest.fn().mockResolvedValue(undefined) }) as never,
+      calendarDouble() as never,
     );
   });
 
@@ -29,7 +29,7 @@ describe('WritingReminderEmailService', () => {
     await expect(service.get(3)).resolves.toEqual({
       enabled: false,
       deliveryHour: 20,
-      timeZone: null,
+      timeZone: 'Europe/Paris',
       diaryId: null,
       nextSendAt: null,
       emailAvailable: true,
@@ -37,26 +37,23 @@ describe('WritingReminderEmailService', () => {
   });
 
   it('schedules the next time the chosen local hour comes round: today if it is still ahead, else tomorrow', async () => {
-    await service.update(3, { enabled: true, deliveryHour: 20, timeZone: 'Europe/Paris', diaryId: 4 });
+    await service.update(3, { enabled: true, deliveryHour: 20, diaryId: 4 });
     expect(settingRepository.upsert).toHaveBeenLastCalledWith(
       { userId: 3, enabled: true, deliveryHour: 20, timeZone: 'Europe/Paris', diaryId: 4, nextSendAt: new Date('2026-11-22T19:00:00Z') },
       ['userId'],
     );
 
-    await service.update(3, { enabled: true, deliveryHour: 9, timeZone: 'Europe/Paris', diaryId: null });
+    await service.update(3, { enabled: true, deliveryHour: 9, diaryId: null });
     expect(settingRepository.upsert).toHaveBeenLastCalledWith(
       expect.objectContaining({ deliveryHour: 9, diaryId: null, nextSendAt: new Date('2026-11-23T08:00:00Z') }),
       ['userId'],
     );
-    // The diaries' own reminders keep the account reminder's zone
-    expect(diaryReminders.followTimeZone).toHaveBeenLastCalledWith(3, 'Europe/Paris');
   });
 
   it('refuses another writer’s diary', async () => {
     diaryRepository.exists.mockResolvedValue(false);
-    await expectApiError(service.update(3, { enabled: true, deliveryHour: 20, timeZone: 'UTC', diaryId: 99 }), NotFoundException, 'DIARY_NOT_FOUND');
+    await expectApiError(service.update(3, { enabled: true, deliveryHour: 20, diaryId: 99 }), NotFoundException, 'DIARY_NOT_FOUND');
     expect(settingRepository.upsert).not.toHaveBeenCalled();
-    expect(diaryReminders.followTimeZone).not.toHaveBeenCalled();
   });
 });
 
@@ -70,7 +67,7 @@ describe('WritingReminderEmailController', () => {
     await expect(controller.get(user)).resolves.toBe(settings);
     expect(service.get).toHaveBeenCalledWith(3);
 
-    const dto = { enabled: true, deliveryHour: 20, timeZone: 'UTC', diaryId: null };
+    const dto = { enabled: true, deliveryHour: 20, diaryId: null };
     await expect(controller.update(user, dto)).resolves.toBe(settings);
     expect(service.update).toHaveBeenCalledWith(3, dto);
   });

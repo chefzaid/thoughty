@@ -6,6 +6,7 @@ import { apiError } from '@/common/errors';
 import { Diary, OnThisDayEmail, User } from '@/database/entities';
 import { getUnsubscribeSecret } from '@/modules/auth/auth-secrets';
 import { EmailService } from '@/modules/auth/services/email.service';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 import { OptInEmailSettingsService } from '@/modules/opt-in-email/opt-in-email-settings.service';
 import { ON_THIS_DAY_SCHEDULE } from './on-this-day-schedule';
 import { verifyUnsubscribeToken } from './on-this-day-unsubscribe-token';
@@ -23,9 +24,10 @@ export class OnThisDayEmailService extends OptInEmailSettingsService {
     @InjectRepository(User)
     userRepository: Repository<User>,
     emailService: EmailService,
+    calendar: WritersCalendarService,
     nestConfigService: NestConfigService,
   ) {
-    super(settingRepository, diaryRepository, userRepository, emailService, ON_THIS_DAY_SCHEDULE);
+    super(settingRepository, diaryRepository, userRepository, emailService, ON_THIS_DAY_SCHEDULE, calendar);
     this.unsubscribeSecret = getUnsubscribeSecret(nestConfigService);
   }
 

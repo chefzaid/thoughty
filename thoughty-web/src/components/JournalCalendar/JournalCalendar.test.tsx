@@ -8,6 +8,7 @@ import { createTestQueryClient } from '../../test/queryClient';
 import type { CalendarMonth } from '../../utils/calendarMonth';
 import { getTranslation } from '../../utils/translations';
 import JournalCalendar from './JournalCalendar';
+import { setWritersCalendar } from '../../utils/writersCalendar';
 
 const calendarService = vi.hoisted(() => ({ fetchMonth: vi.fn() }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({
@@ -90,6 +91,17 @@ describe('JournalCalendar', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.clearAllMocks();
+  });
+
+  it('starts the weeks on the writer’s first day of the week', () => {
+    setWritersCalendar({ timeZone: 'America/New_York', weekStart: 'sunday' });
+    renderCalendar();
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'SunSunday', 'MonMonday', 'TueTuesday', 'WedWednesday', 'ThuThursday', 'FriFriday', 'SatSaturday',
+    ]);
+    // October 2026 starts on a Thursday: four blank days before it
+    const firstRow = screen.getAllByRole('row')[1]!;
+    expect(within(firstRow).getAllByRole('gridcell').slice(0, 5).map((cell) => cell.getAttribute('aria-label'))).toEqual([null, null, null, null, expect.stringMatching(/^Thursday, October 1, 2026/)]);
   });
 
   it("shows this month's days from Monday with their entries, today marked", async () => {

@@ -1,4 +1,5 @@
 import type { LifeMetricFrequency } from '@/database/entities';
+import { addDays, type WeekStart, weekStartOf } from '@/modules/writers-calendar/writers-calendar';
 
 /** The first and last days (`YYYY-MM-DD`) of a period. */
 export interface PeriodDays {
@@ -16,10 +17,10 @@ const pad = (value: number) => String(value).padStart(2, '0');
 const isoDay = (date: Date) => date.toISOString().slice(0, 10);
 
 /**
- * The period of a frequency that holds `day`, in the writer's own calendar: the day itself, its week (Monday to Sunday,
- * as weeks start until the profile has a week start), its month, quarter or year.
+ * The period of a frequency that holds `day`, in the writer's own calendar: the day itself, its week (from the writer's
+ * week start), its month, quarter or year.
  */
-export function periodAround(frequency: LifeMetricFrequency, day: string): PeriodDays {
+export function periodAround(frequency: LifeMetricFrequency, day: string, weekStart: WeekStart): PeriodDays {
   const year = Number(day.slice(0, 4));
   const month = Number(day.slice(5, 7));
   const monthsEnd = (last: number) => isoDay(new Date(Date.UTC(year, last, 0)));
@@ -27,11 +28,8 @@ export function periodAround(frequency: LifeMetricFrequency, day: string): Perio
     case 'day':
       return { start: day, last: day };
     case 'week': {
-      const date = new Date(`${day}T00:00:00Z`);
-      date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
-      const start = isoDay(date);
-      date.setUTCDate(date.getUTCDate() + 6);
-      return { start, last: isoDay(date) };
+      const start = weekStartOf(day, weekStart);
+      return { start, last: addDays(start, 6) };
     }
     case 'month':
       return { start: `${year}-${pad(month)}-01`, last: monthsEnd(month) };
@@ -66,11 +64,11 @@ export interface CheckInMetric {
 /**
  * What the check-in reminder asks for on `day`: each metric whose period ends that day, is tracked, and has no value
  * yet (`recorded` holds `metricId:periodStart` of the values there are). A daily metric is due every day, a weekly one
- * on Sunday, a monthly one on the month's last day, and so on.
+ * on the last day of the writer's week (Sunday for weeks from Monday), a monthly one on the month's last day, and so on.
  */
-export function dueOn(day: string, metrics: readonly CheckInMetric[], recorded: ReadonlySet<string>): CheckInMetric[] {
+export function dueOn(day: string, metrics: readonly CheckInMetric[], recorded: ReadonlySet<string>, weekStart: WeekStart): CheckInMetric[] {
   return metrics.filter((metric) => {
-    const period = periodAround(metric.frequency, day);
+    const period = periodAround(metric.frequency, day, weekStart);
     return period.last === day
       && periodTracked(period, trackedRange(metric.area, metric.own))
       && !recorded.has(`${metric.id}:${period.start}`);

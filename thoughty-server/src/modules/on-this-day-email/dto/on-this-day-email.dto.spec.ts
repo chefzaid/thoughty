@@ -2,23 +2,24 @@ import { invalidPropertiesLikeApi, parseLikeApi } from '@/common/validation/dto-
 import { UnsubscribeOnThisDayEmailQueryDto, UpdateOnThisDayEmailDto } from './on-this-day-email.dto';
 
 describe('On this day email DTOs', () => {
-  it('accepts a whole hour of the day, a zone, and a diary or all of them', async () => {
-    const valid = { enabled: true, deliveryHour: 0, timeZone: 'Europe/Paris', diaryId: null };
+  it('accepts a whole hour of the day and a diary or all of them', async () => {
+    const valid = { enabled: true, deliveryHour: 0, diaryId: null };
     expect(await invalidPropertiesLikeApi(UpdateOnThisDayEmailDto, valid)).toEqual([]);
     expect(await invalidPropertiesLikeApi(UpdateOnThisDayEmailDto, { ...valid, deliveryHour: 23, diaryId: 4 })).toEqual([]);
     await expect(parseLikeApi(UpdateOnThisDayEmailDto, { ...valid, deliveryHour: '7', diaryId: '4' })).resolves.toMatchObject({ deliveryHour: 7, diaryId: 4 });
   });
 
-  it('refuses hours outside the day, a missing switch, long zones, and bad diaries', async () => {
-    const valid = { enabled: true, deliveryHour: 8, timeZone: 'UTC', diaryId: null };
+  it('refuses hours outside the day, a missing switch, a zone of its own, and bad diaries', async () => {
+    const valid = { enabled: true, deliveryHour: 8, diaryId: null };
     expect(await invalidPropertiesLikeApi(UpdateOnThisDayEmailDto, { ...valid, deliveryHour: 24 })).toEqual(['deliveryHour']);
     expect(await invalidPropertiesLikeApi(UpdateOnThisDayEmailDto, { ...valid, deliveryHour: 7.5 })).toEqual(['deliveryHour']);
     expect(await invalidPropertiesLikeApi(UpdateOnThisDayEmailDto, { ...valid, enabled: 'yes' })).toEqual(['enabled']);
-    expect(await invalidPropertiesLikeApi(UpdateOnThisDayEmailDto, { ...valid, timeZone: 'x'.repeat(65) })).toEqual(['timeZone']);
+    // The email follows the writer's time zone (ADR 0030)
+    expect(await invalidPropertiesLikeApi(UpdateOnThisDayEmailDto, { ...valid, timeZone: 'UTC' })).toEqual(['timeZone']);
     expect(await invalidPropertiesLikeApi(UpdateOnThisDayEmailDto, { ...valid, diaryId: 0 })).toEqual(['diaryId']);
     expect(await invalidPropertiesLikeApi(UpdateOnThisDayEmailDto, { ...valid, deliveryHour: '', diaryId: '' })).toEqual(['deliveryHour', 'diaryId']);
-    expect(await invalidPropertiesLikeApi(UpdateOnThisDayEmailDto, { ...valid, deliveryHour: true, timeZone: 3 })).toEqual(['deliveryHour', 'timeZone']);
-    expect(await invalidPropertiesLikeApi(UpdateOnThisDayEmailDto, { enabled: true, deliveryHour: 8, timeZone: 'UTC' })).toEqual(['diaryId']);
+    expect(await invalidPropertiesLikeApi(UpdateOnThisDayEmailDto, { ...valid, deliveryHour: true })).toEqual(['deliveryHour']);
+    expect(await invalidPropertiesLikeApi(UpdateOnThisDayEmailDto, { enabled: true, deliveryHour: 8 })).toEqual(['diaryId']);
   });
 
   it('takes the unsubscribe token as a short string', async () => {

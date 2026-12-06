@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { hideLockedEntriesSql } from '@/common/content-lock';
 import { apiError } from '@/common/errors';
 import { LifeMetric, type LifeMetricFrequency, type LifeMetricType } from '@/database/entities';
+import { ISO_DAY_OF, WritersCalendarService, weekStartSql } from '@/modules/writers-calendar';
 import type { CreateLifeMetricDto, UpdateLifeMetricDto } from './dto';
 
 /** What a counter counts the entries of: tags, people and groups of people. */
@@ -21,6 +22,13 @@ interface SqlRunner {
  * The entries a counter counts: the writer's own, out of the recycle bin, no sealed time capsule and, unless the request
  * is unlocked, no locked entry (as Stats counts them). `$1` is the writer; the caller joins it as `e`.
  */
+/**
+ * The first day of the period of frequency `frequency` (SQL) holding the entry `e`: a week from the writer's week start
+ * (the ISO day number in `isoStart`), any other period as `date_trunc` cuts it.
+ */
+const entryPeriodSql = (frequency: string, isoStart: string) =>
+  `(CASE WHEN ${frequency} = 'week' THEN ${weekStartSql('e.date', isoStart)} ELSE date_trunc(${frequency}, e.date::timestamp)::date END)`;
+
 const countedEntriesSql = (userId: number) => `e.user_id = $1 AND e.deleted_at IS NULL AND e.sealed_until IS NULL${hideLockedEntriesSql(userId)}`;
 
 /** Whether an entry `e` is one a counter `m` counts: it carries one of its tags, or mentions one of its people or groups. */
@@ -82,6 +90,7 @@ export class LifeCountersService {
   constructor(
     @InjectRepository(LifeMetric)
     private readonly metricRepository: Repository<LifeMetric>,
+    private readonly calendar: WritersCalendarService,
   ) {}
 
   /**
@@ -91,14 +100,15 @@ export class LifeCountersService {
   async counts(userId: number, metricIds: readonly number[]): Promise<Map<number, Map<string, number>>> {
     const counts = new Map<number, Map<string, number>>();
     if (metricIds.length === 0) return counts;
+    const { weekStart } = await this.calendar.effective(userId);
     const rows = (await this.metricRepository.query(
-      `SELECT m.id AS "metricId", to_char(date_trunc(m.frequency, e.date::timestamp), 'YYYY-MM-DD') AS "periodStart",
+      `SELECT m.id AS "metricId", to_char(${entryPeriodSql('m.frequency', '$3')}, 'YYYY-MM-DD') AS "periodStart",
               (COUNT(*) FILTER (WHERE ${MATCHES_SQL}))::int AS count
          FROM life_metrics m
          JOIN entries e ON ${countedEntriesSql(userId)}
         WHERE m.id = ANY($2::int[]) AND m.type = 'counter'
         GROUP BY m.id, 2`,
-      [userId, metricIds],
+      [userId, metricIds, ISO_DAY_OF[weekStart]],
     )) as { metricId: number; periodStart: string; count: number }[];
     for (const row of rows) {
       const own = counts.get(row.metricId) ?? new Map<string, number>();
@@ -110,12 +120,13 @@ export class LifeCountersService {
 
   /** Whether the writer wrote an entry in the period of `frequency` starting on `periodStart`, so a counter counts it. */
   async isCounted(userId: number, frequency: LifeMetricFrequency, periodStart: string): Promise<boolean> {
+    const { weekStart } = await this.calendar.effective(userId);
     const [{ counted }] = (await this.metricRepository.query(
       `SELECT EXISTS (
          SELECT 1 FROM entries e
-          WHERE ${countedEntriesSql(userId)} AND date_trunc($2, e.date::timestamp) = $3::date::timestamp
+          WHERE ${countedEntriesSql(userId)} AND ${entryPeriodSql('$2::text', '$4')} = $3::date
        ) AS counted`,
-      [userId, frequency, periodStart],
+      [userId, frequency, periodStart, ISO_DAY_OF[weekStart]],
     )) as { counted: boolean }[];
     return counted;
   }

@@ -1,14 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import type { AuthFetchFunction, OptInEmailChanges, OptInEmailService, OptInEmailSettings } from '../../services/api';
 import type { Diary, TranslationFunction } from '../../types';
-import { browserTimeZone, DELIVERY_HOURS, formatDeliveryHour, timeZoneOptions } from '../../utils/timeZone';
+import { DELIVERY_HOURS, formatDeliveryHour } from '../../utils/timeZone';
 import type { Language } from '../../utils/translations';
 import SettingSwitch from '../ProfilePage/SettingSwitch';
 import { useOptInEmail } from './useOptInEmail';
 import './OptInEmailSection.css';
 
-/** The translation keys for what differs between opt-in emails; the hour, zone and diary fields are shared. */
+/** The translation keys for what differs between opt-in emails; the hour and diary fields are shared. */
 export interface OptInEmailCopyKeys {
   readonly title: string;
   readonly intro: string;
@@ -37,7 +37,7 @@ export interface OptInEmailSectionProps {
   readonly language: Language;
   readonly t: TranslationFunction;
   /**
-   * Shown with the hour, zone and diary when something else follows them too (the writing reminder's devices),
+   * Shown with the hour and diary when something else follows them too (the writing reminder's devices),
    * which then stay on screen with the email off.
    */
   readonly scheduleNote?: string | null;
@@ -47,19 +47,15 @@ function formatNextSend(iso: string, timeZone: string, language: Language): stri
   return new Intl.DateTimeFormat(language, { dateStyle: 'full', timeStyle: 'short', timeZone }).format(new Date(iso));
 }
 
-/** The settings a save sends: what is stored, with the browser's zone until one is saved. */
+/** The settings a save sends: what is stored. */
 function toChanges(setting: OptInEmailSettings): OptInEmailChanges {
-  return {
-    enabled: setting.enabled,
-    deliveryHour: setting.deliveryHour,
-    timeZone: setting.timeZone ?? browserTimeZone(),
-    diaryId: setting.diaryId,
-  };
+  return { enabled: setting.enabled, deliveryHour: setting.deliveryHour, diaryId: setting.diaryId };
 }
 
 /**
- * A profile section for one opt-in email: on or off, the local hour and zone it arrives in, and the
- * diary it reads. Each change is saved at once, apart from the profile's own settings.
+ * A profile section for one opt-in email: on or off, the local hour it arrives at (in the writer's time zone, set
+ * under Time and calendar; ADR 0030), and the diary it reads. Each change is saved at once, apart from the profile's
+ * own settings.
  */
 function OptInEmailSection({ sectionId, switchName, queryKey, createService, copy, diaries, isDark, language, t, scheduleNote = null }: OptInEmailSectionProps) {
   const { setting, save } = useOptInEmail(queryKey, createService, copy.loadFailed);
@@ -68,7 +64,6 @@ function OptInEmailSection({ sectionId, switchName, queryKey, createService, cop
   const [saving, setSaving] = useState(false);
   const theme = isDark ? 'dark' : 'light';
   const current = setting.data ? toChanges(setting.data) : null;
-  const zones = useMemo(() => timeZoneOptions(current?.timeZone ?? browserTimeZone()), [current?.timeZone]);
 
   const apply = async (changes: Partial<OptInEmailChanges>) => {
     if (!current) return;
@@ -129,18 +124,7 @@ function OptInEmailSection({ sectionId, switchName, queryKey, createService, cop
                     {DELIVERY_HOURS.map((hour) => <option key={hour} value={hour}>{formatDeliveryHour(hour, language)}</option>)}
                   </select>
                 </div>
-                <div className="setting-row">
-                  <label className="setting-label" htmlFor={`${sectionId}-zone`}>{t('optInEmailTimeZone')}</label>
-                  <select
-                    id={`${sectionId}-zone`}
-                    className={`setting-select ${theme}`}
-                    value={current.timeZone}
-                    disabled={saving}
-                    onChange={(event) => void apply({ timeZone: event.target.value })}
-                  >
-                    {zones.map((zone) => <option key={zone} value={zone}>{zone.replaceAll('_', ' ')}</option>)}
-                  </select>
-                </div>
+                <p className="opt-in-email-muted">{t('reminderTimeZoneNote', { zone: setting.data.timeZone.replaceAll('_', ' ') })}</p>
                 <div className="setting-row">
                   <label className="setting-label" htmlFor={`${sectionId}-diary`}>{t('optInEmailDiary')}</label>
                   <select
@@ -156,7 +140,7 @@ function OptInEmailSection({ sectionId, switchName, queryKey, createService, cop
                 </div>
                 {setting.data.nextSendAt && (
                   <p className="opt-in-email-muted">
-                    {t(copy.next, { date: formatNextSend(setting.data.nextSendAt, current.timeZone, language) })}
+                    {t(copy.next, { date: formatNextSend(setting.data.nextSendAt, setting.data.timeZone, language) })}
                   </p>
                 )}
                 <p className="opt-in-email-muted">{t(copy.privacy)}</p>

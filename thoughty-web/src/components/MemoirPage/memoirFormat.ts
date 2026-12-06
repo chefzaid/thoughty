@@ -17,7 +17,7 @@ export function formatMemoirDay(day: string, language: MemoirLanguage): string {
   return new Intl.DateTimeFormat(language, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`));
 }
 
-export { browserTimeZone } from '../../utils/timeZone';
+export { writersTimeZone } from '../../utils/timeZone';
 
 /** Today's date (`YYYY-MM-DD`) in the memoir's time zone, the day an answer is dated; the browser's day when the zone is unknown. */
 export function todayIn(timeZone: string, now = new Date()): string {

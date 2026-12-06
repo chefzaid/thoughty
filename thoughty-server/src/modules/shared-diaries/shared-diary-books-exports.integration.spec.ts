@@ -32,6 +32,7 @@ import { DiaryInvitesService } from './diary-invites.service';
 import { DiaryMembersService } from './diary-members.service';
 import { sharedDiaryAccessOn } from './shared-diaries.test-helpers';
 import { importDiaryLinksOn } from '@/modules/io/import-diary-links.test-helpers';
+import { WritersCalendarService } from '@/modules/writers-calendar';
 
 const DAY = '2026-11-20';
 
@@ -120,7 +121,7 @@ describePostgres('PostgreSQL books, exports and stats of a shared diary', () => 
       { analyze: jest.fn().mockResolvedValue(null) } as never,
       new StatsCorrelationService(entries),
       new StatsMoodService(entries),
-      new StatsGoalService(dataSource.getRepository(Diary), entries),
+      new StatsGoalService(dataSource.getRepository(Diary), entries, new WritersCalendarService(dataSource)),
       new StatsWritingTimesService(entries),
       new StatsRecordsService(entries),
       new StatsTopWordsService(entries),

@@ -106,7 +106,7 @@ const article: HelpArticle = {
     {
       heading: 'Rellena la cuadrícula',
       paragraphs: [
-        'Cada indicador tiene una cuadrícula que sigue su frecuencia. Los indicadores diarios comparten una cuadrícula de un mes, una fila por día, con botones para ir al mes anterior o siguiente. Un indicador semanal tiene una fila por año y una columna por semana (las semanas empiezan el lunes); uno mensual una columna por mes; uno trimestral una columna por trimestre. Los indicadores anuales comparten una fila de años. Escribe un valor y pasa a otra celda para guardarlo.',
+        'Cada indicador tiene una cuadrícula que sigue su frecuencia. Los indicadores diarios comparten una cuadrícula de un mes, una fila por día, con botones para ir al mes anterior o siguiente. Un indicador semanal tiene una fila por año y una columna por semana (las semanas empiezan tu primer día de la semana, el lunes salvo que tú o tu dispositivo digáis otra cosa, en **Perfil** › **Hora y calendario**); uno mensual una columna por mes; uno trimestral una columna por trimestre. Los indicadores anuales comparten una fila de años. Escribe un valor y pasa a otra celda para guardarlo.',
         'Escribe un número para una puntuación, un número o una duración: una duración en horas también admite horas y minutos, como `7:30` o `7h30`. Para los demás tipos, escribe la palabra, su comienzo o su número en la lista bajo la cuadrícula: `sí` o `no`, `a menudo`, `2` para la segunda opción, o el signo de una tendencia, `--`, `-`, `=`, `+` o `++`. Un texto admite hasta 500 caracteres.',
         'Deja una celda vacía cuando no haya datos: no es cero. Escribe `n/a` cuando el periodo no aplique, como un indicador de trabajo en un mes sin empleo.',
         'Muévete entre celdas con las flechas. Intro guarda y baja, y Escape vuelve a lo guardado. Un valor que no encaja se queda en su celda, marcado, con el motivo debajo de la cuadrícula.',
@@ -239,8 +239,8 @@ const article: HelpArticle = {
     {
       heading: 'Recibir un recordatorio del repaso',
       paragraphs: [
-        'Al final del repaso, en **Recordatorio**, marca **Por correo**, **En mis dispositivos con recordatorios activados**, o ambos, y elige la hora y la zona horaria.',
-        'El recordatorio solo llega un día en que termina un periodo que sigues sin su valor: cada día para un indicador diario, el domingo para uno semanal, el último día del mes para uno mensual. En modo discreto, omite cuántos valores esperan. Un dispositivo lo recibe una vez activados allí los recordatorios en **Perfil**.',
+        'Al final del repaso, en **Recordatorio**, marca **Por correo**, **En mis dispositivos con recordatorios activados**, o ambos, y elige la hora. Llega a esa hora en tu zona horaria, configurada en **Perfil** › **Hora y calendario**.',
+        'El recordatorio solo llega un día en que termina un periodo que sigues sin su valor: cada día para un indicador diario, el último día de tu semana para uno semanal, el último día del mes para uno mensual. En modo discreto, omite cuántos valores esperan. Un dispositivo lo recibe una vez activados allí los recordatorios en **Perfil**.',
       ],
     },
     {

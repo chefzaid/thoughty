@@ -17,7 +17,7 @@ const TRANSPOSED_KEYS: Readonly<Record<string, string>> = {
 
 /**
  * The day the heatmap's active cell moves to for a key: arrows by a week or a day, Home and End to the
- * week's Monday and Sunday (with Ctrl, the map's first and last day), Page Up and Page Down by a month
+ * week's first and last days (with Ctrl, the map's first and last day), Page Up and Page Down by a month
  * (with Shift, a year), kept between `first` and `last`. Null for any other key.
  */
 export function moveHeatmapFocus(

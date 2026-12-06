@@ -12,14 +12,14 @@ const service = vi.hoisted(() => ({ get: vi.fn(), save: vi.fn() }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service }));
 vi.mock('../../utils/timeZone', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../utils/timeZone')>()),
-  browserTimeZone: () => 'Europe/Paris',
+  writersTimeZone: () => 'Europe/Paris',
   timeZoneOptions: (current: string) => [...new Set(['America/New_York', 'Europe/Paris', 'UTC', current])].sort(),
 }));
 
 const settings = (overrides: Partial<OnThisDayEmailSettings> = {}): OnThisDayEmailSettings => ({
   enabled: false,
   deliveryHour: 8,
-  timeZone: null,
+  timeZone: 'Europe/Paris',
   diaryId: null,
   nextSendAt: null,
   emailAvailable: true,
@@ -47,7 +47,7 @@ describe('OnThisDayEmailSection', () => {
 
   afterEach(() => vi.clearAllMocks());
 
-  it('is off by default and turns on with the browser’s time zone', async () => {
+  it('is off by default and turns on in the writer’s time zone', async () => {
     renderSection();
 
     const toggle = await screen.findByRole('switch', { name: 'Email me “On this day”' });
@@ -57,24 +57,26 @@ describe('OnThisDayEmailSection', () => {
 
     fireEvent.click(toggle);
 
-    await waitFor(() => expect(service.save).toHaveBeenCalledWith({ enabled: true, deliveryHour: 8, timeZone: 'Europe/Paris', diaryId: null }));
+    await waitFor(() => expect(service.save).toHaveBeenCalledWith({ enabled: true, deliveryHour: 8, diaryId: null }));
     expect(await screen.findByText('“On this day” emails are on.')).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Email me “On this day”' })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByLabelText('Time zone')).toHaveValue('Europe/Paris');
+    expect(screen.queryByLabelText('Time zone')).not.toBeInTheDocument();
+    expect(screen.getByText('Times are in your time zone, Europe/Paris, set in Profile under Time and calendar.')).toBeInTheDocument();
     expect(screen.getByText(/^Next possible email: .*2026/)).toBeInTheDocument();
     expect(screen.getByText(/never more than their title and first 200 characters/)).toBeInTheDocument();
   });
 
-  it('saves the hour, time zone and diary as each one changes', async () => {
-    service.get.mockResolvedValue({ data: settings({ enabled: true, timeZone: 'UTC', nextSendAt: '2026-10-28T08:00:00.000Z' }), error: null });
+  it('saves the hour and diary as each one changes', async () => {
+    service.get.mockResolvedValue({ data: settings({ enabled: true, timeZone: 'America/New_York', nextSendAt: '2026-10-28T08:00:00.000Z' }), error: null });
     renderSection();
 
+    // The hour is read in the writer's zone, and so is the next send
+    expect(await screen.findByText(/Times are in your time zone, America\/New York/)).toBeInTheDocument();
+    expect(screen.getByText(/^Next possible email: Wednesday, October 28, 2026 at 4:00/)).toBeInTheDocument();
     fireEvent.change(await screen.findByLabelText('Delivery time'), { target: { value: '21' } });
-    await waitFor(() => expect(service.save).toHaveBeenLastCalledWith({ enabled: true, deliveryHour: 21, timeZone: 'UTC', diaryId: null }));
+    await waitFor(() => expect(service.save).toHaveBeenLastCalledWith({ enabled: true, deliveryHour: 21, diaryId: null }));
     expect(await screen.findByText('“On this day” email settings saved.')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText('Time zone'), { target: { value: 'America/New_York' } });
-    await waitFor(() => expect(service.save).toHaveBeenLastCalledWith(expect.objectContaining({ deliveryHour: 21, timeZone: 'America/New_York' })));
 
     const diary = screen.getByLabelText('Diary');
     expect(diary).toHaveDisplayValue('All diaries');

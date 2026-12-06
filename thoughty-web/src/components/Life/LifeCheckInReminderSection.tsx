@@ -1,17 +1,16 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useState } from 'react';
 
 import type { LifeCheckInReminder, LifeCheckInReminderChanges } from '../../services/api';
 import type { TranslationFunction } from '../../types';
-import { browserTimeZone, DELIVERY_HOURS, formatDeliveryHour, timeZoneOptions } from '../../utils/timeZone';
+import { DELIVERY_HOURS, formatDeliveryHour } from '../../utils/timeZone';
 import type { Language } from '../../utils/translations';
 import { useLifeCheckInReminder } from './useLifeLinks';
 
-/** The settings a save sends: what is stored, with the browser's zone until one is saved. */
+/** The settings a save sends: what is stored. */
 const toChanges = (setting: LifeCheckInReminder): LifeCheckInReminderChanges => ({
   enabled: setting.enabled,
   push: setting.push,
   deliveryHour: setting.deliveryHour,
-  timeZone: setting.timeZone ?? browserTimeZone(),
 });
 
 interface LifeCheckInReminderSectionProps {
@@ -21,7 +20,8 @@ interface LifeCheckInReminderSectionProps {
 
 /**
  * The check-in reminder (ADR 0029 › Links and check-ins): by email, on the writer's devices with reminders on, or both, at
- * a local hour, only on days a tracked period ends without its values. Each change is saved at once.
+ * an hour of the writer's time zone (Profile › Time and calendar; ADR 0030), only on days a tracked period ends without
+ * its values. Each change is saved at once.
  */
 function LifeCheckInReminderSection({ language, t }: LifeCheckInReminderSectionProps) {
   const { setting, save } = useLifeCheckInReminder();
@@ -30,7 +30,6 @@ function LifeCheckInReminderSection({ language, t }: LifeCheckInReminderSectionP
   const [saving, setSaving] = useState(false);
   const id = useId();
   const current = setting.data ? toChanges(setting.data) : null;
-  const zones = useMemo(() => timeZoneOptions(current?.timeZone ?? browserTimeZone()), [current?.timeZone]);
 
   const apply = async (changes: Partial<LifeCheckInReminderChanges>) => {
     if (!current || saving) return;
@@ -45,8 +44,8 @@ function LifeCheckInReminderSection({ language, t }: LifeCheckInReminderSectionP
     setStatus(t(result.data.enabled || result.data.push ? 'lifeCheckInReminderOn' : 'lifeCheckInReminderOff'));
   };
 
-  const next = setting.data?.nextSendAt && current
-    ? new Intl.DateTimeFormat(language, { dateStyle: 'full', timeStyle: 'short', timeZone: current.timeZone }).format(new Date(setting.data.nextSendAt))
+  const next = setting.data?.nextSendAt
+    ? new Intl.DateTimeFormat(language, { dateStyle: 'full', timeStyle: 'short', timeZone: setting.data.timeZone }).format(new Date(setting.data.nextSendAt))
     : null;
 
   return (
@@ -76,14 +75,9 @@ function LifeCheckInReminderSection({ language, t }: LifeCheckInReminderSectionP
                   {DELIVERY_HOURS.map((hour) => <option key={hour} value={hour}>{formatDeliveryHour(hour, language)}</option>)}
                 </select>
               </label>
-              <label className="life-field" htmlFor={`${id}-zone`}>
-                <span>{t('optInEmailTimeZone')}</span>
-                <select id={`${id}-zone`} className="life-input" value={current.timeZone} disabled={saving} onChange={(event) => void apply({ timeZone: event.target.value })}>
-                  {zones.map((zone) => <option key={zone} value={zone}>{zone.replaceAll('_', ' ')}</option>)}
-                </select>
-              </label>
             </div>
           )}
+          {(current.enabled || current.push) && <p className="life-muted">{t('reminderTimeZoneNote', { zone: setting.data.timeZone.replaceAll('_', ' ') })}</p>}
           {next && <p className="life-muted">{t('lifeCheckInReminderNext', { date: next })}</p>}
         </div>
       )}

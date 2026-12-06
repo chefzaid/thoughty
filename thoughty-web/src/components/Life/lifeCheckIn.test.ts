@@ -4,6 +4,7 @@ import type { LifeCheckIn } from '../../services/api';
 import { area, metric } from './life.test-helpers';
 import { checkInKey, checkInPlan, EARLIER_PERIODS_SHOWN, lastPeriodValues, parseAreaTags } from './lifeCheckIn';
 import { shiftPeriod } from './lifeSequence';
+import { setWritersCalendar } from '../../utils/writersCalendar';
 
 const happiness = metric({ id: 6, name: 'Happiness', frequency: 'month' });
 const sleep = metric({ id: 7, name: 'Sleep', type: 'duration', unit: 'hours', frequency: 'day', minValue: null, maxValue: null, labels: [] });
@@ -26,6 +27,15 @@ describe('checkInPlan', () => {
       ['week', '2026-11-30', ['Weight']],
       ['month', '2026-12', ['Happiness']],
     ]);
+  });
+
+  it('asks for the week of the writer’s week start: from Sunday, or Saturday', () => {
+    setWritersCalendar({ timeZone: 'America/New_York', weekStart: 'sunday' });
+    const sunday = checkInPlan(data(), '2026-12-05');
+    expect(sunday.current.find((group) => group.frequency === 'week')?.period).toBe('2026-11-29');
+    expect(sunday.missing.map(checkInKey)).toEqual(['8:2026-11-22']);
+    setWritersCalendar({ timeZone: 'Asia/Riyadh', weekStart: 'saturday' });
+    expect(checkInPlan(data(), '2026-12-05').current.find((group) => group.frequency === 'week')?.period).toBe('2026-12-05');
   });
 
   it('asks again for the period before when it was left empty after the metric started, or its first value', () => {

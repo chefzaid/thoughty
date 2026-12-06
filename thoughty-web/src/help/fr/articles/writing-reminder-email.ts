@@ -13,7 +13,7 @@ const article: HelpArticle = {
       steps: [
         'Ouvrez **Profil** et trouvez **Rappel d’écriture par e-mail**.',
         'Activez **Me rappeler d’écrire par e-mail**.',
-        'Choisissez l’**Heure d’envoi** (20:00 si vous ne la changez pas), le **Fuseau horaire** et le **Journal**, ou **Tous les journaux**.',
+        'Choisissez l’**Heure d’envoi** (20:00 si vous ne la changez pas), et le **Journal**, ou **Tous les journaux**. L’heure est celle de votre fuseau horaire, réglé dans **Profil** › **Heure et calendrier**.',
       ],
       paragraphs: [
         'Chaque jour sans entrée dans ce journal (ou dans aucun journal), l’e-mail arrive à cette heure. Il dit combien de jours d’affilée une entrée aujourd’hui prolongerait, et son lien ouvre l’éditeur sur ce journal.',
@@ -41,7 +41,7 @@ const article: HelpArticle = {
         'Sous **Rappel d’écriture**, choisissez une heure au lieu de **Comme dans le profil**, et enregistrez.',
       ],
       paragraphs: [
-        'Ce journal a alors son propre rappel, chaque jour sans entrée dans ce journal, même si celui du profil est désactivé. Il utilise le fuseau horaire du rappel de votre profil, et arrive aussi sur vos appareils qui ont le rappel.',
+        'Ce journal a alors son propre rappel, chaque jour sans entrée dans ce journal, même si celui du profil est désactivé. Il utilise votre fuseau horaire, comme chaque rappel, et arrive aussi sur vos appareils qui ont le rappel.',
       ],
     },
   ],

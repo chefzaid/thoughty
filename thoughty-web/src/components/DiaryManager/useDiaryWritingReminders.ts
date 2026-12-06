@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import { createDiaryWritingReminderService } from '../../services/api';
-import { browserTimeZone } from '../../utils/timeZone';
 import type { DiaryReminderHours } from './DiaryManager';
 
 const DIARY_WRITING_REMINDERS_QUERY_KEY = ['diaryWritingReminders'] as const;
@@ -41,7 +40,7 @@ export function useDiaryWritingReminders(): {
   );
 
   const save = useCallback(async (diaryId: number, hour: number | null) => {
-    const result = await service.save(diaryId, { deliveryHour: hour, timeZone: browserTimeZone() });
+    const result = await service.save(diaryId, { deliveryHour: hour });
     if (!result.data) {
       throw new Error(result.error ?? 'diaryReminderSaveFailed');
     }

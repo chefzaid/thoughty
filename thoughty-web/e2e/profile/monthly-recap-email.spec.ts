@@ -5,7 +5,7 @@ import { MOCK_UNSUBSCRIBE_TOKENS } from '../support/mockApp.routes.opt-in-emails
 test.describe('Monthly recap by email', () => {
   test.use({ timezoneId: 'Europe/Paris' });
 
-  test('sits next to On this day, is off until the writer opts in, and saves the hour, zone and diary', async ({ page }) => {
+  test('sits next to On this day, is off until the writer opts in, and saves the hour and diary in the profile’s time zone', async ({ page }) => {
     const { state } = await setupMockApp(page, { startAuthenticated: true });
     await page.goto('/profile');
 
@@ -17,22 +17,19 @@ test.describe('Monthly recap by email', () => {
 
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
-    await expect(section.getByLabel('Time zone')).toHaveValue('Europe/Paris');
+    await expect(section.getByText('Times are in your time zone, Europe/Paris, set in Profile under Time and calendar.')).toBeVisible();
     await expect(section.getByText(/^Next possible recap: .* 1, /)).toBeVisible();
     expect(state.monthlyRecapEmail).toMatchObject({ enabled: true, deliveryHour: 8, timeZone: 'Europe/Paris', diaryId: null });
     expect(state.onThisDayEmail.enabled).toBe(false);
 
     await section.getByLabel('Delivery time').selectOption({ label: '6:00 PM' });
     await expect.poll(() => state.monthlyRecapEmail.deliveryHour).toBe(18);
-    await section.getByLabel('Time zone').selectOption('Asia/Tokyo');
-    await expect.poll(() => state.monthlyRecapEmail.timeZone).toBe('Asia/Tokyo');
     const diary = state.diaries[0]!;
     await section.getByLabel('Diary').selectOption(String(diary.id));
     await expect.poll(() => state.monthlyRecapEmail.diaryId).toBe(diary.id);
 
     await page.reload();
     await expect(section.getByLabel('Delivery time')).toHaveValue('18');
-    await expect(section.getByLabel('Time zone')).toHaveValue('Asia/Tokyo');
     await expect(section.getByLabel('Diary')).toHaveValue(String(diary.id));
 
     await section.getByRole('switch', { name: 'Email me a monthly recap' }).click();

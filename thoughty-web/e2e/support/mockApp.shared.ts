@@ -8,6 +8,7 @@ import { createMockLifeState, type MockLifeOptions, type MockLifeState } from ".
 import type { MockArchiveRequest } from "./mockApp.routes.io-archive";
 import { createMockOptInEmail, type MockOptInEmail } from "./mockApp.routes.opt-in-emails";
 import type { MockDiaryWritingReminder } from "./mockApp.routes.diary-reminders";
+import { createMockWritersCalendar, type MockWritersCalendar } from "./mockApp.routes.writers-calendar";
 import { addMockMentionedPeople, type MockPerson } from "./mockApp.routes.people";
 import type { MockDiary } from "./mockApp.diaries";
 import type { MockFeatureFlags } from "./mockApp.feature-flags";
@@ -161,14 +162,13 @@ export interface SetupMockAppOptions {
   life?: MockLifeOptions;
   /** Events of imported calendar files, each with its UID. */
   calendarEvents?: MockCalendarEvent[];
-  /** The saved "On this day" email setting; off and never saved by default. */
+  /** The saved "On this day", monthly recap, writing reminder (hour 20) and year in review (hour 9) emails; off by default. */
   onThisDayEmail?: Partial<MockOptInEmail>;
-  /** The saved monthly recap email setting; off and never saved by default. */
   monthlyRecapEmail?: Partial<MockOptInEmail>;
-  /** The saved writing reminder email setting; off and never saved by default (its hour then reads 20). */
   writingReminderEmail?: Partial<MockOptInEmail>;
-  /** The saved year in review email setting; off and never saved by default (its hour then reads 9). */
   yearReviewEmail?: Partial<MockOptInEmail>;
+  /** The writer's time zone and week start (ADR 0030); Monday weeks, the zone following the browser, by default. */
+  calendar?: Partial<MockWritersCalendar>;
   /** The diaries' own writing reminder hours (Manage Diaries); none by default. */
   diaryWritingReminders?: MockDiaryWritingReminder[];
   /** The people the writer mentions; by default those the initial entries mention. */
@@ -266,6 +266,7 @@ export interface MockAppState {
   calendarImportedAt: string;
   /** The server's clock for a calendar import, so a spec that fixes the page clock stamps the import on that day too; the real clock when unset. */
   calendarNow?: string;
+  calendar: MockWritersCalendar;
   onThisDayEmail: MockOptInEmail;
   monthlyRecapEmail: MockOptInEmail;
   writingReminderEmail: MockOptInEmail;
@@ -370,12 +371,9 @@ function mentionedPeople(entries: MockEntry[]): MockPerson[] {
   return people;
 }
 
-export function unique<T>(values: T[]): T[] {
-  return [...new Set(values)];
-}
+export const unique = <T>(values: T[]): T[] => [...new Set(values)];
 
 export { buildStats } from "./mockApp.stats";
-
 /** An access token shaped as the API signs it: a JWT whose payload names the account (`userId`). */
 export function mockAccessToken(userId: number): string {
   const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -442,6 +440,7 @@ export function createMockAppState(given: SetupMockAppOptions = {}): MockAppStat
     life: createMockLifeState(options.life),
     calendarEvents: options.calendarEvents || [],
     calendarImportedAt: new Date().toISOString(),
+    calendar: createMockWritersCalendar(options.calendar),
     onThisDayEmail: createMockOptInEmail(options.onThisDayEmail),
     monthlyRecapEmail: createMockOptInEmail(options.monthlyRecapEmail),
     writingReminderEmail: createMockOptInEmail({ deliveryHour: 20, ...options.writingReminderEmail }),

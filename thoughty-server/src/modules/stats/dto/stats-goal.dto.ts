@@ -49,10 +49,10 @@ export class DiaryGoalProgressDto {
   @ApiProperty({ example: 3, description: 'Entries a week or words a day' })
   goalTarget!: number;
 
-  @ApiProperty({ enum: ['day', 'week'], example: 'week', description: 'Weeks run from Monday to Sunday' })
+  @ApiProperty({ enum: ['day', 'week'], example: 'week', description: 'Weeks start on the writer’s week start (Monday unless their profile or device says otherwise)' })
   period!: 'day' | 'week';
 
-  @ApiProperty({ example: '2026-10-26', format: 'date', description: 'Today, or the Monday of this week' })
+  @ApiProperty({ example: '2026-10-26', format: 'date', description: 'Today, or the first day of this week' })
   periodStart!: string;
 
   @ApiProperty({ example: 2, description: 'Words written today, or entries written this week' })

@@ -5,6 +5,7 @@ import { LifeCountersService, NO_COUNTER_SOURCES, resolveCounterSources } from '
 import { resolveDefinition, valueFits } from './life-metric-definition';
 import { LifeMetricsService } from './life-metrics.service';
 import { happinessMetric, healthArea, repositoryDouble } from './life.test-helpers';
+import { calendarDouble } from '@/modules/writers-calendar/writers-calendar.test-helpers';
 
 const counter = { name: 'Friend events', type: 'counter' as const, frequency: 'month' as const };
 
@@ -58,20 +59,22 @@ describe('LifeCountersService', () => {
       { metricId: 20, periodStart: '2026-03-01', count: 2 },
       { metricId: 21, periodStart: '2026-03-02', count: 1 },
     ]);
-    const service = new LifeCountersService(repository as never);
+    const service = new LifeCountersService(repository as never, calendarDouble({ weekStart: 'sunday' }) as never);
 
     const counts = await service.counts(7, [20, 21]);
 
     expect([...counts.get(20)!]).toEqual([['2026-02-01', 0], ['2026-03-01', 2]]);
     expect([...counts.get(21)!]).toEqual([['2026-03-02', 1]]);
     const [sql, parameters] = repository.query.mock.calls[0] as [string, unknown[]];
-    expect(sql).toContain('date_trunc(m.frequency, e.date::timestamp)');
+    expect(sql).toContain("CASE WHEN m.frequency = 'week' THEN ((e.date)::date - ((EXTRACT(ISODOW FROM (e.date)::date)::int - ($3)::int + 7) % 7))");
+    expect(sql).toContain('ELSE date_trunc(m.frequency, e.date::timestamp)::date END');
     expect(sql).toContain('e.tags && m.counter_tags');
     expect(sql).toContain('p.id = ANY(m.counter_person_ids)');
     expect(sql).toContain('lower(g.name) = lower(c.name)');
     expect(sql).toContain('e.deleted_at IS NULL AND e.sealed_until IS NULL');
     expect(sql).toContain('NOT ');
-    expect(parameters).toEqual([7, [20, 21]]);
+    // Weeks start on the writer's day: Sunday, ISO day 7
+    expect(parameters).toEqual([7, [20, 21], 7]);
 
     repository.query.mockClear();
     await expect(service.counts(7, [])).resolves.toEqual(new Map());
@@ -81,10 +84,11 @@ describe('LifeCountersService', () => {
   it('says whether the writer wrote an entry in a period', async () => {
     const { repository } = repositoryDouble();
     repository.query.mockResolvedValue([{ counted: true }]);
-    const service = new LifeCountersService(repository as never);
+    const service = new LifeCountersService(repository as never, calendarDouble() as never);
 
     await expect(service.isCounted(7, 'week', '2026-03-02')).resolves.toBe(true);
-    expect(repository.query).toHaveBeenCalledWith(expect.stringContaining('date_trunc($2, e.date::timestamp) = $3::date::timestamp'), [7, 'week', '2026-03-02']);
+    expect(repository.query).toHaveBeenCalledWith(expect.stringContaining("(CASE WHEN $2::text = 'week' THEN"), [7, 'week', '2026-03-02', 1]);
+    expect(repository.query).toHaveBeenCalledWith(expect.stringContaining('ELSE date_trunc($2::text, e.date::timestamp)::date END) = $3::date'), expect.any(Array));
   });
 });
 
