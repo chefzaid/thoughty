@@ -42,6 +42,16 @@ const article: HelpArticle = {
       },
     },
     {
+      heading: 'Écrire une réussite ou un coup dur',
+      steps: [
+        'Dans le Journal, choisissez **Réussite** ou **Coup dur** sous **Modèle d\'entrée**.',
+        'Sous **Événement de vie**, changez **Ce qu’il a pesé** ou choisissez son **Domaine** si vous le souhaitez, puis écrivez et enregistrez l’entrée.',
+      ],
+      paragraphs: [
+        'L’entrée est marquée comme événement de vie dès qu’elle est enregistrée. Appuyez sur **Ne pas la marquer** pour l’enregistrer comme une entrée ordinaire. Une capsule temporelle n’est jamais marquée tant qu’elle est scellée.',
+      ],
+    },
+    {
       heading: 'Voir les réussites et les coups durs de chaque année',
       paragraphs: [
         'Sous la frise, **Réussites et coups durs** liste les événements de vie de l’année qui se sont bien passés et ceux qui ont été durs, avec leur domaine ; choisissez une autre **Année** quand la frise montre une décennie ou plus.',

@@ -1,3 +1,4 @@
+import type { LifeEventImpact, LifeEventMark } from '../services/api/lifeEventsService';
 import type { Config, Diary } from '../types';
 import { getTranslation } from './translations';
 import type { BuiltInTemplatesTranslationKey } from './translations.builtInTemplates';
@@ -15,6 +16,11 @@ export interface EntryTemplate {
   builtIn?: boolean;
   /** A built-in letter to the future: applying it offers to seal the entry as a time capsule this many years ahead. */
   sealYears?: number;
+  /**
+   * A built-in Achievement or Misfortune: applying it while Life tracking is on marks the entry, once saved, as a life
+   * event with this impact (ADR 0029 › Life timeline, events and state spans), which the writer can change or leave off.
+   */
+  lifeEventImpact?: LifeEventImpact;
 }
 
 export interface EntryTemplateDraft {
@@ -41,7 +47,7 @@ function builtIn(
   key: BuiltInTemplateKey,
   tags: string[],
   format: EntryTemplate['format'],
-  extra: Pick<EntryTemplate, 'sealYears'> = {},
+  extra: Pick<EntryTemplate, 'sealYears' | 'lifeEventImpact'> = {},
 ): BuiltInEntryTemplate {
   return {
     id,
@@ -72,7 +78,14 @@ const BUILT_IN_ENTRY_TEMPLATES: readonly BuiltInEntryTemplate[] = [
   builtIn('builtin-letter-to-future-self', 'LetterToFutureSelf', ['future-self'], 'plain', { sealYears: 1 }),
   builtIn('builtin-unsent-letter', 'UnsentLetter', ['unsent-letter'], 'plain'),
   builtIn('builtin-dream-log', 'DreamLog', ['dreams'], 'plain'),
+  builtIn('builtin-achievement', 'Achievement', ['achievement'], 'plain', { lifeEventImpact: 1 }),
+  builtIn('builtin-misfortune', 'Misfortune', ['misfortune'], 'plain', { lifeEventImpact: -1 }),
 ];
+
+/** The life event a template's entry becomes once saved: an Achievement or a Misfortune in no area yet, or none. */
+export function templateLifeEvent(template: Pick<EntryTemplate, 'lifeEventImpact'> | null): LifeEventMark | null {
+  return template?.lifeEventImpact === undefined ? null : { impact: template.lifeEventImpact, areaId: null };
+}
 
 /** The built-in templates in the language given (English when it is missing or unknown). */
 export function getBuiltInEntryTemplates(language?: string): EntryTemplate[] {

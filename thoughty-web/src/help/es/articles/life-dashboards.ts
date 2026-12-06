@@ -51,7 +51,7 @@ const article: HelpArticle = {
       steps: [
         'En **Paneles**, pulsa **Empezar con un resumen** para tus puntuaciones, la rueda de la vida, tus objetivos, tus hábitos y la escritura y los estados de ánimo de tu diario, o **Empezar con uno vacío** y ponle un nombre.',
         'Pulsa **Organizar** y luego **Añadir un widget**.',
-        'En **Lo que muestra**, elige el gráfico o el último valor de un indicador (tu patrimonio neto, por ejemplo), las puntuaciones, la rueda, los últimos elementos de un registro, tus objetivos, tus hábitos, o tu actividad de escritura o tus estados de ánimo. Elige el **Indicador** o el **Registro**, el **Gráfico** y los **Periodos** cuando los pida.',
+        'En **Lo que muestra**, elige el gráfico o el último valor de un indicador (tu patrimonio neto, por ejemplo), las puntuaciones, la rueda, los últimos elementos de un registro, tus objetivos, tus hábitos, tus últimos acontecimientos vitales, o tu actividad de escritura o tus estados de ánimo. Elige el **Indicador** o el **Registro**, el **Gráfico** y los **Periodos** cuando los pida.',
         'Pulsa **Añadir un widget** y luego **Terminar**.',
       ],
       paragraphs: [

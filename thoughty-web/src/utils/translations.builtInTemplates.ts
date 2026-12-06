@@ -30,7 +30,11 @@ export type BuiltInTemplatesTranslationKey =
   | 'templateUnsentLetterName'
   | 'templateUnsentLetterText'
   | 'templateDreamLogName'
-  | 'templateDreamLogText';
+  | 'templateDreamLogText'
+  | 'templateAchievementName'
+  | 'templateAchievementText'
+  | 'templateMisfortuneName'
+  | 'templateMisfortuneText';
 
 export const builtInTemplatesTranslations: Record<Language, Record<BuiltInTemplatesTranslationKey, string>> = {
   en: {
@@ -60,6 +64,10 @@ export const builtInTemplatesTranslations: Record<Language, Record<BuiltInTempla
     templateUnsentLetterText: 'Dear ,\n\nWhat I never got to say:\n\n',
     templateDreamLogName: 'Dream log',
     templateDreamLogText: 'What happened in the dream:\n\nPeople, places, and symbols:\n\nHow I felt when I woke up:\n\nWhat it might be connected to in my life:',
+    templateAchievementName: "Achievement",
+    templateAchievementText: "What I achieved:\n\nHow I got there:\n\nWho helped me:\n\nHow it feels, and what it changes:",
+    templateMisfortuneName: "Misfortune",
+    templateMisfortuneText: "What happened:\n\nHow it hit me:\n\nWhat or who helped me through it:\n\nWhat I'm taking from it:",
   },
   fr: {
     templateGratitudeName: 'Journal de gratitude',
@@ -88,6 +96,10 @@ export const builtInTemplatesTranslations: Record<Language, Record<BuiltInTempla
     templateUnsentLetterText: "À ,\n\nCe que je n'ai jamais pu te dire :\n\n",
     templateDreamLogName: 'Journal de rêves',
     templateDreamLogText: "Ce qui s'est passé dans le rêve :\n\nPersonnes, lieux et symboles :\n\nCe que j'ai ressenti au réveil :\n\nCe à quoi cela pourrait être lié dans ma vie :",
+    templateAchievementName: "Réussite",
+    templateAchievementText: "Ce que j'ai réussi :\n\nLe chemin pour y arriver :\n\nQui m'a aidé :\n\nCe que je ressens, et ce que ça change :",
+    templateMisfortuneName: "Coup dur",
+    templateMisfortuneText: "Ce qui s'est passé :\n\nCe que ça m'a fait :\n\nCe ou ceux qui m'ont aidé à traverser ça :\n\nCe que j'en retiens :",
   },
   es: {
     templateGratitudeName: 'Diario de gratitud',
@@ -126,5 +138,9 @@ export const builtInTemplatesTranslations: Record<Language, Record<BuiltInTempla
     templateDreamLogName: 'Diario de sueños',
     templateDreamLogText:
       'Lo que pasó en el sueño:\n\nPersonas, lugares y símbolos:\n\nCómo me sentí al despertar:\n\nCon qué podría estar relacionado en mi vida:',
+    templateAchievementName: "Logro",
+    templateAchievementText: "Lo que he logrado:\n\nCómo llegué hasta aquí:\n\nQuién me ayudó:\n\nCómo me siento, y qué cambia:",
+    templateMisfortuneName: "Revés",
+    templateMisfortuneText: "Lo que pasó:\n\nCómo me afectó:\n\nQué o quién me ayudó a superarlo:\n\nLo que me llevo de ello:",
   },
 };

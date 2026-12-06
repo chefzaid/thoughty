@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps 
 import DiaryTabs from '../DiaryTabs/DiaryTabs';
 import ThoughtOfTheDay from '../ThoughtOfTheDay/ThoughtOfTheDay';
 import EntryForm from '../EntryForm/EntryForm';
+import LifeEventOnSave from '../Life/LifeEventOnSave';
 import FilterControls from '../FilterControls/FilterControls';
 import EntriesList from '../EntriesList/EntriesList';
 import YearMonthNavigator from '../YearMonthNavigator/YearMonthNavigator';
@@ -274,6 +275,7 @@ function JournalView({
       {composerSeed.dialog}
       {peopleCheck.dialog}
 
+      {savedEntry?.lifeEvent && <LifeEventOnSave key={savedEntry.id} entryId={savedEntry.id} mark={savedEntry.lifeEvent} theme={theme} t={t} />}
       <ComfortReadsCard
         saved={savedEntry}
         enabled={config.comfortReads !== false}

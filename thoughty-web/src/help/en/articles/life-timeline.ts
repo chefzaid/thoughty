@@ -42,6 +42,16 @@ const article: HelpArticle = {
       },
     },
     {
+      heading: 'Write an achievement or a misfortune',
+      steps: [
+        'In the journal, choose **Achievement** or **Misfortune** under **Entry template**.',
+        'Under **Life event**, change **How it weighed** or choose its **Area** if you like, then write and save the entry.',
+      ],
+      paragraphs: [
+        'The entry is marked as a life event as soon as it is saved. Press **Don’t mark it** to save it as an ordinary entry. A time capsule is never marked while sealed.',
+      ],
+    },
+    {
       heading: 'See each year’s achievements and misfortunes',
       paragraphs: [
         'Under the timeline, **Achievements and misfortunes** lists the year’s life events that went well and those that were hard, with their area; choose another **Year** when the timeline shows a decade or more.',

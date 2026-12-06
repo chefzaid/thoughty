@@ -42,6 +42,16 @@ const article: HelpArticle = {
       },
     },
     {
+      heading: 'Escribir un logro o un revés',
+      steps: [
+        'En el Diario, elige **Logro** o **Revés** en **Plantilla de entrada**.',
+        'En **Acontecimiento vital**, cambia **Cómo pesó** o elige su **Ámbito** si quieres, y luego escribe y guarda la entrada.',
+      ],
+      paragraphs: [
+        'La entrada queda marcada como acontecimiento vital en cuanto se guarda. Pulsa **No marcarla** para guardarla como una entrada normal. Una cápsula del tiempo nunca se marca mientras está sellada.',
+      ],
+    },
+    {
       heading: 'Ver los logros y reveses de cada año',
       paragraphs: [
         'Bajo la línea, **Logros y reveses** muestra los acontecimientos vitales del año que salieron bien y los que fueron duros, con su ámbito; elige otro **Año** cuando la línea muestra una década o más.',

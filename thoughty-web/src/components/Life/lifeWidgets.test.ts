@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { LifeLog, LifeLogItem } from '../../services/api';
 import { metric, t } from './life.test-helpers';
-import { hasChart, hasSpan, latestItems, showsMetric, widgetAreaIds, widgetMetrics, widgetTitle } from './lifeWidgets';
+import { hasChart, hasSpan, latestEvents, latestItems, showsMetric, widgetAreaIds, widgetMetrics, widgetTitle } from './lifeWidgets';
 
 const item = (id: number, status: LifeLogItem['status'], occurredOn: string | null, endedOn: string | null = null): LifeLogItem =>
   ({ id, logId: 4, title: `Item ${id}`, status, occurredOn, endedOn, values: [], createdAt: '', updatedAt: '' });
@@ -34,6 +34,14 @@ describe('dashboard widgets', () => {
     expect(widgetTitle({ kind: 'latest', metricId: 9, logId: null, span: null }, [happiness], [], t)).toBe('What this widget showed is no longer there.');
     expect(widgetTitle({ kind: 'scores', metricId: null, logId: null, span: 'quarter' }, [], [], t)).toBe('Scores quarter by quarter');
     expect(widgetTitle({ kind: 'moods', metricId: null, logId: null, span: null }, [], [], t)).toBe('Moods');
+    expect(widgetTitle({ kind: 'events', metricId: null, logId: null, span: null }, [], [], t)).toBe('Life events');
+  });
+
+  it('lists the latest life events, the most recent first', () => {
+    const event = (id: number, date: string) => ({ id, entryId: id, date, title: null, excerpt: '', areaId: null, impact: 1 as const, photos: [] });
+    const events = [event(1, '2026-01-01'), event(2, '2026-03-01'), event(3, '2026-01-01'), event(4, '2019-01-01')];
+    expect(latestEvents(events).map((each) => each.id)).toEqual([2, 3, 1, 4]);
+    expect(latestEvents(events, 2).map((each) => each.id)).toEqual([2, 3]);
   });
 
   it('lists a log’s latest items done or under way, the most recent first', () => {

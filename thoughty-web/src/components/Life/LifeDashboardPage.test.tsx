@@ -193,4 +193,39 @@ describe('LifeDashboardPage', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(life.deleteDashboard).toHaveBeenCalledWith(1));
   });
+
+  it('lists the latest life events and the year’s achievements and misfortunes, the counts left out in quiet mode', async () => {
+    const event = (id: number, date: string, title: string | null, impact: -2 | -1 | 0 | 1 | 2, areaId: number | null = null) => ({
+      id, entryId: 100 + id, date, title, excerpt: '', areaId, impact, photos: [],
+    });
+    life.dashboards.mockResolvedValue(ok({ dashboards: [{ ...overview, widgets: [widget(12, 'events')] }], limit: 10, widgetLimit: 20 }));
+    life.events.mockResolvedValue(ok({
+      events: [
+        event(1, '2019-05-01', 'Graduated', 2),
+        event(2, '2026-03-14', 'Promoted', 1, 3),
+        event(3, '2026-08-02', 'Broke my wrist', -2, 5),
+        event(4, '2026-09-10', null, 0),
+      ],
+      limit: 2000,
+    }));
+    const { unmount } = renderLife(<LifeDashboardPage t={t} />, '/life/dashboard');
+
+    const events = await screen.findByRole('region', { name: 'Life events' });
+    const items = await within(events).findAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      '● Untitled entrySeptember 10, 2026 · Neutral',
+      '▼▼ Broke my wristAugust 2, 2026 · Health · Very hard',
+      '▲ PromotedMarch 14, 2026 · Work · Good',
+      '▲▲ GraduatedMay 1, 2019 · Very good',
+    ]);
+    expect(within(events).getByRole('link', { name: 'Broke my wrist' })).toHaveAttribute('href', '/journal?entry=103');
+    expect(within(events).getByText('2026 so far: achievements 1 · misfortunes 1')).toBeInTheDocument();
+    expect(within(events).getByRole('link', { name: 'Open the life timeline' })).toHaveAttribute('href', '/life/timeline');
+    unmount();
+
+    renderLife(<QuietModeOn><LifeDashboardPage t={t} /></QuietModeOn>, '/life/dashboard');
+    const quiet = await screen.findByRole('region', { name: 'Life events' });
+    expect(await within(quiet).findByRole('link', { name: 'Promoted' })).toBeInTheDocument();
+    expect(within(quiet).queryByText(/so far/)).not.toBeInTheDocument();
+  });
 });

@@ -51,7 +51,7 @@ const article: HelpArticle = {
       steps: [
         'Dans **Tableaux de bord**, appuyez sur **Commencer par une vue d’ensemble** pour vos scores, la roue de la vie, vos objectifs, vos habitudes, l’écriture et les humeurs de votre journal, ou sur **Partir d’un tableau vide** et donnez-lui un nom.',
         'Appuyez sur **Organiser**, puis sur **Ajouter un widget**.',
-        'Sous **Ce qu’il montre**, choisissez le graphique ou la dernière valeur d’un indicateur (votre patrimoine net, par exemple), les scores, la roue, les derniers éléments d’un carnet, vos objectifs, vos habitudes, ou votre activité d’écriture ou vos humeurs. Choisissez l’**Indicateur** ou le **Carnet**, le **Graphique** et les **Périodes** quand il les demande.',
+        'Sous **Ce qu’il montre**, choisissez le graphique ou la dernière valeur d’un indicateur (votre patrimoine net, par exemple), les scores, la roue, les derniers éléments d’un carnet, vos objectifs, vos habitudes, vos derniers événements de vie, ou votre activité d’écriture ou vos humeurs. Choisissez l’**Indicateur** ou le **Carnet**, le **Graphique** et les **Périodes** quand il les demande.',
         'Appuyez sur **Ajouter un widget**, puis sur **Terminer**.',
       ],
       paragraphs: [

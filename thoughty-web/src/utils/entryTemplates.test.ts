@@ -7,6 +7,7 @@ import {
   getEntryTemplates,
   parseCustomEntryTemplates,
   serializeCustomEntryTemplates,
+  templateLifeEvent,
 } from './entryTemplates';
 
 describe('entryTemplates', () => {
@@ -27,6 +28,18 @@ describe('entryTemplates', () => {
     expect(names).not.toContain('Meeting notes');
     expect(new Set(builtIns.map((template) => template.id)).size).toBe(builtIns.length);
     expect(builtIns.every((template) => template.content.trim() && template.tags.length > 0)).toBe(true);
+  });
+
+  it('offers an Achievement and a Misfortune, which become life events once saved', () => {
+    const builtIns = getEntryTemplates();
+    const achievement = builtIns.find((template) => template.id === 'builtin-achievement');
+    const misfortune = builtIns.find((template) => template.id === 'builtin-misfortune');
+    expect(achievement).toMatchObject({ name: 'Achievement', tags: ['achievement'], visibility: 'private', lifeEventImpact: 1 });
+    expect(misfortune).toMatchObject({ name: 'Misfortune', tags: ['misfortune'], lifeEventImpact: -1 });
+    expect(templateLifeEvent(achievement!)).toEqual({ impact: 1, areaId: null });
+    expect(templateLifeEvent(misfortune!)).toEqual({ impact: -1, areaId: null });
+    expect(templateLifeEvent(builtIns.find((template) => template.id === 'builtin-gratitude')!)).toBeNull();
+    expect(templateLifeEvent(null)).toBeNull();
   });
 
   it('returns built-in templates plus valid custom templates', () => {
@@ -145,8 +158,8 @@ describe('entryTemplates', () => {
       const english = getBuiltInEntryTemplates('en');
       const french = getBuiltInEntryTemplates('fr');
 
-      expect(french.map(({ id, tags, visibility, format, sealYears, builtIn }) => ({ id, tags, visibility, format, sealYears, builtIn })))
-        .toEqual(english.map(({ id, tags, visibility, format, sealYears, builtIn }) => ({ id, tags, visibility, format, sealYears, builtIn })));
+      expect(french.map(({ id, tags, visibility, format, sealYears, lifeEventImpact, builtIn }) => ({ id, tags, visibility, format, sealYears, lifeEventImpact, builtIn })))
+        .toEqual(english.map(({ id, tags, visibility, format, sealYears, lifeEventImpact, builtIn }) => ({ id, tags, visibility, format, sealYears, lifeEventImpact, builtIn })));
       french.forEach((template, index) => {
         expect(template.name).not.toBe(english[index]?.name);
         expect(template.content).not.toBe(english[index]?.content);

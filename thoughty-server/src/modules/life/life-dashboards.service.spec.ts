@@ -23,11 +23,13 @@ describe('resolveWidgetFields', () => {
     expect(resolveWidgetFields({ kind: 'wheel' }, null)).toEqual({ kind: 'wheel', metricId: null, logId: null, chart: null, span: 'year' });
     expect(resolveWidgetFields({ kind: 'log', logId: 4 }, null)).toMatchObject({ logId: 4 });
     expect(resolveWidgetFields({ kind: 'moods', metricId: null }, null)).toEqual({ kind: 'moods', metricId: null, logId: null, chart: null, span: null });
+    expect(resolveWidgetFields({ kind: 'events' }, null)).toEqual({ kind: 'events', metricId: null, logId: null, chart: null, span: null });
   });
 
   it('refuses a field the kind does not read, a missing metric or log, and no kind', async () => {
     await refused(() => resolveWidgetFields({ kind: 'goals', metricId: 12 }, null));
     await refused(() => resolveWidgetFields({ kind: 'wheel', chart: 'line' }, null));
+    await refused(() => resolveWidgetFields({ kind: 'events', span: 'year' }, null));
     await refused(() => resolveWidgetFields({ kind: 'metric' }, null));
     await refused(() => resolveWidgetFields({ kind: 'log' }, null));
     await refused(() => resolveWidgetFields({ chart: 'bar' }, null));

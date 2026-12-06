@@ -71,6 +71,9 @@ describePostgres('PostgreSQL Life ERP dashboards and score weights', () => {
     const money = await dashboards.create(writerId, { name: 'Money' });
     const latest = await dashboards.addWidget(writerId, money.id, { kind: 'latest', metricId: weight.id });
     await dashboards.addWidget(writerId, money.id, { kind: 'wheel', span: 'quarter' });
+    const events = await dashboards.addWidget(writerId, money.id, { kind: 'events' });
+    expect(events).toMatchObject({ kind: 'events', metricId: null, logId: null, chart: null, span: null });
+    await dashboards.deleteWidget(writerId, events.id);
     await expectApiError(dashboards.addWidget(writerId, money.id, { kind: 'metric', metricId: yearly.id, chart: 'heatmap' }), BadRequestException, 'LIFE_WIDGET_INVALID');
     await expectApiError(dashboards.addWidget(writerId, money.id, { kind: 'latest', metricId: notes.id }), BadRequestException, 'LIFE_WIDGET_INVALID');
     await expectApiError(dashboards.create(writerId, { name: 'Bad', widgets: [{ kind: 'goals', logId: books.id }] }), BadRequestException, 'LIFE_WIDGET_INVALID');

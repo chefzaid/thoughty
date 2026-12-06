@@ -42,6 +42,7 @@ export type LifeDashboardTranslationKey =
   | 'lifeWidgetKind_habits'
   | 'lifeWidgetKind_activity'
   | 'lifeWidgetKind_moods'
+  | 'lifeWidgetKind_events'
   | 'lifeWidgetKindHelp_metric'
   | 'lifeWidgetKindHelp_latest'
   | 'lifeWidgetKindHelp_scores'
@@ -51,6 +52,7 @@ export type LifeDashboardTranslationKey =
   | 'lifeWidgetKindHelp_habits'
   | 'lifeWidgetKindHelp_activity'
   | 'lifeWidgetKindHelp_moods'
+  | 'lifeWidgetKindHelp_events'
   | 'lifeWidgetMetric'
   | 'lifeWidgetLog'
   | 'lifeWidgetChoose'
@@ -76,6 +78,7 @@ export type LifeDashboardTranslationKey =
   | 'lifeWidget_habits'
   | 'lifeWidget_activity'
   | 'lifeWidget_moods'
+  | 'lifeWidget_events'
   | 'lifeWidgetChangeSince'
   | 'lifeWidgetOpenArea'
   | 'lifeWidgetOpenLog'
@@ -83,7 +86,10 @@ export type LifeDashboardTranslationKey =
   | 'lifeWidgetQuiet'
   | 'lifeWidgetEntries'
   | 'lifeWidgetAverageMood'
-  | 'lifeWidgetMoodsEmpty';
+  | 'lifeWidgetMoodsEmpty'
+  | 'lifeWidgetEventsEmpty'
+  | 'lifeWidgetEventsYear'
+  | 'lifeWidgetOpenTimeline';
 
 export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTranslationKey, string>> = {
   en: {
@@ -127,6 +133,7 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetKind_habits: 'Habits',
     lifeWidgetKind_activity: 'Writing activity',
     lifeWidgetKind_moods: 'Moods',
+    lifeWidgetKind_events: 'Life events',
     lifeWidgetKindHelp_metric: 'A metric over time, as lines, bars or a heatmap of years by months.',
     lifeWidgetKindHelp_latest: 'The latest value of a metric, such as your net worth, and how it changed in a year.',
     lifeWidgetKindHelp_scores: 'Your life score and each area’s over the last months, quarters or years.',
@@ -136,6 +143,7 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetKindHelp_habits: 'Your habits to check off, with their streaks.',
     lifeWidgetKindHelp_activity: 'How many entries you wrote each month over the last year.',
     lifeWidgetKindHelp_moods: 'Your average mood each month over the last year.',
+    lifeWidgetKindHelp_events: 'Your latest life events, and the achievements and misfortunes of this year so far.',
     lifeWidgetMetric: 'Metric',
     lifeWidgetLog: 'Log',
     lifeWidgetChoose: 'Choose…',
@@ -161,6 +169,7 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidget_habits: 'Habits',
     lifeWidget_activity: 'Writing activity',
     lifeWidget_moods: 'Moods',
+    lifeWidget_events: 'Life events',
     lifeWidgetChangeSince: '{change} since {period}',
     lifeWidgetOpenArea: 'Open {name}',
     lifeWidgetOpenLog: 'Open {name}',
@@ -169,6 +178,9 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetEntries: 'Entries',
     lifeWidgetAverageMood: 'Average mood',
     lifeWidgetMoodsEmpty: 'No mood recorded in the last year.',
+    lifeWidgetEventsEmpty: 'No life event yet: mark an entry as one from its More actions menu, or write it from the Achievement or Misfortune template.',
+    lifeWidgetEventsYear: '{year} so far: achievements {achievements} · misfortunes {misfortunes}',
+    lifeWidgetOpenTimeline: 'Open the life timeline',
   },
   fr: {
     lifeDashboardsTitle: 'Tableaux de bord',
@@ -211,6 +223,7 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetKind_habits: 'Habitudes',
     lifeWidgetKind_activity: 'Activité d’écriture',
     lifeWidgetKind_moods: 'Humeurs',
+    lifeWidgetKind_events: 'Événements de vie',
     lifeWidgetKindHelp_metric: 'Un indicateur au fil du temps, en lignes, en barres ou en carte de chaleur des années par mois.',
     lifeWidgetKindHelp_latest: 'La dernière valeur d’un indicateur, comme votre patrimoine net, et comment elle a changé en un an.',
     lifeWidgetKindHelp_scores: 'Votre score de vie et celui de chaque domaine sur les derniers mois, trimestres ou années.',
@@ -220,6 +233,7 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetKindHelp_habits: 'Vos habitudes à cocher, avec leurs séries.',
     lifeWidgetKindHelp_activity: 'Combien d’entrées vous avez écrites chaque mois sur la dernière année.',
     lifeWidgetKindHelp_moods: 'Votre humeur moyenne chaque mois sur la dernière année.',
+    lifeWidgetKindHelp_events: 'Vos derniers événements de vie, et les réussites et coups durs de l’année jusqu’ici.',
     lifeWidgetMetric: 'Indicateur',
     lifeWidgetLog: 'Carnet',
     lifeWidgetChoose: 'Choisir…',
@@ -245,6 +259,7 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidget_habits: 'Habitudes',
     lifeWidget_activity: 'Activité d’écriture',
     lifeWidget_moods: 'Humeurs',
+    lifeWidget_events: 'Événements de vie',
     lifeWidgetChangeSince: '{change} depuis {period}',
     lifeWidgetOpenArea: 'Ouvrir {name}',
     lifeWidgetOpenLog: 'Ouvrir {name}',
@@ -253,6 +268,9 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetEntries: 'Entrées',
     lifeWidgetAverageMood: 'Humeur moyenne',
     lifeWidgetMoodsEmpty: 'Aucune humeur notée sur la dernière année.',
+    lifeWidgetEventsEmpty: 'Aucun événement de vie pour l’instant : marquez une entrée depuis son menu Plus d’actions, ou écrivez-la avec le modèle Réussite ou Coup dur.',
+    lifeWidgetEventsYear: '{year} jusqu’ici : réussites {achievements} · coups durs {misfortunes}',
+    lifeWidgetOpenTimeline: 'Ouvrir la frise de vie',
   },
   es: {
     lifeDashboardsTitle: 'Paneles',
@@ -295,6 +313,7 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetKind_habits: 'Hábitos',
     lifeWidgetKind_activity: 'Actividad de escritura',
     lifeWidgetKind_moods: 'Estados de ánimo',
+    lifeWidgetKind_events: 'Acontecimientos vitales',
     lifeWidgetKindHelp_metric: 'Un indicador a lo largo del tiempo, en líneas, barras o un mapa de calor de años por meses.',
     lifeWidgetKindHelp_latest: 'El último valor de un indicador, como tu patrimonio neto, y cómo cambió en un año.',
     lifeWidgetKindHelp_scores: 'Tu puntuación vital y la de cada ámbito en los últimos meses, trimestres o años.',
@@ -304,6 +323,7 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetKindHelp_habits: 'Tus hábitos para marcar, con sus rachas.',
     lifeWidgetKindHelp_activity: 'Cuántas entradas escribiste cada mes en el último año.',
     lifeWidgetKindHelp_moods: 'Tu estado de ánimo medio cada mes en el último año.',
+    lifeWidgetKindHelp_events: 'Tus últimos acontecimientos vitales, y los logros y reveses del año hasta ahora.',
     lifeWidgetMetric: 'Indicador',
     lifeWidgetLog: 'Registro',
     lifeWidgetChoose: 'Elegir…',
@@ -329,6 +349,7 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidget_habits: 'Hábitos',
     lifeWidget_activity: 'Actividad de escritura',
     lifeWidget_moods: 'Estados de ánimo',
+    lifeWidget_events: 'Acontecimientos vitales',
     lifeWidgetChangeSince: '{change} desde {period}',
     lifeWidgetOpenArea: 'Abrir {name}',
     lifeWidgetOpenLog: 'Abrir {name}',
@@ -337,5 +358,8 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetEntries: 'Entradas',
     lifeWidgetAverageMood: 'Estado de ánimo medio',
     lifeWidgetMoodsEmpty: 'Ningún estado de ánimo registrado en el último año.',
+    lifeWidgetEventsEmpty: 'Aún no hay acontecimientos vitales: marca una entrada desde su menú Más acciones, o escríbela con la plantilla Logro o Revés.',
+    lifeWidgetEventsYear: '{year} hasta ahora: logros {achievements} · reveses {misfortunes}',
+    lifeWidgetOpenTimeline: 'Abrir la línea de vida',
   },
 };

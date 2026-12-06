@@ -22,6 +22,7 @@ const KIND_NEEDS: Record<Widget['kind'], { metric?: true; log?: true; chart?: Wi
   habits: {},
   activity: {},
   moods: {},
+  events: {},
 };
 
 const nextId = (items: readonly { id: number }[]) => Math.max(0, ...items.map((item) => item.id)) + 1;

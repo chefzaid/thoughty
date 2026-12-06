@@ -52,7 +52,8 @@ export class CreateLifeWidgetDto {
     enum: LIFE_WIDGET_KINDS,
     example: 'metric',
     description: 'A metric’s chart (`metric`) or latest value (`latest`), the area and life scores (`scores`), the wheel of life (`wheel`), '
-      + 'a log’s latest items (`log`), the goals, the habits’ streaks, or the journal’s writing activity and moods',
+      + 'a log’s latest items (`log`), the goals, the habits’ streaks, the journal’s writing activity and moods, '
+      + 'or the life events (`events`: the latest ones and the year’s achievements and misfortunes)',
   })
   @IsIn(LIFE_WIDGET_KINDS)
   kind!: LifeWidgetKind;

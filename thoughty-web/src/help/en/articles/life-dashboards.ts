@@ -51,7 +51,7 @@ const article: HelpArticle = {
       steps: [
         'On **Dashboards**, press **Start with an overview** for your scores, the wheel of life, your goals, your habits and your journal’s writing and moods, or **Start from an empty one** and give it a name.',
         'Press **Arrange**, then **Add a widget**.',
-        'Under **What it shows**, choose a metric’s chart or latest value (your net worth, say), the scores, the wheel, a log’s latest items, your goals, your habits, or your writing activity or moods. Choose the **Metric** or the **Log**, the **Chart** and the **Periods** when it asks.',
+        'Under **What it shows**, choose a metric’s chart or latest value (your net worth, say), the scores, the wheel, a log’s latest items, your goals, your habits, your latest life events, or your writing activity or moods. Choose the **Metric** or the **Log**, the **Chart** and the **Periods** when it asks.',
         'Press **Add a widget**, then **Done arranging**.',
       ],
       paragraphs: [

@@ -6,9 +6,10 @@ import { User } from './user.entity';
 /**
  * What a widget shows (ADR 0029 › Area scores and dashboards): a metric's chart (`metric`) or its latest value
  * (`latest`, such as a net worth), the area and life scores (`scores`), the wheel of life (`wheel`), a log's latest items
- * (`log`), the goals, the habits' streaks, and the journal's writing activity and moods.
+ * (`log`), the goals, the habits' streaks, the journal's writing activity and moods, and the life events (`events`: the
+ * latest ones and the year's achievements and misfortunes).
  */
-export const LIFE_WIDGET_KINDS = ['metric', 'latest', 'scores', 'wheel', 'log', 'goals', 'habits', 'activity', 'moods'] as const;
+export const LIFE_WIDGET_KINDS = ['metric', 'latest', 'scores', 'wheel', 'log', 'goals', 'habits', 'activity', 'moods', 'events'] as const;
 export type LifeWidgetKind = (typeof LIFE_WIDGET_KINDS)[number];
 
 /** How a metric's widget or the scores' draw: lines, bars, or a heatmap of coloured cells. */

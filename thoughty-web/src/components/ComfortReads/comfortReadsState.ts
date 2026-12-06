@@ -1,12 +1,16 @@
+import type { LifeEventMark } from '../../services/api/lifeEventsService';
+
 /** The mood a writer records on a very low day, the lowest of the 1 to 5 scale. */
 export const VERY_LOW_MOOD = 1;
 
 const OFFERED_STORAGE_PREFIX = 'thoughty.comfortReadsOfferedOn.';
 
-/** The entry the composer just saved, as the offers after a save need it. A new object for every save. */
+/** The entry the composer just saved, as what follows a save needs it. A new object for every save. */
 export interface SavedEntry {
   readonly id: number;
   readonly mood: number | null;
+  /** The life event it becomes, from the Achievement or Misfortune template while Life tracking is on; none otherwise. */
+  readonly lifeEvent?: LifeEventMark | null;
 }
 
 /** Whether a save calls for the offer: a very low mood, with the setting on. */

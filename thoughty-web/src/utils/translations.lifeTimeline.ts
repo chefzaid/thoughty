@@ -56,6 +56,10 @@ export type LifeTimelineTranslationKey =
   | 'lifeEventMarkTitle'
   | 'lifeEventEditTitle'
   | 'lifeEventDialogHelp'
+  | 'lifeEventComposerTitle'
+  | 'lifeEventComposerHint'
+  | 'lifeEventComposerDrop'
+  | 'lifeEventComposerFailed'
   | 'lifeEventArea'
   | 'lifeEventNoArea'
   | 'lifeEventImpact'
@@ -138,6 +142,10 @@ export const lifeTimelineTranslations: Record<Language, Record<LifeTimelineTrans
     lifeEventMarkTitle: 'Mark as a life event',
     lifeEventEditTitle: 'Change the life event',
     lifeEventDialogHelp: 'The entry stays as it is and shows on your life timeline: good ones are the year’s achievements, hard ones its misfortunes.',
+    lifeEventComposerTitle: 'Life event',
+    lifeEventComposerHint: 'Saving marks this entry as a life event on your life timeline: good ones are the year’s achievements, hard ones its misfortunes.',
+    lifeEventComposerDrop: 'Don’t mark it',
+    lifeEventComposerFailed: 'Your entry is saved, but it couldn’t be marked as a life event: {reason} Mark it from its More actions menu.',
     lifeEventArea: 'Area',
     lifeEventNoArea: 'No area',
     lifeEventImpact: 'How it weighed',
@@ -219,6 +227,10 @@ export const lifeTimelineTranslations: Record<Language, Record<LifeTimelineTrans
     lifeEventMarkTitle: 'Marquer comme événement de vie',
     lifeEventEditTitle: 'Modifier l’événement de vie',
     lifeEventDialogHelp: 'L’entrée reste telle quelle et apparaît sur votre frise de vie : les heureux sont les réussites de l’année, les difficiles ses coups durs.',
+    lifeEventComposerTitle: 'Événement de vie',
+    lifeEventComposerHint: 'L’enregistrer marque cette entrée comme événement de vie sur votre frise de vie : les heureux sont les réussites de l’année, les difficiles ses coups durs.',
+    lifeEventComposerDrop: 'Ne pas la marquer',
+    lifeEventComposerFailed: 'Votre entrée est enregistrée, mais elle n’a pas pu être marquée comme événement de vie : {reason} Marquez-la depuis son menu Plus d\'actions.',
     lifeEventArea: 'Domaine',
     lifeEventNoArea: 'Aucun domaine',
     lifeEventImpact: 'Ce qu’il a pesé',
@@ -300,6 +312,10 @@ export const lifeTimelineTranslations: Record<Language, Record<LifeTimelineTrans
     lifeEventMarkTitle: 'Marcar como acontecimiento vital',
     lifeEventEditTitle: 'Cambiar el acontecimiento vital',
     lifeEventDialogHelp: 'La entrada queda como está y aparece en tu línea de vida: los felices son los logros del año, los difíciles sus reveses.',
+    lifeEventComposerTitle: 'Acontecimiento vital',
+    lifeEventComposerHint: 'Al guardarla, esta entrada queda marcada como acontecimiento vital en tu línea de vida: los felices son los logros del año, los difíciles sus reveses.',
+    lifeEventComposerDrop: 'No marcarla',
+    lifeEventComposerFailed: 'Tu entrada está guardada, pero no se pudo marcar como acontecimiento vital: {reason} Márcala desde su menú Más acciones.',
     lifeEventArea: 'Ámbito',
     lifeEventNoArea: 'Sin ámbito',
     lifeEventImpact: 'Cómo pesó',

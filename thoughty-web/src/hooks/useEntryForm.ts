@@ -21,9 +21,10 @@ import { usePublicEntries } from '../components/FeedParticipation/feedParticipat
 import { useComposerDraftSync } from '../components/ComposerDraft/useComposerDraftSync';
 import type { ComposerDraftFields } from '../services/api/composerDraftService';
 import { draftKey, isEmptyDraft } from '../components/ComposerDraft/composerDraftPlan';
-import { diaryDefaultTemplate, getEntryTemplates, type EntryTemplate } from '../utils/entryTemplates';
+import { diaryDefaultTemplate, getEntryTemplates, templateLifeEvent, type EntryTemplate } from '../utils/entryTemplates';
 import { useDiaryTemplatePrefill } from '../components/EntryForm/useDiaryTemplatePrefill';
 import { locationPayload, NO_LOCATION, type EntryLocationDraft } from '../utils/entryLocation';
+import type { LifeEventMark } from '../services/api/lifeEventsService';
 
 const NO_DIARIES: readonly Diary[] = [];
 
@@ -36,6 +37,7 @@ interface SavedComposer {
   readonly feelings: string[];
   readonly location: EntryLocationDraft;
   readonly timeCapsule: TimeCapsuleDraft | null;
+  readonly lifeEvent: LifeEventMark | null;
   readonly tags: string[];
   readonly chosenVisibility: Entry['visibility'] | null;
   readonly pendingFiles: readonly File[];
@@ -66,6 +68,8 @@ export const useEntryForm = (
   const [location, setLocation] = useState<EntryLocationDraft>(NO_LOCATION);
   /** Set when the entry is sealed as a time capsule. */
   const [timeCapsule, setTimeCapsule] = useState<TimeCapsuleDraft | null>(null);
+  /** The life event the entry becomes once saved, set by the Achievement or Misfortune template while Life tracking is on. */
+  const [lifeEvent, setLifeEvent] = useState<LifeEventMark | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   /** The writer's choice for this entry; null follows the default visibility of the diary it is written in. */
@@ -100,6 +104,8 @@ export const useEntryForm = (
   const visibility = !publicSharing || (startingVisibility === 'public' && !publicEntries) ? 'private' : startingVisibility;
   const tagsOnSave = composerAiMode === 'on' || (composerAiMode === 'local' && localAiService.isConfigured());
   const aiFeature = useFeatureFlag('ai');
+  const lifeErp = useFeatureFlag('lifeErp');
+  const lifeEventsOn = lifeErp && config.lifeTracking === true;
   const autoTagLimit = aiFeature && tagsOnSave ? getAutoTagLimit(config.autoTagMaxTags) : 0;
   const aiDiary = useMemo<AiRequestDiary>(
     () => ({ diaryId: aiDiaryId, mode: composerAiMode, requestConsent: requestAiConsent, onModeRefused: onDiaryAiOff }),
@@ -134,11 +140,12 @@ export const useEntryForm = (
     setFormat(template?.format ?? 'plain');
     setVisibility(template?.visibility ?? null);
     setTimeCapsule(template?.sealYears ? defaultTimeCapsule(new Date(), template.sealYears) : null);
+    setLifeEvent(lifeEventsOn ? templateLifeEvent(template) : null);
     setTemplateFill(template && {
       name: template.name,
       fields: { text: template.content, title: null, tags: [...template.tags], format: template.format, mood, feelings },
     });
-  }, [feelings, mood]);
+  }, [feelings, lifeEventsOn, mood]);
   useDiaryTemplatePrefill({
     template: defaultTemplate,
     scope: `${currentDiaryId ?? 'all'}:${savedCount}`,
@@ -160,6 +167,7 @@ export const useEntryForm = (
     setFeelings(unlessChanged<string[]>(saved.feelings, []));
     setLocation(unlessChanged(saved.location, NO_LOCATION));
     setTimeCapsule(unlessChanged(saved.timeCapsule, null));
+    setLifeEvent(unlessChanged(saved.lifeEvent, null));
     setTags(unlessChanged<string[]>(saved.tags, []));
     // The format belongs to the text: text written during the save keeps it
     if (latestText.current === saved.text) setFormat('plain');
@@ -234,11 +242,13 @@ export const useEntryForm = (
         }
       }
 
-      setSavedEntry({ id: result.entryId, mood });
+      // A sealed time capsule is not one to mark until it opens
+      const mark = lifeEventsOn && !timeCapsule ? lifeEvent : null;
+      setSavedEntry({ id: result.entryId, mood, ...(mark && { lifeEvent: mark }) });
       onDraftPublished();
       setAudience(null);
       setAlsoInDiaryIds([]);
-      clearSavedEntry({ text: newEntryText, title, timeOfDay, mood, feelings, location, timeCapsule, tags, chosenVisibility, pendingFiles, uploadedAttachments });
+      clearSavedEntry({ text: newEntryText, title, timeOfDay, mood, feelings, location, timeCapsule, lifeEvent, tags, chosenVisibility, pendingFiles, uploadedAttachments });
       onSuccess();
       if (composerAiMode === 'local' && aiFeature) {
         // Its recordings are transcribed on this device, in the background, Thoughty keeping only the text
@@ -261,7 +271,7 @@ export const useEntryForm = (
     } finally {
       saving.current = false;
     }
-  }, [aiFeature, alsoInDiaryIds, attachmentsService, audience, autoTagLimit, chosenVisibility, clearSavedEntry, composerAiMode, config.language, currentDiaryId, entriesService, feelings, format, localAiService, location, mood, newEntryText, onDraftPublished, onSuccess, pendingFiles, selectedDate, tags, timeCapsule, timeOfDay, title, uploadedAttachments, validateEntryForm, visibility]);
+  }, [aiFeature, alsoInDiaryIds, attachmentsService, audience, autoTagLimit, chosenVisibility, clearSavedEntry, composerAiMode, config.language, currentDiaryId, entriesService, feelings, format, lifeEvent, lifeEventsOn, localAiService, location, mood, newEntryText, onDraftPublished, onSuccess, pendingFiles, selectedDate, tags, timeCapsule, timeOfDay, title, uploadedAttachments, validateEntryForm, visibility]);
 
   const addPendingFile = useCallback((file: File) => {
     setPendingFiles((prev) => [...prev, file]);
@@ -319,6 +329,9 @@ export const useEntryForm = (
     setLocation,
     timeCapsule,
     setTimeCapsule,
+    lifeEvent,
+    // Only while Life tracking is on: the composer offers the mark only then
+    setLifeEvent: lifeEventsOn ? setLifeEvent : undefined,
     tags,
     setTags,
     selectedDate,

@@ -8,7 +8,7 @@ import type { EntryAudienceInput } from '../../services/api/audiencesService';
 import type { TagMetadataMap } from '../../utils/tagMetadata';
 import { getVisibilityButtonClass, nextToggledVisibility, visibilityButtonTitle } from '../../utils/entryVisibility';
 import { entryTextStyle, type LetterSpacingPreference, type LineSpacingPreference } from '../../types/config';
-import type { EntryTemplate, EntryTemplateDraft } from '../../utils/entryTemplates';
+import { templateLifeEvent, type EntryTemplate, type EntryTemplateDraft } from '../../utils/entryTemplates';
 import AiSparkleIcon from '../AiSparkleIcon/AiSparkleIcon';
 import GetInspiredMenu, { type GetInspiredMenuProps } from './GetInspiredMenu';
 import PromptCardsMenu from '../PromptCards/PromptCardsMenu';
@@ -29,6 +29,7 @@ import MentionSuggestions from '../People/MentionSuggestions';
 import { useMentionAutocomplete } from '../People/useMentionAutocomplete';
 import { resolveLanguage } from '../../utils/language';
 import TimeCapsuleField from './TimeCapsuleField';
+import LifeEventComposerField, { type LifeEventDraft } from '../Life/LifeEventComposerField';
 import { defaultTimeCapsule, type TimeCapsuleDraft } from '../../utils/timeCapsule';
 import { useInlineImageInsert } from '../InlineImages/useInlineImageInsert';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
@@ -57,6 +58,8 @@ interface EntryFormProps {
     /** The time capsule the entry is sealed as, or null; sealing keeps it private. */
     readonly timeCapsule?: TimeCapsuleDraft | null;
     readonly setTimeCapsule?: (value: TimeCapsuleDraft | null) => void;
+    readonly lifeEvent?: LifeEventDraft | null;
+    readonly setLifeEvent?: (value: LifeEventDraft | null) => void;
     readonly selectedDate: Date;
     readonly setSelectedDate: Dispatch<SetStateAction<Date>>;
     readonly tags: string[];
@@ -145,6 +148,7 @@ function EntryForm({
     setLocation,
     timeCapsule = null,
     setTimeCapsule,
+    lifeEvent = null, setLifeEvent,
     selectedDate,
     setSelectedDate,
     tags,
@@ -211,9 +215,8 @@ function EntryForm({
         setTags(template.tags);
         setVisibility(template.visibility);
         setFormat(template.format);
-        if (template.sealYears && setTimeCapsule) {
-            setTimeCapsule(defaultTimeCapsule(new Date(), template.sealYears));
-        }
+        if (template.sealYears) setTimeCapsule?.(defaultTimeCapsule(new Date(), template.sealYears));
+        setLifeEvent?.(templateLifeEvent(template));
     };
 
     const changeTimeCapsule = (value: TimeCapsuleDraft | null): void => {
@@ -344,6 +347,7 @@ function EntryForm({
                 {setTimeCapsule && (
                     <TimeCapsuleField id="composer-capsule" value={timeCapsule} onChange={changeTimeCapsule} inputClass={inputClass} theme={theme} t={t} />
                 )}
+                <LifeEventComposerField id="composer-life-event" value={lifeEvent} onChange={setLifeEvent} sealed={timeCapsule !== null} inputClass={inputClass} theme={theme} t={t} />
                 {dayEvents}
                 <div className="flex flex-wrap gap-4 items-end">
                     <div className="w-40 z-10">

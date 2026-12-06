@@ -13,13 +13,14 @@ import { widgetAreaIds } from './lifeWidgets';
 import { useLifeAreas, useLifeInputs } from './useLife';
 import { useLifeAreasValues } from './useLifeAreasValues';
 import { useJournalStats } from './useLifeDashboards';
+import { useLifeEvents } from './useLifeEvents';
 import { useLifeGoals, useLifeGoalsData } from './useLifeGoals';
 import { useLifeScoreData } from './useLifeScores';
 
 /**
  * Everything a dashboard's widgets read, gathered once for the widgets shown: the values of the areas their metrics and
- * habits are in, the scores when a widget shows them, the items of the logs listed, the goals, and the journal's
- * statistics for its activity and moods. Nothing a widget does not show is read.
+ * habits are in, the scores when a widget shows them, the items of the logs listed, the goals, the life events, and the
+ * journal's statistics for its activity and moods. Nothing a widget does not show is read.
  */
 export function useLifeWidgetContext(
   widgets: readonly LifeWidget[],
@@ -40,6 +41,7 @@ export function useLifeWidgetContext(
   const goals = useLifeGoals(kinds.has('goals'));
   const goalsData = useLifeGoalsData(goals.data?.goals, today, kinds.has('goals'));
   const stats = useJournalStats(kinds.has('activity') || kinds.has('moods'));
+  const events = useLifeEvents(kinds.has('events'));
   const logIds = useMemo(() => [...new Set(widgets.flatMap((widget) => (widget.kind === 'log' && widget.logId !== null ? [widget.logId] : [])))], [widgets]);
   const itemLists = useQueries({
     queries: logIds.map((logId) => ({
@@ -68,6 +70,7 @@ export function useLifeWidgetContext(
     items,
     goals: goals.data?.goals,
     goalsData,
+    events: events.data?.events,
     stats: stats.data,
     statsFailed: stats.isError,
     today,

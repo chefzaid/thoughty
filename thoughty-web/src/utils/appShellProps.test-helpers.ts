@@ -203,6 +203,8 @@ export function createRoutesParams(
       selectedDate: new Date('2024-01-15T00:00:00.000Z'),
       setFeelings: vi.fn(),
       timeCapsule: null,
+      lifeEvent: null,
+      setLifeEvent: undefined,
       setTimeCapsule: vi.fn(),
       setFormat: vi.fn(),
       setMood: vi.fn(),

@@ -1,4 +1,4 @@
-import type { LifeLog, LifeLogItem, LifeMetric, LifeWidget, LifeWidgetChart, LifeWidgetDraft, LifeWidgetKind, LifeWidgetSpan } from '../../services/api';
+import type { LifeEvent, LifeLog, LifeLogItem, LifeMetric, LifeWidget, LifeWidgetChart, LifeWidgetDraft, LifeWidgetKind, LifeWidgetSpan } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { isLogged } from './lifeLogs';
 import { hasAverage } from './lifeStats';
@@ -7,7 +7,7 @@ import { hasAverage } from './lifeStats';
  * The dashboards' widgets (ADR 0029 › Area scores and dashboards): what each kind reads and how it is named, the widgets
  * a first dashboard starts with, and which areas' values a dashboard needs.
  */
-export const LIFE_WIDGET_KINDS: readonly LifeWidgetKind[] = ['scores', 'wheel', 'metric', 'latest', 'log', 'goals', 'habits', 'activity', 'moods'];
+export const LIFE_WIDGET_KINDS: readonly LifeWidgetKind[] = ['scores', 'wheel', 'metric', 'latest', 'log', 'goals', 'habits', 'events', 'activity', 'moods'];
 export const LIFE_WIDGET_CHARTS: readonly LifeWidgetChart[] = ['line', 'bar', 'heatmap'];
 export const LIFE_WIDGET_SPANS: readonly LifeWidgetSpan[] = ['month', 'quarter', 'year'];
 
@@ -43,8 +43,13 @@ export function widgetTitle(widget: Pick<LifeWidget, 'kind' | 'metricId' | 'logI
 /** The last periods a scores widget draws: a year of months, two years of quarters, or every year. */
 export const SCORES_WIDGET_PERIODS: Record<LifeWidgetSpan, number> = { month: 12, quarter: 8, year: Number.POSITIVE_INFINITY };
 
-/** How many of a log's latest items a widget lists. */
+/** How many of a log's latest items, or of the latest life events, a widget lists. */
 export const LOG_WIDGET_ITEMS = 5;
+
+/** The latest life events, the most recent first (by day, then the later mark). */
+export function latestEvents(events: readonly LifeEvent[], count = LOG_WIDGET_ITEMS): LifeEvent[] {
+  return [...events].sort((left, right) => right.date.localeCompare(left.date) || right.id - left.id).slice(0, count);
+}
 
 /** A log's latest items done or under way, the most recent first (by their last day, or the day they happened). */
 export function latestItems(items: readonly LifeLogItem[], count = LOG_WIDGET_ITEMS): LifeLogItem[] {
