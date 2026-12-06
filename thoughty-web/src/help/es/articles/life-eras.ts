@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Nombrar las etapas de tu vida',
   summary: 'Pon nombre a los periodos de tu vida, como La universidad o Los años en París, y luego lee y filtra por ellos.',
   route: '/profile#life-eras',
-  related: ['filters', 'read-like-a-book', 'saved-searches', 'memoir'],
+  related: ['filters', 'read-like-a-book', 'saved-searches', 'memoir', 'life-timeline'],
   sections: [
     {
       heading: 'Añadir una etapa',

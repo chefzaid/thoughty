@@ -10,6 +10,7 @@ import type { LifeMetric } from '../../services/api';
 export type FormulaNode =
   | { readonly kind: 'number'; readonly value: number }
   | { readonly kind: 'ref'; readonly metric: LifeMetric; readonly at: number; readonly end: number }
+  | { readonly kind: 'state'; readonly state: string; readonly at: number }
   | { readonly kind: 'negate'; readonly operand: FormulaNode }
   | { readonly kind: 'binary'; readonly op: '+' | '-' | '*' | '/'; readonly left: FormulaNode; readonly right: FormulaNode }
   | { readonly kind: 'call'; readonly name: FormulaFunction; readonly args: readonly FormulaNode[]; readonly at: number };
@@ -28,6 +29,7 @@ export const FORMULA_FUNCTIONS = {
   running: { min: 1, max: 1, aggregate: false },
   round: { min: 1, max: 2, aggregate: false },
   abs: { min: 1, max: 1, aggregate: false },
+  share: { min: 1, max: 1, aggregate: false },
 } as const;
 export type FormulaFunction = keyof typeof FORMULA_FUNCTIONS;
 export const FORMULA_FUNCTION_NAMES = Object.keys(FORMULA_FUNCTIONS) as FormulaFunction[];
@@ -58,26 +60,31 @@ type Token =
   | { kind: 'number'; value: number; at: number; end: number }
   | { kind: 'name'; name: string; at: number; end: number }
   | { kind: 'id'; id: number; at: number; end: number }
+  | { kind: 'state'; state: string; at: number; end: number }
   | { kind: 'word'; word: string; at: number; end: number }
   | { kind: 'symbol'; symbol: string; at: number; end: number }
   | { kind: 'end'; at: number; end: number };
 
 const SYMBOLS: Readonly<Record<string, string>> = { '+': '+', '-': '-', '−': '-', '*': '*', '×': '*', '/': '/', '÷': '/', '(': '(', ')': ')', ',': ',', ';': ',' };
 
-/** The formula's parts with where each lies; a name in brackets doubles a bracket it holds (`[A ]] B]`). */
+/**
+ * The formula's parts with where each lies; a name in brackets doubles a bracket it holds (`[A ]] B]`), and a state is in
+ * double quotes (`"Employed"`), read only by `share`.
+ */
 export function tokenizeFormula(text: string): Token[] {
   const tokens: Token[] = [];
-  const pattern = /\s+|(\d+(?:\.\d+)?|\.\d+)|\[((?:[^\]]|\]\])*)\]|\{(\d{1,9})\}|([A-Za-z]+)|(.)/gy;
+  const pattern = /\s+|(\d+(?:\.\d+)?|\.\d+)|\[((?:[^\]]|\]\])*)\]|\{(\d{1,9})\}|"([^"]*)"|([A-Za-z]+)|(.)/gy;
   for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
-    const [whole, number, name, id, word, other] = match;
+    const [whole, number, name, id, state, word, other] = match;
     const at = match.index;
     const end = at + whole.length;
     if (number !== undefined) tokens.push({ kind: 'number', value: Number(number), at, end });
     else if (name !== undefined) tokens.push({ kind: 'name', name: name.replaceAll(']]', ']'), at, end });
     else if (id !== undefined) tokens.push({ kind: 'id', id: Number(id), at, end });
+    else if (state !== undefined) tokens.push({ kind: 'state', state: state.trim(), at, end });
     else if (word !== undefined) tokens.push({ kind: 'word', word: word.toLowerCase(), at, end });
     else if (other !== undefined) {
-      if (other === '[') fail('lifeFormulaUnclosed', at);
+      if (other === '[' || other === '"') fail('lifeFormulaUnclosed', at);
       const symbol = SYMBOLS[other];
       if (!symbol) fail('lifeFormulaUnexpected', at, { text: other });
       tokens.push({ kind: 'symbol', symbol: symbol!, at, end });
@@ -173,6 +180,8 @@ export function parseFormula(text: string, metrics: readonly LifeMetric[], self:
       case 'id':
         if (token.id === self) return fail('lifeFormulaSelf', token.at);
         return reference(metrics.find((metric) => metric.id === token.id), token, String(token.id));
+      case 'state':
+        return { kind: 'state', state: token.state, at: token.at };
       case 'word':
         return call(token.word, token.at, depth);
       case 'symbol':

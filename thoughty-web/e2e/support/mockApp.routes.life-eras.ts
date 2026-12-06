@@ -44,6 +44,10 @@ export async function handleLifeEraRoutes({ route, request, pathname, state }: R
       await fulfillApiError(route, 400, 'LIFE_ERA_DATES_INVALID', 'A life era cannot end before it starts');
       return true;
     }
+    if (draft.areaId && !state.life.areas.some((area) => area.id === draft.areaId)) {
+      await fulfillApiError(route, 404, 'LIFE_AREA_NOT_FOUND', 'Life area not found');
+      return true;
+    }
     if (nameTaken(state, draft.name.trim())) {
       await fulfillApiError(route, 409, 'LIFE_ERA_NAME_TAKEN', 'A life era with this name already exists');
       return true;
@@ -57,6 +61,8 @@ export async function handleLifeEraRoutes({ route, request, pathname, state }: R
       color: clean(draft.color)?.toUpperCase() ?? null,
       emoji: clean(draft.emoji),
       note: clean(draft.note),
+      areaId: draft.areaId ?? null,
+      state: clean(draft.state),
       createdAt: now,
       updatedAt: now,
     };
@@ -83,6 +89,8 @@ export async function handleLifeEraRoutes({ route, request, pathname, state }: R
       ...(changes.color === undefined ? {} : { color: clean(changes.color)?.toUpperCase() ?? null }),
       ...(changes.emoji === undefined ? {} : { emoji: clean(changes.emoji) }),
       ...(changes.note === undefined ? {} : { note: clean(changes.note) }),
+      ...(changes.areaId === undefined ? {} : { areaId: changes.areaId }),
+      ...(changes.state === undefined ? {} : { state: clean(changes.state) }),
       updatedAt: new Date().toISOString(),
     };
     if (next.endDate && next.endDate < next.startDate) {

@@ -2,6 +2,7 @@ import type { LifeMetric } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 import { TREND_MARKS, type LifeWords } from './lifeCells';
+import { periodBounds } from './lifeDates';
 import { heatScaleOf, type LifeHeatScale } from './lifeHeat';
 import { monthOfPeriod, periodsFrom, yearOfPeriod } from './lifeSequence';
 import { hasAverage, type LifeMetricStats, type LifeSeries } from './lifeStats';
@@ -30,6 +31,8 @@ export interface LifeChartData {
   readonly levels: readonly number[];
   readonly format: (value: number) => string;
   readonly formatLevel: (value: number) => string;
+  /** Each period's first and last days, so state spans and life events can be placed on the chart. */
+  readonly bounds?: readonly { readonly first: string; readonly last: string }[];
 }
 
 /** Most of the year labels under a chart, so they do not overlap on a phone. */
@@ -124,6 +127,7 @@ export function metricChart(series: LifeSeries, words: LifeWords, language: Lang
     levels: levelsOf(metric, scale),
     format: chartValueFormat(metric, words, language, t),
     formatLevel: levelFormat(metric, words, language),
+    bounds: periods.map((period) => periodBounds(byMonth ? 'month' : frequency, period)),
   };
 }
 
@@ -162,6 +166,7 @@ export function areaCharts(stats: readonly LifeMetricStats[], words: LifeWords, 
       // Metrics on one scale may each have words of their own: the lines read as numbers
       format: (value: number) => averageText({ ...metric, labels: [] }, value, words, language, t),
       formatLevel: levelFormat(metric, words, language),
+      bounds: years.map((year) => periodBounds('year', String(year))),
     };
   });
 }

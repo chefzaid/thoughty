@@ -145,8 +145,8 @@ describe('FilterControls', () => {
   });
 
   const eras = [
-    { id: 3, name: 'University', emoji: '🎓', startDate: '2010-09-01', endDate: '2014-06-30', color: null, note: null, createdAt: '', updatedAt: '' },
-    { id: 4, name: 'Paris', emoji: null, startDate: '2015-01-01', endDate: null, color: null, note: null, createdAt: '', updatedAt: '' },
+    { id: 3, name: 'University', emoji: '🎓', startDate: '2010-09-01', endDate: '2014-06-30', color: null, note: null, areaId: null, state: null, createdAt: '', updatedAt: '' },
+    { id: 4, name: 'Paris', emoji: null, startDate: '2015-01-01', endDate: null, color: null, note: null, areaId: null, state: null, createdAt: '', updatedAt: '' },
   ];
 
   it('offers no era filter before the writer has eras', () => {

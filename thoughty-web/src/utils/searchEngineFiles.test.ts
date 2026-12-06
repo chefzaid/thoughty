@@ -25,7 +25,7 @@ describe('search engine files', () => {
 
     expect(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">')).toBe(true);
     // Nine pages, then the help center, its 15 topics and 126 articles, each in English, French and Spanish
-    expect(locs).toHaveLength((9 + 143) * 3);
+    expect(locs).toHaveLength((9 + 144) * 3);
     expect(locs).toEqual(expect.arrayContaining([
       `${ORIGIN}/`, `${ORIGIN}/fr/`, `${ORIGIN}/about`, `${ORIGIN}/fr/about`, `${ORIGIN}/fr/memoir-questions`,
       `${ORIGIN}/fr/journal-templates`, `${ORIGIN}/fr/blog`, `${ORIGIN}/fr/contact`, `${ORIGIN}/fr/privacy`, `${ORIGIN}/fr/terms`,

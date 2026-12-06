@@ -31,7 +31,9 @@ describe('UserDataExportService Life ERP', () => {
     const reflections = [{ day: '2026-12-06', entryId: 40 }];
     const goals = [{ id: 4, metricId: 12, measure: 'average', target: '4.000000' }];
     const dashboards = [{ id: 2, name: 'Overview', widgets: [{ id: 5, kind: 'wheel', span: 'year' }] }];
+    const events = [{ entryId: 40, areaId: 3, impact: 2 }];
     entries.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('FROM life_events v')) return events;
       if (sql.includes('FROM life_areas a')) return areas;
       if (sql.includes('FROM life_goals')) return goals;
       if (sql.includes('FROM life_dashboards d')) return dashboards;
@@ -46,6 +48,7 @@ describe('UserDataExportService Life ERP', () => {
     expect(data.lifeCheckInReflections).toEqual(reflections);
     expect(data.lifeErpGoals).toEqual(goals);
     expect(data.lifeErpDashboards).toEqual(dashboards);
+    expect(data.lifeErpEvents).toEqual(events);
     const [[, parameters]] = entries.query.mock.calls.filter(([statement]) => String(statement).includes('FROM life_areas a'));
     expect(parameters).toEqual([1]);
   });
@@ -57,5 +60,6 @@ describe('UserDataExportService Life ERP', () => {
     expect(data.lifeCheckInReflections).toEqual([]);
     expect(data.lifeErpGoals).toEqual([]);
     expect(data.lifeErpDashboards).toEqual([]);
+    expect(data.lifeErpEvents).toEqual([]);
   });
 });

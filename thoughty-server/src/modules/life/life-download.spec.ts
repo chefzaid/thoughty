@@ -1,4 +1,4 @@
-import { collectLifeCheckInReflectionsForDownload, collectLifeDashboardsForDownload, collectLifeErpForDownload, collectLifeForDownload, collectLifeGoalsForDownload, collectLifeScalesForDownload } from './life-download';
+import { collectLifeCheckInReflectionsForDownload, collectLifeDashboardsForDownload, collectLifeErpForDownload, collectLifeEventsForDownload, collectLifeForDownload, collectLifeGoalsForDownload, collectLifeScalesForDownload } from './life-download';
 
 describe('collectLifeErpForDownload', () => {
   it('reads every area of the writer with its sub-areas, metrics and their values', async () => {
@@ -64,7 +64,7 @@ describe('collectLifeErpForDownload', () => {
     await expect(collectLifeGoalsForDownload(runner, 7)).resolves.toBe(goals);
     expect(runner.query).toHaveBeenCalledWith(expect.stringContaining('FROM life_goals WHERE user_id = $1 ORDER BY id'), [7]);
     await expect(collectLifeForDownload(runner, 7)).resolves.toEqual({
-      lifeErp: [], lifeErpScales: [], lifeCheckInReminder: null, lifeCheckInReflections: [], lifeErpGoals: goals, lifeErpDashboards: [],
+      lifeErp: [], lifeErpScales: [], lifeCheckInReminder: null, lifeCheckInReflections: [], lifeErpGoals: goals, lifeErpDashboards: [], lifeErpEvents: [],
     });
   });
 
@@ -77,6 +77,17 @@ describe('collectLifeErpForDownload', () => {
     expect(sql).toContain('FROM life_dashboards d WHERE d.user_id = $1 ORDER BY d.position, d.id');
     expect(sql).toContain('FROM life_dashboard_widgets w WHERE w.dashboard_id = d.id');
     expect(sql).toContain("'metricId', w.metric_id, 'logId', w.log_id, 'chart', w.chart, 'span', w.span");
+    expect(parameters).toEqual([7]);
+  });
+
+  it('reads the writer’s life events by the entry’s day, each with its area and impact', async () => {
+    const events = [{ entryId: 40, areaId: 3, impact: 2 }];
+    const runner = { query: jest.fn().mockResolvedValue(events) };
+
+    await expect(collectLifeEventsForDownload(runner, 7)).resolves.toBe(events);
+    const [sql, parameters] = runner.query.mock.calls[0] as [string, unknown[]];
+    expect(sql).toContain('FROM life_events v JOIN entries e ON e.id = v.entry_id');
+    expect(sql).toContain('WHERE v.user_id = $1 ORDER BY e.date, e.id');
     expect(parameters).toEqual([7]);
   });
 });

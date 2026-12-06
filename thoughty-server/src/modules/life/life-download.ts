@@ -140,6 +140,16 @@ export async function collectLifeDashboardsForDownload(runner: DownloadQueryRunn
   )) as Array<Record<string, unknown>>;
 }
 
+/** The writer's life events for their data download, by the entry's day: each entry marked with its area and impact. */
+export async function collectLifeEventsForDownload(runner: DownloadQueryRunner, userId: number) {
+  return (await runner.query(
+    `SELECT v.entry_id AS "entryId", v.area_id AS "areaId", v.impact, v.created_at AS "createdAt", v.updated_at AS "updatedAt"
+       FROM life_events v JOIN entries e ON e.id = v.entry_id
+      WHERE v.user_id = $1 ORDER BY e.date, e.id`,
+    [userId],
+  )) as Array<Record<string, unknown>>;
+}
+
 /**
  * Everything of Life tracking's for the writer's data download (ADR 0029), under the keys the download gives them:
  * - `lifeErp`: areas, sub-areas, metrics and their values, and logs with their items;
@@ -147,16 +157,19 @@ export async function collectLifeDashboardsForDownload(runner: DownloadQueryRunn
  * - `lifeCheckInReminder` (slice 7): its hour, zone, email and devices switches;
  * - `lifeCheckInReflections` (slice 8): each entry kept with the day of its check-in;
  * - `lifeErpGoals` (slice 12): the goals on metrics and logs;
- * - `lifeErpDashboards` (slice 13): the dashboards and their widgets.
+ * - `lifeErpDashboards` (slice 13): the dashboards and their widgets;
+ * - `lifeErpEvents` (slice 14): the entries marked as life events, with their area and impact (the entries are in
+ *   `entries`; the eras' areas and states are in `lifeEras`).
  */
 export async function collectLifeForDownload(runner: DownloadQueryRunner, userId: number) {
-  const [lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals, lifeErpDashboards] = await Promise.all([
+  const [lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals, lifeErpDashboards, lifeErpEvents] = await Promise.all([
     collectLifeErpForDownload(runner, userId),
     collectLifeScalesForDownload(runner, userId),
     collectLifeCheckInReminderForDownload(runner, userId),
     collectLifeCheckInReflectionsForDownload(runner, userId),
     collectLifeGoalsForDownload(runner, userId),
     collectLifeDashboardsForDownload(runner, userId),
+    collectLifeEventsForDownload(runner, userId),
   ]);
-  return { lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals, lifeErpDashboards };
+  return { lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals, lifeErpDashboards, lifeErpEvents };
 }

@@ -1,9 +1,9 @@
 import type { LifeMetric } from '../../services/api';
 import { FORMULA_FUNCTION_NAMES, formulaName, type FormulaFunction } from './lifeFormula';
 
-/** A suggestion of the formula editor: a metric of the area or a built-in function, and the text it puts in. */
+/** A suggestion of the formula editor: a metric of the area, a built-in function or a state, and the text it puts in. */
 export interface FormulaSuggestion {
-  readonly kind: 'metric' | 'function';
+  readonly kind: 'metric' | 'function' | 'state';
   readonly key: string;
   readonly label: string;
   readonly insert: string;
@@ -26,10 +26,27 @@ const plain = (text: string) => text.toLocaleLowerCase().normalize('NFD').replac
 
 /**
  * The suggestions at the caret: after an open bracket, the area's tracked metrics that hold numbers whose name holds
- * what follows it (never the metric itself); while a word is typed, the functions it starts. None elsewhere.
+ * what follows it (never the metric itself); after an open quote, the states of the writer's eras (`states`) holding
+ * what follows it; while a word is typed, the functions it starts. None elsewhere.
  */
-export function formulaSuggestions(text: string, caret: number, metrics: readonly LifeMetric[], self: number | null): FormulaSuggestions {
+export function formulaSuggestions(
+  text: string,
+  caret: number,
+  metrics: readonly LifeMetric[],
+  self: number | null,
+  states: readonly string[] = [],
+): FormulaSuggestions {
   const before = text.slice(0, caret);
+  if ((before.match(/"/g)?.length ?? 0) % 2 === 1) {
+    const open = before.lastIndexOf('"');
+    const typed = plain(before.slice(open + 1));
+    const items = states
+      .filter((state) => plain(state).includes(typed))
+      .slice(0, MAX_SUGGESTIONS)
+      .map((state): FormulaSuggestion => ({ kind: 'state', key: `state-${state}`, label: state, insert: `"${state}"` }));
+    // A quote closed right after the caret is replaced with the state
+    return { from: open, to: text[caret] === '"' ? caret + 1 : caret, items };
+  }
   const open = before.lastIndexOf('[');
   if (open >= 0 && !before.slice(open).includes(']')) {
     const typed = plain(before.slice(open + 1));

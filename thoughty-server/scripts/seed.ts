@@ -46,6 +46,7 @@ import { insertMemoir } from './lib/seed-memoir';
 import { buildLifeSeed, countLifeValues, findInvalidLifeValues, insertLife } from './lib/seed-life';
 import { insertLifeDashboards } from './lib/seed-life-dashboards';
 import { insertLifeGoals } from './lib/seed-life-goals';
+import { insertLifeTimeline } from './lib/seed-life-timeline';
 import { countLifeLogItems } from './lib/seed-life-logs';
 
 const JOURNAL_TEST_DATA_FILE = path.join(__dirname, '..', 'data', 'journal_test_data.txt');
@@ -423,7 +424,8 @@ async function seed(): Promise<void> {
                 await insertLife(lifeSeed);
                 await insertLifeGoals(today);
                 await insertLifeDashboards();
-                log.success(`Set up Life tracking with ${lifeSeed.areas.length} areas, ${countLifeValues(lifeSeed)} values and ${countLifeLogItems(lifeSeed.logs)} log items`);
+                const lifeEvents = await insertLifeTimeline();
+                log.success(`Set up Life tracking with ${lifeSeed.areas.length} areas, ${countLifeValues(lifeSeed)} values, ${countLifeLogItems(lifeSeed.logs)} log items and ${lifeEvents} life events`);
             }
             return userId;
         });

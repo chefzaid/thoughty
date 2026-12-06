@@ -61,10 +61,10 @@ export function useLifeTemplateActions() {
   };
 }
 
-/** The writer's areas, archived ones included, in their order. */
-export function useLifeAreas() {
+/** The writer's areas, archived ones included, in their order; read only while `enabled`. */
+export function useLifeAreas(enabled = true) {
   const service = useAuthenticatedService(createLifeService);
-  return useQuery({ queryKey: LIFE_AREAS_KEY, queryFn: async () => loaded(await service.areas()) });
+  return useQuery({ queryKey: LIFE_AREAS_KEY, queryFn: async () => loaded(await service.areas()), enabled });
 }
 
 /** The writer's scale presets, by name. */

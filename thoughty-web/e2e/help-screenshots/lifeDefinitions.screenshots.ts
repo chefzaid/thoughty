@@ -71,7 +71,7 @@ function life(language: DemoLanguage): MockLifeOptions {
 const openLife = (page: Page, language: DemoLanguage, path: string) => openDemo(page, language, path, {
   config: { lifeTracking: true },
   life: life(language),
-  lifeEras: [{ id: 9, name: WORDS[language].era, startDate: '2023-09-01', endDate: null, color: '#E76F51', emoji: '🌊', note: null, createdAt: at, updatedAt: at }],
+  lifeEras: [{ id: 9, name: WORDS[language].era, startDate: '2023-09-01', endDate: null, color: '#E76F51', emoji: '🌊', note: null, areaId: null, state: null, createdAt: at, updatedAt: at }],
 });
 
 const SHOTS: Record<string, Shot> = {

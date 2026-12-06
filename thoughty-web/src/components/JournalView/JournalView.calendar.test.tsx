@@ -204,7 +204,7 @@ describe('JournalView calendar layout', () => {
 
   it('narrows the month to the life era of the filter and names it', () => {
     const university = {
-      id: 3, name: 'University', emoji: null, color: null, note: null,
+      id: 3, name: 'University', emoji: null, color: null, note: null, areaId: null, state: null,
       startDate: '2010-09-01', endDate: '2014-06-30', createdAt: '', updatedAt: '',
     };
     lifeEraListMock.eras = [university];

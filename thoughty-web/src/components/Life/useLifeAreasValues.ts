@@ -3,8 +3,10 @@ import { useQueries } from '@tanstack/react-query';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import { createLifeService, type LifeValue, type LifeValueList, type ServiceResult } from '../../services/api';
+import { useLifeEraList } from '../LifeEras/useLifeEras';
 import { withCalculatedValues } from './lifeFormulaEval';
 import { lifeSources } from './lifeSources';
+import { stateSpansOf } from './lifeStateSpans';
 import { lifeCellKey } from './lifeValues';
 import { useLifeAreas, useLifeInputs } from './useLife';
 
@@ -30,6 +32,8 @@ export function useLifeAreasValues(areaIds: readonly number[], today: string, en
   const life = useAuthenticatedService(createLifeService);
   const inputs = useLifeInputs();
   const areas = useLifeAreas();
+  const { eras } = useLifeEraList(enabled);
+  const spans = useMemo(() => stateSpansOf(eras), [eras]);
   const valueLists = useQueries({
     queries: areaIds.map((areaId) => ({
       queryKey: ['life', 'values', areaId] as const,
@@ -47,10 +51,10 @@ export function useLifeAreasValues(areaIds: readonly number[], today: string, en
       if (!list || !area) return;
       const own = new Map(list.values.map((value) => [lifeCellKey(value.metricId, value.period), value] as const));
       const sources = lifeSources(areaId, metrics.filter((metric) => metric.areaId === areaId), inputs.data, areas.data?.areas);
-      for (const [key, value] of withCalculatedValues(area, sources.metrics, own, today, sources.areas)) merged.set(key, value);
+      for (const [key, value] of withCalculatedValues(area, sources.metrics, own, today, sources.areas, spans)) merged.set(key, value);
     });
     return merged;
-  }, [areaIds, areas.data, inputs.data, today, valueLists.lists]);
+  }, [areaIds, areas.data, inputs.data, spans, today, valueLists.lists]);
   return {
     values,
     ready: inputs.isSuccess && areas.isSuccess && valueLists.lists.every(Boolean),

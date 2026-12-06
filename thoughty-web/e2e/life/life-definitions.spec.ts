@@ -80,7 +80,7 @@ test.describe('Life tracking scale presets, dates and succession', () => {
   });
 
   test('tracks an area during a life era and a metric between dates, greying the periods outside, in French', async ({ page }) => {
-    const era: MockLifeEra = { id: 4, name: 'Société X', startDate: '2025-03-01', endDate: null, color: null, emoji: '💼', note: null, createdAt: at, updatedAt: at };
+    const era: MockLifeEra = { id: 4, name: 'Société X', startDate: '2025-03-01', endDate: null, color: null, emoji: '💼', note: null, areaId: null, state: null, createdAt: at, updatedAt: at };
     const { state } = await openLife(page, 'fr', {
       areas: [area('Travail')],
       metrics: [metric({ id: 1, name: 'Stress', type: 'rating', frequency: 'month' })],

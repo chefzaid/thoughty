@@ -5,9 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LifeEra } from '../../services/api';
 import { createTestQueryClient } from '../../test/queryClient';
 import { getTranslation } from '../../utils/translations';
+import { FeatureFlagsContext } from '../FeatureFlags/featureFlags';
 import LifeErasSection from './LifeErasSection';
 
-const service = vi.hoisted(() => ({ list: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn() }));
+const service = vi.hoisted(() => ({ list: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), areas: vi.fn() }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service }));
 
 const t = (key: string, params?: Record<string, string | number>) => getTranslation('en', key, params);
@@ -20,16 +21,24 @@ const era = (overrides: Partial<LifeEra> = {}): LifeEra => ({
   color: '#2A9D8F',
   emoji: '🎓',
   note: 'Lyon',
+  areaId: null,
+  state: null,
   createdAt: '2026-10-27T09:00:00.000Z',
   updatedAt: '2026-10-27T09:00:00.000Z',
   ...overrides,
 });
 const listOf = (lifeEras: LifeEra[], limit = 100) => ({ data: { lifeEras, limit }, error: null });
 
-function renderSection(isDark = true) {
+function renderSection(isDark = true, lifeTracking = false) {
   const client = createTestQueryClient();
   const invalidate = vi.spyOn(client, 'invalidateQueries');
-  render(<QueryClientProvider client={client}><LifeErasSection isDark={isDark} language="en" t={t} /></QueryClientProvider>);
+  render(
+    <QueryClientProvider client={client}>
+      <FeatureFlagsContext.Provider value={{ lifeErp: true }}>
+        <LifeErasSection lifeTracking={lifeTracking} isDark={isDark} language="en" t={t} />
+      </FeatureFlagsContext.Provider>
+    </QueryClientProvider>,
+  );
   return { invalidate };
 }
 
@@ -192,5 +201,40 @@ describe('LifeErasSection', () => {
 
     expect(screen.getByRole('heading', { name: 'Life eras' })).toHaveFocus();
     await screen.findAllByRole('listitem');
+  });
+
+  it('gives an era an area and a state while Life tracking is on, offering the states already named', async () => {
+    const areaOf = (id: number, name: string, archived = false) => ({ id, name, icon: null, archived });
+    service.areas.mockResolvedValue({ data: { areas: [areaOf(2, 'Socials'), areaOf(3, 'Old', true)], limit: 50 }, error: null });
+    service.list.mockResolvedValue(listOf([era({ areaId: 2, state: 'In a relationship', name: 'With Sam' })]));
+    renderSection(true, true);
+
+    expect(await screen.findByText('Socials · In a relationship')).toBeInTheDocument();
+    const form = await screen.findByRole('group', { name: 'Add a life era' });
+    expect(within(form).getAllByRole('option').map((option) => option.textContent)).toContain('Socials');
+    expect(within(form).queryByRole('option', { name: 'Old' })).not.toBeInTheDocument();
+    expect(form.querySelector('datalist option')).toHaveAttribute('value', 'In a relationship');
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'At Acme' } });
+    fireEvent.change(within(form).getByLabelText('Start date'), { target: { value: '2020-01-01' } });
+    fireEvent.change(within(form).getByLabelText('Area in Life tracking'), { target: { value: '2' } });
+    fireEvent.change(within(form).getByLabelText('State'), { target: { value: 'Say "hi"' } });
+    fireEvent.click(within(form).getByRole('button', { name: 'Add era' }));
+    expect(await within(form).findByRole('alert')).toHaveTextContent('A state has no quotes, brackets or braces.');
+    expect(within(form).getByLabelText('State')).toHaveFocus();
+    fireEvent.change(within(form).getByLabelText('State'), { target: { value: ' Employed ' } });
+    fireEvent.click(within(form).getByRole('button', { name: 'Add era' }));
+    await waitFor(() => expect(service.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'At Acme', areaId: 2, state: 'Employed' })));
+  });
+
+  it('leaves the area and the state out of the form while Life tracking is off', async () => {
+    renderSection();
+    const form = await screen.findByRole('group', { name: 'Add a life era' });
+    expect(within(form).queryByLabelText('State')).not.toBeInTheDocument();
+    expect(service.areas).not.toHaveBeenCalled();
+    fireEvent.change(within(form).getByLabelText('Name'), { target: { value: 'Paris' } });
+    fireEvent.change(within(form).getByLabelText('Start date'), { target: { value: '2015-01-01' } });
+    fireEvent.click(within(form).getByRole('button', { name: 'Add era' }));
+    await waitFor(() => expect(service.create).toHaveBeenCalled());
+    expect(service.create.mock.calls[0]![0]).not.toHaveProperty('state');
   });
 });

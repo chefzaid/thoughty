@@ -1,8 +1,11 @@
 import { useId, useState } from 'react';
 
 import type { TranslationFunction } from '../../types';
+import type { Language } from '../../utils/translations';
+import { placeContext, type LifeChartContext } from './lifeChartContext';
 import type { LifeChartData, LifeChartSeries } from './lifeCharts';
 import { LifeScore, LifeTableScroll } from './LifeScoreTables';
+import './LifeTimeline.css';
 
 interface LifeTrendChartProps {
   readonly data: LifeChartData;
@@ -10,6 +13,9 @@ interface LifeTrendChartProps {
   readonly kind?: 'line' | 'bar';
   /** The id of a heading outside that names it (a dashboard widget's): it then has no heading of its own. */
   readonly labelledBy?: string;
+  /** The area's state spans and life events, drawn behind the lines when the chart knows its periods' days. */
+  readonly context?: LifeChartContext;
+  readonly language?: Language;
   readonly t: TranslationFunction;
 }
 
@@ -42,9 +48,10 @@ const baselineOf = (low: number, high: number) => (low <= 0 && high >= 0 ? 0 : l
  * A line or bar chart of scores over time, drawn as an image named by its title and described by each line's range and
  * latest value, with a switch to the same values as a table for readers who cannot see the lines or prefer numbers. Each
  * line has its own colour, dashes and marker; each series of bars its colour and dashed outline. The drawing and the
- * table's values follow the privacy blur.
+ * table's values follow the privacy blur. An area's state spans show as bands and its life events as marks, said in the
+ * description and under the table.
  */
-function LifeTrendChart({ data, kind = 'line', labelledBy, t }: LifeTrendChartProps) {
+function LifeTrendChart({ data, kind = 'line', labelledBy, context, language = 'en', t }: LifeTrendChartProps) {
   const { title, periodHeader, periods, ticks, series, scale, levels, format, formatLevel } = data;
   const id = useId();
   const [showTable, setShowTable] = useState(false);
@@ -55,6 +62,7 @@ function LifeTrendChart({ data, kind = 'line', labelledBy, t }: LifeTrendChartPr
   const percent = (value: number, total: number) => `${(value / total) * 100}%`;
   const barWidth = (step * 0.8) / Math.max(1, series.length);
   const baseline = yOf(baselineOf(scale.low, scale.high));
+  const placed = context && data.bounds ? placeContext(data.bounds, context, language, t) : null;
 
   const describe = (line: LifeChartSeries): string | null => {
     const present = line.values.flatMap((value, index) => (value === null ? [] : [{ value, index }]));
@@ -104,7 +112,9 @@ function LifeTrendChart({ data, kind = 'line', labelledBy, t }: LifeTrendChartPr
             </tbody>
           </table>
         </LifeTableScroll>
-      ) : (
+      ) : null}
+      {showTable && placed?.text && <p className="life-muted privacy-text">{placed.text}</p>}
+      {showTable ? null : (
         <>
           <div className="life-chart-body">
             <ol className="life-chart-levels privacy-text" aria-hidden="true">
@@ -116,6 +126,16 @@ function LifeTrendChart({ data, kind = 'line', labelledBy, t }: LifeTrendChartPr
               aria-labelledby={titleId}
               aria-describedby={`${id}-summary`}
             >
+              {placed?.bands.map((band) => (
+                <span key={band.key} className="life-chart-band" style={{ left: percent(band.left, 1), width: percent(band.width, 1) }} title={band.text} aria-hidden="true">
+                  {band.label}
+                </span>
+              ))}
+              {placed?.marks.map((mark) => (
+                <span key={mark.key} className={`life-chart-event life-chart-event--${mark.tone}`} style={{ left: percent(mark.left, 1) }} title={mark.text} aria-hidden="true">
+                  <span>{mark.mark}</span>
+                </span>
+              ))}
               <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
                 {levels.map((level) => (
                   <line key={level} x1={0} x2={WIDTH} y1={yOf(level)} y2={yOf(level)} className="life-chart-gridline" vectorEffect="non-scaling-stroke" />
@@ -163,7 +183,7 @@ function LifeTrendChart({ data, kind = 'line', labelledBy, t }: LifeTrendChartPr
               {ticks.map((tick) => <li key={tick.index} style={{ left: percent(xOf(tick.index), WIDTH) }}>{tick.label}</li>)}
             </ol>
           </div>
-          <p id={`${id}-summary`} className="sr-only">{series.map(describe).filter(Boolean).join(' ')}</p>
+          <p id={`${id}-summary`} className="sr-only">{[...series.map(describe), placed?.text].filter(Boolean).join(' ')}</p>
           <ul className="life-chart-legend" aria-hidden="true">
             {series.map((line, index) => (
               <li key={line.key}>

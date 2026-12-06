@@ -8,10 +8,12 @@ import { getPathForView } from '../../types';
 import { resolveLanguage } from '../../utils/language';
 import { datesText } from './lifeDates';
 import { useLifeAreaValues } from './useLifeAreaValues';
+import { useLifeChartContext } from './useLifeChartContext';
 import LifeAreaEntriesSection from './LifeAreaEntriesSection';
 import LifeLogsSection from './LifeLogsSection';
 import LifeMetricList from './LifeMetricList';
 import LifeScoresSection from './LifeScoresSection';
+import LifeAreaEventsSection from './LifeAreaEventsSection';
 import LifeNotesSection from './LifeNotesSection';
 import type { LifePageProps } from './LifeOverviewPage';
 import LifeSubAreas from './LifeSubAreas';
@@ -40,6 +42,7 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
   const eraName = (id: number | null) => (id === null ? null : eras.find((era) => era.id === id)?.name ?? null);
   // The formulas' values follow every value as it is saved (ADR 0031), with the roll-ups and other areas' metrics they read
   const { values, sources, shownMetrics, shownValues, readValues } = useLifeAreaValues(areaId, detail.data, t);
+  const chartContext = useLifeChartContext(areaId, t);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const back = { label: t('lifeAllAreas'), onClick: () => navigate(getPathForView('life')) };
@@ -90,9 +93,10 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
       ) : shownValues && (
         <>
           <LifeValuesSection area={area} metrics={shownMetrics} values={shownValues} sources={sources} language={language} onSave={saveValue} onReport={report} t={t} />
-          <LifeScoresSection area={area} metrics={shownMetrics} values={shownValues} language={language} t={t} />
+          <LifeScoresSection area={area} metrics={shownMetrics} values={shownValues} context={chartContext} language={language} t={t} />
         </>
       )}
+      <LifeAreaEventsSection area={area} language={language} t={t} />
       <LifeNotesSection area={area} metrics={metrics} language={language} onReport={report} t={t} />
       <LifeAreaEntriesSection key={`${area.diaryId}-${area.tags.join(',')}`} area={area} language={language} onReport={report} t={t} />
       <LifeLogsSection areaId={area.id} diaryId={area.diaryId} language={language} onReport={report} theme={theme} t={t} />

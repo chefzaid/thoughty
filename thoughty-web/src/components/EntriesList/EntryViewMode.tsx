@@ -32,6 +32,7 @@ import { useEntryLockAction } from '../ContentLock/useEntryLockAction';
 import AuthenticatedShareLinkDialog from '../ShareLinks/AuthenticatedShareLinkDialog';
 import PrintEntriesDialog from '../PrintSheet/PrintEntriesDialog';
 import RereadReminderDialog from '../RereadReminder/RereadReminderDialog';
+import { useEntryLifeEventAction } from '../Life/useEntryLifeEventAction';
 import RereadReminderBadge from '../RereadReminder/RereadReminderBadge';
 import { canReplyToEntry, entryReference, replyLabel } from './entryReply';
 import MoveToDiaryDialog from './MoveToDiaryDialog';
@@ -208,6 +209,7 @@ function OpenEntryViewMode({
     const [alsoInOpen, setAlsoInOpen] = useLocalState(false);
     const isDark = config.theme !== 'light';
     const lockAction = useEntryLockAction(entry, config.theme, t);
+    const lifeEvent = useEntryLifeEventAction(entry, own && !readOnly, isDark, resolveLanguage(config.language), t);
     const [audienceOpen, setAudienceOpen] = useLocalState(false);
     // A locked entry stays private, so it is shared with no one
     const mayShareWithSelected = publicSharing && !entry.is_locked && !entry.diary_locked;
@@ -373,12 +375,14 @@ function OpenEntryViewMode({
                         onAlsoIn={own && diaries.length > 1 && !entry.withheld && !entry.diary_locked ? () => setAlsoInOpen(true) : undefined}
                         onToggleArchived={readOnly ? undefined : () => onToggleArchived(entry)}
                         lockAction={own ? lockAction.action : undefined}
+                        lifeEventAction={lifeEvent.action}
                         onDelete={readOnly ? undefined : () => onDelete(entry.id)}
                         t={t}
                     />
                 </div>
             </div>
             {lockAction.dialog}
+            {lifeEvent.dialog}
             {entry.reread_on && (
                 <RereadReminderBadge
                     entryId={entry.id}

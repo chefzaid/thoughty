@@ -9,11 +9,12 @@ import type { LifeMetricFrequency, LifeMetricType } from '@/database/entities';
  * sum       := product (('+' | '-') product)*
  * product   := unary (('*' | '/' | '×' | '÷') unary)*
  * unary     := ('-' | '+') unary | primary
- * primary   := number | '{' id '}' | name '(' arguments? ')' | '(' sum ')'
+ * primary   := number | '{' id '}' | '"' state '"' | name '(' arguments? ')' | '(' sum ')'
  * arguments := sum ((',' | ';') sum)*
  * ```
  *
- * Numbers take a point for decimals. This file is the server's half: it reads a formula and checks it against the
+ * Numbers take a point for decimals. A state in double quotes is read only by `share` (slice 14): the share of the period the
+ * writer spent in that state, from their life eras. This file is the server's half: it reads a formula and checks it against the
  * writer's metrics; the values are worked out in the browser (`lifeFormulaEval.ts`), as the scores are.
  */
 
@@ -21,6 +22,7 @@ import type { LifeMetricFrequency, LifeMetricType } from '@/database/entities';
 export type LifeFormulaNode =
   | { readonly kind: 'number'; readonly value: number }
   | { readonly kind: 'ref'; readonly metricId: number; readonly at: number }
+  | { readonly kind: 'state'; readonly state: string; readonly at: number }
   | { readonly kind: 'negate'; readonly operand: LifeFormulaNode }
   | { readonly kind: 'binary'; readonly op: '+' | '-' | '*' | '/'; readonly left: LifeFormulaNode; readonly right: LifeFormulaNode }
   | { readonly kind: 'call'; readonly name: LifeFormulaFunction; readonly args: readonly LifeFormulaNode[]; readonly at: number };
@@ -42,12 +44,15 @@ export const LIFE_FORMULA_FUNCTIONS = {
   running: { min: 1, max: 1, aggregate: false },
   round: { min: 1, max: 2, aggregate: false },
   abs: { min: 1, max: 1, aggregate: false },
+  share: { min: 1, max: 1, aggregate: false },
 } as const;
 export type LifeFormulaFunction = keyof typeof LIFE_FORMULA_FUNCTIONS;
 
 /** The longest formula kept, and the most digits `round` keeps. */
 export const LIFE_FORMULA_MAX_LENGTH = 1000;
 export const LIFE_FORMULA_MAX_DIGITS = 6;
+/** A state as eras name it: up to 50 characters, without quotes, brackets or braces. */
+const STATE_PATTERN = /^[^"[\]{}]{1,50}$/;
 /** How deep a formula may nest, so reading it never runs out of stack. */
 const MAX_DEPTH = 50;
 
@@ -62,6 +67,7 @@ export class LifeFormulaError extends Error {
 type Token =
   | { kind: 'number'; value: number; at: number }
   | { kind: 'ref'; metricId: number; at: number }
+  | { kind: 'state'; state: string; at: number }
   | { kind: 'name'; name: string; at: number }
   | { kind: 'symbol'; symbol: string; at: number }
   | { kind: 'end'; at: number };
@@ -70,12 +76,13 @@ const SYMBOLS: Readonly<Record<string, string>> = { '+': '+', '-': '-', '−': '
 
 function tokenize(text: string): Token[] {
   const tokens: Token[] = [];
-  const pattern = /\s+|(\d+(?:\.\d+)?|\.\d+)|\{(\d{1,9})\}|([A-Za-z]+)|(.)/gy;
+  const pattern = /\s+|(\d+(?:\.\d+)?|\.\d+)|\{(\d{1,9})\}|"([^"]*)"|([A-Za-z]+)|(.)/gy;
   for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
     const at = match.index;
-    const [, number, ref, name, other] = match;
+    const [, number, ref, state, name, other] = match;
     if (number !== undefined) tokens.push({ kind: 'number', value: Number(number), at });
     else if (ref !== undefined) tokens.push({ kind: 'ref', metricId: Number(ref), at });
+    else if (state !== undefined) tokens.push({ kind: 'state', state: state.trim(), at });
     else if (name !== undefined) tokens.push({ kind: 'name', name: name.toLowerCase(), at });
     else if (other !== undefined) {
       const symbol = SYMBOLS[other];
@@ -135,6 +142,8 @@ export function parseLifeFormula(text: string): LifeFormulaNode {
         return { kind: 'number', value: token.value };
       case 'ref':
         return { kind: 'ref', metricId: token.metricId, at: token.at };
+      case 'state':
+        return { kind: 'state', state: token.state, at: token.at };
       case 'name': {
         if (!isFunction(token.name)) throw new LifeFormulaError(`There is no function “${token.name}”`, token.at);
         expect('(');
@@ -196,7 +205,7 @@ export interface LifeFormulaInput {
  * Checks a formula read for a metric tracked `frequency`, against the metrics it may read (`inputs`, the writer's other
  * metrics in every area, by id): each reference names one of them that holds numbers (not a choice or a text); one
  * tracked more often than the formula is read straight inside sum, average, min, max, count or last, or bare when it
- * rolls up (its roll-up over the formula's period); `round` keeps 0 to 6 digits.
+ * rolls up (its roll-up over the formula's period); `round` keeps 0 to 6 digits; `share` reads one state in quotes.
  */
 export function checkLifeFormula(node: LifeFormulaNode, frequency: LifeMetricFrequency, inputs: ReadonlyMap<number, LifeFormulaInput>): void {
   const visit = (part: LifeFormulaNode, inAggregate: boolean): void => {
@@ -215,7 +224,10 @@ export function checkLifeFormula(node: LifeFormulaNode, frequency: LifeMetricFre
       case 'binary':
         visit(part.left, false);
         return visit(part.right, false);
+      case 'state':
+        throw new LifeFormulaError('A state in quotes is read only by share', part.at);
       case 'call': {
+        if (part.name === 'share') return checkShare(part);
         const aggregate = LIFE_FORMULA_FUNCTIONS[part.name].aggregate;
         part.args.forEach((arg) => visit(arg, aggregate));
         const digits = part.name === 'round' ? part.args[1] : undefined;
@@ -228,6 +240,13 @@ export function checkLifeFormula(node: LifeFormulaNode, frequency: LifeMetricFre
     }
   };
   visit(node, false);
+}
+
+/** `share` reads one state in double quotes, named as the eras name it (`share("Employed")`). */
+function checkShare(part: Extract<LifeFormulaNode, { kind: 'call' }>): void {
+  const [state] = part.args;
+  if (state?.kind !== 'state') throw new LifeFormulaError('share reads a state in double quotes, such as share("Employed")', part.at);
+  if (!STATE_PATTERN.test(state.state)) throw new LifeFormulaError('A state has 1 to 50 characters, without quotes, brackets or braces', state.at);
 }
 
 /**

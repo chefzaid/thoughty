@@ -20,7 +20,9 @@ const UNIQUE_VIOLATION = '23505';
  * The writer's life eras. Entries belong to an era by their date, so changing or deleting one changes
  * what the journal lists for it: the cached entry lists are dropped, and saved searches filtered by a
  * deleted era widen to every date, as they do when their diary is deleted. Life tracking areas and metrics that take
- * their dates from an era follow its changes, and keep its last dates once it is deleted (ADR 0029).
+ * their dates from an era follow its changes, and keep its last dates once it is deleted (ADR 0029). An era may also
+ * belong to one of the writer's areas and name a state (In a relationship, Employed): a state span, which formulas measure
+ * with `share` and the area's charts show as a band (ADR 0029 › Life timeline, events and state spans).
  */
 @Injectable()
 export class LifeErasService {
@@ -57,6 +59,8 @@ export class LifeErasService {
   async create(userId: number, dto: CreateLifeEraDto): Promise<LifeEraResponseDto> {
     const endDate = dto.endDate ?? null;
     assertDateRange(dto.startDate, endDate);
+    const areaId = dto.areaId ?? null;
+    await this.assertOwnArea(userId, areaId);
     const era = await this.withNameCheck(() => this.lifeEraRepository.manager.transaction(async (manager) => {
       await manager.query('SELECT pg_advisory_xact_lock(hashtext($1), $2)', [LIFE_ERA_LOCK_NAMESPACE, userId]);
       const repository = manager.getRepository(LifeEra);
@@ -71,6 +75,8 @@ export class LifeErasService {
         color: dto.color ?? null,
         emoji: dto.emoji ?? null,
         note: dto.note ?? null,
+        areaId,
+        state: dto.state ?? null,
       }));
     }));
     return toLifeEraResponse(era);
@@ -84,6 +90,11 @@ export class LifeErasService {
     if (dto.color !== undefined) era.color = dto.color;
     if (dto.emoji !== undefined) era.emoji = dto.emoji;
     if (dto.note !== undefined) era.note = dto.note;
+    if (dto.areaId !== undefined) {
+      await this.assertOwnArea(userId, dto.areaId);
+      era.areaId = dto.areaId;
+    }
+    if (dto.state !== undefined) era.state = dto.state;
     assertDateRange(era.startDate, era.endDate);
 
     // The Life tracking areas and metrics that follow the era take its new dates in the same write
@@ -108,6 +119,15 @@ export class LifeErasService {
       );
     });
     return { success: true };
+  }
+
+  /** Refuses an area that is not one of the writer's Life tracking areas (`404 LIFE_AREA_NOT_FOUND`); none passes. */
+  private async assertOwnArea(userId: number, areaId: number | null): Promise<void> {
+    if (areaId === null) return;
+    const rows = (await this.lifeEraRepository.query('SELECT id FROM life_areas WHERE id = $1 AND user_id = $2', [areaId, userId])) as unknown[];
+    if (rows.length === 0) {
+      throw apiError(NotFoundException, 'LIFE_AREA_NOT_FOUND');
+    }
   }
 
   /** Runs a write and turns a clash with another era's name (in any case) into a coded conflict. */
@@ -138,6 +158,8 @@ export function toLifeEraResponse(era: LifeEra): LifeEraResponseDto {
     color: era.color,
     emoji: era.emoji,
     note: era.note,
+    areaId: era.areaId ?? null,
+    state: era.state ?? null,
     createdAt: era.createdAt,
     updatedAt: era.updatedAt,
   };

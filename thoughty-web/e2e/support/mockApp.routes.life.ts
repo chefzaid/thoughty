@@ -13,6 +13,7 @@ import type { MockAppState } from './mockApp.shared';
 import { handleLifeValueBatchRoutes } from './mockApp.routes.lifeValuesBatch';
 import { handleLifeGoalRoutes, type MockLifeGoal } from './mockApp.routes.lifeGoals';
 import { handleLifeDashboardRoutes, type MockLifeDashboard } from './mockApp.routes.lifeDashboards';
+import { handleLifeEventRoutes, type MockLifeEvent } from './mockApp.routes.lifeEvents';
 
 type Schemas = components['schemas'];
 type LifeArea = Schemas['LifeAreaResponseDto'];
@@ -57,6 +58,8 @@ export interface MockLifeState {
   goals: MockLifeGoal[];
   /** The dashboards, each with its widgets (slice 13). */
   dashboards: MockLifeDashboard[];
+  /** The entries marked as life events (slice 14). */
+  events: MockLifeEvent[];
 }
 
 export type MockLifeOptions = Partial<MockLifeState>;
@@ -66,7 +69,7 @@ export const MOCK_LIFE_LIMITS = { areas: 50, subAreas: 20, metrics: 100 } as con
 export function createMockLifeState(options: MockLifeOptions = {}): MockLifeState {
   const reminder: MockCheckInReminder = { enabled: false, push: false, deliveryHour: 19 };
   const life = structuredClone({
-    areas: [], subAreas: [], metrics: [], values: [], scales: [], logs: [], logFields: [], logItems: [], entryLinks: [], checkInReminder: reminder, reflections: [], goals: [], dashboards: [], ...options,
+    areas: [], subAreas: [], metrics: [], values: [], scales: [], logs: [], logFields: [], logItems: [], entryLinks: [], checkInReminder: reminder, reflections: [], goals: [], dashboards: [], events: [], ...options,
   });
   const none = { startsOn: null, endsOn: null, eraId: null };
   return {
@@ -360,6 +363,7 @@ export async function handleLifeRoutes(context: RouteContext): Promise<boolean> 
   if (await handleLifeValueBatchRoutes(context)) return true;
   if (await handleLifeGoalRoutes(context)) return true;
   if (await handleLifeDashboardRoutes(context)) return true;
+  if (await handleLifeEventRoutes(context)) return true;
   const method = request.method();
 
   for (const [verb, pattern, handle] of areaRoutes) {

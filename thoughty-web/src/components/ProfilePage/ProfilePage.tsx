@@ -292,7 +292,7 @@ function ProfilePage({ config, onUpdateConfig, onDownloadData, onBack, t, stats,
 
       <TimeCalendarSection isDark={isDark} language={resolveLanguage(config.language)} t={t} />
 
-      <LifeErasSection isDark={isDark} language={resolveLanguage(config.language)} t={t} />
+      <LifeErasSection lifeTracking={Boolean(config.lifeTracking)} isDark={isDark} language={resolveLanguage(config.language)} t={t} />
 
       <OnThisDayEmailSection diaries={diaries} isDark={isDark} language={resolveLanguage(config.language)} t={t} />
 

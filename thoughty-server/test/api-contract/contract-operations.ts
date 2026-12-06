@@ -400,6 +400,8 @@ export const CONTRACT_SUITES = {
     'DELETE /api/life/dashboards/{id}', 'POST /api/life/dashboards/{id}/widgets', 'PUT /api/life/dashboards/{id}/widgets/order',
     'PATCH /api/life/widgets/{id}', 'DELETE /api/life/widgets/{id}',
   ],
+  // Life ERP slice 14: entries marked as life events (the eras' areas and states are on the life eras' routes)
+  'life-timeline': ['GET /api/life/events', 'PUT /api/life/events/{entryId}', 'DELETE /api/life/events/{entryId}'],
   // The writer's time zone and week start (ADR 0030), chosen and reported by the device
   'writers-calendar': ['GET /api/config/calendar', 'PUT /api/config/calendar', 'PUT /api/config/calendar/device'],
   calendar: ['GET /api/calendar', 'GET /api/calendar/events', 'GET /api/calendar/days', 'POST /api/calendar/import', 'DELETE /api/calendar'],

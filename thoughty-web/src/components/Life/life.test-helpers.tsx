@@ -136,6 +136,10 @@ export function lifeServiceMock() {
     updateWidget: vi.fn(),
     deleteWidget: vi.fn(),
     reorderWidgets: vi.fn(),
+    /** The life events (slice 14): none unless a test says otherwise. */
+    events: vi.fn().mockResolvedValue(ok({ events: [], limit: 2000 })),
+    mark: vi.fn(),
+    unmark: vi.fn(),
     createItem: vi.fn(),
     updateItem: vi.fn(),
     deleteItem: vi.fn(),

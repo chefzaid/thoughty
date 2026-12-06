@@ -45,6 +45,8 @@ the names it lists).
 | habit, check off, week's program | habitude, cocher, programme de la semaine | hábito, marcar, programa de la semana |
 | dashboard, widget, arrange (Life tracking) | tableau de bord, widget, organiser | panel, widget, organizar |
 | area score, life score, wheel of life, weight | score du domaine, score de vie, roue de la vie, poids | puntuación del ámbito, puntuación vital, rueda de la vida, peso |
+| life timeline, life event, state (of a life era) | frise de vie, événement de vie, état | línea de vida, acontecimiento vital, estado |
+| achievements, misfortunes (of a year) | réussites, coups durs | logros, reveses |
 | recycle bin | corbeille | papelera |
 | feed, public feed | fil public | feed, feed público |
 | Following (feed tab) | Abonnements | Siguiendo |

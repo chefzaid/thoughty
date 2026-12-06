@@ -24,6 +24,7 @@ export class LifeErasController {
   @ApiOperation({ summary: 'Add a named date range of the writer’s life' })
   @ApiResponse({ status: 201, description: 'Era added', type: LifeEraResponseDto })
   @ApiResponse({ status: 400, description: 'Invalid era, an end before the start, or the life era limit is reached' })
+  @ApiResponse({ status: 404, description: 'The Life tracking area is not the writer’s (`LIFE_AREA_NOT_FOUND`)' })
   @ApiResponse({ status: 409, description: 'A life era with this name already exists' })
   async create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateLifeEraDto): Promise<LifeEraResponseDto> {
     return this.lifeErasService.create(user.userId, dto);
@@ -34,7 +35,7 @@ export class LifeErasController {
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Era changed', type: LifeEraResponseDto })
   @ApiResponse({ status: 400, description: 'Invalid era, or an end before the start' })
-  @ApiResponse({ status: 404, description: 'Life era not found' })
+  @ApiResponse({ status: 404, description: 'Life era not found (`LIFE_ERA_NOT_FOUND`), or the Life tracking area is not the writer’s (`LIFE_AREA_NOT_FOUND`)' })
   @ApiResponse({ status: 409, description: 'A life era with this name already exists' })
   async update(
     @CurrentUser() user: AuthenticatedUser,

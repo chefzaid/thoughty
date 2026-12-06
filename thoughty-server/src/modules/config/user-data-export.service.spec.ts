@@ -346,13 +346,13 @@ describe('UserDataExportService', () => {
     }
     const createdAt = new Date('2026-10-01T10:00:00Z');
     lifeEraRepository.find.mockResolvedValue([
-      { id: 4, userId: 1, name: 'University', startDate: '2010-09-01', endDate: null, color: '#2A9D8F', emoji: '🎓', note: 'Lyon', createdAt, updatedAt: createdAt },
+      { id: 4, userId: 1, name: 'University', startDate: '2010-09-01', endDate: null, color: '#2A9D8F', emoji: '🎓', note: 'Lyon', areaId: 3, state: 'Studying', createdAt, updatedAt: createdAt },
     ]);
 
     const result = await service.downloadData(1);
 
     expect(result.lifeEras).toEqual([
-      { id: 4, name: 'University', startDate: '2010-09-01', endDate: null, color: '#2A9D8F', emoji: '🎓', note: 'Lyon', createdAt, updatedAt: createdAt },
+      { id: 4, name: 'University', startDate: '2010-09-01', endDate: null, color: '#2A9D8F', emoji: '🎓', note: 'Lyon', areaId: 3, state: 'Studying', createdAt, updatedAt: createdAt },
     ]);
     expect(lifeEraRepository.find).toHaveBeenCalledWith({ where: { userId: 1 }, order: { startDate: 'ASC', id: 'ASC' } });
   });

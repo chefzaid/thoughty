@@ -8,3 +8,4 @@ export * from './life-logs.dto';
 export * from './life-links.dto';
 export * from './life-goals.dto';
 export * from './life-dashboards.dto';
+export * from './life-events.dto';

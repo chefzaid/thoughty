@@ -1,0 +1,320 @@
+/* Life tracking slice 14: the life timeline, life events, and state spans and events on an area's charts. */
+.life-page {
+  --life-good: #56b4e9;
+  --life-hard: #ff9f5a;
+  --life-neither: #c4b5fd;
+  --life-band: #2a9d8f;
+}
+
+.life-page.light {
+  --life-good: #0369a1;
+  --life-hard: #c2410c;
+  --life-neither: #6d28d9;
+  --life-band: #0f766e;
+}
+
+.life-timeline-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.life-timeline-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.life-timeline-buttons .life-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.life-timeline {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.75rem;
+  background: var(--life-surface);
+}
+
+.life-timeline-row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.life-timeline-lane-name {
+  color: var(--life-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.life-timeline-lane {
+  position: relative;
+  min-width: 0;
+  height: 1.75rem;
+  border-bottom: 1px dashed var(--life-border);
+}
+
+.life-timeline-scores {
+  height: 3rem;
+}
+
+.life-timeline-scores svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.life-timeline-band {
+  position: absolute;
+  height: 1.5rem;
+  padding: 0.15rem 0.4rem;
+  overflow: hidden;
+  border: 1px solid var(--band, var(--life-band));
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--band, var(--life-band)) 22%, transparent);
+  font-size: 0.75rem;
+  line-height: 1.1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A state span is drawn with stripes, so it reads apart from an era without colour */
+.life-timeline-band--state {
+  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--band, var(--life-band)) 30%, transparent) 0 6px, transparent 6px 12px);
+}
+
+.life-timeline-events {
+  height: 2.25rem;
+}
+
+.life-timeline-event {
+  position: absolute;
+  top: 50%;
+  display: inline-flex;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.15rem;
+  border: 1px solid currentcolor;
+  border-radius: 0.4rem;
+  background: var(--life-surface);
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.life-timeline-event--good { color: var(--life-good); }
+.life-timeline-event--hard { color: var(--life-hard); }
+.life-timeline-event--neither { color: var(--life-neither); }
+
+.life-timeline-event[aria-pressed='true'] {
+  z-index: 1;
+  outline: 2px solid var(--life-focus);
+  outline-offset: 1px;
+}
+
+.life-timeline-event:focus-visible,
+.life-timeline-tick:focus-visible,
+.life-link-button:focus-visible {
+  z-index: 2;
+  outline: 2px solid var(--life-focus);
+  outline-offset: 2px;
+}
+
+.life-timeline-items {
+  height: 1rem;
+}
+
+.life-timeline-item {
+  position: absolute;
+  top: 0.2rem;
+  height: 0.6rem;
+  border-radius: 0.15rem;
+  background: var(--life-muted);
+  opacity: 0.75;
+}
+
+.life-timeline-ticks {
+  position: relative;
+  height: 1.75rem;
+  margin: 0 0 0 6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.life-timeline-ticks li {
+  position: absolute;
+  top: 0;
+  color: var(--life-muted);
+  font-size: 0.75rem;
+  transform: translateX(-50%);
+}
+
+/* The first day of each of the writer's weeks, in a month of days */
+.life-timeline-ticks .life-timeline-week-start {
+  color: inherit;
+  font-weight: 700;
+}
+
+.life-timeline-tick {
+  min-height: 1.5rem;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--life-link);
+  font-size: 0.75rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.life-link-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--life-link);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.life-timeline-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.life-timeline-table th,
+.life-timeline-table td {
+  text-align: left;
+  white-space: normal;
+}
+
+.life-event-card {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--life-border);
+  border-left: 4px solid var(--life-neither);
+  border-radius: 0.75rem;
+  background: var(--life-surface);
+}
+
+.life-event-card--good { border-left-color: var(--life-good); }
+.life-event-card--hard { border-left-color: var(--life-hard); }
+
+.life-event-excerpt {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.life-event-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life-event-photos img {
+  display: block;
+  width: 7rem;
+  height: 5rem;
+  border-radius: 0.4rem;
+  object-fit: cover;
+}
+
+.life-event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.life-year-events {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.life-year-events-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life-year-events-list li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.life-year-events-list a {
+  color: var(--life-link);
+}
+
+.life-year-events-mark {
+  min-width: 1.5rem;
+  font-size: 0.75rem;
+}
+
+/* An area's state spans and life events behind its chart's lines */
+.life-chart-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  padding: 0.1rem 0.25rem;
+  border-inline: 1px dashed var(--life-band);
+  background: color-mix(in srgb, var(--life-band) 14%, transparent);
+  color: var(--life-muted);
+  font-size: 0.65rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.life-chart-event {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid var(--life-hard);
+  pointer-events: none;
+}
+
+.life-chart-event span {
+  position: absolute;
+  top: -0.1rem;
+  left: 0.15rem;
+  color: var(--life-hard);
+  font-size: 0.6rem;
+}
+
+.life-chart-event--good { border-left-color: var(--life-good); }
+.life-chart-event--good span { color: var(--life-good); }
+.life-chart-event--neither { border-left-color: var(--life-neither); }
+.life-chart-event--neither span { color: var(--life-neither); }
+
+@media (max-width: 640px) {
+  .life-timeline-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+
+  .life-timeline-ticks {
+    margin-left: 0;
+  }
+}

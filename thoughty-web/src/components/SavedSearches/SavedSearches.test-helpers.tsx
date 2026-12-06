@@ -65,7 +65,7 @@ function Harness({ notify, onSemanticSearch }: { notify: (message: string) => vo
         }}
         currentDiaryId={currentDiaryId}
         diaries={[{ id: 1, name: 'Journal' }, { id: 2, name: 'Travel' }]}
-        eras={[{ id: 3, name: 'University', emoji: '🎓', color: null, note: null, startDate: '2010-09-01', endDate: null, createdAt: '', updatedAt: '' }]}
+        eras={[{ id: 3, name: 'University', emoji: '🎓', color: null, note: null, areaId: null, state: null, startDate: '2010-09-01', endDate: null, createdAt: '', updatedAt: '' }]}
         theme="light"
         language="en"
         t={t}

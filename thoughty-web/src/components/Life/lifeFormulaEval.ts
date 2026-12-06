@@ -4,6 +4,7 @@ import { FORMULA_FUNCTIONS, parseFormula, type FormulaNode } from './lifeFormula
 import { FREQUENCY_RANK, formulaReads } from './lifeFormulaCheck';
 import { anchorOf, rolledUp } from './lifeRollups';
 import { periodOfDay, periodsFrom, shiftPeriod } from './lifeSequence';
+import { periodShare, statePeriods, type LifeStateSpan } from './lifeStateSpans';
 import { lifeCellKey, MAX_DECIMALS } from './lifeValues';
 
 /**
@@ -16,17 +17,26 @@ import { lifeCellKey, MAX_DECIMALS } from './lifeValues';
  * - a metric may be another area's (ADR 0031 › Across areas): the page reads its values with the area's;
  * - no data and not applicable are no value: a sum or a product with one has none, an aggregate leaves it out, a
  *   division by zero has none;
- * - `change` and `previous` read the period before, `running` adds up every period so far.
+ * - `change` and `previous` read the period before, `running` adds up every period so far;
+ * - `share("…")` is the share of the period spent in that state, from the writer's state spans (life eras naming a
+ *   state; ADR 0029 › Life timeline, events and state spans), up to the writer's day; the periods a span touches count
+ *   among the formula's periods.
  */
 
 type Frequency = LifeMetric['frequency'];
 /** Each metric's numbers by period. */
 type Series = ReadonlyMap<number, ReadonlyMap<string, number>>;
+/** What `share` reads: the writer's state spans, and their day. */
+export interface FormulaStates {
+  readonly spans: readonly LifeStateSpan[];
+  readonly today: string;
+}
+const NO_STATES: FormulaStates = { spans: [], today: '' };
 
 const finite = (value: number | null): number | null => (value === null || !Number.isFinite(value) ? null : Number(value.toFixed(MAX_DECIMALS)));
 
 /** A formula's values, by period, for a metric tracked `frequency`, from the series of what it reads, up to `current`. */
-export function evaluateFormula(node: FormulaNode, frequency: Frequency, series: Series, current: string): Map<string, number> {
+export function evaluateFormula(node: FormulaNode, frequency: Frequency, series: Series, current: string, states: FormulaStates = NO_STATES): Map<string, number> {
   const finerValues = new Map<number, Map<string, number[]>>();
   const runningSums = new Map<FormulaNode, { periods: string[]; sums: number[] }>();
   const isFiner = (metric: LifeMetric) => FREQUENCY_RANK[metric.frequency] < FREQUENCY_RANK[frequency];
@@ -57,7 +67,8 @@ export function evaluateFormula(node: FormulaNode, frequency: Frequency, series:
           periodsFrom(frequency, periodOfDay(frequency, first), end < current ? end : current).forEach((each) => domain.add(each));
         }
       }
-    } else if (part.kind === 'negate') visitRefs(part.operand);
+    } else if (part.kind === 'state') statePeriods(states.spans, part.state, frequency, current).forEach((period) => domain.add(period));
+    else if (part.kind === 'negate') visitRefs(part.operand);
     else if (part.kind === 'binary') [part.left, part.right].forEach(visitRefs);
     else if (part.kind === 'call') part.args.forEach(visitRefs);
   };
@@ -91,6 +102,7 @@ export function evaluateFormula(node: FormulaNode, frequency: Frequency, series:
 
   const call = (part: Extract<FormulaNode, { kind: 'call' }>, period: string): number | null => {
     const [first, second] = part.args as [FormulaNode, FormulaNode | undefined];
+    if (part.name === 'share') return first.kind === 'state' ? periodShare(states.spans, first.state, frequency, period, states.today) : null;
     if (FORMULA_FUNCTIONS[part.name].aggregate) {
       const found = samples(part.args, period);
       if (part.name === 'count') return found.length;
@@ -131,6 +143,8 @@ export function evaluateFormula(node: FormulaNode, frequency: Frequency, series:
     switch (part.kind) {
       case 'number':
         return part.value;
+      case 'state':
+        return null;
       case 'ref': {
         const own = series.get(part.metric.id);
         // A metric tracked more often is read bare through its roll-up over the period
@@ -195,6 +209,8 @@ export function calculatedValues(
   today: string,
   /** The formulas to work out, when not every one among `metrics`. */
   only?: ReadonlySet<number>,
+  /** The writer's state spans, which `share` reads. */
+  spans: readonly LifeStateSpan[] = [],
 ): LifeValue[] {
   const series = seriesOf(metrics, values);
   const pending = new Map<number, { metric: LifeMetric; node: FormulaNode; reads: number[] }>();
@@ -222,7 +238,7 @@ export function calculatedValues(
     if (next.length === 0) break;
     for (const { metric, node } of next) {
       pending.delete(metric.id);
-      const own = evaluateFormula(node, metric.frequency, series, periodOfDay(metric.frequency, today));
+      const own = evaluateFormula(node, metric.frequency, series, periodOfDay(metric.frequency, today), { spans, today });
       series.set(metric.id, own);
       const range = rangeOf(areaOf(metric), metric);
       for (const [period, value] of own) {
@@ -237,7 +253,7 @@ export function calculatedValues(
 /**
  * The area's values (with those of the other areas' metrics its formulas read) and its formulas' worked out among them,
  * with the other areas' formulas they read through (the same map when it has no formula). `metrics` are the area's and
- * any others' (`lifeSources`); `areas` give another area's formula its dates.
+ * any others' (`lifeSources`); `areas` give another area's formula its dates; `spans` are what `share` reads.
  */
 export function withCalculatedValues(
   area: LifeArea,
@@ -245,6 +261,7 @@ export function withCalculatedValues(
   values: ReadonlyMap<string, LifeValue>,
   today: string,
   areas: ReadonlyMap<number, LifeArea> = new Map(),
+  spans: readonly LifeStateSpan[] = [],
 ): ReadonlyMap<string, LifeValue> {
   const own = metrics.filter((metric) => metric.areaId === area.id && metric.type === 'formula');
   if (own.length === 0) return values;
@@ -262,6 +279,6 @@ export function withCalculatedValues(
   }
   const shown = new Map(values);
   const areaOf = (metric: LifeMetric) => (metric.areaId === area.id ? area : areas.get(metric.areaId) ?? null);
-  for (const value of calculatedValues(areaOf, metrics, values.values(), today, new Set(needed.keys()))) shown.set(lifeCellKey(value.metricId, value.period), value);
+  for (const value of calculatedValues(areaOf, metrics, values.values(), today, new Set(needed.keys()), spans)) shown.set(lifeCellKey(value.metricId, value.period), value);
   return shown;
 }

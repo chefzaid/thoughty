@@ -8,6 +8,8 @@ import { lifeCellText, lifeWords } from './lifeCells';
 import { FORMULA_FUNCTION_NAMES, FORMULA_MAX_LENGTH } from './lifeFormula';
 import { readFormula } from './lifeFormulaCheck';
 import { evaluateFormula, seriesOf } from './lifeFormulaEval';
+import { stateSpansOf, statesOf } from './lifeStateSpans';
+import { useLifeEraList } from '../LifeEras/useLifeEras';
 import { formulaSuggestions, type FormulaSuggestion } from './lifeFormulaSuggest';
 import { periodOfDay } from './lifeSequence';
 import { lifePeriodText } from './lifeStatsFormat';
@@ -37,10 +39,14 @@ interface LifeFormulaFieldProps {
   readonly t: TranslationFunction;
 }
 
+/** The icon of each kind of suggestion. */
+const SUGGESTION_ICONS = { metric: 'graph-line', function: 'symbol-method', state: 'symbol-string' } as const;
+
 /**
  * A formula metric's formula (ADR 0031): typed with the area's metrics by name in brackets, `[` listing them and a word
- * listing the functions it starts (arrow keys, Enter or Tab to take one, Escape to close), checked as it is typed with
- * what is wrong and where, and previewed on the latest periods worked out from the area's values.
+ * listing the functions it starts and `"` the states of the writer's eras (arrow keys, Enter or Tab to take one,
+ * Escape to close), checked as it is typed with what is wrong and where, and previewed on the latest periods worked out
+ * from the area's values.
  */
 function LifeFormulaField({ id, value, onChange, metrics, self, frequency, unit, values, invalid, register, language, t }: LifeFormulaFieldProps) {
   const input = useRef<HTMLInputElement | null>(null);
@@ -52,7 +58,9 @@ function LifeFormulaField({ id, value, onChange, metrics, self, frequency, unit,
   const listId = `${id}-formula-list`;
   const problemId = `${id}-formula-problem`;
   const read = useMemo(() => (value.trim() ? readFormula(value, metrics, self, frequency) : null), [frequency, metrics, self, value]);
-  const suggestions = caret === null || closed ? null : formulaSuggestions(value, caret, metrics, self);
+  const { eras } = useLifeEraList();
+  const states = useMemo(() => statesOf(stateSpansOf(eras)), [eras]);
+  const suggestions = caret === null || closed ? null : formulaSuggestions(value, caret, metrics, self, states);
   const open = (suggestions?.items.length ?? 0) > 0;
   const shown = Math.min(active, (suggestions?.items.length ?? 1) - 1);
 
@@ -68,9 +76,10 @@ function LifeFormulaField({ id, value, onChange, metrics, self, frequency, unit,
   const preview = useMemo(() => {
     if (!read || 'problem' in read || !values) return null;
     const known = [...elsewhere.values(), ...values.values()];
-    const own = evaluateFormula(read.formula.node, frequency, seriesOf(metrics, known), periodOfDay(frequency, writersToday()));
+    const today = writersToday();
+    const own = evaluateFormula(read.formula.node, frequency, seriesOf(metrics, known), periodOfDay(frequency, today), { spans: stateSpansOf(eras), today });
     return [...own].sort(([left], [right]) => right.localeCompare(left)).slice(0, PREVIEW_PERIODS);
-  }, [frequency, metrics, read, elsewhere, values]);
+  }, [eras, frequency, metrics, read, elsewhere, values]);
 
   const choose = (suggestion: FormulaSuggestion) => {
     if (!suggestions) return;
@@ -153,7 +162,7 @@ function LifeFormulaField({ id, value, onChange, metrics, self, frequency, unit,
                 choose(item);
               }}
             >
-              <span className={`codicon codicon-${item.kind === 'metric' ? 'graph-line' : 'symbol-method'}`} aria-hidden="true" />
+              <span className={`codicon codicon-${SUGGESTION_ICONS[item.kind]}`} aria-hidden="true" />
               <span>{item.label}</span>
               {item.kind === 'function' && item.name && <span className="life-muted">{t(`lifeFormulaFunction_${item.name}`)}</span>}
             </li>

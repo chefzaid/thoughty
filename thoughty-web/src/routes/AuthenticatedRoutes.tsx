@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { Route, Routes } from 'react-router-dom';
 
-import { getLifeCheckInPath, getLifeDashboardPath, getLifeGoalsPath, getLifeImportPath, getLifeScoresPath, getLifeSetupPath, getPathForView, MOVED_VIEW_PATHS } from '../types';
+import { getLifeCheckInPath, getLifeDashboardPath, getLifeGoalsPath, getLifeImportPath, getLifeScoresPath, getLifeSetupPath, getLifeTimelinePath, getPathForView, MOVED_VIEW_PATHS } from '../types';
 import DiariesRoute from './DiariesRoute';
 import FeedRoute from './FeedRoute';
 import ImportExportRoute from './ImportExportRoute';
@@ -92,6 +92,7 @@ function AuthenticatedRoutes({
       <Route path={getLifeGoalsPath()} element={<LifeRoute {...lifeRouteProps} goals />} />
       <Route path={getLifeDashboardPath()} element={<LifeRoute {...lifeRouteProps} dashboard />} />
       <Route path={getLifeScoresPath()} element={<LifeRoute {...lifeRouteProps} scores />} />
+      <Route path={getLifeTimelinePath()} element={<LifeRoute {...lifeRouteProps} timeline />} />
       <Route path={`${getPathForView('life')}/:areaId`} element={<LifeRoute {...lifeRouteProps} />} />
       <Route path={getPathForView('recycleBin')} element={<RecycleBinRoute {...recycleBinRouteProps} />} />
       <Route path={getPathForView('importExport')} element={<ImportExportRoute {...importExportRouteProps} />} />

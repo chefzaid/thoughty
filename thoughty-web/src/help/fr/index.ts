@@ -60,6 +60,7 @@ import lifeEras from './articles/life-eras.ts';
 import lifeTracking from './articles/life-tracking.ts';
 import lifeGoals from './articles/life-goals.ts';
 import lifeDashboards from './articles/life-dashboards.ts';
+import lifeTimeline from './articles/life-timeline.ts';
 import likesAndComments from './articles/likes-and-comments.ts';
 import liveUpdates from './articles/live-updates.ts';
 import localModelProblems from './articles/local-model-problems.ts';
@@ -175,6 +176,7 @@ const content: HelpContent = {
     lifeTracking,
     lifeGoals,
     lifeDashboards,
+    lifeTimeline,
     quietMode,
     aiOverview,
     autoTag,

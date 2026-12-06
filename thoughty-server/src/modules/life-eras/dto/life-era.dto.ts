@@ -1,15 +1,19 @@
 import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsISO8601, IsOptional, IsString, Matches, MaxLength, MinLength, ValidateIf } from 'class-validator';
+import { IsISO8601, IsOptional, IsString, Matches, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
+import { StrictInt } from '@/common/validation';
 
 /** How many life eras one writer can keep. */
 export const LIFE_ERA_LIMIT = 100;
 export const LIFE_ERA_NAME_MAX_LENGTH = 50;
 export const LIFE_ERA_NOTE_MAX_LENGTH = 500;
 export const LIFE_ERA_EMOJI_MAX_LENGTH = 16;
+export const LIFE_ERA_STATE_MAX_LENGTH = 50;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const COLOR_PATTERN = /^#[0-9A-F]{6}$/;
+/** A state is named in a formula between double quotes (`share("Employed")`), so it holds no quote, bracket or brace. */
+const STATE_PATTERN = /^[^"[\]{}]+$/;
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 /** Trimmed text, with an empty value read as none. */
@@ -75,6 +79,35 @@ export class CreateLifeEraDto {
   @IsString()
   @MaxLength(LIFE_ERA_NOTE_MAX_LENGTH)
   note?: string | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    required: false,
+    example: 4,
+    description: 'The Life tracking area the era belongs to (`404 LIFE_AREA_NOT_FOUND` for one that is not the writer’s); null for none',
+  })
+  @IsOptional()
+  @ValidateIf(isSet)
+  @StrictInt()
+  @Min(1)
+  areaId?: number | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    required: false,
+    example: 'In a relationship',
+    maxLength: LIFE_ERA_STATE_MAX_LENGTH,
+    description: 'The state the era is, which formulas measure with share("…") and the area’s charts show as a band; no quotes, brackets or braces',
+  })
+  @IsOptional()
+  @Transform(optionalText)
+  @ValidateIf(isSet)
+  @IsString()
+  @MaxLength(LIFE_ERA_STATE_MAX_LENGTH)
+  @Matches(STATE_PATTERN, { message: 'state holds no quotes, brackets or braces' })
+  state?: string | null;
 }
 
 /** The fields to change; the others stay as they are. */
@@ -101,6 +134,12 @@ export class LifeEraResponseDto {
 
   @ApiProperty({ type: String, nullable: true, example: 'Lyon, then a year in Montréal' })
   note!: string | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: 4, description: 'The Life tracking area the era belongs to; null for none' })
+  areaId!: number | null;
+
+  @ApiProperty({ type: String, nullable: true, example: 'In a relationship', description: 'The state the era is; null for none' })
+  state!: string | null;
 
   @ApiProperty({ example: '2026-10-27T09:30:00.000Z' })
   createdAt!: Date;

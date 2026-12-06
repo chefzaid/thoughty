@@ -74,7 +74,10 @@ describePostgres('Development seed on a migrated database', () => {
       (SELECT COUNT(*) FROM life_goals WHERE user_id = 1) AS goals,
       (SELECT COUNT(*) FROM life_dashboards WHERE user_id = 1) AS dashboards,
       (SELECT COUNT(*) FROM life_dashboard_widgets) AS widgets,
-      (SELECT COUNT(*) FROM life_areas WHERE score_weight <> 1) + (SELECT COUNT(*) FROM life_metrics WHERE score_weight <> 1) AS weighted`);
+      (SELECT COUNT(*) FROM life_areas WHERE score_weight <> 1) + (SELECT COUNT(*) FROM life_metrics WHERE score_weight <> 1) AS weighted,
+      (SELECT COUNT(*) FROM life_eras WHERE user_id = 1 AND area_id IS NOT NULL AND state IS NOT NULL) AS state_spans,
+      (SELECT COUNT(*) FROM life_events WHERE user_id = 1) AS life_events,
+      (SELECT COUNT(*) FROM life_events WHERE user_id = 1 AND impact < 0) AS misfortunes`);
     expect(Number(counts.entries)).toBeGreaterThan(5000);
     expect(Number(counts.follows)).toBeGreaterThan(0);
     expect(Number(counts.areas)).toBe(11);
@@ -95,8 +98,8 @@ describePostgres('Development seed on a migrated database', () => {
     // Slice 8: a counter of entries tagged friends, and an entry about a trip
     expect(Number(counts.counters)).toBe(1);
     expect(Number(counts.item_notes)).toBe(1);
-    // Slice 9: the example's five formulas with what each reads (weight and savings are read twice)
-    expect(Number(counts.formulas)).toBe(5);
+    // Slice 9: the example's five formulas with what each reads (weight and savings are read twice), and slice 14's Months together, reading no metric
+    expect(Number(counts.formulas)).toBe(6);
     expect(Number(counts.formula_inputs)).toBe(14);
     // Slice 12: the workout program's three planned metrics, a daily habit, Happiness's target and four goals
     expect(Number(counts.planned)).toBe(3);
@@ -107,5 +110,9 @@ describePostgres('Development seed on a migrated database', () => {
     expect(Number(counts.weighted)).toBe(2);
     expect(Number(counts.dashboards)).toBe(2);
     expect(Number(counts.widgets)).toBe(11);
+    // Slice 14: the jobs and relationships as state spans, and thirteen of the journal’s moments as life events, three of them hard
+    expect(Number(counts.state_spans)).toBe(5);
+    expect(Number(counts.life_events)).toBe(13);
+    expect(Number(counts.misfortunes)).toBe(3);
   }, SEED_TIMEOUT_MS + 60_000);
 });

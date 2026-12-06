@@ -31,6 +31,14 @@ export class LifeEra {
   @Column({ type: 'varchar', length: 500, nullable: true })
   note: string | null;
 
+  /** The Life tracking area the era belongs to, for a state span shown on its charts; null for none. */
+  @Column({ name: 'area_id', type: 'integer', nullable: true })
+  areaId: number | null;
+
+  /** The state the era is, such as In a relationship or Employed, which formulas measure with `share`; null for none. */
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  state: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

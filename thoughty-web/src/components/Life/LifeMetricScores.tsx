@@ -4,6 +4,7 @@ import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 import type { LifeWords } from './lifeCells';
+import type { LifeChartContext } from './lifeChartContext';
 import { metricChart } from './lifeCharts';
 import { formatLifeDay } from './lifeDates';
 import { lifeDefinitionSummary, lifeMetricSummary, metricCaption } from './lifeMetricSummary';
@@ -21,6 +22,8 @@ interface LifeMetricScoresProps {
   /** Where the metric shown is chosen. */
   readonly picker: ReactNode;
   readonly words: LifeWords;
+  /** The area's state spans and life events, drawn on the chart. */
+  readonly context?: LifeChartContext;
   readonly language: Language;
   readonly quiet: boolean;
   readonly t: TranslationFunction;
@@ -39,7 +42,7 @@ function Fact({ name, children }: Readonly<{ name: string; children: ReactNode }
  * hold a value, do not apply or are missing; its trend chart; its scores year by year and the share of periods at each
  * score. A definition it succeeds on another scale or frequency keeps its own scores under it.
  */
-function LifeMetricScores({ stats, picker, words, language, quiet, t }: LifeMetricScoresProps) {
+function LifeMetricScores({ stats, picker, words, context, language, quiet, t }: LifeMetricScoresProps) {
   const { current, earlier } = stats;
   const { metric, allTime } = current;
   const id = useId();
@@ -106,7 +109,7 @@ function LifeMetricScores({ stats, picker, words, language, quiet, t }: LifeMetr
           </select>
         </div>
       )}
-      {chart && <LifeTrendChart data={chart} t={t} />}
+      {chart && <LifeTrendChart data={chart} context={context} language={language} t={t} />}
       {(allTime.count > 0 || allTime.missing > 0) && tables(current, metricCaption(metric, t))}
       {earlier.map((series) => (
         <div key={series.metric.id} className="life-scores-earlier">

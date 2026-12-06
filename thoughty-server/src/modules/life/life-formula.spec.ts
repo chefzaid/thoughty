@@ -102,6 +102,29 @@ describe('checkLifeFormula', () => {
   });
 });
 
+describe('share of a period in a state', () => {
+  const check = (text: string) => checkLifeFormula(parseLifeFormula(text), 'month', inputs);
+
+  it('reads a state in double quotes, trimmed, inside share, and no metric', () => {
+    expect(parseLifeFormula('share( " In a relationship " ) * 12')).toMatchObject({
+      kind: 'binary', left: { kind: 'call', name: 'share', args: [{ kind: 'state', state: 'In a relationship', at: 7 }] },
+    });
+    expect(() => check('share("Employed") * 100 + {1}')).not.toThrow();
+    expect(lifeFormulaInputs(parseLifeFormula('share("Employed") + {1}'))).toEqual([1]);
+  });
+
+  it('refuses a state outside share, share without one, and a state it cannot name', () => {
+    expect(failure(() => check('"Employed" + 1'))).toBe('A state in quotes is read only by share (at character 1)');
+    expect(failure(() => check('sum("Employed")'))).toBe('A state in quotes is read only by share (at character 5)');
+    expect(failure(() => check('share({1})'))).toBe('share reads a state in double quotes, such as share("Employed") (at character 1)');
+    expect(failure(() => check('share("")'))).toContain('A state has 1 to 50 characters');
+    expect(failure(() => check(`share("${'x'.repeat(51)}")`))).toContain('A state has 1 to 50 characters');
+    expect(failure(() => check('share("{1}")'))).toContain('without quotes, brackets or braces');
+    expect(failure(() => parseLifeFormula('share("Employed)'))).toBe('“"” has no meaning here (at character 7)');
+    expect(failure(() => parseLifeFormula('share("A", "B")'))).toContain('share takes 1 argument(s)');
+  });
+});
+
 describe('formula inputs and loops', () => {
   it('lists the metrics a formula reads, each once', () => {
     expect(lifeFormulaInputs(parseLifeFormula('-{2} + sum({1}, {2}) / ({3} - 1)'))).toEqual([2, 1, 3]);

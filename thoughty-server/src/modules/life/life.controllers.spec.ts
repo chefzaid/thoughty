@@ -1,5 +1,6 @@
 import { LifeAreasController } from './life-areas.controller';
 import { LifeDashboardsController } from './life-dashboards.controller';
+import { LifeEventsController } from './life-events.controller';
 import { LifeGoalsController } from './life-goals.controller';
 import { LifeLinksController } from './life-links.controller';
 import { LifeLogsController } from './life-logs.controller';
@@ -194,5 +195,17 @@ describe('Life ERP controllers', () => {
     expect(dashboards.reorderWidgets).toHaveBeenCalledWith(7, 2, [6, 5]);
     expect(dashboards.updateWidget).toHaveBeenCalledWith(7, 5, { chart: 'bar' });
     expect(dashboards.deleteWidget).toHaveBeenCalledWith(7, 5);
+  });
+
+  it('passes the writer and the entry to the life events', async () => {
+    const events = { list: jest.fn().mockResolvedValue('list'), set: jest.fn().mockResolvedValue('set'), unset: jest.fn().mockResolvedValue('unset') };
+    const controller = new LifeEventsController(events as never);
+
+    await expect(controller.list(user)).resolves.toBe('list');
+    await expect(controller.set(user, 120, { impact: 2, areaId: 4 })).resolves.toBe('set');
+    await expect(controller.unset(user, 120)).resolves.toBe('unset');
+    expect(events.list).toHaveBeenCalledWith(7);
+    expect(events.set).toHaveBeenCalledWith(7, 120, { impact: 2, areaId: 4 });
+    expect(events.unset).toHaveBeenCalledWith(7, 120);
   });
 });

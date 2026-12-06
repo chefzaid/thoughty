@@ -20,7 +20,7 @@ const FILTERS = {
   search: '', tags: [], visibility: 'all', favorites: false, archiveStatus: 'active', mood: '', diaryId: null, eraId: null, entryIds: null,
 } as const;
 const UNIVERSITY: LifeEra = {
-  id: 3, name: 'University', emoji: '🎓', color: '#2A9D8F', note: null,
+  id: 3, name: 'University', emoji: '🎓', color: '#2A9D8F', note: null, areaId: null, state: null,
   startDate: '2010-09-01', endDate: '2014-06-30', createdAt: '', updatedAt: '',
 };
 

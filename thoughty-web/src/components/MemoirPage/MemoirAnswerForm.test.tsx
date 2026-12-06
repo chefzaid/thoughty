@@ -97,9 +97,9 @@ describe('MemoirAnswerForm', () => {
 
   it('says which eras the answer’s day falls in and saves the era the memory belongs to', async () => {
     const eras = [
-      { id: 3, name: 'University', emoji: '🎓', color: null, note: null, startDate: '2010-09-01', endDate: '2014-06-30', createdAt: '', updatedAt: '' },
-      { id: 4, name: 'Paris', emoji: null, color: null, note: null, startDate: '2015-01-01', endDate: null, createdAt: '', updatedAt: '' },
-      { id: 5, name: 'Remote work', emoji: null, color: null, note: null, startDate: '2026-01-01', endDate: null, createdAt: '', updatedAt: '' },
+      { id: 3, name: 'University', emoji: '🎓', color: null, note: null, areaId: null, state: null, startDate: '2010-09-01', endDate: '2014-06-30', createdAt: '', updatedAt: '' },
+      { id: 4, name: 'Paris', emoji: null, color: null, note: null, areaId: null, state: null, startDate: '2015-01-01', endDate: null, createdAt: '', updatedAt: '' },
+      { id: 5, name: 'Remote work', emoji: null, color: null, note: null, areaId: null, state: null, startDate: '2026-01-01', endDate: null, createdAt: '', updatedAt: '' },
     ];
     const onSubmit = vi.fn().mockResolvedValue(true);
     const en = (key: string, params?: Record<string, string | number>) => getTranslation('en', key, params);
@@ -119,7 +119,7 @@ describe('MemoirAnswerForm', () => {
     renderForm();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
 
-    const eras = [{ id: 3, name: 'University', emoji: null, color: null, note: null, startDate: '2010-09-01', endDate: '2014-06-30', createdAt: '', updatedAt: '' }];
+    const eras = [{ id: 3, name: 'University', emoji: null, color: null, note: null, areaId: null, state: null, startDate: '2010-09-01', endDate: '2014-06-30', createdAt: '', updatedAt: '' }];
     render(<MemoirAnswerForm questionId="love-first" questionText="Love?" onSubmit={vi.fn()} onCancel={vi.fn()} eras={eras} answerDate="2026-10-27" t={t} />);
     expect(screen.getByRole('combobox', { name: 'memoirEraLabel' })).toHaveValue('');
     expect(screen.queryByText(/memoirEraToday/)).not.toBeInTheDocument();

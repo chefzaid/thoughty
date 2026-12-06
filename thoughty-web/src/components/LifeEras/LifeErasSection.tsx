@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
+import { useFeatureFlag } from '../FeatureFlags/featureFlags';
+import { stateSpansOf, statesOf } from '../Life/lifeStateSpans';
+import { useLifeAreas } from '../Life/useLife';
 import type { LifeEra, LifeEraDraft } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { eraLabel, formatEraRange, LIFE_ERAS_SECTION_ID } from '../../utils/lifeEras';
@@ -10,6 +13,8 @@ import { useLifeEras } from './useLifeEras';
 import './LifeErasSection.css';
 
 interface LifeErasSectionProps {
+  /** The writer turned Life tracking on: eras can then belong to an area and name a state. */
+  readonly lifeTracking?: boolean;
   readonly isDark: boolean;
   readonly language: Language;
   readonly t: TranslationFunction;
@@ -17,10 +22,16 @@ interface LifeErasSectionProps {
 
 /**
  * The profile's life eras: the list by start date, a form to add one, and editing and deleting in
- * place. Each change is saved at once, apart from the profile's own settings.
+ * place. Each change is saved at once, apart from the profile's own settings. While Life tracking is on, an era
+ * can belong to one of its areas and name a state, which its formulas and charts read.
  */
-function LifeErasSection({ isDark, language, t }: LifeErasSectionProps) {
+function LifeErasSection({ lifeTracking = false, isDark, language, t }: LifeErasSectionProps) {
   const { list, eras, create, update, remove } = useLifeEras();
+  const tracking = useFeatureFlag('lifeErp') && lifeTracking;
+  const lifeAreas = useLifeAreas(tracking);
+  const areas = tracking ? lifeAreas.data?.areas ?? [] : undefined;
+  const states = statesOf(stateSpansOf(eras));
+  const areaOf = (era: LifeEra) => areas?.find((area) => area.id === era.areaId);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [pendingDelete, setPendingDelete] = useState<LifeEra | null>(null);
   const [status, setStatus] = useState('');
@@ -81,12 +92,15 @@ function LifeErasSection({ isDark, language, t }: LifeErasSectionProps) {
             {eras.map((era) => (
               <li key={era.id} className={`life-era-item ${theme}`} style={era.color ? { borderLeftColor: era.color } : undefined}>
                 {editingId === era.id ? (
-                  <LifeEraForm era={era} onSubmit={(draft) => save(era, draft)} onCancel={() => setEditingId(null)} isDark={isDark} t={t} />
+                  <LifeEraForm era={era} onSubmit={(draft) => save(era, draft)} onCancel={() => setEditingId(null)} areas={areas} states={states} isDark={isDark} t={t} />
                 ) : (
                   <div className="life-era-summary">
                     <div className="life-era-text">
                       <p className="life-era-name">{eraLabel(era)}</p>
                       <p className="life-era-dates">{formatEraRange(era, language, t)}</p>
+                      {areas && (era.state || areaOf(era)) && (
+                        <p className="life-era-dates">{[areaOf(era)?.name, era.state].filter(Boolean).join(' · ')}</p>
+                      )}
                       {era.note && <p className="life-era-note">{era.note}</p>}
                     </div>
                     <div className="life-era-item-actions">
@@ -106,7 +120,7 @@ function LifeErasSection({ isDark, language, t }: LifeErasSectionProps) {
 
         {isFull
           ? <p className="life-era-muted">{t('lifeErasLimitReached', { limit })}</p>
-          : list.isSuccess && <LifeEraForm onSubmit={add} isDark={isDark} t={t} />}
+          : list.isSuccess && <LifeEraForm onSubmit={add} areas={areas} states={states} isDark={isDark} t={t} />}
       </div>
 
       <ConfirmModal

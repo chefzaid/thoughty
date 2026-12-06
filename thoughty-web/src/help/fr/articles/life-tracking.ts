@@ -6,7 +6,7 @@ const article: HelpArticle = {
   title: 'Suivre les domaines de votre vie',
   summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année, voyez leurs moyennes et leurs graphiques, et tenez des carnets de voyages, de livres ou de tout autre chose, remplissez tout ce qui est dû en un seul point, écrivez des notes sur vos valeurs et les éléments de vos carnets dans votre journal, comptez les entrées d’une étiquette ou d’une personne, calculez des indicateurs à partir d’autres avec des formules, et reprenez votre historique depuis un tableur.',
   route: '/life',
-  related: ['life-eras', 'life-goals', 'life-dashboards', 'stats-overview', 'quiet-mode', 'download-your-data'],
+  related: ['life-eras', 'life-goals', 'life-dashboards', 'life-timeline', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
     {
       heading: 'L’activer',

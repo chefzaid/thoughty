@@ -6,6 +6,7 @@ import { LifeErpFormulas1793059200000 } from './migrations/1793059200000-life-er
 import { LifeErpRollupsLogFeeds1793145600000 } from './migrations/1793145600000-life-erp-rollups-log-feeds';
 import { LifeErpGoalsHabits1793232000000 } from './migrations/1793232000000-life-erp-goals-habits';
 import { LifeErpDashboardsScores1793318400000 } from './migrations/1793318400000-life-erp-dashboards-scores';
+import { LifeErpTimelineEvents1793404800000 } from './migrations/1793404800000-life-erp-timeline-events';
 import { LifeErpCountersItemLinks1792886400000 } from './migrations/1792886400000-life-erp-counters-item-links';
 import {
   createPostgresTestDatabase,
@@ -109,7 +110,8 @@ describePostgres('LifeErp1792454400000 on PostgreSQL', () => {
   it('goes down and up again', async () => {
     const runner = database.dataSource.createQueryRunner();
     try {
-      // The logs (slice 6), the entry links (slice 7), the item links (slice 8) and the formulas' inputs (slice 9) the log-fed metrics (slice 10), the goals (slice 12) and the dashboards (slice 13) hang from the areas: they go first and come back last
+      // The logs (slice 6), the entry links (slice 7), the item links (slice 8) and the formulas' inputs (slice 9) the log-fed metrics (slice 10), the goals (slice 12), the dashboards (slice 13) and the eras' areas and the life events (slice 14) hang from the areas: they go first and come back last
+      await new LifeErpTimelineEvents1793404800000().down(runner);
       await new LifeErpDashboardsScores1793318400000().down(runner);
       await new LifeErpGoalsHabits1793232000000().down(runner);
       await new LifeErpRollupsLogFeeds1793145600000().down(runner);
@@ -127,6 +129,7 @@ describePostgres('LifeErp1792454400000 on PostgreSQL', () => {
       await new LifeErpRollupsLogFeeds1793145600000().up(runner);
       await new LifeErpGoalsHabits1793232000000().up(runner);
       await new LifeErpDashboardsScores1793318400000().up(runner);
+      await new LifeErpTimelineEvents1793404800000().up(runner);
       expect(await runner.hasTable('life_metric_values')).toBe(true);
     } finally {
       await runner.release();

@@ -13955,6 +13955,8 @@
                       "color": "#2A9D8F",
                       "emoji": "🎓",
                       "note": "Lyon, then a year in Montréal",
+                      "areaId": 4,
+                      "state": "In a relationship",
                       "createdAt": "2026-10-27T09:30:00.000Z",
                       "updatedAt": "2026-10-27T09:30:00.000Z"
                     }
@@ -13991,7 +13993,9 @@
                 "endDate": "2014-06-30",
                 "color": "#2A9D8F",
                 "emoji": "🎓",
-                "note": "Lyon, then a year in Montréal"
+                "note": "Lyon, then a year in Montréal",
+                "areaId": 4,
+                "state": "In a relationship"
               }
             }
           }
@@ -14012,6 +14016,8 @@
                   "color": "#2A9D8F",
                   "emoji": "🎓",
                   "note": "Lyon, then a year in Montréal",
+                  "areaId": 4,
+                  "state": "In a relationship",
                   "createdAt": "2026-10-27T09:30:00.000Z",
                   "updatedAt": "2026-10-27T09:30:00.000Z"
                 }
@@ -14030,6 +14036,22 @@
                   "message": "Invalid era, an end before the start, or the life era limit is reached",
                   "error": "Bad Request",
                   "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The Life tracking area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The Life tracking area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
                 }
               }
             }
@@ -14088,7 +14110,9 @@
                 "endDate": "2014-06-30",
                 "color": "#2A9D8F",
                 "emoji": "🎓",
-                "note": "Lyon, then a year in Montréal"
+                "note": "Lyon, then a year in Montréal",
+                "areaId": 4,
+                "state": "In a relationship"
               }
             }
           }
@@ -14109,6 +14133,8 @@
                   "color": "#2A9D8F",
                   "emoji": "🎓",
                   "note": "Lyon, then a year in Montréal",
+                  "areaId": 4,
+                  "state": "In a relationship",
                   "createdAt": "2026-10-27T09:30:00.000Z",
                   "updatedAt": "2026-10-27T09:30:00.000Z"
                 }
@@ -14132,7 +14158,7 @@
             }
           },
           "404": {
-            "description": "Life era not found",
+            "description": "Life era not found (`LIFE_ERA_NOT_FOUND`), or the Life tracking area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -14140,7 +14166,7 @@
                 },
                 "example": {
                   "statusCode": 404,
-                  "message": "Life era not found",
+                  "message": "Life era not found (`LIFE_ERA_NOT_FOUND`), or the Life tracking area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
                   "error": "Not Found",
                   "code": "NOT_FOUND"
                 }
@@ -30433,6 +30459,253 @@
         ]
       }
     },
+    "/api/life/events": {
+      "get": {
+        "operationId": "LifeEventsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The life events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeEventListResponseDto"
+                },
+                "example": {
+                  "events": [
+                    {
+                      "id": 6,
+                      "entryId": 120,
+                      "date": "2024-06-14",
+                      "title": "Moved to Lisbon",
+                      "excerpt": "The boxes are in, the light is…",
+                      "areaId": 4,
+                      "impact": 2,
+                      "photos": [
+                        {
+                          "id": 88,
+                          "storedFilename": "1733480000000-photo.webp",
+                          "originalFilename": "Lisbon.webp"
+                        }
+                      ]
+                    }
+                  ],
+                  "limit": 2000
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The writer’s life events: entries marked with an area and an impact, with the entry’s day, title, first words and photos",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/events/{entryId}": {
+      "put": {
+        "operationId": "LifeEventsController_set",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetLifeEventDto"
+              },
+              "example": {
+                "impact": 2,
+                "areaId": 4
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The entry’s mark",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeEventResponseDto"
+                },
+                "example": {
+                  "id": 6,
+                  "entryId": 120,
+                  "date": "2024-06-14",
+                  "title": "Moved to Lisbon",
+                  "excerpt": "The boxes are in, the light is…",
+                  "areaId": 4,
+                  "impact": 2,
+                  "photos": [
+                    {
+                      "id": 88,
+                      "storedFilename": "1733480000000-photo.webp",
+                      "originalFilename": "Lisbon.webp"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The life event limit is reached (`LIFE_EVENT_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "The life event limit is reached (`LIFE_EVENT_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The entry is not the writer’s or is in the recycle bin (`ENTRY_NOT_FOUND`), or the area is not theirs (`LIFE_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The entry is not the writer’s or is in the recycle bin (`ENTRY_NOT_FOUND`), or the area is not theirs (`LIFE_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark one of the writer’s entries as a life event, or change its area and impact",
+        "tags": [
+          "Life ERP"
+        ]
+      },
+      "delete": {
+        "operationId": "LifeEventsController_unset",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mark taken off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The entry is no life event of the writer’s (`LIFE_EVENT_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The entry is no life event of the writer’s (`LIFE_EVENT_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take the life event mark off an entry; the entry stays as it is",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
     "/api/life/check-in/reminder": {
       "get": {
         "operationId": "LifeCheckInReminderController_get",
@@ -45118,6 +45391,18 @@
             "nullable": true,
             "example": "Lyon, then a year in Montréal"
           },
+          "areaId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "The Life tracking area the era belongs to; null for none"
+          },
+          "state": {
+            "type": "string",
+            "nullable": true,
+            "example": "In a relationship",
+            "description": "The state the era is; null for none"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string",
@@ -45137,6 +45422,8 @@
           "color",
           "emoji",
           "note",
+          "areaId",
+          "state",
           "createdAt",
           "updatedAt"
         ],
@@ -45148,6 +45435,8 @@
           "color": "#2A9D8F",
           "emoji": "🎓",
           "note": "Lyon, then a year in Montréal",
+          "areaId": 4,
+          "state": "In a relationship",
           "createdAt": "2026-10-27T09:30:00.000Z",
           "updatedAt": "2026-10-27T09:30:00.000Z"
         }
@@ -45182,6 +45471,8 @@
               "color": "#2A9D8F",
               "emoji": "🎓",
               "note": "Lyon, then a year in Montréal",
+              "areaId": 4,
+              "state": "In a relationship",
               "createdAt": "2026-10-27T09:30:00.000Z",
               "updatedAt": "2026-10-27T09:30:00.000Z"
             }
@@ -45228,6 +45519,19 @@
             "nullable": true,
             "example": "Lyon, then a year in Montréal",
             "maxLength": 500
+          },
+          "areaId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "The Life tracking area the era belongs to (`404 LIFE_AREA_NOT_FOUND` for one that is not the writer’s); null for none"
+          },
+          "state": {
+            "type": "string",
+            "nullable": true,
+            "example": "In a relationship",
+            "maxLength": 50,
+            "description": "The state the era is, which formulas measure with share(\"…\") and the area’s charts show as a band; no quotes, brackets or braces"
           }
         },
         "required": [
@@ -45240,7 +45544,9 @@
           "endDate": "2014-06-30",
           "color": "#2A9D8F",
           "emoji": "🎓",
-          "note": "Lyon, then a year in Montréal"
+          "note": "Lyon, then a year in Montréal",
+          "areaId": 4,
+          "state": "In a relationship"
         }
       },
       "UpdateLifeEraDto": {
@@ -45282,6 +45588,19 @@
             "nullable": true,
             "example": "Lyon, then a year in Montréal",
             "maxLength": 500
+          },
+          "areaId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "The Life tracking area the era belongs to (`404 LIFE_AREA_NOT_FOUND` for one that is not the writer’s); null for none"
+          },
+          "state": {
+            "type": "string",
+            "nullable": true,
+            "example": "In a relationship",
+            "maxLength": 50,
+            "description": "The state the era is, which formulas measure with share(\"…\") and the area’s charts show as a band; no quotes, brackets or braces"
           }
         },
         "example": {
@@ -45290,7 +45609,9 @@
           "endDate": "2014-06-30",
           "color": "#2A9D8F",
           "emoji": "🎓",
-          "note": "Lyon, then a year in Montréal"
+          "note": "Lyon, then a year in Montréal",
+          "areaId": 4,
+          "state": "In a relationship"
         }
       },
       "FeatureRequestDto": {
@@ -57695,6 +58016,184 @@
           "span": "month"
         }
       },
+      "LifeEventPhotoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 88
+          },
+          "storedFilename": {
+            "type": "string",
+            "example": "1733480000000-photo.webp",
+            "description": "Read at /api/attachments/file/{storedFilename}"
+          },
+          "originalFilename": {
+            "type": "string",
+            "example": "Lisbon.webp"
+          }
+        },
+        "required": [
+          "id",
+          "storedFilename",
+          "originalFilename"
+        ],
+        "example": {
+          "id": 88,
+          "storedFilename": "1733480000000-photo.webp",
+          "originalFilename": "Lisbon.webp"
+        }
+      },
+      "LifeEventResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 6
+          },
+          "entryId": {
+            "type": "number",
+            "example": 120
+          },
+          "date": {
+            "type": "string",
+            "example": "2024-06-14",
+            "description": "The entry’s day, the day of the event"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "example": "Moved to Lisbon"
+          },
+          "excerpt": {
+            "type": "string",
+            "example": "The boxes are in, the light is…",
+            "description": "The entry’s first words, as plain text"
+          },
+          "areaId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "The area the event belongs to; null for none"
+          },
+          "impact": {
+            "type": "number",
+            "enum": [
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "example": 2
+          },
+          "photos": {
+            "description": "The entry’s first images, 3 at most",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeEventPhotoDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "entryId",
+          "date",
+          "title",
+          "excerpt",
+          "areaId",
+          "impact",
+          "photos"
+        ],
+        "example": {
+          "id": 6,
+          "entryId": 120,
+          "date": "2024-06-14",
+          "title": "Moved to Lisbon",
+          "excerpt": "The boxes are in, the light is…",
+          "areaId": 4,
+          "impact": 2,
+          "photos": [
+            {
+              "id": 88,
+              "storedFilename": "1733480000000-photo.webp",
+              "originalFilename": "Lisbon.webp"
+            }
+          ]
+        }
+      },
+      "LifeEventListResponseDto": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "description": "By day, the earliest first; entries in the recycle bin, sealed time capsules and, unless the request is unlocked, locked entries left out",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeEventResponseDto"
+            }
+          },
+          "limit": {
+            "type": "number",
+            "example": 2000,
+            "description": "How many entries a writer can mark as life events"
+          }
+        },
+        "required": [
+          "events",
+          "limit"
+        ],
+        "example": {
+          "events": [
+            {
+              "id": 6,
+              "entryId": 120,
+              "date": "2024-06-14",
+              "title": "Moved to Lisbon",
+              "excerpt": "The boxes are in, the light is…",
+              "areaId": 4,
+              "impact": 2,
+              "photos": [
+                {
+                  "id": 88,
+                  "storedFilename": "1733480000000-photo.webp",
+                  "originalFilename": "Lisbon.webp"
+                }
+              ]
+            }
+          ],
+          "limit": 2000
+        }
+      },
+      "SetLifeEventDto": {
+        "type": "object",
+        "properties": {
+          "impact": {
+            "type": "number",
+            "enum": [
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "example": 2,
+            "description": "How it weighed: -2 very hard, -1 hard, 0 neither, 1 good, 2 very good"
+          },
+          "areaId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "One of the writer’s areas; null or left out for none"
+          }
+        },
+        "required": [
+          "impact"
+        ],
+        "example": {
+          "impact": 2,
+          "areaId": 4
+        }
+      },
       "LifeCheckInReminderDto": {
         "type": "object",
         "properties": {
@@ -60679,6 +61178,8 @@
           "LIFE_WIDGET_NOT_FOUND",
           "LIFE_WIDGET_LIMIT_REACHED",
           "LIFE_WIDGET_INVALID",
+          "LIFE_EVENT_NOT_FOUND",
+          "LIFE_EVENT_LIMIT_REACHED",
           "CALENDAR_FILE_INVALID",
           "CALENDAR_EVENT_LIMIT_REACHED",
           "PERSON_NOT_FOUND",

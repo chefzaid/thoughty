@@ -36,6 +36,7 @@ export * from './life-check-in-reminder.entity';
 export * from './life-check-in-reflection.entity';
 export * from './life-goal.entity';
 export * from './life-dashboard.entity';
+export * from './life-event.entity';
 export * from './person.entity';
 export * from './on-this-day-email.entity';
 export * from './opt-in-email-setting.base';

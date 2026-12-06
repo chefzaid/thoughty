@@ -11,7 +11,7 @@ const ENTRIES = [
 ];
 
 const era = (id: number, name: string, startDate: string, endDate: string | null, emoji: string | null = null): MockLifeEra => ({
-  id, name, startDate, endDate, emoji, color: null, note: null,
+  id, name, startDate, endDate, emoji, color: null, note: null, areaId: null, state: null,
   createdAt: '2026-10-27T09:00:00.000Z', updatedAt: '2026-10-27T09:00:00.000Z',
 });
 

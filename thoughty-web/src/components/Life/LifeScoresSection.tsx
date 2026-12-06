@@ -12,6 +12,7 @@ import LifeMetricScores from './LifeMetricScores';
 import { LifeScore, LifeTableScroll } from './LifeScoreTables';
 import { hasScores, lifeMetricStats } from './lifeStats';
 import { extremeProps, headlineText } from './lifeStatsFormat';
+import type { LifeChartContext } from './lifeChartContext';
 import LifeTrendChart from './LifeTrendChart';
 import './LifeScores.css';
 
@@ -20,6 +21,8 @@ interface LifeScoresSectionProps {
   /** Every metric of the area, archived ones included (those a metric succeeds lend it their values). */
   readonly metrics: readonly LifeMetric[];
   readonly values: ReadonlyMap<string, LifeValue>;
+  /** The area's state spans and life events, drawn on its charts. */
+  readonly context?: LifeChartContext;
   readonly language: Language;
   readonly t: TranslationFunction;
 }
@@ -30,7 +33,7 @@ interface LifeScoresSectionProps {
  * highest; one metric's scores, chart and tables, chosen from a list; and the area's metrics on a shared scale charted
  * together. Texts have no scores.
  */
-function LifeScoresSection({ area, metrics, values, language, t }: LifeScoresSectionProps) {
+function LifeScoresSection({ area, metrics, values, context, language, t }: LifeScoresSectionProps) {
   const today = writersToday();
   const quiet = useQuietMode();
   const id = useId();
@@ -87,6 +90,7 @@ function LifeScoresSection({ area, metrics, values, language, t }: LifeScoresSec
             <LifeMetricScores
               key={selected.current.metric.id}
               stats={selected}
+              context={context}
               words={words}
               language={language}
               quiet={quiet}
@@ -112,7 +116,7 @@ function LifeScoresSection({ area, metrics, values, language, t }: LifeScoresSec
                   </select>
                 </div>
               )}
-              <LifeTrendChart data={chart} t={t} />
+              <LifeTrendChart data={chart} context={context} language={language} t={t} />
             </div>
           )}
         </>

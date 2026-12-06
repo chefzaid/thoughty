@@ -212,7 +212,7 @@ function fillerEntries(language: DemoLanguage, taken: ReadonlySet<string>): Demo
 }
 
 const era = (id: number, name: string, startDate: string, endDate: string | null, emoji: string, note: string | null = null): MockLifeEra => ({
-  id, name, startDate, endDate, emoji, color: null, note, createdAt: '2026-01-10T09:00:00.000Z', updatedAt: '2026-01-10T09:00:00.000Z',
+  id, name, startDate, endDate, emoji, color: null, note, areaId: null, state: null, createdAt: '2026-01-10T09:00:00.000Z', updatedAt: '2026-01-10T09:00:00.000Z',
 });
 
 const savedSearch = (id: number, name: string, diaryId: number | null, filters: Partial<MockSavedSearch['filters']>): MockSavedSearch => ({

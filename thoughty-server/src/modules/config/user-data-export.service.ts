@@ -325,10 +325,13 @@ export class UserDataExportService {
         color: era.color,
         emoji: era.emoji,
         note: era.note,
+        // The Life tracking area and the state of a state span (ADR 0029 › Life timeline, events and state spans)
+        areaId: era.areaId ?? null,
+        state: era.state ?? null,
         createdAt: era.createdAt,
         updatedAt: era.updatedAt,
       })),
-      // Life ERP (ADR 0029): areas, metrics, values and logs, scale presets, the check-in's reminder and reflections, goals and dashboards
+      // Life ERP (ADR 0029): areas, metrics, values and logs, scale presets, the check-in's reminder and reflections, goals, dashboards and life events
       ...life,
       people,
       onThisDayEmail: exportOptInEmail(onThisDayEmail),

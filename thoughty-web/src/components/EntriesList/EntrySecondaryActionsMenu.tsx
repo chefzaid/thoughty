@@ -8,6 +8,7 @@ import useDismissibleMenu from './useDismissibleMenu';
 import PrintIcon from '../PrintSheet/PrintIcon';
 import RereadIcon from '../RereadReminder/RereadIcon';
 import type { EntryLockMenuAction } from '../ContentLock/useEntryLockAction';
+import type { EntryLifeEventMenuAction } from '../Life/useEntryLifeEventAction';
 import VisibilityIcon from '../VisibilityIcon/VisibilityIcon';
 
 interface EntrySecondaryActionsMenuProps {
@@ -38,6 +39,8 @@ interface EntrySecondaryActionsMenuProps {
     onToggleArchived?: () => void;
     /** Locks the entry behind the PIN, or removes its lock. */
     lockAction?: EntryLockMenuAction;
+    /** Marks the entry as a life event, or changes its mark (Life tracking on). */
+    lifeEventAction?: EntryLifeEventMenuAction;
     onDelete?: () => void;
     t: TranslationFn;
 }
@@ -61,6 +64,7 @@ export default function EntrySecondaryActionsMenu({
     onAlsoIn,
     onToggleArchived,
     lockAction,
+    lifeEventAction,
     onDelete,
     t,
 }: Readonly<EntrySecondaryActionsMenuProps>) {
@@ -161,6 +165,10 @@ export default function EntrySecondaryActionsMenu({
         onPrint?.();
     }, [closeMenuForDialog, onPrint]);
 
+    const handleLifeEvent = useCallback(() => {
+        closeMenuForDialog();
+        lifeEventAction?.onSelect();
+    }, [closeMenuForDialog, lifeEventAction]);
     const handleRemindToReread = useCallback(() => {
         closeMenuForDialog();
         onRemindToReread?.();
@@ -289,6 +297,16 @@ export default function EntrySecondaryActionsMenu({
                         >
                             <RereadIcon />
                             <span>{t('rereadRemindAction')}</span>
+                        </MenuActionButton>
+                    )}
+                    {lifeEventAction && (
+                        <MenuActionButton
+                            onClick={handleLifeEvent}
+                            className={secondaryActionClass}
+                            title={lifeEventAction.label}
+                        >
+                            <span className="codicon codicon-milestone h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                            <span>{lifeEventAction.label}</span>
                         </MenuActionButton>
                     )}
                     {onToggleHistory && (
