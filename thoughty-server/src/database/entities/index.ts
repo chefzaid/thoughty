@@ -31,6 +31,8 @@ export * from './life-log.entity';
 export * from './life-log-field.entity';
 export * from './life-log-item.entity';
 export * from './life-log-item-value.entity';
+export * from './life-entry-link.entity';
+export * from './life-check-in-reminder.entity';
 export * from './person.entity';
 export * from './on-this-day-email.entity';
 export * from './opt-in-email-setting.base';

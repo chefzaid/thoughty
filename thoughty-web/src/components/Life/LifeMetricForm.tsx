@@ -165,6 +165,10 @@ function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras 
             onChange={(event) => set('helpText', event.target.value)}
           />
         </label>
+        <label className="life-check life-field--full">
+          <input type="checkbox" checked={fields.checkIn} onChange={(event) => set('checkIn', event.target.checked)} />
+          <span>{t('lifeMetricCheckIn')}</span>
+        </label>
         {redefine ? (
           <label className="life-field" htmlFor={`${id}-from`}>
             <span>{t('lifeRedefineFrom')}</span>

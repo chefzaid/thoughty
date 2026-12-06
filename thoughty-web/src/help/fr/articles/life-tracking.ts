@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Suivre les domaines de votre vie',
-  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année, voyez leurs moyennes et leurs graphiques, et tenez des carnets de voyages, de livres ou de tout autre chose.',
+  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année, voyez leurs moyennes et leurs graphiques, et tenez des carnets de voyages, de livres ou de tout autre chose, remplissez tout ce qui est dû en un seul point, et écrivez des notes sur vos valeurs dans votre journal.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -219,6 +219,52 @@ const article: HelpArticle = {
         caption: 'Les voyages comptés par mois et par année.',
       },
     },
+    {
+      heading: 'Faire le point',
+      steps: [
+        'Dans **Suivi de vie**, appuyez sur **Point**.',
+        'Saisissez chaque valeur et appuyez sur `Entrée` pour passer à la suivante. Chaque valeur s’enregistre dès que vous la quittez.',
+      ],
+      screenshot: {
+        id: 'life-tracking-check-in',
+        alt: 'Le point du jeudi 14 mai : le sommeil d’hier encore vide, puis le sommeil et la sortie à pied d’aujourd’hui, l’énergie de la semaine et le bonheur du mois, chacun avec les mots qu’il accepte et un bouton pour ajouter une note.',
+        caption: 'Tout ce qui est à remplir dans vos domaines, au même endroit.',
+      },
+      paragraphs: [
+        'Le point réunit tous les indicateurs à remplir dans vos domaines : ceux du jour, de la semaine, du mois, du trimestre et de l’année. Sous **Encore vide depuis la dernière fois** viennent les périodes juste avant, restées sans valeur, comme hier ou le mois dernier.',
+        'Les champs acceptent ce que les grilles acceptent : un nombre, un mot, ou `s.o.` quand la période ne s’applique pas. Laissez un champ vide s’il n’y a pas de donnée. Une période hors des dates d’un indicateur, ou de son domaine, n’est jamais demandée.',
+        'Pour retirer un indicateur du point, modifiez-le et décochez **Le demander lors du point**.',
+      ],
+    },
+    {
+      heading: 'Recevoir un rappel du point',
+      paragraphs: [
+        'À la fin du point, sous **Rappel**, cochez **Par e-mail**, **Sur mes appareils où les rappels sont activés**, ou les deux, puis choisissez l’heure et le fuseau horaire.',
+        'Le rappel n’arrive qu’un jour où une période suivie se termine sans sa valeur : chaque jour pour un indicateur quotidien, le dimanche pour un hebdomadaire, le dernier jour du mois pour un mensuel. En mode discret, il omet le nombre de valeurs en attente. Un appareil le reçoit une fois les rappels activés pour lui dans **Profil**.',
+      ],
+    },
+    {
+      heading: 'Écrire une note sur une valeur',
+      steps: [
+        'Dans le point, appuyez sur **Ajouter une note** sous une valeur ; ou, sur la page d’un domaine, sous **Notes**, appuyez sur **Écrire une note** et choisissez l’indicateur et la période.',
+        'Écrivez ce qui se cache derrière la valeur, puis appuyez sur **Enregistrer la note**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-notes',
+        alt: 'Les Notes du domaine Santé, deux entrées sur le bonheur de mai et l’énergie d’une semaine, et ses Entrées : les dernières entrées du journal Personnel et de l’étiquette balades, chacune avec son jour et le début de son texte.',
+        caption: 'Des notes sur des valeurs, et les entrées qu’affiche un domaine.',
+      },
+      paragraphs: [
+        'Une note est enregistrée comme entrée privée d’aujourd’hui, dans le journal du domaine s’il en a un, et reste dans votre journal. Dans le journal, l’entrée renvoie à sa valeur ; sur la page du domaine, chaque note ouvre son entrée. **Délier** retire le lien et garde l’entrée.',
+      ],
+    },
+    {
+      heading: 'Afficher les entrées d’un domaine',
+      paragraphs: [
+        'Sur la page d’un domaine, sous **Entrées**, appuyez sur **Choisir le journal et les étiquettes**, puis choisissez un journal, des étiquettes séparées par des virgules, ou les deux. Le domaine affiche alors vos dernières entrées de ce journal ou portant l’une de ces étiquettes, à côté de ses indicateurs, chacune s’ouvrant dans le journal.',
+        'Les entrées verrouillées et les capsules temporelles scellées sont omises, et les entrées suivent le floutage de confidentialité.',
+      ],
+    },
   ],
   tips: [
     'Les modèles sont écrits dans la langue de l’application au moment où vous les ajoutez. Leurs indicateurs d’argent sont en € en français et en espagnol, et en $ en anglais : changez l’unité de l’indicateur si vous utilisez une autre devise.',
@@ -227,7 +273,7 @@ const article: HelpArticle = {
   limits: [
     'Vous pouvez avoir jusqu’à 50 domaines, 20 sous-domaines et 100 indicateurs par domaine, et 50 échelles.',
     'Chaque domaine contient jusqu’à 20 carnets, chacun avec jusqu’à 30 champs et 5 000 éléments.',
-    'Les bilans viendront ensuite.',
+    'Une valeur a jusqu’à 20 notes, une entrée est une note sur 20 valeurs au plus, et un domaine affiche les entrées d’un journal et de 10 étiquettes au plus.',
   ],
 };
 

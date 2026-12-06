@@ -23847,6 +23847,10 @@
                       "startsOn": "2019-03-01",
                       "endsOn": null,
                       "eraId": null,
+                      "diaryId": 4,
+                      "tags": [
+                        "sport"
+                      ],
                       "archived": false,
                       "metricCount": 4,
                       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -23902,7 +23906,12 @@
                 "description": "Body and mind",
                 "startsOn": "2019-03-01",
                 "endsOn": "2019-03-01",
-                "eraId": 4
+                "eraId": 4,
+                "diaryId": 4,
+                "tags": [
+                  "sport",
+                  "sleep"
+                ]
               }
             }
           }
@@ -23925,6 +23934,10 @@
                   "startsOn": "2019-03-01",
                   "endsOn": null,
                   "eraId": null,
+                  "diaryId": 4,
+                  "tags": [
+                    "sport"
+                  ],
                   "archived": false,
                   "metricCount": 4,
                   "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24050,6 +24063,10 @@
                       "startsOn": "2019-03-01",
                       "endsOn": null,
                       "eraId": null,
+                      "diaryId": 4,
+                      "tags": [
+                        "sport"
+                      ],
                       "archived": false,
                       "metricCount": 4,
                       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24137,6 +24154,10 @@
                     "startsOn": "2019-03-01",
                     "endsOn": null,
                     "eraId": null,
+                    "diaryId": 4,
+                    "tags": [
+                      "sport"
+                    ],
                     "archived": false,
                     "metricCount": 4,
                     "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24176,6 +24197,7 @@
                       "replacesMetricId": null,
                       "replacedByMetricId": null,
                       "position": 0,
+                      "checkIn": true,
                       "archived": false,
                       "valueCount": 24
                     }
@@ -24258,6 +24280,11 @@
                 "startsOn": "2019-03-01",
                 "endsOn": "2019-03-01",
                 "eraId": 4,
+                "diaryId": 4,
+                "tags": [
+                  "sport",
+                  "sleep"
+                ],
                 "archived": true
               }
             }
@@ -24281,6 +24308,10 @@
                   "startsOn": "2019-03-01",
                   "endsOn": null,
                   "eraId": null,
+                  "diaryId": 4,
+                  "tags": [
+                    "sport"
+                  ],
                   "archived": false,
                   "metricCount": 4,
                   "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24764,7 +24795,8 @@
                 "scaleId": 2,
                 "startsOn": "2019-03-01",
                 "endsOn": "2019-03-01",
-                "eraId": 4
+                "eraId": 4,
+                "checkIn": true
               }
             }
           }
@@ -24802,6 +24834,7 @@
                   "replacesMetricId": null,
                   "replacedByMetricId": null,
                   "position": 0,
+                  "checkIn": true,
                   "archived": false,
                   "valueCount": 24
                 }
@@ -24933,6 +24966,10 @@
                     "startsOn": "2019-03-01",
                     "endsOn": null,
                     "eraId": null,
+                    "diaryId": 4,
+                    "tags": [
+                      "sport"
+                    ],
                     "archived": false,
                     "metricCount": 4,
                     "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24972,6 +25009,7 @@
                       "replacesMetricId": null,
                       "replacedByMetricId": null,
                       "position": 0,
+                      "checkIn": true,
                       "archived": false,
                       "valueCount": 24
                     }
@@ -25163,6 +25201,7 @@
                 "startsOn": "2019-03-01",
                 "endsOn": "2019-03-01",
                 "eraId": 4,
+                "checkIn": true,
                 "archived": true
               }
             }
@@ -25201,6 +25240,7 @@
                   "replacesMetricId": null,
                   "replacedByMetricId": null,
                   "position": 0,
+                  "checkIn": true,
                   "archived": false,
                   "valueCount": 24
                 }
@@ -25390,6 +25430,7 @@
                 ],
                 "scaleId": 2,
                 "endsOn": "2019-03-01",
+                "checkIn": true,
                 "startsOn": "2019-03-01"
               }
             }
@@ -25429,6 +25470,7 @@
                     "replacesMetricId": null,
                     "replacedByMetricId": null,
                     "position": 0,
+                    "checkIn": true,
                     "archived": false,
                     "valueCount": 24
                   },
@@ -25457,6 +25499,7 @@
                     "replacesMetricId": null,
                     "replacedByMetricId": null,
                     "position": 0,
+                    "checkIn": true,
                     "archived": false,
                     "valueCount": 24
                   }
@@ -27742,6 +27785,837 @@
         ]
       }
     },
+    "/api/life/entry-links": {
+      "get": {
+        "operationId": "LifeLinksController_listLinks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeEntryLinkListResponseDto"
+                },
+                "example": {
+                  "links": [
+                    {
+                      "id": 31,
+                      "entryId": 120,
+                      "entryDate": "2026-03-04",
+                      "entryTitle": "A long walk",
+                      "metricId": 12,
+                      "metricName": "Happiness",
+                      "frequency": "month",
+                      "period": "2026-03",
+                      "areaId": 3,
+                      "areaName": "Health",
+                      "areaIcon": "🏃"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Every entry written about a value of your metrics (notes on values), the latest period first",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/metrics/{id}/entry-links": {
+      "post": {
+        "description": "Linking it again changes nothing. A value holds at most 20 entries, and an entry is about 20 values at most.",
+        "operationId": "LifeLinksController_link",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLifeEntryLinkDto"
+              },
+              "example": {
+                "period": "2026-03",
+                "entryId": 120
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeEntryLinkResponseDto"
+                },
+                "example": {
+                  "id": 31,
+                  "entryId": 120,
+                  "entryDate": "2026-03-04",
+                  "entryTitle": "A long walk",
+                  "metricId": 12,
+                  "metricName": "Happiness",
+                  "frequency": "month",
+                  "period": "2026-03",
+                  "areaId": 3,
+                  "areaName": "Health",
+                  "areaIcon": "🏃"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A period of another shape (`LIFE_PERIOD_INVALID`), or the limit is reached (`LIFE_ENTRY_LINK_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A period of another shape (`LIFE_PERIOD_INVALID`), or the limit is reached (`LIFE_ENTRY_LINK_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or the entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or the entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Link one of your entries to a period of a metric, as a note on its value",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/entry-links/{id}": {
+      "delete": {
+        "operationId": "LifeLinksController_unlink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Link removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Link not found (`LIFE_ENTRY_LINK_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Link not found (`LIFE_ENTRY_LINK_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take a note’s link to a value away; the entry stays as it is",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/areas/{id}/entries": {
+      "get": {
+        "operationId": "LifeLinksController_listAreaEntries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many entries, the latest first",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeAreaEntriesResponseDto"
+                },
+                "example": {
+                  "entries": [
+                    {
+                      "id": 120,
+                      "date": "2026-03-04",
+                      "title": "A long walk",
+                      "excerpt": "Walked to the lighthouse and back…",
+                      "tags": [
+                        "sport"
+                      ],
+                      "diaryId": 4
+                    }
+                  ],
+                  "hasMore": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your latest entries in the area’s diary or carrying one of its tags",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/check-in": {
+      "get": {
+        "description": "The screen works out which periods are due from `today` (this period and the one before, within each metric’s dates).",
+        "operationId": "LifeLinksController_describeCheckIn",
+        "parameters": [
+          {
+            "name": "today",
+            "required": true,
+            "in": "query",
+            "description": "The writer’s day (`YYYY-MM-DD`), whose periods and the ones before them the check-in fills",
+            "schema": {
+              "example": "2026-12-05",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The areas, metrics, values and notes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeCheckInResponseDto"
+                },
+                "example": {
+                  "areas": [
+                    {
+                      "id": 3,
+                      "name": "Health",
+                      "icon": "🏃",
+                      "color": "#2A9D8F",
+                      "description": "Body and mind",
+                      "position": 0,
+                      "startsOn": "2019-03-01",
+                      "endsOn": null,
+                      "eraId": null,
+                      "diaryId": 4,
+                      "tags": [
+                        "sport"
+                      ],
+                      "archived": false,
+                      "metricCount": 4,
+                      "createdAt": "2026-12-03T09:30:00.000Z",
+                      "updatedAt": "2026-12-03T09:30:00.000Z"
+                    }
+                  ],
+                  "metrics": [
+                    {
+                      "id": 12,
+                      "areaId": 3,
+                      "subAreaId": 7,
+                      "name": "Happiness",
+                      "helpText": "5 = a great month",
+                      "type": "rating",
+                      "frequency": "month",
+                      "direction": "higher",
+                      "minValue": 1,
+                      "maxValue": 5,
+                      "unit": null,
+                      "labels": [
+                        {
+                          "value": 5,
+                          "label": "Excellent"
+                        }
+                      ],
+                      "scaleId": null,
+                      "startsOn": "2019-03-01",
+                      "endsOn": null,
+                      "eraId": null,
+                      "replacesMetricId": null,
+                      "replacedByMetricId": null,
+                      "position": 0,
+                      "checkIn": true,
+                      "archived": false,
+                      "valueCount": 24
+                    }
+                  ],
+                  "values": [
+                    {
+                      "metricId": 12,
+                      "period": "2026-03",
+                      "value": 4,
+                      "text": null,
+                      "notApplicable": false
+                    }
+                  ],
+                  "links": [
+                    {
+                      "id": 31,
+                      "entryId": 120,
+                      "entryDate": "2026-03-04",
+                      "entryTitle": "A long walk",
+                      "metricId": 12,
+                      "metricName": "Happiness",
+                      "frequency": "month",
+                      "period": "2026-03",
+                      "areaId": 3,
+                      "areaName": "Health",
+                      "areaIcon": "🏃"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A day that is not `YYYY-MM-DD` (`VALIDATION_FAILED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A day that is not `YYYY-MM-DD` (`VALIDATION_FAILED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What the periodic check-in fills: the metrics it asks for across your tracked areas, with their recent values and notes",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/check-in/reminder": {
+      "get": {
+        "operationId": "LifeCheckInReminderController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The setting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeCheckInReminderDto"
+                },
+                "example": {
+                  "enabled": true,
+                  "push": false,
+                  "deliveryHour": 19,
+                  "timeZone": "Europe/Paris",
+                  "nextSendAt": "2026-12-05T18:00:00.000Z",
+                  "emailAvailable": true,
+                  "pushAvailable": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the check-in reminder setting (off until turned on)",
+        "tags": [
+          "Life ERP"
+        ]
+      },
+      "put": {
+        "description": "Once on, it is looked at every day at that local hour and comes only when a period of a metric the check-in asks for ends that day without its value, while Life tracking is on. It opens the check-in. Quiet mode leaves out how many values wait.",
+        "operationId": "LifeCheckInReminderController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLifeCheckInReminderDto"
+              },
+              "example": {
+                "enabled": true,
+                "push": false,
+                "deliveryHour": 19,
+                "timeZone": "Europe/Paris"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved setting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeCheckInReminderDto"
+                },
+                "example": {
+                  "enabled": true,
+                  "push": false,
+                  "deliveryHour": 19,
+                  "timeZone": "Europe/Paris",
+                  "nextSendAt": "2026-12-05T18:00:00.000Z",
+                  "emailAvailable": true,
+                  "pushAvailable": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid hour or unknown time zone (`VALIDATION_FAILED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Invalid hour or unknown time zone (`VALIDATION_FAILED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn the check-in reminder on or off, by email and on your devices, and choose its hour and time zone",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/push-subscriptions": {
+      "get": {
+        "operationId": "PushDevicesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Whether reminders can go to devices, the VAPID public key, and the devices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushDevicesDto"
+                },
+                "example": {
+                  "available": true,
+                  "publicKey": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
+                  "devices": [
+                    {
+                      "id": 4,
+                      "browser": "Firefox",
+                      "system": "Android",
+                      "createdAt": "2026-12-01T18:04:00.000Z",
+                      "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the writer’s devices with the writing reminder on, and the key a browser subscribes with",
+        "tags": [
+          "Push notifications"
+        ]
+      },
+      "post": {
+        "description": "Keeps the browser’s push subscription. The reminder then comes to it as a notification on the writing reminder’s schedule (Profile › Writing reminder), whether or not its email is on. Sending it again refreshes its keys.",
+        "operationId": "PushDevicesController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscriptionDto"
+              },
+              "example": {
+                "endpoint": "https://fcm.googleapis.com/fcm/send/c1KrmpTuRm0:APA91bG",
+                "keys": {
+                  "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+                  "auth": "tBHItJI5svbpez7KI4CCXg"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The devices, this one included",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushDevicesDto"
+                },
+                "example": {
+                  "available": true,
+                  "publicKey": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
+                  "devices": [
+                    {
+                      "id": 4,
+                      "browser": "Firefox",
+                      "system": "Android",
+                      "createdAt": "2026-12-01T18:04:00.000Z",
+                      "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "PUSH_SERVICE_UNSUPPORTED, PUSH_DEVICE_LIMIT_REACHED, or an invalid subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "PUSH_SERVICE_UNSUPPORTED, PUSH_DEVICE_LIMIT_REACHED, or an invalid subscription",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PUSH_NOT_CONFIGURED: this server has no VAPID keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "PUSH_NOT_CONFIGURED: this server has no VAPID keys",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn the writing reminder on for this device",
+        "tags": [
+          "Push notifications"
+        ]
+      }
+    },
+    "/api/push-subscriptions/{id}": {
+      "delete": {
+        "operationId": "PushDevicesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The devices left",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushDevicesDto"
+                },
+                "example": {
+                  "available": true,
+                  "publicKey": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
+                  "devices": [
+                    {
+                      "id": 4,
+                      "browser": "Firefox",
+                      "system": "Android",
+                      "createdAt": "2026-12-01T18:04:00.000Z",
+                      "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PUSH_DEVICE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "PUSH_DEVICE_NOT_FOUND",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn the writing reminder off for one of the writer’s devices, which removes it",
+        "tags": [
+          "Push notifications"
+        ]
+      }
+    },
     "/api/calendar": {
       "get": {
         "operationId": "CalendarController_summary",
@@ -29238,199 +30112,6 @@
         "summary": "Give a diary its own writing reminder hour, or remove it",
         "tags": [
           "Writing reminder email"
-        ]
-      }
-    },
-    "/api/push-subscriptions": {
-      "get": {
-        "operationId": "PushDevicesController_list",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Whether reminders can go to devices, the VAPID public key, and the devices",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PushDevicesDto"
-                },
-                "example": {
-                  "available": true,
-                  "publicKey": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
-                  "devices": [
-                    {
-                      "id": 4,
-                      "browser": "Firefox",
-                      "system": "Android",
-                      "createdAt": "2026-12-01T18:04:00.000Z",
-                      "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List the writer’s devices with the writing reminder on, and the key a browser subscribes with",
-        "tags": [
-          "Push notifications"
-        ]
-      },
-      "post": {
-        "description": "Keeps the browser’s push subscription. The reminder then comes to it as a notification on the writing reminder’s schedule (Profile › Writing reminder), whether or not its email is on. Sending it again refreshes its keys.",
-        "operationId": "PushDevicesController_add",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PushSubscriptionDto"
-              },
-              "example": {
-                "endpoint": "https://fcm.googleapis.com/fcm/send/c1KrmpTuRm0:APA91bG",
-                "keys": {
-                  "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
-                  "auth": "tBHItJI5svbpez7KI4CCXg"
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The devices, this one included",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PushDevicesDto"
-                },
-                "example": {
-                  "available": true,
-                  "publicKey": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
-                  "devices": [
-                    {
-                      "id": 4,
-                      "browser": "Firefox",
-                      "system": "Android",
-                      "createdAt": "2026-12-01T18:04:00.000Z",
-                      "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "PUSH_SERVICE_UNSUPPORTED, PUSH_DEVICE_LIMIT_REACHED, or an invalid subscription",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 400,
-                  "message": "PUSH_SERVICE_UNSUPPORTED, PUSH_DEVICE_LIMIT_REACHED, or an invalid subscription",
-                  "error": "Bad Request",
-                  "code": "VALIDATION_FAILED"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "PUSH_NOT_CONFIGURED: this server has no VAPID keys",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 503,
-                  "message": "PUSH_NOT_CONFIGURED: this server has no VAPID keys",
-                  "error": "Service Unavailable",
-                  "code": "SERVICE_UNAVAILABLE"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Turn the writing reminder on for this device",
-        "tags": [
-          "Push notifications"
-        ]
-      }
-    },
-    "/api/push-subscriptions/{id}": {
-      "delete": {
-        "operationId": "PushDevicesController_remove",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The devices left",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PushDevicesDto"
-                },
-                "example": {
-                  "available": true,
-                  "publicKey": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
-                  "devices": [
-                    {
-                      "id": 4,
-                      "browser": "Firefox",
-                      "system": "Android",
-                      "createdAt": "2026-12-01T18:04:00.000Z",
-                      "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "PUSH_DEVICE_NOT_FOUND",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "PUSH_DEVICE_NOT_FOUND",
-                  "error": "Not Found",
-                  "code": "NOT_FOUND"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Turn the writing reminder off for one of the writer’s devices, which removes it",
-        "tags": [
-          "Push notifications"
         ]
       }
     },
@@ -49302,6 +49983,22 @@
             "example": null,
             "description": "The life era its dates come from; null for dates of its own"
           },
+          "diaryId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "The diary whose entries the area shows; null for none"
+          },
+          "tags": {
+            "example": [
+              "sport"
+            ],
+            "description": "The tags whose entries the area shows",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "archived": {
             "type": "boolean",
             "example": false
@@ -49332,6 +50029,8 @@
           "startsOn",
           "endsOn",
           "eraId",
+          "diaryId",
+          "tags",
           "archived",
           "metricCount",
           "createdAt",
@@ -49347,6 +50046,10 @@
           "startsOn": "2019-03-01",
           "endsOn": null,
           "eraId": null,
+          "diaryId": 4,
+          "tags": [
+            "sport"
+          ],
           "archived": false,
           "metricCount": 4,
           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -49385,6 +50088,10 @@
               "startsOn": "2019-03-01",
               "endsOn": null,
               "eraId": null,
+              "diaryId": 4,
+              "tags": [
+                "sport"
+              ],
               "archived": false,
               "metricCount": 4,
               "createdAt": "2026-12-03T09:30:00.000Z",
@@ -49441,6 +50148,24 @@
             "nullable": true,
             "example": 4,
             "description": "A life era of the writer’s: its first and last days become the dates, kept in step when the era changes; null for dates of its own"
+          },
+          "diaryId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "One of your diaries, whose entries the area shows next to its metrics; null for none"
+          },
+          "tags": {
+            "example": [
+              "sport",
+              "sleep"
+            ],
+            "maxItems": 10,
+            "description": "Tags whose entries the area shows next to its metrics, as the journal writes them (trimmed, each once)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -49453,7 +50178,12 @@
           "description": "Body and mind",
           "startsOn": "2019-03-01",
           "endsOn": "2019-03-01",
-          "eraId": 4
+          "eraId": 4,
+          "diaryId": 4,
+          "tags": [
+            "sport",
+            "sleep"
+          ]
         }
       },
       "ReorderLifeItemsDto": {
@@ -49666,6 +50396,11 @@
             "example": 0,
             "description": "Its place in the area, from 0"
           },
+          "checkIn": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the periodic check-in asks for it"
+          },
           "archived": {
             "type": "boolean",
             "example": false
@@ -49696,6 +50431,7 @@
           "replacesMetricId",
           "replacedByMetricId",
           "position",
+          "checkIn",
           "archived",
           "valueCount"
         ],
@@ -49724,6 +50460,7 @@
           "replacesMetricId": null,
           "replacedByMetricId": null,
           "position": 0,
+          "checkIn": true,
           "archived": false,
           "valueCount": 24
         }
@@ -49790,6 +50527,10 @@
             "startsOn": "2019-03-01",
             "endsOn": null,
             "eraId": null,
+            "diaryId": 4,
+            "tags": [
+              "sport"
+            ],
             "archived": false,
             "metricCount": 4,
             "createdAt": "2026-12-03T09:30:00.000Z",
@@ -49829,6 +50570,7 @@
               "replacesMetricId": null,
               "replacedByMetricId": null,
               "position": 0,
+              "checkIn": true,
               "archived": false,
               "valueCount": 24
             }
@@ -49887,6 +50629,24 @@
             "example": 4,
             "description": "A life era of the writer’s: its first and last days become the dates, kept in step when the era changes; null for dates of its own"
           },
+          "diaryId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "One of your diaries, whose entries the area shows next to its metrics; null for none"
+          },
+          "tags": {
+            "example": [
+              "sport",
+              "sleep"
+            ],
+            "maxItems": 10,
+            "description": "Tags whose entries the area shows next to its metrics, as the journal writes them (trimmed, each once)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "archived": {
             "type": "boolean",
             "description": "True archives the area (its metrics and values are kept), false brings it back"
@@ -49900,6 +50660,11 @@
           "startsOn": "2019-03-01",
           "endsOn": "2019-03-01",
           "eraId": 4,
+          "diaryId": 4,
+          "tags": [
+            "sport",
+            "sleep"
+          ],
           "archived": true
         }
       },
@@ -50046,6 +50811,11 @@
             "nullable": true,
             "example": 4,
             "description": "A life era of the writer’s: its first and last days become the dates, kept in step when the era changes; null for dates of its own"
+          },
+          "checkIn": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the periodic check-in asks for it (true unless turned off)"
           }
         },
         "required": [
@@ -50072,7 +50842,8 @@
           "scaleId": 2,
           "startsOn": "2019-03-01",
           "endsOn": "2019-03-01",
-          "eraId": 4
+          "eraId": 4,
+          "checkIn": true
         }
       },
       "LifeValueResponseDto": {
@@ -50256,6 +51027,11 @@
             "example": 4,
             "description": "A life era of the writer’s: its first and last days become the dates, kept in step when the era changes; null for dates of its own"
           },
+          "checkIn": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the periodic check-in asks for it (true unless turned off)"
+          },
           "archived": {
             "type": "boolean",
             "description": "True archives the metric (its values are kept), false tracks it again"
@@ -50281,6 +51057,7 @@
           "startsOn": "2019-03-01",
           "endsOn": "2019-03-01",
           "eraId": 4,
+          "checkIn": true,
           "archived": true
         }
       },
@@ -50381,6 +51158,11 @@
             "example": "2019-03-01",
             "description": "The last day the metric is tracked; null while it goes on"
           },
+          "checkIn": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the periodic check-in asks for it (true unless turned off)"
+          },
           "startsOn": {
             "type": "string",
             "format": "date",
@@ -50413,6 +51195,7 @@
           ],
           "scaleId": 2,
           "endsOn": "2019-03-01",
+          "checkIn": true,
           "startsOn": "2019-03-01"
         }
       },
@@ -50466,6 +51249,7 @@
             "replacesMetricId": null,
             "replacedByMetricId": null,
             "position": 0,
+            "checkIn": true,
             "archived": false,
             "valueCount": 24
           },
@@ -50494,6 +51278,7 @@
             "replacesMetricId": null,
             "replacedByMetricId": null,
             "position": 0,
+            "checkIn": true,
             "archived": false,
             "valueCount": 24
           }
@@ -52457,6 +53242,590 @@
           ]
         }
       },
+      "LifeEntryLinkResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 31
+          },
+          "entryId": {
+            "type": "number",
+            "example": 120
+          },
+          "entryDate": {
+            "type": "string",
+            "example": "2026-03-04",
+            "description": "The entry’s day"
+          },
+          "entryTitle": {
+            "type": "string",
+            "nullable": true,
+            "example": "A long walk",
+            "description": "The entry’s title; null for none, or while it is a sealed time capsule"
+          },
+          "metricId": {
+            "type": "number",
+            "example": 12
+          },
+          "metricName": {
+            "type": "string",
+            "example": "Happiness"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "day",
+              "week",
+              "month",
+              "quarter",
+              "year"
+            ],
+            "example": "month"
+          },
+          "period": {
+            "type": "string",
+            "example": "2026-03",
+            "description": "The period, named as its metric’s values are: `YYYY-MM-DD` for a day or a week (its Monday), `YYYY-MM`, `YYYY-Qn` or `YYYY`"
+          },
+          "areaId": {
+            "type": "number",
+            "example": 3
+          },
+          "areaName": {
+            "type": "string",
+            "example": "Health"
+          },
+          "areaIcon": {
+            "type": "string",
+            "nullable": true,
+            "example": "🏃"
+          }
+        },
+        "required": [
+          "id",
+          "entryId",
+          "entryDate",
+          "entryTitle",
+          "metricId",
+          "metricName",
+          "frequency",
+          "period",
+          "areaId",
+          "areaName",
+          "areaIcon"
+        ],
+        "example": {
+          "id": 31,
+          "entryId": 120,
+          "entryDate": "2026-03-04",
+          "entryTitle": "A long walk",
+          "metricId": 12,
+          "metricName": "Happiness",
+          "frequency": "month",
+          "period": "2026-03",
+          "areaId": 3,
+          "areaName": "Health",
+          "areaIcon": "🏃"
+        }
+      },
+      "LifeEntryLinkListResponseDto": {
+        "type": "object",
+        "properties": {
+          "links": {
+            "description": "Every entry written about a value, the latest period first; entries in the recycle bin are left out",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeEntryLinkResponseDto"
+            }
+          }
+        },
+        "required": [
+          "links"
+        ],
+        "example": {
+          "links": [
+            {
+              "id": 31,
+              "entryId": 120,
+              "entryDate": "2026-03-04",
+              "entryTitle": "A long walk",
+              "metricId": 12,
+              "metricName": "Happiness",
+              "frequency": "month",
+              "period": "2026-03",
+              "areaId": 3,
+              "areaName": "Health",
+              "areaIcon": "🏃"
+            }
+          ]
+        }
+      },
+      "CreateLifeEntryLinkDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "example": "2026-03",
+            "description": "The period, named as its metric’s values are: `YYYY-MM-DD` for a day or a week (its Monday), `YYYY-MM`, `YYYY-Qn` or `YYYY`"
+          },
+          "entryId": {
+            "type": "number",
+            "example": 120,
+            "description": "One of your entries, out of the recycle bin"
+          }
+        },
+        "required": [
+          "period",
+          "entryId"
+        ],
+        "example": {
+          "period": "2026-03",
+          "entryId": 120
+        }
+      },
+      "LifeAreaEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 120
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-03-04"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "example": "A long walk"
+          },
+          "excerpt": {
+            "type": "string",
+            "example": "Walked to the lighthouse and back…",
+            "description": "The start of its text, as plain text"
+          },
+          "tags": {
+            "example": [
+              "sport"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diaryId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "The diary it is written in"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "title",
+          "excerpt",
+          "tags",
+          "diaryId"
+        ],
+        "example": {
+          "id": 120,
+          "date": "2026-03-04",
+          "title": "A long walk",
+          "excerpt": "Walked to the lighthouse and back…",
+          "tags": [
+            "sport"
+          ],
+          "diaryId": 4
+        }
+      },
+      "LifeAreaEntriesResponseDto": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "description": "Your entries in the area’s diary or carrying one of its tags, the latest first: none in the recycle bin, no sealed time capsule, and no locked entry unless unlocked",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeAreaEntryDto"
+            }
+          },
+          "hasMore": {
+            "type": "boolean",
+            "example": false,
+            "description": "More entries match than were sent"
+          }
+        },
+        "required": [
+          "entries",
+          "hasMore"
+        ],
+        "example": {
+          "entries": [
+            {
+              "id": 120,
+              "date": "2026-03-04",
+              "title": "A long walk",
+              "excerpt": "Walked to the lighthouse and back…",
+              "tags": [
+                "sport"
+              ],
+              "diaryId": 4
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "LifeCheckInResponseDto": {
+        "type": "object",
+        "properties": {
+          "areas": {
+            "description": "The areas still tracked (not archived), in the writer’s order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeAreaResponseDto"
+            }
+          },
+          "metrics": {
+            "description": "Their metrics still tracked that the check-in asks for, in their order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeMetricResponseDto"
+            }
+          },
+          "values": {
+            "description": "Those metrics’ values in periods starting from 1 January of the year before `today`",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeValueResponseDto"
+            }
+          },
+          "links": {
+            "description": "The entries written about those values",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeEntryLinkResponseDto"
+            }
+          }
+        },
+        "required": [
+          "areas",
+          "metrics",
+          "values",
+          "links"
+        ],
+        "example": {
+          "areas": [
+            {
+              "id": 3,
+              "name": "Health",
+              "icon": "🏃",
+              "color": "#2A9D8F",
+              "description": "Body and mind",
+              "position": 0,
+              "startsOn": "2019-03-01",
+              "endsOn": null,
+              "eraId": null,
+              "diaryId": 4,
+              "tags": [
+                "sport"
+              ],
+              "archived": false,
+              "metricCount": 4,
+              "createdAt": "2026-12-03T09:30:00.000Z",
+              "updatedAt": "2026-12-03T09:30:00.000Z"
+            }
+          ],
+          "metrics": [
+            {
+              "id": 12,
+              "areaId": 3,
+              "subAreaId": 7,
+              "name": "Happiness",
+              "helpText": "5 = a great month",
+              "type": "rating",
+              "frequency": "month",
+              "direction": "higher",
+              "minValue": 1,
+              "maxValue": 5,
+              "unit": null,
+              "labels": [
+                {
+                  "value": 5,
+                  "label": "Excellent"
+                }
+              ],
+              "scaleId": null,
+              "startsOn": "2019-03-01",
+              "endsOn": null,
+              "eraId": null,
+              "replacesMetricId": null,
+              "replacedByMetricId": null,
+              "position": 0,
+              "checkIn": true,
+              "archived": false,
+              "valueCount": 24
+            }
+          ],
+          "values": [
+            {
+              "metricId": 12,
+              "period": "2026-03",
+              "value": 4,
+              "text": null,
+              "notApplicable": false
+            }
+          ],
+          "links": [
+            {
+              "id": 31,
+              "entryId": 120,
+              "entryDate": "2026-03-04",
+              "entryTitle": "A long walk",
+              "metricId": 12,
+              "metricName": "Happiness",
+              "frequency": "month",
+              "period": "2026-03",
+              "areaId": 3,
+              "areaName": "Health",
+              "areaIcon": "🏃"
+            }
+          ]
+        }
+      },
+      "LifeCheckInReminderDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": true,
+            "description": "The reminder comes by email; off until the writer turns it on"
+          },
+          "push": {
+            "type": "boolean",
+            "example": false,
+            "description": "The reminder comes as a notification to the writer’s devices with reminders on"
+          },
+          "deliveryHour": {
+            "type": "number",
+            "example": 19,
+            "minimum": 0,
+            "maximum": 23,
+            "description": "Local hour it arrives at"
+          },
+          "timeZone": {
+            "type": "string",
+            "example": "Europe/Paris",
+            "nullable": true,
+            "description": "IANA time zone of the hour; null until first saved"
+          },
+          "nextSendAt": {
+            "type": "string",
+            "example": "2026-12-05T18:00:00.000Z",
+            "nullable": true,
+            "description": "When it is next looked at, sent only if something is due then; null while it is off"
+          },
+          "emailAvailable": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the account has a verified email and this server can send email"
+          },
+          "pushAvailable": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether this server can send notifications and the writer has a device with reminders on"
+          }
+        },
+        "required": [
+          "enabled",
+          "push",
+          "deliveryHour",
+          "timeZone",
+          "nextSendAt",
+          "emailAvailable",
+          "pushAvailable"
+        ],
+        "example": {
+          "enabled": true,
+          "push": false,
+          "deliveryHour": 19,
+          "timeZone": "Europe/Paris",
+          "nextSendAt": "2026-12-05T18:00:00.000Z",
+          "emailAvailable": true,
+          "pushAvailable": true
+        }
+      },
+      "UpdateLifeCheckInReminderDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": true
+          },
+          "push": {
+            "type": "boolean",
+            "example": false
+          },
+          "deliveryHour": {
+            "type": "number",
+            "example": 19,
+            "minimum": 0,
+            "maximum": 23
+          },
+          "timeZone": {
+            "type": "string",
+            "example": "Europe/Paris",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "enabled",
+          "push",
+          "deliveryHour",
+          "timeZone"
+        ],
+        "example": {
+          "enabled": true,
+          "push": false,
+          "deliveryHour": 19,
+          "timeZone": "Europe/Paris"
+        }
+      },
+      "PushDeviceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 4
+          },
+          "browser": {
+            "type": "string",
+            "nullable": true,
+            "example": "Firefox",
+            "description": "The browser’s name, null when unknown"
+          },
+          "system": {
+            "type": "string",
+            "nullable": true,
+            "example": "Android",
+            "description": "The system’s name, null when unknown"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-01T18:04:00.000Z",
+            "description": "When the reminder was turned on there"
+          },
+          "endpointHash": {
+            "type": "string",
+            "example": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+            "description": "SHA-256 (hex) of the device’s endpoint, so the browser that holds it can tell itself in the list"
+          }
+        },
+        "required": [
+          "id",
+          "browser",
+          "system",
+          "createdAt",
+          "endpointHash"
+        ],
+        "example": {
+          "id": 4,
+          "browser": "Firefox",
+          "system": "Android",
+          "createdAt": "2026-12-01T18:04:00.000Z",
+          "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
+        }
+      },
+      "PushDevicesDto": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "False when the server has no VAPID keys: devices can then only be removed"
+          },
+          "publicKey": {
+            "type": "string",
+            "nullable": true,
+            "description": "The server’s VAPID public key (base64url), the applicationServerKey a browser subscribes with; null when unavailable",
+            "example": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U"
+          },
+          "devices": {
+            "description": "Oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PushDeviceDto"
+            }
+          }
+        },
+        "required": [
+          "available",
+          "publicKey",
+          "devices"
+        ],
+        "example": {
+          "available": true,
+          "publicKey": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
+          "devices": [
+            {
+              "id": 4,
+              "browser": "Firefox",
+              "system": "Android",
+              "createdAt": "2026-12-01T18:04:00.000Z",
+              "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
+            }
+          ]
+        }
+      },
+      "PushSubscriptionKeysDto": {
+        "type": "object",
+        "properties": {
+          "p256dh": {
+            "type": "string",
+            "description": "The browser’s P-256 public key, base64url (65 bytes)",
+            "example": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+            "maxLength": 128
+          },
+          "auth": {
+            "type": "string",
+            "description": "The browser’s authentication secret, base64url (16 bytes)",
+            "example": "tBHItJI5svbpez7KI4CCXg",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "p256dh",
+          "auth"
+        ],
+        "example": {
+          "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+          "auth": "tBHItJI5svbpez7KI4CCXg"
+        }
+      },
+      "PushSubscriptionDto": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "description": "The address on the browser vendor’s push service (https only; the known services only)",
+            "example": "https://fcm.googleapis.com/fcm/send/c1KrmpTuRm0:APA91bG",
+            "maxLength": 2048
+          },
+          "keys": {
+            "$ref": "#/components/schemas/PushSubscriptionKeysDto"
+          }
+        },
+        "required": [
+          "endpoint",
+          "keys"
+        ],
+        "example": {
+          "endpoint": "https://fcm.googleapis.com/fcm/send/c1KrmpTuRm0:APA91bG",
+          "keys": {
+            "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+            "auth": "tBHItJI5svbpez7KI4CCXg"
+          }
+        }
+      },
       "CalendarSummaryResponseDto": {
         "type": "object",
         "properties": {
@@ -53431,141 +54800,6 @@
           "timeZone": "Europe/Paris"
         }
       },
-      "PushDeviceDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "example": 4
-          },
-          "browser": {
-            "type": "string",
-            "nullable": true,
-            "example": "Firefox",
-            "description": "The browser’s name, null when unknown"
-          },
-          "system": {
-            "type": "string",
-            "nullable": true,
-            "example": "Android",
-            "description": "The system’s name, null when unknown"
-          },
-          "createdAt": {
-            "type": "string",
-            "example": "2026-12-01T18:04:00.000Z",
-            "description": "When the reminder was turned on there"
-          },
-          "endpointHash": {
-            "type": "string",
-            "example": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
-            "description": "SHA-256 (hex) of the device’s endpoint, so the browser that holds it can tell itself in the list"
-          }
-        },
-        "required": [
-          "id",
-          "browser",
-          "system",
-          "createdAt",
-          "endpointHash"
-        ],
-        "example": {
-          "id": 4,
-          "browser": "Firefox",
-          "system": "Android",
-          "createdAt": "2026-12-01T18:04:00.000Z",
-          "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
-        }
-      },
-      "PushDevicesDto": {
-        "type": "object",
-        "properties": {
-          "available": {
-            "type": "boolean",
-            "description": "False when the server has no VAPID keys: devices can then only be removed"
-          },
-          "publicKey": {
-            "type": "string",
-            "nullable": true,
-            "description": "The server’s VAPID public key (base64url), the applicationServerKey a browser subscribes with; null when unavailable",
-            "example": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U"
-          },
-          "devices": {
-            "description": "Oldest first",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PushDeviceDto"
-            }
-          }
-        },
-        "required": [
-          "available",
-          "publicKey",
-          "devices"
-        ],
-        "example": {
-          "available": true,
-          "publicKey": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
-          "devices": [
-            {
-              "id": 4,
-              "browser": "Firefox",
-              "system": "Android",
-              "createdAt": "2026-12-01T18:04:00.000Z",
-              "endpointHash": "3f7c0a0b9a3c4f1e8f0f6d2e1b5a9c7d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
-            }
-          ]
-        }
-      },
-      "PushSubscriptionKeysDto": {
-        "type": "object",
-        "properties": {
-          "p256dh": {
-            "type": "string",
-            "description": "The browser’s P-256 public key, base64url (65 bytes)",
-            "example": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
-            "maxLength": 128
-          },
-          "auth": {
-            "type": "string",
-            "description": "The browser’s authentication secret, base64url (16 bytes)",
-            "example": "tBHItJI5svbpez7KI4CCXg",
-            "maxLength": 64
-          }
-        },
-        "required": [
-          "p256dh",
-          "auth"
-        ],
-        "example": {
-          "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
-          "auth": "tBHItJI5svbpez7KI4CCXg"
-        }
-      },
-      "PushSubscriptionDto": {
-        "type": "object",
-        "properties": {
-          "endpoint": {
-            "type": "string",
-            "description": "The address on the browser vendor’s push service (https only; the known services only)",
-            "example": "https://fcm.googleapis.com/fcm/send/c1KrmpTuRm0:APA91bG",
-            "maxLength": 2048
-          },
-          "keys": {
-            "$ref": "#/components/schemas/PushSubscriptionKeysDto"
-          }
-        },
-        "required": [
-          "endpoint",
-          "keys"
-        ],
-        "example": {
-          "endpoint": "https://fcm.googleapis.com/fcm/send/c1KrmpTuRm0:APA91bG",
-          "keys": {
-            "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
-            "auth": "tBHItJI5svbpez7KI4CCXg"
-          }
-        }
-      },
       "EmailUnsubscribeResultDto": {
         "type": "object",
         "properties": {
@@ -53579,7 +54813,8 @@
               "on-this-day",
               "monthly-recap",
               "writing-reminder",
-              "year-review"
+              "year-review",
+              "life-check-in"
             ],
             "description": "The email the link turned off"
           }
@@ -55350,6 +56585,8 @@
           "LIFE_LOG_ITEM_NOT_FOUND",
           "LIFE_LOG_ITEM_LIMIT_REACHED",
           "LIFE_LOG_VALUE_INVALID",
+          "LIFE_ENTRY_LINK_NOT_FOUND",
+          "LIFE_ENTRY_LINK_LIMIT_REACHED",
           "CALENDAR_FILE_INVALID",
           "CALENDAR_EVENT_LIMIT_REACHED",
           "PERSON_NOT_FOUND",

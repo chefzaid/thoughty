@@ -1,6 +1,6 @@
 import { ApiProperty, PartialType } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsOptional, IsString, Matches, MaxLength, MinLength, ValidateIf } from 'class-validator';
+import { Transform, type TransformFnParams } from 'class-transformer';
+import { ArrayMaxSize, IsArray, IsOptional, IsString, Matches, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 import { StrictBoolean, StrictInt } from '@/common/validation';
 import { EndsOnResponse, EraIdResponse, LifeDateProperty, LifeEraProperty, StartsOnResponse } from './life-dates';
 import { COLOR_PATTERN, isSet, optionalText, trim, upperColor } from './life-text';
@@ -12,6 +12,17 @@ export const LIFE_SUB_AREA_LIMIT = 20;
 export const LIFE_AREA_NAME_MAX_LENGTH = 50;
 export const LIFE_AREA_DESCRIPTION_MAX_LENGTH = 500;
 export const LIFE_AREA_ICON_MAX_LENGTH = 16;
+/** How many tags an area shows the entries of. */
+export const LIFE_AREA_TAG_LIMIT = 10;
+/** As long as an entry's tag can be. */
+export const LIFE_AREA_TAG_MAX_LENGTH = 50;
+
+/** The tags as given, each trimmed, empty ones and repeats left out; anything else stays as sent for the validator. */
+const areaTags = ({ value }: TransformFnParams): unknown => {
+  if (!Array.isArray(value)) return value;
+  const trimmed = value.map((tag: unknown) => (typeof tag === 'string' ? tag.trim() : tag));
+  return [...new Set(trimmed.filter((tag) => tag !== ''))];
+};
 
 export class CreateLifeAreaDto {
   @ApiProperty({ example: 'Health', minLength: 1, maxLength: LIFE_AREA_NAME_MAX_LENGTH })
@@ -53,6 +64,28 @@ export class CreateLifeAreaDto {
 
   @LifeEraProperty()
   eraId?: number | null;
+
+  @ApiProperty({ type: Number, nullable: true, required: false, example: 4, description: 'One of your diaries, whose entries the area shows next to its metrics; null for none' })
+  @IsOptional()
+  @ValidateIf(isSet)
+  @StrictInt()
+  @Min(1)
+  diaryId?: number | null;
+
+  @ApiProperty({
+    type: [String],
+    required: false,
+    example: ['sport', 'sleep'],
+    maxItems: LIFE_AREA_TAG_LIMIT,
+    description: 'Tags whose entries the area shows next to its metrics, as the journal writes them (trimmed, each once)',
+  })
+  @IsOptional()
+  @Transform(areaTags)
+  @IsArray()
+  @ArrayMaxSize(LIFE_AREA_TAG_LIMIT)
+  @IsString({ each: true })
+  @MaxLength(LIFE_AREA_TAG_MAX_LENGTH, { each: true })
+  tags?: string[];
 }
 
 /** The fields to change, and whether the area is archived; the others stay as they are. */
@@ -109,6 +142,12 @@ export class LifeAreaResponseDto {
 
   @EraIdResponse()
   eraId!: number | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: 4, description: 'The diary whose entries the area shows; null for none' })
+  diaryId!: number | null;
+
+  @ApiProperty({ type: [String], example: ['sport'], description: 'The tags whose entries the area shows' })
+  tags!: string[];
 
   @ApiProperty({ example: false })
   archived!: boolean;

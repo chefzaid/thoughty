@@ -42,6 +42,8 @@ export interface MetricFields {
   scaleId: string;
   /** When it is tracked. */
   dates: DatesFields;
+  /** Whether the periodic check-in asks for it. */
+  checkIn: boolean;
 }
 
 /** A field the writer must fix, with the translation key of why. */
@@ -78,6 +80,7 @@ export function metricFields(metric: LifeMetric | undefined, subAreas: readonly 
     options: type === 'choice' ? (metric?.labels ?? []).map((option) => ({ key: option.value, label: option.label })) : [{ key: null, label: '' }, { key: null, label: '' }],
     scaleId: rating && metric?.scaleId ? String(metric.scaleId) : '',
     dates: datesFields(metric),
+    checkIn: metric?.checkIn ?? true,
   };
 }
 
@@ -138,6 +141,7 @@ export function metricDraft(
     helpText: fields.helpText.trim() || null,
     scaleId: null,
     ...dates.dates,
+    checkIn: fields.checkIn,
   };
   const none = { minValue: null, maxValue: null, unit: null, labels: [] };
   const preset = fields.type === 'rating' ? scales.find((scale) => String(scale.id) === fields.scaleId) : undefined;

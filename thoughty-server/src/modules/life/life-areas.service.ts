@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
-import { LifeArea, LifeSubArea } from '@/database/entities';
+import { Diary, LifeArea, LifeSubArea } from '@/database/entities';
 import {
   CreateLifeAreaDto,
   CreateLifeSubAreaDto,
@@ -57,6 +57,7 @@ export class LifeAreasService {
 
   async create(userId: number, dto: CreateLifeAreaDto): Promise<LifeAreaResponseDto> {
     const dates = await resolveLifeDates(this.areaRepository.manager, userId, null, dto);
+    await this.assertOwnDiary(userId, dto.diaryId);
     const area = await withNameCheck('LIFE_AREA_NAME_TAKEN', () => this.areaRepository.manager.transaction(async (manager) => {
       await lockList(manager, 'life_areas', userId);
       const repository = manager.getRepository(LifeArea);
@@ -70,6 +71,8 @@ export class LifeAreasService {
         color: dto.color ?? null,
         description: dto.description ?? null,
         ...dates,
+        diaryId: dto.diaryId ?? null,
+        tags: dto.tags ?? [],
         position: await nextPosition(manager, 'life_areas', 'user_id', userId),
         archivedAt: null,
       }));
@@ -84,6 +87,11 @@ export class LifeAreasService {
     if (dto.color !== undefined) area.color = dto.color;
     if (dto.description !== undefined) area.description = dto.description;
     if (dto.archived !== undefined) area.archivedAt = dto.archived ? (area.archivedAt ?? new Date()) : null;
+    if (dto.diaryId !== undefined) {
+      await this.assertOwnDiary(userId, dto.diaryId);
+      area.diaryId = dto.diaryId;
+    }
+    if (dto.tags !== undefined) area.tags = dto.tags;
     Object.assign(area, await resolveLifeDates(this.areaRepository.manager, userId, datesOf(area), dto));
     const saved = await withNameCheck('LIFE_AREA_NAME_TAKEN', () => this.areaRepository.save(area));
     const counts = await this.activeMetricCounts([saved.id]);
@@ -151,6 +159,14 @@ export class LifeAreasService {
     return subArea;
   }
 
+  /** Refuses a diary that is not the writer's own (`404 DIARY_NOT_FOUND`); none is fine. */
+  private async assertOwnDiary(userId: number, diaryId: number | null | undefined): Promise<void> {
+    if (diaryId === null || diaryId === undefined) return;
+    if (!(await this.areaRepository.manager.getRepository(Diary).exists({ where: { id: diaryId, userId } }))) {
+      throw apiError(NotFoundException, 'DIARY_NOT_FOUND');
+    }
+  }
+
   /** How many metrics each area still tracks (archived ones left out). */
   private async activeMetricCounts(areaIds: number[]): Promise<Map<number, number>> {
     if (areaIds.length === 0) return new Map();
@@ -174,6 +190,8 @@ export function toLifeAreaResponse(area: LifeArea, metricCount: number): LifeAre
     startsOn: area.startsOn ?? null,
     endsOn: area.endsOn ?? null,
     eraId: area.eraId ?? null,
+    diaryId: area.diaryId ?? null,
+    tags: area.tags ?? [],
     archived: area.archivedAt !== null,
     metricCount,
     createdAt: area.createdAt,

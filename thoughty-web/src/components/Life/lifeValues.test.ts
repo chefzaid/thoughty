@@ -5,7 +5,7 @@ import { checkLifeValue, lifeCellKey, lifeNumberFormat, parseLifeValue } from '.
 
 const rating: LifeMetric = {
   id: 6, areaId: 1, subAreaId: null, name: 'Happiness', helpText: null, type: 'rating', frequency: 'month', direction: 'higher',
-  minValue: 1, maxValue: 5, unit: null, labels: [{ value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null, replacedByMetricId: null, position: 0, archived: false, valueCount: 0,
+  minValue: 1, maxValue: 5, unit: null, labels: [{ value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null, replacedByMetricId: null, position: 0, checkIn: true, archived: false, valueCount: 0,
 };
 const weight: LifeMetric = { ...rating, id: 7, name: 'Weight', type: 'number', minValue: 0, maxValue: null, unit: 'kg', labels: [] };
 const format = lifeNumberFormat('en');

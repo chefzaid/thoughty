@@ -11,6 +11,7 @@ describe('EmailUnsubscribeService', () => {
   let writingReminder: { update: jest.Mock };
   let diaryReminders: { update: jest.Mock };
   let yearReview: { update: jest.Mock };
+  let lifeCheckIn: { update: jest.Mock };
   let service: EmailUnsubscribeService;
 
   beforeEach(() => {
@@ -19,6 +20,7 @@ describe('EmailUnsubscribeService', () => {
     writingReminder = { update: jest.fn().mockResolvedValue({ affected: 1 }) };
     diaryReminders = { update: jest.fn().mockResolvedValue({ affected: 2 }) };
     yearReview = { update: jest.fn().mockResolvedValue({ affected: 1 }) };
+    lifeCheckIn = { update: jest.fn().mockResolvedValue({ affected: 1 }) };
     service = new EmailUnsubscribeService(
       onThisDay as never,
       monthlyRecap as never,
@@ -26,6 +28,7 @@ describe('EmailUnsubscribeService', () => {
       { get: jest.fn((key: string) => (key === 'UNSUBSCRIBE_SECRET' ? secret : undefined)) } as never,
       diaryReminders as never,
       yearReview as never,
+      lifeCheckIn as never,
     );
   });
 
@@ -48,6 +51,10 @@ describe('EmailUnsubscribeService', () => {
 
     await expect(service.unsubscribe(createEmailUnsubscribeToken('year-review', 3, secret))).resolves.toEqual({ success: true, kind: 'year-review' });
     expect(yearReview.update).toHaveBeenCalledWith({ userId: 3, enabled: true }, { enabled: false });
+
+    // A check-in reminder's link stops its email; its notifications stay with the writer's devices
+    await expect(service.unsubscribe(createEmailUnsubscribeToken('life-check-in', 3, secret))).resolves.toEqual({ success: true, kind: 'life-check-in' });
+    expect(lifeCheckIn.update).toHaveBeenCalledWith({ userId: 3, enabled: true }, { enabled: false });
     expect(writingReminder.update).toHaveBeenCalledTimes(1);
   });
 

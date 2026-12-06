@@ -6,7 +6,7 @@ import { useLifeEraList } from '../LifeEras/useLifeEras';
 import PageHeader from '../PageHeader/PageHeader';
 import type { LifeArea, LifeAreaDraft, LifeTemplateApplied } from '../../services/api';
 import type { TranslationFunction } from '../../types';
-import { getLifeSetupPath } from '../../types/navigation';
+import { getLifeCheckInPath, getLifeSetupPath } from '../../types/navigation';
 import { resolveLanguage } from '../../utils/language';
 import LifeAreaCard from './LifeAreaCard';
 import LifeAreaForm from './LifeAreaForm';
@@ -108,16 +108,23 @@ function LifeOverviewPage({ theme = 'dark', language: rawLanguage, t }: LifePage
         subtitle={t('lifeIntro')}
         theme={theme}
         titleRef={titleRef}
-        actions={form === null && !isFull && areas.isSuccess && (
+        actions={form === null && areas.isSuccess && (
           <>
-            {all.length > 0 && (
+            {active.length > 0 && (
+              <Link className="life-button" to={getLifeCheckInPath()}>
+                <span className="codicon codicon-checklist" aria-hidden="true" /> {t('lifeCheckInTitle')}
+              </Link>
+            )}
+            {!isFull && all.length > 0 && (
               <Link className="life-button" to={getLifeSetupPath()}>
                 <span className="codicon codicon-library" aria-hidden="true" /> {t('lifeSetupAddTitle')}
               </Link>
             )}
-            <button type="button" className="life-button life-button--primary" onClick={() => setForm('add')}>
-              <span className="codicon codicon-add" aria-hidden="true" /> {t('lifeAreaAddTitle')}
-            </button>
+            {!isFull && (
+              <button type="button" className="life-button life-button--primary" onClick={() => setForm('add')}>
+                <span className="codicon codicon-add" aria-hidden="true" /> {t('lifeAreaAddTitle')}
+              </button>
+            )}
           </>
         )}
       />

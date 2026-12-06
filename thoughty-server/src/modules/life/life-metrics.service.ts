@@ -89,6 +89,7 @@ export class LifeMetricsService {
         ...dates,
         replacesMetricId: null,
         position: await nextPosition(manager, 'life_metrics', 'area_id', area.id),
+        checkIn: dto.checkIn ?? true,
         archivedAt: null,
       }));
     }));
@@ -113,6 +114,7 @@ export class LifeMetricsService {
     if (dto.name !== undefined) metric.name = dto.name;
     if (dto.helpText !== undefined) metric.helpText = dto.helpText;
     if (dto.direction !== undefined) metric.direction = dto.direction;
+    if (dto.checkIn !== undefined) metric.checkIn = dto.checkIn;
     if (dto.archived !== undefined) metric.archivedAt = dto.archived ? (metric.archivedAt ?? new Date()) : null;
     Object.assign(metric, storedDefinition(definition), { frequency, scaleId }, dates);
     const saved = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.metricRepository.save(metric));
@@ -158,6 +160,7 @@ export class LifeMetricsService {
         eraId: null,
         replacesMetricId: archived.id,
         position: archived.position,
+        checkIn: dto.checkIn ?? archived.checkIn,
         archivedAt: null,
       }));
       return [archived, created] as const;
@@ -285,6 +288,7 @@ export function toLifeMetricResponse(metric: LifeMetric, valueCount: number, rep
     replacesMetricId: metric.replacesMetricId ?? null,
     replacedByMetricId,
     position: metric.position,
+    checkIn: metric.checkIn ?? true,
     archived: metric.archivedAt !== null,
     valueCount,
   };

@@ -6,3 +6,4 @@ export * from './life-templates.service';
 export * from './life-logs.service';
 export * from './life-log-items.service';
 export * from './dto';
+export * from './life-check-in.service';

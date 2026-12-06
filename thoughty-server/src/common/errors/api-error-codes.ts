@@ -169,6 +169,8 @@ export const API_ERROR_MESSAGES = {
   LIFE_LOG_ITEM_NOT_FOUND: 'Log item not found',
   LIFE_LOG_ITEM_LIMIT_REACHED: 'Item limit reached for this log',
   LIFE_LOG_VALUE_INVALID: 'This value is not one the field takes',
+  LIFE_ENTRY_LINK_NOT_FOUND: 'Note link not found',
+  LIFE_ENTRY_LINK_LIMIT_REACHED: 'Note limit reached for this value or entry',
 
   // Imported calendars.
   CALENDAR_FILE_INVALID: 'This file is not a calendar (.ics)',

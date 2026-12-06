@@ -98,6 +98,10 @@ export class LifeMetric {
   @Column({ type: 'integer', default: 0 })
   position: number;
 
+  /** Whether the periodic check-in asks for it; on unless the writer turns it off. */
+  @Column({ name: 'check_in', type: 'boolean', default: true })
+  checkIn: boolean;
+
   /** When the writer archived it, keeping its values; null while it is tracked. */
   @Column({ name: 'archived_at', type: 'timestamptz', nullable: true })
   archivedAt: Date | null;

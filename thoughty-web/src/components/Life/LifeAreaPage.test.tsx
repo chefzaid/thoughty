@@ -82,7 +82,7 @@ describe('LifeAreaPage', () => {
     await user.click(screen.getByRole('button', { name: 'Add metric' }));
     expect(life.createMetric).toHaveBeenCalledWith(1, {
       name: 'Energy', type: 'rating', frequency: 'month', subAreaId: 3, direction: 'higher', helpText: null,
-      minValue: 1, maxValue: 3, unit: null, labels: [{ value: 3, label: 'High' }], scaleId: null, startsOn: null, endsOn: null, eraId: null,
+      minValue: 1, maxValue: 3, unit: null, labels: [{ value: 3, label: 'High' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, checkIn: true,
     });
 
     await user.click(await screen.findByRole('button', { name: 'Add a metric' }));
@@ -98,10 +98,12 @@ describe('LifeAreaPage', () => {
     expect(screen.getByLabelText('Lowest allowed (optional)')).toHaveFocus();
     await user.clear(screen.getByLabelText('Lowest allowed (optional)'));
     await user.type(screen.getByLabelText('Help text (optional)'), 'Morning, before breakfast');
+    // A yearly weight is not worth asking for in each check-in
+    await user.click(screen.getByRole('checkbox', { name: 'Ask for it in the check-in' }));
     await user.click(screen.getByRole('button', { name: 'Add metric' }));
     expect(life.createMetric).toHaveBeenLastCalledWith(1, {
       name: 'Weight', type: 'number', frequency: 'year', subAreaId: null, direction: 'lower', helpText: 'Morning, before breakfast',
-      minValue: null, maxValue: 40, unit: 'kg', labels: [], scaleId: null, startsOn: null, endsOn: null, eraId: null,
+      minValue: null, maxValue: 40, unit: 'kg', labels: [], scaleId: null, startsOn: null, endsOn: null, eraId: null, checkIn: false,
     });
   });
 

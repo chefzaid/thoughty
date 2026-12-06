@@ -34,6 +34,7 @@ the names it lists).
 | life era | période de vie | etapa de la vida |
 | Life tracking, area, metric | Suivi de vie, domaine, indicateur | Seguimiento vital, ámbito, indicador |
 | log (Life tracking), item | carnet, élément | registro, elemento |
+| check-in (Life tracking), note on a value | point, note sur une valeur | repaso, nota sobre un valor |
 | wishlist (a log item's status) | envie | deseo |
 | recycle bin | corbeille | papelera |
 | feed, public feed | fil public | feed, feed público |

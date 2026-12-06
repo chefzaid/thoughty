@@ -20,6 +20,8 @@ export const area = (overrides: Partial<LifeArea> = {}): LifeArea => ({
   startsOn: null,
   endsOn: null,
   eraId: null,
+  diaryId: null,
+  tags: [],
   archived: false,
   metricCount: 2,
   createdAt: '2026-12-01T09:00:00.000Z',
@@ -47,6 +49,7 @@ export const metric = (overrides: Partial<LifeMetric> = {}): LifeMetric => ({
   replacesMetricId: null,
   replacedByMetricId: null,
   position: 0,
+  checkIn: true,
   archived: false,
   valueCount: 0,
   ...overrides,
@@ -105,6 +108,17 @@ export function lifeServiceMock() {
     createItem: vi.fn(),
     updateItem: vi.fn(),
     deleteItem: vi.fn(),
+    /** Notes on values, an area's entries, the check-in and its reminder (slice 7). */
+    entryLinks: vi.fn().mockResolvedValue(ok({ links: [] })),
+    linkEntry: vi.fn(),
+    unlinkEntry: vi.fn(),
+    areaEntries: vi.fn().mockResolvedValue(ok({ entries: [], hasMore: false })),
+    checkIn: vi.fn(),
+    reminder: vi.fn().mockResolvedValue(ok({ enabled: false, push: false, deliveryHour: 19, timeZone: null, nextSendAt: null, emailAvailable: true, pushAvailable: false })),
+    saveReminder: vi.fn(),
+    /** The writer's diaries and a new entry, which the same mocked service answers for notes and an area's entries. */
+    fetchDiaries: vi.fn().mockResolvedValue([]),
+    createEntry: vi.fn(),
   };
 }
 

@@ -2,6 +2,7 @@ import type { components } from '../../src/generated/openapi';
 import { fits, periodFits, type MetricDraft } from './mockApp.life-definitions';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import { handleLifeScaleRoutes, mockDates, mockScaledDefinition, refused, succeedMockMetric, type MockLifeScale } from './mockApp.routes.lifeScales';
+import { handleLifeLinkRoutes, type MockCheckInReminder, type MockLifeEntryLink } from './mockApp.routes.lifeLinks';
 import { handleLifeLogRoutes, removeMockLogs, type MockLifeLog, type MockLifeLogField, type MockLifeLogItem } from './mockApp.routes.lifeLogs';
 import { handleLifeTemplateRoutes } from './mockApp.routes.lifeTemplates';
 
@@ -10,11 +11,13 @@ type LifeArea = Schemas['LifeAreaResponseDto'];
 type LifeMetric = Schemas['LifeMetricResponseDto'];
 /** The dates an area or a metric is tracked between, and the life era they follow: none unless given. */
 type Dated = 'startsOn' | 'endsOn' | 'eraId';
-export type MockLifeArea = Omit<LifeArea, 'metricCount' | Dated> & Partial<Pick<LifeArea, Dated>>;
+/** An area's diary and tags (slice 7): none unless given. */
+type Linked = 'diaryId' | 'tags';
+export type MockLifeArea = Omit<LifeArea, 'metricCount' | Dated | Linked> & Partial<Pick<LifeArea, Dated | Linked>>;
 export type MockLifeSubArea = Schemas['LifeSubAreaResponseDto'];
 /** A metric as kept; its dates, scale preset and the metric it succeeds are none unless given. */
-export type MockLifeMetric = Omit<LifeMetric, 'valueCount' | 'replacedByMetricId' | Dated | 'scaleId' | 'replacesMetricId'>
-  & Partial<Pick<LifeMetric, Dated | 'scaleId' | 'replacesMetricId'>>;
+export type MockLifeMetric = Omit<LifeMetric, 'valueCount' | 'replacedByMetricId' | Dated | 'scaleId' | 'replacesMetricId' | 'checkIn'>
+  & Partial<Pick<LifeMetric, Dated | 'scaleId' | 'replacesMetricId' | 'checkIn'>>;
 export type MockLifeValue = Schemas['LifeValueResponseDto'];
 
 /** The writer's Life tracking (ADR 0029), as the API keeps it; counts are worked out when answered. */
@@ -28,6 +31,9 @@ export interface MockLifeState {
   logs: MockLifeLog[];
   logFields: MockLifeLogField[];
   logItems: MockLifeLogItem[];
+  /** Notes on values, and the check-in reminder (slice 7). */
+  entryLinks: MockLifeEntryLink[];
+  checkInReminder: MockCheckInReminder;
 }
 
 export type MockLifeOptions = Partial<MockLifeState>;
@@ -35,27 +41,32 @@ export type MockLifeOptions = Partial<MockLifeState>;
 export const MOCK_LIFE_LIMITS = { areas: 50, subAreas: 20, metrics: 100 } as const;
 
 export function createMockLifeState(options: MockLifeOptions = {}): MockLifeState {
-  const life = structuredClone({ areas: [], subAreas: [], metrics: [], values: [], scales: [], logs: [], logFields: [], logItems: [], ...options });
+  const reminder: MockCheckInReminder = { enabled: false, push: false, deliveryHour: 19, timeZone: null };
+  const life = structuredClone({
+    areas: [], subAreas: [], metrics: [], values: [], scales: [], logs: [], logFields: [], logItems: [], entryLinks: [], checkInReminder: reminder, ...options,
+  });
   const none = { startsOn: null, endsOn: null, eraId: null };
   return {
     ...life,
-    areas: life.areas.map((area) => ({ ...none, ...area })),
-    metrics: life.metrics.map((metric) => ({ ...none, scaleId: null, replacesMetricId: null, ...metric })),
+    areas: life.areas.map((area) => ({ ...none, diaryId: null, tags: [], ...area })),
+    metrics: life.metrics.map((metric) => ({ ...none, scaleId: null, replacesMetricId: null, checkIn: true, ...metric })),
   };
 }
 
 const clean = (value: string | null | undefined) => (value?.trim() ? value.trim() : null);
+/** An area's tags as the API keeps them: trimmed, each once. */
+const mockAreaTags = (tags: readonly string[] | undefined) => [...new Set((tags ?? []).map((tag) => tag.trim()).filter(Boolean))];
 const nextId = (items: readonly { id: number }[]) => Math.max(0, ...items.map((item) => item.id)) + 1;
 const byPosition = <T extends { position: number; id: number }>(items: readonly T[]) => [...items].sort((a, b) => a.position - b.position || a.id - b.id);
 const sameName = (left: string, right: string) => left.toLowerCase() === right.toLowerCase();
 
 function areaOf(life: MockLifeState, area: MockLifeArea): LifeArea {
-  return { startsOn: null, endsOn: null, eraId: null, ...area, metricCount: life.metrics.filter((metric) => metric.areaId === area.id && !metric.archived).length };
+  return { startsOn: null, endsOn: null, eraId: null, diaryId: null, tags: [], ...area, metricCount: life.metrics.filter((metric) => metric.areaId === area.id && !metric.archived).length };
 }
 
 function metricOf(life: MockLifeState, metric: MockLifeMetric): LifeMetric {
   return {
-    startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null,
+    startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true,
     ...metric,
     valueCount: life.values.filter((value) => value.metricId === metric.id).length,
     replacedByMetricId: life.metrics.find((other) => other.replacesMetricId === metric.id)?.id ?? null,
@@ -96,7 +107,7 @@ const areaRoutes: [string, RegExp, Handler][] = [
     const area: MockLifeArea = {
       id: nextId(life.areas), name: draft.name.trim(), icon: clean(draft.icon), color: clean(draft.color)?.toUpperCase() ?? null,
       description: clean(draft.description), position: Math.max(-1, ...life.areas.map((item) => item.position)) + 1, ...dates,
-      archived: false, createdAt: now, updatedAt: now,
+      diaryId: draft.diaryId ?? null, tags: mockAreaTags(draft.tags), archived: false, createdAt: now, updatedAt: now,
     };
     life.areas.push(area);
     await fulfillJson(route, areaOf(life, area), { status: 201 });
@@ -115,6 +126,7 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
     const changes = request.postDataJSON() as Schemas['UpdateLifeAreaDto'];
     const name = changes.name?.trim() ?? area.name;
     if (state.life.areas.some((other) => other.id !== area.id && sameName(other.name, name))) return fulfillApiError(route, 409, 'LIFE_AREA_NAME_TAKEN', 'An area with this name already exists');
+    if (changes.diaryId && !state.diaries.some((diary) => diary.id === changes.diaryId)) return fulfillApiError(route, 404, 'DIARY_NOT_FOUND', 'Diary not found');
     const dates = mockDates(state, area, changes);
     if (refused(dates)) return fulfillApiError(route, dates.status, dates.code, 'These dates are not valid');
     Object.assign(area, {
@@ -124,6 +136,8 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
       ...(changes.color === undefined ? {} : { color: clean(changes.color)?.toUpperCase() ?? null }),
       ...(changes.description === undefined ? {} : { description: clean(changes.description) }),
       ...(changes.archived === undefined ? {} : { archived: changes.archived }),
+      ...(changes.diaryId === undefined ? {} : { diaryId: changes.diaryId }),
+      ...(changes.tags === undefined ? {} : { tags: mockAreaTags(changes.tags) }),
       updatedAt: new Date().toISOString(),
     });
     await fulfillJson(route, areaOf(state.life, area));
@@ -135,6 +149,7 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
     life.subAreas = life.subAreas.filter((item) => item.areaId !== area.id);
     life.metrics = life.metrics.filter((item) => !metricIds.has(item.id));
     life.values = life.values.filter((item) => !metricIds.has(item.metricId));
+    life.entryLinks = life.entryLinks.filter((item) => !metricIds.has(item.metricId));
     removeMockLogs(life, life.logs.filter((log) => log.areaId === area.id).map((log) => log.id));
     await fulfillJson(route, { success: true });
   }],
@@ -161,7 +176,7 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
     const metric: MockLifeMetric = {
       id: nextId(life.metrics), areaId: area.id, subAreaId: draft.subAreaId ?? null, name: draft.name.trim(), helpText: clean(draft.helpText),
       frequency: draft.frequency, direction: draft.direction ?? 'higher', ...scaled.definition, scaleId: scaled.scaleId, ...dates,
-      replacesMetricId: null, position: Math.max(-1, ...siblings.map((item) => item.position)) + 1, archived: false,
+      replacesMetricId: null, position: Math.max(-1, ...siblings.map((item) => item.position)) + 1, checkIn: draft.checkIn ?? true, archived: false,
     };
     life.metrics.push(metric);
     await fulfillJson(route, metricOf(life, metric), { status: 201 });
@@ -228,6 +243,7 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
     ...(changes.subAreaId === undefined ? {} : { subAreaId: changes.subAreaId }),
     ...(changes.helpText === undefined ? {} : { helpText: clean(changes.helpText) }),
     ...(changes.direction === undefined ? {} : { direction: changes.direction }),
+    ...(changes.checkIn === undefined ? {} : { checkIn: changes.checkIn }),
     ...(changes.archived === undefined ? {} : { archived: changes.archived }),
   });
   await fulfillJson(route, metricOf(life, metric));
@@ -257,6 +273,7 @@ export async function handleLifeRoutes(context: RouteContext): Promise<boolean> 
   if (await handleLifeTemplateRoutes(context)) return true;
   if (await handleLifeScaleRoutes(context)) return true;
   if (await handleLifeLogRoutes(context)) return true;
+  if (await handleLifeLinkRoutes(context)) return true;
   const method = request.method();
 
   for (const [verb, pattern, handle] of areaRoutes) {
@@ -303,6 +320,7 @@ export async function handleLifeRoutes(context: RouteContext): Promise<boolean> 
   else if (period === null && method === 'DELETE') {
     state.life.metrics = state.life.metrics.filter((item) => item.id !== metric.id);
     state.life.values = state.life.values.filter((item) => item.metricId !== metric.id);
+    state.life.entryLinks = state.life.entryLinks.filter((item) => item.metricId !== metric.id);
     await fulfillJson(route, { success: true });
   } else if (period !== null && method === 'PUT') await setValue(context, metric, period);
   else if (period !== null && method === 'DELETE') {

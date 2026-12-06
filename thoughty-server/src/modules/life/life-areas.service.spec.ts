@@ -27,6 +27,23 @@ describe('LifeAreasService', () => {
     expect(areas.repository.find).toHaveBeenCalledWith({ where: { userId: 7 }, order: { position: 'ASC', id: 'ASC' } });
   });
 
+  it('links an area to one of the writer’s own diaries and to tags, and lets them go', async () => {
+    const diaries = { exists: jest.fn().mockResolvedValue(true) };
+    areas.repository.manager.getRepository.mockImplementation((entity: { name: string }) => (entity.name === 'Diary' ? diaries : areas.repository));
+    await expect(service.create(7, { name: 'Health', diaryId: 4, tags: ['sport'] })).resolves.toMatchObject({ diaryId: 4, tags: ['sport'] });
+    expect(diaries.exists).toHaveBeenCalledWith({ where: { id: 4, userId: 7 } });
+
+    areas.repository.findOne.mockResolvedValueOnce(healthArea({ diaryId: 4, tags: ['sport'] }));
+    await expect(service.update(7, 3, { diaryId: null, tags: [] })).resolves.toMatchObject({ diaryId: null, tags: [] });
+    areas.repository.findOne.mockResolvedValueOnce(healthArea());
+    await expect(service.update(7, 3, { name: 'Body' })).resolves.toMatchObject({ diaryId: null, tags: [] });
+
+    diaries.exists.mockResolvedValue(false);
+    await expectApiError(service.create(7, { name: 'Health', diaryId: 9 }), NotFoundException, 'DIARY_NOT_FOUND');
+    areas.repository.findOne.mockResolvedValueOnce(healthArea());
+    await expectApiError(service.update(7, 3, { diaryId: 9 }), NotFoundException, 'DIARY_NOT_FOUND');
+  });
+
   it('tracks an area between dates, typed or from a life era, and lets the era go when dates are typed', async () => {
     const created = await service.create(7, { name: 'Company X', startsOn: '2019-03-01', endsOn: '2021-08-31' });
     expect(created).toMatchObject({ startsOn: '2019-03-01', endsOn: '2021-08-31', eraId: null });

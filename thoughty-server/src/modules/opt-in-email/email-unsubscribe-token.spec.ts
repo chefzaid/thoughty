@@ -22,6 +22,9 @@ describe('email unsubscribe tokens', () => {
     const yearReview = createEmailUnsubscribeToken('year-review', 4_294_967_295, SECRET);
     expect(yearReview).toMatch(/^year\.4294967295\.[\w-]{43}$/);
     expect(verifyEmailUnsubscribeToken(yearReview, SECRET)).toEqual({ kind: 'year-review', userId: 4_294_967_295 });
+    const checkIn = createEmailUnsubscribeToken('life-check-in', 12, SECRET);
+    expect(checkIn.startsWith('life.12.')).toBe(true);
+    expect(verifyEmailUnsubscribeToken(checkIn, SECRET)).toEqual({ kind: 'life-check-in', userId: 12 });
     expect(yearReview.length).toBeLessThanOrEqual(64);
   });
 

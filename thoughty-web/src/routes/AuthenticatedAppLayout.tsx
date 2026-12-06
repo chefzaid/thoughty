@@ -20,6 +20,7 @@ import { pluralPhrase } from '../utils/pluralPhrase';
 import { tintedTextClass } from '../utils/tintedText';
 import type { TransientMessage } from '../hooks/useTransientMessage';
 import type { NoticeAction } from '../hooks/useAppNotice';
+import LifeEntryLinksProvider from '../components/Life/LifeEntryLinksProvider';
 
 interface AuthenticatedAppLayoutProps {
   readonly children: ReactNode;
@@ -130,6 +131,7 @@ function AuthenticatedAppLayout({
 
   return (
     <QuietModeContext.Provider value={config.quietMode === true}>
+      <LifeEntryLinksProvider enabled={config.lifeTracking === true}>
       <ContentLockContext.Provider value={contentLockApi}>
         <div
           className={`min-h-screen p-4 md:p-6 lg:p-8 font-sans transition-colors duration-300 ${config.theme === 'light' ? 'bg-gray-100 text-gray-900' : 'bg-gray-900 text-gray-100'}`}
@@ -215,6 +217,7 @@ function AuthenticatedAppLayout({
           </div>
         </div>
       </ContentLockContext.Provider>
+      </LifeEntryLinksProvider>
     </QuietModeContext.Provider>
   );
 }

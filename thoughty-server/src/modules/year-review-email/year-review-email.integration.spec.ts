@@ -10,6 +10,7 @@ import {
   Diary,
   DiaryWritingReminder,
   Entry,
+  LifeCheckInReminder,
   MonthlyRecapEmail,
   OnThisDayEmail,
   Setting,
@@ -79,6 +80,7 @@ describePostgres('PostgreSQL year in review email', () => {
       nestConfig as never,
       dataSource.getRepository(DiaryWritingReminder),
       dataSource.getRepository(YearReviewEmail),
+      dataSource.getRepository(LifeCheckInReminder),
     );
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });

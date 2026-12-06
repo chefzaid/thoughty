@@ -47,6 +47,19 @@ export class LifeValuesService {
     return { values: rows.map(toLifeValueResponse) };
   }
 
+  /** The values of some metrics (the writer's, already checked) in periods starting on or after `since` (`YYYY-MM-DD`). */
+  async listSince(metricIds: readonly number[], since: string): Promise<LifeValueResponseDto[]> {
+    if (metricIds.length === 0) return [];
+    const rows = (await this.valueRepository.query(
+      `SELECT v.metric_id AS "metricId", m.frequency, to_char(v.period_start, 'YYYY-MM-DD') AS "periodStart", ${VALUE_COLUMNS}
+         FROM life_metric_values v JOIN life_metrics m ON m.id = v.metric_id
+        WHERE v.metric_id = ANY($1::int[]) AND v.period_start >= $2::date
+        ORDER BY m.position, m.id, v.period_start`,
+      [metricIds, since],
+    )) as StoredValueRow[];
+    return rows.map(toLifeValueResponse);
+  }
+
   async set(userId: number, metricId: number, period: string, dto: SetLifeValueDto): Promise<LifeValueResponseDto> {
     const metric = await this.metrics.findOwn(userId, metricId);
     const periodStart = periodStartOf(metric.frequency, period);

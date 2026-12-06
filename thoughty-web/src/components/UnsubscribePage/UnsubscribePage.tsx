@@ -20,6 +20,7 @@ const UNSUBSCRIBED: Record<OptInEmailKind, string> = {
   'monthly-recap': 'monthlyRecapUnsubscribed',
   'writing-reminder': 'writingReminderUnsubscribed',
   'year-review': 'yearReviewUnsubscribed',
+  'life-check-in': 'lifeCheckInUnsubscribed',
 };
 
 /**

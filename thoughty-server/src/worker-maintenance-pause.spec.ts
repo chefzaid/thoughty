@@ -10,6 +10,7 @@ import { RecycleBinPurgeWorkerService } from './modules/recycle-bin/recycle-bin-
 import { TimeCapsuleDeliveryWorkerService } from './modules/time-capsules/time-capsule-delivery-worker.service';
 import { WritingReminderDeliveryWorkerService } from './modules/writing-reminder-email/writing-reminder-delivery-worker.service';
 import { YearReviewDeliveryWorkerService } from './modules/year-review-email/year-review-delivery-worker.service';
+import { LifeCheckInReminderWorkerService } from './modules/life-check-in-reminder/life-check-in-reminder-worker.service';
 import type { AppSettingsService } from './common/app-settings/app-settings.service';
 
 interface Worker {
@@ -25,6 +26,7 @@ function workers(settings: AppSettingsService) {
     new OnThisDayDeliveryWorkerService(delivery as never, settings),
     new MonthlyRecapDeliveryWorkerService(delivery as never, settings),
     new YearReviewDeliveryWorkerService(delivery as never, settings),
+    new LifeCheckInReminderWorkerService(delivery as never, settings),
     new TimeCapsuleDeliveryWorkerService(delivery as never, settings),
     new WritingReminderDeliveryWorkerService(delivery as never, delivery as never, settings),
     new MemoirDeliveryWorkerService({ deliverDueQuestions: calls } as never, settings),
@@ -68,6 +70,6 @@ describe('the background worker during read-only maintenance', () => {
   it('runs every job while the app is writable', async () => {
     const calls = await runOnce(appSettingsWith());
     // Four emails and the writing reminder's two, memoir, recycle bin, moderation twice, purges thrice, cloud sync thrice
-    expect(calls).toHaveBeenCalledTimes(17);
+    expect(calls).toHaveBeenCalledTimes(18);
   });
 });

@@ -1,4 +1,5 @@
 import { LifeAreasController } from './life-areas.controller';
+import { LifeLinksController } from './life-links.controller';
 import { LifeLogsController } from './life-logs.controller';
 import { LifeMetricsController } from './life-metrics.controller';
 import { LifeScalesController } from './life-scales.controller';
@@ -120,5 +121,22 @@ describe('Life ERP controllers', () => {
     expect(logs.updateField).toHaveBeenCalledWith(7, 31, { name: 'Land' });
     expect(items.create).toHaveBeenCalledWith(7, 4, { title: 'Lisbon' });
     expect(items.update).toHaveBeenCalledWith(7, 120, { status: 'done' });
+  });
+
+  it('passes the writer and the request to the notes on values, an area’s entries and the check-in', async () => {
+    const answer = (name: string) => jest.fn().mockResolvedValue(name);
+    const links = { list: answer('links'), link: answer('linked'), unlink: answer('unlinked') };
+    const areaEntries = { list: answer('entries') };
+    const checkIn = { describe: answer('check-in') };
+    const controller = new LifeLinksController(links as never, areaEntries as never, checkIn as never);
+
+    await expect(controller.listLinks(user)).resolves.toBe('links');
+    await expect(controller.link(user, 12, { period: '2026-03', entryId: 120 })).resolves.toBe('linked');
+    await expect(controller.unlink(user, 31)).resolves.toBe('unlinked');
+    await expect(controller.listAreaEntries(user, 3, { limit: 20 })).resolves.toBe('entries');
+    await expect(controller.describeCheckIn(user, { today: '2026-12-05' })).resolves.toBe('check-in');
+    expect(links.link).toHaveBeenCalledWith(7, 12, { period: '2026-03', entryId: 120 });
+    expect(areaEntries.list).toHaveBeenCalledWith(7, 3, 20);
+    expect(checkIn.describe).toHaveBeenCalledWith(7, '2026-12-05');
   });
 });

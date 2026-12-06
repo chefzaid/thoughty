@@ -11,13 +11,15 @@ interface DownloadQueryRunner {
  * metrics carry the days they are tracked between (`startsOn`, `endsOn`) and the life era those come from (`eraId`); a
  * metric the scale preset it follows (`scaleId`) and the metric it succeeds (`replacesMetricId`). Each area's logs come with
  * their fields (a definition like a metric's) and every item: its title, status, days, and the value of each field it
- * fills (`value`, a number or a choice's key; `text`, words or a link; `date`, a day).
+ * fills (`value`, a number or a choice's key; `text`, words or a link; `date`, a day). Since slice 7, an area carries the
+ * diary and tags whose entries it shows (`diaryId`, `tags`), and a metric whether the check-in asks for it (`checkIn`) and
+ * its notes: the entries written about its periods (`notes`: `periodStart`, `entryId`, the entry being in `entries`).
  */
 export async function collectLifeErpForDownload(runner: DownloadQueryRunner, userId: number) {
   return (await runner.query(
     `SELECT a.id, a.name, a.icon, a.color, a.description, a.position, a.archived_at AS "archivedAt",
             to_char(a.starts_on, 'YYYY-MM-DD') AS "startsOn", to_char(a.ends_on, 'YYYY-MM-DD') AS "endsOn", a.era_id AS "eraId",
-            a.created_at AS "createdAt", a.updated_at AS "updatedAt",
+            a.diary_id AS "diaryId", a.tags, a.created_at AS "createdAt", a.updated_at AS "updatedAt",
             (SELECT COALESCE(json_agg(json_build_object('id', s.id, 'name', s.name, 'position', s.position, 'createdAt', s.created_at)
                                       ORDER BY s.position, s.id), '[]'::json)
                FROM life_sub_areas s WHERE s.area_id = a.id) AS "subAreas",
@@ -26,8 +28,12 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
                       'frequency', m.frequency, 'direction', m.direction, 'minValue', m.min_value, 'maxValue', m.max_value,
                       'unit', m.unit, 'labels', m.labels, 'scaleId', m.scale_id, 'position', m.position, 'archivedAt', m.archived_at,
                       'startsOn', to_char(m.starts_on, 'YYYY-MM-DD'), 'endsOn', to_char(m.ends_on, 'YYYY-MM-DD'), 'eraId', m.era_id,
-                      'replacesMetricId', m.replaces_metric_id,
+                      'replacesMetricId', m.replaces_metric_id, 'checkIn', m.check_in,
                       'createdAt', m.created_at, 'updatedAt', m.updated_at,
+                      'notes', (SELECT COALESCE(json_agg(json_build_object(
+                                         'periodStart', to_char(n.period_start, 'YYYY-MM-DD'), 'entryId', n.entry_id, 'createdAt', n.created_at)
+                                       ORDER BY n.period_start, n.entry_id), '[]'::json)
+                                  FROM life_entry_links n WHERE n.metric_id = m.id),
                       'values', (SELECT COALESCE(json_agg(json_build_object(
                                           'periodStart', to_char(v.period_start, 'YYYY-MM-DD'),
                                           'value', COALESCE(v.number_value, v.choice_value), 'text', v.text_value,
@@ -71,4 +77,15 @@ export async function collectLifeScalesForDownload(runner: DownloadQueryRunner, 
        FROM life_scales WHERE user_id = $1 ORDER BY LOWER(name), id`,
     [userId],
   )) as Array<Record<string, unknown>>;
+}
+
+/** The writer's check-in reminder for their data download, or null before it was first saved. */
+export async function collectLifeCheckInReminderForDownload(runner: DownloadQueryRunner, userId: number) {
+  const rows = (await runner.query(
+    `SELECT enabled, push, delivery_hour AS "deliveryHour", time_zone AS "timeZone", next_send_at AS "nextSendAt",
+            to_char(last_sent_on, 'YYYY-MM-DD') AS "lastSentOn", created_at AS "createdAt", updated_at AS "updatedAt"
+       FROM life_check_in_reminders WHERE user_id = $1`,
+    [userId],
+  )) as Array<Record<string, unknown>>;
+  return rows[0] ?? null;
 }

@@ -315,13 +315,23 @@ async function insertMetric(
     return metricId;
 }
 
+/** The journal's tags whose entries an area shows next to its metrics (slice 7), among those test's entries carry. */
+export const LIFE_SEED_AREA_TAGS: Readonly<Record<string, readonly string[]>> = {
+    life: ['gratitude', 'reflection'],
+    socials: ['family', 'love'],
+    travels: ['travel'],
+};
+/** The metric test's latest entries are notes on (slice 7): each linked to its month. */
+export const LIFE_SEED_NOTED_METRIC = 'life/happiness';
+const LIFE_SEED_NOTES = 3;
+
 /** Writes the example's scale presets, areas, sub-areas, metrics (and the one a metric succeeds), values and logs for test (1). */
 export async function insertLife(seed: LifeSeed): Promise<void> {
     const scales = await insertScales(seed);
     for (const [areaPosition, area] of seed.areas.entries()) {
         const [{ id: areaId }] = await query<{ id: number }>(
-            `INSERT INTO life_areas (user_id, name, icon, color, description, position) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-            [TEST, area.name, area.icon, area.color, area.description, areaPosition],
+            `INSERT INTO life_areas (user_id, name, icon, color, description, position, tags) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+            [TEST, area.name, area.icon, area.color, area.description, areaPosition, LIFE_SEED_AREA_TAGS[area.key] ?? []],
         );
         const subAreaIds = new Map<string, number>();
         for (const [position, subArea] of area.subAreas.entries()) {
@@ -340,7 +350,7 @@ export async function insertLife(seed: LifeSeed): Promise<void> {
                     position, scaleId: null, startsOn: null, endsOn: dayBefore(before.successorStartsOn), replaces: null, archived: true,
                 }, before.values)
                 : null;
-            await insertMetric(areaId, subAreaId, metric, {
+            const metricId = await insertMetric(areaId, subAreaId, metric, {
                 position,
                 scaleId: metric.scale ? scales.get(metric.scale) ?? null : null,
                 startsOn: before?.successorStartsOn ?? null,
@@ -348,9 +358,21 @@ export async function insertLife(seed: LifeSeed): Promise<void> {
                 replaces,
                 archived: false,
             }, seed.values.get(key) ?? []);
+            if (key === LIFE_SEED_NOTED_METRIC) await insertNotes(metricId);
         }
         await insertLifeLogs(areaId, area, seed.logs);
     }
+}
+
+/** Links test's latest open entries to their month of a monthly metric, as notes on its values. */
+async function insertNotes(metricId: number): Promise<void> {
+    await query(
+        `INSERT INTO life_entry_links (entry_id, metric_id, period_start)
+         SELECT e.id, $2, date_trunc('month', e.date)::date FROM entries e
+          WHERE e.user_id = $1 AND e.deleted_at IS NULL AND e.sealed_until IS NULL
+          ORDER BY e.date DESC, e.id DESC LIMIT $3`,
+        [TEST, metricId, LIFE_SEED_NOTES],
+    );
 }
 
 /** Writes a metric's values: numbers, a choice's option keys, or texts; neither for a period that does not apply. */

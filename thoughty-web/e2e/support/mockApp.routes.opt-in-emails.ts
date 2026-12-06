@@ -13,6 +13,7 @@ export const MOCK_UNSUBSCRIBE_TOKENS: Record<OptInEmailKind, string> = {
   'monthly-recap': 'recap.1.Rm4v0Qp8b3cL7xg1Vd7QF2s8kPj5tYwHn6cLzA_eE',
   'writing-reminder': 'remind.1.Wr7t0Qp8b3cL7xg1Vd7QF2s8kPj5tYwHn6cLzA_eE',
   'year-review': 'year.1.Yr9v0Qp8b3cL7xg1Vd7QF2s8kPj5tYwHn6cLzA_eE',
+  'life-check-in': 'life.1.Lc5w0Qp8b3cL7xg1Vd7QF2s8kPj5tYwHn6cLzA_eE',
 };
 export const MOCK_ON_THIS_DAY_UNSUBSCRIBE_TOKEN = MOCK_UNSUBSCRIBE_TOKENS['on-this-day'];
 
@@ -20,7 +21,9 @@ export const MOCK_ON_THIS_DAY_UNSUBSCRIBE_TOKEN = MOCK_UNSUBSCRIBE_TOKENS['on-th
 type OptInEmailState = 'onThisDayEmail' | 'monthlyRecapEmail' | 'writingReminderEmail' | 'yearReviewEmail';
 /** How often an email comes round: every day, on the 1st of each month, or on January 1. */
 export type SendPeriod = 'day' | 'month' | 'year';
-const EMAILS: Record<OptInEmailKind, { path: string; state: OptInEmailState; period: SendPeriod }> = {
+/** The emails with a setting of this shape; the check-in reminder's lives with Life tracking (`mockApp.routes.lifeLinks.ts`). */
+type SettingKind = Exclude<OptInEmailKind, 'life-check-in'>;
+const EMAILS: Record<SettingKind, { path: string; state: OptInEmailState; period: SendPeriod }> = {
   'on-this-day': { path: '/api/on-this-day-email', state: 'onThisDayEmail', period: 'day' },
   'monthly-recap': { path: '/api/monthly-recap-email', state: 'monthlyRecapEmail', period: 'month' },
   'writing-reminder': { path: '/api/writing-reminder-email', state: 'writingReminderEmail', period: 'day' },
@@ -51,6 +54,10 @@ export function createMockOptInEmail(overrides: Partial<MockOptInEmail> = {}): M
 }
 
 function turnOff(state: MockAppState, kind: OptInEmailKind) {
+  if (kind === 'life-check-in') {
+    state.life.checkInReminder = { ...state.life.checkInReminder, enabled: false };
+    return;
+  }
   const key = EMAILS[kind].state;
   state[key] = { ...state[key], enabled: false, nextSendAt: null };
   // A writing reminder's link also stops the diaries' own reminders, which send the same link

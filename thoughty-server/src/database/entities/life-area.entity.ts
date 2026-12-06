@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Diary } from './diary.entity';
 import { User } from './user.entity';
 
 /** Area names are unique per writer, ignoring case. */
@@ -47,6 +48,14 @@ export class LifeArea {
   @Column({ name: 'era_id', type: 'integer', nullable: true })
   eraId: number | null;
 
+  /** The diary whose entries the area shows next to its metrics; null for none (deleting the diary lets it go). */
+  @Column({ name: 'diary_id', type: 'integer', nullable: true })
+  diaryId: number | null;
+
+  /** The tags whose entries the area shows next to its metrics, as the journal writes them. */
+  @Column('text', { array: true, default: () => "'{}'" })
+  tags: string[];
+
   /** When the writer archived it; null while it is tracked. */
   @Column({ name: 'archived_at', type: 'timestamptz', nullable: true })
   archivedAt: Date | null;
@@ -60,4 +69,8 @@ export class LifeArea {
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user: User;
+
+  @ManyToOne(() => Diary, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'diary_id' })
+  diary: Diary | null;
 }

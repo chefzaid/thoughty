@@ -1,6 +1,7 @@
 import type { QueryRunner } from 'typeorm';
 import { LifeErp1792454400000 } from './migrations/1792454400000-life-erp';
 import { LifeErpLogs1792713600000 } from './migrations/1792713600000-life-erp-logs';
+import { LifeErpLinksCheckIns1792800000000 } from './migrations/1792800000000-life-erp-links-check-ins';
 import {
   createPostgresTestDatabase,
   describePostgres,
@@ -103,12 +104,14 @@ describePostgres('LifeErp1792454400000 on PostgreSQL', () => {
   it('goes down and up again', async () => {
     const runner = database.dataSource.createQueryRunner();
     try {
-      // The logs (slice 6) hang from the areas: they go first and come back last
+      // The logs (slice 6) and the entry links (slice 7) hang from the areas: they go first and come back last
+      await new LifeErpLinksCheckIns1792800000000().down(runner);
       await new LifeErpLogs1792713600000().down(runner);
       await new LifeErp1792454400000().down(runner);
       expect(await runner.hasTable('life_areas')).toBe(false);
       await new LifeErp1792454400000().up(runner);
       await new LifeErpLogs1792713600000().up(runner);
+      await new LifeErpLinksCheckIns1792800000000().up(runner);
       expect(await runner.hasTable('life_metric_values')).toBe(true);
     } finally {
       await runner.release();

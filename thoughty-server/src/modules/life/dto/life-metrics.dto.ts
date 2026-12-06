@@ -165,6 +165,11 @@ export class CreateLifeMetricDto {
 
   @LifeEraProperty()
   eraId?: number | null;
+
+  @ApiProperty({ required: false, example: true, description: 'Whether the periodic check-in asks for it (true unless turned off)' })
+  @IsOptional()
+  @StrictBoolean()
+  checkIn?: boolean;
 }
 
 /**
@@ -244,6 +249,9 @@ export class LifeMetricResponseDto {
 
   @ApiProperty({ example: 0, description: 'Its place in the area, from 0' })
   position!: number;
+
+  @ApiProperty({ example: true, description: 'Whether the periodic check-in asks for it' })
+  checkIn!: boolean;
 
   @ApiProperty({ example: false })
   archived!: boolean;

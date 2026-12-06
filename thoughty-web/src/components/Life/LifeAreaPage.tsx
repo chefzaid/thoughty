@@ -7,9 +7,11 @@ import type { LifeMetricChanges } from '../../services/api';
 import { getPathForView } from '../../types';
 import { resolveLanguage } from '../../utils/language';
 import { datesText } from './lifeDates';
+import LifeAreaEntriesSection from './LifeAreaEntriesSection';
 import LifeLogsSection from './LifeLogsSection';
 import LifeMetricList from './LifeMetricList';
 import LifeScoresSection from './LifeScoresSection';
+import LifeNotesSection from './LifeNotesSection';
 import type { LifePageProps } from './LifeOverviewPage';
 import LifeSubAreas from './LifeSubAreas';
 import LifeValuesSection from './LifeValuesSection';
@@ -21,8 +23,9 @@ interface LifeAreaPageProps extends LifePageProps {
 }
 
 /**
- * `/life/<area>`: one area's sub-areas and metrics, set up here, the grids of their values, their scores and charts, and
- * the area's logs of events and things.
+ * `/life/<area>`: one area's sub-areas and metrics, set up here, the grids of their values, their scores and charts, the
+ * notes written about values, the entries of the diary and tags the area is linked to, and the area's logs of events and
+ * things.
  * The area's and each metric's dates (their own, or a life era's) say which periods are tracked.
  */
 function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: LifeAreaPageProps) {
@@ -88,6 +91,8 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
           <LifeScoresSection area={area} metrics={metrics} values={values.data} language={language} t={t} />
         </>
       )}
+      <LifeNotesSection area={area} metrics={metrics} language={language} onReport={report} t={t} />
+      <LifeAreaEntriesSection key={`${area.diaryId}-${area.tags.join(',')}`} area={area} language={language} onReport={report} t={t} />
       <LifeLogsSection areaId={area.id} language={language} onReport={report} theme={theme} t={t} />
       <LifeMetricList
         metrics={metrics}

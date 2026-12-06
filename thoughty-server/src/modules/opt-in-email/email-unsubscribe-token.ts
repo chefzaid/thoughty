@@ -10,6 +10,7 @@ const TOKEN_FORMATS: Record<OptInEmailKind, { prefix: string; purpose: string }>
   'monthly-recap': { prefix: 'recap', purpose: 'monthly-recap-email:unsubscribe' },
   'writing-reminder': { prefix: 'remind', purpose: 'writing-reminder-email:unsubscribe' },
   'year-review': { prefix: 'year', purpose: 'year-review-email:unsubscribe' },
+  'life-check-in': { prefix: 'life', purpose: 'life-check-in-reminder:unsubscribe' },
 };
 const KIND_BY_PREFIX = new Map(
   (Object.entries(TOKEN_FORMATS) as Array<[OptInEmailKind, { prefix: string }]>).map(([kind, { prefix }]) => [prefix, kind]),

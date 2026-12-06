@@ -5,6 +5,7 @@ import { Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
 import {
   DiaryWritingReminder,
+  LifeCheckInReminder,
   MonthlyRecapEmail,
   OnThisDayEmail,
   type OptInEmailSetting,
@@ -34,6 +35,8 @@ export class EmailUnsubscribeService {
     private readonly diaryReminderRepository: Repository<DiaryWritingReminder>,
     @InjectRepository(YearReviewEmail)
     yearReviewRepository: Repository<YearReviewEmail>,
+    @InjectRepository(LifeCheckInReminder)
+    lifeCheckInRepository: Repository<LifeCheckInReminder>,
   ) {
     this.unsubscribeSecret = getUnsubscribeSecret(nestConfigService);
     this.settings = {
@@ -41,12 +44,14 @@ export class EmailUnsubscribeService {
       'monthly-recap': monthlyRecapRepository,
       'writing-reminder': writingReminderRepository,
       'year-review': yearReviewRepository,
+      'life-check-in': lifeCheckInRepository,
     };
   }
 
   /**
    * Turns the token's email off for its writer and says which email it was; a writing reminder's link
-   * also stops the diaries' own reminders, which share it. Repeating it, or a token for an account that
+   * also stops the diaries' own reminders, which share it. A check-in reminder's link stops its email only: its
+   * notifications are the writer's devices' to turn off. Repeating it, or a token for an account that
    * is gone, changes nothing; a token that was not signed here is refused.
    */
   async unsubscribe(token: string): Promise<EmailUnsubscribeResultDto> {

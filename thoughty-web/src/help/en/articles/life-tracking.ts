@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Track the areas of your life',
-  summary: 'Follow the areas of your life, such as Health, Work or Friends, with your own ratings, numbers, durations, yes or no, choices, trends and notes, each day, week, month, quarter or year, see their averages and charts, and keep logs of trips, books or anything else.',
+  summary: 'Follow the areas of your life, such as Health, Work or Friends, with your own ratings, numbers, durations, yes or no, choices, trends and notes, each day, week, month, quarter or year, see their averages and charts, and keep logs of trips, books or anything else, fill everything due in one check-in, and write notes on values in your journal.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -219,6 +219,52 @@ const article: HelpArticle = {
         caption: 'Trips counted by month and year.',
       },
     },
+    {
+      heading: 'Fill in the check-in',
+      steps: [
+        'On **Life tracking**, press **Check-in**.',
+        'Type each value and press `Enter` to go to the next one. Each value saves as soon as you leave it.',
+      ],
+      screenshot: {
+        id: 'life-tracking-check-in',
+        alt: 'The check-in on Thursday 14 May: yesterday’s sleep still empty, then today’s sleep and walk outside, this week’s energy and this month’s happiness, each with the words it takes and a button to add a note.',
+        caption: 'Everything due across your areas, in one place.',
+      },
+      paragraphs: [
+        'The check-in brings together every metric due across your areas: today’s, this week’s, this month’s, this quarter’s and this year’s. Under **Still empty from last time** come the periods just before, left without a value, such as yesterday or last month.',
+        'Fields take what the grids take: a number, a word or `n/a` when the period does not apply. Leave a field empty for no data. A period outside a metric’s dates, or its area’s, is never asked for.',
+        'To leave a metric out of the check-in, edit it and untick **Ask for it in the check-in**.',
+      ],
+    },
+    {
+      heading: 'Get a check-in reminder',
+      paragraphs: [
+        'At the end of the check-in, under **Reminder**, tick **By email**, **On my devices with reminders on**, or both, and choose the hour and the time zone.',
+        'The reminder only comes on a day a period you track ends without its value: every day for a daily metric, on Sunday for a weekly one, on the month’s last day for a monthly one. In quiet mode, it leaves out how many values wait. A device gets it once you turned reminders on for it in **Profile**.',
+      ],
+    },
+    {
+      heading: 'Write a note on a value',
+      steps: [
+        'In the check-in, press **Add a note** under a value; or, on an area’s page, under **Notes**, press **Write a note** and choose the metric and the period.',
+        'Write what lay behind the value, then press **Save the note**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-notes',
+        alt: 'A Health area’s Notes, two entries about May’s happiness and a week’s energy, and its Entries: the latest entries of the Personal diary and of the walks tag, each with its day and the start of its text.',
+        caption: 'Notes on values, and the entries an area shows.',
+      },
+      paragraphs: [
+        'A note is saved as a private entry for today, in the area’s diary if it has one, and stays in your journal. In the journal, the entry links back to its value; on the area’s page, each note opens its entry. **Unlink** takes the link away and keeps the entry.',
+      ],
+    },
+    {
+      heading: 'Show an area’s entries',
+      paragraphs: [
+        'On an area’s page, under **Entries**, press **Choose the diary and tags**, then pick a diary, tags separated by commas, or both. The area then shows your latest entries in that diary or with any of these tags, next to its metrics, each opening in the journal.',
+        'Locked entries and sealed time capsules are left out, and the entries follow the privacy blur.',
+      ],
+    },
   ],
   tips: [
     'Templates are written in the app’s language when you add them. Their money metrics use $ in English and € in French and Spanish: change the unit in the metric if you use another currency.',
@@ -227,7 +273,7 @@ const article: HelpArticle = {
   limits: [
     'You can have up to 50 areas, 20 sub-areas and 100 metrics in each area, and 50 scales.',
     'Each area holds up to 20 logs, each with up to 30 fields and 5,000 items.',
-    'Check-ins come later.',
+    'A value holds up to 20 notes, an entry is a note on up to 20 values, and an area shows the entries of one diary and up to 10 tags.',
   ],
 };
 

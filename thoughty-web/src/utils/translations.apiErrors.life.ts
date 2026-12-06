@@ -37,6 +37,8 @@ export type LifeApiErrorTranslationKey = Extract<
   | 'apiError_LIFE_LOG_ITEM_NOT_FOUND'
   | 'apiError_LIFE_LOG_ITEM_LIMIT_REACHED'
   | 'apiError_LIFE_LOG_VALUE_INVALID'
+  | 'apiError_LIFE_ENTRY_LINK_NOT_FOUND'
+  | 'apiError_LIFE_ENTRY_LINK_LIMIT_REACHED'
 >;
 
 export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTranslationKey, string>> = {
@@ -74,6 +76,8 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_LOG_ITEM_NOT_FOUND: 'This item no longer exists.',
     apiError_LIFE_LOG_ITEM_LIMIT_REACHED: 'This log has the most items it can hold.',
     apiError_LIFE_LOG_VALUE_INVALID: 'A value is not one its field takes.',
+    apiError_LIFE_ENTRY_LINK_NOT_FOUND: 'This note is no longer linked to the value.',
+    apiError_LIFE_ENTRY_LINK_LIMIT_REACHED: 'A value holds at most 20 notes, and an entry is a note on 20 values at most.',
   },
   fr: {
     apiError_LIFE_AREA_NOT_FOUND: 'Ce domaine n’existe plus.',
@@ -109,6 +113,8 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_LOG_ITEM_NOT_FOUND: 'Cet élément n’existe plus.',
     apiError_LIFE_LOG_ITEM_LIMIT_REACHED: 'Ce carnet a atteint le nombre maximal d’éléments.',
     apiError_LIFE_LOG_VALUE_INVALID: 'Une valeur ne convient pas à son champ.',
+    apiError_LIFE_ENTRY_LINK_NOT_FOUND: 'Cette note n’est plus liée à la valeur.',
+    apiError_LIFE_ENTRY_LINK_LIMIT_REACHED: 'Une valeur a au plus 20 notes, et une entrée est une note sur 20 valeurs au plus.',
   },
   es: {
     apiError_LIFE_AREA_NOT_FOUND: 'Este ámbito ya no existe.',
@@ -144,5 +150,7 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_LOG_ITEM_NOT_FOUND: 'Este elemento ya no existe.',
     apiError_LIFE_LOG_ITEM_LIMIT_REACHED: 'Este registro tiene el máximo de elementos posible.',
     apiError_LIFE_LOG_VALUE_INVALID: 'Un valor no es uno que su campo admita.',
+    apiError_LIFE_ENTRY_LINK_NOT_FOUND: 'Esta nota ya no está vinculada al valor.',
+    apiError_LIFE_ENTRY_LINK_LIMIT_REACHED: 'Un valor tiene como mucho 20 notas, y una entrada es nota de 20 valores como mucho.',
   },
 };

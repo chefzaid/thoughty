@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Sigue los ámbitos de tu vida',
-  summary: 'Sigue los ámbitos de tu vida, como Salud, Trabajo o Amigos, con tus propias puntuaciones, números, duraciones, sí o no, opciones, tendencias y textos, cada día, semana, mes, trimestre o año, consulta sus medias y gráficos, y lleva registros de viajes, libros o cualquier otra cosa.',
+  summary: 'Sigue los ámbitos de tu vida, como Salud, Trabajo o Amigos, con tus propias puntuaciones, números, duraciones, sí o no, opciones, tendencias y textos, cada día, semana, mes, trimestre o año, consulta sus medias y gráficos, y lleva registros de viajes, libros o cualquier otra cosa, rellena todo lo que toca en un solo repaso y escribe notas sobre tus valores en tu diario.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -219,6 +219,52 @@ const article: HelpArticle = {
         caption: 'Los viajes contados por mes y año.',
       },
     },
+    {
+      heading: 'Hacer el repaso',
+      steps: [
+        'En **Seguimiento vital**, pulsa **Repaso**.',
+        'Escribe cada valor y pulsa `Intro` para pasar al siguiente. Cada valor se guarda en cuanto sales de él.',
+      ],
+      screenshot: {
+        id: 'life-tracking-check-in',
+        alt: 'El repaso del jueves 14 de mayo: el sueño de ayer aún vacío, luego el sueño y el paseo de hoy, la energía de la semana y la felicidad del mes, cada uno con las palabras que admite y un botón para añadir una nota.',
+        caption: 'Todo lo que toca rellenar en tus ámbitos, en un solo lugar.',
+      },
+      paragraphs: [
+        'El repaso reúne todos los indicadores que tocan en tus ámbitos: los de hoy, de la semana, del mes, del trimestre y del año. Bajo **Aún vacío desde la última vez** aparecen los periodos justo anteriores que quedaron sin valor, como ayer o el mes pasado.',
+        'Los campos admiten lo mismo que las tablas: un número, una palabra o `n/a` cuando el periodo no corresponde. Deja un campo vacío si no hay datos. Nunca se pide un periodo fuera de las fechas de un indicador o de su ámbito.',
+        'Para dejar un indicador fuera del repaso, edítalo y desmarca **Pedirlo en el repaso**.',
+      ],
+    },
+    {
+      heading: 'Recibir un recordatorio del repaso',
+      paragraphs: [
+        'Al final del repaso, en **Recordatorio**, marca **Por correo**, **En mis dispositivos con recordatorios activados**, o ambos, y elige la hora y la zona horaria.',
+        'El recordatorio solo llega un día en que termina un periodo que sigues sin su valor: cada día para un indicador diario, el domingo para uno semanal, el último día del mes para uno mensual. En modo discreto, omite cuántos valores esperan. Un dispositivo lo recibe una vez activados allí los recordatorios en **Perfil**.',
+      ],
+    },
+    {
+      heading: 'Escribir una nota sobre un valor',
+      steps: [
+        'En el repaso, pulsa **Añadir una nota** bajo un valor; o, en la página de un ámbito, en **Notas**, pulsa **Escribir una nota** y elige el indicador y el periodo.',
+        'Escribe lo que hubo detrás del valor y pulsa **Guardar la nota**.',
+      ],
+      screenshot: {
+        id: 'life-tracking-notes',
+        alt: 'Las Notas del ámbito Salud, dos entradas sobre la felicidad de mayo y la energía de una semana, y sus Entradas: las últimas entradas del diario Personal y de la etiqueta paseos, cada una con su día y el comienzo de su texto.',
+        caption: 'Notas sobre valores, y las entradas que muestra un ámbito.',
+      },
+      paragraphs: [
+        'Una nota se guarda como entrada privada de hoy, en el diario del ámbito si tiene uno, y se queda en tu diario. En el diario, la entrada enlaza con su valor; en la página del ámbito, cada nota abre su entrada. **Desvincular** quita el vínculo y conserva la entrada.',
+      ],
+    },
+    {
+      heading: 'Mostrar las entradas de un ámbito',
+      paragraphs: [
+        'En la página de un ámbito, en **Entradas**, pulsa **Elegir el diario y las etiquetas** y elige un diario, etiquetas separadas por comas, o ambos. El ámbito muestra entonces tus últimas entradas de ese diario o con cualquiera de esas etiquetas, junto a sus indicadores, cada una abriéndose en el diario.',
+        'Se omiten las entradas bloqueadas y las cápsulas del tiempo selladas, y las entradas siguen el desenfoque de privacidad.',
+      ],
+    },
   ],
   tips: [
     'Las plantillas se escriben en el idioma de la aplicación en el momento de añadirlas. Sus indicadores de dinero van en € en español y en francés, y en $ en inglés: cambia la unidad del indicador si usas otra moneda.',
@@ -227,7 +273,7 @@ const article: HelpArticle = {
   limits: [
     'Puedes tener hasta 50 ámbitos, 20 subámbitos y 100 indicadores en cada ámbito, y 50 escalas.',
     'Cada ámbito tiene hasta 20 registros, cada uno con hasta 30 campos y 5000 elementos.',
-    'Las revisiones llegarán después.',
+    'Un valor tiene hasta 20 notas, una entrada es nota de 20 valores como mucho, y un ámbito muestra las entradas de un diario y de hasta 10 etiquetas.',
   ],
 };
 

@@ -4,13 +4,13 @@ const at = new Date('2026-12-03T09:00:00Z');
 
 export const healthArea = (changes: Partial<LifeArea> = {}): LifeArea => ({
   id: 3, userId: 7, name: 'Health', icon: '🏃', color: '#2A9D8F', description: null, position: 0, archivedAt: null,
-  startsOn: null, endsOn: null, eraId: null, createdAt: at, updatedAt: at, ...changes,
+  startsOn: null, endsOn: null, eraId: null, diaryId: null, tags: [], createdAt: at, updatedAt: at, ...changes,
 }) as LifeArea;
 
 export const happinessMetric = (changes: Partial<LifeMetric> = {}): LifeMetric => ({
   id: 12, areaId: 3, subAreaId: null, name: 'Happiness', helpText: null, type: 'rating', frequency: 'month',
   direction: 'higher', minValue: '1.000000', maxValue: '5.000000', unit: null, labels: [], position: 0, archivedAt: null,
-  scaleId: null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null, createdAt: at, updatedAt: at, ...changes,
+  scaleId: null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null, checkIn: true, createdAt: at, updatedAt: at, ...changes,
 }) as LifeMetric;
 
 /** A repository double whose transactions run at once on a manager answering `query` and `getRepository`. */
