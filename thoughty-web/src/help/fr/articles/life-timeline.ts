@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-timeline',
   category: 'stats-and-moods',
   title: 'Votre vie sur une frise : événements de vie, périodes et états',
-  summary: 'Marquez des entrées comme événements de vie, donnez à vos périodes de vie un domaine et un état comme En couple, voyez-les avec vos éléments de carnet et vos scores sur une frise que vous zoomez de toute votre vie jusqu’à un mois, listez les réussites et les coups durs de chaque année, et mesurez la part d’une période passée dans un état avec une formule.',
+  summary: 'Marquez des entrées comme événements de vie, donnez à vos périodes de vie un domaine et un état comme En couple, voyez-les avec vos éléments de carnet et vos scores sur une frise que vous zoomez de toute votre vie jusqu’à un mois, listez les réussites et les coups durs de chaque année, fixez vos espoirs et vos intentions pour une année et voyez comment elle s’est passée, et mesurez la part d’une période passée dans un état avec une formule.',
   route: '/life',
   related: ['life-tracking', 'life-eras', 'life-dashboards', 'quiet-mode'],
   sections: [
@@ -56,6 +56,18 @@ const article: HelpArticle = {
       paragraphs: [
         'Sous la frise, **Réussites et coups durs** liste les événements de vie de l’année qui se sont bien passés et ceux qui ont été durs, avec leur domaine ; choisissez une autre **Année** quand la frise montre une décennie ou plus.',
         'La page de chaque domaine liste les siens sous **Événements de vie**.',
+      ],
+    },
+    {
+      heading: 'Fixer vos espoirs et vos intentions pour une année',
+      steps: [
+        'Ouvrez **Analyses** › **Suivi de vie** et appuyez sur **Perspectives de l’année**.',
+        'Pour **La vie dans son ensemble** et chaque domaine, choisissez un **Score espéré** sur 10 et écrivez vos **Intentions**, puis appuyez sur **Enregistrer les perspectives**.',
+        'Appuyez sur **Année précédente**, **Année suivante** ou **Cette année** pour voir une autre année.',
+      ],
+      paragraphs: [
+        'En cours d’année, un tableau montre chaque espoir à côté du score de l’année jusqu’ici, et une fois l’année finie, à côté du score obtenu. Un score à moins d’un demi-point de l’espoir l’atteint. En dessous figurent les réussites et les coups durs de l’année.',
+        'Laissez un espoir et les intentions vides, puis enregistrez, pour retirer ces perspectives.',
       ],
     },
     {

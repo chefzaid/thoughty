@@ -3,6 +3,8 @@
  * life eras with an area and a state (Employed in Work, In a relationship in Socials), following the months the seed's
  * Work ratings apply and the In a relationship metric says yes; a Months together formula in Socials measures the
  * share of each year in a relationship; and a dozen of the journal's moments are marked as life events, good and hard.
+ * Slice 14b adds last year's and this year's outlooks: the score hoped for the life as a whole and three areas, and
+ * intentions in the writer's words.
  */
 import { query } from './db';
 
@@ -32,6 +34,16 @@ export const LIFE_SEED_EVENTS: readonly { date: string; area: string | null; imp
     { date: '2022-10-11', area: 'Socials', impact: 2 },
     { date: '2025-10-04', area: 'Work', impact: 1 },
     { date: '2025-11-14', area: 'Socials', impact: 2 },
+];
+
+/** The outlooks of last year (`yearsAgo` 1) and this one: the life as a whole (`area` null) or an area, a hope and intentions. */
+export const LIFE_SEED_OUTLOOKS: readonly { yearsAgo: number; area: string | null; hope: number | null; intention: string | null }[] = [
+    { yearsAgo: 1, area: null, hope: 7, intention: 'Make room for rest, and stop saying yes to everything.' },
+    { yearsAgo: 1, area: 'Work', hope: 8, intention: 'Lead the migration project and mentor someone new.' },
+    { yearsAgo: 1, area: 'Socials', hope: 6, intention: null },
+    { yearsAgo: 0, area: null, hope: 8, intention: 'A calmer year: fewer plans, more evenings at home.' },
+    { yearsAgo: 0, area: 'Health', hope: 7, intention: 'Run twice a week and sleep before midnight.' },
+    { yearsAgo: 0, area: 'Finances', hope: 6, intention: 'Save a fifth of every pay.' },
 ];
 
 /** The formula measuring each year's months in a relationship from the state spans. */
@@ -67,6 +79,13 @@ export async function insertLifeTimeline(): Promise<number> {
         if (!entry) continue;
         await query('INSERT INTO life_events (user_id, entry_id, area_id, impact) VALUES ($1, $2, $3, $4)', [TEST, entry.id, await areaId(event.area), event.impact]);
         marked += 1;
+    }
+    const thisYear = new Date().getFullYear();
+    for (const outlook of LIFE_SEED_OUTLOOKS) {
+        await query(
+            'INSERT INTO life_year_outlooks (user_id, year, area_id, hope, intention) VALUES ($1, $2, $3, $4, $5)',
+            [TEST, thisYear - outlook.yearsAgo, await areaId(outlook.area), outlook.hope, outlook.intention],
+        );
     }
     return marked;
 }

@@ -53,3 +53,4 @@ export * from './adminSettingsService';
 export * from './writersCalendarService';
 export * from './lifeDashboardService';
 export * from './lifeEventsService';
+export * from './lifeOutlooksService';

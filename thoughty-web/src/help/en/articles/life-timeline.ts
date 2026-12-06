@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-timeline',
   category: 'stats-and-moods',
   title: 'Your life on a timeline: life events, eras and states',
-  summary: 'Mark entries as life events, give life eras an area and a state such as In a relationship, see them with your log items and scores on a timeline you zoom from your whole life down to a month, list each year’s achievements and misfortunes, and measure the share of a period spent in a state with a formula.',
+  summary: 'Mark entries as life events, give life eras an area and a state such as In a relationship, see them with your log items and scores on a timeline you zoom from your whole life down to a month, list each year’s achievements and misfortunes, set a year’s hopes and intentions and see how it went, and measure the share of a period spent in a state with a formula.',
   route: '/life',
   related: ['life-tracking', 'life-eras', 'life-dashboards', 'quiet-mode'],
   sections: [
@@ -56,6 +56,18 @@ const article: HelpArticle = {
       paragraphs: [
         'Under the timeline, **Achievements and misfortunes** lists the year’s life events that went well and those that were hard, with their area; choose another **Year** when the timeline shows a decade or more.',
         'Each area’s page lists its own under **Life events**.',
+      ],
+    },
+    {
+      heading: 'Set your hopes and intentions for a year',
+      steps: [
+        'Open **Insights** › **Life tracking** and press **Year outlook**.',
+        'For **Life as a whole** and each area, choose a **Hoped score** out of 10 and write your **Intentions**, then press **Save the outlook**.',
+        'Press **Earlier year**, **Later year** or **This year** to see another year.',
+      ],
+      paragraphs: [
+        'Along the way, a table shows each hope beside the year’s score so far, and once the year is over, beside the score it got. A score within half a point of the hope meets it. Below it are the year’s achievements and misfortunes.',
+        'Leave a hope and the intentions empty, then save, to take that outlook away.',
       ],
     },
     {

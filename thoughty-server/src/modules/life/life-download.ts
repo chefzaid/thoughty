@@ -150,6 +150,15 @@ export async function collectLifeEventsForDownload(runner: DownloadQueryRunner, 
   )) as Array<Record<string, unknown>>;
 }
 
+/** The writer's year outlooks for their data download, by year, the life as a whole before the areas. */
+export async function collectLifeOutlooksForDownload(runner: DownloadQueryRunner, userId: number) {
+  return (await runner.query(
+    `SELECT o.year, o.area_id AS "areaId", o.hope, o.intention, o.created_at AS "createdAt", o.updated_at AS "updatedAt"
+       FROM life_year_outlooks o WHERE o.user_id = $1 ORDER BY o.year, o.area_id NULLS FIRST`,
+    [userId],
+  )) as Array<Record<string, unknown>>;
+}
+
 /**
  * Everything of Life tracking's for the writer's data download (ADR 0029), under the keys the download gives them:
  * - `lifeErp`: areas, sub-areas, metrics and their values, and logs with their items;
@@ -159,10 +168,11 @@ export async function collectLifeEventsForDownload(runner: DownloadQueryRunner, 
  * - `lifeErpGoals` (slice 12): the goals on metrics and logs;
  * - `lifeErpDashboards` (slice 13): the dashboards and their widgets;
  * - `lifeErpEvents` (slice 14): the entries marked as life events, with their area and impact (the entries are in
- *   `entries`; the eras' areas and states are in `lifeEras`).
+ *   `entries`; the eras' areas and states are in `lifeEras`);
+ * - `lifeErpOutlooks` (slice 14b): each year's hope and intentions, per area and for the life as a whole.
  */
 export async function collectLifeForDownload(runner: DownloadQueryRunner, userId: number) {
-  const [lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals, lifeErpDashboards, lifeErpEvents] = await Promise.all([
+  const [lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals, lifeErpDashboards, lifeErpEvents, lifeErpOutlooks] = await Promise.all([
     collectLifeErpForDownload(runner, userId),
     collectLifeScalesForDownload(runner, userId),
     collectLifeCheckInReminderForDownload(runner, userId),
@@ -170,6 +180,7 @@ export async function collectLifeForDownload(runner: DownloadQueryRunner, userId
     collectLifeGoalsForDownload(runner, userId),
     collectLifeDashboardsForDownload(runner, userId),
     collectLifeEventsForDownload(runner, userId),
+    collectLifeOutlooksForDownload(runner, userId),
   ]);
-  return { lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals, lifeErpDashboards, lifeErpEvents };
+  return { lifeErp, lifeErpScales, lifeCheckInReminder, lifeCheckInReflections, lifeErpGoals, lifeErpDashboards, lifeErpEvents, lifeErpOutlooks };
 }

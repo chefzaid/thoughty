@@ -30706,6 +30706,172 @@
         ]
       }
     },
+    "/api/life/outlooks": {
+      "get": {
+        "operationId": "LifeOutlooksController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The year outlooks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeOutlookListResponseDto"
+                },
+                "example": {
+                  "outlooks": [
+                    {
+                      "id": 3,
+                      "year": 2026,
+                      "areaId": 4,
+                      "hope": 7,
+                      "intention": "See my friends every month, and say yes to the trip.",
+                      "updatedAt": "2026-01-02T09:00:00.000Z"
+                    }
+                  ],
+                  "limit": 2000
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The writer’s year outlooks: for each year, the score hoped for and the intentions, per area and for their life as a whole",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/outlooks/{year}": {
+      "put": {
+        "operationId": "LifeOutlooksController_set",
+        "parameters": [
+          {
+            "name": "year",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 2026,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetLifeOutlookDto"
+              },
+              "example": {
+                "areaId": 4,
+                "hope": 7,
+                "intention": "See my friends every month, and say yes to the trip."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The outlook as kept, or null once taken away",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeOutlookSetResponseDto"
+                },
+                "example": {
+                  "outlook": {
+                    "id": 3,
+                    "year": 2026,
+                    "areaId": 4,
+                    "hope": 7,
+                    "intention": "See my friends every month, and say yes to the trip.",
+                    "updatedAt": "2026-01-02T09:00:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The year is not from 1900 to 2100 (`LIFE_PERIOD_INVALID`), or the outlook limit is reached (`LIFE_OUTLOOK_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "The year is not from 1900 to 2100 (`LIFE_PERIOD_INVALID`), or the outlook limit is reached (`LIFE_OUTLOOK_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Write a year’s outlook for one of the writer’s areas or their life as a whole; without a hope or an intention it is taken away",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
     "/api/life/check-in/reminder": {
       "get": {
         "operationId": "LifeCheckInReminderController_get",
@@ -58197,6 +58363,152 @@
           "areaId": 4
         }
       },
+      "LifeOutlookResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 3
+          },
+          "year": {
+            "type": "number",
+            "example": 2026
+          },
+          "areaId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "The area; null for the writer’s life as a whole"
+          },
+          "hope": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10,
+            "example": 7
+          },
+          "intention": {
+            "type": "string",
+            "nullable": true,
+            "example": "See my friends every month, and say yes to the trip."
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-01-02T09:00:00.000Z",
+            "description": "When it was last written"
+          }
+        },
+        "required": [
+          "id",
+          "year",
+          "areaId",
+          "hope",
+          "intention",
+          "updatedAt"
+        ],
+        "example": {
+          "id": 3,
+          "year": 2026,
+          "areaId": 4,
+          "hope": 7,
+          "intention": "See my friends every month, and say yes to the trip.",
+          "updatedAt": "2026-01-02T09:00:00.000Z"
+        }
+      },
+      "LifeOutlookListResponseDto": {
+        "type": "object",
+        "properties": {
+          "outlooks": {
+            "description": "Every year’s, the earliest year first, the life as a whole before the areas",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeOutlookResponseDto"
+            }
+          },
+          "limit": {
+            "type": "number",
+            "example": 2000,
+            "description": "How many outlooks a writer keeps"
+          }
+        },
+        "required": [
+          "outlooks",
+          "limit"
+        ],
+        "example": {
+          "outlooks": [
+            {
+              "id": 3,
+              "year": 2026,
+              "areaId": 4,
+              "hope": 7,
+              "intention": "See my friends every month, and say yes to the trip.",
+              "updatedAt": "2026-01-02T09:00:00.000Z"
+            }
+          ],
+          "limit": 2000
+        }
+      },
+      "SetLifeOutlookDto": {
+        "type": "object",
+        "properties": {
+          "areaId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "One of the writer’s areas; null or left out for their life as a whole"
+          },
+          "hope": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10,
+            "example": 7,
+            "description": "The score hoped for the year, from 0 to 10 like the area scores; null for none"
+          },
+          "intention": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000,
+            "example": "See my friends every month, and say yes to the trip.",
+            "description": "What the writer means to do with the year, trimmed; empty or null for none"
+          }
+        },
+        "example": {
+          "areaId": 4,
+          "hope": 7,
+          "intention": "See my friends every month, and say yes to the trip."
+        }
+      },
+      "LifeOutlookSetResponseDto": {
+        "type": "object",
+        "properties": {
+          "outlook": {
+            "nullable": true,
+            "description": "The outlook as kept; null once neither a hope nor an intention is left",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LifeOutlookResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "outlook"
+        ],
+        "example": {
+          "outlook": {
+            "id": 3,
+            "year": 2026,
+            "areaId": 4,
+            "hope": 7,
+            "intention": "See my friends every month, and say yes to the trip.",
+            "updatedAt": "2026-01-02T09:00:00.000Z"
+          }
+        }
+      },
       "LifeCheckInReminderDto": {
         "type": "object",
         "properties": {
@@ -61183,6 +61495,7 @@
           "LIFE_WIDGET_INVALID",
           "LIFE_EVENT_NOT_FOUND",
           "LIFE_EVENT_LIMIT_REACHED",
+          "LIFE_OUTLOOK_LIMIT_REACHED",
           "CALENDAR_FILE_INVALID",
           "CALENDAR_EVENT_LIMIT_REACHED",
           "PERSON_NOT_FOUND",

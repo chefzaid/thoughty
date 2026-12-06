@@ -6,6 +6,7 @@ import LifeCheckInPage from '../components/Life/LifeCheckInPage';
 import LifeGoalsPage from '../components/Life/LifeGoalsPage';
 import LifeDashboardPage from '../components/Life/LifeDashboardPage';
 import LifeImportPage from '../components/Life/LifeImportPage';
+import LifeOutlookPage from '../components/Life/LifeOutlookPage';
 import LifeOverviewPage, { type LifePageProps } from '../components/Life/LifeOverviewPage';
 import LifeScoresPage from '../components/Life/LifeScoresPage';
 import LifeSetupPage from '../components/Life/LifeSetupPage';
@@ -33,14 +34,16 @@ export interface LifeRouteProps extends LifePageProps {
   readonly scores?: boolean;
   /** `/life/timeline`: the life timeline rather than an area's page. */
   readonly timeline?: boolean;
+  /** `/life/outlook`: the year's outlook and intentions rather than an area's page. */
+  readonly outlook?: boolean;
 }
 
 /**
  * `/life`, `/life/setup`, `/life/check-in`, `/life/import`, `/life/goals`, `/life/dashboard`, `/life/scores`,
- * `/life/timeline` and `/life/<area>` (ADR 0029): open while the server has Life tracking on and the writer turned it on in Profile; otherwise
+ * `/life/timeline`, `/life/outlook` and `/life/<area>` (ADR 0029): open while the server has Life tracking on and the writer turned it on in Profile; otherwise
  * these addresses lead to the journal, as any unknown one does.
  */
-function LifeRoute({ tracking, ready, setup = false, checkIn = false, spreadsheet = false, goals = false, dashboard = false, scores = false, timeline = false, ...pageProps }: Readonly<LifeRouteProps>) {
+function LifeRoute({ tracking, ready, setup = false, checkIn = false, spreadsheet = false, goals = false, dashboard = false, scores = false, timeline = false, outlook = false, ...pageProps }: Readonly<LifeRouteProps>) {
   const { areaId } = useParams();
   const enabled = useFeatureFlag('lifeErp');
   if (!ready) return <LoadingSpinner />;
@@ -53,6 +56,7 @@ function LifeRoute({ tracking, ready, setup = false, checkIn = false, spreadshee
   if (dashboard) return <LifeDashboardPage {...pageProps} />;
   if (scores) return <LifeScoresPage {...pageProps} />;
   if (timeline) return <LifeTimelinePage {...pageProps} />;
+  if (outlook) return <LifeOutlookPage {...pageProps} />;
   if (areaId === undefined) return <LifeOverviewPage {...pageProps} />;
   if (!Number.isSafeInteger(id) || id < 1) return <Redirect to={getPathForView('life')} replace />;
   return <LifeAreaPage key={id} areaId={id} {...pageProps} />;

@@ -134,6 +134,7 @@ describePostgres('PostgreSQL account purge', () => {
     await dataSource.query('INSERT INTO life_metric_inputs (metric_id, input_metric_id) VALUES ($1, $2)', [formulaId, metricId]);
     await dataSource.query(`INSERT INTO life_eras (user_id, name, start_date, area_id, state) VALUES ($1, 'With Sam', '2018-05-01', $2, 'In a relationship')`, [userId, lifeAreaId]);
     await dataSource.query('INSERT INTO life_events (user_id, entry_id, area_id, impact) VALUES ($1, $2, $3, 2)', [userId, entryId, lifeAreaId]);
+    await dataSource.query(`INSERT INTO life_year_outlooks (user_id, year, area_id, hope, intention) VALUES ($1, 2026, NULL, 7, 'Slow down'), ($1, 2026, $2, 6, NULL)`, [userId, lifeAreaId]);
     await dataSource.query(
       `INSERT INTO calendar_events (user_id, uid, summary, all_day, start_date, end_date) VALUES ($1, 'trip@example', 'Trip', TRUE, '2026-01-02', '2026-01-03')`,
       [userId],
@@ -243,9 +244,10 @@ describePostgres('PostgreSQL account purge', () => {
               (SELECT COUNT(*) FROM life_log_fields)::int AS fields, (SELECT COUNT(*) FROM life_log_items)::int AS items,
               (SELECT COUNT(*) FROM life_log_item_values)::int AS "itemValues", (SELECT COUNT(*) FROM life_entry_links)::int AS notes,
               (SELECT COUNT(*) FROM life_check_in_reflections)::int AS reflections, (SELECT COUNT(*) FROM life_metric_inputs)::int AS inputs,
-              (SELECT COUNT(*) FROM life_events)::int AS events, (SELECT COUNT(*) FROM life_eras WHERE state IS NOT NULL)::int AS "stateSpans"`,
+              (SELECT COUNT(*) FROM life_events)::int AS events, (SELECT COUNT(*) FROM life_eras WHERE state IS NOT NULL)::int AS "stateSpans",
+              (SELECT COUNT(*) FROM life_year_outlooks)::int AS outlooks`,
     );
-    expect(lifeLeft).toEqual({ subAreas: 1, metrics: 5, values: 1, logs: 1, fields: 1, items: 1, itemValues: 1, notes: 2, reflections: 1, inputs: 1, events: 1, stateSpans: 1 });
+    expect(lifeLeft).toEqual({ subAreas: 1, metrics: 5, values: 1, logs: 1, fields: 1, items: 1, itemValues: 1, notes: 2, reflections: 1, inputs: 1, events: 1, stateSpans: 1, outlooks: 2 });
 
     // Nothing of the writer is left behind on what others own: their comment and the friend's
     // comment on the writer's entry, likes both ways, and votes on the writer's feature request.

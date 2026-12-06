@@ -433,3 +433,10 @@
     display: none;
   }
 }
+
+/* The year's outlook in Life tracking, beside the filters (ADR 0029 › The year's outlook and intentions) */
+.review-outlook-link {
+  gap: 0.35rem;
+  align-self: end;
+  text-decoration: none;
+}

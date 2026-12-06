@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { LifeArea, LifeCheckInReflection, LifeDashboard, LifeDashboardWidget, LifeEntryLink, LifeEra, LifeEvent, LifeGoal, LifeLog, LifeLogField, LifeLogItem, LifeLogItemValue, LifeMetric, LifeMetricValue, LifeScale, LifeSubArea } from '@/database/entities';
+import { LifeArea, LifeCheckInReflection, LifeDashboard, LifeDashboardWidget, LifeEntryLink, LifeEra, LifeEvent, LifeGoal, LifeLog, LifeLogField, LifeLogItem, LifeLogItemValue, LifeMetric, LifeMetricValue, LifeScale, LifeSubArea, LifeYearOutlook } from '@/database/entities';
 import { LifeAreaEntriesService } from './life-area-entries.service';
 import { LifeCheckInReflectionsService } from './life-check-in-reflections.service';
 import { LifeCheckInService } from './life-check-in.service';
@@ -11,6 +11,8 @@ import { LifeLogFeedsService } from './life-log-feeds';
 import { LifeEntryLinksService } from './life-entry-links.service';
 import { LifeEventsController } from './life-events.controller';
 import { LifeEventsService } from './life-events.service';
+import { LifeOutlooksController } from './life-outlooks.controller';
+import { LifeOutlooksService } from './life-outlooks.service';
 import { LifeGoalsController } from './life-goals.controller';
 import { LifeGoalsService } from './life-goals.service';
 import { LifeLinksController } from './life-links.controller';
@@ -32,11 +34,11 @@ import { WritersCalendarModule } from '@/modules/writers-calendar';
 /** Life ERP (ADR 0029): the writer's areas of life, their metrics, scale presets, the metrics' values, the logs, notes on values and items, counters, the check-in and its reflections, goals, dashboards, life events, behind the `lifeErp` flag. */
 @Module({
   imports: [
-    TypeOrmModule.forFeature([LifeArea, LifeSubArea, LifeMetric, LifeMetricValue, LifeScale, LifeEra, LifeLog, LifeLogField, LifeLogItem, LifeLogItemValue, LifeEntryLink, LifeCheckInReflection, LifeGoal, LifeDashboard, LifeDashboardWidget, LifeEvent]),
+    TypeOrmModule.forFeature([LifeArea, LifeSubArea, LifeMetric, LifeMetricValue, LifeScale, LifeEra, LifeLog, LifeLogField, LifeLogItem, LifeLogItemValue, LifeEntryLink, LifeCheckInReflection, LifeGoal, LifeDashboard, LifeDashboardWidget, LifeEvent, LifeYearOutlook]),
     WritersCalendarModule,
   ],
-  controllers: [LifeAreasController, LifeMetricsController, LifeScalesController, LifeTemplatesController, LifeLogsController, LifeLinksController, LifeGoalsController, LifeDashboardsController, LifeEventsController],
-  providers: [LifeAreasService, LifeMetricsService, LifeScalesService, LifeValuesService, LifeValueBatchService, LifeTemplatesService, LifeLogsService, LifeLogItemsService, LifeEntryLinksService, LifeAreaEntriesService, LifeCheckInService, LifeCountersService, LifeLogFeedsService, LifeCheckInReflectionsService, LifeGoalsService, LifeDashboardsService, LifeEventsService],
+  controllers: [LifeAreasController, LifeMetricsController, LifeScalesController, LifeTemplatesController, LifeLogsController, LifeLinksController, LifeGoalsController, LifeDashboardsController, LifeEventsController, LifeOutlooksController],
+  providers: [LifeAreasService, LifeMetricsService, LifeScalesService, LifeValuesService, LifeValueBatchService, LifeTemplatesService, LifeLogsService, LifeLogItemsService, LifeEntryLinksService, LifeAreaEntriesService, LifeCheckInService, LifeCountersService, LifeLogFeedsService, LifeCheckInReflectionsService, LifeGoalsService, LifeDashboardsService, LifeEventsService, LifeOutlooksService],
   exports: [LifeCheckInService],
 })
 export class LifeModule {}

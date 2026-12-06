@@ -140,6 +140,9 @@ export function lifeServiceMock() {
     events: vi.fn().mockResolvedValue(ok({ events: [], limit: 2000 })),
     mark: vi.fn(),
     unmark: vi.fn(),
+    /** The year outlooks (slice 14b): none unless a test says otherwise. */
+    outlooks: vi.fn().mockResolvedValue(ok({ outlooks: [], limit: 2000 })),
+    set: vi.fn(),
     createItem: vi.fn(),
     updateItem: vi.fn(),
     deleteItem: vi.fn(),

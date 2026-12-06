@@ -195,6 +195,7 @@ export const API_ERROR_MESSAGES = {
   LIFE_WIDGET_INVALID: 'This widget cannot show that: check its metric or log, its chart and its periods',
   LIFE_EVENT_NOT_FOUND: 'This entry is not marked as a life event',
   LIFE_EVENT_LIMIT_REACHED: 'Life event limit reached',
+  LIFE_OUTLOOK_LIMIT_REACHED: 'Year outlook limit reached',
 
   // Imported calendars.
   CALENDAR_FILE_INVALID: 'This file is not a calendar (.ics)',

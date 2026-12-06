@@ -1,4 +1,4 @@
-import { collectLifeCheckInReflectionsForDownload, collectLifeDashboardsForDownload, collectLifeErpForDownload, collectLifeEventsForDownload, collectLifeForDownload, collectLifeGoalsForDownload, collectLifeScalesForDownload } from './life-download';
+import { collectLifeCheckInReflectionsForDownload, collectLifeDashboardsForDownload, collectLifeErpForDownload, collectLifeEventsForDownload, collectLifeForDownload, collectLifeGoalsForDownload, collectLifeOutlooksForDownload, collectLifeScalesForDownload } from './life-download';
 
 describe('collectLifeErpForDownload', () => {
   it('reads every area of the writer with its sub-areas, metrics and their values', async () => {
@@ -64,7 +64,7 @@ describe('collectLifeErpForDownload', () => {
     await expect(collectLifeGoalsForDownload(runner, 7)).resolves.toBe(goals);
     expect(runner.query).toHaveBeenCalledWith(expect.stringContaining('FROM life_goals WHERE user_id = $1 ORDER BY id'), [7]);
     await expect(collectLifeForDownload(runner, 7)).resolves.toEqual({
-      lifeErp: [], lifeErpScales: [], lifeCheckInReminder: null, lifeCheckInReflections: [], lifeErpGoals: goals, lifeErpDashboards: [], lifeErpEvents: [],
+      lifeErp: [], lifeErpScales: [], lifeCheckInReminder: null, lifeCheckInReflections: [], lifeErpGoals: goals, lifeErpDashboards: [], lifeErpEvents: [], lifeErpOutlooks: [],
     });
   });
 
@@ -88,6 +88,16 @@ describe('collectLifeErpForDownload', () => {
     const [sql, parameters] = runner.query.mock.calls[0] as [string, unknown[]];
     expect(sql).toContain('FROM life_events v JOIN entries e ON e.id = v.entry_id');
     expect(sql).toContain('WHERE v.user_id = $1 ORDER BY e.date, e.id');
+    expect(parameters).toEqual([7]);
+  });
+
+  it('reads the writer’s year outlooks by year, the life as a whole before the areas', async () => {
+    const outlooks = [{ year: 2026, areaId: null, hope: 7, intention: 'Slow down' }];
+    const runner = { query: jest.fn().mockResolvedValue(outlooks) };
+
+    await expect(collectLifeOutlooksForDownload(runner, 7)).resolves.toBe(outlooks);
+    const [sql, parameters] = runner.query.mock.calls[0] as [string, unknown[]];
+    expect(sql).toContain('FROM life_year_outlooks o WHERE o.user_id = $1 ORDER BY o.year, o.area_id NULLS FIRST');
     expect(parameters).toEqual([7]);
   });
 });

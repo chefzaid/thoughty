@@ -14,6 +14,7 @@ import { handleLifeValueBatchRoutes } from './mockApp.routes.lifeValuesBatch';
 import { handleLifeGoalRoutes, type MockLifeGoal } from './mockApp.routes.lifeGoals';
 import { handleLifeDashboardRoutes, type MockLifeDashboard } from './mockApp.routes.lifeDashboards';
 import { handleLifeEventRoutes, type MockLifeEvent } from './mockApp.routes.lifeEvents';
+import { handleLifeOutlookRoutes, type MockLifeOutlook } from './mockApp.routes.lifeOutlooks';
 
 type Schemas = components['schemas'];
 type LifeArea = Schemas['LifeAreaResponseDto'];
@@ -60,6 +61,8 @@ export interface MockLifeState {
   dashboards: MockLifeDashboard[];
   /** The entries marked as life events (slice 14). */
   events: MockLifeEvent[];
+  /** Each year's hopes and intentions (slice 14b). */
+  outlooks: MockLifeOutlook[];
 }
 
 export type MockLifeOptions = Partial<MockLifeState>;
@@ -69,7 +72,7 @@ export const MOCK_LIFE_LIMITS = { areas: 50, subAreas: 20, metrics: 100 } as con
 export function createMockLifeState(options: MockLifeOptions = {}): MockLifeState {
   const reminder: MockCheckInReminder = { enabled: false, push: false, deliveryHour: 19 };
   const life = structuredClone({
-    areas: [], subAreas: [], metrics: [], values: [], scales: [], logs: [], logFields: [], logItems: [], entryLinks: [], checkInReminder: reminder, reflections: [], goals: [], dashboards: [], events: [], ...options,
+    areas: [], subAreas: [], metrics: [], values: [], scales: [], logs: [], logFields: [], logItems: [], entryLinks: [], checkInReminder: reminder, reflections: [], goals: [], dashboards: [], events: [], outlooks: [], ...options,
   });
   const none = { startsOn: null, endsOn: null, eraId: null };
   return {
@@ -364,6 +367,7 @@ export async function handleLifeRoutes(context: RouteContext): Promise<boolean> 
   if (await handleLifeGoalRoutes(context)) return true;
   if (await handleLifeDashboardRoutes(context)) return true;
   if (await handleLifeEventRoutes(context)) return true;
+  if (await handleLifeOutlookRoutes(context)) return true;
   const method = request.method();
 
   for (const [verb, pattern, handle] of areaRoutes) {

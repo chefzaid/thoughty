@@ -244,7 +244,7 @@ export function buildAuthenticatedRoutesProps({
       }),
       t,
     },
-    reviewRouteProps: { ...pageProps, diaries: diariesState.diaries },
+    reviewRouteProps: { ...pageProps, diaries: diariesState.diaries, lifeTracking: config.lifeTracking === true },
     // The pages that need only the theme, the language and the words
     peopleRouteProps: pageProps,
     messagesRouteProps: pageProps,

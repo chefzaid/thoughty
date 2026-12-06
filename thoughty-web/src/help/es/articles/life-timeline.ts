@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-timeline',
   category: 'stats-and-moods',
   title: 'Tu vida en una línea: acontecimientos vitales, etapas y estados',
-  summary: 'Marca entradas como acontecimientos vitales, da a tus etapas de la vida un ámbito y un estado como En pareja, míralas con tus elementos de registro y tus puntuaciones en una línea que acercas desde tu vida entera hasta un mes, consulta los logros y reveses de cada año y mide con una fórmula la parte de un periodo pasada en un estado.',
+  summary: 'Marca entradas como acontecimientos vitales, da a tus etapas de la vida un ámbito y un estado como En pareja, míralas con tus elementos de registro y tus puntuaciones en una línea que acercas desde tu vida entera hasta un mes, consulta los logros y reveses de cada año, fija tus esperanzas e intenciones para un año y mira cómo fue, y mide con una fórmula la parte de un periodo pasada en un estado.',
   route: '/life',
   related: ['life-tracking', 'life-eras', 'life-dashboards', 'quiet-mode'],
   sections: [
@@ -56,6 +56,18 @@ const article: HelpArticle = {
       paragraphs: [
         'Bajo la línea, **Logros y reveses** muestra los acontecimientos vitales del año que salieron bien y los que fueron duros, con su ámbito; elige otro **Año** cuando la línea muestra una década o más.',
         'La página de cada ámbito muestra los suyos en **Acontecimientos vitales**.',
+      ],
+    },
+    {
+      heading: 'Fijar tus esperanzas e intenciones para un año',
+      steps: [
+        'Abre **Análisis** › **Seguimiento vital** y pulsa **Perspectivas del año**.',
+        'Para **La vida en conjunto** y cada ámbito, elige una **Puntuación esperada** de 10 y escribe tus **Intenciones**; luego pulsa **Guardar las perspectivas**.',
+        'Pulsa **Año anterior**, **Año siguiente** o **Este año** para ver otro año.',
+      ],
+      paragraphs: [
+        'A lo largo del año, una tabla muestra cada esperanza junto a la puntuación del año hasta ahora y, cuando el año termina, junto a la puntuación obtenida. Una puntuación a menos de medio punto de la esperanza la alcanza. Debajo están los logros y reveses del año.',
+        'Deja vacías una esperanza y las intenciones y guarda para quitar esas perspectivas.',
       ],
     },
     {

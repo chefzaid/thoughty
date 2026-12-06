@@ -77,7 +77,8 @@ describePostgres('Development seed on a migrated database', () => {
       (SELECT COUNT(*) FROM life_areas WHERE score_weight <> 1) + (SELECT COUNT(*) FROM life_metrics WHERE score_weight <> 1) AS weighted,
       (SELECT COUNT(*) FROM life_eras WHERE user_id = 1 AND area_id IS NOT NULL AND state IS NOT NULL) AS state_spans,
       (SELECT COUNT(*) FROM life_events WHERE user_id = 1) AS life_events,
-      (SELECT COUNT(*) FROM life_events WHERE user_id = 1 AND impact < 0) AS misfortunes`);
+      (SELECT COUNT(*) FROM life_events WHERE user_id = 1 AND impact < 0) AS misfortunes,
+      (SELECT COUNT(*) FROM life_year_outlooks WHERE user_id = 1) AS outlooks`);
     expect(Number(counts.entries)).toBeGreaterThan(5000);
     expect(Number(counts.follows)).toBeGreaterThan(0);
     expect(Number(counts.areas)).toBe(11);
@@ -113,6 +114,7 @@ describePostgres('Development seed on a migrated database', () => {
     // Slice 14: the jobs and relationships as state spans, and thirteen of the journal’s moments as life events, three of them hard
     expect(Number(counts.state_spans)).toBe(5);
     expect(Number(counts.life_events)).toBe(13);
+    expect(Number(counts.outlooks)).toBe(6);
     expect(Number(counts.misfortunes)).toBe(3);
   }, SEED_TIMEOUT_MS + 60_000);
 });

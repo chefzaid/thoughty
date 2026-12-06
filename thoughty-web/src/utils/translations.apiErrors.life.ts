@@ -63,6 +63,7 @@ export type LifeApiErrorTranslationKey = Extract<
   | 'apiError_LIFE_WIDGET_INVALID'
   | 'apiError_LIFE_EVENT_NOT_FOUND'
   | 'apiError_LIFE_EVENT_LIMIT_REACHED'
+  | 'apiError_LIFE_OUTLOOK_LIMIT_REACHED'
 >;
 
 export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTranslationKey, string>> = {
@@ -126,6 +127,7 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_WIDGET_INVALID: 'This widget cannot show that: check its metric or log, its chart and its periods.',
     apiError_LIFE_EVENT_NOT_FOUND: 'This entry is no longer marked as a life event.',
     apiError_LIFE_EVENT_LIMIT_REACHED: 'You have marked as many life events as you can. Take the mark off one to add another.',
+    apiError_LIFE_OUTLOOK_LIMIT_REACHED: 'You have written as many year outlooks as you can. Clear an old one to write another.',
   },
   fr: {
     apiError_LIFE_AREA_NOT_FOUND: 'Ce domaine n’existe plus.',
@@ -187,6 +189,7 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_WIDGET_INVALID: 'Ce widget ne peut pas afficher cela : vérifiez sa mesure ou son journal, son graphique et ses périodes.',
     apiError_LIFE_EVENT_NOT_FOUND: 'Cette entrée n’est plus marquée comme un événement de vie.',
     apiError_LIFE_EVENT_LIMIT_REACHED: 'Vous avez marqué autant d’événements de vie que possible. Retirez la marque d’un événement pour en ajouter un autre.',
+    apiError_LIFE_OUTLOOK_LIMIT_REACHED: 'Vous avez écrit autant de perspectives d’année que possible. Videz-en une ancienne pour en écrire une autre.',
   },
   es: {
     apiError_LIFE_AREA_NOT_FOUND: 'Este ámbito ya no existe.',
@@ -248,5 +251,6 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_WIDGET_INVALID: 'Este widget no puede mostrar eso: revisa su métrica o registro, su gráfico y sus periodos.',
     apiError_LIFE_EVENT_NOT_FOUND: 'Esta entrada ya no está marcada como acontecimiento vital.',
     apiError_LIFE_EVENT_LIMIT_REACHED: 'Has marcado tantos acontecimientos vitales como puedes. Quita la marca de uno para añadir otro.',
+    apiError_LIFE_OUTLOOK_LIMIT_REACHED: 'Has escrito tantas perspectivas del año como puedes. Vacía una antigua para escribir otra.',
   },
 };

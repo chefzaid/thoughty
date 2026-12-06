@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 
-import type { Diary, TranslationFunction } from '../../types';
+import { getLifeOutlookPath, type Diary, type TranslationFunction } from '../../types';
 import { diaryAiScope } from '../../utils/diaryAi';
 import { resolveLanguage } from '../../utils/language';
+import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 import PageHeader from '../PageHeader/PageHeader';
 import YearReviewCharts from './YearReviewCharts';
 import YearReviewHero from './YearReviewHero';
@@ -22,6 +24,8 @@ export interface YearReviewPageProps {
   readonly theme?: 'light' | 'dark';
   readonly language?: string;
   readonly diaries: Diary[];
+  /** The writer turned Life tracking on: the year's outlook is a link away (ADR 0029 › The year's outlook and intentions). */
+  readonly lifeTracking?: boolean;
   /** The year from the URL, or null to pick one. */
   readonly year: number | null;
   readonly diaryId: number | null;
@@ -32,10 +36,11 @@ export interface YearReviewPageProps {
 }
 
 /** A private look back at one year of writing. */
-function YearReviewPage({ theme, language: rawLanguage, diaries, year, diaryId, onChangeYear, onChangeDiary, onOpenEntry, t }: YearReviewPageProps) {
+function YearReviewPage({ theme, language: rawLanguage, diaries, lifeTracking = false, year, diaryId, onChangeYear, onChangeDiary, onOpenEntry, t }: YearReviewPageProps) {
   const language = resolveLanguage(rawLanguage);
   // Quiet mode keeps the themes, the entries worth rereading and the mood, without the year in numbers
   const quiet = useQuietMode();
+  const outlookOn = useFeatureFlag('lifeErp') && lifeTracking;
   const activeYear = year ?? defaultReviewYear();
   const { review, mood } = useYearReview(activeYear, diaryId);
   const data = review.data;
@@ -118,6 +123,11 @@ function YearReviewPage({ theme, language: rawLanguage, diaries, year, diaryId, 
                 {diaries.map((diary) => <option key={diary.id} value={diary.id}>{diary.name}</option>)}
               </select>
             </label>
+            {outlookOn && (
+              <Link className="review-secondary review-outlook-link" to={getLifeOutlookPath(activeYear)}>
+                <span className="codicon codicon-telescope" aria-hidden="true" /> {t('lifeOutlookOpen')}
+              </Link>
+            )}
           </div>
         )}
       />
