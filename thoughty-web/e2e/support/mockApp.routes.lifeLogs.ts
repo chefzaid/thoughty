@@ -1,6 +1,7 @@
 import type { components } from '../../src/generated/openapi';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import type { MockLifeState } from './mockApp.routes.life';
+import { mockFedMetrics } from './mockApp.routes.lifeRollups';
 
 type Schemas = components['schemas'];
 type LifeLog = Schemas['LifeLogResponseDto'];
@@ -17,7 +18,7 @@ const nextId = (items: readonly { id: number }[]) => Math.max(0, ...items.map((i
 const sameName = (left: string, right: string) => left.toLowerCase() === right.toLowerCase();
 const byPosition = <T extends { position: number; id: number }>(items: readonly T[]) => [...items].sort((a, b) => a.position - b.position || a.id - b.id);
 
-function logOf(life: MockLifeState, log: MockLifeLog): LifeLog {
+export function mockLogOf(life: MockLifeState, log: MockLifeLog): LifeLog {
   return {
     ...log,
     itemCount: life.logItems.filter((item) => item.logId === log.id).length,
@@ -148,7 +149,7 @@ export async function handleLifeLogRoutes(context: RouteContext): Promise<boolea
     const area = life.areas.find((item) => item.id === Number(areaMatch[1]));
     if (!area) await notFound('LIFE_AREA_NOT_FOUND', 'Life area not found');
     else if (method === 'GET') {
-      await fulfillJson(route, { logs: byPosition(life.logs.filter((log) => log.areaId === area.id)).map((log) => logOf(life, log)), limits: MOCK_LIFE_LOG_LIMITS });
+      await fulfillJson(route, { logs: byPosition(life.logs.filter((log) => log.areaId === area.id)).map((log) => mockLogOf(life, log)), limits: MOCK_LIFE_LOG_LIMITS });
     } else {
       const body = request.postDataJSON() as Schemas['CreateLifeLogDto'];
       const siblings = life.logs.filter((log) => log.areaId === area.id);
@@ -160,7 +161,7 @@ export async function handleLifeLogRoutes(context: RouteContext): Promise<boolea
         for (const [position, draft] of (body.fields ?? []).entries()) {
           life.logFields.push({ id: nextId(life.logFields), logId: log.id, name: draft.name.trim(), position, ...fieldDefinition(draft) });
         }
-        await fulfillJson(route, logOf(life, log), { status: 201 });
+        await fulfillJson(route, mockLogOf(life, log), { status: 201 });
       }
     }
     return true;
@@ -176,6 +177,7 @@ export async function handleLifeLogRoutes(context: RouteContext): Promise<boolea
         .sort((a, b) => (b.occurredOn ?? '').localeCompare(a.occurredOn ?? '') || a.title.localeCompare(b.title) || a.id - b.id);
       await fulfillJson(route, { items: [...items.filter((item) => item.occurredOn), ...items.filter((item) => !item.occurredOn)] });
     } else if (logMatch[2] === '/items') await saveItem(context, log, null);
+    else if (method === 'DELETE' && mockFedMetrics(life, [log.id]).length > 0) await fulfillApiError(route, 409, 'LIFE_LOG_FEEDS_METRIC', 'A metric is fed by this log');
     else if (method === 'DELETE') {
       removeMockLogs(life, [log.id]);
       await fulfillJson(route, { success: true });
@@ -186,7 +188,7 @@ export async function handleLifeLogRoutes(context: RouteContext): Promise<boolea
         await fulfillApiError(route, 409, 'LIFE_LOG_NAME_TAKEN', 'A log with this name already exists');
       } else {
         Object.assign(log, { name, icon: body.icon !== undefined ? (body.icon?.trim() || null) : log.icon, archived: body.archived ?? log.archived });
-        await fulfillJson(route, logOf(life, log));
+        await fulfillJson(route, mockLogOf(life, log));
       }
     }
     return true;
@@ -197,6 +199,7 @@ export async function handleLifeLogRoutes(context: RouteContext): Promise<boolea
     const field = life.logFields.find((item) => item.id === Number(fieldMatch[1]));
     const log = field && life.logs.find((item) => item.id === field.logId);
     if (!field || !log) await notFound('LIFE_LOG_FIELD_NOT_FOUND', 'Log field not found');
+    else if (method === 'DELETE' && mockFedMetrics(life, [], [field.id]).length > 0) await fulfillApiError(route, 409, 'LIFE_LOG_FEEDS_METRIC', 'A metric sums this field');
     else if (method === 'DELETE') {
       life.logFields = life.logFields.filter((item) => item.id !== field.id);
       life.logItems = life.logItems.map((item) => ({ ...item, values: item.values.filter((value) => value.fieldId !== field.id) }));

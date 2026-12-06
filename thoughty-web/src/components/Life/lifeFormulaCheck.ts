@@ -28,15 +28,15 @@ const fail = (key: string, at: number | null, params?: FormulaProblem['params'])
 
 /**
  * Checks a formula read for a metric tracked `frequency`, as the API does (ADR 0031): each metric it reads holds numbers
- * (not a choice or a text); one tracked more often than the formula is read only straight inside sum, average, min, max,
- * count or last; `round` keeps a whole number of digits, from 0 to 6.
+ * (not a choice or a text); one tracked more often than the formula is read straight inside sum, average, min, max,
+ * count or last, or bare when it rolls up; `round` keeps a whole number of digits, from 0 to 6.
  */
 export function checkFormula(node: FormulaNode, frequency: LifeMetric['frequency']): void {
   const visit = (part: FormulaNode, inAggregate: boolean): void => {
     switch (part.kind) {
       case 'ref':
         if (part.metric.type === 'choice' || part.metric.type === 'text') fail('lifeFormulaNotNumbers', part.at, { name: part.metric.name });
-        if (FREQUENCY_RANK[part.metric.frequency] < FREQUENCY_RANK[frequency] && !inAggregate) fail('lifeFormulaTooOften', part.at, { name: part.metric.name });
+        if (FREQUENCY_RANK[part.metric.frequency] < FREQUENCY_RANK[frequency] && !inAggregate && !part.metric.rollup) fail('lifeFormulaTooOften', part.at, { name: part.metric.name });
         return;
       case 'negate':
         return visit(part.operand, false);

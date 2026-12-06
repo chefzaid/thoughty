@@ -333,13 +333,53 @@ const article: HelpArticle = {
       paragraphs: [
         'A calculated metric works its values out from the metrics it reads, in each period one of them has a value: you never type them, and they change as soon as a value they read does. They are shown greyed in the grid, count in the scores and charts like any number, and the check-in never asks for them.',
         'A period without a value, or not applicable, gives no value, except inside sum, average, min, max, count and last, which leave it out; a division by zero gives none either.',
-        'A formula reads its own area’s metrics. A metric a formula reads keeps its type and how often it is tracked, and cannot be deleted, until the formula stops reading it; and a formula never reads itself, even through another one. The full example and Finances basics come with formulas: lean mass, weight change, savings rate, the year’s savings and net worth.',
+        'A formula reads the metrics of any of your areas (see below). A metric a formula reads keeps its type, how often it is tracked and its roll-up, and cannot be deleted, until the formula stops reading it; and a formula never reads itself, even through another one. The full example and Finances basics come with formulas: lean mass, weight change, savings rate, the year’s savings and net worth.',
       ],
       screenshot: {
         id: 'life-tracking-calculated',
         alt: 'A Finances area’s grids: Income and Savings typed each month from January to May, then Savings rate (%), greyed and coloured, worked out from them: 15.79, 14.29, 17.5, 17.5 and 18.33.',
         caption: 'A formula’s values follow the ones it reads.',
       },
+    },
+    {
+      heading: 'Roll daily and weekly values up',
+      steps: [
+        'Edit a daily or weekly metric that holds numbers (or add one), and choose how its values add up under **Roll-up into months and years**: **Average**, **Sum**, **Lowest**, **Highest**, **Latest** or **Count of values**.',
+        'Save: the area’s page shows the roll-up by month in a grid of its own, and by year among the yearly metrics, read-only, greyed and scored like any metric.',
+      ],
+      screenshot: {
+        id: 'life-tracking-rollup',
+        alt: 'A Health area’s grid Steps: sum by month for 2026, greyed: 242025 in January, 228210 in February, 268190 in March, 266475 in April and 120130 so far in May, the later months empty.',
+        caption: 'Each month adds up the days it holds.',
+      },
+      paragraphs: [
+        'A week counts in the month and year of its fourth day, as the grids count it. A month without any value has none, except a count, which is zero.',
+        'A formula tracked less often reads a metric that rolls up on its own, as its roll-up of the period: `[Steps] / 1000` in a monthly formula is the month’s steps in thousands. While a formula reads it so, the metric keeps its roll-up.',
+      ],
+    },
+    {
+      heading: 'Feed a metric from a log',
+      steps: [
+        'Add a metric to any area and choose the type **From a log**, with how often it counts.',
+        'Under **Log**, choose one of your logs, in this area or another (another area’s is named after it, such as Travels › Trips). Under **In each period**, keep **Count the items** or add up one of its number or amount fields.',
+        'Save: each period shows how many of the log’s items began in it, or the sum of their field, from the items done or under way.',
+      ],
+      screenshot: {
+        id: 'life-tracking-log-metric',
+        alt: 'A Finances area’s yearly grid: Travels ($) is 1150 in 2024, typed by hand, then 2020 in 2025 and 420 in 2026, greyed, added up from the Expenses of the Trips log of Travels, as the legend under it says.',
+        caption: 'A year with trips adds up their expenses.',
+      },
+      paragraphs: [
+        'Wishes, plans, items given up and items without a day are left out. A period without any item in the log takes a value you type, such as a year before you kept the log; the check-in never asks for a metric fed by a log.',
+        'A log, or a field, that feeds a metric stays until the metric reads something else or is deleted. The full example’s Finances has its yearly Travels and Goods fed by the Trips and Purchases logs, when you add them with Travels and Goods.',
+      ],
+    },
+    {
+      heading: 'Read another area’s metrics in a formula',
+      paragraphs: [
+        'A formula reads any of your areas’ metrics: name another area’s after its area, such as `[Finances › Savings] / [Steps]`, or type [ to list them, the area’s own first.',
+        'Its values are worked out on the area’s page from what it reads, wherever it is. An area whose metrics another area’s formula reads, or whose logs feed another area’s metric, cannot be deleted until those stop reading it; and no formula reads itself, even through other areas.',
+      ],
     },
     {
       heading: 'Show an area’s entries',

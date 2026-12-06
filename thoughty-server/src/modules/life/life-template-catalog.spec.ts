@@ -124,6 +124,19 @@ describe('the setup templates document', () => {
     }
   });
 
+  it.each(LIFE_TEMPLATE_LANGUAGES)('feeds each log metric in %s from a log of the catalogue, summing a number or an amount field of it', (language) => {
+    const localized = localizeLifeTemplates(language).areas;
+    const fed = localized.flatMap((area) => area.metrics.filter((metric) => metric.type === 'log'));
+    expect(fed.map((metric) => metric.key)).toEqual(['travel-spending', 'goods']);
+    for (const metric of fed) {
+      const log = localized.find((area) => area.name === metric.log?.area)?.logs.find((each) => each.name === metric.log?.log);
+      expect(log).toBeDefined();
+      expect(['number', 'money']).toContain(log!.fields.find((field) => field.name === metric.log?.field)?.type);
+      expect(metric).toMatchObject({ frequency: 'year', minValue: null, maxValue: null });
+    }
+    expect(localized.flatMap((area) => area.metrics).filter((metric) => metric.type !== 'log').every((metric) => metric.log === null)).toBe(true);
+  });
+
   it('chooses only areas and metrics of the catalogue in every template', () => {
     const localized = localizeLifeTemplates('en');
     for (const template of localized.templates) {

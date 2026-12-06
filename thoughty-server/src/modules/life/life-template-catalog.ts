@@ -43,6 +43,8 @@ interface CatalogMetric {
   help?: Localized;
   /** A formula's formula, with the area's metrics by key in braces (`ratio({savings}, {income}) * 100`). */
   formula?: string;
+  /** A log metric's log, by the keys of its area, the log and the field summed (none to count the items). */
+  log?: { area: string; log: string; field?: string };
 }
 
 /** A field of a catalogue log: its type, with a rating's scale, a choice's options or an amount's range and currency, as metrics have them. */
@@ -124,6 +126,8 @@ export interface LifeTemplateMetric {
   formula: string | null;
   /** The keys of the area's metrics a formula reads. */
   inputs: string[];
+  /** A log metric's log, by the names in this language of its area, the log and the field summed; null for another type. */
+  log: { area: string; log: string; field: string | null } | null;
 }
 
 /** A catalogue log's field in one language, as the API shows it and as it is created. */
@@ -211,6 +215,19 @@ function localizeMetric(catalog: LifeTemplateCatalog, area: CatalogArea, metric:
       ? null
       : metric.formula.replaceAll(FORMULA_KEY, (_match, key: string) => lifeFormulaName(area.metrics.find((input) => input.key === key)?.name[language] ?? key)),
     inputs: catalogFormulaInputs(metric.formula),
+    log: metric.log === undefined ? null : localizeLogSource(catalog, metric.log, language),
+  };
+}
+
+/** A log metric's log, by its names in one language (the keys themselves for a log the catalogue lacks, which its spec refuses). */
+function localizeLogSource(catalog: LifeTemplateCatalog, source: NonNullable<CatalogMetric['log']>, language: LifeTemplateLanguage): NonNullable<LifeTemplateMetric['log']> {
+  const area = catalog.areas.find((item) => item.key === source.area);
+  const log = area?.logs?.find((item) => item.key === source.log);
+  const field = source.field === undefined ? undefined : log?.fields.find((item) => item.key === source.field);
+  return {
+    area: area?.name[language] ?? source.area,
+    log: log?.name[language] ?? source.log,
+    field: source.field === undefined ? null : field?.name[language] ?? source.field,
   };
 }
 

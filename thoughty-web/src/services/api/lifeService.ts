@@ -7,7 +7,13 @@ export type LifeAreaList = Schemas['LifeAreaListResponseDto'];
 export type LifeAreaDraft = Schemas['CreateLifeAreaDto'];
 export type LifeAreaChanges = Schemas['UpdateLifeAreaDto'];
 export type LifeSubArea = Schemas['LifeSubAreaResponseDto'];
-export type LifeMetric = Schemas['LifeMetricResponseDto'];
+/**
+ * A metric; a month's or a year's roll-up of a daily or weekly one is shown as one in the grids and scores
+ * (`rollupOf`, worked out in the browser, never sent by the API).
+ */
+export type LifeMetric = Schemas['LifeMetricResponseDto'] & { readonly rollupOf?: { readonly metricId: number; readonly rollup: NonNullable<Schemas['LifeMetricResponseDto']['rollup']> } };
+/** Every metric and log of the writer's, which formulas and log metrics read across areas. */
+export type LifeInputs = Schemas['LifeInputsResponseDto'];
 export type LifeMetricDraft = Schemas['CreateLifeMetricDto'];
 export type LifeMetricChanges = Schemas['UpdateLifeMetricDto'];
 export type LifeMetricLabel = Schemas['LifeMetricLabelDto'];
@@ -104,6 +110,11 @@ export const createLifeService = (authFetch: AuthFetchFunction) => {
     deleteMetric(id: number): Promise<ServiceResult<Success>> {
       return requestJson(authFetch(`/api/life/metrics/${id}`, { method: 'DELETE' }), 'lifeDeleteFailed');
     },
+    /** Every metric and log of every area, which a formula or a log metric can read. */
+    inputs(): Promise<ServiceResult<LifeInputs>> {
+      return requestJson(authFetch('/api/life/inputs'), 'lifeLoadFailed');
+    },
+    /** The area's values, with those of other areas' metrics its formulas read. */
     values(areaId: number): Promise<ServiceResult<LifeValueList>> {
       return requestJson(authFetch(`/api/life/areas/${areaId}/values`), 'lifeLoadFailed');
     },

@@ -17,6 +17,7 @@ import {
 } from './dto';
 import { lifeFormulaFromNames } from './life-formula';
 import { resolveLifeFormula, saveLifeFormulaInputs } from './life-formulas';
+import { SUMMED_FIELD_TYPES } from './life-log-feeds';
 import { resolveFieldDefinition } from './life-log-fields';
 import { storedFieldDefinition } from './life-logs.service';
 import { resolveDefinition } from './life-metric-definition';
@@ -46,6 +47,16 @@ interface MetricDraft {
   scale?: string | null;
   /** A formula's formula, with the metrics it reads by name in brackets. */
   formula?: string | null;
+  /** A log metric's log, by the names of its area, the log and the field summed. */
+  log?: LifeTemplateArea['metrics'][number]['log'];
+}
+
+/** A template's log metric, created once every chosen area has its logs, where its place in its area was kept. */
+interface PendingLogMetric {
+  areaId: number;
+  subAreaId: number | null;
+  position: number;
+  draft: MetricDraft;
 }
 
 /** The writer's scale presets by name, and how presets are found or added for a template's ratings. */
@@ -53,6 +64,17 @@ interface ScalePresets {
   byName: Map<string, LifeScale>;
   count: number;
 }
+
+/**
+ * Whether a metric `m` an undo would take back holds something since: a value, or a formula of the writer's reading it
+ * that the undo does not take back too (`$1`, the metrics taken back).
+ */
+const HOLDS_OR_READ_SQL = `EXISTS (SELECT 1 FROM life_metric_values v WHERE v.metric_id = m.id)
+  OR EXISTS (SELECT 1 FROM life_metric_inputs i WHERE i.input_metric_id = m.id AND NOT i.metric_id = ANY($1::int[]))`;
+
+/** Whether a log `l` an undo would take back holds something since: an item, or a metric it feeds (any left is kept). */
+const HOLDS_OR_FEEDS_SQL = `EXISTS (SELECT 1 FROM life_log_items i WHERE i.log_id = l.id)
+  OR EXISTS (SELECT 1 FROM life_metrics m WHERE m.log_id = l.id)`;
 
 /** Names are matched as the database's unique indexes compare them: ignoring case. */
 const nameKey = (name: string) => name.toLowerCase();
@@ -103,6 +125,7 @@ export class LifeTemplatesService {
       const scales = await manager.getRepository(LifeScale).find({ where: { userId } });
       const presets: ScalePresets = { byName: new Map(scales.map((scale) => [nameKey(scale.name), scale])), count: scales.length };
       let position = await nextPosition(manager, 'life_areas', 'user_id', userId);
+      const pendingLogMetrics: PendingLogMetric[] = [];
       for (const area of chosen) {
         let areaId = existing.get(nameKey(area.name));
         if (areaId === undefined) {
@@ -118,9 +141,10 @@ export class LifeTemplatesService {
           ...area.metrics.map((metric) => ({ ...metric, subArea: area.subAreas.find((subArea) => subArea.key === metric.subArea)?.name ?? null })),
           ...(added.get(area.key) ?? []).map((metric) => ({ ...metric, subArea: null, helpText: null, direction: 'higher' as const })),
         ];
-        await this.fillArea(manager, { userId, areaId, presets }, drafts, result);
+        await this.fillArea(manager, { userId, areaId, presets, pendingLogMetrics }, drafts, result);
         await addLogs(manager, areaId, area.logs, result);
       }
+      for (const pending of pendingLogMetrics) result.metricIds.push((await addLogMetric(manager, userId, pending)).id);
       return result;
     });
   }
@@ -128,7 +152,7 @@ export class LifeTemplatesService {
   /** Adds to one area the metrics it does not have yet by name, with the sub-areas they go in. */
   private async fillArea(
     manager: EntityManager,
-    { userId, areaId, presets }: { userId: number; areaId: number; presets: ScalePresets },
+    { userId, areaId, presets, pendingLogMetrics }: { userId: number; areaId: number; presets: ScalePresets; pendingLogMetrics: PendingLogMetric[] },
     drafts: MetricDraft[],
     result: LifeTemplateApplyResponseDto,
   ): Promise<void> {
@@ -162,7 +186,11 @@ export class LifeTemplatesService {
     let position = await nextPosition(manager, 'life_metrics', 'area_id', areaId);
     const rows: Partial<LifeMetric>[] = [];
     const formulas = toCreate.filter((draft) => draft.type === 'formula');
-    for (const draft of toCreate.filter((each) => each.type !== 'formula')) {
+    const subAreaOf = (draft: MetricDraft) => (draft.subArea ? (subAreaIds.get(nameKey(draft.subArea)) ?? null) : null);
+    for (const draft of toCreate.filter((each) => each.type === 'log')) {
+      pendingLogMetrics.push({ areaId, subAreaId: subAreaOf(draft), position: position++, draft });
+    }
+    for (const draft of toCreate.filter((each) => each.type !== 'formula' && each.type !== 'log')) {
       const definition = resolveDefinition(null, { ...draft, labels: draft.labels ?? [] });
       const preset = draft.scale ? await this.presetFor(manager, userId, presets, draft.scale, definition, result) : null;
       rows.push({
@@ -181,7 +209,7 @@ export class LifeTemplatesService {
     const created = await metrics.save(rows.map((row) => metrics.create(row)));
     result.metricIds.push(...created.map((metric) => metric.id));
     for (const draft of formulas) {
-      const metric = await this.addFormula(manager, areaId, draft, { subAreaId: draft.subArea ? (subAreaIds.get(nameKey(draft.subArea)) ?? null) : null, position: position++ });
+      const metric = await this.addFormula(manager, { userId, areaId }, draft, { subAreaId: subAreaOf(draft), position: position++ });
       result.metricIds.push(metric.id);
     }
   }
@@ -190,11 +218,16 @@ export class LifeTemplatesService {
    * Adds a template's formula metric once the metrics it reads are in the area (ADR 0031): each name it reads is the
    * area's metric of that name, a tracked one first, checked as any formula is.
    */
-  private async addFormula(manager: EntityManager, areaId: number, draft: MetricDraft, place: { subAreaId: number | null; position: number }): Promise<LifeMetric> {
+  private async addFormula(
+    manager: EntityManager,
+    { userId, areaId }: { userId: number; areaId: number },
+    draft: MetricDraft,
+    place: { subAreaId: number | null; position: number },
+  ): Promise<LifeMetric> {
     const metrics = manager.getRepository(LifeMetric);
     const named = await metrics.find({ where: { areaId }, select: { id: true, name: true, archivedAt: true }, order: { archivedAt: { direction: 'DESC', nulls: 'FIRST' } } });
     const stored = lifeFormulaFromNames(draft.formula ?? '', (name) => named.find((metric) => nameKey(metric.name) === nameKey(name))?.id);
-    const formula = await resolveLifeFormula(manager, { areaId, metricId: null, type: 'formula', frequency: draft.frequency }, stored, null);
+    const formula = await resolveLifeFormula(manager, { userId, metricId: null, type: 'formula', frequency: draft.frequency }, stored, null);
     const metric = await metrics.save(metrics.create({
       areaId,
       subAreaId: place.subAreaId,
@@ -245,24 +278,22 @@ export class LifeTemplatesService {
       await lockList(manager, 'life_areas', userId);
       const [{ kept }] = (await manager.query(
         `SELECT COUNT(*)::int AS kept FROM life_metrics m JOIN life_areas a ON a.id = m.area_id
-          WHERE m.id = ANY($1::int[]) AND a.user_id = $2 AND EXISTS (SELECT 1 FROM life_metric_values v WHERE v.metric_id = m.id)`,
+          WHERE m.id = ANY($1::int[]) AND a.user_id = $2 AND (${HOLDS_OR_READ_SQL})`,
         [dto.metricIds, userId],
       )) as { kept: number }[];
       const [, removedMetrics] = (await manager.query(
         `DELETE FROM life_metrics m USING life_areas a
-          WHERE m.id = ANY($1::int[]) AND a.id = m.area_id AND a.user_id = $2
-            AND NOT EXISTS (SELECT 1 FROM life_metric_values v WHERE v.metric_id = m.id)`,
+          WHERE m.id = ANY($1::int[]) AND a.id = m.area_id AND a.user_id = $2 AND NOT (${HOLDS_OR_READ_SQL})`,
         [dto.metricIds, userId],
       )) as [unknown[], number];
       const [{ keptLogs }] = (await manager.query(
         `SELECT COUNT(*)::int AS "keptLogs" FROM life_logs l JOIN life_areas a ON a.id = l.area_id
-          WHERE l.id = ANY($1::int[]) AND a.user_id = $2 AND EXISTS (SELECT 1 FROM life_log_items i WHERE i.log_id = l.id)`,
+          WHERE l.id = ANY($1::int[]) AND a.user_id = $2 AND (${HOLDS_OR_FEEDS_SQL})`,
         [dto.logIds, userId],
       )) as { keptLogs: number }[];
       const [, removedLogs] = (await manager.query(
         `DELETE FROM life_logs l USING life_areas a
-          WHERE l.id = ANY($1::int[]) AND a.id = l.area_id AND a.user_id = $2
-            AND NOT EXISTS (SELECT 1 FROM life_log_items i WHERE i.log_id = l.id)`,
+          WHERE l.id = ANY($1::int[]) AND a.id = l.area_id AND a.user_id = $2 AND NOT (${HOLDS_OR_FEEDS_SQL})`,
         [dto.logIds, userId],
       )) as [unknown[], number];
       const [, removedSubAreas] = (await manager.query(
@@ -312,4 +343,39 @@ async function addLogs(manager: EntityManager, areaId: number, logs: LifeTemplat
     })));
     result.logIds.push(created.id);
   }
+}
+
+/**
+ * Adds a template's log metric once every chosen area has its logs: it reads the writer's log of the template's names
+ * (its area's, the log's and the field's, ignoring case), wherever it came from. Without that log (its area was not
+ * chosen, or the writer renamed it) it is a number of the same unit, typed in, which the writer can feed from a log later.
+ */
+async function addLogMetric(manager: EntityManager, userId: number, { areaId, subAreaId, position, draft }: PendingLogMetric): Promise<LifeMetric> {
+  const source = draft.log;
+  const [found] = source
+    ? (await manager.query(
+      `SELECT l.id AS "logId", f.id AS "fieldId", f.type AS "fieldType"
+         FROM life_logs l JOIN life_areas a ON a.id = l.area_id
+         LEFT JOIN life_log_fields f ON f.log_id = l.id AND lower(f.name) = lower($4)
+        WHERE a.user_id = $1 AND lower(a.name) = lower($2) AND lower(l.name) = lower($3)
+        ORDER BY l.archived_at NULLS FIRST, l.id LIMIT 1`,
+      [userId, source.area, source.log, source.field ?? ''],
+    )) as { logId: number; fieldId: number | null; fieldType: string | null }[]
+    : [];
+  const summed = found && (source?.field === null || (found.fieldId !== null && SUMMED_FIELD_TYPES.includes(found.fieldType ?? '')));
+  const metrics = manager.getRepository(LifeMetric);
+  return metrics.save(metrics.create({
+    areaId,
+    subAreaId,
+    name: draft.name,
+    helpText: summed ? draft.helpText : null,
+    frequency: draft.frequency,
+    direction: draft.direction,
+    ...storedDefinition(resolveDefinition(null, { type: summed ? 'log' : 'number', unit: draft.unit ?? null })),
+    logId: summed ? found.logId : null,
+    logFieldId: summed && source?.field !== null ? found.fieldId : null,
+    checkIn: !summed,
+    position,
+    archivedAt: null,
+  }));
 }

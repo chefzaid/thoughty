@@ -333,13 +333,53 @@ const article: HelpArticle = {
       paragraphs: [
         'Un indicateur calculé trouve ses valeurs à partir des indicateurs qu’il lit, sur chaque période où l’un d’eux a une valeur : vous ne les saisissez jamais, et elles changent dès qu’une valeur lue change. Elles s’affichent grisées dans la grille, comptent dans les scores et les graphiques comme tout nombre, et le point ne les demande jamais.',
         'Une période sans valeur, ou sans objet, ne donne pas de valeur, sauf dans sum, average, min, max, count et last, qui la laissent de côté ; une division par zéro n’en donne pas non plus.',
-        'Une formule lit les indicateurs de son domaine. Un indicateur lu par une formule garde son type et sa fréquence, et ne peut pas être supprimé, tant que la formule le lit ; et une formule ne se lit jamais elle-même, même à travers une autre. L’exemple complet et Finances : l’essentiel ont des formules : masse maigre, variation de poids, taux d’épargne, épargne de l’année et patrimoine net.',
+        'Une formule lit les indicateurs de tous vos domaines (voir plus bas). Un indicateur lu par une formule garde son type, sa fréquence et sa synthèse, et ne peut pas être supprimé, tant que la formule le lit ; et une formule ne se lit jamais elle-même, même à travers une autre. L’exemple complet et Finances : l’essentiel ont des formules : masse maigre, variation de poids, taux d’épargne, épargne de l’année et patrimoine net.',
       ],
       screenshot: {
         id: 'life-tracking-calculated',
         alt: 'Les grilles d’un domaine Finances : Revenus et Épargne saisis chaque mois de janvier à mai, puis Taux d’épargne (%), grisé et coloré, calculé à partir d’eux : 15,79, 14,29, 17,5, 17,5 et 18,33.',
         caption: 'Les valeurs d’une formule suivent celles qu’elle lit.',
       },
+    },
+    {
+      heading: 'Synthétiser les valeurs de chaque jour et de chaque semaine',
+      steps: [
+        'Modifiez un indicateur suivi chaque jour ou chaque semaine qui tient des nombres (ou ajoutez-en un), et choisissez comment ses valeurs se cumulent sous **Synthèse par mois et par année** : **Moyenne**, **Somme**, **La plus basse**, **La plus haute**, **La dernière** ou **Nombre de valeurs**.',
+        'Enregistrez : la page du domaine montre la synthèse par mois dans une grille à elle, et par année parmi les indicateurs annuels, en lecture seule, grisée et notée comme tout indicateur.',
+      ],
+      screenshot: {
+        id: 'life-tracking-rollup',
+        alt: 'La grille Pas : somme par mois d’un domaine Santé pour 2026, grisée : 242025 en janvier, 228210 en février, 268190 en mars, 266475 en avril et 120130 en mai jusqu’ici, les mois suivants vides.',
+        caption: 'Chaque mois additionne les jours qu’il contient.',
+      },
+      paragraphs: [
+        'Une semaine compte dans le mois et l’année de son quatrième jour, comme les grilles la comptent. Un mois sans valeur n’en a pas, sauf un nombre de valeurs, qui vaut zéro.',
+        'Une formule suivie moins souvent lit seul un indicateur qui a une synthèse, comme sa synthèse de la période : `[Pas] / 1000` dans une formule mensuelle donne les pas du mois en milliers. Tant qu’une formule le lit ainsi, l’indicateur garde sa synthèse.',
+      ],
+    },
+    {
+      heading: 'Alimenter un indicateur par un carnet',
+      steps: [
+        'Ajoutez un indicateur à n’importe quel domaine et choisissez le type **Alimenté par un carnet**, avec la fréquence de son décompte.',
+        'Sous **Carnet**, choisissez l’un de vos carnets, de ce domaine ou d’un autre (celui d’un autre domaine est nommé après lui, comme Voyages › Séjours). Sous **Pour chaque période**, gardez **Compter les éléments** ou additionnez l’un de ses champs nombre ou montant.',
+        'Enregistrez : chaque période montre combien d’éléments du carnet y ont commencé, ou la somme de leur champ, parmi les éléments faits ou en cours.',
+      ],
+      screenshot: {
+        id: 'life-tracking-log-metric',
+        alt: 'La grille annuelle d’un domaine Finances : Voyages (€) vaut 1150 en 2024, saisi à la main, puis 2020 en 2025 et 420 en 2026, grisés, additionnés depuis les Dépenses du carnet Séjours de Voyages, comme le dit la légende en dessous.',
+        caption: 'Une année avec des séjours additionne leurs dépenses.',
+      },
+      paragraphs: [
+        'Les envies, les projets, les éléments abandonnés et ceux sans jour sont laissés de côté. Une période sans élément dans le carnet prend une valeur que vous saisissez, comme une année d’avant le carnet ; le point ne demande jamais un indicateur alimenté par un carnet.',
+        'Un carnet, ou un champ, qui alimente un indicateur reste tant que l’indicateur le lit. Dans l’exemple complet, les Voyages et l’Équipement annuels de Finances sont alimentés par les carnets Séjours et Achats, quand vous les ajoutez avec Voyages et Biens.',
+      ],
+    },
+    {
+      heading: 'Lire les indicateurs d’un autre domaine dans une formule',
+      paragraphs: [
+        'Une formule lit les indicateurs de n’importe lequel de vos domaines : nommez celui d’un autre domaine après son domaine, comme `[Finances › Épargne] / [Pas]`, ou tapez [ pour les lister, ceux du domaine d’abord.',
+        'Ses valeurs sont calculées sur la page du domaine à partir de ce qu’elle lit, où que ce soit. Un domaine dont une formule d’un autre domaine lit les indicateurs, ou dont les carnets alimentent l’indicateur d’un autre domaine, ne peut pas être supprimé tant qu’ils le lisent ; et aucune formule ne se lit elle-même, même à travers d’autres domaines.',
+      ],
     },
     {
       heading: 'Afficher les entrées d’un domaine',

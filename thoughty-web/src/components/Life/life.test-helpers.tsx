@@ -54,6 +54,9 @@ export const metric = (overrides: Partial<LifeMetric> = {}): LifeMetric => ({
   counterPersonIds: [],
   counterGroups: [],
   formula: null,
+  rollup: null,
+  logId: null,
+  logFieldId: null,
   archived: false,
   valueCount: 0,
   ...overrides,
@@ -88,6 +91,8 @@ export function lifeServiceMock() {
     updateMetric: vi.fn(),
     deleteMetric: vi.fn(),
     values: vi.fn(),
+    /** Every metric and log of every area (slice 10): none unless a test says otherwise. */
+    inputs: vi.fn().mockResolvedValue(ok({ metrics: [], logs: [] })),
     setValue: vi.fn(),
     clearValue: vi.fn(),
     templates: vi.fn(),
@@ -131,7 +136,7 @@ export function lifeServiceMock() {
 }
 
 const templateMetric = (overrides: Partial<LifeTemplateMetric> & Pick<LifeTemplateMetric, 'key' | 'name'>): LifeTemplateMetric => ({
-  helpText: null, subArea: null, type: 'rating', frequency: 'month', direction: 'higher', minValue: 1, maxValue: 5, unit: null, labels: [], scale: null, formula: null, inputs: [], ...overrides,
+  helpText: null, subArea: null, type: 'rating', frequency: 'month', direction: 'higher', minValue: 1, maxValue: 5, unit: null, labels: [], scale: null, formula: null, inputs: [], log: null, ...overrides,
 });
 
 /** A small catalogue of templates: Life (Happiness, and Outlook's General) and Work (Stress, Pay, and a Projects log), with two templates. */

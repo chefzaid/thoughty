@@ -6,6 +6,7 @@ import { RequireFeature } from '@/common/feature-flags';
 import {
   CreateLifeMetricDto,
   LifeAreaDetailResponseDto,
+  LifeInputsResponseDto,
   LifeMetricResponseDto,
   LifeMetricSuccessionResponseDto,
   LifeValueListResponseDto,
@@ -15,14 +16,16 @@ import {
   SucceedLifeMetricDto,
   UpdateLifeMetricDto,
 } from './dto';
+import { LifeLogsService } from './life-logs.service';
 import { LifeMetricsService } from './life-metrics.service';
 import { LifeValuesService } from './life-values.service';
 
 const AREA_NOT_FOUND = 'Life area not found (`LIFE_AREA_NOT_FOUND`)';
 const METRIC_NOT_FOUND = 'Metric not found (`LIFE_METRIC_NOT_FOUND`)';
 const DATES_INVALID = 'dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`)';
-const DATE_LINKS_NOT_FOUND = 'a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)';
-const FORMULA_INVALID = 'a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`)';
+const DATE_LINKS_NOT_FOUND = 'a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`), life era (`LIFE_ERA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`)';
+const FORMULA_INVALID = 'a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), '
+  + 'a log metric without a log, or summing a field of another log or type (`LIFE_LOG_FEED_INVALID`)';
 const PERIOD = { name: 'period', type: String, example: '2026-03', description: '`YYYY-MM` for a monthly metric, `YYYY` for a yearly one, 1900 to 2100' };
 
 @ApiTags('Life ERP')
@@ -33,7 +36,15 @@ export class LifeMetricsController {
   constructor(
     private readonly metrics: LifeMetricsService,
     private readonly values: LifeValuesService,
+    private readonly logs: LifeLogsService,
   ) {}
+
+  @Get('inputs')
+  @ApiOperation({ summary: 'Every metric and log of every area, for formulas and log metrics to read across areas' })
+  @ApiResponse({ status: 200, description: 'The metrics and logs', type: LifeInputsResponseDto })
+  async inputs(@CurrentUser() user: AuthenticatedUser): Promise<LifeInputsResponseDto> {
+    return { metrics: await this.metrics.listAll(user.userId), logs: await this.logs.listAll(user.userId) };
+  }
 
   @Post('areas/:id/metrics')
   @ApiOperation({ summary: 'Add a metric to an area, last in its order' })
@@ -65,7 +76,9 @@ export class LifeMetricsController {
   }
 
   @Get('areas/:id/values')
-  @ApiOperation({ summary: 'Every value of an area’s metrics' })
+  @ApiOperation({
+    summary: 'Every value of an area’s metrics, with those of the other areas’ metrics its formulas read (directly or through other formulas)',
+  })
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'The values', type: LifeValueListResponseDto })
   @ApiResponse({ status: 404, description: AREA_NOT_FOUND })
@@ -82,7 +95,7 @@ export class LifeMetricsController {
   @ApiResponse({
     status: 409,
     description: 'A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), '
-      + 'some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a formula reads it, which keeps its type and frequency (`LIFE_METRIC_USED_IN_FORMULA`)',
+      + 'some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a formula reads it, which keeps its type, frequency and roll-up (`LIFE_METRIC_USED_IN_FORMULA`)',
   })
   update(
     @CurrentUser() user: AuthenticatedUser,
@@ -127,7 +140,7 @@ export class LifeMetricsController {
   @ApiResponse({ status: 200, description: 'The value recorded', type: LifeValueResponseDto })
   @ApiResponse({ status: 400, description: 'A period of another shape (`LIFE_PERIOD_INVALID`) or a value off the scale or range (`LIFE_VALUE_OUT_OF_RANGE`)' })
   @ApiResponse({ status: 404, description: METRIC_NOT_FOUND })
-  @ApiResponse({ status: 409, description: 'The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`) or, for a counter, a period with entries (`LIFE_COUNTER_COUNTED`)' })
+  @ApiResponse({ status: 409, description: 'The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`), for a counter a period with entries (`LIFE_COUNTER_COUNTED`), or for a log metric a period its log feeds (`LIFE_LOG_FED`)' })
   setValue(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseIntPipe) id: number,

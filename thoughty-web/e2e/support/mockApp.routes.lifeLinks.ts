@@ -188,7 +188,8 @@ function mockCheckIn({ state }: RouteContext, today: string): Schemas['LifeCheck
     .sort((left, right) => (order.get(left.areaId) ?? 0) - (order.get(right.areaId) ?? 0) || left.position - right.position || left.id - right.id);
   const ids = new Set(metrics.map((metric) => metric.id));
   const detail = (metric: (typeof metrics)[number]) => ({
-    startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, ...metric,
+    startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null,
+    rollup: null, logId: null, logFieldId: null, ...metric,
     valueCount: state.life.values.filter((value) => value.metricId === metric.id).length, replacedByMetricId: null,
   });
   return {

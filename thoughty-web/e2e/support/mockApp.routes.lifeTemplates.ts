@@ -26,6 +26,7 @@ interface TemplatesDocument {
     metrics: Array<{
       key: string; subArea?: string; type: Schemas['LifeMetricResponseDto']['type']; frequency: Schemas['LifeMetricResponseDto']['frequency']; direction: 'higher' | 'lower' | 'neutral';
       scale?: string; options?: string; min?: number; max?: number; unit?: string; name: Localized; help?: Localized; formula?: string;
+      log?: { area: string; log: string; field?: string };
     }>;
     logs?: Array<{
       key: string; icon: string; name: Localized;
@@ -71,6 +72,7 @@ export function mockLifeTemplates(language: Language): Catalog {
           scale: scale?.name[language] ?? null,
           formula: metric.formula?.replaceAll(FORMULA_KEY, (_match, key: string) => `[${(area.metrics.find((item) => item.key === key)?.name[language] ?? key).replaceAll(']', ']]')}]`) ?? null,
           inputs: [...new Set([...(metric.formula ?? '').matchAll(FORMULA_KEY)].map((match) => match[1]!))],
+          log: metric.log ? logSourceOf(document, metric.log, language) : null,
         };
       }),
       logs: (area.logs ?? []).map((log) => ({
@@ -100,6 +102,14 @@ export function mockLifeTemplates(language: Language): Catalog {
   return catalog;
 }
 
+/** A log metric's log by its names in one language (slice 10). */
+function logSourceOf(document: TemplatesDocument, source: { area: string; log: string; field?: string }, language: Language) {
+  const area = document.areas.find((item) => item.key === source.area);
+  const log = area?.logs?.find((item) => item.key === source.log);
+  const field = log?.fields.find((item) => item.key === source.field);
+  return { area: area?.name[language] ?? source.area, log: log?.name[language] ?? source.log, field: source.field ? field?.name[language] ?? source.field : null };
+}
+
 const sameName = (left: string, right: string) => left.toLowerCase() === right.toLowerCase();
 const nextId = (items: readonly { id: number }[]) => Math.max(0, ...items.map((item) => item.id)) + 1;
 const nextPosition = (items: readonly { position: number }[]) => Math.max(-1, ...items.map((item) => item.position)) + 1;
@@ -127,6 +137,8 @@ function applyTemplate(life: MockLifeState, body: Schemas['ApplyLifeTemplateDto'
     return created;
   };
   const now = new Date().toISOString();
+  // Log metrics come last, once every chosen area has its logs (slice 10)
+  const fedLater: { metric: MockLifeMetric; source: { area: string; log: string; field: string | null } | null }[] = [];
   for (const area of chosen) {
     const choices = body.areas.filter((choice) => choice.key === area.key);
     let target = life.areas.find((item) => sameName(item.name, area.name));
@@ -176,6 +188,10 @@ function applyTemplate(life: MockLifeState, body: Schemas['ApplyLifeTemplateDto'
         formula: 'formula' in draft && draft.formula ? mockStoredFormula(life, areaId, draft.formula) : null,
         checkIn: draft.type !== 'formula',
       };
+      if (draft.type === 'log') {
+        fedLater.push({ metric, source: 'log' in draft ? draft.log : null });
+        continue;
+      }
       life.metrics.push(metric);
       result.metricIds.push(metric.id);
     }
@@ -193,6 +209,19 @@ function applyTemplate(life: MockLifeState, body: Schemas['ApplyLifeTemplateDto'
       }
       result.logIds.push(created.id);
     }
+  }
+  for (const { metric: pending, source } of fedLater) {
+    // The writer's log of the template's names, wherever it came from, or a number typed in without it
+    const area = life.areas.find((item) => sameName(item.name, source?.area ?? ''));
+    const log = life.logs.find((item) => item.areaId === area?.id && sameName(item.name, source?.log ?? ''));
+    const field = life.logFields.find((item) => item.logId === log?.id && sameName(item.name, source?.field ?? ''));
+    const fed = Boolean(log && (!source?.field || field));
+    const metric: MockLifeMetric = {
+      ...pending, id: nextId(life.metrics), type: fed ? 'log' : 'number', helpText: fed ? pending.helpText : null, minValue: null, maxValue: null,
+      logId: fed ? log!.id : null, logFieldId: fed && source?.field ? field!.id : null, checkIn: !fed,
+    };
+    life.metrics.push(metric);
+    result.metricIds.push(metric.id);
   }
   return result;
 }

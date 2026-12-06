@@ -17,7 +17,10 @@ interface DownloadQueryRunner {
  * Since slice 8, a counter carries what it counts (`counterTags`, `counterPersonIds`, `counterGroups`) and only the counts
  * typed by hand in its `values` (the counted ones come from the entries), and a log item the entries written about it
  * (`notes`: `entryId`). Since slice 9, a formula carries its `formula`, the metrics it reads named by their ids in braces
- * (`{12}`), and no `values`: they are worked out from the metrics it reads (ADR 0031).
+ * (`{12}`), and no `values`: they are worked out from the metrics it reads (ADR 0031). Since slice 10, a metric carries
+ * its `rollup` (a daily or weekly one's roll-up into months and years, worked out, not kept), a formula may read metrics
+ * of other areas (all in this download), and a log metric carries the log and field it reads (`logId`, `logFieldId`,
+ * a log and a field of this download) and only the values typed by hand in its `values` (the fed ones come from the log).
  */
 export async function collectLifeErpForDownload(runner: DownloadQueryRunner, userId: number) {
   return (await runner.query(
@@ -34,7 +37,7 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
                       'startsOn', to_char(m.starts_on, 'YYYY-MM-DD'), 'endsOn', to_char(m.ends_on, 'YYYY-MM-DD'), 'eraId', m.era_id,
                       'replacesMetricId', m.replaces_metric_id, 'checkIn', m.check_in,
                       'counterTags', m.counter_tags, 'counterPersonIds', m.counter_person_ids, 'counterGroups', m.counter_groups,
-                      'formula', m.formula,
+                      'formula', m.formula, 'rollup', m.rollup, 'logId', m.log_id, 'logFieldId', m.log_field_id,
                       'createdAt', m.created_at, 'updatedAt', m.updated_at,
                       'notes', (SELECT COALESCE(json_agg(json_build_object(
                                          'periodStart', to_char(n.period_start, 'YYYY-MM-DD'), 'entryId', n.entry_id, 'createdAt', n.created_at)

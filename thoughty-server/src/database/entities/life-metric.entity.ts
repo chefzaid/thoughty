@@ -5,15 +5,22 @@ import { LifeSubArea } from './life-sub-area.entity';
 /**
  * What a metric records (ADR 0029). The database takes every type the epic plans for; the API offers those built so
  * far: a rating on a scale, a number with a unit, a duration, yes or no, a choice from the writer's list, how often
- * (Never to Many), a trend (`--` to `++`), a text, a counter of the entries carrying a tag or mentioning someone, and a formula calculated from
- * the area's other metrics.
+ * (Never to Many), a trend (`--` to `++`), a text, a counter of the entries carrying a tag or mentioning someone, a formula calculated from
+ * other metrics, and a metric fed by a log (its items counted, or a field of theirs summed, in each period).
  */
-export const LIFE_METRIC_TYPES = ['rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter', 'formula'] as const;
+export const LIFE_METRIC_TYPES = ['rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter', 'formula', 'log'] as const;
 export type LifeMetricType = (typeof LIFE_METRIC_TYPES)[number];
 
 /** How often a metric is recorded: one value per day, week, month, quarter or year. */
 export const LIFE_METRIC_FREQUENCIES = ['day', 'week', 'month', 'quarter', 'year'] as const;
 export type LifeMetricFrequency = (typeof LIFE_METRIC_FREQUENCIES)[number];
+
+/**
+ * How a daily or weekly metric's values roll up into each month and year (ADR 0029 › Roll-ups): their average, sum,
+ * lowest, highest, latest, or how many periods hold one.
+ */
+export const LIFE_METRIC_ROLLUPS = ['average', 'sum', 'min', 'max', 'last', 'count'] as const;
+export type LifeMetricRollup = (typeof LIFE_METRIC_ROLLUPS)[number];
 
 /** Whether a higher value is better, worse, or neither (a weight, a count of trips). */
 export const LIFE_METRIC_DIRECTIONS = ['higher', 'lower', 'neutral'] as const;
@@ -118,7 +125,19 @@ export class LifeMetric {
   @Column({ type: 'varchar', length: 1000, nullable: true })
   formula: string | null;
 
-  /** Whether the periodic check-in asks for it; on unless the writer turns it off. Never for a counter or a formula. */
+  /** How a daily or weekly metric's values roll up into months and years; null for none, and always for the others. */
+  @Column({ type: 'varchar', length: 10, nullable: true })
+  rollup: LifeMetricRollup | null;
+
+  /** A log metric's log, in any of the writer's areas: its items feed the metric's periods. Null for the other types. */
+  @Column({ name: 'log_id', type: 'integer', nullable: true })
+  logId: number | null;
+
+  /** The number or amount field of `logId` a log metric sums; null to count the items (and for the other types). */
+  @Column({ name: 'log_field_id', type: 'integer', nullable: true })
+  logFieldId: number | null;
+
+  /** Whether the periodic check-in asks for it; on unless the writer turns it off. Never for a counter, a formula or a log metric. */
   @Column({ name: 'check_in', type: 'boolean', default: true })
   checkIn: boolean;
 

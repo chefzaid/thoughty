@@ -24367,6 +24367,9 @@
                       "counterPersonIds": [],
                       "counterGroups": [],
                       "formula": null,
+                      "rollup": null,
+                      "logId": null,
+                      "logFieldId": null,
                       "archived": false,
                       "valueCount": 24
                     }
@@ -24602,6 +24605,22 @@
                   "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
                   "error": "Not Found",
                   "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A formula of another area reads one of its metrics (`LIFE_METRIC_USED_IN_FORMULA`), or one of its logs feeds a metric of another area (`LIFE_LOG_FEEDS_METRIC`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "A formula of another area reads one of its metrics (`LIFE_METRIC_USED_IN_FORMULA`), or one of its logs feeds a metric of another area (`LIFE_LOG_FEEDS_METRIC`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
                 }
               }
             }
@@ -24925,6 +24944,118 @@
         ]
       }
     },
+    "/api/life/inputs": {
+      "get": {
+        "operationId": "LifeMetricsController_inputs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The metrics and logs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeInputsResponseDto"
+                },
+                "example": {
+                  "metrics": [
+                    {
+                      "id": 12,
+                      "areaId": 3,
+                      "subAreaId": 7,
+                      "name": "Happiness",
+                      "helpText": "5 = a great month",
+                      "type": "rating",
+                      "frequency": "month",
+                      "direction": "higher",
+                      "minValue": 1,
+                      "maxValue": 5,
+                      "unit": null,
+                      "labels": [
+                        {
+                          "value": 5,
+                          "label": "Excellent"
+                        }
+                      ],
+                      "scaleId": null,
+                      "startsOn": "2019-03-01",
+                      "endsOn": null,
+                      "eraId": null,
+                      "replacesMetricId": null,
+                      "replacedByMetricId": null,
+                      "position": 0,
+                      "checkIn": true,
+                      "counterTags": [],
+                      "counterPersonIds": [],
+                      "counterGroups": [],
+                      "formula": null,
+                      "rollup": null,
+                      "logId": null,
+                      "logFieldId": null,
+                      "archived": false,
+                      "valueCount": 24
+                    }
+                  ],
+                  "logs": [
+                    {
+                      "id": 4,
+                      "areaId": 3,
+                      "name": "Trips",
+                      "icon": "✈️",
+                      "position": 0,
+                      "archived": false,
+                      "itemCount": 12,
+                      "fields": [
+                        {
+                          "id": 31,
+                          "logId": 4,
+                          "name": "Country",
+                          "type": "text",
+                          "minValue": null,
+                          "maxValue": null,
+                          "unit": null,
+                          "labels": [
+                            {
+                              "value": 5,
+                              "label": "Excellent"
+                            }
+                          ],
+                          "position": 0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Every metric and log of every area, for formulas and log metrics to read across areas",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
     "/api/life/areas/{id}/metrics": {
       "post": {
         "operationId": "LifeMetricsController_create",
@@ -24975,7 +25106,10 @@
                 "counterGroups": [
                   "Family"
                 ],
-                "formula": "ratio({14}, {12}) * 100"
+                "formula": "ratio({14}, {12}) * 100",
+                "rollup": "average",
+                "logId": 4,
+                "logFieldId": 9
               }
             }
           }
@@ -25018,6 +25152,9 @@
                   "counterPersonIds": [],
                   "counterGroups": [],
                   "formula": null,
+                  "rollup": null,
+                  "logId": null,
+                  "logFieldId": null,
                   "archived": false,
                   "valueCount": 24
                 }
@@ -25025,7 +25162,7 @@
             }
           },
           "400": {
-            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), a log metric without a log, or summing a field of another log or type (`LIFE_LOG_FEED_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25033,7 +25170,7 @@
                 },
                 "example": {
                   "statusCode": 400,
-                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), a log metric without a log, or summing a field of another log or type (`LIFE_LOG_FEED_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
                   "error": "Bad Request",
                   "code": "VALIDATION_FAILED"
                 }
@@ -25041,7 +25178,7 @@
             }
           },
           "404": {
-            "description": "Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)",
+            "description": "Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`), life era (`LIFE_ERA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25049,7 +25186,7 @@
                 },
                 "example": {
                   "statusCode": 404,
-                  "message": "Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)",
+                  "message": "Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`), life era (`LIFE_ERA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`)",
                   "error": "Not Found",
                   "code": "NOT_FOUND"
                 }
@@ -25197,6 +25334,9 @@
                       "counterPersonIds": [],
                       "counterGroups": [],
                       "formula": null,
+                      "rollup": null,
+                      "logId": null,
+                      "logFieldId": null,
                       "archived": false,
                       "valueCount": 24
                     }
@@ -25343,7 +25483,7 @@
             "bearer": []
           }
         ],
-        "summary": "Every value of an area’s metrics",
+        "summary": "Every value of an area’s metrics, with those of the other areas’ metrics its formulas read (directly or through other formulas)",
         "tags": [
           "Life ERP"
         ]
@@ -25400,6 +25540,9 @@
                   "Family"
                 ],
                 "formula": "ratio({14}, {12}) * 100",
+                "rollup": "average",
+                "logId": 4,
+                "logFieldId": 9,
                 "archived": true
               }
             }
@@ -25443,6 +25586,9 @@
                   "counterPersonIds": [],
                   "counterGroups": [],
                   "formula": null,
+                  "rollup": null,
+                  "logId": null,
+                  "logFieldId": null,
                   "archived": false,
                   "valueCount": 24
                 }
@@ -25450,7 +25596,7 @@
             }
           },
           "400": {
-            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`)",
+            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), a log metric without a log, or summing a field of another log or type (`LIFE_LOG_FEED_INVALID`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25458,7 +25604,7 @@
                 },
                 "example": {
                   "statusCode": 400,
-                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`)",
+                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), a log metric without a log, or summing a field of another log or type (`LIFE_LOG_FEED_INVALID`)",
                   "error": "Bad Request",
                   "code": "VALIDATION_FAILED"
                 }
@@ -25466,7 +25612,7 @@
             }
           },
           "404": {
-            "description": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)",
+            "description": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`), life era (`LIFE_ERA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25474,7 +25620,7 @@
                 },
                 "example": {
                   "statusCode": 404,
-                  "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)",
+                  "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`), life era (`LIFE_ERA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`)",
                   "error": "Not Found",
                   "code": "NOT_FOUND"
                 }
@@ -25482,7 +25628,7 @@
             }
           },
           "409": {
-            "description": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a formula reads it, which keeps its type and frequency (`LIFE_METRIC_USED_IN_FORMULA`)",
+            "description": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a formula reads it, which keeps its type, frequency and roll-up (`LIFE_METRIC_USED_IN_FORMULA`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25490,7 +25636,7 @@
                 },
                 "example": {
                   "statusCode": 409,
-                  "message": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a formula reads it, which keeps its type and frequency (`LIFE_METRIC_USED_IN_FORMULA`)",
+                  "message": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a formula reads it, which keeps its type, frequency and roll-up (`LIFE_METRIC_USED_IN_FORMULA`)",
                   "error": "Conflict",
                   "code": "CONFLICT"
                 }
@@ -25659,6 +25805,9 @@
                   "Family"
                 ],
                 "formula": "ratio({14}, {12}) * 100",
+                "rollup": "average",
+                "logId": 4,
+                "logFieldId": 9,
                 "startsOn": "2019-03-01"
               }
             }
@@ -25703,6 +25852,9 @@
                     "counterPersonIds": [],
                     "counterGroups": [],
                     "formula": null,
+                    "rollup": null,
+                    "logId": null,
+                    "logFieldId": null,
                     "archived": false,
                     "valueCount": 24
                   },
@@ -25736,6 +25888,9 @@
                     "counterPersonIds": [],
                     "counterGroups": [],
                     "formula": null,
+                    "rollup": null,
+                    "logId": null,
+                    "logFieldId": null,
                     "archived": false,
                     "valueCount": 24
                   }
@@ -25744,7 +25899,7 @@
             }
           },
           "400": {
-            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+            "description": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), a log metric without a log, or summing a field of another log or type (`LIFE_LOG_FEED_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25752,7 +25907,7 @@
                 },
                 "example": {
                   "statusCode": 400,
-                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+                  "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), a log metric without a log, or summing a field of another log or type (`LIFE_LOG_FEED_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
                   "error": "Bad Request",
                   "code": "VALIDATION_FAILED"
                 }
@@ -25760,7 +25915,7 @@
             }
           },
           "404": {
-            "description": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)",
+            "description": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`), life era (`LIFE_ERA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25768,7 +25923,7 @@
                 },
                 "example": {
                   "statusCode": 404,
-                  "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)",
+                  "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`), life era (`LIFE_ERA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`)",
                   "error": "Not Found",
                   "code": "NOT_FOUND"
                 }
@@ -25909,7 +26064,7 @@
             }
           },
           "409": {
-            "description": "The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`) or, for a counter, a period with entries (`LIFE_COUNTER_COUNTED`)",
+            "description": "The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`), for a counter a period with entries (`LIFE_COUNTER_COUNTED`), or for a log metric a period its log feeds (`LIFE_LOG_FED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25917,7 +26072,7 @@
                 },
                 "example": {
                   "statusCode": 409,
-                  "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`) or, for a counter, a period with entries (`LIFE_COUNTER_COUNTED`)",
+                  "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`), for a counter a period with entries (`LIFE_COUNTER_COUNTED`), or for a log metric a period its log feeds (`LIFE_LOG_FED`)",
                   "error": "Conflict",
                   "code": "CONFLICT"
                 }
@@ -26497,7 +26652,12 @@
                           ],
                           "scale": "Quality",
                           "formula": "ratio([Savings], [Income]) * 100",
-                          "inputs": []
+                          "inputs": [],
+                          "log": {
+                            "area": "Travels",
+                            "log": "Trips",
+                            "field": "Expenses"
+                          }
                         }
                       ],
                       "logs": [
@@ -27192,6 +27352,22 @@
               }
             }
           },
+          "409": {
+            "description": "The log feeds a metric (`LIFE_LOG_FEEDS_METRIC`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "The log feeds a metric (`LIFE_LOG_FEEDS_METRIC`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
+                }
+              }
+            }
+          },
           "503": {
             "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
             "content": {
@@ -27455,7 +27631,7 @@
             }
           },
           "409": {
-            "description": "The log has a field of this name (`LIFE_LOG_FIELD_NAME_TAKEN`), items fill it so its type stays (`LIFE_LOG_FIELD_HAS_VALUES`), or values fall outside the new range or options (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)",
+            "description": "The log has a field of this name (`LIFE_LOG_FIELD_NAME_TAKEN`), items fill it so its type stays (`LIFE_LOG_FIELD_HAS_VALUES`), values fall outside the new range or options (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a metric sums it so it stays a number or an amount (`LIFE_LOG_FEEDS_METRIC`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -27463,7 +27639,7 @@
                 },
                 "example": {
                   "statusCode": 409,
-                  "message": "The log has a field of this name (`LIFE_LOG_FIELD_NAME_TAKEN`), items fill it so its type stays (`LIFE_LOG_FIELD_HAS_VALUES`), or values fall outside the new range or options (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)",
+                  "message": "The log has a field of this name (`LIFE_LOG_FIELD_NAME_TAKEN`), items fill it so its type stays (`LIFE_LOG_FIELD_HAS_VALUES`), values fall outside the new range or options (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a metric sums it so it stays a number or an amount (`LIFE_LOG_FEEDS_METRIC`)",
                   "error": "Conflict",
                   "code": "CONFLICT"
                 }
@@ -27535,6 +27711,22 @@
                   "message": "Log field not found (`LIFE_LOG_FIELD_NOT_FOUND`)",
                   "error": "Not Found",
                   "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A metric sums the field (`LIFE_LOG_FEEDS_METRIC`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "A metric sums the field (`LIFE_LOG_FEEDS_METRIC`)",
+                  "error": "Conflict",
+                  "code": "CONFLICT"
                 }
               }
             }
@@ -28594,6 +28786,9 @@
                       "counterPersonIds": [],
                       "counterGroups": [],
                       "formula": null,
+                      "rollup": null,
+                      "logId": null,
+                      "logFieldId": null,
                       "archived": false,
                       "valueCount": 24
                     }
@@ -50996,7 +51191,8 @@
               "trend",
               "text",
               "counter",
-              "formula"
+              "formula",
+              "log"
             ],
             "example": "rating"
           },
@@ -51122,6 +51318,32 @@
             "example": null,
             "description": "A formula’s formula, its references by id (`{12}`); null for the other types"
           },
+          "rollup": {
+            "type": "string",
+            "enum": [
+              "average",
+              "sum",
+              "min",
+              "max",
+              "last",
+              "count"
+            ],
+            "nullable": true,
+            "example": null,
+            "description": "How a daily or weekly metric rolls up into months and years; null for none"
+          },
+          "logId": {
+            "type": "number",
+            "nullable": true,
+            "example": null,
+            "description": "A log metric’s log; null for the other types"
+          },
+          "logFieldId": {
+            "type": "number",
+            "nullable": true,
+            "example": null,
+            "description": "The field a log metric sums; null when it counts the items, and for the other types"
+          },
           "archived": {
             "type": "boolean",
             "example": false
@@ -51157,6 +51379,9 @@
           "counterPersonIds",
           "counterGroups",
           "formula",
+          "rollup",
+          "logId",
+          "logFieldId",
           "archived",
           "valueCount"
         ],
@@ -51190,6 +51415,9 @@
           "counterPersonIds": [],
           "counterGroups": [],
           "formula": null,
+          "rollup": null,
+          "logId": null,
+          "logFieldId": null,
           "archived": false,
           "valueCount": 24
         }
@@ -51304,6 +51532,9 @@
               "counterPersonIds": [],
               "counterGroups": [],
               "formula": null,
+              "rollup": null,
+              "logId": null,
+              "logFieldId": null,
               "archived": false,
               "valueCount": 24
             }
@@ -51435,6 +51666,266 @@
           "name": "Friends"
         }
       },
+      "LifeLogFieldResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 31
+          },
+          "logId": {
+            "type": "number",
+            "example": 4
+          },
+          "name": {
+            "type": "string",
+            "example": "Country"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "rating",
+              "number",
+              "boolean",
+              "choice",
+              "text",
+              "date",
+              "money",
+              "link"
+            ],
+            "example": "text"
+          },
+          "minValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": null
+          },
+          "maxValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": null
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "A number’s unit, or an amount’s currency"
+          },
+          "labels": {
+            "description": "A rating’s words or a choice’s options, by value",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeMetricLabelDto"
+            }
+          },
+          "position": {
+            "type": "number",
+            "example": 0,
+            "description": "Its place in the log, from 0"
+          }
+        },
+        "required": [
+          "id",
+          "logId",
+          "name",
+          "type",
+          "minValue",
+          "maxValue",
+          "unit",
+          "labels",
+          "position"
+        ],
+        "example": {
+          "id": 31,
+          "logId": 4,
+          "name": "Country",
+          "type": "text",
+          "minValue": null,
+          "maxValue": null,
+          "unit": null,
+          "labels": [
+            {
+              "value": 5,
+              "label": "Excellent"
+            }
+          ],
+          "position": 0
+        }
+      },
+      "LifeLogResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 4
+          },
+          "areaId": {
+            "type": "number",
+            "example": 3
+          },
+          "name": {
+            "type": "string",
+            "example": "Trips"
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true,
+            "example": "✈️"
+          },
+          "position": {
+            "type": "number",
+            "example": 0,
+            "description": "Its place in the area, from 0"
+          },
+          "archived": {
+            "type": "boolean",
+            "example": false
+          },
+          "itemCount": {
+            "type": "number",
+            "example": 12,
+            "description": "How many items it holds"
+          },
+          "fields": {
+            "description": "In their order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeLogFieldResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "areaId",
+          "name",
+          "icon",
+          "position",
+          "archived",
+          "itemCount",
+          "fields"
+        ],
+        "example": {
+          "id": 4,
+          "areaId": 3,
+          "name": "Trips",
+          "icon": "✈️",
+          "position": 0,
+          "archived": false,
+          "itemCount": 12,
+          "fields": [
+            {
+              "id": 31,
+              "logId": 4,
+              "name": "Country",
+              "type": "text",
+              "minValue": null,
+              "maxValue": null,
+              "unit": null,
+              "labels": [
+                {
+                  "value": 5,
+                  "label": "Excellent"
+                }
+              ],
+              "position": 0
+            }
+          ]
+        }
+      },
+      "LifeInputsResponseDto": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "description": "Every metric of every area, archived ones included, by area and in the writer’s order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeMetricResponseDto"
+            }
+          },
+          "logs": {
+            "description": "Every log of every area with its fields, archived ones included, by area and in their order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeLogResponseDto"
+            }
+          }
+        },
+        "required": [
+          "metrics",
+          "logs"
+        ],
+        "example": {
+          "metrics": [
+            {
+              "id": 12,
+              "areaId": 3,
+              "subAreaId": 7,
+              "name": "Happiness",
+              "helpText": "5 = a great month",
+              "type": "rating",
+              "frequency": "month",
+              "direction": "higher",
+              "minValue": 1,
+              "maxValue": 5,
+              "unit": null,
+              "labels": [
+                {
+                  "value": 5,
+                  "label": "Excellent"
+                }
+              ],
+              "scaleId": null,
+              "startsOn": "2019-03-01",
+              "endsOn": null,
+              "eraId": null,
+              "replacesMetricId": null,
+              "replacedByMetricId": null,
+              "position": 0,
+              "checkIn": true,
+              "counterTags": [],
+              "counterPersonIds": [],
+              "counterGroups": [],
+              "formula": null,
+              "rollup": null,
+              "logId": null,
+              "logFieldId": null,
+              "archived": false,
+              "valueCount": 24
+            }
+          ],
+          "logs": [
+            {
+              "id": 4,
+              "areaId": 3,
+              "name": "Trips",
+              "icon": "✈️",
+              "position": 0,
+              "archived": false,
+              "itemCount": 12,
+              "fields": [
+                {
+                  "id": 31,
+                  "logId": 4,
+                  "name": "Country",
+                  "type": "text",
+                  "minValue": null,
+                  "maxValue": null,
+                  "unit": null,
+                  "labels": [
+                    {
+                      "value": 5,
+                      "label": "Excellent"
+                    }
+                  ],
+                  "position": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
       "CreateLifeMetricDto": {
         "type": "object",
         "properties": {
@@ -51456,7 +51947,8 @@
               "trend",
               "text",
               "counter",
-              "formula"
+              "formula",
+              "log"
             ],
             "example": "rating"
           },
@@ -51591,6 +52083,32 @@
             "example": "ratio({14}, {12}) * 100",
             "maxLength": 1000,
             "description": "A formula only (ADR 0031): how it is calculated from the area’s other metrics, each named by its id in braces (`{12}`), with numbers, + - * / and parentheses, and sum, average, min, max, count, last, ratio, change, previous, running, round and abs"
+          },
+          "rollup": {
+            "type": "string",
+            "enum": [
+              "average",
+              "sum",
+              "min",
+              "max",
+              "last",
+              "count"
+            ],
+            "nullable": true,
+            "example": "average",
+            "description": "A daily or weekly metric holding numbers only: how its values roll up into each month and year (their average, sum, lowest, highest, latest, or how many periods hold one), which a formula then reads bare; null for none"
+          },
+          "logId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "A log metric only (and needed for one): the log, in any of your areas, whose items done or under way feed it, by the day each began"
+          },
+          "logFieldId": {
+            "type": "number",
+            "nullable": true,
+            "example": 9,
+            "description": "A log metric only: the number or amount field of its log summed in each period; null to count the items"
           }
         },
         "required": [
@@ -51628,7 +52146,10 @@
           "counterGroups": [
             "Family"
           ],
-          "formula": "ratio({14}, {12}) * 100"
+          "formula": "ratio({14}, {12}) * 100",
+          "rollup": "average",
+          "logId": 4,
+          "logFieldId": 9
         }
       },
       "LifeValueResponseDto": {
@@ -51731,7 +52252,8 @@
               "trend",
               "text",
               "counter",
-              "formula"
+              "formula",
+              "log"
             ],
             "example": "rating"
           },
@@ -51867,6 +52389,32 @@
             "maxLength": 1000,
             "description": "A formula only (ADR 0031): how it is calculated from the area’s other metrics, each named by its id in braces (`{12}`), with numbers, + - * / and parentheses, and sum, average, min, max, count, last, ratio, change, previous, running, round and abs"
           },
+          "rollup": {
+            "type": "string",
+            "enum": [
+              "average",
+              "sum",
+              "min",
+              "max",
+              "last",
+              "count"
+            ],
+            "nullable": true,
+            "example": "average",
+            "description": "A daily or weekly metric holding numbers only: how its values roll up into each month and year (their average, sum, lowest, highest, latest, or how many periods hold one), which a formula then reads bare; null for none"
+          },
+          "logId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "A log metric only (and needed for one): the log, in any of your areas, whose items done or under way feed it, by the day each began"
+          },
+          "logFieldId": {
+            "type": "number",
+            "nullable": true,
+            "example": 9,
+            "description": "A log metric only: the number or amount field of its log summed in each period; null to count the items"
+          },
           "archived": {
             "type": "boolean",
             "description": "True archives the metric (its values are kept), false tracks it again"
@@ -51903,6 +52451,9 @@
             "Family"
           ],
           "formula": "ratio({14}, {12}) * 100",
+          "rollup": "average",
+          "logId": 4,
+          "logFieldId": 9,
           "archived": true
         }
       },
@@ -51927,7 +52478,8 @@
               "trend",
               "text",
               "counter",
-              "formula"
+              "formula",
+              "log"
             ],
             "example": "rating"
           },
@@ -52050,6 +52602,32 @@
             "maxLength": 1000,
             "description": "A formula only (ADR 0031): how it is calculated from the area’s other metrics, each named by its id in braces (`{12}`), with numbers, + - * / and parentheses, and sum, average, min, max, count, last, ratio, change, previous, running, round and abs"
           },
+          "rollup": {
+            "type": "string",
+            "enum": [
+              "average",
+              "sum",
+              "min",
+              "max",
+              "last",
+              "count"
+            ],
+            "nullable": true,
+            "example": "average",
+            "description": "A daily or weekly metric holding numbers only: how its values roll up into each month and year (their average, sum, lowest, highest, latest, or how many periods hold one), which a formula then reads bare; null for none"
+          },
+          "logId": {
+            "type": "number",
+            "nullable": true,
+            "example": 4,
+            "description": "A log metric only (and needed for one): the log, in any of your areas, whose items done or under way feed it, by the day each began"
+          },
+          "logFieldId": {
+            "type": "number",
+            "nullable": true,
+            "example": 9,
+            "description": "A log metric only: the number or amount field of its log summed in each period; null to count the items"
+          },
           "startsOn": {
             "type": "string",
             "format": "date",
@@ -52093,6 +52671,9 @@
             "Family"
           ],
           "formula": "ratio({14}, {12}) * 100",
+          "rollup": "average",
+          "logId": 4,
+          "logFieldId": 9,
           "startsOn": "2019-03-01"
         }
       },
@@ -52151,6 +52732,9 @@
             "counterPersonIds": [],
             "counterGroups": [],
             "formula": null,
+            "rollup": null,
+            "logId": null,
+            "logFieldId": null,
             "archived": false,
             "valueCount": 24
           },
@@ -52184,6 +52768,9 @@
             "counterPersonIds": [],
             "counterGroups": [],
             "formula": null,
+            "rollup": null,
+            "logId": null,
+            "logFieldId": null,
             "archived": false,
             "valueCount": 24
           }
@@ -52416,6 +53003,37 @@
           "name": "Outlook"
         }
       },
+      "LifeTemplateMetricLogDto": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "type": "string",
+            "example": "Travels",
+            "description": "The name of the catalogue area holding the log"
+          },
+          "log": {
+            "type": "string",
+            "example": "Trips",
+            "description": "The log’s name"
+          },
+          "field": {
+            "type": "string",
+            "nullable": true,
+            "example": "Expenses",
+            "description": "The number or amount field summed; null to count the items"
+          }
+        },
+        "required": [
+          "area",
+          "log",
+          "field"
+        ],
+        "example": {
+          "area": "Travels",
+          "log": "Trips",
+          "field": "Expenses"
+        }
+      },
       "LifeTemplateMetricDto": {
         "type": "object",
         "properties": {
@@ -52451,7 +53069,8 @@
               "trend",
               "text",
               "counter",
-              "formula"
+              "formula",
+              "log"
             ],
             "example": "rating"
           },
@@ -52519,6 +53138,16 @@
             "items": {
               "type": "string"
             }
+          },
+          "log": {
+            "nullable": true,
+            "description": "A log metric’s log, in this area or another: applying reads the writer’s log of these names (a number they type in, without one); null for the other types",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LifeTemplateMetricLogDto"
+              }
+            ]
           }
         },
         "required": [
@@ -52535,7 +53164,8 @@
           "labels",
           "scale",
           "formula",
-          "inputs"
+          "inputs",
+          "log"
         ],
         "example": {
           "key": "happiness",
@@ -52556,7 +53186,12 @@
           ],
           "scale": "Quality",
           "formula": "ratio([Savings], [Income]) * 100",
-          "inputs": []
+          "inputs": [],
+          "log": {
+            "area": "Travels",
+            "log": "Trips",
+            "field": "Expenses"
+          }
         }
       },
       "LifeTemplateLogFieldDto": {
@@ -52771,7 +53406,12 @@
               ],
               "scale": "Quality",
               "formula": "ratio([Savings], [Income]) * 100",
-              "inputs": []
+              "inputs": [],
+              "log": {
+                "area": "Travels",
+                "log": "Trips",
+                "field": "Expenses"
+              }
             }
           ],
           "logs": [
@@ -52957,7 +53597,12 @@
                   ],
                   "scale": "Quality",
                   "formula": "ratio([Savings], [Income]) * 100",
-                  "inputs": []
+                  "inputs": [],
+                  "log": {
+                    "area": "Travels",
+                    "log": "Trips",
+                    "field": "Expenses"
+                  }
                 }
               ],
               "logs": [
@@ -53385,174 +54030,6 @@
           "removedLogs": 1,
           "keptMetrics": 0,
           "keptLogs": 0
-        }
-      },
-      "LifeLogFieldResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "example": 31
-          },
-          "logId": {
-            "type": "number",
-            "example": 4
-          },
-          "name": {
-            "type": "string",
-            "example": "Country"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "rating",
-              "number",
-              "boolean",
-              "choice",
-              "text",
-              "date",
-              "money",
-              "link"
-            ],
-            "example": "text"
-          },
-          "minValue": {
-            "type": "number",
-            "format": "double",
-            "nullable": true,
-            "example": null
-          },
-          "maxValue": {
-            "type": "number",
-            "format": "double",
-            "nullable": true,
-            "example": null
-          },
-          "unit": {
-            "type": "string",
-            "nullable": true,
-            "example": null,
-            "description": "A number’s unit, or an amount’s currency"
-          },
-          "labels": {
-            "description": "A rating’s words or a choice’s options, by value",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LifeMetricLabelDto"
-            }
-          },
-          "position": {
-            "type": "number",
-            "example": 0,
-            "description": "Its place in the log, from 0"
-          }
-        },
-        "required": [
-          "id",
-          "logId",
-          "name",
-          "type",
-          "minValue",
-          "maxValue",
-          "unit",
-          "labels",
-          "position"
-        ],
-        "example": {
-          "id": 31,
-          "logId": 4,
-          "name": "Country",
-          "type": "text",
-          "minValue": null,
-          "maxValue": null,
-          "unit": null,
-          "labels": [
-            {
-              "value": 5,
-              "label": "Excellent"
-            }
-          ],
-          "position": 0
-        }
-      },
-      "LifeLogResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "example": 4
-          },
-          "areaId": {
-            "type": "number",
-            "example": 3
-          },
-          "name": {
-            "type": "string",
-            "example": "Trips"
-          },
-          "icon": {
-            "type": "string",
-            "nullable": true,
-            "example": "✈️"
-          },
-          "position": {
-            "type": "number",
-            "example": 0,
-            "description": "Its place in the area, from 0"
-          },
-          "archived": {
-            "type": "boolean",
-            "example": false
-          },
-          "itemCount": {
-            "type": "number",
-            "example": 12,
-            "description": "How many items it holds"
-          },
-          "fields": {
-            "description": "In their order",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LifeLogFieldResponseDto"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "areaId",
-          "name",
-          "icon",
-          "position",
-          "archived",
-          "itemCount",
-          "fields"
-        ],
-        "example": {
-          "id": 4,
-          "areaId": 3,
-          "name": "Trips",
-          "icon": "✈️",
-          "position": 0,
-          "archived": false,
-          "itemCount": 12,
-          "fields": [
-            {
-              "id": 31,
-              "logId": 4,
-              "name": "Country",
-              "type": "text",
-              "minValue": null,
-              "maxValue": null,
-              "unit": null,
-              "labels": [
-                {
-                  "value": 5,
-                  "label": "Excellent"
-                }
-              ],
-              "position": 0
-            }
-          ]
         }
       },
       "LifeLogLimitsDto": {
@@ -54604,6 +55081,9 @@
               "counterPersonIds": [],
               "counterGroups": [],
               "formula": null,
+              "rollup": null,
+              "logId": null,
+              "logFieldId": null,
               "archived": false,
               "valueCount": 24
             }
@@ -57641,6 +58121,9 @@
           "LIFE_FORMULA_LOOP",
           "LIFE_FORMULA_CALCULATED",
           "LIFE_METRIC_USED_IN_FORMULA",
+          "LIFE_LOG_FEED_INVALID",
+          "LIFE_LOG_FED",
+          "LIFE_LOG_FEEDS_METRIC",
           "CALENDAR_FILE_INVALID",
           "CALENDAR_EVENT_LIMIT_REACHED",
           "PERSON_NOT_FOUND",

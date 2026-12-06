@@ -6,8 +6,11 @@ import { writersToday } from '../../utils/entryDate';
 import type { Language } from '../../utils/translations';
 import LifeDatesFields from './LifeDatesFields';
 import LifeFormulaField from './LifeFormulaField';
+import LifeLogFeedFields from './LifeLogFeedFields';
 import LifeMetricTypeFields from './LifeMetricTypeFields';
 import { FREQUENCY_KEYS, LIFE_TYPE_KEYS } from './lifeMetricSummary';
+import { canRollUp, LIFE_ROLLUPS } from './lifeRollups';
+import type { LifeSourceLog } from './lifeSources';
 import {
   hasDirection,
   METRIC_HELP_MAX_LENGTH,
@@ -28,8 +31,10 @@ interface LifeMetricFormProps {
   readonly scales?: readonly LifeScale[];
   /** The writer's life eras, which the metric's dates can follow. */
   readonly eras?: readonly LifeEra[];
-  /** The area's metrics, which a formula reads, and their values (the formulas' among them) for its preview. */
+  /** The metrics a formula reads (the area's, then other areas' named after them), and their values for its preview. */
   readonly metrics?: readonly LifeMetric[];
+  /** Every log of the writer's, which a log metric reads. */
+  readonly logs?: readonly LifeSourceLog[];
   readonly values?: ReadonlyMap<string, LifeValue>;
   readonly language?: Language;
   /** Saves the draft (with the day a redefinition starts); resolves to an error message to show, or null once saved. */
@@ -40,6 +45,8 @@ interface LifeMetricFormProps {
 
 const TYPES = Object.keys(LIFE_TYPE_KEYS) as MetricFields['type'][];
 const FREQUENCIES = Object.keys(FREQUENCY_KEYS) as MetricFields['frequency'][];
+/** The types that work their values out, which the check-in never asks for, with why. */
+const NO_CHECK_IN: Partial<Record<MetricFields['type'], string>> = { counter: 'lifeCounterNoCheckIn', formula: 'lifeFormulaNoCheckIn', log: 'lifeLogFeedNoCheckIn' };
 
 /**
  * A metric's settings: its name, type (a rating, a number, a duration, yes or no, a choice, how often, a trend, a text
@@ -47,15 +54,16 @@ const FREQUENCIES = Object.keys(FREQUENCY_KEYS) as MetricFields['frequency'][];
  * which way is better, its help text and when it is tracked; a rating may follow one of the writer's scale presets.
  * Once values are recorded, the type, the frequency and a duration's unit stay as they are (ADR 0029): redefining the
  * metric makes a new one that succeeds it from a chosen day, with every field open again. A formula is calculated from
- * the area's other metrics (ADR 0031), its formula checked and previewed as it is typed.
+ * other metrics of any area (ADR 0031), its formula checked and previewed as it is typed; a log metric adds up a log of
+ * any area; a daily or weekly metric may roll up into months and years.
  */
-function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras = [], metrics = [], values, language = 'en', onSubmit, onCancel, t }: LifeMetricFormProps) {
+function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras = [], metrics = [], logs = [], values, language = 'en', onSubmit, onCancel, t }: LifeMetricFormProps) {
   const [fields, setFields] = useState<MetricFields>(() => metricFields(metric, subAreas, metrics));
   const [startsOn, setStartsOn] = useState(() => `${writersToday().slice(0, 7)}-01`);
   const [problem, setProblem] = useState<(MetricProblem & { message?: string }) | null>(null);
   const self = redefine ? null : (metric?.id ?? null);
   const [saving, setSaving] = useState(false);
-  const firstFieldOf = useRef<Partial<Record<MetricProblem['field'], HTMLInputElement | null>>>({});
+  const firstFieldOf = useRef<Partial<Record<MetricProblem['field'], HTMLInputElement | HTMLSelectElement | null>>>({});
   const id = useId();
   const errorId = `${id}-error`;
   const fixed = !redefine && (metric?.valueCount ?? 0) > 0;
@@ -140,6 +148,15 @@ function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras 
               </select>
             </label>
           )}
+          {canRollUp(fields) && (
+            <label className="life-field" htmlFor={`${id}-rollup`}>
+              <span>{t('lifeMetricRollup')}</span>
+              <select id={`${id}-rollup`} className="life-input" value={fields.rollup} aria-describedby={`${id}-rollup-help`} onChange={(event) => set('rollup', event.target.value)}>
+                <option value="">{t('lifeRollupNone')}</option>
+                {LIFE_ROLLUPS.map((rollup) => <option key={rollup} value={rollup}>{t(`lifeRollup_${rollup}`)}</option>)}
+              </select>
+            </label>
+          )}
           {hasDirection(fields.type) && (
             <label className="life-field" htmlFor={`${id}-direction`}>
               <span>{t('lifeMetricDirection')}</span>
@@ -161,6 +178,18 @@ function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras 
           register={(field, element) => { firstFieldOf.current[field] = element; }}
           t={t}
         />
+        {canRollUp(fields) && <p id={`${id}-rollup-help`} className="life-muted">{t('lifeRollupHelp')}</p>}
+        {fields.type === 'log' && (
+          <LifeLogFeedFields
+            id={id}
+            fields={fields}
+            logs={logs}
+            set={set}
+            invalid={invalid('log')}
+            register={(element) => { firstFieldOf.current.log = element; }}
+            t={t}
+          />
+        )}
         {fields.type === 'formula' && (
           <LifeFormulaField
             id={id}
@@ -189,7 +218,7 @@ function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras 
             onChange={(event) => set('helpText', event.target.value)}
           />
         </label>
-        {fields.type === 'counter' || fields.type === 'formula' ? <p className="life-muted">{t(fields.type === 'counter' ? 'lifeCounterNoCheckIn' : 'lifeFormulaNoCheckIn')}</p> : (
+        {NO_CHECK_IN[fields.type] ? <p className="life-muted">{t(NO_CHECK_IN[fields.type]!)}</p> : (
           <label className="life-check life-field--full">
             <input type="checkbox" checked={fields.checkIn} onChange={(event) => set('checkIn', event.target.checked)} />
             <span>{t('lifeMetricCheckIn')}</span>

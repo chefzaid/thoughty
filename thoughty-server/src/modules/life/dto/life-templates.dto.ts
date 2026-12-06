@@ -32,6 +32,18 @@ export class LifeTemplatesQueryDto {
   language?: LifeTemplateLanguage;
 }
 
+/** Where a template's log metric reads from: a log of the catalogue by its names in this language, and the field it sums. */
+export class LifeTemplateMetricLogDto {
+  @ApiProperty({ example: 'Travels', description: 'The name of the catalogue area holding the log' })
+  area!: string;
+
+  @ApiProperty({ example: 'Trips', description: 'The log’s name' })
+  log!: string;
+
+  @ApiProperty({ type: String, nullable: true, example: 'Expenses', description: 'The number or amount field summed; null to count the items' })
+  field!: string | null;
+}
+
 export class LifeTemplateMetricDto {
   @ApiProperty({ example: 'happiness', description: 'Its key in the catalogue' })
   key!: string;
@@ -84,6 +96,13 @@ export class LifeTemplateMetricDto {
 
   @ApiProperty({ type: [String], example: [], description: 'The keys of the area’s metrics a formula reads: choosing it chooses them too' })
   inputs!: string[];
+
+  @ApiProperty({
+    type: LifeTemplateMetricLogDto,
+    nullable: true,
+    description: 'A log metric’s log, in this area or another: applying reads the writer’s log of these names (a number they type in, without one); null for the other types',
+  })
+  log!: LifeTemplateMetricLogDto | null;
 }
 
 export class LifeTemplateSubAreaDto {

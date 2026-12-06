@@ -14,6 +14,7 @@ import { LifeAreasService } from './life-areas.service';
 import { LifeMetricsService } from './life-metrics.service';
 import { LifeValuesService } from './life-values.service';
 import { LifeCountersService } from './life-counters';
+import { LifeLogFeedsService } from './life-log-feeds';
 import { WritersCalendarService } from '@/modules/writers-calendar';
 
 describePostgres('PostgreSQL Life ERP', () => {
@@ -31,7 +32,7 @@ describePostgres('PostgreSQL Life ERP', () => {
     const calendar = new WritersCalendarService(dataSource);
     areas = new LifeAreasService(dataSource.getRepository(LifeArea), dataSource.getRepository(LifeSubArea));
     metrics = new LifeMetricsService(dataSource.getRepository(LifeMetric), areas);
-    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric), calendar), calendar);
+    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric), calendar), calendar, new LifeLogFeedsService(dataSource.getRepository(LifeMetric), calendar));
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });
 

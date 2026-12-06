@@ -1,14 +1,13 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useLifeEraList } from '../LifeEras/useLifeEras';
 import PageHeader from '../PageHeader/PageHeader';
 import type { LifeMetricChanges } from '../../services/api';
 import { getPathForView } from '../../types';
-import { writersToday } from '../../utils/entryDate';
 import { resolveLanguage } from '../../utils/language';
 import { datesText } from './lifeDates';
-import { withCalculatedValues } from './lifeFormulaEval';
+import { useLifeAreaValues } from './useLifeAreaValues';
 import LifeAreaEntriesSection from './LifeAreaEntriesSection';
 import LifeLogsSection from './LifeLogsSection';
 import LifeMetricList from './LifeMetricList';
@@ -17,7 +16,7 @@ import LifeNotesSection from './LifeNotesSection';
 import type { LifePageProps } from './LifeOverviewPage';
 import LifeSubAreas from './LifeSubAreas';
 import LifeValuesSection from './LifeValuesSection';
-import { useLifeActions, useLifeArea, useLifeScales, useLifeValueSave, useLifeValues } from './useLife';
+import { useLifeActions, useLifeArea, useLifeScales, useLifeValueSave } from './useLife';
 import './Life.css';
 
 interface LifeAreaPageProps extends LifePageProps {
@@ -34,17 +33,13 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
   const language = resolveLanguage(rawLanguage);
   const navigate = useNavigate();
   const detail = useLifeArea(areaId);
-  const values = useLifeValues(areaId);
   const actions = useLifeActions();
   const saveValue = useLifeValueSave(areaId);
   const scales = useLifeScales();
   const { eras } = useLifeEraList();
   const eraName = (id: number | null) => (id === null ? null : eras.find((era) => era.id === id)?.name ?? null);
-  // The formulas' values follow every value as it is saved (ADR 0031)
-  const shownValues = useMemo(
-    () => (detail.data && values.data ? withCalculatedValues(detail.data.area, detail.data.metrics, values.data, writersToday()) : undefined),
-    [detail.data, values.data],
-  );
+  // The formulas' values follow every value as it is saved (ADR 0031), with the roll-ups and other areas' metrics they read
+  const { values, sources, shownMetrics, shownValues, readValues } = useLifeAreaValues(areaId, detail.data, t);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const back = { label: t('lifeAllAreas'), onClick: () => navigate(getPathForView('life')) };
@@ -94,8 +89,8 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
         </div>
       ) : shownValues && (
         <>
-          <LifeValuesSection area={area} metrics={metrics} values={shownValues} language={language} onSave={saveValue} onReport={report} t={t} />
-          <LifeScoresSection area={area} metrics={metrics} values={shownValues} language={language} t={t} />
+          <LifeValuesSection area={area} metrics={shownMetrics} values={shownValues} sources={sources} language={language} onSave={saveValue} onReport={report} t={t} />
+          <LifeScoresSection area={area} metrics={shownMetrics} values={shownValues} language={language} t={t} />
         </>
       )}
       <LifeNotesSection area={area} metrics={metrics} language={language} onReport={report} t={t} />
@@ -103,7 +98,8 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
       <LifeLogsSection areaId={area.id} diaryId={area.diaryId} language={language} onReport={report} theme={theme} t={t} />
       <LifeMetricList
         metrics={metrics}
-        values={shownValues}
+        values={readValues}
+        sources={sources}
         subAreas={subAreas}
         scales={scales.data?.scales ?? []}
         eras={eras}

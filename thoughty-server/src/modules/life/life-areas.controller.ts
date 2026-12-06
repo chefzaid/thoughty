@@ -84,6 +84,10 @@ export class LifeAreasController {
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Area deleted', type: SuccessResponseDto })
   @ApiResponse({ status: 404, description: AREA_NOT_FOUND })
+  @ApiResponse({
+    status: 409,
+    description: 'A formula of another area reads one of its metrics (`LIFE_METRIC_USED_IN_FORMULA`), or one of its logs feeds a metric of another area (`LIFE_LOG_FEEDS_METRIC`)',
+  })
   delete(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseIntPipe) id: number): Promise<SuccessResponseDto> {
     return this.areas.delete(user.userId, id);
   }

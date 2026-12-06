@@ -9,6 +9,7 @@ import {
   LIFE_NUMBER_LIMIT,
   LIFE_TEXT_VALUE_MAX_LENGTH,
   LifeMetricLabelDto,
+  LifeMetricResponseDto,
   MAX_RATING_SCALE_SPAN,
 } from './life-metrics.dto';
 import { isSet, optionalText, trim } from './life-text';
@@ -324,4 +325,13 @@ export class LifeLogItemResponseDto {
 export class LifeLogItemListResponseDto {
   @ApiProperty({ type: [LifeLogItemResponseDto], description: 'Every item of the log, the latest day first, items without a day last by title' })
   items!: LifeLogItemResponseDto[];
+}
+
+/** What a formula or a log metric can read, across every area of the writer's. */
+export class LifeInputsResponseDto {
+  @ApiProperty({ type: [LifeMetricResponseDto], description: 'Every metric of every area, archived ones included, by area and in the writer’s order' })
+  metrics!: LifeMetricResponseDto[];
+
+  @ApiProperty({ type: [LifeLogResponseDto], description: 'Every log of every area with its fields, archived ones included, by area and in their order' })
+  logs!: LifeLogResponseDto[];
 }

@@ -333,13 +333,53 @@ const article: HelpArticle = {
       paragraphs: [
         'Un indicador calculado obtiene sus valores de los indicadores que lee, en cada periodo en que uno de ellos tiene valor: nunca los escribes, y cambian en cuanto cambia un valor que leen. Aparecen en gris en la cuadrícula, cuentan en las puntuaciones y los gráficos como cualquier número, y el repaso nunca los pide.',
         'Un periodo sin valor, o que no aplica, no da valor, salvo dentro de sum, average, min, max, count y last, que lo dejan fuera; una división entre cero tampoco da valor.',
-        'Una fórmula lee los indicadores de su ámbito. Un indicador que lee una fórmula conserva su tipo y su frecuencia, y no se puede eliminar, mientras la fórmula lo lea; y una fórmula nunca se lee a sí misma, ni a través de otra. El ejemplo completo y Finanzas: lo básico traen fórmulas: masa magra, cambio de peso, tasa de ahorro, ahorro del año y patrimonio neto.',
+        'Una fórmula lee los indicadores de todos tus ámbitos (ver más abajo). Un indicador que lee una fórmula conserva su tipo, su frecuencia y su resumen, y no se puede eliminar, mientras la fórmula lo lea; y una fórmula nunca se lee a sí misma, ni a través de otra. El ejemplo completo y Finanzas: lo básico traen fórmulas: masa magra, cambio de peso, tasa de ahorro, ahorro del año y patrimonio neto.',
       ],
       screenshot: {
         id: 'life-tracking-calculated',
         alt: 'Las cuadrículas de un ámbito Finanzas: Ingresos y Ahorro escritos cada mes de enero a mayo, y luego Tasa de ahorro (%), en gris y con color, calculada a partir de ellos: 15,79, 14,29, 17,5, 17,5 y 18,33.',
         caption: 'Los valores de una fórmula siguen a los que lee.',
       },
+    },
+    {
+      heading: 'Resumir los valores de cada día y de cada semana',
+      steps: [
+        'Edita un indicador diario o semanal que guarde números (o añade uno) y elige cómo se resumen sus valores en **Resumen por meses y años**: **Media**, **Suma**, **Mínimo**, **Máximo**, **Último** o **Número de valores**.',
+        'Guarda: la página del ámbito muestra el resumen por mes en una cuadrícula propia, y por año entre los indicadores anuales, de solo lectura, en gris y puntuado como cualquier indicador.',
+      ],
+      screenshot: {
+        id: 'life-tracking-rollup',
+        alt: 'La cuadrícula Pasos: suma por mes de un ámbito Salud para 2026, en gris: 242025 en enero, 228210 en febrero, 268190 en marzo, 266475 en abril y 120130 hasta ahora en mayo, los meses siguientes vacíos.',
+        caption: 'Cada mes suma los días que contiene.',
+      },
+      paragraphs: [
+        'Una semana cuenta en el mes y el año de su cuarto día, como la cuentan las cuadrículas. Un mes sin ningún valor no tiene ninguno, salvo un número de valores, que es cero.',
+        'Una fórmula que se sigue con menos frecuencia lee sola un indicador con resumen, como su resumen del periodo: `[Pasos] / 1000` en una fórmula mensual da los pasos del mes en miles. Mientras una fórmula lo lea así, el indicador conserva su resumen.',
+      ],
+    },
+    {
+      heading: 'Alimentar un indicador desde un registro',
+      steps: [
+        'Añade un indicador a cualquier ámbito y elige el tipo **Desde un registro**, con la frecuencia con la que cuenta.',
+        'En **Registro**, elige uno de tus registros, de este ámbito o de otro (el de otro ámbito lleva su nombre delante, como Viajes › Escapadas). En **En cada periodo**, deja **Contar los elementos** o suma uno de sus campos de número o importe.',
+        'Guarda: cada periodo muestra cuántos elementos del registro empezaron en él, o la suma de su campo, entre los elementos hechos o en curso.',
+      ],
+      screenshot: {
+        id: 'life-tracking-log-metric',
+        alt: 'La cuadrícula anual de un ámbito Finanzas: Viajes (€) vale 1150 en 2024, escrito a mano, luego 2020 en 2025 y 420 en 2026, en gris, sumados desde los Gastos del registro Escapadas de Viajes, como dice la leyenda de debajo.',
+        caption: 'Un año con escapadas suma sus gastos.',
+      },
+      paragraphs: [
+        'Los deseos, los planes, los elementos abandonados y los que no tienen día quedan fuera. Un periodo sin ningún elemento en el registro toma un valor que escribes tú, como un año anterior al registro; el repaso nunca pide un indicador alimentado por un registro.',
+        'Un registro, o un campo, que alimenta un indicador se queda mientras el indicador lo lea. En el ejemplo completo, los Viajes y las Compras anuales de Finanzas se alimentan de los registros Escapadas y Compras, cuando los añades con Viajes y Bienes.',
+      ],
+    },
+    {
+      heading: 'Leer los indicadores de otro ámbito en una fórmula',
+      paragraphs: [
+        'Una fórmula lee los indicadores de cualquiera de tus ámbitos: nombra el de otro ámbito tras su ámbito, como `[Finanzas › Ahorro] / [Pasos]`, o escribe [ para verlos, primero los del ámbito.',
+        'Sus valores se calculan en la página del ámbito a partir de lo que lee, esté donde esté. Un ámbito cuyos indicadores lee una fórmula de otro ámbito, o cuyos registros alimentan el indicador de otro ámbito, no se puede eliminar mientras lo lean; y ninguna fórmula se lee a sí misma, ni a través de otros ámbitos.',
+      ],
     },
     {
       heading: 'Mostrar las entradas de un ámbito',

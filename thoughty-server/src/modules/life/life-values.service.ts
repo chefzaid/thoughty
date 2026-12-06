@@ -6,6 +6,7 @@ import { LifeMetricValue, type LifeMetricFrequency } from '@/database/entities';
 import { LifeValueListResponseDto, LifeValueResponseDto, SetLifeValueDto } from './dto';
 import { LifeAreasService } from './life-areas.service';
 import { LifeCountersService } from './life-counters';
+import { LifeLogFeedsService } from './life-log-feeds';
 import { definitionOf, holdsNumbers, valueFits } from './life-metric-definition';
 import { LifeMetricsService } from './life-metrics.service';
 import { periodNameOf, periodStartOf } from './life-periods';
@@ -27,8 +28,9 @@ const VALUE_COLUMNS = `v.number_value AS "numberValue", v.choice_value AS "choic
  * The values of the writer's metrics, one per metric and period (ADR 0029). A period without a row has no data; a row
  * holds a number (zero is a number), a choice's option or a text, or says the period does not apply. An archived
  * metric keeps its values as they are (`409 LIFE_METRIC_ARCHIVED`). A counter's periods in which the writer wrote an
- * entry are counted from the entries, not typed (`409 LIFE_COUNTER_COUNTED`); its other periods take a count by hand. A
- * formula is calculated from the others in the browser (ADR 0031) and holds no value (`409 LIFE_FORMULA_CALCULATED`).
+ * entry are counted from the entries, not typed (`409 LIFE_COUNTER_COUNTED`); its other periods take a count by hand, and
+ * so does a log metric outside the periods its log feeds (`409 LIFE_LOG_FED`). A formula is calculated from the others
+ * in the browser (ADR 0031) and holds no value (`409 LIFE_FORMULA_CALCULATED`).
  */
 @Injectable()
 export class LifeValuesService {
@@ -39,33 +41,46 @@ export class LifeValuesService {
     private readonly metrics: LifeMetricsService,
     private readonly counters: LifeCountersService,
     private readonly calendar: WritersCalendarService,
+    private readonly logFeeds: LifeLogFeedsService,
   ) {}
 
   /**
-   * Every value of the area's metrics, by metric and period. A counter's counted periods come from the entries (`counted`),
-   * in place of a count typed by hand before the period had entries; its other periods keep what was typed.
+   * Every value of the area's metrics, by metric and period, with those of the other areas' metrics its formulas read,
+   * directly or through other formulas (ADR 0031 › Across areas), so the page can work them out. A counter's counted
+   * periods come from the entries and a log metric's fed periods from its log (`counted`), in place of a value typed by
+   * hand before; their other periods keep what was typed.
    */
   async list(userId: number, areaId: number): Promise<LifeValueListResponseDto> {
     const area = await this.areas.findOwn(userId, areaId);
+    // The area's metrics in their order, then those its formulas read elsewhere, through every formula between
+    const metrics = (await this.valueRepository.query(
+      `WITH RECURSIVE reads(id) AS (
+         SELECT i.input_metric_id FROM life_metric_inputs i JOIN life_metrics f ON f.id = i.metric_id WHERE f.area_id = $1
+         UNION
+         SELECT i.input_metric_id FROM life_metric_inputs i JOIN reads r ON r.id = i.metric_id
+       )
+       SELECT m.id, m.frequency, m.type FROM life_metrics m JOIN life_areas a ON a.id = m.area_id
+        WHERE a.user_id = $2 AND (m.area_id = $1 OR m.id IN (SELECT id FROM reads))
+        ORDER BY m.area_id <> $1, a.position, a.id, m.position, m.id`,
+      [area.id, userId],
+    )) as { id: number; frequency: LifeMetricFrequency; type: string }[];
     const rows = (await this.valueRepository.query(
       `SELECT v.metric_id AS "metricId", m.frequency, to_char(v.period_start, 'YYYY-MM-DD') AS "periodStart", ${VALUE_COLUMNS}
          FROM life_metric_values v JOIN life_metrics m ON m.id = v.metric_id
-        WHERE m.area_id = $1
-        ORDER BY m.position, m.id, v.period_start`,
-      [area.id],
+        WHERE v.metric_id = ANY($1::int[])
+        ORDER BY v.period_start`,
+      [metrics.map((metric) => metric.id)],
     )) as StoredValueRow[];
-    const metrics = (await this.valueRepository.query(
-      'SELECT id, frequency, type FROM life_metrics WHERE area_id = $1 ORDER BY position, id',
-      [area.id],
-    )) as { id: number; frequency: LifeMetricFrequency; type: string }[];
-    const counters = metrics.filter((metric) => metric.type === 'counter');
-    if (counters.length === 0) return { values: rows.map(toLifeValueResponse) };
-    const counts = await this.counters.counts(userId, counters.map((metric) => metric.id));
-    const typed = rows.filter((row) => !counts.get(row.metricId)?.has(row.periodStart)).map(toLifeValueResponse);
-    const counted = counters.flatMap((metric) => [...(counts.get(metric.id) ?? [])].map(([periodStart, count]): LifeValueResponseDto => ({
+    const idsOf = (type: string) => metrics.filter((metric) => metric.type === type).map((metric) => metric.id);
+    const worked = new Map([
+      ...await this.counters.counts(userId, idsOf('counter')),
+      ...await this.logFeeds.sums(userId, idsOf('log')),
+    ]);
+    const typed = rows.filter((row) => !worked.get(row.metricId)?.has(row.periodStart)).map(toLifeValueResponse);
+    const counted = metrics.flatMap((metric) => [...(worked.get(metric.id) ?? [])].map(([periodStart, value]): LifeValueResponseDto => ({
       metricId: metric.id,
       period: periodNameOf(metric.frequency, periodStart),
-      value: count,
+      value,
       text: null,
       notApplicable: false,
       counted: true,
@@ -108,6 +123,9 @@ export class LifeValuesService {
     const definition = definitionOf(metric);
     if (definition.type === 'counter' && await this.counters.isCounted(userId, metric.frequency, periodStart)) {
       throw apiError(ConflictException, 'LIFE_COUNTER_COUNTED');
+    }
+    if (definition.type === 'log' && await this.logFeeds.isFed(userId, metric, periodStart)) {
+      throw apiError(ConflictException, 'LIFE_LOG_FED');
     }
     // A text metric takes words, every other type a number (a choice its option's key)
     const wrongKind = definition.type === 'text' ? value !== null : text !== null;

@@ -12,6 +12,7 @@ import { formulaSuggestions, type FormulaSuggestion } from './lifeFormulaSuggest
 import { periodOfDay } from './lifeSequence';
 import { lifePeriodText } from './lifeStatsFormat';
 import { lifeNumberFormat } from './lifeValues';
+import { useLifeValuesOf } from './useLife';
 import './LifeFormulas.css';
 
 /** How many of the latest periods the preview shows. */
@@ -61,11 +62,15 @@ function LifeFormulaField({ id, value, onChange, metrics, self, frequency, unit,
     placeCaret.current = null;
   }, [value]);
 
+  // The values of the areas it reads, another area's included, read as their pages read them
+  const areaIds = useMemo(() => (read && 'formula' in read ? [...new Set(read.formula.inputs.map((input) => input.areaId))] : []), [read]);
+  const elsewhere = useLifeValuesOf(areaIds);
   const preview = useMemo(() => {
     if (!read || 'problem' in read || !values) return null;
-    const own = evaluateFormula(read.formula.node, frequency, seriesOf(metrics, values.values()), periodOfDay(frequency, writersToday()));
+    const known = [...elsewhere.values(), ...values.values()];
+    const own = evaluateFormula(read.formula.node, frequency, seriesOf(metrics, known), periodOfDay(frequency, writersToday()));
     return [...own].sort(([left], [right]) => right.localeCompare(left)).slice(0, PREVIEW_PERIODS);
-  }, [frequency, metrics, read, values]);
+  }, [frequency, metrics, read, elsewhere, values]);
 
   const choose = (suggestion: FormulaSuggestion) => {
     if (!suggestions) return;

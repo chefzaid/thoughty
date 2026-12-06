@@ -8,18 +8,23 @@ describe('LifeValuesService', () => {
   let values: ReturnType<typeof repositoryDouble>;
   let metrics: { findOwn: jest.Mock };
   let counters: { counts: jest.Mock; isCounted: jest.Mock };
+  let logFeeds: { sums: jest.Mock; isFed: jest.Mock };
   let service: LifeValuesService;
 
   beforeEach(() => {
     values = repositoryDouble();
     metrics = { findOwn: jest.fn().mockResolvedValue(happinessMetric()) };
     counters = { counts: jest.fn().mockResolvedValue(new Map()), isCounted: jest.fn().mockResolvedValue(false) };
+    logFeeds = { sums: jest.fn().mockResolvedValue(new Map()), isFed: jest.fn().mockResolvedValue(false) };
     const areas = { findOwn: jest.fn().mockResolvedValue(healthArea()) };
-    service = new LifeValuesService(values.repository as never, areas as never, metrics as never, counters as never, calendarDouble() as never);
+    service = new LifeValuesService(values.repository as never, areas as never, metrics as never, counters as never, calendarDouble() as never, logFeeds as never);
   });
 
   it('lists the area’s values named by their metric’s period, no data left out', async () => {
-    values.repository.query.mockResolvedValue([
+    values.repository.query.mockResolvedValueOnce([
+      { id: 12, frequency: 'month', type: 'rating' }, { id: 14, frequency: 'year', type: 'number' },
+      { id: 15, frequency: 'week', type: 'choice' }, { id: 16, frequency: 'quarter', type: 'text' },
+    ]).mockResolvedValueOnce([
       { metricId: 12, frequency: 'month', periodStart: '2026-03-01', numberValue: '0.000000', choiceValue: null, textValue: null, notApplicable: false },
       { metricId: 14, frequency: 'year', periodStart: '2025-01-01', numberValue: null, choiceValue: null, textValue: null, notApplicable: true },
       { metricId: 15, frequency: 'week', periodStart: '2026-03-02', numberValue: null, choiceValue: 2, textValue: null, notApplicable: false },
@@ -34,18 +39,21 @@ describe('LifeValuesService', () => {
         { metricId: 16, period: '2026-Q2', value: null, text: 'Moved', notApplicable: false, counted: false },
       ],
     });
-    expect(values.repository.query).toHaveBeenCalledWith(expect.stringContaining('WHERE m.area_id = $1'), [3]);
-    expect(counters.counts).not.toHaveBeenCalled();
+    // The area's metrics, then those its formulas read in other areas, through every formula between
+    expect(values.repository.query).toHaveBeenNthCalledWith(1, expect.stringContaining('WITH RECURSIVE reads(id)'), [3, 7]);
+    expect(values.repository.query).toHaveBeenNthCalledWith(2, expect.stringContaining('WHERE v.metric_id = ANY($1::int[])'), [[12, 14, 15, 16]]);
+    expect(counters.counts).toHaveBeenCalledWith(7, []);
+    expect(logFeeds.sums).toHaveBeenCalledWith(7, []);
   });
 
   it('lists a counter’s counted periods in place of a count typed before they had entries, in the metrics’ order', async () => {
     values.repository.query
+      .mockResolvedValueOnce([{ id: 20, frequency: 'month', type: 'counter' }, { id: 12, frequency: 'month', type: 'rating' }])
       .mockResolvedValueOnce([
         { metricId: 20, frequency: 'month', periodStart: '2019-05-01', numberValue: '3.000000', choiceValue: null, textValue: null, notApplicable: false },
         { metricId: 20, frequency: 'month', periodStart: '2026-03-01', numberValue: '9.000000', choiceValue: null, textValue: null, notApplicable: false },
         { metricId: 12, frequency: 'month', periodStart: '2026-03-01', numberValue: '4.000000', choiceValue: null, textValue: null, notApplicable: false },
-      ])
-      .mockResolvedValueOnce([{ id: 20, frequency: 'month', type: 'counter' }, { id: 12, frequency: 'month', type: 'rating' }]);
+      ]);
     counters.counts.mockResolvedValue(new Map([[20, new Map([['2026-03-01', 2], ['2026-02-01', 0]])]]));
 
     const { values: listed } = await service.list(7, 3);
@@ -68,6 +76,36 @@ describe('LifeValuesService', () => {
     values.repository.query.mockResolvedValue([{ metricId: 12, periodStart: '2019-03-01', numberValue: '2.000000', choiceValue: null, textValue: null, notApplicable: false }]);
     await expect(service.set(7, 12, '2019-03', { value: 2 })).resolves.toMatchObject({ value: 2, counted: false });
     await expectApiError(service.set(7, 12, '2019-03', { value: 1.5 }), BadRequestException, 'LIFE_VALUE_OUT_OF_RANGE');
+  });
+
+  it('lists a log metric’s fed periods in place of a value typed before, and a value of another area’s metric a formula reads', async () => {
+    values.repository.query
+      .mockResolvedValueOnce([{ id: 30, frequency: 'year', type: 'log' }, { id: 31, frequency: 'year', type: 'formula' }, { id: 90, frequency: 'year', type: 'number' }])
+      .mockResolvedValueOnce([
+        { metricId: 30, frequency: 'year', periodStart: '2018-01-01', numberValue: '800.000000', choiceValue: null, textValue: null, notApplicable: false },
+        { metricId: 30, frequency: 'year', periodStart: '2019-01-01', numberValue: '50.000000', choiceValue: null, textValue: null, notApplicable: false },
+        { metricId: 90, frequency: 'year', periodStart: '2019-01-01', numberValue: '7.000000', choiceValue: null, textValue: null, notApplicable: false },
+      ]);
+    logFeeds.sums.mockResolvedValue(new Map([[30, new Map([['2019-01-01', 1250.5]])]]));
+
+    const { values: listed } = await service.list(7, 3);
+
+    expect(logFeeds.sums).toHaveBeenCalledWith(7, [30]);
+    expect(listed.map((value) => [value.metricId, value.period, value.value, value.counted])).toEqual([
+      [30, '2018', 800, false],
+      [30, '2019', 1250.5, true],
+      [90, '2019', 7, false],
+    ]);
+  });
+
+  it('refuses a value typed in a log metric’s period its log feeds, and takes one in a period it does not', async () => {
+    metrics.findOwn.mockResolvedValue(happinessMetric({ type: 'log', minValue: null, maxValue: null, labels: [], logId: 4, logFieldId: 9 }));
+    logFeeds.isFed.mockResolvedValueOnce(true);
+    await expectApiError(service.set(7, 12, '2026-03', { value: 2 }), ConflictException, 'LIFE_LOG_FED');
+    expect(logFeeds.isFed).toHaveBeenCalledWith(7, expect.objectContaining({ id: 12 }), '2026-03-01');
+
+    values.repository.query.mockResolvedValue([{ metricId: 12, periodStart: '2015-03-01', numberValue: '99.500000', choiceValue: null, textValue: null, notApplicable: false }]);
+    await expect(service.set(7, 12, '2015-03', { value: 99.5 })).resolves.toMatchObject({ value: 99.5, counted: false });
   });
 
   it('refuses a value typed for a formula, which is calculated, and clearing one', async () => {

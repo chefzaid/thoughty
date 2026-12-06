@@ -115,6 +115,10 @@ describePostgres('PostgreSQL account purge', () => {
     const fieldId = await one(`INSERT INTO life_log_fields (log_id, name, type) VALUES ($1, 'Country', 'text') RETURNING id`, [logId]);
     const itemId = await one(`INSERT INTO life_log_items (log_id, title, occurred_on) VALUES ($1, 'Lisbon', '2026-05-10') RETURNING id`, [logId]);
     await dataSource.query(`INSERT INTO life_log_item_values (item_id, field_id, text_value) VALUES ($1, $2, 'Portugal')`, [itemId, fieldId]);
+    // A metric fed by the log in another area, and a daily one rolling up (slice 10)
+    const otherAreaId = await one(`INSERT INTO life_areas (user_id, name) VALUES ($1, 'Finances') RETURNING id`, [userId]);
+    await dataSource.query(`INSERT INTO life_metrics (area_id, name, type, frequency, log_id) VALUES ($1, 'Trips', 'log', 'year', $2)`, [otherAreaId, logId]);
+    await dataSource.query(`INSERT INTO life_metrics (area_id, name, type, frequency, rollup) VALUES ($1, 'Steps', 'number', 'day', 'sum')`, [otherAreaId]);
     // A note on a value and the check-in reminder (slice 7)
     await dataSource.query(`INSERT INTO life_entry_links (entry_id, metric_id, period_start) VALUES ($1, $2, '2026-01-01')`, [entryId, metricId]);
     await dataSource.query(
@@ -238,7 +242,7 @@ describePostgres('PostgreSQL account purge', () => {
               (SELECT COUNT(*) FROM life_log_item_values)::int AS "itemValues", (SELECT COUNT(*) FROM life_entry_links)::int AS notes,
               (SELECT COUNT(*) FROM life_check_in_reflections)::int AS reflections, (SELECT COUNT(*) FROM life_metric_inputs)::int AS inputs`,
     );
-    expect(lifeLeft).toEqual({ subAreas: 1, metrics: 3, values: 1, logs: 1, fields: 1, items: 1, itemValues: 1, notes: 2, reflections: 1, inputs: 1 });
+    expect(lifeLeft).toEqual({ subAreas: 1, metrics: 5, values: 1, logs: 1, fields: 1, items: 1, itemValues: 1, notes: 2, reflections: 1, inputs: 1 });
 
     // Nothing of the writer is left behind on what others own: their comment and the friend's
     // comment on the writer's entry, likes both ways, and votes on the writer's feature request.

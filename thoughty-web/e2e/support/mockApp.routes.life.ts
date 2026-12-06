@@ -7,6 +7,7 @@ import { handleLifeLogRoutes, removeMockLogs, type MockLifeLog, type MockLifeLog
 import { handleLifeTemplateRoutes } from './mockApp.routes.lifeTemplates';
 import { mockCounterSources, mockIsCounted, mockValuesWithCounts, type MockLifeReflection } from './mockApp.routes.lifeCounters';
 import { mockFormula, mockReadByFormula } from './mockApp.routes.lifeFormulas';
+import { handleLifeInputRoutes, mockAreaReadElsewhere, mockIsFed, mockLogFeed, mockReadElsewhere, mockRollup, mockValuesWithFeeds } from './mockApp.routes.lifeRollups';
 import { writersWeekOf } from './mockApp.routes.writers-calendar';
 
 type Schemas = components['schemas'];
@@ -20,9 +21,11 @@ export type MockLifeArea = Omit<LifeArea, 'metricCount' | Dated | Linked> & Part
 export type MockLifeSubArea = Schemas['LifeSubAreaResponseDto'];
 /** What a counter counts (slice 8): nothing unless given. */
 type Counted = 'counterTags' | 'counterPersonIds' | 'counterGroups';
-/** A metric as kept; its dates, scale preset, the metric it succeeds, a counter's sources and a formula are none unless given. */
-export type MockLifeMetric = Omit<LifeMetric, 'valueCount' | 'replacedByMetricId' | Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula'>
-  & Partial<Pick<LifeMetric, Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula'>>;
+/** What slice 10 adds: a roll-up, and a log metric's log and field. */
+type Fed = 'rollup' | 'logId' | 'logFieldId';
+/** A metric as kept; its dates, scale preset, the metric it succeeds, a counter's sources, a formula, a roll-up and a log are none unless given. */
+export type MockLifeMetric = Omit<LifeMetric, 'valueCount' | 'replacedByMetricId' | Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula' | Fed>
+  & Partial<Pick<LifeMetric, Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula' | Fed>>;
 /** A value as kept: typed, never counted (a counter's counts are worked out from the entries when answered). */
 export type MockLifeValue = Omit<Schemas['LifeValueResponseDto'], 'counted'> & { counted?: boolean };
 
@@ -57,7 +60,9 @@ export function createMockLifeState(options: MockLifeOptions = {}): MockLifeStat
   return {
     ...life,
     areas: life.areas.map((area) => ({ ...none, diaryId: null, tags: [], ...area })),
-    metrics: life.metrics.map((metric) => ({ ...none, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, ...metric })),
+    metrics: life.metrics.map((metric) => ({
+      ...none, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, rollup: null, logId: null, logFieldId: null, ...metric,
+    })),
     values: life.values.map((value) => ({ ...value, counted: false })),
   };
 }
@@ -76,6 +81,7 @@ function areaOf(life: MockLifeState, area: MockLifeArea): LifeArea {
 function metricOf(life: MockLifeState, metric: MockLifeMetric): LifeMetric {
   return {
     startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null,
+    rollup: null, logId: null, logFieldId: null,
     ...metric,
     valueCount: life.values.filter((value) => value.metricId === metric.id).length,
     replacedByMetricId: life.metrics.find((other) => other.replacesMetricId === metric.id)?.id ?? null,
@@ -153,6 +159,8 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
   }],
   ['DELETE', /^\/api\/life\/areas\/(\d+)$/, async ({ route, state }, area) => {
     const life = state.life;
+    const kept = mockAreaReadElsewhere(life, area.id);
+    if (kept) return fulfillApiError(route, 409, kept, 'Another area reads this one');
     const metricIds = new Set(life.metrics.filter((metric) => metric.areaId === area.id).map((metric) => metric.id));
     life.areas = life.areas.filter((item) => item.id !== area.id);
     life.subAreas = life.subAreas.filter((item) => item.areaId !== area.id);
@@ -186,11 +194,15 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
     if (refused(sources)) return fulfillApiError(route, sources.status, sources.code, 'A counter counts the entries of at least one tag, person or group');
     const formula = mockFormula(life, { areaId: area.id, metricId: null, type: scaled.definition.type, frequency: draft.frequency }, draft.formula, null);
     if (refused(formula)) return fulfillApiError(route, formula.status, formula.code, 'This formula cannot be calculated');
+    const feed = mockLogFeed(life, scaled.definition.type, draft, null);
+    if (refused(feed)) return fulfillApiError(route, feed.status, feed.code, 'A log metric reads one of your logs');
+    const rollup = mockRollup(scaled.definition.type, draft.frequency, draft.rollup, null);
+    if (refused(rollup)) return fulfillApiError(route, rollup.status, rollup.code, 'Only a daily or weekly metric holding numbers rolls up');
     const metric: MockLifeMetric = {
       id: nextId(life.metrics), areaId: area.id, subAreaId: draft.subAreaId ?? null, name: draft.name.trim(), helpText: clean(draft.helpText),
       frequency: draft.frequency, direction: draft.direction ?? 'higher', ...scaled.definition, scaleId: scaled.scaleId, ...dates,
-      replacesMetricId: null, position: Math.max(-1, ...siblings.map((item) => item.position)) + 1, ...sources, formula: formula.formula,
-      checkIn: !['counter', 'formula'].includes(scaled.definition.type) && (draft.checkIn ?? true), archived: false,
+      replacesMetricId: null, position: Math.max(-1, ...siblings.map((item) => item.position)) + 1, ...sources, formula: formula.formula, ...feed, ...rollup,
+      checkIn: !['counter', 'formula', 'log'].includes(scaled.definition.type) && (draft.checkIn ?? true), archived: false,
     };
     life.metrics.push(metric);
     await fulfillJson(route, metricOf(life, metric), { status: 201 });
@@ -203,10 +215,11 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
     await fulfillJson(route, detailOf(state.life, area));
   }],
   ['GET', /^\/api\/life\/areas\/(\d+)\/values$/, async ({ route, state }, area) => {
-    const metrics = byPosition(state.life.metrics.filter((metric) => metric.areaId === area.id));
-    const values = metrics.flatMap((metric) => mockValuesWithCounts(state, metric, state.life.values
+    // The area's metrics, then the other areas' its formulas read (slice 10)
+    const metrics = [...byPosition(state.life.metrics.filter((metric) => metric.areaId === area.id)), ...mockReadElsewhere(state.life, area.id)];
+    const values = metrics.flatMap((metric) => mockValuesWithFeeds(state.life, metric, mockValuesWithCounts(state, metric, state.life.values
       .filter((value) => value.metricId === metric.id)
-      .map((value) => ({ ...value, counted: false }))));
+      .map((value) => ({ ...value, counted: false })))));
     await fulfillJson(route, { values });
   }],
 ];
@@ -246,7 +259,12 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
   const sources = mockCounterSources(state, definition.type, changes, metric.type === 'counter' ? metric : null);
   if (refused(sources)) return fulfillApiError(route, sources.status, sources.code, 'A counter counts the entries of at least one tag, person or group');
   const frequency = changes.frequency ?? metric.frequency;
-  if ((definition.type !== metric.type || frequency !== metric.frequency) && mockReadByFormula(life, metric)) {
+  const feed = mockLogFeed(life, definition.type, changes, metric.type === 'log' ? { logId: metric.logId ?? null, logFieldId: metric.logFieldId ?? null } : null);
+  if (refused(feed)) return fulfillApiError(route, feed.status, feed.code, 'A log metric reads one of your logs');
+  const rollup = mockRollup(definition.type, frequency, changes.rollup, metric.rollup ?? null);
+  if (refused(rollup)) return fulfillApiError(route, rollup.status, rollup.code, 'Only a daily or weekly metric holding numbers rolls up');
+  const rollupGone = Boolean(metric.rollup) && rollup.rollup === null;
+  if ((definition.type !== metric.type || frequency !== metric.frequency || rollupGone) && mockReadByFormula(life, metric)) {
     return fulfillApiError(route, 409, 'LIFE_METRIC_USED_IN_FORMULA', 'A formula reads this metric: change the formula first');
   }
   const formula = mockFormula(life, { areaId: metric.areaId, metricId: metric.id, type: definition.type, frequency }, changes.formula, metric.type === 'formula' ? metric.formula ?? null : null);
@@ -269,8 +287,10 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
     ...(changes.archived === undefined ? {} : { archived: changes.archived }),
     ...sources,
     formula: formula.formula,
+    ...feed,
+    ...rollup,
   });
-  if (metric.type === 'counter' || metric.type === 'formula') metric.checkIn = false;
+  if (metric.type === 'counter' || metric.type === 'formula' || metric.type === 'log') metric.checkIn = false;
   await fulfillJson(route, metricOf(life, metric));
 }
 
@@ -289,6 +309,7 @@ async function setValue({ route, request, state }: RouteContext, metric: MockLif
   }
   const wrongKind = metric.type === 'text' ? value !== null : text !== null;
   if (mockIsCounted(state, metric, period)) return fulfillApiError(route, 409, 'LIFE_COUNTER_COUNTED', 'This period has entries: the counter counts them itself');
+  if (mockIsFed(state.life, metric, period)) return fulfillApiError(route, 409, 'LIFE_LOG_FED', 'This period has items in the log: the metric adds them up itself');
   if (wrongKind || (value !== null && !fits(metric, value))) return fulfillApiError(route, 400, 'LIFE_VALUE_OUT_OF_RANGE', 'This value is not one the metric takes');
   const saved = { metricId: metric.id, period, value, text, notApplicable, counted: false };
   state.life.values = [...state.life.values.filter((item) => item.metricId !== metric.id || item.period !== period), saved];
@@ -303,6 +324,7 @@ export async function handleLifeRoutes(context: RouteContext): Promise<boolean> 
   if (await handleLifeScaleRoutes(context)) return true;
   if (await handleLifeLogRoutes(context)) return true;
   if (await handleLifeLinkRoutes(context)) return true;
+  if (await handleLifeInputRoutes(context, (metric) => metricOf(state.life, metric))) return true;
   const method = request.method();
 
   for (const [verb, pattern, handle] of areaRoutes) {

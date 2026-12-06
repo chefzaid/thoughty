@@ -10,6 +10,7 @@ import {
 import { LifeArea, LifeMetric, LifeMetricValue, LifeSubArea, User } from '@/database/entities';
 import { LifeAreasService } from './life-areas.service';
 import { LifeCountersService } from './life-counters';
+import { LifeLogFeedsService } from './life-log-feeds';
 import { collectLifeErpForDownload } from './life-download';
 import { LifeMetricsService } from './life-metrics.service';
 import { LifeTemplatesService } from './life-templates.service';
@@ -31,7 +32,7 @@ describePostgres('PostgreSQL Life ERP formulas', () => {
     const calendar = new WritersCalendarService(dataSource);
     areas = new LifeAreasService(dataSource.getRepository(LifeArea), dataSource.getRepository(LifeSubArea));
     metrics = new LifeMetricsService(dataSource.getRepository(LifeMetric), areas);
-    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric), calendar), calendar);
+    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric), calendar), calendar, new LifeLogFeedsService(dataSource.getRepository(LifeMetric), calendar));
     templates = new LifeTemplatesService(dataSource.getRepository(LifeArea));
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });
@@ -59,8 +60,8 @@ describePostgres('PostgreSQL Life ERP formulas', () => {
     expect(await inputsOf(rate.id)).toEqual([income.id, savings.id]);
     const yearly = await metrics.create(writerId, area.id, { name: 'Yearly rate', type: 'formula', frequency: 'year', formula: `average({${rate.id}})` });
 
-    // Another area's metric, a monthly one read bare by a yearly formula, and a loop are refused
-    await expectApiError(metrics.create(writerId, area.id, { name: 'Odd', type: 'formula', frequency: 'month', formula: `{${weight.id}}` }), BadRequestException, 'LIFE_FORMULA_INVALID');
+    // A metric that is not the writer's, a monthly one read bare by a yearly formula, and a loop are refused
+    await expectApiError(metrics.create(writerId, area.id, { name: 'Odd', type: 'formula', frequency: 'month', formula: `{${weight.id + 100}}` }), BadRequestException, 'LIFE_FORMULA_INVALID');
     await expectApiError(metrics.update(writerId, yearly.id, { formula: `{${rate.id}} * 2` }), BadRequestException, 'LIFE_FORMULA_INVALID');
     await expectApiError(metrics.update(writerId, rate.id, { formula: `{${yearly.id}} + {${income.id}}` }), BadRequestException, 'LIFE_FORMULA_LOOP');
 

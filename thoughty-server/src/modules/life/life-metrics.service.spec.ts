@@ -115,7 +115,7 @@ describe('LifeMetricsService', () => {
 
   it('adds a formula with the metrics it reads, checked under the area’s lock, never asked in the check-in', async () => {
     metrics.manager.query.mockImplementation(async (sql: string) => {
-      if (sql.includes('SELECT id, type, frequency')) return [{ id: 1, type: 'number', frequency: 'month' }, { id: 2, type: 'number', frequency: 'month' }];
+      if (sql.includes('SELECT m.id, m.type, m.frequency')) return [{ id: 1, type: 'number', frequency: 'month' }, { id: 2, type: 'number', frequency: 'month' }];
       return [{ next: 2 }];
     });
 
@@ -130,7 +130,7 @@ describe('LifeMetricsService', () => {
 
   it('changes a formula under the area’s lock, and lets its inputs go when it becomes another type', async () => {
     metrics.queryBuilder.getOne.mockResolvedValue(happinessMetric({ type: 'formula', minValue: null, maxValue: null, formula: '{1} * 2', checkIn: false }));
-    metrics.manager.query.mockImplementation(async (sql: string) => (sql.includes('SELECT id, type, frequency') ? [{ id: 1, type: 'number', frequency: 'month' }] : []));
+    metrics.manager.query.mockImplementation(async (sql: string) => (sql.includes('SELECT m.id, m.type, m.frequency') ? [{ id: 1, type: 'number', frequency: 'month' }] : []));
 
     await expect(service.update(7, 12, { name: 'Double' })).resolves.toMatchObject({ name: 'Double', formula: '{1} * 2' });
     expect(metrics.manager.query).toHaveBeenCalledWith('SELECT pg_advisory_xact_lock(hashtext($1), $2)', ['life_metrics', 3]);
@@ -151,6 +151,38 @@ describe('LifeMetricsService', () => {
     await expect(service.update(7, 12, { name: 'Joy' })).resolves.toMatchObject({ name: 'Joy' });
     await expectApiError(service.delete(7, 12), ConflictException, 'LIFE_METRIC_USED_IN_FORMULA');
     expect(metrics.repository.delete).not.toHaveBeenCalled();
+  });
+
+  it('keeps the roll-up of a metric a formula reads while it would go, and changes it freely otherwise', async () => {
+    metrics.queryBuilder.getOne.mockResolvedValue(happinessMetric({ frequency: 'day', rollup: 'average' }));
+    metrics.repository.query.mockImplementation(async (sql: string) => (sql.includes('FROM life_metric_inputs') ? [{ name: 'Joy index' }] : []));
+
+    await expectApiError(service.update(7, 12, { rollup: null }), ConflictException, 'LIFE_METRIC_USED_IN_FORMULA');
+    await expect(service.update(7, 12, { rollup: 'max' })).resolves.toMatchObject({ rollup: 'max' });
+    await expectApiError(service.create(7, 3, { name: 'Mood', type: 'rating', frequency: 'year', rollup: 'max' }), BadRequestException, 'LIFE_METRIC_SCALE_INVALID');
+  });
+
+  it('adds a log metric with what it reads, never asked in the check-in', async () => {
+    metrics.repository.query.mockImplementation(async (sql: string) => (sql.includes('FROM life_logs') ? [{ id: 4 }] : [{ type: 'money' }]));
+
+    const created = await service.create(7, 3, { name: 'Travels', type: 'log', frequency: 'year', logId: 4, logFieldId: 9, checkIn: true });
+
+    expect(created).toMatchObject({ type: 'log', logId: 4, logFieldId: 9, rollup: null, checkIn: false });
+    metrics.queryBuilder.getOne.mockResolvedValue(happinessMetric({ type: 'log', minValue: null, maxValue: null, logId: 4, logFieldId: 9, checkIn: false }));
+    await expect(service.update(7, 12, { name: 'Trips' })).resolves.toMatchObject({ name: 'Trips', logId: 4, logFieldId: 9 });
+  });
+
+  it('lists every metric of the writer’s areas, with value counts and successors', async () => {
+    const builder = metrics.queryBuilder as Record<string, jest.Mock>;
+    builder.orderBy = jest.fn().mockReturnThis();
+    builder.addOrderBy = jest.fn().mockReturnThis();
+    builder.getMany = jest.fn().mockResolvedValue([happinessMetric(), happinessMetric({ id: 13, areaId: 5, replacesMetricId: 12 })]);
+    metrics.repository.query.mockResolvedValue([{ metricId: 12, count: 4 }]);
+
+    await expect(service.listAll(7)).resolves.toEqual([
+      expect.objectContaining({ id: 12, areaId: 3, valueCount: 4, replacedByMetricId: 13 }),
+      expect.objectContaining({ id: 13, areaId: 5, valueCount: 0, replacedByMetricId: null }),
+    ]);
   });
 
   it('turns a name another metric of the area has into a conflict', async () => {

@@ -179,6 +179,9 @@ export const API_ERROR_MESSAGES = {
   LIFE_FORMULA_LOOP: 'This formula would read itself through other formulas',
   LIFE_FORMULA_CALCULATED: 'A formula is calculated from other metrics: its values are not typed',
   LIFE_METRIC_USED_IN_FORMULA: 'A formula reads this metric: change the formula first',
+  LIFE_LOG_FEED_INVALID: 'A log metric counts the items of one of your logs, or sums one of its number or amount fields',
+  LIFE_LOG_FED: 'This period has items in the log: the metric adds them up itself',
+  LIFE_LOG_FEEDS_METRIC: 'A metric is fed by this log or field: change the metric first',
 
   // Imported calendars.
   CALENDAR_FILE_INVALID: 'This file is not a calendar (.ics)',

@@ -9,7 +9,9 @@
  * Happiness out of 10 (2017 and 2018, archived with its values); and Cigarettes ends with 2021, when smoking stopped.
  * Slice 6: the example's logs hold items (trips with a bucket list, festivals, books, purchases, past relationships;
  * `seed-life-logs.ts`). Slice 9: the example's formulas (lean mass, weight change, savings rate and the year's savings, net
- * worth) are kept with the metrics they read, and hold no values: the browser works them out.
+ * worth) are kept with the metrics they read, and hold no values: the browser works them out. Slice 10: the yearly Travels
+ * and Goods expenses of Finances are fed by the Trips and Purchases logs, and keep values typed only for the years before
+ * those logs' first items.
  */
 import { LIFE_TEXT_VALUE_MAX_LENGTH } from '../../src/modules/life/dto';
 import { dayBefore } from '../../src/modules/life/life-dates';
@@ -245,7 +247,22 @@ export function buildLifeSeed(today: string): LifeSeed {
     }
     // A metric that ended has no values after its last day
     for (const [key, end] of Object.entries(ENDS)) values.set(key, (values.get(key) ?? []).filter((item) => periodStart(item.period) <= end));
-    return { areas, values, predecessors: [oldHappiness(areas)], logs: buildLifeLogSeed(today) };
+    const logs = buildLifeLogSeed(today);
+    // A log metric's years with items are fed by its log: only the years before the log keep a value typed by hand
+    for (const area of areas) {
+        for (const metric of area.metrics.filter((each) => each.type === 'log')) {
+            const firstYear = Math.min(...(logs.get(logKeyOf(areas, metric)) ?? []).flatMap((item) => (item.occurredOn ? [Number(item.occurredOn.slice(0, 4))] : [])));
+            const key = `${area.key}/${metric.key}`;
+            values.set(key, (values.get(key) ?? []).filter((item) => Number(item.period.slice(0, 4)) < firstYear));
+        }
+    }
+    return { areas, values, predecessors: [oldHappiness(areas)], logs };
+}
+
+/** The `area/log` key of the example's log a log metric reads, found by its names. */
+function logKeyOf(areas: readonly LifeTemplateArea[], metric: LifeTemplateMetric): string {
+    const area = areas.find((each) => each.name === metric.log?.area);
+    return `${area?.key}/${area?.logs.find((log) => log.name === metric.log?.log)?.key}`;
 }
 
 /** The Happiness rated out of 10 before the example's, each month of 2017 and 2018. */
@@ -303,7 +320,10 @@ async function insertMetric(
     areaId: number,
     subAreaId: number | null,
     metric: LifeTemplateMetric,
-    extra: { position: number; scaleId: number | null; startsOn: string | null; endsOn: string | null; replaces: number | null; archived: boolean },
+    extra: {
+        position: number; scaleId: number | null; startsOn: string | null; endsOn: string | null; replaces: number | null; archived: boolean;
+        logId?: number; logFieldId?: number | null;
+    },
     values: readonly LifeSeedValue[],
     /** The area's metrics so far by name, which a formula reads. */
     named: ReadonlyMap<string, number> = new Map(),
@@ -312,11 +332,11 @@ async function insertMetric(
     const formula = metric.formula === null ? null : lifeFormulaFromNames(metric.formula, (name) => named.get(name));
     const [{ id: metricId }] = await query<{ id: number }>(
         `INSERT INTO life_metrics (area_id, sub_area_id, name, help_text, type, frequency, direction, min_value, max_value, unit, labels, position,
-                                   scale_id, starts_on, ends_on, replaces_metric_id, archived_at, formula, check_in)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19) RETURNING id`,
+                                   scale_id, starts_on, ends_on, replaces_metric_id, archived_at, formula, check_in, log_id, log_field_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21) RETURNING id`,
         [areaId, subAreaId, metric.name, metric.helpText, definition.type, metric.frequency, metric.direction, definition.minValue, definition.maxValue,
             definition.unit, JSON.stringify(definition.labels), extra.position, extra.scaleId, extra.startsOn, extra.endsOn, extra.replaces,
-            extra.archived ? new Date() : null, formula, formula === null],
+            extra.archived ? new Date() : null, formula, formula === null && definition.type !== 'log', extra.logId ?? null, extra.logFieldId ?? null],
     );
     if (formula !== null) {
         await query('INSERT INTO life_metric_inputs (metric_id, input_metric_id) SELECT $1, unnest($2::int[])', [metricId, lifeFormulaInputs(parseLifeFormula(formula))]);
@@ -346,6 +366,8 @@ export const LIFE_SEED_ITEM_NOTE_AREA = 'travels';
  */
 export async function insertLife(seed: LifeSeed): Promise<void> {
     const scales = await insertScales(seed);
+    // Log metrics come last, once every area has its logs (Finances reads the Trips of Travels)
+    const fedLater: (() => Promise<void>)[] = [];
     for (const [areaPosition, area] of seed.areas.entries()) {
         const [{ id: areaId }] = await query<{ id: number }>(
             `INSERT INTO life_areas (user_id, name, icon, color, description, position, tags) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
@@ -363,6 +385,13 @@ export async function insertLife(seed: LifeSeed): Promise<void> {
         for (const [position, metric] of area.metrics.entries()) {
             const key = `${area.key}/${metric.key}`;
             const subAreaId = metric.subArea ? subAreaIds.get(metric.subArea) ?? null : null;
+            if (metric.type === 'log') {
+                fedLater.push(async () => {
+                    const feed = await logFeedOf(metric);
+                    await insertMetric(areaId, subAreaId, metric, { position, scaleId: null, startsOn: null, endsOn: null, replaces: null, archived: false, ...feed }, seed.values.get(key) ?? []);
+                });
+                continue;
+            }
             const before = seed.predecessors.find((predecessor) => predecessor.successor === key);
             const replaces = before
                 ? await insertMetric(areaId, subAreaId, before.metric, {
@@ -384,6 +413,18 @@ export async function insertLife(seed: LifeSeed): Promise<void> {
         if (area.key === LIFE_SEED_COUNTER.area) await insertCounter(areaId, area.metrics.length);
         if (area.key === LIFE_SEED_ITEM_NOTE_AREA) await insertItemNote(areaId);
     }
+    for (const insert of fedLater) await insert();
+}
+
+/** The ids of test's log, and of its field, a log metric of the example reads, found by their names. */
+async function logFeedOf(metric: LifeTemplateMetric): Promise<{ logId: number; logFieldId: number | null }> {
+    const [feed] = await query<{ logId: number; logFieldId: number | null }>(
+        `SELECT l.id AS "logId", f.id AS "logFieldId" FROM life_logs l JOIN life_areas a ON a.id = l.area_id
+           LEFT JOIN life_log_fields f ON f.log_id = l.id AND f.name = $4
+          WHERE a.user_id = $1 AND a.name = $2 AND l.name = $3`,
+        [TEST, metric.log?.area, metric.log?.log, metric.log?.field],
+    );
+    return feed!;
 }
 
 /** The counter, last in its area, never asked in the check-in, with a count typed for each month of a year before the journal. */

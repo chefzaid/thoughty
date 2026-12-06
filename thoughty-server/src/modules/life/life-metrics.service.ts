@@ -17,7 +17,8 @@ import { LifeAreasService } from './life-areas.service';
 import { resolveCounterSources } from './life-counters';
 import { assertLifeDates, datesOf, dayBefore, resolveLifeDates } from './life-dates';
 import { assertNotReadByFormula, resolveLifeFormula, saveLifeFormulaInputs } from './life-formulas';
-import { definitionOf, numberOf, resolveDefinition, type LifeMetricDefinition } from './life-metric-definition';
+import { resolveLogFeed } from './life-log-feeds';
+import { definitionOf, numberOf, resolveDefinition, resolveRollup, type LifeMetricDefinition } from './life-metric-definition';
 import { applyOrder, lockList, nextPosition, withNameCheck } from './life-writes';
 
 /** A metric's definition with the scale preset it follows, if any. */
@@ -57,6 +58,22 @@ export class LifeMetricsService {
     };
   }
 
+  /** Every metric of every area of the writer's, archived ones included, by area in the areas' order and then in the writer's. */
+  async listAll(userId: number): Promise<LifeMetricResponseDto[]> {
+    const metrics = await this.metricRepository
+      .createQueryBuilder('metric')
+      .innerJoin(LifeArea, 'area', 'area.id = metric.area_id')
+      .where('area.user_id = :userId', { userId })
+      .orderBy('area.position', 'ASC')
+      .addOrderBy('area.id', 'ASC')
+      .addOrderBy('metric.position', 'ASC')
+      .addOrderBy('metric.id', 'ASC')
+      .getMany();
+    const counts = await this.valueCounts(metrics.map((metric) => metric.id));
+    const successors = new Map(metrics.flatMap((metric) => (metric.replacesMetricId === null ? [] : [[metric.replacesMetricId, metric.id] as const])));
+    return metrics.map((metric) => toLifeMetricResponse(metric, counts.get(metric.id) ?? 0, successors.get(metric.id) ?? null));
+  }
+
   /** One of the writer's metrics, refused when its area is not theirs. */
   async findOwn(userId: number, id: number): Promise<LifeMetric> {
     const metric = await this.metricRepository
@@ -74,13 +91,15 @@ export class LifeMetricsService {
     const area = await this.areas.findOwn(userId, areaId);
     const scaled = await this.scaledDefinition(userId, null, dto);
     const sources = await resolveCounterSources(this.metricRepository, userId, scaled.definition.type, null, dto);
+    const feed = await resolveLogFeed(this.metricRepository, userId, scaled.definition.type, null, dto);
+    const rollup = resolveRollup(scaled.definition.type, dto.frequency, dto.rollup, null);
     const dates = await resolveLifeDates(this.metricRepository.manager, userId, null, dto);
     const subAreaId = await this.checkSubArea(area.id, dto.subAreaId ?? null);
     const metric = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.metricRepository.manager.transaction(async (manager) => {
       await lockList(manager, 'life_metrics', area.id);
       const repository = manager.getRepository(LifeMetric);
       await assertRoom(repository, area.id);
-      const formula = await resolveLifeFormula(manager, { areaId: area.id, metricId: null, type: scaled.definition.type, frequency: dto.frequency }, dto.formula, null);
+      const formula = await resolveLifeFormula(manager, { userId, metricId: null, type: scaled.definition.type, frequency: dto.frequency }, dto.formula, null);
       const saved = await repository.save(repository.create({
         areaId: area.id,
         subAreaId,
@@ -94,6 +113,8 @@ export class LifeMetricsService {
         replacesMetricId: null,
         position: await nextPosition(manager, 'life_metrics', 'area_id', area.id),
         ...sources,
+        ...feed,
+        rollup,
         formula: formula.formula,
         checkIn: asksInCheckIn(scaled.definition, dto.checkIn ?? true),
         archivedAt: null,
@@ -117,9 +138,13 @@ export class LifeMetricsService {
       }
       await this.assertValuesFit(metric.id, definition);
     }
-    if (definition.type !== current.type || frequency !== metric.frequency) await assertNotReadByFormula(this.metricRepository, metric.id);
+    const rollup = resolveRollup(definition.type, frequency, dto.rollup, metric.rollup);
+    // A formula may read the metric bare through its roll-up
+    const rollupGone = metric.rollup !== null && rollup === null;
+    if (definition.type !== current.type || frequency !== metric.frequency || rollupGone) await assertNotReadByFormula(this.metricRepository, metric.id);
     const wasFormula = metric.type === 'formula';
     const sources = await resolveCounterSources(this.metricRepository, userId, definition.type, metric.type === 'counter' ? metric : null, dto);
+    const feed = await resolveLogFeed(this.metricRepository, userId, definition.type, metric.type === 'log' ? metric : null, dto);
     const dates = await resolveLifeDates(this.metricRepository.manager, userId, datesOf(metric), dto);
     if (dto.subAreaId !== undefined) metric.subAreaId = await this.checkSubArea(metric.areaId, dto.subAreaId);
     if (dto.name !== undefined) metric.name = dto.name;
@@ -127,9 +152,9 @@ export class LifeMetricsService {
     if (dto.direction !== undefined) metric.direction = dto.direction;
     if (dto.checkIn !== undefined) metric.checkIn = dto.checkIn;
     if (dto.archived !== undefined) metric.archivedAt = dto.archived ? (metric.archivedAt ?? new Date()) : null;
-    Object.assign(metric, storedDefinition(definition), { frequency, scaleId }, dates, sources);
+    Object.assign(metric, storedDefinition(definition), { frequency, scaleId, rollup }, dates, sources, feed);
     metric.checkIn = asksInCheckIn(definition, metric.checkIn);
-    const saved = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.saveWithFormula(metric, wasFormula, dto.formula));
+    const saved = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.saveWithFormula(userId, metric, wasFormula, dto.formula));
     const successor = await this.metricRepository.findOne({ where: { replacesMetricId: saved.id }, select: { id: true } });
     return toLifeMetricResponse(saved, valueCount, successor?.id ?? null);
   }
@@ -150,13 +175,15 @@ export class LifeMetricsService {
     assertLifeDates({ startsOn: old.startsOn, endsOn: dayBefore(dto.startsOn) });
     const scaled = await this.scaledDefinition(userId, null, dto);
     const sources = await resolveCounterSources(this.metricRepository, userId, scaled.definition.type, null, dto);
+    const feed = await resolveLogFeed(this.metricRepository, userId, scaled.definition.type, null, dto);
+    const rollup = resolveRollup(scaled.definition.type, dto.frequency, dto.rollup, null);
     const subAreaId = dto.subAreaId === undefined ? old.subAreaId : await this.checkSubArea(old.areaId, dto.subAreaId);
     const valueCount = (await this.valueCounts([old.id])).get(old.id) ?? 0;
     const [predecessor, successor] = await withNameCheck('LIFE_METRIC_NAME_TAKEN', () => this.metricRepository.manager.transaction(async (manager) => {
       await lockList(manager, 'life_metrics', old.areaId);
       const repository = manager.getRepository(LifeMetric);
       await assertRoom(repository, old.areaId);
-      const formula = await resolveLifeFormula(manager, { areaId: old.areaId, metricId: null, type: scaled.definition.type, frequency: dto.frequency }, dto.formula, null);
+      const formula = await resolveLifeFormula(manager, { userId, metricId: null, type: scaled.definition.type, frequency: dto.frequency }, dto.formula, null);
       const oldEnd = old.endsOn !== null && old.endsOn < dto.startsOn ? old.endsOn : dayBefore(dto.startsOn);
       // Archived first, so its name is free for the successor
       const archived = await repository.save(Object.assign(old, { archivedAt: new Date(), endsOn: oldEnd, eraId: null }));
@@ -175,6 +202,8 @@ export class LifeMetricsService {
         replacesMetricId: archived.id,
         position: archived.position,
         ...sources,
+        ...feed,
+        rollup,
         formula: formula.formula,
         checkIn: asksInCheckIn(scaled.definition, dto.checkIn ?? archived.checkIn),
         archivedAt: null,
@@ -210,8 +239,8 @@ export class LifeMetricsService {
    * Saves a changed metric with its formula (ADR 0031): a formula, or a metric that was one, is saved under the area's
    * metrics lock with the metrics it now reads, checked for loops; another metric refuses a formula.
    */
-  private async saveWithFormula(metric: LifeMetric, wasFormula: boolean, given: string | null | undefined): Promise<LifeMetric> {
-    const target = { areaId: metric.areaId, metricId: metric.id, type: metric.type, frequency: metric.frequency };
+  private async saveWithFormula(userId: number, metric: LifeMetric, wasFormula: boolean, given: string | null | undefined): Promise<LifeMetric> {
+    const target = { userId, metricId: metric.id, type: metric.type, frequency: metric.frequency };
     if (!wasFormula && metric.type !== 'formula') {
       metric.formula = (await resolveLifeFormula(this.metricRepository, target, given, null)).formula;
       return this.metricRepository.save(metric);
@@ -298,9 +327,9 @@ export function storedDefinition(definition: LifeMetricDefinition): Pick<LifeMet
   };
 }
 
-/** Whether the check-in asks for a metric: as the writer chose, but never for a counter or a formula, which work themselves out. */
+/** Whether the check-in asks for a metric: as the writer chose, but never for a counter, a formula or a log metric, which work themselves out. */
 function asksInCheckIn(definition: LifeMetricDefinition, chosen: boolean): boolean {
-  return definition.type !== 'counter' && definition.type !== 'formula' && chosen;
+  return definition.type !== 'counter' && definition.type !== 'formula' && definition.type !== 'log' && chosen;
 }
 
 /** Refuses one more metric in a full area (`400 LIFE_METRIC_LIMIT_REACHED`), archived ones counted. */
@@ -336,6 +365,9 @@ export function toLifeMetricResponse(metric: LifeMetric, valueCount: number, rep
     counterPersonIds: metric.counterPersonIds ?? [],
     counterGroups: metric.counterGroups ?? [],
     formula: metric.formula ?? null,
+    rollup: metric.rollup ?? null,
+    logId: metric.logId ?? null,
+    logFieldId: metric.logFieldId ?? null,
     archived: metric.archivedAt !== null,
     valueCount,
   };

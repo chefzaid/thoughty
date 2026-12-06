@@ -14,7 +14,7 @@ import type { LifeMetricFrequency, LifeMetricType } from '@/database/entities';
  * ```
  *
  * Numbers take a point for decimals. This file is the server's half: it reads a formula and checks it against the
- * area's metrics; the values are worked out in the browser (`lifeFormulaEval.ts`), as the scores are.
+ * writer's metrics; the values are worked out in the browser (`lifeFormulaEval.ts`), as the scores are.
  */
 
 /** A part of a formula, as read. */
@@ -188,22 +188,25 @@ export const LIFE_FREQUENCY_RANK: Readonly<Record<LifeMetricFrequency, number>> 
 export interface LifeFormulaInput {
   readonly type: LifeMetricType;
   readonly frequency: LifeMetricFrequency;
+  /** How a daily or weekly metric rolls up into longer periods, which a formula then reads bare; null for none. */
+  readonly rollup?: string | null;
 }
 
 /**
- * Checks a formula read for a metric tracked `frequency`, against the metrics it may read (`inputs`, the area's other
- * metrics by id): each reference names one of them that holds numbers (not a choice or a text); one tracked more often
- * than the formula is read only straight inside sum, average, min, max, count or last; `round` keeps 0 to 6 digits.
+ * Checks a formula read for a metric tracked `frequency`, against the metrics it may read (`inputs`, the writer's other
+ * metrics in every area, by id): each reference names one of them that holds numbers (not a choice or a text); one
+ * tracked more often than the formula is read straight inside sum, average, min, max, count or last, or bare when it
+ * rolls up (its roll-up over the formula's period); `round` keeps 0 to 6 digits.
  */
 export function checkLifeFormula(node: LifeFormulaNode, frequency: LifeMetricFrequency, inputs: ReadonlyMap<number, LifeFormulaInput>): void {
   const visit = (part: LifeFormulaNode, inAggregate: boolean): void => {
     switch (part.kind) {
       case 'ref': {
         const input = inputs.get(part.metricId);
-        if (!input) throw new LifeFormulaError('This metric is not one of the area’s others', part.at);
+        if (!input) throw new LifeFormulaError('This metric is not another of yours', part.at);
         if (input.type === 'choice' || input.type === 'text') throw new LifeFormulaError('A choice or a text has no number to calculate with', part.at);
-        if (LIFE_FREQUENCY_RANK[input.frequency] < LIFE_FREQUENCY_RANK[frequency] && !inAggregate) {
-          throw new LifeFormulaError('A metric tracked more often than the formula is read inside sum, average, min, max, count or last', part.at);
+        if (LIFE_FREQUENCY_RANK[input.frequency] < LIFE_FREQUENCY_RANK[frequency] && !inAggregate && !input.rollup) {
+          throw new LifeFormulaError('A metric tracked more often than the formula, without a roll-up, is read inside sum, average, min, max, count or last', part.at);
         }
         return;
       }

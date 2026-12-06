@@ -123,11 +123,11 @@ test.describe('Life tracking formulas', () => {
     await form.getByRole('combobox', { name: 'Suivi' }).selectOption('year');
     const formula = form.getByRole('combobox', { name: 'Formule' });
     await formula.fill('[Comptes] * 2');
-    await expect(form.getByText('Comptes est suivi plus souvent que la formule : lisez-le dans sum, average, min, max, count ou last. (caractère 1)')).toBeVisible();
+    await expect(form.getByText('Comptes est suivi plus souvent que la formule : lisez-le dans sum, average, min, max, count ou last, ou donnez-lui une synthèse. (caractère 1)')).toBeVisible();
     await expect(formula).toHaveAttribute('aria-invalid', 'true');
     await expectAccessible(page);
     await formula.fill('last([Comptes]) + [Inconnu]');
-    await expect(form.getByText('Ce domaine n’a pas d’indicateur nommé « Inconnu ». (caractère 19)')).toBeVisible();
+    await expect(form.getByText('Aucun indicateur ne s’appelle « Inconnu » : nommez celui d’un autre domaine après son domaine, comme [Finances › Épargne]. (caractère 19)')).toBeVisible();
     await formula.fill('last([Comptes])');
     await formula.press('Escape');
     await expect(form.getByText('2026 : 5400')).toBeVisible();

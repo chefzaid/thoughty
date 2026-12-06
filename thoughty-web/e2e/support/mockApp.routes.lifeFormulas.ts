@@ -11,8 +11,8 @@ const asMetric = (metric: MockLifeMetric) => ({ formula: null, ...metric }) as u
 
 /**
  * The formula a metric gets, as the API settles it (ADR 0031): only a formula has one and it needs one, reading the
- * area's other metrics that hold numbers, one tracked more often only inside an aggregate, and never itself through
- * other formulas. The web's own parser reads it, as the API's reads the same grammar.
+ * writer's other metrics that hold numbers in any area, one tracked more often only inside an aggregate or through its
+ * roll-up, and never itself through other formulas. The web's own parser reads it, as the API's reads the same grammar.
  */
 export function mockFormula(
   life: MockLifeState,
@@ -22,7 +22,8 @@ export function mockFormula(
 ): { formula: string | null } | Refusal {
   if (target.type !== 'formula') return given ? { status: 400, code: 'LIFE_METRIC_SCALE_INVALID' } : { formula: null };
   const text = (given === undefined ? current : given)?.trim() ?? '';
-  const metrics = life.metrics.filter((metric) => metric.areaId === target.areaId).map(asMetric);
+  // The writer's metrics in every area (slice 10): references are by id, so names do not matter here
+  const metrics = life.metrics.map(asMetric);
   try {
     const read = readFormula(text, metrics, target.metricId, target.frequency);
     if ('formula' in read) return { formula: text };
@@ -33,9 +34,9 @@ export function mockFormula(
   }
 }
 
-/** Whether some formula of the area reads the metric, which then keeps its type and frequency and cannot be deleted. */
+/** Whether some formula of any area reads the metric, which then keeps its type, frequency and roll-up and cannot be deleted. */
 export function mockReadByFormula(life: MockLifeState, metric: MockLifeMetric): boolean {
-  return life.metrics.some((other) => other.areaId === metric.areaId && other.id !== metric.id && other.type === 'formula'
+  return life.metrics.some((other) => other.id !== metric.id && other.type === 'formula'
     && new RegExp(`\\{${metric.id}\\}`).test(other.formula ?? ''));
 }
 

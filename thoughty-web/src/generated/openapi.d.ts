@@ -3868,6 +3868,23 @@ export interface paths {
         patch: operations["LifeAreasController_updateSubArea"];
         trace?: never;
     };
+    "/api/life/inputs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every metric and log of every area, for formulas and log metrics to read across areas */
+        get: operations["LifeMetricsController_inputs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/life/areas/{id}/metrics": {
         parameters: {
             query?: never;
@@ -3909,7 +3926,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every value of an area’s metrics */
+        /** Every value of an area’s metrics, with those of the other areas’ metrics its formulas read (directly or through other formulas) */
         get: operations["LifeMetricsController_listValues"];
         put?: never;
         post?: never;
@@ -16620,6 +16637,9 @@ export interface components {
          *       "counterPersonIds": [],
          *       "counterGroups": [],
          *       "formula": null,
+         *       "rollup": null,
+         *       "logId": null,
+         *       "logFieldId": null,
          *       "archived": false,
          *       "valueCount": 24
          *     }
@@ -16639,7 +16659,7 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter" | "formula";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter" | "formula" | "log";
             /**
              * @example month
              * @enum {string}
@@ -16726,6 +16746,22 @@ export interface components {
              * @example null
              */
             formula: string | null;
+            /**
+             * @description How a daily or weekly metric rolls up into months and years; null for none
+             * @example null
+             * @enum {string|null}
+             */
+            rollup: "average" | "sum" | "min" | "max" | "last" | "count" | null;
+            /**
+             * @description A log metric’s log; null for the other types
+             * @example null
+             */
+            logId: number | null;
+            /**
+             * @description The field a log metric sums; null when it counts the items, and for the other types
+             * @example null
+             */
+            logFieldId: number | null;
             /** @example false */
             archived: boolean;
             /**
@@ -16806,6 +16842,9 @@ export interface components {
          *           "counterPersonIds": [],
          *           "counterGroups": [],
          *           "formula": null,
+         *           "rollup": null,
+         *           "logId": null,
+         *           "logFieldId": null,
          *           "archived": false,
          *           "valueCount": 24
          *         }
@@ -16909,6 +16948,189 @@ export interface components {
         };
         /**
          * @example {
+         *       "id": 31,
+         *       "logId": 4,
+         *       "name": "Country",
+         *       "type": "text",
+         *       "minValue": null,
+         *       "maxValue": null,
+         *       "unit": null,
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ],
+         *       "position": 0
+         *     }
+         */
+        LifeLogFieldResponseDto: {
+            /** @example 31 */
+            id: number;
+            /** @example 4 */
+            logId: number;
+            /** @example Country */
+            name: string;
+            /**
+             * @example text
+             * @enum {string}
+             */
+            type: "rating" | "number" | "boolean" | "choice" | "text" | "date" | "money" | "link";
+            /**
+             * Format: double
+             * @example null
+             */
+            minValue: number | null;
+            /**
+             * Format: double
+             * @example null
+             */
+            maxValue: number | null;
+            /**
+             * @description A number’s unit, or an amount’s currency
+             * @example null
+             */
+            unit: string | null;
+            /** @description A rating’s words or a choice’s options, by value */
+            labels: components["schemas"]["LifeMetricLabelDto"][];
+            /**
+             * @description Its place in the log, from 0
+             * @example 0
+             */
+            position: number;
+        };
+        /**
+         * @example {
+         *       "id": 4,
+         *       "areaId": 3,
+         *       "name": "Trips",
+         *       "icon": "✈️",
+         *       "position": 0,
+         *       "archived": false,
+         *       "itemCount": 12,
+         *       "fields": [
+         *         {
+         *           "id": 31,
+         *           "logId": 4,
+         *           "name": "Country",
+         *           "type": "text",
+         *           "minValue": null,
+         *           "maxValue": null,
+         *           "unit": null,
+         *           "labels": [
+         *             {
+         *               "value": 5,
+         *               "label": "Excellent"
+         *             }
+         *           ],
+         *           "position": 0
+         *         }
+         *       ]
+         *     }
+         */
+        LifeLogResponseDto: {
+            /** @example 4 */
+            id: number;
+            /** @example 3 */
+            areaId: number;
+            /** @example Trips */
+            name: string;
+            /** @example ✈️ */
+            icon: string | null;
+            /**
+             * @description Its place in the area, from 0
+             * @example 0
+             */
+            position: number;
+            /** @example false */
+            archived: boolean;
+            /**
+             * @description How many items it holds
+             * @example 12
+             */
+            itemCount: number;
+            /** @description In their order */
+            fields: components["schemas"]["LifeLogFieldResponseDto"][];
+        };
+        /**
+         * @example {
+         *       "metrics": [
+         *         {
+         *           "id": 12,
+         *           "areaId": 3,
+         *           "subAreaId": 7,
+         *           "name": "Happiness",
+         *           "helpText": "5 = a great month",
+         *           "type": "rating",
+         *           "frequency": "month",
+         *           "direction": "higher",
+         *           "minValue": 1,
+         *           "maxValue": 5,
+         *           "unit": null,
+         *           "labels": [
+         *             {
+         *               "value": 5,
+         *               "label": "Excellent"
+         *             }
+         *           ],
+         *           "scaleId": null,
+         *           "startsOn": "2019-03-01",
+         *           "endsOn": null,
+         *           "eraId": null,
+         *           "replacesMetricId": null,
+         *           "replacedByMetricId": null,
+         *           "position": 0,
+         *           "checkIn": true,
+         *           "counterTags": [],
+         *           "counterPersonIds": [],
+         *           "counterGroups": [],
+         *           "formula": null,
+         *           "rollup": null,
+         *           "logId": null,
+         *           "logFieldId": null,
+         *           "archived": false,
+         *           "valueCount": 24
+         *         }
+         *       ],
+         *       "logs": [
+         *         {
+         *           "id": 4,
+         *           "areaId": 3,
+         *           "name": "Trips",
+         *           "icon": "✈️",
+         *           "position": 0,
+         *           "archived": false,
+         *           "itemCount": 12,
+         *           "fields": [
+         *             {
+         *               "id": 31,
+         *               "logId": 4,
+         *               "name": "Country",
+         *               "type": "text",
+         *               "minValue": null,
+         *               "maxValue": null,
+         *               "unit": null,
+         *               "labels": [
+         *                 {
+         *                   "value": 5,
+         *                   "label": "Excellent"
+         *                 }
+         *               ],
+         *               "position": 0
+         *             }
+         *           ]
+         *         }
+         *       ]
+         *     }
+         */
+        LifeInputsResponseDto: {
+            /** @description Every metric of every area, archived ones included, by area and in the writer’s order */
+            metrics: components["schemas"]["LifeMetricResponseDto"][];
+            /** @description Every log of every area with its fields, archived ones included, by area and in their order */
+            logs: components["schemas"]["LifeLogResponseDto"][];
+        };
+        /**
+         * @example {
          *       "name": "Happiness",
          *       "type": "rating",
          *       "frequency": "month",
@@ -16938,7 +17160,10 @@ export interface components {
          *       "counterGroups": [
          *         "Family"
          *       ],
-         *       "formula": "ratio({14}, {12}) * 100"
+         *       "formula": "ratio({14}, {12}) * 100",
+         *       "rollup": "average",
+         *       "logId": 4,
+         *       "logFieldId": 9
          *     }
          */
         CreateLifeMetricDto: {
@@ -16948,7 +17173,7 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter" | "formula";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter" | "formula" | "log";
             /**
              * @example month
              * @enum {string}
@@ -17039,6 +17264,22 @@ export interface components {
              * @example ratio({14}, {12}) * 100
              */
             formula?: string | null;
+            /**
+             * @description A daily or weekly metric holding numbers only: how its values roll up into each month and year (their average, sum, lowest, highest, latest, or how many periods hold one), which a formula then reads bare; null for none
+             * @example average
+             * @enum {string|null}
+             */
+            rollup?: "average" | "sum" | "min" | "max" | "last" | "count" | null;
+            /**
+             * @description A log metric only (and needed for one): the log, in any of your areas, whose items done or under way feed it, by the day each began
+             * @example 4
+             */
+            logId?: number | null;
+            /**
+             * @description A log metric only: the number or amount field of its log summed in each period; null to count the items
+             * @example 9
+             */
+            logFieldId?: number | null;
         };
         /**
          * @example {
@@ -17127,6 +17368,9 @@ export interface components {
          *         "Family"
          *       ],
          *       "formula": "ratio({14}, {12}) * 100",
+         *       "rollup": "average",
+         *       "logId": 4,
+         *       "logFieldId": 9,
          *       "archived": true
          *     }
          */
@@ -17137,7 +17381,7 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type?: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter" | "formula";
+            type?: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter" | "formula" | "log";
             /**
              * @example month
              * @enum {string}
@@ -17228,6 +17472,22 @@ export interface components {
              * @example ratio({14}, {12}) * 100
              */
             formula?: string | null;
+            /**
+             * @description A daily or weekly metric holding numbers only: how its values roll up into each month and year (their average, sum, lowest, highest, latest, or how many periods hold one), which a formula then reads bare; null for none
+             * @example average
+             * @enum {string|null}
+             */
+            rollup?: "average" | "sum" | "min" | "max" | "last" | "count" | null;
+            /**
+             * @description A log metric only (and needed for one): the log, in any of your areas, whose items done or under way feed it, by the day each began
+             * @example 4
+             */
+            logId?: number | null;
+            /**
+             * @description A log metric only: the number or amount field of its log summed in each period; null to count the items
+             * @example 9
+             */
+            logFieldId?: number | null;
             /** @description True archives the metric (its values are kept), false tracks it again */
             archived?: boolean;
         };
@@ -17261,6 +17521,9 @@ export interface components {
          *         "Family"
          *       ],
          *       "formula": "ratio({14}, {12}) * 100",
+         *       "rollup": "average",
+         *       "logId": 4,
+         *       "logFieldId": 9,
          *       "startsOn": "2019-03-01"
          *     }
          */
@@ -17271,7 +17534,7 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter" | "formula";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter" | "formula" | "log";
             /**
              * @example month
              * @enum {string}
@@ -17352,6 +17615,22 @@ export interface components {
              */
             formula?: string | null;
             /**
+             * @description A daily or weekly metric holding numbers only: how its values roll up into each month and year (their average, sum, lowest, highest, latest, or how many periods hold one), which a formula then reads bare; null for none
+             * @example average
+             * @enum {string|null}
+             */
+            rollup?: "average" | "sum" | "min" | "max" | "last" | "count" | null;
+            /**
+             * @description A log metric only (and needed for one): the log, in any of your areas, whose items done or under way feed it, by the day each began
+             * @example 4
+             */
+            logId?: number | null;
+            /**
+             * @description A log metric only: the number or amount field of its log summed in each period; null to count the items
+             * @example 9
+             */
+            logFieldId?: number | null;
+            /**
              * Format: date
              * @description The first day the new definition applies; the metric it succeeds ends the day before
              * @example 2019-03-01
@@ -17390,6 +17669,9 @@ export interface components {
          *         "counterPersonIds": [],
          *         "counterGroups": [],
          *         "formula": null,
+         *         "rollup": null,
+         *         "logId": null,
+         *         "logFieldId": null,
          *         "archived": false,
          *         "valueCount": 24
          *       },
@@ -17423,6 +17705,9 @@ export interface components {
          *         "counterPersonIds": [],
          *         "counterGroups": [],
          *         "formula": null,
+         *         "rollup": null,
+         *         "logId": null,
+         *         "logFieldId": null,
          *         "archived": false,
          *         "valueCount": 24
          *       }
@@ -17592,6 +17877,30 @@ export interface components {
         };
         /**
          * @example {
+         *       "area": "Travels",
+         *       "log": "Trips",
+         *       "field": "Expenses"
+         *     }
+         */
+        LifeTemplateMetricLogDto: {
+            /**
+             * @description The name of the catalogue area holding the log
+             * @example Travels
+             */
+            area: string;
+            /**
+             * @description The log’s name
+             * @example Trips
+             */
+            log: string;
+            /**
+             * @description The number or amount field summed; null to count the items
+             * @example Expenses
+             */
+            field: string | null;
+        };
+        /**
+         * @example {
          *       "key": "happiness",
          *       "name": "Happiness",
          *       "helpText": "5 is a month you would live again, 1 one you would rather forget.",
@@ -17610,7 +17919,12 @@ export interface components {
          *       ],
          *       "scale": "Quality",
          *       "formula": "ratio([Savings], [Income]) * 100",
-         *       "inputs": []
+         *       "inputs": [],
+         *       "log": {
+         *         "area": "Travels",
+         *         "log": "Trips",
+         *         "field": "Expenses"
+         *       }
          *     }
          */
         LifeTemplateMetricDto: {
@@ -17632,7 +17946,7 @@ export interface components {
              * @example rating
              * @enum {string}
              */
-            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter" | "formula";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "counter" | "formula" | "log";
             /**
              * @example month
              * @enum {string}
@@ -17675,6 +17989,8 @@ export interface components {
              * @example []
              */
             inputs: string[];
+            /** @description A log metric’s log, in this area or another: applying reads the writer’s log of these names (a number they type in, without one); null for the other types */
+            log: components["schemas"]["LifeTemplateMetricLogDto"] | null;
         };
         /**
          * @example {
@@ -17788,7 +18104,12 @@ export interface components {
          *           ],
          *           "scale": "Quality",
          *           "formula": "ratio([Savings], [Income]) * 100",
-         *           "inputs": []
+         *           "inputs": [],
+         *           "log": {
+         *             "area": "Travels",
+         *             "log": "Trips",
+         *             "field": "Expenses"
+         *           }
          *         }
          *       ],
          *       "logs": [
@@ -17934,7 +18255,12 @@ export interface components {
          *               ],
          *               "scale": "Quality",
          *               "formula": "ratio([Savings], [Income]) * 100",
-         *               "inputs": []
+         *               "inputs": [],
+         *               "log": {
+         *                 "area": "Travels",
+         *                 "log": "Trips",
+         *                 "field": "Expenses"
+         *               }
          *             }
          *           ],
          *           "logs": [
@@ -18260,112 +18586,6 @@ export interface components {
              * @example 0
              */
             keptLogs: number;
-        };
-        /**
-         * @example {
-         *       "id": 31,
-         *       "logId": 4,
-         *       "name": "Country",
-         *       "type": "text",
-         *       "minValue": null,
-         *       "maxValue": null,
-         *       "unit": null,
-         *       "labels": [
-         *         {
-         *           "value": 5,
-         *           "label": "Excellent"
-         *         }
-         *       ],
-         *       "position": 0
-         *     }
-         */
-        LifeLogFieldResponseDto: {
-            /** @example 31 */
-            id: number;
-            /** @example 4 */
-            logId: number;
-            /** @example Country */
-            name: string;
-            /**
-             * @example text
-             * @enum {string}
-             */
-            type: "rating" | "number" | "boolean" | "choice" | "text" | "date" | "money" | "link";
-            /**
-             * Format: double
-             * @example null
-             */
-            minValue: number | null;
-            /**
-             * Format: double
-             * @example null
-             */
-            maxValue: number | null;
-            /**
-             * @description A number’s unit, or an amount’s currency
-             * @example null
-             */
-            unit: string | null;
-            /** @description A rating’s words or a choice’s options, by value */
-            labels: components["schemas"]["LifeMetricLabelDto"][];
-            /**
-             * @description Its place in the log, from 0
-             * @example 0
-             */
-            position: number;
-        };
-        /**
-         * @example {
-         *       "id": 4,
-         *       "areaId": 3,
-         *       "name": "Trips",
-         *       "icon": "✈️",
-         *       "position": 0,
-         *       "archived": false,
-         *       "itemCount": 12,
-         *       "fields": [
-         *         {
-         *           "id": 31,
-         *           "logId": 4,
-         *           "name": "Country",
-         *           "type": "text",
-         *           "minValue": null,
-         *           "maxValue": null,
-         *           "unit": null,
-         *           "labels": [
-         *             {
-         *               "value": 5,
-         *               "label": "Excellent"
-         *             }
-         *           ],
-         *           "position": 0
-         *         }
-         *       ]
-         *     }
-         */
-        LifeLogResponseDto: {
-            /** @example 4 */
-            id: number;
-            /** @example 3 */
-            areaId: number;
-            /** @example Trips */
-            name: string;
-            /** @example ✈️ */
-            icon: string | null;
-            /**
-             * @description Its place in the area, from 0
-             * @example 0
-             */
-            position: number;
-            /** @example false */
-            archived: boolean;
-            /**
-             * @description How many items it holds
-             * @example 12
-             */
-            itemCount: number;
-            /** @description In their order */
-            fields: components["schemas"]["LifeLogFieldResponseDto"][];
         };
         /**
          * @example {
@@ -19069,6 +19289,9 @@ export interface components {
          *           "counterPersonIds": [],
          *           "counterGroups": [],
          *           "formula": null,
+         *           "rollup": null,
+         *           "logId": null,
+         *           "logFieldId": null,
          *           "archived": false,
          *           "valueCount": 24
          *         }
@@ -21066,7 +21289,7 @@ export interface components {
          * @example VALIDATION_FAILED
          * @enum {string}
          */
-        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "LIFE_AREA_NOT_FOUND" | "LIFE_AREA_NAME_TAKEN" | "LIFE_AREA_LIMIT_REACHED" | "LIFE_SUB_AREA_NOT_FOUND" | "LIFE_SUB_AREA_NAME_TAKEN" | "LIFE_SUB_AREA_LIMIT_REACHED" | "LIFE_METRIC_NOT_FOUND" | "LIFE_METRIC_NAME_TAKEN" | "LIFE_METRIC_LIMIT_REACHED" | "LIFE_METRIC_SCALE_INVALID" | "LIFE_METRIC_HAS_VALUES" | "LIFE_METRIC_VALUES_OUT_OF_RANGE" | "LIFE_METRIC_ARCHIVED" | "LIFE_ORDER_INVALID" | "LIFE_PERIOD_INVALID" | "LIFE_VALUE_OUT_OF_RANGE" | "LIFE_TEMPLATE_UNKNOWN" | "LIFE_SCALE_NOT_FOUND" | "LIFE_SCALE_NAME_TAKEN" | "LIFE_SCALE_LIMIT_REACHED" | "LIFE_DATES_INVALID" | "LIFE_METRIC_SUCCEEDED" | "LIFE_LOG_NOT_FOUND" | "LIFE_LOG_NAME_TAKEN" | "LIFE_LOG_LIMIT_REACHED" | "LIFE_LOG_ARCHIVED" | "LIFE_LOG_FIELD_NOT_FOUND" | "LIFE_LOG_FIELD_NAME_TAKEN" | "LIFE_LOG_FIELD_LIMIT_REACHED" | "LIFE_LOG_FIELD_HAS_VALUES" | "LIFE_LOG_ITEM_NOT_FOUND" | "LIFE_LOG_ITEM_LIMIT_REACHED" | "LIFE_LOG_VALUE_INVALID" | "LIFE_ENTRY_LINK_NOT_FOUND" | "LIFE_ENTRY_LINK_LIMIT_REACHED" | "LIFE_COUNTER_SOURCE_REQUIRED" | "LIFE_COUNTER_COUNTED" | "LIFE_REFLECTION_LIMIT_REACHED" | "LIFE_REFLECTION_NOT_FOUND" | "LIFE_FORMULA_INVALID" | "LIFE_FORMULA_LOOP" | "LIFE_FORMULA_CALCULATED" | "LIFE_METRIC_USED_IN_FORMULA" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
+        ApiErrorCode: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "BAD_GATEWAY" | "INTERNAL_ERROR" | "FEATURE_DISABLED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_DELETED" | "AUTH_EMAIL_TAKEN" | "AUTH_USERNAME_TAKEN" | "AUTH_INVALID_REQUEST" | "AUTH_INVALID_TOKEN" | "AUTH_GOOGLE_NOT_CONFIGURED" | "AUTH_GOOGLE_INVALID_CREDENTIAL" | "AUTH_GOOGLE_EMAIL_UNVERIFIED" | "AUTH_KEYCLOAK_TOKEN_MISSING" | "AUTH_KEYCLOAK_TOKEN_INVALID" | "AUTH_KEYCLOAK_IDENTITY_INCOMPLETE" | "AUTH_REFRESH_TOKEN_MISSING" | "AUTH_REFRESH_TOKEN_INVALID" | "AUTH_REFRESH_TOKEN_EXPIRED" | "AUTH_SESSION_NOT_FOUND" | "AUTH_SESSION_IS_CURRENT" | "AUTH_CURRENT_REFRESH_TOKEN_REQUIRED" | "USER_NOT_FOUND" | "AUTH_INVALID_PASSWORD" | "AUTH_PASSWORD_REQUIRED" | "AUTH_PASSWORD_NOT_SET" | "AUTH_CURRENT_PASSWORD_INCORRECT" | "AUTH_WEAK_PASSWORD" | "AUTH_INVALID_RESET_TOKEN" | "AUTH_INVALID_VERIFICATION_TOKEN" | "AUTH_INVALID_SIGN_UP_TOKEN" | "AUTH_EMAIL_UNDELIVERABLE" | "AUTH_EMAIL_ALREADY_SET" | "AUTH_EMAIL_MISSING" | "EMAIL_DELIVERY_NOT_CONFIGURED" | "AUTH_2FA_PASSWORD_ACCOUNTS_ONLY" | "AUTH_2FA_EMAIL_NOT_VERIFIED" | "AUTH_2FA_ALREADY_ENABLED" | "AUTH_2FA_NOT_ENABLED" | "AUTH_2FA_CODE_NOT_SENT" | "AUTH_2FA_INVALID_CHALLENGE" | "AUTH_INVALID_2FA_CODE" | "AUTH_2FA_CHALLENGE_USED" | "AUTH_2FA_UNAVAILABLE" | "ENTRY_NOT_FOUND" | "ENTRIES_NOT_FOUND" | "ENTRY_PIN_LIMIT_REACHED" | "ENTRY_REVISION_NOT_FOUND" | "ENTRY_TASKS_MARKDOWN_ONLY" | "ENTRY_TASK_CHANGED" | "ENTRY_TASK_STALE" | "ENTRY_SEALED" | "ENTRY_NOT_SEALED" | "ENTRY_RANDOM_NO_MATCH" | "ENTRY_READER_NO_MATCH" | "ENTRY_READER_NOT_FOUND" | "ENTRY_CHAT_NO_MATCH" | "TIME_CAPSULE_DATE_INVALID" | "REREAD_DATE_INVALID" | "TAG_RENAME_SAME_NAME" | "TAG_NOT_FOUND" | "RECYCLE_BIN_ENTRIES_NOT_FOUND" | "CONTENT_LOCKED" | "CONTENT_LOCKED_PRIVATE" | "CONTENT_PIN_NOT_SET" | "CONTENT_PIN_INCORRECT" | "CONTENT_PIN_BLOCKED" | "CONTENT_PIN_PROOF_REQUIRED" | "DIARY_NOT_FOUND" | "DIARY_NAME_TAKEN" | "DIARY_DEFAULT_NOT_DELETABLE" | "DIARY_AI_OFF" | "DIARY_AI_CONSENT_REQUIRED" | "DIARY_AI_LOCAL" | "SETTINGS_RESERVED" | "ENTRY_TEMPLATES_INVALID" | "ENTRY_TEMPLATE_NAME_TOO_LONG" | "SAVED_SEARCH_NOT_FOUND" | "SAVED_SEARCH_NAME_TAKEN" | "SAVED_SEARCH_LIMIT_REACHED" | "COMPOSER_DRAFT_CONFLICT" | "SHARE_LINK_NOT_FOUND" | "SHARE_LINK_LIMIT_REACHED" | "SHARE_LINK_EXPIRY_INVALID" | "ACCESS_TOKEN_NOT_FOUND" | "ACCESS_TOKEN_LIMIT_REACHED" | "ACCESS_TOKEN_INVALID" | "ACCESS_TOKEN_SCOPE_MISSING" | "LIFE_ERA_NOT_FOUND" | "LIFE_ERA_NAME_TAKEN" | "LIFE_ERA_LIMIT_REACHED" | "LIFE_ERA_DATES_INVALID" | "LIFE_AREA_NOT_FOUND" | "LIFE_AREA_NAME_TAKEN" | "LIFE_AREA_LIMIT_REACHED" | "LIFE_SUB_AREA_NOT_FOUND" | "LIFE_SUB_AREA_NAME_TAKEN" | "LIFE_SUB_AREA_LIMIT_REACHED" | "LIFE_METRIC_NOT_FOUND" | "LIFE_METRIC_NAME_TAKEN" | "LIFE_METRIC_LIMIT_REACHED" | "LIFE_METRIC_SCALE_INVALID" | "LIFE_METRIC_HAS_VALUES" | "LIFE_METRIC_VALUES_OUT_OF_RANGE" | "LIFE_METRIC_ARCHIVED" | "LIFE_ORDER_INVALID" | "LIFE_PERIOD_INVALID" | "LIFE_VALUE_OUT_OF_RANGE" | "LIFE_TEMPLATE_UNKNOWN" | "LIFE_SCALE_NOT_FOUND" | "LIFE_SCALE_NAME_TAKEN" | "LIFE_SCALE_LIMIT_REACHED" | "LIFE_DATES_INVALID" | "LIFE_METRIC_SUCCEEDED" | "LIFE_LOG_NOT_FOUND" | "LIFE_LOG_NAME_TAKEN" | "LIFE_LOG_LIMIT_REACHED" | "LIFE_LOG_ARCHIVED" | "LIFE_LOG_FIELD_NOT_FOUND" | "LIFE_LOG_FIELD_NAME_TAKEN" | "LIFE_LOG_FIELD_LIMIT_REACHED" | "LIFE_LOG_FIELD_HAS_VALUES" | "LIFE_LOG_ITEM_NOT_FOUND" | "LIFE_LOG_ITEM_LIMIT_REACHED" | "LIFE_LOG_VALUE_INVALID" | "LIFE_ENTRY_LINK_NOT_FOUND" | "LIFE_ENTRY_LINK_LIMIT_REACHED" | "LIFE_COUNTER_SOURCE_REQUIRED" | "LIFE_COUNTER_COUNTED" | "LIFE_REFLECTION_LIMIT_REACHED" | "LIFE_REFLECTION_NOT_FOUND" | "LIFE_FORMULA_INVALID" | "LIFE_FORMULA_LOOP" | "LIFE_FORMULA_CALCULATED" | "LIFE_METRIC_USED_IN_FORMULA" | "LIFE_LOG_FEED_INVALID" | "LIFE_LOG_FED" | "LIFE_LOG_FEEDS_METRIC" | "CALENDAR_FILE_INVALID" | "CALENDAR_EVENT_LIMIT_REACHED" | "PERSON_NOT_FOUND" | "PERSON_MERGE_SAME" | "PERSON_DATE_INVALID" | "PERSON_DATE_YEAR_INVALID" | "PERSON_DATE_IN_FUTURE" | "PERSON_DATE_BIRTHDAY_TWICE" | "PERSON_CONTACT_IN_FUTURE" | "ATTACHMENT_NOT_FOUND" | "ATTACHMENT_FILE_NOT_FOUND" | "ATTACHMENT_FILE_MISSING" | "ATTACHMENT_TYPE_NOT_ALLOWED" | "ATTACHMENT_TOO_LARGE" | "ATTACHMENT_EXPORT_TOO_LARGE" | "ATTACHMENT_NOT_AUDIO" | "ATTACHMENT_CONTENT_MISMATCH" | "ATTACHMENT_NOT_VIDEO" | "ATTACHMENT_RANGE_NOT_SATISFIABLE" | "TRANSCRIPTION_FAILED" | "TRANSCRIPT_LOCAL_DIARY_ONLY" | "TRANSCRIPT_TOO_LONG" | "IMPORT_CONTENT_REQUIRED" | "IMPORT_FILE_TOO_LARGE" | "IMPORT_TOO_MANY_ENTRIES" | "IMPORT_CSV_NOT_THOUGHTY" | "IMPORT_CSV_INVALID" | "IMPORT_ARCHIVE_INVALID" | "IMPORT_ARCHIVE_NOT_THOUGHTY" | "IMPORT_ARCHIVE_UNSAFE" | "IMPORT_ARCHIVE_TOO_LARGE" | "APP_IMPORT_IN_PROGRESS" | "BOOK_COVER_INVALID" | "BOOK_TOO_LARGE_FOR_VERSION" | "BOOK_VERSION_NOT_FOUND" | "BOOK_SAVED_SEARCH_REQUIRED" | "BOOK_SAVED_SEARCH_SEMANTIC" | "BOOK_PICKED_ENTRIES_REQUIRED" | "BOOK_PICKED_ENTRIES_LIMIT" | "BOOK_PICKED_ENTRIES_UNAVAILABLE" | "BOOK_DEDICATION_TOO_LONG" | "BOOK_EPIGRAPH_TOO_LONG" | "BOOK_AI_NARRATIVE_KEY_REQUIRED" | "BOOK_AI_DIARY_OFF" | "BOOK_AI_FRAMING_KEY_REQUIRED" | "AI_KEY_NOT_CONFIGURED" | "AI_KEY_REJECTED" | "AI_PERSONAL_KEY_REQUIRED" | "AI_CONTENT_REQUIRED" | "AI_TAGGED_ENTRIES_REQUIRED" | "AI_PROVIDER_FAILED" | "AI_ACCESS_DISABLED" | "CLOUD_NOT_CONNECTED" | "CLOUD_CONNECTION_EXPIRED" | "CLOUD_UNKNOWN_PROVIDER" | "CLOUD_PROVIDER_NOT_CONFIGURED" | "CLOUD_AUTHORIZATION_REJECTED" | "CLOUD_PROVIDER_FAILED" | "MEMOIR_UNKNOWN_QUESTION" | "MEMOIR_NOT_STARTED" | "MEMOIR_ALREADY_STARTED" | "MEMOIR_DIARY_REQUIRED" | "MEMOIR_ANSWER_EMPTY" | "MEMOIR_ALREADY_ANSWERED" | "MEMOIR_NO_OPEN_QUESTION" | "MEMOIR_PHOTO_EMPTY" | "MEMOIR_PHOTO_NOT_IMAGE" | "MEMOIR_PHOTO_IN_USE" | "ON_THIS_DAY_UNSUBSCRIBE_INVALID" | "EMAIL_UNSUBSCRIBE_INVALID" | "STATS_INVALID_DATE_RANGE" | "REVIEW_YEAR_EMPTY" | "REVIEW_MOOD_UNAVAILABLE" | "REVIEW_WEEK_EMPTY" | "REVIEW_REFLECTION_UNAVAILABLE" | "SOCIAL_CANNOT_FOLLOW_SELF" | "SOCIAL_CANNOT_LIKE_OWN_ENTRY" | "SOCIAL_CANNOT_LIKE_OWN_COMMENT" | "SOCIAL_CANNOT_SAVE_OWN_ENTRY" | "SOCIAL_CANNOT_MUTE_SELF" | "SOCIAL_CANNOT_BLOCK_SELF" | "COMMENT_NOT_FOUND" | "FOLLOW_APPROVAL_REQUIRED" | "FOLLOW_REQUEST_NOT_FOUND" | "COMMENTS_CLOSED" | "COMMENTS_FOLLOWERS_ONLY" | "COMMENT_PIN_HIDDEN" | "FEATURE_REQUEST_NOT_FOUND" | "AUDIENCE_REQUIRED" | "AUDIENCE_NOT_FOLLOWER" | "READER_LIST_NOT_FOUND" | "READER_LIST_NAME_TAKEN" | "READER_LIST_LIMIT_REACHED" | "SOCIAL_CANNOT_MESSAGE_SELF" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_READ_ONLY" | "MESSAGE_ENTRY_NOT_PUBLIC" | "MESSAGE_ENTRY_NOT_SHARED" | "MESSAGE_NOT_FOUND" | "MESSAGE_REQUEST_PENDING" | "MESSAGE_REQUEST_NOT_FOUND" | "CONVERSATION_NOT_GROUP" | "GROUP_CREATOR_ONLY" | "GROUP_FULL" | "AI_CHAT_NOT_FOUND" | "AI_CHAT_ENTRY_PRIVATE" | "AI_CHAT_NOT_SHARED" | "SOCIAL_CANNOT_LIKE_OWN_AI_CHAT" | "SHARING_RESTRICTED" | "PUBLIC_FEED_OFF" | "REPORT_OWN_ENTRY" | "REPORT_ALREADY_SENT" | "ADMIN_ONLY" | "MODERATION_CASE_NOT_FOUND" | "MODERATION_ACTION_REQUIRED" | "MODERATION_DATE_IN_PAST" | "MODERATION_WRITER_NOT_FOUND" | "MODERATION_NOTHING_TO_LIFT" | "ADMIN_WRITER_NOT_FOUND" | "ADMIN_AI_ACCESS_UNCHANGED" | "ADMIN_AI_MODEL_NOT_OVERRIDDEN" | "ADMIN_ANNOUNCEMENT_NONE" | "ADMIN_MAINTENANCE_UNCHANGED" | "ADMIN_LIMIT_OUT_OF_RANGE" | "ADMIN_LIMIT_NOT_OVERRIDDEN" | "MAINTENANCE_READ_ONLY" | "ANNOUNCEMENT_NOT_FOUND" | "CONTACT_INVALID_REQUEST" | "CONTACT_NOT_CONFIGURED" | "CONTACT_NOT_SENT" | "PUSH_NOT_CONFIGURED" | "PUSH_SERVICE_UNSUPPORTED" | "PUSH_DEVICE_LIMIT_REACHED" | "PUSH_DEVICE_NOT_FOUND" | "SHARED_DIARY_FULL" | "SHARED_DIARY_OWNER_ONLY" | "SHARED_DIARY_NOT_SHAREABLE" | "SHARED_DIARY_ALREADY_MEMBER" | "SHARED_DIARY_LOCKED_OUT" | "SHARED_DIARY_INVITE_NOT_FOUND" | "SHARED_DIARY_AUTHOR_ONLY" | "BOOK_AI_SHARED_ENTRIES" | "BOOK_SHARED_DIARY_PRIVATE" | "ENTRY_DIARIES_LOCKED" | "ENTRY_DIARIES_MEMOIR" | "ENTRY_DIARIES_LIMIT" | "DIARY_DELETE_CHOICE_REQUIRED";
         /**
          * @example {
          *       "statusCode": 401,
@@ -40967,6 +41190,9 @@ export interface operations {
                      *           "counterPersonIds": [],
                      *           "counterGroups": [],
                      *           "formula": null,
+                     *           "rollup": null,
+                     *           "logId": null,
+                     *           "logFieldId": null,
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }
@@ -41053,6 +41279,23 @@ export interface operations {
                      *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description A formula of another area reads one of its metrics (`LIFE_METRIC_USED_IN_FORMULA`), or one of its logs feeds a metric of another area (`LIFE_LOG_FEEDS_METRIC`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "A formula of another area reads one of its metrics (`LIFE_METRIC_USED_IN_FORMULA`), or one of its logs feeds a metric of another area (`LIFE_LOG_FEEDS_METRIC`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
                      *     }
                      */
                     "application/json": components["schemas"]["ApiErrorResponse"];
@@ -41467,6 +41710,114 @@ export interface operations {
             };
         };
     };
+    LifeMetricsController_inputs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The metrics and logs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "metrics": [
+                     *         {
+                     *           "id": 12,
+                     *           "areaId": 3,
+                     *           "subAreaId": 7,
+                     *           "name": "Happiness",
+                     *           "helpText": "5 = a great month",
+                     *           "type": "rating",
+                     *           "frequency": "month",
+                     *           "direction": "higher",
+                     *           "minValue": 1,
+                     *           "maxValue": 5,
+                     *           "unit": null,
+                     *           "labels": [
+                     *             {
+                     *               "value": 5,
+                     *               "label": "Excellent"
+                     *             }
+                     *           ],
+                     *           "scaleId": null,
+                     *           "startsOn": "2019-03-01",
+                     *           "endsOn": null,
+                     *           "eraId": null,
+                     *           "replacesMetricId": null,
+                     *           "replacedByMetricId": null,
+                     *           "position": 0,
+                     *           "checkIn": true,
+                     *           "counterTags": [],
+                     *           "counterPersonIds": [],
+                     *           "counterGroups": [],
+                     *           "formula": null,
+                     *           "rollup": null,
+                     *           "logId": null,
+                     *           "logFieldId": null,
+                     *           "archived": false,
+                     *           "valueCount": 24
+                     *         }
+                     *       ],
+                     *       "logs": [
+                     *         {
+                     *           "id": 4,
+                     *           "areaId": 3,
+                     *           "name": "Trips",
+                     *           "icon": "✈️",
+                     *           "position": 0,
+                     *           "archived": false,
+                     *           "itemCount": 12,
+                     *           "fields": [
+                     *             {
+                     *               "id": 31,
+                     *               "logId": 4,
+                     *               "name": "Country",
+                     *               "type": "text",
+                     *               "minValue": null,
+                     *               "maxValue": null,
+                     *               "unit": null,
+                     *               "labels": [
+                     *                 {
+                     *                   "value": 5,
+                     *                   "label": "Excellent"
+                     *                 }
+                     *               ],
+                     *               "position": 0
+                     *             }
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeInputsResponseDto"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     LifeMetricsController_create: {
         parameters: {
             query?: never;
@@ -41509,7 +41860,10 @@ export interface operations {
                  *       "counterGroups": [
                  *         "Family"
                  *       ],
-                 *       "formula": "ratio({14}, {12}) * 100"
+                 *       "formula": "ratio({14}, {12}) * 100",
+                 *       "rollup": "average",
+                 *       "logId": 4,
+                 *       "logFieldId": 9
                  *     }
                  */
                 "application/json": components["schemas"]["CreateLifeMetricDto"];
@@ -41553,6 +41907,9 @@ export interface operations {
                      *       "counterPersonIds": [],
                      *       "counterGroups": [],
                      *       "formula": null,
+                     *       "rollup": null,
+                     *       "logId": null,
+                     *       "logFieldId": null,
                      *       "archived": false,
                      *       "valueCount": 24
                      *     }
@@ -41560,7 +41917,7 @@ export interface operations {
                     "application/json": components["schemas"]["LifeMetricResponseDto"];
                 };
             };
-            /** @description Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`) */
+            /** @description Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), a log metric without a log, or summing a field of another log or type (`LIFE_LOG_FEED_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -41569,7 +41926,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 400,
-                     *       "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+                     *       "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), a log metric without a log, or summing a field of another log or type (`LIFE_LOG_FEED_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
                      *       "error": "Bad Request",
                      *       "code": "VALIDATION_FAILED"
                      *     }
@@ -41577,7 +41934,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`) */
+            /** @description Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`), life era (`LIFE_ERA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -41586,7 +41943,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 404,
-                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)",
+                     *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`), life era (`LIFE_ERA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`)",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
                      *     }
@@ -41720,6 +42077,9 @@ export interface operations {
                      *           "counterPersonIds": [],
                      *           "counterGroups": [],
                      *           "formula": null,
+                     *           "rollup": null,
+                     *           "logId": null,
+                     *           "logFieldId": null,
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }
@@ -41977,6 +42337,9 @@ export interface operations {
                  *         "Family"
                  *       ],
                  *       "formula": "ratio({14}, {12}) * 100",
+                 *       "rollup": "average",
+                 *       "logId": 4,
+                 *       "logFieldId": 9,
                  *       "archived": true
                  *     }
                  */
@@ -42021,6 +42384,9 @@ export interface operations {
                      *       "counterPersonIds": [],
                      *       "counterGroups": [],
                      *       "formula": null,
+                     *       "rollup": null,
+                     *       "logId": null,
+                     *       "logFieldId": null,
                      *       "archived": false,
                      *       "valueCount": 24
                      *     }
@@ -42028,7 +42394,7 @@ export interface operations {
                     "application/json": components["schemas"]["LifeMetricResponseDto"];
                 };
             };
-            /** @description Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`) */
+            /** @description Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), a log metric without a log, or summing a field of another log or type (`LIFE_LOG_FEED_INVALID`) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -42037,7 +42403,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 400,
-                     *       "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`)",
+                     *       "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`), or a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), a log metric without a log, or summing a field of another log or type (`LIFE_LOG_FEED_INVALID`)",
                      *       "error": "Bad Request",
                      *       "code": "VALIDATION_FAILED"
                      *     }
@@ -42045,7 +42411,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`) */
+            /** @description Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`), life era (`LIFE_ERA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -42054,7 +42420,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 404,
-                     *       "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)",
+                     *       "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`), life era (`LIFE_ERA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`)",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
                      *     }
@@ -42062,7 +42428,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a formula reads it, which keeps its type and frequency (`LIFE_METRIC_USED_IN_FORMULA`) */
+            /** @description A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a formula reads it, which keeps its type, frequency and roll-up (`LIFE_METRIC_USED_IN_FORMULA`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -42071,7 +42437,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 409,
-                     *       "message": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a formula reads it, which keeps its type and frequency (`LIFE_METRIC_USED_IN_FORMULA`)",
+                     *       "message": "A metric with this name already exists in the area (`LIFE_METRIC_NAME_TAKEN`), its values forbid a new type or frequency (`LIFE_METRIC_HAS_VALUES`), some fall outside the new range (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a formula reads it, which keeps its type, frequency and roll-up (`LIFE_METRIC_USED_IN_FORMULA`)",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
                      *     }
@@ -42139,6 +42505,9 @@ export interface operations {
                  *         "Family"
                  *       ],
                  *       "formula": "ratio({14}, {12}) * 100",
+                 *       "rollup": "average",
+                 *       "logId": 4,
+                 *       "logFieldId": 9,
                  *       "startsOn": "2019-03-01"
                  *     }
                  */
@@ -42184,6 +42553,9 @@ export interface operations {
                      *         "counterPersonIds": [],
                      *         "counterGroups": [],
                      *         "formula": null,
+                     *         "rollup": null,
+                     *         "logId": null,
+                     *         "logFieldId": null,
                      *         "archived": false,
                      *         "valueCount": 24
                      *       },
@@ -42217,6 +42589,9 @@ export interface operations {
                      *         "counterPersonIds": [],
                      *         "counterGroups": [],
                      *         "formula": null,
+                     *         "rollup": null,
+                     *         "logId": null,
+                     *         "logFieldId": null,
                      *         "archived": false,
                      *         "valueCount": 24
                      *       }
@@ -42225,7 +42600,7 @@ export interface operations {
                     "application/json": components["schemas"]["LifeMetricSuccessionResponseDto"];
                 };
             };
-            /** @description Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`) */
+            /** @description Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), a log metric without a log, or summing a field of another log or type (`LIFE_LOG_FEED_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -42234,7 +42609,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 400,
-                     *       "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
+                     *       "message": "Invalid metric or scale (`LIFE_METRIC_SCALE_INVALID`), dates that end before they start or fall outside 1900 to 2100 (`LIFE_DATES_INVALID`) or not after the metric’s own start, a formula that cannot be read or reads what it may not (`LIFE_FORMULA_INVALID`) or itself through other formulas (`LIFE_FORMULA_LOOP`), a log metric without a log, or summing a field of another log or type (`LIFE_LOG_FEED_INVALID`), or the metric limit is reached (`LIFE_METRIC_LIMIT_REACHED`)",
                      *       "error": "Bad Request",
                      *       "code": "VALIDATION_FAILED"
                      *     }
@@ -42242,7 +42617,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`) */
+            /** @description Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`), life era (`LIFE_ERA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -42251,7 +42626,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 404,
-                     *       "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`) or life era (`LIFE_ERA_NOT_FOUND`)",
+                     *       "message": "Metric not found (`LIFE_METRIC_NOT_FOUND`), or a sub-area of another area (`LIFE_SUB_AREA_NOT_FOUND`), or another writer’s scale (`LIFE_SCALE_NOT_FOUND`), life era (`LIFE_ERA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`)",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
                      *     }
@@ -42372,7 +42747,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`) or, for a counter, a period with entries (`LIFE_COUNTER_COUNTED`) */
+            /** @description The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`), for a counter a period with entries (`LIFE_COUNTER_COUNTED`), or for a log metric a period its log feeds (`LIFE_LOG_FED`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -42381,7 +42756,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 409,
-                     *       "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`) or, for a counter, a period with entries (`LIFE_COUNTER_COUNTED`)",
+                     *       "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`), for a counter a period with entries (`LIFE_COUNTER_COUNTED`), or for a log metric a period its log feeds (`LIFE_LOG_FED`)",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
                      *     }
@@ -42902,7 +43277,12 @@ export interface operations {
                      *               ],
                      *               "scale": "Quality",
                      *               "formula": "ratio([Savings], [Income]) * 100",
-                     *               "inputs": []
+                     *               "inputs": [],
+                     *               "log": {
+                     *                 "area": "Travels",
+                     *                 "log": "Trips",
+                     *                 "field": "Expenses"
+                     *               }
                      *             }
                      *           ],
                      *           "logs": [
@@ -43429,6 +43809,23 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
+            /** @description The log feeds a metric (`LIFE_LOG_FEEDS_METRIC`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "The log feeds a metric (`LIFE_LOG_FEEDS_METRIC`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
             /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
             503: {
                 headers: {
@@ -43730,6 +44127,23 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
+            /** @description A metric sums the field (`LIFE_LOG_FEEDS_METRIC`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 409,
+                     *       "message": "A metric sums the field (`LIFE_LOG_FEEDS_METRIC`)",
+                     *       "error": "Conflict",
+                     *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
             /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
             503: {
                 headers: {
@@ -43840,7 +44254,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /** @description The log has a field of this name (`LIFE_LOG_FIELD_NAME_TAKEN`), items fill it so its type stays (`LIFE_LOG_FIELD_HAS_VALUES`), or values fall outside the new range or options (`LIFE_METRIC_VALUES_OUT_OF_RANGE`) */
+            /** @description The log has a field of this name (`LIFE_LOG_FIELD_NAME_TAKEN`), items fill it so its type stays (`LIFE_LOG_FIELD_HAS_VALUES`), values fall outside the new range or options (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a metric sums it so it stays a number or an amount (`LIFE_LOG_FEEDS_METRIC`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -43849,7 +44263,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 409,
-                     *       "message": "The log has a field of this name (`LIFE_LOG_FIELD_NAME_TAKEN`), items fill it so its type stays (`LIFE_LOG_FIELD_HAS_VALUES`), or values fall outside the new range or options (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)",
+                     *       "message": "The log has a field of this name (`LIFE_LOG_FIELD_NAME_TAKEN`), items fill it so its type stays (`LIFE_LOG_FIELD_HAS_VALUES`), values fall outside the new range or options (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a metric sums it so it stays a number or an amount (`LIFE_LOG_FEEDS_METRIC`)",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
                      *     }
@@ -44800,6 +45214,9 @@ export interface operations {
                      *           "counterPersonIds": [],
                      *           "counterGroups": [],
                      *           "formula": null,
+                     *           "rollup": null,
+                     *           "logId": null,
+                     *           "logFieldId": null,
                      *           "archived": false,
                      *           "valueCount": 24
                      *         }

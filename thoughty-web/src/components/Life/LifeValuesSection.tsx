@@ -8,6 +8,7 @@ import type { Language } from '../../utils/translations';
 import LifeCellNotes from './LifeCellNotes';
 import { counterSourcesText } from './lifeCounters';
 import { formulaForDisplay } from './lifeFormula';
+import { logSourceOf, type LifeSources } from './lifeSources';
 import LifeDailyGrid from './LifeDailyGrid';
 import LifeLegend from './LifeLegend';
 import LifeHeatKey from './LifeHeatKey';
@@ -36,6 +37,8 @@ interface LifeValuesSectionProps {
   /** Every metric of the area, archived ones included (the one a metric succeeds lends it its earlier values). */
   readonly metrics: readonly LifeMetric[];
   readonly values: ReadonlyMap<string, LifeValue>;
+  /** What the area's formulas and log metrics read in every area, to name it. */
+  readonly sources?: Pick<LifeSources, 'metrics' | 'logs'>;
   readonly language: Language;
   readonly onSave: (metric: LifeMetric, period: string, value: LifeCellValue | undefined) => LifeOutcome;
   readonly onReport: (outcome: string | null, done: string) => void;
@@ -51,10 +54,11 @@ interface LifeValuesSectionProps {
  * metric starts, the values of the metric it succeeds show greyed in their own words, when it was tracked as often.
  * Values on a scale take its heatmap colours, explained once above the grids. A counter's periods with entries show
  * their count, not typed in; the others take a count by hand. A formula's cells show its values worked out from the
- * metrics it reads, never typed in (ADR 0031). A cell with notes is marked, and under each grid the cell last used lists
- * its notes and writes a new one.
+ * metrics it reads, never typed in (ADR 0031). A log metric's periods with items in its log show their count or sum, not
+ * typed in; the others take a value by hand. The roll-ups of daily and weekly metrics show read-only in the monthly and
+ * yearly grids. A cell with notes is marked, and under each grid the cell last used lists its notes and writes a new one.
  */
-function LifeValuesSection({ area, metrics, values, language, onSave, onReport, t }: LifeValuesSectionProps) {
+function LifeValuesSection({ area, metrics, values, sources = { metrics, logs: [] }, language, onSave, onReport, t }: LifeValuesSectionProps) {
   // Weeks start on the writer's week start (ADR 0030): the grids redraw when it changes
   useWritersCalendar();
   const today = writersToday();
@@ -88,9 +92,15 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
     const shown = before && metric.startsOn
       ? t('lifeEarlierValues', { name: before.name, summary: lifeDefinitionSummary(before, language, t), date: formatLifeDay(metric.startsOn, language) })
       : null;
+    if (metric.rollupOf) {
+      const source = metrics.find((each) => each.id === metric.rollupOf?.metricId);
+      return [t('lifeRollupLegend', { rollup: t(`lifeRollup_${metric.rollupOf.rollup}`).toLocaleLowerCase(), name: source?.name ?? '' })];
+    }
     const counts = metric.type === 'counter' ? [counterSourcesText(metric, people, t), t('lifeCounterByHand')] : [];
-    const formula = metric.type === 'formula' && metric.formula ? [t('lifeFormulaReads', { formula: formulaForDisplay(metric.formula, metrics) })] : [];
-    return [...counts, ...formula, dates, shown].filter((note): note is string => note !== null);
+    const formula = metric.type === 'formula' && metric.formula ? [t('lifeFormulaReads', { formula: formulaForDisplay(metric.formula, sources.metrics) })] : [];
+    const log = logSourceOf(metric, sources);
+    const fed = log ? [t(log.field ? 'lifeLogFeedShownSum' : 'lifeLogFeedShownCount', { log: log.log, field: log.field ?? '' }), t('lifeLogFeedByHand')] : [];
+    return [...counts, ...formula, ...fed, dates, shown].filter((note): note is string => note !== null);
   };
   const notesByCell = useMemo(() => {
     const byCell = new Map<string, LifeEntryLink[]>();
@@ -122,6 +132,14 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
       describedBy: hasLegend(metric) ? legendId(metric) : undefined,
       noteCount: notesByCell.get(lifeCellKey(metric.id, period))?.length ?? 0,
     };
+    if (metric.rollupOf) {
+      const note = t('lifeCellRolledUp');
+      return {
+        ...base, readOnly: true, counted: true, note, hint: note, noteCount: 0,
+        heat: heatOf(metric, heatScales.get(metric.id) ?? null, saved?.value ?? null),
+        readOut: saved ? t('lifeCellRolledUpRead', { cell: base.label, value: base.saved }) : t('lifeCellRolledUpNone', { cell: base.label }),
+      };
+    }
     if (metric.type === 'formula') {
       const note = t('lifeCellCalculated');
       return {
@@ -131,11 +149,12 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
       };
     }
     if (saved?.counted) {
-      const note = t('lifeCellCounted');
+      const fed = metric.type === 'log';
+      const note = t(fed ? 'lifeCellFed' : 'lifeCellCounted');
       return {
         ...base, readOnly: true, counted: true, note, hint: note,
         heat: heatOf(metric, heatScales.get(metric.id) ?? null, saved.value),
-        readOut: t('lifeCellCountedRead', { cell: base.label, value: base.saved }) + (base.noteCount > 0 ? ` ${t('lifeCellHasNotes')}` : ''),
+        readOut: t(fed ? 'lifeCellFedRead' : 'lifeCellCountedRead', { cell: base.label, value: base.saved }) + (base.noteCount > 0 ? ` ${t('lifeCellHasNotes')}` : ''),
       };
     }
     const tracked = periodInRange(metric.frequency, period, ranges.get(metric.id) ?? { start: null, end: null });
@@ -177,7 +196,8 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
     return outcome;
   };
   const unlink = async (link: LifeEntryLink) => onReport(await noteActions.unlink(link.id), t('lifeNoteUnlinked'));
-  const cellTools = (cell: GridCell) => (
+  // A roll-up is worked out, never noted: notes go on the daily or weekly values it rolls up
+  const cellTools = (cell: GridCell) => (cell.metric.rollupOf ? null : (
     <LifeCellNotes
       key={lifeCellKey(cell.metric.id, cell.period)}
       cell={cell}
@@ -187,7 +207,7 @@ function LifeValuesSection({ area, metrics, values, language, onSave, onReport, 
       onUnlink={(link) => void unlink(link)}
       t={t}
     />
-  );
+  ));
   const gridNotes = { cellTools, notedLabel: t('lifeCellHasNotes') };
 
   const legend = (metric: LifeMetric, named = false) => (

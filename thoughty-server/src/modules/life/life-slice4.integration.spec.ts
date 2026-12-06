@@ -16,6 +16,7 @@ import { LifeScalesService } from './life-scales.service';
 import { LifeTemplatesService } from './life-templates.service';
 import { LifeValuesService } from './life-values.service';
 import { LifeCountersService } from './life-counters';
+import { LifeLogFeedsService } from './life-log-feeds';
 import { WritersCalendarService } from '@/modules/writers-calendar';
 
 describePostgres('PostgreSQL Life ERP scale presets, dates and succession', () => {
@@ -35,7 +36,7 @@ describePostgres('PostgreSQL Life ERP scale presets, dates and succession', () =
     const calendar = new WritersCalendarService(dataSource);
     areas = new LifeAreasService(dataSource.getRepository(LifeArea), dataSource.getRepository(LifeSubArea));
     metrics = new LifeMetricsService(dataSource.getRepository(LifeMetric), areas);
-    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric), calendar), calendar);
+    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric), calendar), calendar, new LifeLogFeedsService(dataSource.getRepository(LifeMetric), calendar));
     scales = new LifeScalesService(dataSource.getRepository(LifeScale));
     eras = new LifeErasService(dataSource.getRepository(LifeEra));
   }, POSTGRES_SETUP_TIMEOUT_MS);

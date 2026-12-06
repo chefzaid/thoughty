@@ -39,7 +39,7 @@ const average = (values: readonly number[]): number | null => (values.length ===
 
 /** The span of a chart: the metric's scale, or the values drawn with a little room, never a single value. */
 function chartScale(metric: LifeMetric, drawn: readonly number[]): LifeHeatScale {
-  const ranged = ['number', 'duration', 'counter', 'formula'].includes(metric.type) ? null : heatScaleOf(metric, drawn);
+  const ranged = ['number', 'duration', 'counter', 'formula', 'log'].includes(metric.type) ? null : heatScaleOf(metric, drawn);
   if (ranged) return ranged;
   const low = drawn.length > 0 ? Math.min(...drawn) : 0;
   const high = drawn.length > 0 ? Math.max(...drawn) : 1;

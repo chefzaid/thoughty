@@ -72,6 +72,7 @@ export class LifeLogsController {
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Log deleted', type: SuccessResponseDto })
   @ApiResponse({ status: 404, description: LOG_NOT_FOUND })
+  @ApiResponse({ status: 409, description: 'The log feeds a metric (`LIFE_LOG_FEEDS_METRIC`)' })
   delete(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseIntPipe) id: number): Promise<SuccessResponseDto> {
     return this.logs.delete(user.userId, id);
   }
@@ -96,7 +97,7 @@ export class LifeLogsController {
   @ApiResponse({
     status: 409,
     description: 'The log has a field of this name (`LIFE_LOG_FIELD_NAME_TAKEN`), items fill it so its type stays (`LIFE_LOG_FIELD_HAS_VALUES`), '
-      + 'or values fall outside the new range or options (`LIFE_METRIC_VALUES_OUT_OF_RANGE`)',
+      + 'values fall outside the new range or options (`LIFE_METRIC_VALUES_OUT_OF_RANGE`), or a metric sums it so it stays a number or an amount (`LIFE_LOG_FEEDS_METRIC`)',
   })
   updateField(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseIntPipe) id: number, @Body() dto: UpdateLifeLogFieldDto): Promise<LifeLogFieldResponseDto> {
     return this.logs.updateField(user.userId, id, dto);
@@ -107,6 +108,7 @@ export class LifeLogsController {
   @ApiParam({ name: 'id', type: Number })
   @ApiResponse({ status: 200, description: 'Field deleted', type: SuccessResponseDto })
   @ApiResponse({ status: 404, description: FIELD_NOT_FOUND })
+  @ApiResponse({ status: 409, description: 'A metric sums the field (`LIFE_LOG_FEEDS_METRIC`)' })
   deleteField(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseIntPipe) id: number): Promise<SuccessResponseDto> {
     return this.logs.deleteField(user.userId, id);
   }

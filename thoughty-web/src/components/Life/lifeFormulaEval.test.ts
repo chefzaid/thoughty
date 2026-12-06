@@ -72,13 +72,13 @@ describe('the area’s calculated values', () => {
   const yearlyRate = formula(11, 'Yearly rate', 'average({10})', 'year');
 
   it('works a formula reading another out after it, within its dates, flagged as calculated', () => {
-    const shown = calculatedValues(area(), [...metrics, yearlyRate, rate], values, '2026-06-15');
+    const shown = calculatedValues(() => area(), [...metrics, yearlyRate, rate], values, '2026-06-15');
     expect(shown).toEqual([
       { metricId: 10, period: '2026-01', value: 10, text: null, notApplicable: false, counted: false, calculated: true },
       { metricId: 10, period: '2026-02', value: 15, text: null, notApplicable: false, counted: false, calculated: true },
       { metricId: 11, period: '2026', value: 12.5, text: null, notApplicable: false, counted: false, calculated: true },
     ]);
-    const dated = calculatedValues(area(), [...metrics, { ...rate, startsOn: '2026-02-01' }], values, '2026-06-15');
+    const dated = calculatedValues(() => area(), [...metrics, { ...rate, startsOn: '2026-02-01' }], values, '2026-06-15');
     expect(dated.map((each) => each.period)).toEqual(['2026-02']);
   });
 
@@ -86,7 +86,7 @@ describe('the area’s calculated values', () => {
     const broken = formula(12, 'Broken', '{99} + 1');
     const loopA = formula(13, 'A', '{14} + 1');
     const loopB = formula(14, 'B', '{13} + 1');
-    expect(calculatedValues(area(), [...metrics, broken, loopA, loopB, { ...rate, formula: null }], values, '2026-06-15')).toEqual([]);
+    expect(calculatedValues(() => area(), [...metrics, broken, loopA, loopB, { ...rate, formula: null }], values, '2026-06-15')).toEqual([]);
   });
 
   it('adds the formulas’ values to the area’s, and keeps the same map without a formula', () => {

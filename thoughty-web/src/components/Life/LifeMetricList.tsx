@@ -12,6 +12,7 @@ import LifeMetricForm from './LifeMetricForm';
 import { reorderWithin } from './lifeOrder';
 import LifeReorderHandle, { LifeReorderHelp } from './LifeReorder';
 import { lifeMetricSummary } from './lifeMetricSummary';
+import { logSourceOf, type LifeSources } from './lifeSources';
 import { successionNote } from './lifeSuccession';
 import { useDragOrder } from './useDragOrder';
 import type { LifeOutcome } from './useLife';
@@ -20,6 +21,8 @@ interface LifeMetricListProps {
   readonly metrics: readonly LifeMetric[];
   /** The area's values, its formulas' among them, for a formula's preview. */
   readonly values?: ReadonlyMap<string, LifeValue>;
+  /** What formulas and log metrics read across the writer's areas; the area's own metrics only while it is read. */
+  readonly sources?: Pick<LifeSources, 'metrics' | 'logs'>;
   readonly subAreas: readonly LifeSubArea[];
   /** The writer's scale presets, which a rating may follow. */
   readonly scales: readonly LifeScale[];
@@ -43,7 +46,9 @@ interface LifeMetricListProps {
  * the arrow keys on its handle; archived metrics keep their values and wait in their own list. A metric can be
  * redefined as a new one that succeeds it (a new scale, type or frequency); each row says what it succeeds or became.
  */
-function LifeMetricList({ metrics, values, subAreas, scales, eras, limit, language, onCreate, onUpdate, onReorder, onDelete, onSucceed, onReport, theme, t }: LifeMetricListProps) {
+function LifeMetricList({
+  metrics, values, sources = { metrics, logs: [] }, subAreas, scales, eras, limit, language, onCreate, onUpdate, onReorder, onDelete, onSucceed, onReport, theme, t,
+}: LifeMetricListProps) {
   const quiet = useQuietMode();
   const [form, setForm] = useState<'add' | number | null>(null);
   const [redefining, setRedefining] = useState<number | null>(null);
@@ -74,7 +79,7 @@ function LifeMetricList({ metrics, values, subAreas, scales, eras, limit, langua
   };
 
   const run = async (request: LifeOutcome, done: string) => onReport(await request, done);
-  const formProps = { subAreas, scales, eras, metrics, values, language, t };
+  const formProps = { subAreas, scales, eras, metrics: sources.metrics, logs: sources.logs, values, language, t };
   const open = (id: number, toRedefine: boolean) => {
     setForm(toRedefine ? null : id);
     setRedefining(toRedefine ? id : null);
@@ -83,6 +88,7 @@ function LifeMetricList({ metrics, values, subAreas, scales, eras, limit, langua
   const row = (metric: LifeMetric, handle?: ReactNode) => {
     const dates = datesText(metric, language, t, eras.find((era) => era.id === metric.eraId)?.name ?? null);
     const succession = successionNote(metric, metrics, language, t);
+    const fed = logSourceOf(metric, sources);
     return (
     <div className="life-metric">
       {handle}
@@ -91,7 +97,9 @@ function LifeMetricList({ metrics, values, subAreas, scales, eras, limit, langua
         <p className="life-muted">{lifeMetricSummary(metric, language, t)}</p>
         {dates && <p className="life-muted">{dates}</p>}
         {succession && <p className="life-muted">{succession}</p>}
-        {metric.type === 'formula' && metric.formula && <p className="life-muted life-formula-text">{t('lifeFormulaShown', { formula: formulaForDisplay(metric.formula, metrics) })}</p>}
+        {metric.type === 'formula' && metric.formula && <p className="life-muted life-formula-text">{t('lifeFormulaShown', { formula: formulaForDisplay(metric.formula, sources.metrics) })}</p>}
+        {fed && <p className="life-muted">{t(fed.field ? 'lifeLogFeedShownSum' : 'lifeLogFeedShownCount', { log: fed.log, field: fed.field ?? '' })}</p>}
+        {metric.rollup && <p className="life-muted">{t('lifeRollupSummary', { rollup: t(`lifeRollup_${metric.rollup}`).toLocaleLowerCase() })}</p>}
         {metric.helpText && <p className="life-muted privacy-text">{metric.helpText}</p>}
         {!quiet && metric.valueCount > 0 && <p className="life-muted">{pluralPhrase(t, 'lifeValueCount', metric.valueCount, language)}</p>}
       </div>

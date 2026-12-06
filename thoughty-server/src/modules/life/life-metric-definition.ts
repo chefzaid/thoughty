@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
-import type { LifeMetric, LifeMetricLabel, LifeMetricType } from '@/database/entities';
+import type { LifeMetric, LifeMetricFrequency, LifeMetricLabel, LifeMetricRollup, LifeMetricType } from '@/database/entities';
 import {
   DEFAULT_DURATION_UNIT,
   DEFAULT_RATING_SCALE,
@@ -53,7 +53,7 @@ export function definitionOf(metric: Pick<LifeMetric, 'type' | 'minValue' | 'max
  * - yes or no, how often and a trend have their fixed scale, and a text has none: none of them takes a range, a unit or words;
  * - a choice has 2 to 20 options, each a word with its own whole key from 1;
  * - a counter counts whole entries from zero, with no range, unit or words;
- * - a formula is calculated (ADR 0031): an optional unit, and no range or words.
+ * - a formula is calculated (ADR 0031), and a log metric adds up its log's items: an optional unit, and no range or words.
  * A metric that changes type starts from that type's defaults for what the change does not give.
  */
 export function resolveDefinition(
@@ -93,7 +93,8 @@ export function resolveDefinition(
       if ((changes.labels?.length ?? 0) > 0) throw scaleInvalid('Only a rating has words for its values, and a choice options');
       return { type, minValue: 0, maxValue: null, unit: null, labels: [] };
     case 'formula':
-      if (minValue !== null || maxValue !== null) throw scaleInvalid('A formula is calculated, with no range');
+    case 'log':
+      if (minValue !== null || maxValue !== null) throw scaleInvalid('A formula or a log metric is calculated, with no range');
       if (labels.length > 0) throw scaleInvalid('Only a rating has words for its values, and a choice options');
       return { type, minValue: null, maxValue: null, unit, labels: [] };
     case 'choice':
@@ -153,8 +154,8 @@ function checkOptions(options: LifeMetricLabel[]): LifeMetricLabel[] {
 
 /**
  * Whether a value is one the metric takes, up to 6 decimals: a whole value on a rating's or a fixed scale, within a
- * number's or a duration's range, or one of a choice's option keys. A text metric takes no number, and a formula none
- * typed (it is calculated).
+ * number's or a duration's range, or one of a choice's option keys; a log metric any number, for a period its log does
+ * not feed. A text metric takes no number, and a formula none typed (it is calculated).
  */
 export function valueFits(definition: Pick<LifeMetricDefinition, 'type' | 'minValue' | 'maxValue' | 'labels'>, value: number): boolean {
   if (!Number.isFinite(value) || Number(value.toFixed(6)) !== value) return false;
@@ -166,6 +167,7 @@ export function valueFits(definition: Pick<LifeMetricDefinition, 'type' | 'minVa
       return definition.labels.some((option) => option.value === value);
     case 'number':
     case 'duration':
+    case 'log':
       break;
     default:
       if (!Number.isInteger(value)) return false;
@@ -173,4 +175,23 @@ export function valueFits(definition: Pick<LifeMetricDefinition, 'type' | 'minVa
   if (definition.type === 'duration' && value < 0) return false;
   if (definition.minValue !== null && value < definition.minValue) return false;
   return definition.maxValue === null || value <= definition.maxValue;
+}
+
+/**
+ * The roll-up a metric of `type` tracked `frequency` gets once `given` (undefined to keep `current`) applies: only a
+ * daily or weekly metric holding numbers rolls up into months and years (`400 LIFE_METRIC_SCALE_INVALID` for another
+ * given one); a metric that stops being one lets its roll-up go.
+ */
+export function resolveRollup(
+  type: LifeMetricType,
+  frequency: LifeMetricFrequency,
+  given: LifeMetricRollup | null | undefined,
+  current: LifeMetricRollup | null,
+): LifeMetricRollup | null {
+  const rollsUp = (frequency === 'day' || frequency === 'week') && holdsNumbers(type);
+  if (!rollsUp) {
+    if (given !== undefined && given !== null) throw scaleInvalid('Only a daily or weekly metric holding numbers rolls up');
+    return null;
+  }
+  return given === undefined ? current : given;
 }

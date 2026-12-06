@@ -13,7 +13,7 @@ const FIXED: Partial<Record<Metric['type'], [number, number]>> = { boolean: [0, 
  * The definition the API settles on (ADR 0029), as `life-metric-definition.ts` does: a rating has a whole scale (1 to
  * 5 by default) and no unit; a number an optional range and unit; a duration a unit of time (hours by default) and a
  * range from zero; yes or no, how often and a trend their fixed scale; a choice 2 to 20 options with keys from 1; a
- * text nothing; a counter counts from zero; a formula an optional unit. Null for a definition the API refuses
+ * text nothing; a counter counts from zero; a formula and a log metric an optional unit. Null for a definition the API refuses
  * (`LIFE_METRIC_SCALE_INVALID`).
  */
 export function definitionOf(draft: Partial<MetricDraft>, base?: Definition): Definition | null {
@@ -34,6 +34,7 @@ export function definitionOf(draft: Partial<MetricDraft>, base?: Definition): De
     case 'number':
       return labels.length > 0 || upsideDown ? null : { type, minValue, maxValue, unit: clean(pick('unit', null)), labels: [] };
     case 'formula':
+    case 'log':
       return labels.length > 0 || minValue !== null || maxValue !== null ? null : { type, minValue: null, maxValue: null, unit: clean(pick('unit', null)), labels: [] };
     case 'duration': {
       const unit = pick('unit', null) ?? 'hours';
@@ -63,7 +64,7 @@ export function definitionOf(draft: Partial<MetricDraft>, base?: Definition): De
 export function fits(metric: Pick<Metric, 'type' | 'minValue' | 'maxValue' | 'labels'>, value: number): boolean {
   if (metric.type === 'text' || metric.type === 'formula') return false;
   if (metric.type === 'choice') return metric.labels.some((option) => option.value === value);
-  if (metric.type !== 'number' && metric.type !== 'duration' && !Number.isInteger(value)) return false;
+  if (metric.type !== 'number' && metric.type !== 'duration' && metric.type !== 'log' && !Number.isInteger(value)) return false;
   if (metric.type === 'duration' && value < 0) return false;
   return (metric.minValue === null || value >= metric.minValue) && (metric.maxValue === null || value <= metric.maxValue);
 }

@@ -43,13 +43,19 @@ describe('Life ERP controllers', () => {
       update: jest.fn().mockResolvedValue('updated'),
       delete: jest.fn().mockResolvedValue('deleted'),
       succeed: jest.fn().mockResolvedValue('succeeded'),
+      listAll: jest.fn().mockResolvedValue(['metric']),
     };
+    const logs = { listAll: jest.fn().mockResolvedValue(['log']) };
     const values = {
       list: jest.fn().mockResolvedValue('values'),
       set: jest.fn().mockResolvedValue('set'),
       clear: jest.fn().mockResolvedValue('cleared'),
     };
-    const controller = new LifeMetricsController(metrics as never, values as never);
+    const controller = new LifeMetricsController(metrics as never, values as never, logs as never);
+
+    await expect(controller.inputs(user)).resolves.toEqual({ metrics: ['metric'], logs: ['log'] });
+    expect(metrics.listAll).toHaveBeenCalledWith(7);
+    expect(logs.listAll).toHaveBeenCalledWith(7);
 
     await expect(controller.create(user, 3, { name: 'Mood', type: 'rating', frequency: 'month' })).resolves.toBe('created');
     await expect(controller.reorder(user, 3, { ids: [12] })).resolves.toBe('ordered');

@@ -16,6 +16,7 @@ import {
   UpdateLifeLogFieldDto,
 } from './dto';
 import { LifeAreasService } from './life-areas.service';
+import { assertNotFeedingMetric, SUMMED_FIELD_TYPES } from './life-log-feeds';
 import { fieldDefinitionOf, resolveFieldDefinition, type LifeLogFieldDefinition } from './life-log-fields';
 import { numberOf } from './life-metric-definition';
 import { lockList, nextPosition, withNameCheck } from './life-writes';
@@ -43,6 +44,25 @@ export class LifeLogsService {
   async list(userId: number, areaId: number): Promise<LifeLogListResponseDto> {
     const area = await this.areas.findOwn(userId, areaId);
     const logs = await this.logRepository.find({ where: { areaId: area.id }, order: { position: 'ASC', id: 'ASC' } });
+    return { logs: await this.described(logs), limits: { logs: LIFE_LOG_LIMIT, fields: LIFE_LOG_FIELD_LIMIT, items: LIFE_LOG_ITEM_LIMIT } };
+  }
+
+  /** Every log of the writer's, by area in the areas' order and then in their own, each with its fields and item count. */
+  async listAll(userId: number): Promise<LifeLogResponseDto[]> {
+    const logs = await this.logRepository
+      .createQueryBuilder('log')
+      .innerJoin(LifeArea, 'area', 'area.id = log.area_id')
+      .where('area.user_id = :userId', { userId })
+      .orderBy('area.position', 'ASC')
+      .addOrderBy('area.id', 'ASC')
+      .addOrderBy('log.position', 'ASC')
+      .addOrderBy('log.id', 'ASC')
+      .getMany();
+    return this.described(logs);
+  }
+
+  /** Logs as answered, with their fields and item counts. */
+  private async described(logs: LifeLog[]): Promise<LifeLogResponseDto[]> {
     const ids = logs.map((log) => log.id);
     const fields = ids.length === 0 ? [] : await this.fieldRepository
       .createQueryBuilder('field')
@@ -51,10 +71,7 @@ export class LifeLogsService {
       .addOrderBy('field.id', 'ASC')
       .getMany();
     const counts = await this.itemCounts(ids);
-    return {
-      logs: logs.map((log) => toLifeLogResponse(log, fields.filter((field) => field.logId === log.id), counts.get(log.id) ?? 0)),
-      limits: { logs: LIFE_LOG_LIMIT, fields: LIFE_LOG_FIELD_LIMIT, items: LIFE_LOG_ITEM_LIMIT },
-    };
+    return logs.map((log) => toLifeLogResponse(log, fields.filter((field) => field.logId === log.id), counts.get(log.id) ?? 0));
   }
 
   /** One of the writer's logs, refused when its area is not theirs. */
@@ -106,9 +123,10 @@ export class LifeLogsService {
     return this.describe(saved);
   }
 
-  /** Deletes the log with its fields and every item. */
+  /** Deletes the log with its fields and every item, unless it feeds a metric (`409 LIFE_LOG_FEEDS_METRIC`). */
   async delete(userId: number, id: number): Promise<{ success: boolean }> {
     const log = await this.findOwn(userId, id);
+    await assertNotFeedingMetric(this.logRepository, [log.id], []);
     await this.logRepository.delete({ id: log.id });
     return { success: true };
   }
@@ -141,14 +159,17 @@ export class LifeLogsService {
       if (definition.type !== current.type) throw apiError(ConflictException, 'LIFE_LOG_FIELD_HAS_VALUES');
       await this.assertValuesFit(field.id, definition);
     }
+    // A metric sums this field: it stays a number or an amount
+    if (!SUMMED_FIELD_TYPES.includes(definition.type)) await assertNotFeedingMetric(this.fieldRepository, [], [field.id]);
     if (dto.name !== undefined) field.name = dto.name;
     Object.assign(field, storedFieldDefinition(definition));
     return toLifeLogFieldResponse(await withNameCheck('LIFE_LOG_FIELD_NAME_TAKEN', () => this.fieldRepository.save(field)));
   }
 
-  /** Deletes the field with every item's value for it. */
+  /** Deletes the field with every item's value for it, unless a metric sums it (`409 LIFE_LOG_FEEDS_METRIC`). */
   async deleteField(userId: number, id: number): Promise<{ success: boolean }> {
     const field = await this.findOwnField(userId, id);
+    await assertNotFeedingMetric(this.fieldRepository, [], [field.id]);
     await this.fieldRepository.delete({ id: field.id });
     return { success: true };
   }

@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "scales": {
     "quality": {
       "name": { "en": "Quality", "fr": "Qualité", "es": "Calidad" },
@@ -321,9 +321,9 @@
         { "key": "going-out", "subArea": "monthly-expenses", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Going out", "fr": "Sorties", "es": "Ocio" } },
         { "key": "pension", "subArea": "monthly-expenses", "type": "number", "frequency": "month", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Pension", "fr": "Retraite", "es": "Pensión" } },
         { "key": "other-expenses", "subArea": "monthly-expenses", "type": "number", "frequency": "month", "direction": "lower", "min": 0, "unit": "money", "name": { "en": "Other expenses", "fr": "Autres dépenses", "es": "Otros gastos" } },
-        { "key": "travel-spending", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Travels", "fr": "Voyages", "es": "Viajes" } },
+        { "key": "travel-spending", "subArea": "yearly-expenses", "type": "log", "frequency": "year", "direction": "neutral", "unit": "money", "log": { "area": "travels", "log": "trips", "field": "expenses" }, "name": { "en": "Travels", "fr": "Voyages", "es": "Viajes" }, "help": { "en": "The year’s trips added up from the Trips log in Travels, by their expenses.", "fr": "Les séjours de l’année additionnés depuis le carnet Séjours de Voyages, par leurs dépenses.", "es": "Las escapadas del año sumadas desde el registro Escapadas de Viajes, por sus gastos." } },
         { "key": "clothes", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Clothes", "fr": "Vêtements", "es": "Ropa" } },
-        { "key": "goods", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Goods", "fr": "Équipement", "es": "Compras" } },
+        { "key": "goods", "subArea": "yearly-expenses", "type": "log", "frequency": "year", "direction": "neutral", "unit": "money", "log": { "area": "goods", "log": "purchases", "field": "cost" }, "name": { "en": "Goods", "fr": "Équipement", "es": "Compras" }, "help": { "en": "The year’s purchases added up from the Purchases log in Goods, by their cost.", "fr": "Les achats de l’année additionnés depuis le carnet Achats de Biens, par leur coût.", "es": "Las compras del año sumadas desde el registro Compras de Bienes, por su coste." } },
         { "key": "vehicles", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Vehicles", "fr": "Véhicules", "es": "Vehículos" } },
         { "key": "gifts", "subArea": "yearly-expenses", "type": "number", "frequency": "year", "direction": "neutral", "min": 0, "unit": "money", "name": { "en": "Gifts", "fr": "Cadeaux", "es": "Regalos" } },
         {

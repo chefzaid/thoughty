@@ -17,6 +17,7 @@ const inputs = new Map<number, LifeFormulaInput>([
   [4, { type: 'choice', frequency: 'month' }],
   [5, { type: 'text', frequency: 'year' }],
   [6, { type: 'formula', frequency: 'year' }],
+  [7, { type: 'number', frequency: 'week', rollup: 'sum' }],
 ]);
 
 const failure = (work: () => unknown): string => {
@@ -84,8 +85,14 @@ describe('checkLifeFormula', () => {
     expect(() => check('{1}', 'year')).toThrow(LifeFormulaError);
   });
 
-  it('refuses a metric of another area, a choice, a text and a round past 6 digits', () => {
-    expect(failure(() => check('{9}'))).toBe('This metric is not one of the area’s others (at character 1)');
+  it('reads a metric tracked more often bare when it rolls up', () => {
+    expect(() => check('{7} * 2 + round({7})')).not.toThrow();
+    expect(() => check('{7} + {1}', 'year')).toThrow(LifeFormulaError);
+    expect(() => check('{7} / 52', 'year')).not.toThrow();
+  });
+
+  it('refuses a metric not the writer’s, a choice, a text and a round past 6 digits', () => {
+    expect(failure(() => check('{9}'))).toBe('This metric is not another of yours (at character 1)');
     expect(failure(() => check('{4} + 1'))).toContain('A choice or a text');
     expect(failure(() => check('1 + {5}'))).toContain('A choice or a text');
     expect(failure(() => check('round({1}, 7)'))).toContain('from 0 to 6');

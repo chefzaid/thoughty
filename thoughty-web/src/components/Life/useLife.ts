@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import {
@@ -13,6 +13,7 @@ import {
   type LifeScaleDraft,
   type LifeTemplateAdded,
   type LifeTemplateApplication,
+  type LifeValue,
   type LifeValueInput,
   type LifeValueList,
   type ServiceResult,
@@ -22,6 +23,7 @@ import { lifeCellKey, type LifeCellValue } from './lifeValues';
 export const LIFE_QUERY_KEY = ['life'] as const;
 const LIFE_AREAS_KEY = ['life', 'areas'] as const;
 const LIFE_SCALES_KEY = ['life', 'scales'] as const;
+const LIFE_INPUTS_KEY = ['life', 'inputs'] as const;
 const lifeAreaKey = (areaId: number) => ['life', 'area', areaId] as const;
 const lifeValuesKey = (areaId: number) => ['life', 'values', areaId] as const;
 
@@ -74,13 +76,31 @@ export function useLifeArea(areaId: number) {
   return useQuery({ queryKey: lifeAreaKey(areaId), queryFn: async () => loaded(await service.area(areaId)) });
 }
 
-/** Every value recorded for an area's metrics, by metric and period. */
+/** Every metric and log of the writer's, read by formulas and log metrics across areas. */
+export function useLifeInputs() {
+  const service = useAuthenticatedService(createLifeService);
+  return useQuery({ queryKey: LIFE_INPUTS_KEY, queryFn: async () => loaded(await service.inputs()) });
+}
+
+/** Every value recorded for an area's metrics (and the other areas' metrics its formulas read), by metric and period. */
 export function useLifeValues(areaId: number) {
   const service = useAuthenticatedService(createLifeService);
   return useQuery({
     queryKey: lifeValuesKey(areaId),
     queryFn: async () => loaded(await service.values(areaId)),
     select: (data: LifeValueList) => new Map(data.values.map((value) => [lifeCellKey(value.metricId, value.period), value])),
+  });
+}
+
+/**
+ * The values of several areas (each as its page reads it), merged by metric and period, for a formula's preview to
+ * read what it names in other areas; the areas not read yet add nothing.
+ */
+export function useLifeValuesOf(areaIds: readonly number[]): ReadonlyMap<string, LifeValue> {
+  const service = useAuthenticatedService(createLifeService);
+  return useQueries({
+    queries: areaIds.map((areaId) => ({ queryKey: lifeValuesKey(areaId), queryFn: async () => loaded(await service.values(areaId)) })),
+    combine: (results) => new Map(results.flatMap((result) => (result.data?.values ?? []).map((value) => [lifeCellKey(value.metricId, value.period), value] as const))),
   });
 }
 

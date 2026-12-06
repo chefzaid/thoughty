@@ -5,6 +5,7 @@ import { LifeAreaEntriesService } from './life-area-entries.service';
 import { LifeCheckInReflectionsService } from './life-check-in-reflections.service';
 import { LifeCheckInService } from './life-check-in.service';
 import { LifeCountersService } from './life-counters';
+import { LifeLogFeedsService } from './life-log-feeds';
 import { LifeEntryLinksService } from './life-entry-links.service';
 import { LifeLinksController } from './life-links.controller';
 import { LifeAreasController } from './life-areas.controller';
@@ -28,7 +29,7 @@ import { WritersCalendarModule } from '@/modules/writers-calendar';
     WritersCalendarModule,
   ],
   controllers: [LifeAreasController, LifeMetricsController, LifeScalesController, LifeTemplatesController, LifeLogsController, LifeLinksController],
-  providers: [LifeAreasService, LifeMetricsService, LifeScalesService, LifeValuesService, LifeTemplatesService, LifeLogsService, LifeLogItemsService, LifeEntryLinksService, LifeAreaEntriesService, LifeCheckInService, LifeCountersService, LifeCheckInReflectionsService],
+  providers: [LifeAreasService, LifeMetricsService, LifeScalesService, LifeValuesService, LifeTemplatesService, LifeLogsService, LifeLogItemsService, LifeEntryLinksService, LifeAreaEntriesService, LifeCheckInService, LifeCountersService, LifeLogFeedsService, LifeCheckInReflectionsService],
   exports: [LifeCheckInService],
 })
 export class LifeModule {}

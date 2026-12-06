@@ -88,7 +88,7 @@ describe('the formula editor', () => {
 
     await user.type(formula, '[[Pay] + 1');
     await user.keyboard('{Escape}');
-    expect(screen.getByText('This area has no metric named “Pay”. (character 1)')).toBeInTheDocument();
+    expect(screen.getByText('No metric is named “Pay”: name another area’s after its area, like [Finances › Savings]. (character 1)')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Add metric' }));
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.queryByText('With your values so far:')).not.toBeInTheDocument();

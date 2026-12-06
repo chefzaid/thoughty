@@ -13,6 +13,7 @@ import { PeopleService } from '@/modules/people/people.service';
 import { LifeAreasService } from './life-areas.service';
 import { LifeCheckInReflectionsService } from './life-check-in-reflections.service';
 import { LifeCountersService } from './life-counters';
+import { LifeLogFeedsService } from './life-log-feeds';
 import { collectLifeCheckInReflectionsForDownload, collectLifeErpForDownload } from './life-download';
 import { LifeEntryLinksService } from './life-entry-links.service';
 import { LifeLogItemsService } from './life-log-items.service';
@@ -40,7 +41,7 @@ describePostgres('PostgreSQL Life ERP counters, item links and reflections', () 
     const calendar = new WritersCalendarService(dataSource);
     areas = new LifeAreasService(dataSource.getRepository(LifeArea), dataSource.getRepository(LifeSubArea));
     metrics = new LifeMetricsService(dataSource.getRepository(LifeMetric), areas);
-    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric), calendar), calendar);
+    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric), calendar), calendar, new LifeLogFeedsService(dataSource.getRepository(LifeMetric), calendar));
     logs = new LifeLogsService(dataSource.getRepository(LifeLog), dataSource.getRepository(LifeLogField), areas);
     items = new LifeLogItemsService(dataSource.getRepository(LifeLogItem), logs);
     links = new LifeEntryLinksService(dataSource.getRepository(LifeEntryLink), metrics, items, logs, calendar);

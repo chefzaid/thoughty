@@ -4,7 +4,9 @@ import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsString, Max, MaxLength, Min,
 import { StrictBoolean, StrictInt, StrictNumber } from '@/common/validation';
 import {
   LIFE_METRIC_DIRECTIONS,
+  LIFE_METRIC_ROLLUPS,
   type LifeMetricDirection,
+  type LifeMetricRollup,
   type LifeMetricFrequency,
   type LifeMetricType,
 } from '@/database/entities';
@@ -12,9 +14,11 @@ import { EndsOnResponse, EraIdResponse, LifeDateProperty, LifeEraProperty, Start
 import { isSet, optionalText, trim } from './life-text';
 import { areaTags, LIFE_AREA_TAG_LIMIT, LIFE_AREA_TAG_MAX_LENGTH, LifeAreaResponseDto, LifeSubAreaResponseDto } from './life-areas.dto';
 
-/** The metric types (ADR 0029), a formula calculated from the area's other metrics among them (ADR 0031). */
+/**
+ * The metric types (ADR 0029), a formula calculated from other metrics (ADR 0031) and a metric fed by a log among them.
+ */
 export const LIFE_METRIC_API_TYPES = [
-  'rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter', 'formula',
+  'rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter', 'formula', 'log',
 ] as const satisfies readonly LifeMetricType[];
 export type LifeMetricApiType = (typeof LIFE_METRIC_API_TYPES)[number];
 /** One value a day, a week (starting on Monday), a month, a quarter or a year. */
@@ -236,6 +240,43 @@ export class CreateLifeMetricDto {
   @IsString()
   @MaxLength(LIFE_METRIC_FORMULA_MAX_LENGTH)
   formula?: string | null;
+
+  @ApiProperty({
+    enum: LIFE_METRIC_ROLLUPS,
+    nullable: true,
+    required: false,
+    example: 'average',
+    description: 'A daily or weekly metric holding numbers only: how its values roll up into each month and year (their average, sum, lowest, '
+      + 'highest, latest, or how many periods hold one), which a formula then reads bare; null for none',
+  })
+  @IsOptional()
+  @ValidateIf(isSet)
+  @IsIn(LIFE_METRIC_ROLLUPS)
+  rollup?: LifeMetricRollup | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    required: false,
+    example: 4,
+    description: 'A log metric only (and needed for one): the log, in any of your areas, whose items done or under way feed it, by the day each began',
+  })
+  @IsOptional()
+  @ValidateIf(isSet)
+  @StrictInt()
+  logId?: number | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    required: false,
+    example: 9,
+    description: 'A log metric only: the number or amount field of its log summed in each period; null to count the items',
+  })
+  @IsOptional()
+  @ValidateIf(isSet)
+  @StrictInt()
+  logFieldId?: number | null;
 }
 
 /**
@@ -330,6 +371,15 @@ export class LifeMetricResponseDto {
 
   @ApiProperty({ type: String, nullable: true, example: null, description: 'A formula’s formula, its references by id (`{12}`); null for the other types' })
   formula!: string | null;
+
+  @ApiProperty({ enum: LIFE_METRIC_ROLLUPS, nullable: true, example: null, description: 'How a daily or weekly metric rolls up into months and years; null for none' })
+  rollup!: LifeMetricRollup | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: null, description: 'A log metric’s log; null for the other types' })
+  logId!: number | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: null, description: 'The field a log metric sums; null when it counts the items, and for the other types' })
+  logFieldId!: number | null;
 
   @ApiProperty({ example: false })
   archived!: boolean;

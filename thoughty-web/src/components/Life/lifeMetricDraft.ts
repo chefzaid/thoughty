@@ -3,6 +3,7 @@ import { parseAreaTags } from './lifeCheckIn';
 import { formulaForDisplay } from './lifeFormula';
 import { readFormula } from './lifeFormulaCheck';
 import { datesDraft, datesFields, type DatesFields } from './lifeDates';
+import { canRollUp } from './lifeRollups';
 
 /** The API's limits on a metric's fields. */
 export const METRIC_NAME_MAX_LENGTH = 80;
@@ -57,11 +58,16 @@ export interface MetricFields {
   counterGroups: string;
   /** A formula as the editor shows it, the metrics it reads by name in brackets. */
   formula: string;
+  /** A daily or weekly metric's roll-up into months and years; empty for none. */
+  rollup: string;
+  /** A log metric's log and the field it sums, by id; empty for none (a field left empty counts the items). */
+  logId: string;
+  logFieldId: string;
 }
 
 /** A field the writer must fix, with the translation key of why (and its parameters). */
 export interface MetricProblem {
-  readonly field: 'name' | 'scale' | 'range' | 'options' | 'dates' | 'counter' | 'formula';
+  readonly field: 'name' | 'scale' | 'range' | 'options' | 'dates' | 'counter' | 'formula' | 'log';
   readonly key: string;
   readonly params?: Record<string, string | number>;
 }
@@ -94,7 +100,7 @@ export function metricFields(metric: LifeMetric | undefined, subAreas: readonly 
     scaleMax: rating ? text(metric?.maxValue ?? 5) : '5',
     minValue: hasRange(type) ? text(metric?.minValue ?? null) : '',
     maxValue: hasRange(type) ? text(metric?.maxValue ?? null) : '',
-    unit: type === 'number' || type === 'formula' ? metric?.unit ?? '' : '',
+    unit: type === 'number' || type === 'formula' || type === 'log' ? metric?.unit ?? '' : '',
     durationUnit: type === 'duration' && metric?.unit ? metric.unit : 'hours',
     labels: rating ? Object.fromEntries((metric?.labels ?? []).map((label) => [String(label.value), label.label])) : {},
     options: type === 'choice' ? (metric?.labels ?? []).map((option) => ({ key: option.value, label: option.label })) : [{ key: null, label: '' }, { key: null, label: '' }],
@@ -105,6 +111,9 @@ export function metricFields(metric: LifeMetric | undefined, subAreas: readonly 
     counterPersonIds: metric?.counterPersonIds ?? [],
     counterGroups: (metric?.counterGroups ?? []).join(', '),
     formula: metric?.formula ? formulaForDisplay(metric.formula, metrics) : '',
+    rollup: metric?.rollup ?? '',
+    logId: metric?.logId ? String(metric.logId) : '',
+    logFieldId: metric?.logFieldId ? String(metric.logFieldId) : '',
   };
 }
 
@@ -181,6 +190,8 @@ export function metricDraft(
     scaleId: null,
     ...dates.dates,
     checkIn: fields.checkIn,
+    // Only a daily or weekly metric holding numbers rolls up (none chosen sends none); the API lets another's go
+    ...(canRollUp(fields) ? { rollup: (fields.rollup || null) as LifeMetricDraft['rollup'] } : {}),
   };
   const none = { minValue: null, maxValue: null, unit: null, labels: [] };
   const preset = fields.type === 'rating' ? scales.find((scale) => String(scale.id) === fields.scaleId) : undefined;
@@ -211,6 +222,12 @@ export function metricDraft(
       // A counter counts itself: the check-in never asks for it
       const sources = counterSources(fields);
       return sources ? { draft: { ...common, ...none, ...sources, checkIn: false } } : { problem: { field: 'counter', key: 'lifeCounterSourcesInvalid' } };
+    }
+    case 'log': {
+      // A log metric adds itself up: the check-in never asks for it
+      if (!fields.logId) return { problem: { field: 'log', key: 'lifeLogFeedRequired' } };
+      const feed = { logId: Number(fields.logId), logFieldId: fields.logFieldId ? Number(fields.logFieldId) : null };
+      return { draft: { ...common, ...none, unit: fields.unit.trim() || null, ...feed, checkIn: false } };
     }
     case 'formula': {
       // A formula is calculated: the check-in never asks for it

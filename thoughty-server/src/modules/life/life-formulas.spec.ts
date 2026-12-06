@@ -1,19 +1,19 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
-import { assertNotReadByFormula, resolveLifeFormula, saveLifeFormulaInputs } from './life-formulas';
+import { assertAreaNotReadElsewhere, assertNotReadByFormula, resolveLifeFormula, saveLifeFormulaInputs } from './life-formulas';
 
-describe('life formulas in an area', () => {
-  /** The area's other metrics, and what its formulas read. */
-  let others: { id: number; type: string; frequency: string }[];
+describe('life formulas across the writer’s areas', () => {
+  /** The writer's other metrics, and what their formulas read. */
+  let others: { id: number; type: string; frequency: string; rollup?: string | null }[];
   let reads: { metricId: number; inputIds: number[] }[];
   const runner = {
     query: jest.fn(async (sql: string) => {
       if (sql.includes('array_agg')) return reads;
-      if (sql.includes('SELECT id, type, frequency')) return others;
+      if (sql.includes('SELECT m.id, m.type, m.frequency, m.rollup')) return others;
       return [];
     }),
   };
-  const target = { areaId: 3, metricId: 20 as number | null, type: 'formula' as const, frequency: 'month' as const };
+  const target = { userId: 7, metricId: 20 as number | null, type: 'formula' as const, frequency: 'month' as const };
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -23,7 +23,8 @@ describe('life formulas in an area', () => {
 
   it('keeps a formula trimmed with the metrics it reads, and none for another type', async () => {
     await expect(resolveLifeFormula(runner, target, '  ratio({2}, {1}) * 100 ', null)).resolves.toEqual({ formula: 'ratio({2}, {1}) * 100', inputIds: [2, 1] });
-    expect(runner.query).toHaveBeenCalledWith('SELECT id, type, frequency FROM life_metrics WHERE area_id = $1 AND id <> $2', [3, 20]);
+    expect(runner.query).toHaveBeenCalledWith('SELECT pg_advisory_xact_lock(hashtext($1), $2)', ['life_formulas', 7]);
+    expect(runner.query).toHaveBeenCalledWith(expect.stringContaining('WHERE a.user_id = $1 AND m.id <> $2'), [7, 20]);
     await expect(resolveLifeFormula(runner, target, undefined, '{21} + 1')).resolves.toEqual({ formula: '{21} + 1', inputIds: [21] });
 
     runner.query.mockClear();
@@ -42,6 +43,20 @@ describe('life formulas in an area', () => {
     await expectApiError(resolveLifeFormula(runner, target, '{21} * 2', null), BadRequestException, 'LIFE_FORMULA_LOOP');
     // A new metric is read by no formula yet
     await expect(resolveLifeFormula(runner, { ...target, metricId: null }, '{21} * 2', null)).resolves.toMatchObject({ inputIds: [21] });
+  });
+
+  it('reads a metric tracked more often bare only through its roll-up', async () => {
+    others = [{ id: 5, type: 'number', frequency: 'day', rollup: null }, { id: 6, type: 'number', frequency: 'week', rollup: 'average' }];
+    await expectApiError(resolveLifeFormula(runner, target, '{5} * 2', null), BadRequestException, 'LIFE_FORMULA_INVALID');
+    await expect(resolveLifeFormula(runner, target, 'sum({5}) + {6}', null)).resolves.toEqual({ formula: 'sum({5}) + {6}', inputIds: [5, 6] });
+  });
+
+  it('refuses to delete an area another area’s formula reads or whose log feeds another area’s metric', async () => {
+    await expect(assertAreaNotReadElsewhere(runner, 3)).resolves.toBeUndefined();
+    runner.query.mockResolvedValueOnce([{ name: 'Net worth' }] as never);
+    await expectApiError(assertAreaNotReadElsewhere(runner, 3), ConflictException, 'LIFE_METRIC_USED_IN_FORMULA');
+    runner.query.mockResolvedValueOnce([] as never).mockResolvedValueOnce([{ name: 'Travels' }] as never);
+    await expectApiError(assertAreaNotReadElsewhere(runner, 3), ConflictException, 'LIFE_LOG_FEEDS_METRIC');
   });
 
   it('passes on what is not a formula’s fault', async () => {

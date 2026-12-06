@@ -17,6 +17,7 @@ import { LifeLogsService } from '@/modules/life/life-logs.service';
 import { LifeMetricsService } from '@/modules/life/life-metrics.service';
 import { LifeValuesService } from '@/modules/life/life-values.service';
 import { LifeCountersService } from '@/modules/life/life-counters';
+import { LifeLogFeedsService } from '@/modules/life/life-log-feeds';
 import { LifeCheckInReminderDeliveryService, LifeCheckInReminderPushChannel } from './life-check-in-reminder-delivery.service';
 import { LifeCheckInReminderService } from './life-check-in-reminder.service';
 import { WritersCalendarService } from '@/modules/writers-calendar';
@@ -55,7 +56,7 @@ describePostgres('PostgreSQL check-in reminder', () => {
     const nestConfig = { get: (key: string, fallback?: string) => ({ UNSUBSCRIBE_SECRET: SECRET, FRONTEND_URL: 'https://thoughty.example.com' })[key] ?? fallback };
     areas = new LifeAreasService(dataSource.getRepository(LifeArea), dataSource.getRepository(LifeSubArea));
     metrics = new LifeMetricsService(dataSource.getRepository(LifeMetric), areas);
-    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric), calendar), calendar);
+    values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric), calendar), calendar, new LifeLogFeedsService(dataSource.getRepository(LifeMetric), calendar));
     const logs = new LifeLogsService(dataSource.getRepository(LifeLog), dataSource.getRepository(LifeLogField), areas);
     const links = new LifeEntryLinksService(dataSource.getRepository(LifeEntryLink), metrics, new LifeLogItemsService(dataSource.getRepository(LifeLogItem), logs), logs, calendar);
     checkIn = new LifeCheckInService(

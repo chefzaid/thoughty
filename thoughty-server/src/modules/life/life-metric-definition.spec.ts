@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
-import { definitionOf, numberOf, resolveDefinition, valueFits, type LifeMetricDefinition } from './life-metric-definition';
+import { definitionOf, numberOf, resolveDefinition, resolveRollup, valueFits, type LifeMetricDefinition } from './life-metric-definition';
 
 const rating: LifeMetricDefinition = { type: 'rating', minValue: 1, maxValue: 5, unit: null, labels: [{ value: 5, label: 'Excellent' }] };
 const weight: LifeMetricDefinition = { type: 'number', minValue: 0, maxValue: null, unit: 'kg', labels: [] };
@@ -103,6 +103,24 @@ describe('valueFits', () => {
     [fixed('text', null, null), 1, false],
   ])('%j takes %p: %p', (definition, value, fits) => {
     expect(valueFits(definition, value)).toBe(fits);
+  });
+});
+
+describe('log metrics and roll-ups', () => {
+  it('gives a log metric an optional unit and no range, and takes any number typed for a period its log does not feed', () => {
+    expect(resolveDefinition(null, { name: 'Travels', type: 'log', frequency: 'year', unit: '€' })).toEqual({ type: 'log', minValue: null, maxValue: null, unit: '€', labels: [] });
+    expect(() => resolveDefinition(null, { name: 'Travels', type: 'log', frequency: 'year', minValue: 0 })).toThrow('no range');
+    expect(valueFits({ type: 'log', minValue: null, maxValue: null, labels: [] }, -12.75)).toBe(true);
+  });
+
+  it('rolls up a daily or weekly metric holding numbers only, and lets go when it stops being one', () => {
+    expect(resolveRollup('number', 'day', 'sum', null)).toBe('sum');
+    expect(resolveRollup('rating', 'week', undefined, 'average')).toBe('average');
+    expect(resolveRollup('counter', 'week', null, 'average')).toBeNull();
+    expect(resolveRollup('number', 'month', undefined, 'sum')).toBeNull();
+    expect(resolveRollup('text', 'day', undefined, 'count')).toBeNull();
+    expect(() => resolveRollup('number', 'month', 'sum', null)).toThrow('rolls up');
+    expect(() => resolveRollup('choice', 'day', 'last', null)).toThrow('rolls up');
   });
 });
 

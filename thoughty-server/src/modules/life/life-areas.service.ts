@@ -15,6 +15,7 @@ import {
   UpdateLifeSubAreaDto,
 } from './dto';
 import { datesOf, resolveLifeDates } from './life-dates';
+import { assertAreaNotReadElsewhere } from './life-formulas';
 import { applyOrder, lockList, nextPosition, withNameCheck } from './life-writes';
 
 /**
@@ -107,8 +108,13 @@ export class LifeAreasService {
     return this.list(userId);
   }
 
-  /** Deletes the area with its sub-areas, metrics and every value. */
+  /**
+   * Deletes the area with its sub-areas, metrics, logs and every value, unless another area's formula reads one of its
+   * metrics (`409 LIFE_METRIC_USED_IN_FORMULA`) or one of its logs feeds another area's metric (`409 LIFE_LOG_FEEDS_METRIC`).
+   */
   async delete(userId: number, id: number): Promise<{ success: boolean }> {
+    const area = await this.areaRepository.findOne({ where: { id, userId }, select: { id: true } });
+    if (area) await assertAreaNotReadElsewhere(this.areaRepository, area.id);
     const result = await this.areaRepository.delete({ id, userId });
     if (!result.affected) {
       throw apiError(NotFoundException, 'LIFE_AREA_NOT_FOUND');

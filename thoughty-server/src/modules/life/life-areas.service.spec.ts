@@ -64,6 +64,16 @@ describe('LifeAreasService', () => {
     await expectApiError(service.delete(8, 3), NotFoundException, 'LIFE_AREA_NOT_FOUND');
   });
 
+  it('deletes an area unless another area’s formula reads its metrics or its logs feed another area’s metric', async () => {
+    areas.repository.findOne.mockResolvedValue(healthArea());
+    areas.repository.query.mockResolvedValueOnce([{ name: 'Net worth' }]);
+    await expectApiError(service.delete(7, 3), ConflictException, 'LIFE_METRIC_USED_IN_FORMULA');
+    expect(areas.repository.delete).not.toHaveBeenCalled();
+    areas.repository.query.mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+    await expect(service.delete(7, 3)).resolves.toEqual({ success: true });
+    expect(areas.repository.query).toHaveBeenCalledWith(expect.stringContaining('f.area_id <> $1'), [3]);
+  });
+
   it('adds an area last, under the writer’s lock, up to the limit', async () => {
     const created = await service.create(7, { name: 'Health' });
 

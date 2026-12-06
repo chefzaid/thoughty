@@ -3,6 +3,7 @@ import { LifeErp1792454400000 } from './migrations/1792454400000-life-erp';
 import { LifeErpLogs1792713600000 } from './migrations/1792713600000-life-erp-logs';
 import { LifeErpLinksCheckIns1792800000000 } from './migrations/1792800000000-life-erp-links-check-ins';
 import { LifeErpFormulas1793059200000 } from './migrations/1793059200000-life-erp-formulas';
+import { LifeErpRollupsLogFeeds1793145600000 } from './migrations/1793145600000-life-erp-rollups-log-feeds';
 import { LifeErpCountersItemLinks1792886400000 } from './migrations/1792886400000-life-erp-counters-item-links';
 import {
   createPostgresTestDatabase,
@@ -106,7 +107,8 @@ describePostgres('LifeErp1792454400000 on PostgreSQL', () => {
   it('goes down and up again', async () => {
     const runner = database.dataSource.createQueryRunner();
     try {
-      // The logs (slice 6), the entry links (slice 7), the item links (slice 8) and the formulas' inputs (slice 9) hang from the areas: they go first and come back last
+      // The logs (slice 6), the entry links (slice 7), the item links (slice 8) and the formulas' inputs (slice 9) and the log-fed metrics (slice 10) hang from the areas: they go first and come back last
+      await new LifeErpRollupsLogFeeds1793145600000().down(runner);
       await new LifeErpFormulas1793059200000().down(runner);
       await new LifeErpCountersItemLinks1792886400000().down(runner);
       await new LifeErpLinksCheckIns1792800000000().down(runner);
@@ -118,6 +120,7 @@ describePostgres('LifeErp1792454400000 on PostgreSQL', () => {
       await new LifeErpLinksCheckIns1792800000000().up(runner);
       await new LifeErpCountersItemLinks1792886400000().up(runner);
       await new LifeErpFormulas1793059200000().up(runner);
+      await new LifeErpRollupsLogFeeds1793145600000().up(runner);
       expect(await runner.hasTable('life_metric_values')).toBe(true);
     } finally {
       await runner.release();

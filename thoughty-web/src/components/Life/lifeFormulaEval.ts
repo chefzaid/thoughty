@@ -1,7 +1,8 @@
 import type { LifeArea, LifeMetric, LifeValue } from '../../services/api';
 import { periodBounds, periodInRange, rangeOf } from './lifeDates';
 import { FORMULA_FUNCTIONS, parseFormula, type FormulaNode } from './lifeFormula';
-import { FREQUENCY_RANK } from './lifeFormulaCheck';
+import { FREQUENCY_RANK, formulaReads } from './lifeFormulaCheck';
+import { anchorOf, rolledUp } from './lifeRollups';
 import { periodOfDay, periodsFrom, shiftPeriod } from './lifeSequence';
 import { lifeCellKey, MAX_DECIMALS } from './lifeValues';
 
@@ -10,8 +11,9 @@ import { lifeCellKey, MAX_DECIMALS } from './lifeValues';
  * are: nothing is stored, and a formula follows each value as it is typed. A formula has a value in each of its periods
  * that some metric it reads has a value in, when the formula gives a number there:
  * - a metric tracked as often is read in the same period; one tracked less often (a yearly one in a monthly formula), in
- *   the period holding it; one tracked more often only inside sum, average, min, max, count or last, as all its values
- *   in the period (a week counts in the month and year of its fourth day);
+ *   the period holding it; one tracked more often inside sum, average, min, max, count or last, as all its values in the
+ *   period (a week counts in the month and year of its fourth day), or bare as its roll-up over the period;
+ * - a metric may be another area's (ADR 0031 › Across areas): the page reads its values with the area's;
  * - no data and not applicable are no value: a sum or a product with one has none, an aggregate leaves it out, a
  *   division by zero has none;
  * - `change` and `previous` read the period before, `running` adds up every period so far.
@@ -20,10 +22,6 @@ import { lifeCellKey, MAX_DECIMALS } from './lifeValues';
 type Frequency = LifeMetric['frequency'];
 /** Each metric's numbers by period. */
 type Series = ReadonlyMap<number, ReadonlyMap<string, number>>;
-
-/** The day a period counts by: a week's fourth day, any other period's first. */
-const anchorOf = (frequency: Frequency, period: string): string =>
-  (frequency === 'week' ? shiftPeriod('day', period, 3) : periodBounds(frequency, period).first);
 
 const finite = (value: number | null): number | null => (value === null || !Number.isFinite(value) ? null : Number(value.toFixed(MAX_DECIMALS)));
 
@@ -135,7 +133,8 @@ export function evaluateFormula(node: FormulaNode, frequency: Frequency, series:
         return part.value;
       case 'ref': {
         const own = series.get(part.metric.id);
-        if (isFiner(part.metric)) return null;
+        // A metric tracked more often is read bare through its roll-up over the period
+        if (isFiner(part.metric)) return part.metric.rollup ? rolledUp(part.metric.rollup, finer(part.metric).get(period) ?? []) : null;
         const held = part.metric.frequency === frequency ? period : periodOfDay(part.metric.frequency, anchorOf(frequency, period));
         return own?.get(held) ?? null;
       }
@@ -185,15 +184,22 @@ export function seriesOf(metrics: readonly LifeMetric[], values: Iterable<LifeVa
 }
 
 /**
- * The values of the area's formula metrics, worked out from the others' (`values`) up to the writer's day `today`,
- * within each formula's dates and its area's. A formula reading another is worked out after it; one that cannot be
- * read, or that a loop would reach, has none.
+ * The values of the formula metrics among `metrics`, worked out from the others' (`values`) up to the writer's day
+ * `today`, within each formula's dates and its area's (`areaOf`). A formula reading another is worked out after it; one
+ * that cannot be read, or that a loop would reach, has none.
  */
-export function calculatedValues(area: LifeArea | null, metrics: readonly LifeMetric[], values: Iterable<LifeValue>, today: string): LifeValue[] {
+export function calculatedValues(
+  areaOf: (metric: LifeMetric) => LifeArea | null,
+  metrics: readonly LifeMetric[],
+  values: Iterable<LifeValue>,
+  today: string,
+  /** The formulas to work out, when not every one among `metrics`. */
+  only?: ReadonlySet<number>,
+): LifeValue[] {
   const series = seriesOf(metrics, values);
   const pending = new Map<number, { metric: LifeMetric; node: FormulaNode; reads: number[] }>();
   for (const metric of metrics) {
-    if (metric.type !== 'formula' || !metric.formula) continue;
+    if (metric.type !== 'formula' || !metric.formula || (only && !only.has(metric.id))) continue;
     try {
       const node = parseFormula(metric.formula, metrics, metric.id);
       const reads: number[] = [];
@@ -218,7 +224,7 @@ export function calculatedValues(area: LifeArea | null, metrics: readonly LifeMe
       pending.delete(metric.id);
       const own = evaluateFormula(node, metric.frequency, series, periodOfDay(metric.frequency, today));
       series.set(metric.id, own);
-      const range = rangeOf(area, metric);
+      const range = rangeOf(areaOf(metric), metric);
       for (const [period, value] of own) {
         if (!periodInRange(metric.frequency, period, range)) continue;
         calculated.push({ metricId: metric.id, period, value, text: null, notApplicable: false, counted: false, calculated: true });
@@ -228,15 +234,34 @@ export function calculatedValues(area: LifeArea | null, metrics: readonly LifeMe
   return calculated;
 }
 
-/** The area's values with its formulas' worked out among them (the same map when it has no formula). */
+/**
+ * The area's values (with those of the other areas' metrics its formulas read) and its formulas' worked out among them,
+ * with the other areas' formulas they read through (the same map when it has no formula). `metrics` are the area's and
+ * any others' (`lifeSources`); `areas` give another area's formula its dates.
+ */
 export function withCalculatedValues(
   area: LifeArea,
   metrics: readonly LifeMetric[],
   values: ReadonlyMap<string, LifeValue>,
   today: string,
+  areas: ReadonlyMap<number, LifeArea> = new Map(),
 ): ReadonlyMap<string, LifeValue> {
-  if (!metrics.some((metric) => metric.type === 'formula')) return values;
+  const own = metrics.filter((metric) => metric.areaId === area.id && metric.type === 'formula');
+  if (own.length === 0) return values;
+  // The area's formulas, and every other formula they read through
+  const byId = new Map(metrics.map((metric) => [metric.id, metric]));
+  const needed = new Map<number, LifeMetric>();
+  // Every metric read is followed; only the formulas among them are worked out
+  const reads = formulaReads(metrics);
+  const pending = own.map((metric) => metric.id);
+  while (pending.length > 0) {
+    const metric = byId.get(pending.pop()!);
+    if (!metric || needed.has(metric.id)) continue;
+    needed.set(metric.id, metric);
+    pending.push(...(reads.get(metric.id) ?? []));
+  }
   const shown = new Map(values);
-  for (const value of calculatedValues(area, metrics, values.values(), today)) shown.set(lifeCellKey(value.metricId, value.period), value);
+  const areaOf = (metric: LifeMetric) => (metric.areaId === area.id ? area : areas.get(metric.areaId) ?? null);
+  for (const value of calculatedValues(areaOf, metrics, values.values(), today, new Set(needed.keys()))) shown.set(lifeCellKey(value.metricId, value.period), value);
   return shown;
 }

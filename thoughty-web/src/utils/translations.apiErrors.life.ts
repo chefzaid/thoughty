@@ -47,6 +47,9 @@ export type LifeApiErrorTranslationKey = Extract<
   | 'apiError_LIFE_FORMULA_LOOP'
   | 'apiError_LIFE_FORMULA_CALCULATED'
   | 'apiError_LIFE_METRIC_USED_IN_FORMULA'
+  | 'apiError_LIFE_LOG_FEED_INVALID'
+  | 'apiError_LIFE_LOG_FED'
+  | 'apiError_LIFE_LOG_FEEDS_METRIC'
 >;
 
 export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTranslationKey, string>> = {
@@ -94,6 +97,9 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_FORMULA_LOOP: 'This formula would read itself through another formula.',
     apiError_LIFE_FORMULA_CALCULATED: 'A calculated metric works its values out itself: change its formula or the metrics it reads.',
     apiError_LIFE_METRIC_USED_IN_FORMULA: 'A calculated metric reads this one: change its formula first.',
+    apiError_LIFE_LOG_FEED_INVALID: 'A metric fed by a log counts the items of one of your logs, or adds up one of its number or amount fields.',
+    apiError_LIFE_LOG_FED: 'This period has items in the log: the metric adds them up itself.',
+    apiError_LIFE_LOG_FEEDS_METRIC: 'A metric is fed by this log or field: change that metric first.',
   },
   fr: {
     apiError_LIFE_AREA_NOT_FOUND: 'Ce domaine n’existe plus.',
@@ -139,6 +145,9 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_FORMULA_LOOP: 'Cette formule se lirait elle-même à travers une autre formule.',
     apiError_LIFE_FORMULA_CALCULATED: 'Un indicateur calculé trouve ses valeurs lui-même : changez sa formule ou les indicateurs qu’elle lit.',
     apiError_LIFE_METRIC_USED_IN_FORMULA: 'Un indicateur calculé lit celui-ci : changez d’abord sa formule.',
+    apiError_LIFE_LOG_FEED_INVALID: 'Un indicateur alimenté par un carnet compte les éléments de l’un de vos carnets, ou additionne l’un de ses champs nombre ou montant.',
+    apiError_LIFE_LOG_FED: 'Cette période a des éléments dans le carnet : l’indicateur les additionne lui-même.',
+    apiError_LIFE_LOG_FEEDS_METRIC: 'Un indicateur est alimenté par ce carnet ou ce champ : changez d’abord cet indicateur.',
   },
   es: {
     apiError_LIFE_AREA_NOT_FOUND: 'Este ámbito ya no existe.',
@@ -184,5 +193,8 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_FORMULA_LOOP: 'Esta fórmula se leería a sí misma a través de otra fórmula.',
     apiError_LIFE_FORMULA_CALCULATED: 'Un indicador calculado obtiene sus valores por sí mismo: cambia su fórmula o los indicadores que lee.',
     apiError_LIFE_METRIC_USED_IN_FORMULA: 'Un indicador calculado lee este: cambia primero su fórmula.',
+    apiError_LIFE_LOG_FEED_INVALID: 'Un indicador alimentado por un registro cuenta los elementos de uno de tus registros, o suma uno de sus campos de número o importe.',
+    apiError_LIFE_LOG_FED: 'Este periodo tiene elementos en el registro: el indicador los suma solo.',
+    apiError_LIFE_LOG_FEEDS_METRIC: 'Un indicador se alimenta de este registro o campo: cambia primero ese indicador.',
   },
 };

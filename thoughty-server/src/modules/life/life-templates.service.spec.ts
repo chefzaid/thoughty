@@ -101,6 +101,29 @@ describe('LifeTemplatesService', () => {
     await expectApiError(full.service.apply(7, apply([{ key: 'activities', metrics: [], logs: ['trips'] }])), BadRequestException, 'LIFE_TEMPLATE_UNKNOWN');
   });
 
+  it('feeds a yearly expense from the writer’s log of the template’s names once every area has its logs, a number typed in without it', async () => {
+    const tables = { LifeArea: [] as Row[], LifeSubArea: [] as Row[], LifeMetric: [] as Row[], LifeLog: [] as Row[], LifeLogField: [] as Row[] };
+    const { manager, service } = managerDouble(tables);
+    manager.query.mockImplementation(async (sql: string, parameters: unknown[] = []): Promise<unknown> => {
+      if (sql.includes('COALESCE(MAX(position)')) return [{ next: 4 }];
+      if (sql.includes('FROM life_logs l')) return parameters[2] === 'Trips' ? [{ logId: 50, fieldId: 51, fieldType: 'money' }] : [];
+      return [];
+    });
+
+    const result = await service.apply(7, apply([{ key: 'finances', metrics: ['travel-spending', 'goods', 'income'] }, { key: 'travels', metrics: [], logs: ['trips'] }]));
+
+    // The log metrics come last, in the places they were given, once Travels has its Trips
+    expect(tables.LifeMetric.map((metric) => [metric.name, metric.type, metric.logId ?? null, metric.logFieldId ?? null, metric.position, metric.checkIn ?? null])).toEqual([
+      ['Income', 'number', null, null, 6, null],
+      ['Travels', 'log', 50, 51, 4, false],
+      ['Goods', 'number', null, null, 5, true],
+    ]);
+    expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('lower(l.name) = lower($3)'), [7, 'Travels', 'Trips', 'Expenses']);
+    expect(tables.LifeMetric[1]).toMatchObject({ unit: '$', minValue: null, helpText: expect.stringContaining('Trips log') });
+    expect(tables.LifeMetric[2]).toMatchObject({ helpText: null });
+    expect(result.metricIds).toEqual(tables.LifeMetric.map((metric) => metric.id));
+  });
+
   it('merges by name, whatever the case: what the writer has stays as it is and only what is missing is added', async () => {
     const tables = {
       LifeArea: [{ id: 1, userId: 7, name: 'LIFE', icon: '🙂' }, { id: 2, userId: 8, name: 'Work' }] as Row[],

@@ -19,16 +19,18 @@ interface SqlRunner {
 }
 
 /**
+ * The first day of the period of frequency `frequency` (SQL) holding the day `day` (SQL): a week from the writer's week
+ * start (the ISO day number in `isoStart`), any other period as `date_trunc` cuts it. Both are this module's own SQL.
+ */
+export const periodOfDaySql = (frequency: string, day: string, isoStart: string) =>
+  `(CASE WHEN ${frequency} = 'week' THEN ${weekStartSql(day, isoStart)} ELSE date_trunc(${frequency}, ${day}::timestamp)::date END)`;
+
+const entryPeriodSql = (frequency: string, isoStart: string) => periodOfDaySql(frequency, 'e.date', isoStart);
+
+/**
  * The entries a counter counts: the writer's own, out of the recycle bin, no sealed time capsule and, unless the request
  * is unlocked, no locked entry (as Stats counts them). `$1` is the writer; the caller joins it as `e`.
  */
-/**
- * The first day of the period of frequency `frequency` (SQL) holding the entry `e`: a week from the writer's week start
- * (the ISO day number in `isoStart`), any other period as `date_trunc` cuts it.
- */
-const entryPeriodSql = (frequency: string, isoStart: string) =>
-  `(CASE WHEN ${frequency} = 'week' THEN ${weekStartSql('e.date', isoStart)} ELSE date_trunc(${frequency}, e.date::timestamp)::date END)`;
-
 const countedEntriesSql = (userId: number) => `e.user_id = $1 AND e.deleted_at IS NULL AND e.sealed_until IS NULL${hideLockedEntriesSql(userId)}`;
 
 /** Whether an entry `e` is one a counter `m` counts: it carries one of its tags, or mentions one of its people or groups. */

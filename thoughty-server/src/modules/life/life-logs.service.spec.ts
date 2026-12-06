@@ -69,6 +69,36 @@ describe('LifeLogsService', () => {
     await expectApiError(service.update(8, 4, { name: 'Mine' }), NotFoundException, 'LIFE_LOG_NOT_FOUND');
   });
 
+  it('lists every log of the writer’s, by area, for metrics of any area to read', async () => {
+    const builder = logs.queryBuilder as Record<string, jest.Mock>;
+    builder.orderBy = jest.fn().mockReturnThis();
+    builder.addOrderBy = jest.fn().mockReturnThis();
+    builder.getMany = jest.fn().mockResolvedValue([tripsLog()]);
+    logs.repository.query.mockResolvedValue([{ logId: 4, count: 3 }]);
+
+    await expect(service.listAll(7)).resolves.toEqual([expect.objectContaining({ id: 4, areaId: 3, itemCount: 3, fields: [] })]);
+    expect(builder.where).toHaveBeenCalledWith('area.user_id = :userId', { userId: 7 });
+  });
+
+  it('keeps a log or a field that feeds a metric, and a summed field a number or an amount', async () => {
+    logs.queryBuilder.getOne.mockResolvedValue(tripsLog());
+    logs.repository.query.mockResolvedValueOnce([{ name: 'Travels' }]);
+    await expectApiError(service.delete(7, 4), ConflictException, 'LIFE_LOG_FEEDS_METRIC');
+    expect(logs.repository.delete).not.toHaveBeenCalled();
+
+    fields.queryBuilder.getOne.mockResolvedValue(countryField({ type: 'money', unit: '€' }));
+    fields.repository.query.mockResolvedValueOnce([{ name: 'Travels' }]);
+    await expectApiError(service.deleteField(7, 31), ConflictException, 'LIFE_LOG_FEEDS_METRIC');
+    logs.repository.query.mockResolvedValueOnce([]);
+    fields.repository.query.mockResolvedValueOnce([{ name: 'Travels' }]);
+    await expectApiError(service.updateField(7, 31, { type: 'text', unit: null }), ConflictException, 'LIFE_LOG_FEEDS_METRIC');
+    // Another number stays fine to sum
+    logs.repository.query.mockResolvedValueOnce([]);
+    fields.repository.query.mockClear();
+    await expect(service.updateField(7, 31, { type: 'number', unit: 'km' })).resolves.toMatchObject({ type: 'number' });
+    expect(fields.repository.query).not.toHaveBeenCalled();
+  });
+
   it('adds a field last, up to the log’s limit', async () => {
     logs.queryBuilder.getOne.mockResolvedValue(tripsLog());
     await expect(service.createField(7, 4, { name: 'Rating', type: 'rating' })).resolves.toMatchObject({ name: 'Rating', type: 'rating', minValue: 1, maxValue: 5, position: 2 });

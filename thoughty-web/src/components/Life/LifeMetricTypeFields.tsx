@@ -28,7 +28,7 @@ interface LifeMetricTypeFieldsProps {
   readonly set: <K extends keyof MetricFields>(key: K, value: MetricFields[K]) => void;
   readonly invalid: (field: MetricProblem['field']) => InvalidProps;
   /** Keeps the first field of each group, to focus it when it is the one to fix. */
-  readonly register: (field: MetricProblem['field'], element: HTMLInputElement | null) => void;
+  readonly register: (field: MetricProblem['field'], element: HTMLInputElement | HTMLSelectElement | null) => void;
   readonly t: TranslationFunction;
 }
 
@@ -78,7 +78,7 @@ function LifeMetricTypeFields({ id, fields, preset, fixed, set, invalid, registe
             {numberField('scaleMax', t('lifeMetricScaleMax'), 'scale')}
           </>
         )}
-        {(fields.type === 'number' || fields.type === 'formula') && (
+        {(fields.type === 'number' || fields.type === 'formula' || fields.type === 'log') && (
           <label className="life-field" htmlFor={`${id}-unit`}>
             <span>{t('lifeMetricUnit')}</span>
             <input id={`${id}-unit`} className="life-input" value={fields.unit} maxLength={METRIC_UNIT_MAX_LENGTH} placeholder={t('lifeMetricUnitPlaceholder')} onChange={(event) => set('unit', event.target.value)} />
