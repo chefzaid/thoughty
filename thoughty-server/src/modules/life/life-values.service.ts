@@ -7,9 +7,10 @@ import { LifeValueListResponseDto, LifeValueResponseDto, SetLifeValueDto } from 
 import { LifeAreasService } from './life-areas.service';
 import { LifeCountersService } from './life-counters';
 import { LifeLogFeedsService } from './life-log-feeds';
-import { definitionOf, holdsNumbers, valueFits } from './life-metric-definition';
+import { definitionOf } from './life-metric-definition';
 import { LifeMetricsService } from './life-metrics.service';
 import { periodNameOf, periodStartOf } from './life-periods';
+import { valueColumns } from './life-value-cells';
 import { WritersCalendarService } from '@/modules/writers-calendar';
 
 interface StoredValueRow {
@@ -114,26 +115,20 @@ export class LifeValuesService {
     if (metric.type === 'formula') {
       throw apiError(ConflictException, 'LIFE_FORMULA_CALCULATED');
     }
-    const notApplicable = dto.notApplicable === true;
-    const value = dto.value ?? null;
-    const text = dto.text ?? null;
-    if ([value, text, notApplicable || null].filter((given) => given !== null).length !== 1) {
+    const definition = definitionOf(metric);
+    const columns = valueColumns(definition, dto);
+    if (columns === null || columns === 'VALIDATION_FAILED') {
       throw apiError(BadRequestException, 'VALIDATION_FAILED', 'A period has one value, a text or not applicable');
     }
-    const definition = definitionOf(metric);
     if (definition.type === 'counter' && await this.counters.isCounted(userId, metric.frequency, periodStart)) {
       throw apiError(ConflictException, 'LIFE_COUNTER_COUNTED');
     }
     if (definition.type === 'log' && await this.logFeeds.isFed(userId, metric, periodStart)) {
       throw apiError(ConflictException, 'LIFE_LOG_FED');
     }
-    // A text metric takes words, every other type a number (a choice its option's key)
-    const wrongKind = definition.type === 'text' ? value !== null : text !== null;
-    if (wrongKind || (value !== null && !valueFits(definition, value))) {
+    if (columns === 'LIFE_VALUE_OUT_OF_RANGE') {
       throw apiError(BadRequestException, 'LIFE_VALUE_OUT_OF_RANGE');
     }
-    const numberValue = value !== null && holdsNumbers(definition.type) ? String(value) : null;
-    const choiceValue = value !== null && definition.type === 'choice' ? value : null;
     const [row] = (await this.valueRepository.query(
       `INSERT INTO life_metric_values AS v (metric_id, period_start, number_value, choice_value, text_value, not_applicable)
        VALUES ($1, $2, $3, $4, $5, $6)
@@ -141,7 +136,7 @@ export class LifeValuesService {
        DO UPDATE SET number_value = EXCLUDED.number_value, choice_value = EXCLUDED.choice_value, text_value = EXCLUDED.text_value,
                      not_applicable = EXCLUDED.not_applicable, updated_at = CURRENT_TIMESTAMP
        RETURNING v.metric_id AS "metricId", to_char(v.period_start, 'YYYY-MM-DD') AS "periodStart", ${VALUE_COLUMNS}`,
-      [metric.id, periodStart, numberValue, choiceValue, text, notApplicable],
+      [metric.id, periodStart, columns.numberValue, columns.choiceValue, columns.textValue, columns.notApplicable],
     )) as Omit<StoredValueRow, 'frequency'>[];
     return toLifeValueResponse({ ...row, frequency: metric.frequency });
   }

@@ -8,6 +8,7 @@ import LifeRoute from './LifeRoute';
 vi.mock('../components/Life/LifeOverviewPage', () => ({ default: () => <p>overview</p> }));
 vi.mock('../components/Life/LifeSetupPage', () => ({ default: () => <p>setup</p> }));
 vi.mock('../components/Life/LifeCheckInPage', () => ({ default: () => <p>check-in</p> }));
+vi.mock('../components/Life/LifeImportPage', () => ({ default: () => <p>import</p> }));
 vi.mock('../components/Life/LifeAreaPage', () => ({ default: ({ areaId }: { areaId: number }) => <p>area {areaId}</p> }));
 
 const t = (key: string) => key;
@@ -20,6 +21,7 @@ function renderAt(path: string, props: { tracking?: boolean; ready?: boolean } =
           <Route path="/life" element={<LifeRoute tracking ready t={t} {...props} />} />
           <Route path="/life/setup" element={<LifeRoute tracking ready setup t={t} {...props} />} />
           <Route path="/life/check-in" element={<LifeRoute tracking ready checkIn t={t} {...props} />} />
+          <Route path="/life/import" element={<LifeRoute tracking ready spreadsheet t={t} {...props} />} />
           <Route path="/life/:areaId" element={<LifeRoute tracking ready t={t} {...props} />} />
           <Route path="/journal" element={<p>journal</p>} />
         </Routes>
@@ -47,6 +49,16 @@ describe('LifeRoute', () => {
   it('opens the check-in at /life/check-in, and leads it to the journal while Life tracking is off', () => {
     renderAt('/life/check-in');
     expect(screen.getByText('check-in')).toBeInTheDocument();
+  });
+
+  it('opens the spreadsheet import at /life/import, and leads it to the journal while Life tracking is off', () => {
+    renderAt('/life/import');
+    expect(screen.getByText('import')).toBeInTheDocument();
+  });
+
+  it('leads /life/import to the journal while the writer has Life tracking off', () => {
+    renderAt('/life/import', { tracking: false });
+    expect(screen.getByText('journal')).toBeInTheDocument();
   });
 
   it('leads /life/check-in to the journal while the writer has Life tracking off', () => {

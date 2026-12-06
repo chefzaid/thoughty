@@ -94,6 +94,8 @@ export function lifeServiceMock() {
     /** Every metric and log of every area (slice 10): none unless a test says otherwise. */
     inputs: vi.fn().mockResolvedValue(ok({ metrics: [], logs: [] })),
     setValue: vi.fn(),
+    /** Several periods at once (slice 11): each recorded as sent unless a test says otherwise. */
+    setValues: vi.fn(),
     clearValue: vi.fn(),
     templates: vi.fn(),
     applyTemplate: vi.fn(),

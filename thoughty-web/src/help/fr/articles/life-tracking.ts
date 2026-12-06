@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Suivre les domaines de votre vie',
-  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année, voyez leurs moyennes et leurs graphiques, et tenez des carnets de voyages, de livres ou de tout autre chose, remplissez tout ce qui est dû en un seul point, écrivez des notes sur vos valeurs et les éléments de vos carnets dans votre journal, comptez les entrées d’une étiquette ou d’une personne, et calculez des indicateurs à partir d’autres avec des formules.',
+  summary: 'Suivez les domaines de votre vie, comme Santé, Travail ou Amis, avec vos propres notes, nombres, durées, oui ou non, choix, tendances et textes, chaque jour, semaine, mois, trimestre ou année, voyez leurs moyennes et leurs graphiques, et tenez des carnets de voyages, de livres ou de tout autre chose, remplissez tout ce qui est dû en un seul point, écrivez des notes sur vos valeurs et les éléments de vos carnets dans votre journal, comptez les entrées d’une étiquette ou d’une personne, calculez des indicateurs à partir d’autres avec des formules, et reprenez votre historique depuis un tableur.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -117,6 +117,44 @@ const article: HelpArticle = {
         alt: 'La grille de l’indicateur Bonheur, avec une ligne par année de 2024 à 2026 et une colonne par mois : des cases avec des notes de 1 à 5 colorées de l’orange au bleu, chacune avec une barre en dessous, une avec s.o., et les libellés de l’échelle sous la grille.',
         caption: 'Une note mensuelle : les cases vides n’ont pas de donnée.',
       },
+    },
+    {
+      heading: 'Copier, coller et recopier plusieurs cases',
+      steps: [
+        'Cliquez sur une case, ou atteignez-la avec les flèches, puis maintenez Maj et appuyez sur les flèches (ou Maj+clic sur une autre case) pour sélectionner un bloc de cases.',
+        'Appuyez sur `Ctrl+C` (`Cmd+C` sur un Mac) pour le copier : un tableur le reçoit en lignes et en colonnes.',
+        'Copiez des cases dans un tableur, cliquez sur la première case où elles vont et appuyez sur `Ctrl+V`. Une seule valeur collée dans un bloc en remplit toutes les cases.',
+        'Pour répéter une valeur, sélectionnez-la avec les cases en dessous ou à sa droite et appuyez sur **Recopier vers le bas** (`Ctrl+D`) ou **Recopier à droite** (`Ctrl+R`) ; avec une seule ligne ou colonne sélectionnée, les cases au-dessus ou à gauche y sont recopiées.',
+      ],
+      screenshot: {
+        id: 'life-tracking-paste',
+        alt: 'Une grille Humeur de 2024 à 2026 après le collage de deux lignes d’un tableur : quatre cases de 2025 sélectionnées et encadrées, puis Recopier vers le bas, Recopier à droite et Annuler le collage, 11 valeurs collées et 1 refusée, Humeur, mai 2025, avec la raison.',
+        caption: 'Ce qu’un collage a fait, et ce qu’il a refusé, sous la grille.',
+      },
+      paragraphs: [
+        'Chaque case lit son texte comme si vous l’aviez tapé, pour son propre indicateur. Une valeur qu’il ne prend pas est refusée et listée sous la grille avec la raison ; les autres sont enregistrées. Une case vide collée sur une valeur n’y laisse aucune donnée.',
+        'Les cases qui ne se tapent pas, comme celles d’une formule, les comptes d’un compteur ou d’un carnet, une synthèse ou une période hors des dates d’un indicateur, sont passées et comptées, et les valeurs qui tombent hors de la grille sont laissées de côté.',
+        'Appuyez sur **Annuler le collage** ou **Annuler la recopie**, ou sur `Ctrl+Z` dans une case, pour remettre ce que le dernier collage ou la dernière recopie a changé. Un lecteur d’écran dit combien de cases sont sélectionnées, et ce qu’un collage a fait.',
+      ],
+    },
+    {
+      heading: 'Importer votre historique depuis un tableur',
+      steps: [
+        'Dans **Suivi de vie**, appuyez sur **Importer un tableur** et choisissez un fichier CSV ou Excel (.xlsx).',
+        'Vérifiez sa disposition : **Grilles année × mois** (une ligne par année et une colonne par mois, une grille par indicateur sous son nom), **Une ligne par date** (les dates dans une colonne, un indicateur dans chacune des autres) ou **Une valeur par ligne** (une date, le nom d’un indicateur et sa valeur), et les colonnes des dates, des noms et des valeurs.',
+        'Sous **Dans vos indicateurs**, choisissez l’indicateur où va chaque grille, colonne ou nom, ou **Laisser de côté**. Ce qui porte le nom d’un de vos indicateurs, seul ou après le nom de son domaine, est choisi pour vous.',
+        'Lisez ce que l’import ferait, cochez **Remplacer les valeurs déjà enregistrées** si votre tableur doit l’emporter, et appuyez sur le bouton d’import.',
+      ],
+      screenshot: {
+        id: 'life-tracking-import',
+        alt: 'L’import d’un tableur : la grille Humeur en A2 va dans Humeur et la grille Poids en A6 dans Poids, avec 24 et 12 valeurs ; Remplacer les valeurs déjà enregistrées est coché ; 35 nouvelles valeurs et 1 refusée, G4, Humeur, juin 2024, avec la raison ; puis Importer 35 valeurs.',
+        caption: 'Chaque grille va dans un de vos indicateurs, vérifiée avant tout enregistrement.',
+      },
+      paragraphs: [
+        'Le fichier est lu dans votre navigateur : seules les valeurs importées sont envoyées. Les dates peuvent s’écrire `2025-03-14`, `2025-03`, `2025`, `2025-T1`, `mars 2025` ou `14/03/2025`, et les dates d’Excel sont lues aussi. Une date doit dire de quelle période il s’agit : un mois suffit pour un indicateur mensuel, pas pour un quotidien.',
+        'Chaque valeur est vérifiée comme la grille la vérifie, avec les dates de l’indicateur ; une valeur donnée deux fois garde la dernière. Les cases vides sont passées : un import n’efface jamais ce que vous avez enregistré. Les périodes qu’un compteur ou un carnet calcule restent telles quelles.',
+        'Appuyez sur **Annuler l’import** pour tout remettre comme avant.',
+      ],
     },
     {
       heading: 'Suivre quelque chose chaque jour',
@@ -399,6 +437,7 @@ const article: HelpArticle = {
     'Une valeur ou un élément d’un carnet a jusqu’à 20 notes, une entrée est une note sur 20 valeurs et éléments au plus, et un domaine affiche les entrées d’un journal et de 10 étiquettes au plus.',
     'Un compteur compte les entrées de 10 étiquettes, 20 personnes et 5 groupes au plus, et le point d’un jour garde 20 réflexions au plus.',
     'Une formule compte jusqu’à 1 000 caractères, les noms des indicateurs comptés comme leurs numéros.',
+    'Un tableur à importer fait jusqu’à 5 Mo, et un import enregistre jusqu’à 10 000 valeurs ; un collage, une recopie ou un import s’annule tant que vous restez sur la page.',
   ],
 };
 

@@ -3971,6 +3971,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/life/values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Record several periods of your metrics at once: a pasted block, a fill, or part of a spreadsheet import
+         * @description Each cell is checked as one period’s value is; a refused cell is listed with its code and the others are recorded, in one transaction, each with what it held before so the change can be taken back. A cell with no value, text or not applicable leaves its period without data. Counted with app-import batches (`importWrite`).
+         */
+        put: operations["LifeMetricsController_setValues"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/life/metrics/{id}/values/{period}": {
         parameters: {
             query?: never;
@@ -17718,6 +17738,155 @@ export interface components {
             predecessor: components["schemas"]["LifeMetricResponseDto"];
             /** @description The new metric, in the place of the one it succeeds */
             successor: components["schemas"]["LifeMetricResponseDto"];
+        };
+        /**
+         * @example {
+         *       "metricId": 12,
+         *       "period": "2026-03",
+         *       "value": 4,
+         *       "text": null,
+         *       "notApplicable": false
+         *     }
+         */
+        LifeValueCellDto: {
+            /** @example 12 */
+            metricId: number;
+            /**
+             * @description The period as the metric’s frequency names it: `YYYY-MM-DD` for a day or a week (the day it starts on), `YYYY-MM`, `YYYY-Qn` or `YYYY`
+             * @example 2026-03
+             */
+            period: string;
+            /**
+             * Format: double
+             * @description As `PUT /api/life/metrics/{id}/values/{period}` takes it
+             * @example 4
+             */
+            value?: number | null;
+            /**
+             * @description A text metric’s words, trimmed
+             * @example null
+             */
+            text?: string | null;
+            /**
+             * @description True: the period does not apply
+             * @example false
+             */
+            notApplicable?: boolean;
+        };
+        /**
+         * @example {
+         *       "cells": [
+         *         {
+         *           "metricId": 12,
+         *           "period": "2026-03",
+         *           "value": 4,
+         *           "text": null,
+         *           "notApplicable": false
+         *         }
+         *       ]
+         *     }
+         */
+        SetLifeValuesDto: {
+            /** @description Up to 200 periods of your metrics, each named once */
+            cells: components["schemas"]["LifeValueCellDto"][];
+        };
+        /**
+         * @example {
+         *       "value": 4,
+         *       "text": null,
+         *       "notApplicable": false
+         *     }
+         */
+        LifeValueStateDto: {
+            /**
+             * Format: double
+             * @example 4
+             */
+            value: number | null;
+            /** @example null */
+            text: string | null;
+            /** @example false */
+            notApplicable: boolean;
+        };
+        /**
+         * @example {
+         *       "metricId": 12,
+         *       "period": "2026-03",
+         *       "before": {
+         *         "value": 4,
+         *         "text": null,
+         *         "notApplicable": false
+         *       },
+         *       "after": {
+         *         "value": 4,
+         *         "text": null,
+         *         "notApplicable": false
+         *       }
+         *     }
+         */
+        LifeValueChangeDto: {
+            /** @example 12 */
+            metricId: number;
+            /**
+             * @description The period’s name, as the values list names it
+             * @example 2026-03
+             */
+            period: string;
+            /** @description What it held before; null for no data */
+            before: components["schemas"]["LifeValueStateDto"] | null;
+            /** @description What it holds now; null for no data */
+            after: components["schemas"]["LifeValueStateDto"] | null;
+        };
+        /**
+         * @example {
+         *       "metricId": 12,
+         *       "period": "2026-03",
+         *       "code": "LIFE_VALUE_OUT_OF_RANGE"
+         *     }
+         */
+        LifeValueRefusalDto: {
+            /** @example 12 */
+            metricId: number;
+            /** @example 2026-03 */
+            period: string;
+            /**
+             * @example LIFE_VALUE_OUT_OF_RANGE
+             * @enum {string}
+             */
+            code: "LIFE_METRIC_NOT_FOUND" | "LIFE_PERIOD_INVALID" | "LIFE_METRIC_ARCHIVED" | "LIFE_FORMULA_CALCULATED" | "LIFE_COUNTER_COUNTED" | "LIFE_LOG_FED" | "LIFE_VALUE_OUT_OF_RANGE" | "VALIDATION_FAILED";
+        };
+        /**
+         * @example {
+         *       "saved": [
+         *         {
+         *           "metricId": 12,
+         *           "period": "2026-03",
+         *           "before": {
+         *             "value": 4,
+         *             "text": null,
+         *             "notApplicable": false
+         *           },
+         *           "after": {
+         *             "value": 4,
+         *             "text": null,
+         *             "notApplicable": false
+         *           }
+         *         }
+         *       ],
+         *       "refused": [
+         *         {
+         *           "metricId": 12,
+         *           "period": "2026-03",
+         *           "code": "LIFE_VALUE_OUT_OF_RANGE"
+         *         }
+         *       ]
+         *     }
+         */
+        LifeValuesResponseDto: {
+            /** @description The periods recorded, in the order sent */
+            saved: components["schemas"]["LifeValueChangeDto"][];
+            /** @description The periods not recorded, in the order sent */
+            refused: components["schemas"]["LifeValueRefusalDto"][];
         };
         /**
          * @example {
@@ -42646,6 +42815,104 @@ export interface operations {
                      *       "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`) or already has a successor (`LIFE_METRIC_SUCCEEDED`), or another tracked metric has this name (`LIFE_METRIC_NAME_TAKEN`)",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeMetricsController_setValues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "cells": [
+                 *         {
+                 *           "metricId": 12,
+                 *           "period": "2026-03",
+                 *           "value": 4,
+                 *           "text": null,
+                 *           "notApplicable": false
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["SetLifeValuesDto"];
+            };
+        };
+        responses: {
+            /** @description The periods recorded, with what each held before, and those refused */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "saved": [
+                     *         {
+                     *           "metricId": 12,
+                     *           "period": "2026-03",
+                     *           "before": {
+                     *             "value": 4,
+                     *             "text": null,
+                     *             "notApplicable": false
+                     *           },
+                     *           "after": {
+                     *             "value": 4,
+                     *             "text": null,
+                     *             "notApplicable": false
+                     *           }
+                     *         }
+                     *       ],
+                     *       "refused": [
+                     *         {
+                     *           "metricId": 12,
+                     *           "period": "2026-03",
+                     *           "code": "LIFE_VALUE_OUT_OF_RANGE"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeValuesResponseDto"];
+                };
+            };
+            /** @description No cell, more than 200, or a cell that is not well formed (`VALIDATION_FAILED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "No cell, more than 200, or a cell that is not well formed (`VALIDATION_FAILED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
                      *     }
                      */
                     "application/json": components["schemas"]["ApiErrorResponse"];

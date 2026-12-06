@@ -2,7 +2,10 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 
 import type { LifeMetric } from '../../services/api';
 import { heatClass, type LifeHeat } from './lifeHeat';
+import LifeGridTools from './LifeGridTools';
 import LifeValueCell, { type GridMove } from './LifeValueCell';
+import { useLifeGridEditing, type GridEditing } from './useLifeGridEditing';
+import './LifeImport.css';
 
 /** A cell of the grid: one metric's value for one period. */
 export interface GridCell {
@@ -68,6 +71,8 @@ interface LifeValueGridProps {
   readonly cellTools?: (cell: GridCell) => ReactNode;
   /** Read after the label of a cell with notes (Has notes). */
   readonly notedLabel?: string;
+  /** Pasting a block, filling down or right, and taking either back (none: one cell at a time). */
+  readonly editing?: GridEditing;
 }
 
 /** The cell that takes Tab: the one asked for if it is typed in, or else the first that is. */
@@ -87,9 +92,10 @@ const MOVES: Record<GridMove, [number, number]> = { up: [-1, 0], down: [1, 0], l
  * A table of periods to fill in, which screen readers follow by its row and column headers. One cell takes Tab
  * (the one last used), and the arrow keys move between cells; each cell saves when left. A refused value stays in its
  * cell, marked, with why under the table. Periods outside a metric's dates, and the values of the metric it succeeds,
- * are shown greyed and are not typed in. A value on a scale takes its heatmap colour and bar.
+ * are shown greyed and are not typed in. A value on a scale takes its heatmap colour and bar. With `editing`, Shift
+ * draws a block of cells to copy, paste into, fill and take back (`useLifeGridEditing`), its tools under the grid.
  */
-function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled = false, cellTools, notedLabel }: LifeValueGridProps) {
+function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled = false, cellTools, notedLabel, editing }: LifeValueGridProps) {
   const [active, setActive] = useState<[number, number]>([0, 0]);
   const [used, setUsed] = useState(false);
   const [problem, setProblem] = useState<{ row: number; col: number; text: string } | null>(null);
@@ -115,6 +121,7 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
     return false;
   };
   const usedCell = used ? rows[activeRow]?.cells[activeCol] : null;
+  const edits = useLifeGridEditing({ rows, active: [activeRow, activeCol], move, editing });
 
   const commit = async (row: number, col: number, cell: GridCell, text: string): Promise<boolean> => {
     const refused = await onSave(cell, text);
@@ -145,17 +152,18 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
                 {row.cells.map((cell, colIndex) => {
                   if (!cell) return <td key={`none-${columns[colIndex]?.key}`} className="life-grid-none" />;
                   const noted = (cell.noteCount ?? 0) > 0 ? 'life-grid-noted' : null;
+                  const selected = edits.selected(rowIndex, colIndex) ? 'life-grid-selected' : null;
                   if (cell.readOnly) {
                     const kind = cell.counted ? ['life-grid-counted', cell.heat && heatClass(cell.heat)] : [cell.saved ? 'life-grid-earlier' : 'life-grid-outside'];
                     return (
-                      <td key={cell.period + cell.metric.id} className={[...kind, noted].filter(Boolean).join(' ')} title={cell.hint ?? cell.note}>
+                      <td key={cell.period + cell.metric.id} className={[...kind, noted, selected].filter(Boolean).join(' ')} title={cell.hint ?? cell.note}>
                         <span className="sr-only">{cell.readOut}</span>
                         <span className="privacy-text" aria-hidden="true">{cell.saved}</span>
                       </td>
                     );
                   }
                   const invalid = problem?.row === rowIndex && problem.col === colIndex;
-                  const className = [cell.outside && 'life-grid-outside', cell.heat && heatClass(cell.heat), noted].filter(Boolean).join(' ');
+                  const className = [cell.outside && 'life-grid-outside', cell.heat && heatClass(cell.heat), noted, selected].filter(Boolean).join(' ');
                   return (
                     <td key={cell.period + cell.metric.id} className={className || undefined}>
                       <LifeValueCell
@@ -175,8 +183,13 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
                         onFocus={() => {
                           setActive([rowIndex, colIndex]);
                           setUsed(true);
+                          edits.focused(rowIndex, colIndex);
                         }}
                         onMove={(direction) => move(rowIndex, colIndex, direction)}
+                        onKey={edits.editable ? (event, drafting) => edits.onKey(rowIndex, colIndex, event, drafting) : undefined}
+                        onPasteText={edits.editable ? edits.paste : undefined}
+                        onCopy={edits.onCopy}
+                        onMouseDown={(event) => edits.onMouseDown(event.shiftKey)}
                         onCommit={(text) => commit(rowIndex, colIndex, cell, text)}
                         onRevert={() => invalid && setProblem(null)}
                       />
@@ -191,6 +204,7 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
       <p id={errorId} className="life-error life-grid-error" role="alert">{problem?.text}</p>
       {notedLabel && <span id={notedId} className="sr-only">{notedLabel}</span>}
       {cellTools && usedCell && cellTools(usedCell)}
+      {editing && used && <LifeGridTools editing={edits} grid={caption} t={editing.t} />}
     </>
   );
 }

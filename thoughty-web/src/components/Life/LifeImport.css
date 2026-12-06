@@ -1,0 +1,121 @@
+/* Slice 11, bringing history in: a block of cells selected in a grid, its tools, and the spreadsheet import */
+.life-grid td.life-grid-selected {
+  position: relative;
+}
+
+.life-grid td.life-grid-selected::before {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px var(--life-focus);
+  background: color-mix(in srgb, var(--life-focus) 18%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .life-grid td.life-grid-selected::before {
+    box-shadow: inset 0 0 0 2px Highlight;
+    background: transparent;
+  }
+}
+
+.life-grid-tools {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.life-grid-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.life-grid-summary,
+.life-import-summary,
+.life-import-result {
+  margin: 0;
+}
+
+.life-grid-refusals {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--life-danger);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.life-import-file {
+  max-width: 100%;
+}
+
+.life-import-layouts {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.5rem;
+}
+
+.life-import-layouts legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.life-import-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  align-items: baseline;
+}
+
+.life-import-preview,
+.life-import-mapping {
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.life-import-preview caption {
+  padding-bottom: 0.4rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.life-import-preview th,
+.life-import-preview td,
+.life-import-mapping th,
+.life-import-mapping td {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--life-border);
+  text-align: left;
+}
+
+.life-import-preview th,
+.life-import-mapping thead th {
+  background: var(--life-surface);
+  font-weight: 600;
+}
+
+.life-import-preview td {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.life-import-mapping {
+  width: 100%;
+}
+
+.life-import-mapping tbody th {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.life-import-mapping select {
+  width: 100%;
+  min-width: 8rem;
+}

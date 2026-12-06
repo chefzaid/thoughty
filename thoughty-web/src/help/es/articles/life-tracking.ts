@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Sigue los ámbitos de tu vida',
-  summary: 'Sigue los ámbitos de tu vida, como Salud, Trabajo o Amigos, con tus propias puntuaciones, números, duraciones, sí o no, opciones, tendencias y textos, cada día, semana, mes, trimestre o año, consulta sus medias y gráficos, y lleva registros de viajes, libros o cualquier otra cosa, rellena todo lo que toca en un solo repaso escribe notas sobre tus valores y los elementos de tus registros en tu diario, cuenta las entradas de una etiqueta o una persona, y calcula indicadores a partir de otros con fórmulas.',
+  summary: 'Sigue los ámbitos de tu vida, como Salud, Trabajo o Amigos, con tus propias puntuaciones, números, duraciones, sí o no, opciones, tendencias y textos, cada día, semana, mes, trimestre o año, consulta sus medias y gráficos, y lleva registros de viajes, libros o cualquier otra cosa, rellena todo lo que toca en un solo repaso escribe notas sobre tus valores y los elementos de tus registros en tu diario, cuenta las entradas de una etiqueta o una persona, calcula indicadores a partir de otros con fórmulas, y trae tu historial desde una hoja de cálculo.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -117,6 +117,44 @@ const article: HelpArticle = {
         alt: 'La cuadrícula del indicador Felicidad, con una fila por año de 2024 a 2026 y una columna por mes: celdas con puntuaciones del 1 al 5 coloreadas del naranja al azul, cada una con una barra debajo, una con n/a, y las etiquetas de la escala bajo la cuadrícula.',
         caption: 'Una puntuación mensual: las celdas vacías no tienen datos.',
       },
+    },
+    {
+      heading: 'Copiar, pegar y rellenar varias celdas',
+      steps: [
+        'Haz clic en una celda, o llega a ella con las flechas, y mantén Mayús mientras pulsas las flechas (o Mayús+clic en otra celda) para seleccionar un bloque de celdas.',
+        'Pulsa `Ctrl+C` (`Cmd+C` en un Mac) para copiarlo: una hoja de cálculo lo recibe en filas y columnas.',
+        'Copia celdas en una hoja de cálculo, haz clic en la primera celda a la que van y pulsa `Ctrl+V`. Un solo valor pegado en un bloque rellena todas sus celdas.',
+        'Para repetir un valor, selecciónalo con las celdas de debajo o a su derecha y pulsa **Rellenar hacia abajo** (`Ctrl+D`) o **Rellenar a la derecha** (`Ctrl+R`); con una sola fila o columna seleccionada, se copian en ella las celdas de encima o de la izquierda.',
+      ],
+      screenshot: {
+        id: 'life-tracking-paste',
+        alt: 'Una cuadrícula Ánimo de 2024 a 2026 tras pegar dos filas de una hoja de cálculo: cuatro celdas de 2025 seleccionadas y enmarcadas, luego Rellenar hacia abajo, Rellenar a la derecha y Deshacer el pegado, 11 valores pegados y 1 rechazado, Ánimo, mayo de 2025, con el motivo.',
+        caption: 'Lo que hizo un pegado, y lo que rechazó, bajo la cuadrícula.',
+      },
+      paragraphs: [
+        'Cada celda lee su texto como si lo hubieras escrito, para su propio indicador. Un valor que no admite se rechaza y aparece bajo la cuadrícula con el motivo; los demás se guardan. Una celda vacía pegada sobre un valor deja el periodo sin datos.',
+        'Las celdas que no se escriben, como las de una fórmula, los recuentos de un contador o de un registro, un resumen o un periodo fuera de las fechas de un indicador, se omiten y se cuentan, y los valores que caen fuera de la cuadrícula se dejan fuera.',
+        'Pulsa **Deshacer el pegado** o **Deshacer el relleno**, o `Ctrl+Z` en una celda, para devolver lo que cambió el último pegado o relleno. Un lector de pantalla dice cuántas celdas están seleccionadas, y lo que hizo un pegado.',
+      ],
+    },
+    {
+      heading: 'Importar tu historial desde una hoja de cálculo',
+      steps: [
+        'En **Seguimiento vital**, pulsa **Importar una hoja de cálculo** y elige un archivo CSV o Excel (.xlsx).',
+        'Comprueba cómo está organizada: **Cuadrículas año × mes** (una fila por año y una columna por mes, una cuadrícula por indicador bajo su nombre), **Una fila por fecha** (las fechas en una columna, un indicador en cada una de las demás) o **Un valor por fila** (una fecha, el nombre de un indicador y su valor), y qué columnas tienen las fechas, los nombres y los valores.',
+        'En **En tus indicadores**, elige el indicador al que va cada cuadrícula, columna o nombre, o **Dejar fuera**. Lo que se llama como uno de tus indicadores, solo o tras el nombre de su ámbito, se elige por ti.',
+        'Lee lo que haría la importación, marca **Reemplazar los valores ya registrados** si tu hoja de cálculo debe mandar, y pulsa el botón de importar.',
+      ],
+      screenshot: {
+        id: 'life-tracking-import',
+        alt: 'La importación de una hoja de cálculo: la cuadrícula Ánimo en A2 va a Ánimo y la cuadrícula Peso en A6 a Peso, con 24 y 12 valores; Reemplazar los valores ya registrados está marcado; 35 valores nuevos y 1 rechazado, G4, Ánimo, junio de 2024, con el motivo; luego Importar 35 valores.',
+        caption: 'Cada cuadrícula va a uno de tus indicadores, comprobada antes de guardar nada.',
+      },
+      paragraphs: [
+        'El archivo se lee en tu navegador: solo se envían los valores que importas. Las fechas pueden escribirse `2025-03-14`, `2025-03`, `2025`, `2025-Q1`, `marzo de 2025` o `14/03/2025`, y también se leen las fechas de Excel. Una fecha debe decir a qué periodo corresponde: un mes basta para un indicador mensual, no para uno diario.',
+        'Cada valor se comprueba como lo comprueba la cuadrícula, junto con las fechas del indicador; un valor dado dos veces se queda con el último. Las celdas vacías se omiten: una importación nunca borra lo que registraste. Los periodos que calcula un contador o un registro se quedan como están.',
+        'Pulsa **Deshacer la importación** para dejarlo todo como estaba.',
+      ],
     },
     {
       heading: 'Sigue algo cada día',
@@ -399,6 +437,7 @@ const article: HelpArticle = {
     'Un valor o un elemento de un registro tiene hasta 20 notas, una entrada es nota de 20 valores y elementos como mucho, y un ámbito muestra las entradas de un diario y de hasta 10 etiquetas.',
     'Un contador cuenta las entradas de hasta 10 etiquetas, 20 personas y 5 grupos, y el repaso de un día guarda hasta 20 reflexiones.',
     'Una fórmula tiene hasta 1000 caracteres, contando los nombres de los indicadores como sus números.',
+    'Una hoja de cálculo para importar tiene hasta 5 MB, y una importación registra hasta 10 000 valores; un pegado, un relleno o una importación se puede deshacer mientras sigas en la página.',
   ],
 };
 

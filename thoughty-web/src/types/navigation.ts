@@ -80,8 +80,8 @@ export function getPathForView(view: ViewType): string {
   return VIEW_PATHS[view];
 }
 
-/** A Life tracking area's own page, `/life/<area id>`, the templates' page, `/life/setup`, and the check-in (ADR 0029). */
-const LIFE_AREA_PATH = /^\/life\/(?:[1-9]\d*|setup|check-in)$/;
+/** A Life tracking area's own page, `/life/<area id>`, the templates' page, `/life/setup`, the check-in and the spreadsheet import (ADR 0029). */
+const LIFE_AREA_PATH = /^\/life\/(?:[1-9]\d*|setup|check-in|import)$/;
 
 /** The address of a Life tracking area's page. */
 export function getLifeAreaPath(areaId: number): string {
@@ -99,6 +99,11 @@ export function getLifeSetupPath(): string {
 /** The address of Life tracking's periodic check-in, `/life/check-in`, where its reminder leads. */
 export function getLifeCheckInPath(): string {
   return `${VIEW_PATHS.life}/check-in`;
+}
+
+/** The address of Life tracking's spreadsheet import, `/life/import` (ADR 0029 › Bringing history in). */
+export function getLifeImportPath(): string {
+  return `${VIEW_PATHS.life}/import`;
 }
 
 /**

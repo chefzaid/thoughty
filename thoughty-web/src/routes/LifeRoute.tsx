@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useFeatureFlag } from '../components/FeatureFlags/featureFlags';
 import LifeAreaPage from '../components/Life/LifeAreaPage';
 import LifeCheckInPage from '../components/Life/LifeCheckInPage';
+import LifeImportPage from '../components/Life/LifeImportPage';
 import LifeOverviewPage, { type LifePageProps } from '../components/Life/LifeOverviewPage';
 import LifeSetupPage from '../components/Life/LifeSetupPage';
 import LoadingSpinner from '../components/LoadingSpinner/LoadingSpinner';
@@ -18,13 +19,15 @@ export interface LifeRouteProps extends LifePageProps {
   readonly setup?: boolean;
   /** `/life/check-in`: the periodic check-in rather than an area's page. */
   readonly checkIn?: boolean;
+  /** `/life/import`: the spreadsheet import rather than an area's page. */
+  readonly spreadsheet?: boolean;
 }
 
 /**
- * `/life`, `/life/setup`, `/life/check-in` and `/life/<area>` (ADR 0029): open while the server has Life tracking on and the writer
+ * `/life`, `/life/setup`, `/life/check-in`, `/life/import` and `/life/<area>` (ADR 0029): open while the server has Life tracking on and the writer
  * turned it on in Profile; otherwise these addresses lead to the journal, as any unknown one does.
  */
-function LifeRoute({ tracking, ready, setup = false, checkIn = false, ...pageProps }: Readonly<LifeRouteProps>) {
+function LifeRoute({ tracking, ready, setup = false, checkIn = false, spreadsheet = false, ...pageProps }: Readonly<LifeRouteProps>) {
   const { areaId } = useParams();
   const enabled = useFeatureFlag('lifeErp');
   if (!ready) return <LoadingSpinner />;
@@ -32,6 +35,7 @@ function LifeRoute({ tracking, ready, setup = false, checkIn = false, ...pagePro
   const id = Number(areaId);
   if (setup) return <LifeSetupPage {...pageProps} />;
   if (checkIn) return <LifeCheckInPage {...pageProps} />;
+  if (spreadsheet) return <LifeImportPage {...pageProps} />;
   if (areaId === undefined) return <LifeOverviewPage {...pageProps} />;
   if (!Number.isSafeInteger(id) || id < 1) return <Redirect to={getPathForView('life')} replace />;
   return <LifeAreaPage key={id} areaId={id} {...pageProps} />;

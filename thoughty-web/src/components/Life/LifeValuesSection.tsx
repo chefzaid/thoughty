@@ -13,6 +13,9 @@ import LifeDailyGrid from './LifeDailyGrid';
 import LifeLegend from './LifeLegend';
 import LifeHeatKey from './LifeHeatKey';
 import LifeValueGrid, { type GridCell } from './LifeValueGrid';
+import type { GridRead } from './lifeGridRange';
+import { useLifeValuesBatch, type LifeOutcome } from './useLife';
+import type { GridEditing } from './useLifeGridEditing';
 import { legendItems, lifeCellHint, lifeCellText, lifeWords, parseLifeCell, takesWords } from './lifeCells';
 import { datesText, formatLifeDay, periodBefore, periodInRange, rangeOf, rangeYears } from './lifeDates';
 import { heatOf, heatScaleOf } from './lifeHeat';
@@ -21,7 +24,6 @@ import { earlierMetricOf } from './lifeSuccession';
 import { periodYear, yearPeriod } from './lifePeriods';
 import { periodGrid } from './lifePeriodGrids';
 import { FIRST_LIFE_YEAR, lifeCellKey, lifeNumberFormat, type LifeCellValue } from './lifeValues';
-import type { LifeOutcome } from './useLife';
 import { useLifeEntryLinks, useLifeNoteActions } from './useLifeLinks';
 import './LifeCounters.css';
 import './LifeGrids.css';
@@ -57,6 +59,8 @@ interface LifeValuesSectionProps {
  * metrics it reads, never typed in (ADR 0031). A log metric's periods with items in its log show their count or sum, not
  * typed in; the others take a value by hand. The roll-ups of daily and weekly metrics show read-only in the monthly and
  * yearly grids. A cell with notes is marked, and under each grid the cell last used lists its notes and writes a new one.
+ * A block of cells is selected with Shift, copied, pasted from a spreadsheet, filled down or right, and taken back
+ * (slice 11), recorded at once (`useLifeValuesBatch`).
  */
 function LifeValuesSection({ area, metrics, values, sources = { metrics, logs: [] }, language, onSave, onReport, t }: LifeValuesSectionProps) {
   // Weeks start on the writer's week start (ADR 0030): the grids redraw when it changes
@@ -71,6 +75,7 @@ function LifeValuesSection({ area, metrics, values, sources = { metrics, logs: [
   const id = useId();
   const links = useLifeEntryLinks();
   const noteActions = useLifeNoteActions();
+  const saveCells = useLifeValuesBatch();
   const { people } = usePeopleList(metrics.some((metric) => metric.type === 'counter'));
   const firstYear = Math.max(FIRST_LIFE_YEAR, earliest - extraYears);
   const years = Array.from({ length: thisYear - firstYear + 1 }, (_, index) => firstYear + index);
@@ -208,7 +213,14 @@ function LifeValuesSection({ area, metrics, values, sources = { metrics, logs: [
       t={t}
     />
   ));
-  const gridNotes = { cellTools, notedLabel: t('lifeCellHasNotes') };
+  const read = ({ metric }: GridCell, text: string): GridRead => {
+    const parsed = parseLifeCell(metric, text, words, format);
+    if (parsed.kind === 'invalid') return { kind: 'invalid', problem: t(parsed.problem.key, parsed.problem.params) };
+    if (parsed.kind === 'notApplicable') return { kind: 'value', value: { value: null, text: null, notApplicable: true } };
+    return parsed;
+  };
+  const editing: GridEditing = { read, save: saveCells, language, t };
+  const gridNotes = { cellTools, notedLabel: t('lifeCellHasNotes'), editing };
 
   const legend = (metric: LifeMetric, named = false) => (
     <LifeLegend key={metric.id} id={legendId(metric)} metric={metric} items={items.get(metric.id) ?? []} named={named} notes={notesOf(metric)} />
@@ -227,7 +239,12 @@ function LifeValuesSection({ area, metrics, values, sources = { metrics, logs: [
           </button>
         )}
       </div>
-      {active.length === 0 ? <p className="life-empty">{t('lifeValuesEmpty')}</p> : <p className="life-muted">{t('lifeValuesHelp')}</p>}
+      {active.length === 0 ? <p className="life-empty">{t('lifeValuesEmpty')}</p> : (
+        <>
+          <p className="life-muted">{t('lifeValuesHelp')}</p>
+          <p className="life-muted">{t('lifeGridKeysHelp')}</p>
+        </>
+      )}
       {heated.length > 0 && <LifeHeatKey good={heated.some((metric) => metric.direction !== 'neutral')} scale={heated.some((metric) => metric.direction === 'neutral')} t={t} />}
       {daily.length > 0 && (
         <LifeDailyGrid

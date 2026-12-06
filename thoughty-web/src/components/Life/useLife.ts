@@ -14,8 +14,11 @@ import {
   type LifeTemplateAdded,
   type LifeTemplateApplication,
   type LifeValue,
+  type LifeValueCellInput,
+  type LifeValueChange,
   type LifeValueInput,
   type LifeValueList,
+  type LifeValueRefusal,
   type ServiceResult,
 } from '../../services/api';
 import { lifeCellKey, type LifeCellValue } from './lifeValues';
@@ -164,4 +167,68 @@ export function useLifeValueSave(areaId: number) {
     await queryClient.invalidateQueries({ queryKey: lifeAreaKey(areaId) });
     return null;
   }, [areaId, queryClient, service]);
+}
+
+/** The most periods one request records, as the API takes them (`PUT /api/life/values`). */
+export const LIFE_VALUE_BATCH_LIMIT = 200;
+
+/** A period to record with others: its value, a text or not applicable, or null to leave it without data. */
+export interface LifeValueWrite {
+  readonly metricId: number;
+  readonly period: string;
+  readonly value: Pick<LifeCellValue, 'value' | 'text' | 'notApplicable'> | null;
+}
+
+/**
+ * What a batch did: the periods recorded (each with what it held before, to take it back), those the API refused with
+ * its code, and the translation key of why the rest could not be sent (null when every part was).
+ */
+export interface LifeValuesOutcome {
+  readonly saved: readonly LifeValueChange[];
+  readonly refused: readonly LifeValueRefusal[];
+  readonly error: string | null;
+}
+
+function cellInput({ metricId, period, value }: LifeValueWrite): LifeValueCellInput {
+  if (!value) return { metricId, period };
+  return { metricId, period, ...valueInput(value) };
+}
+
+/**
+ * Records many periods at once (a pasted block, a fill, a spreadsheet import, or taking one of them back), 200 to a
+ * request, in order; a request that fails stops the rest. What was recorded goes straight into every area's values the
+ * page holds, then the values and the areas (their value counts) are read again.
+ */
+export function useLifeValuesBatch() {
+  const service = useAuthenticatedService(createLifeService);
+  const queryClient = useQueryClient();
+
+  return useCallback(async (writes: readonly LifeValueWrite[]): Promise<LifeValuesOutcome> => {
+    const saved: LifeValueChange[] = [];
+    const refused: LifeValueRefusal[] = [];
+    let error: string | null = null;
+    for (let start = 0; start < writes.length && !error; start += LIFE_VALUE_BATCH_LIMIT) {
+      const result = await service.setValues(writes.slice(start, start + LIFE_VALUE_BATCH_LIMIT).map(cellInput));
+      if (result.data) {
+        saved.push(...result.data.saved);
+        refused.push(...result.data.refused);
+      } else {
+        error = result.error ?? 'lifeValueSaveFailed';
+      }
+    }
+    if (saved.length > 0) {
+      const changed = new Map(saved.map((change) => [lifeCellKey(change.metricId, change.period), change]));
+      queryClient.setQueriesData<LifeValueList>({ queryKey: ['life', 'values'] }, (current) => {
+        if (!current) return current;
+        const kept = current.values.filter((value) => !changed.has(lifeCellKey(value.metricId, value.period)));
+        const held = new Set(current.values.map((value) => value.metricId));
+        const added = saved.flatMap((change) => (change.after && held.has(change.metricId)
+          ? [{ metricId: change.metricId, period: change.period, ...change.after, counted: false }]
+          : []));
+        return { values: [...kept, ...added] };
+      });
+      await queryClient.invalidateQueries({ queryKey: LIFE_QUERY_KEY });
+    }
+    return { saved, refused, error };
+  }, [queryClient, service]);
 }

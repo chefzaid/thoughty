@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-tracking',
   category: 'stats-and-moods',
   title: 'Track the areas of your life',
-  summary: 'Follow the areas of your life, such as Health, Work or Friends, with your own ratings, numbers, durations, yes or no, choices, trends and notes, each day, week, month, quarter or year, see their averages and charts, and keep logs of trips, books or anything else, fill everything due in one check-in, write notes on values and log items in your journal, count the entries of a tag or a person, and calculate metrics from others with formulas.',
+  summary: 'Follow the areas of your life, such as Health, Work or Friends, with your own ratings, numbers, durations, yes or no, choices, trends and notes, each day, week, month, quarter or year, see their averages and charts, and keep logs of trips, books or anything else, fill everything due in one check-in, write notes on values and log items in your journal, count the entries of a tag or a person, calculate metrics from others with formulas, and bring your history in from a spreadsheet.',
   route: '/life',
   related: ['life-eras', 'stats-overview', 'quiet-mode', 'download-your-data'],
   sections: [
@@ -117,6 +117,44 @@ const article: HelpArticle = {
         alt: 'The grid of the Happiness metric, with a row for each year from 2024 to 2026 and a column for each month: cells holding scores from 1 to 5 coloured from orange to blue, each with a bar under it, one holding n/a, and the labels of the scale under the grid.',
         caption: 'A monthly rating: empty cells have no data.',
       },
+    },
+    {
+      heading: 'Copy, paste and fill several cells',
+      steps: [
+        'Click a cell, or reach it with the arrow keys, then hold Shift and press the arrow keys (or Shift+click another cell) to select a block of cells.',
+        'Press `Ctrl+C` (`Cmd+C` on a Mac) to copy it: a spreadsheet takes it as rows and columns.',
+        'Copy cells in a spreadsheet, click the first cell they go into, and press `Ctrl+V`. A single value pasted into a block fills every cell of it.',
+        'To repeat a value, select it with the cells below or to its right and press **Fill down** (`Ctrl+D`) or **Fill right** (`Ctrl+R`); with one row or column selected, the cells above or to the left are copied into it.',
+      ],
+      screenshot: {
+        id: 'life-tracking-paste',
+        alt: 'A Mood grid from 2024 to 2026 after pasting two rows from a spreadsheet: four cells of 2025 selected and outlined, then Fill down, Fill right and Undo the paste, 11 values pasted and 1 refused, Mood, May 2025, with why.',
+        caption: 'What a paste did, and what it refused, under the grid.',
+      },
+      paragraphs: [
+        'Each cell reads its text as if you had typed it, for its own metric. A value it does not take is refused and listed with why under the grid; the others are saved. An empty cell pasted over a value leaves no data there.',
+        'Cells you do not type in, such as a formula’s, a counter’s or a log’s counts, a roll-up or a period outside a metric’s dates, are skipped and counted, and values that fall beyond the grid are left out.',
+        'Press **Undo the paste** or **Undo the fill**, or `Ctrl+Z` in a cell, to put back what the last paste or fill changed. A screen reader says how many cells are selected, and what a paste did.',
+      ],
+    },
+    {
+      heading: 'Import your history from a spreadsheet',
+      steps: [
+        'In **Life tracking**, press **Import from a spreadsheet** and choose a CSV or Excel (.xlsx) file.',
+        'Check how it is laid out: **Year × month grids** (a row per year and a column per month, one grid per metric under its name), **A row per date** (dates in one column, a metric in each of the others) or **A value per row** (a date, a metric’s name and its value), and which columns hold the dates, names and values.',
+        'Under **Into your metrics**, choose the metric each grid, column or name goes into, or **Leave out**. One named like a metric of yours, alone or after its area’s name, is chosen for you.',
+        'Read what the import would do, tick **Replace values already recorded** if your spreadsheet should win, and press the import button.',
+      ],
+      screenshot: {
+        id: 'life-tracking-import',
+        alt: 'The spreadsheet import: the Mood grid at A2 goes into Mood and the Weight grid at A6 into Weight, with 24 and 12 values; Replace values already recorded is ticked; 35 new values and 1 refused, G4, Mood, June 2024, with why; then Import 35 values.',
+        caption: 'Each grid goes into one of your metrics, checked before anything is saved.',
+      },
+      paragraphs: [
+        'The file is read in your browser: only the values you import are sent. Dates can be written as `2025-03-14`, `2025-03`, `2025`, `2025-Q1`, `March 2025` or `14/03/2025`, and Excel’s own dates are read too. A date must say which period it is: a month is enough for a monthly metric, not for a daily one.',
+        'Each value is checked as the grid checks it, and so are the metric’s dates; a value given twice keeps the last one. Empty cells are skipped, so an import never clears what you recorded. Periods a counter or a log works out stay as they are.',
+        'Press **Undo the import** to put everything back as it was before.',
+      ],
     },
     {
       heading: 'Track something every day',
@@ -399,6 +437,7 @@ const article: HelpArticle = {
     'A value or a log item holds up to 20 notes, an entry is a note on up to 20 values and items, and an area shows the entries of one diary and up to 10 tags.',
     'A counter counts the entries of up to 10 tags, 20 people and 5 groups, and a day’s check-in keeps up to 20 reflections.',
     'A formula holds up to 1,000 characters once the metrics’ names are counted as their numbers.',
+    'A spreadsheet to import is up to 5 MB, and one import records up to 10,000 values; a paste, a fill or an import can be undone until you leave the page.',
   ],
 };
 

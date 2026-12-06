@@ -9,6 +9,8 @@ import { mockCounterSources, mockIsCounted, mockValuesWithCounts, type MockLifeR
 import { mockFormula, mockReadByFormula } from './mockApp.routes.lifeFormulas';
 import { handleLifeInputRoutes, mockAreaReadElsewhere, mockIsFed, mockLogFeed, mockReadElsewhere, mockRollup, mockValuesWithFeeds } from './mockApp.routes.lifeRollups';
 import { writersWeekOf } from './mockApp.routes.writers-calendar';
+import type { MockAppState } from './mockApp.shared';
+import { handleLifeValueBatchRoutes } from './mockApp.routes.lifeValuesBatch';
 
 type Schemas = components['schemas'];
 type LifeArea = Schemas['LifeAreaResponseDto'];
@@ -294,25 +296,37 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
   await fulfillJson(route, metricOf(life, metric));
 }
 
-async function setValue({ route, request, state }: RouteContext, metric: MockLifeMetric, named: string): Promise<void> {
-  if (metric.archived) return fulfillApiError(route, 409, 'LIFE_METRIC_ARCHIVED', 'An archived metric keeps its values as they are');
-  if (metric.type === 'formula') return fulfillApiError(route, 409, 'LIFE_FORMULA_CALCULATED', 'A formula is calculated from other metrics: its values are not typed');
-  if (!periodFits(metric.frequency, named)) return fulfillApiError(route, 400, 'LIFE_PERIOD_INVALID', 'This period does not match the metric’s frequency');
-  // A week named by another week start's first day is the writer's week holding its fourth day (ADR 0030)
+type ValueRefusal = { status: number; code: string; message: string };
+type MockValue = MockLifeValue & { counted: boolean };
+
+/**
+ * What the API makes of a period's value (`PUT …/values/:period`, and each cell of `PUT /api/life/values`): the value
+ * recorded, or why it is refused. A week named by another week start's first day is the writer's week holding its
+ * fourth day (ADR 0030).
+ */
+export function mockCheckValue(state: MockAppState, metric: MockLifeMetric, named: string, body: Schemas['SetLifeValueDto']): { saved: MockValue } | ValueRefusal {
+  if (metric.archived) return { status: 409, code: 'LIFE_METRIC_ARCHIVED', message: 'An archived metric keeps its values as they are' };
+  if (metric.type === 'formula') return { status: 409, code: 'LIFE_FORMULA_CALCULATED', message: 'A formula is calculated from other metrics: its values are not typed' };
+  if (!periodFits(metric.frequency, named)) return { status: 400, code: 'LIFE_PERIOD_INVALID', message: 'This period does not match the metric’s frequency' };
   const period = writersWeekOf(state, metric.frequency, named);
-  const body = request.postDataJSON() as Schemas['SetLifeValueDto'];
   const notApplicable = body.notApplicable === true;
   const value = body.value ?? null;
   const text = body.text?.trim() || null;
   if ([value, text, notApplicable || null].filter((given) => given !== null).length !== 1) {
-    return fulfillApiError(route, 400, 'VALIDATION_FAILED', 'A period has one value, a text or not applicable');
+    return { status: 400, code: 'VALIDATION_FAILED', message: 'A period has one value, a text or not applicable' };
   }
   const wrongKind = metric.type === 'text' ? value !== null : text !== null;
-  if (mockIsCounted(state, metric, period)) return fulfillApiError(route, 409, 'LIFE_COUNTER_COUNTED', 'This period has entries: the counter counts them itself');
-  if (mockIsFed(state.life, metric, period)) return fulfillApiError(route, 409, 'LIFE_LOG_FED', 'This period has items in the log: the metric adds them up itself');
-  if (wrongKind || (value !== null && !fits(metric, value))) return fulfillApiError(route, 400, 'LIFE_VALUE_OUT_OF_RANGE', 'This value is not one the metric takes');
-  const saved = { metricId: metric.id, period, value, text, notApplicable, counted: false };
-  state.life.values = [...state.life.values.filter((item) => item.metricId !== metric.id || item.period !== period), saved];
+  if (mockIsCounted(state, metric, period)) return { status: 409, code: 'LIFE_COUNTER_COUNTED', message: 'This period has entries: the counter counts them itself' };
+  if (mockIsFed(state.life, metric, period)) return { status: 409, code: 'LIFE_LOG_FED', message: 'This period has items in the log: the metric adds them up itself' };
+  if (wrongKind || (value !== null && !fits(metric, value))) return { status: 400, code: 'LIFE_VALUE_OUT_OF_RANGE', message: 'This value is not one the metric takes' };
+  return { saved: { metricId: metric.id, period, value, text, notApplicable, counted: false } };
+}
+
+async function setValue({ route, request, state }: RouteContext, metric: MockLifeMetric, named: string): Promise<void> {
+  const checked = mockCheckValue(state, metric, named, request.postDataJSON() as Schemas['SetLifeValueDto']);
+  if (!('saved' in checked)) return fulfillApiError(route, checked.status, checked.code, checked.message);
+  const { saved } = checked;
+  state.life.values = [...state.life.values.filter((item) => item.metricId !== metric.id || item.period !== saved.period), saved];
   await fulfillJson(route, saved);
 }
 
@@ -325,6 +339,7 @@ export async function handleLifeRoutes(context: RouteContext): Promise<boolean> 
   if (await handleLifeLogRoutes(context)) return true;
   if (await handleLifeLinkRoutes(context)) return true;
   if (await handleLifeInputRoutes(context, (metric) => metricOf(state.life, metric))) return true;
+  if (await handleLifeValueBatchRoutes(context)) return true;
   const method = request.method();
 
   for (const [verb, pattern, handle] of areaRoutes) {

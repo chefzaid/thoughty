@@ -1,8 +1,10 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { AuthenticatedUser, CurrentUser } from '@/common/decorators';
 import { SuccessResponseDto } from '@/common/dto';
 import { RequireFeature } from '@/common/feature-flags';
+import { RATE_LIMITS, throttleDefault } from '@/common/rate-limit.constants';
 import {
   CreateLifeMetricDto,
   LifeAreaDetailResponseDto,
@@ -11,13 +13,16 @@ import {
   LifeMetricSuccessionResponseDto,
   LifeValueListResponseDto,
   LifeValueResponseDto,
+  LifeValuesResponseDto,
   ReorderLifeItemsDto,
   SetLifeValueDto,
+  SetLifeValuesDto,
   SucceedLifeMetricDto,
   UpdateLifeMetricDto,
 } from './dto';
 import { LifeLogsService } from './life-logs.service';
 import { LifeMetricsService } from './life-metrics.service';
+import { LifeValueBatchService } from './life-value-batch';
 import { LifeValuesService } from './life-values.service';
 
 const AREA_NOT_FOUND = 'Life area not found (`LIFE_AREA_NOT_FOUND`)';
@@ -37,6 +42,7 @@ export class LifeMetricsController {
     private readonly metrics: LifeMetricsService,
     private readonly values: LifeValuesService,
     private readonly logs: LifeLogsService,
+    private readonly batch: LifeValueBatchService,
   ) {}
 
   @Get('inputs')
@@ -131,6 +137,20 @@ export class LifeMetricsController {
   @ApiResponse({ status: 409, description: 'A formula reads the metric (`LIFE_METRIC_USED_IN_FORMULA`)' })
   delete(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseIntPipe) id: number): Promise<SuccessResponseDto> {
     return this.metrics.delete(user.userId, id);
+  }
+
+  @Put('values')
+  @Throttle(throttleDefault(RATE_LIMITS.importWrite))
+  @ApiOperation({
+    summary: 'Record several periods of your metrics at once: a pasted block, a fill, or part of a spreadsheet import',
+    description: 'Each cell is checked as one period’s value is; a refused cell is listed with its code and the others are recorded, '
+      + 'in one transaction, each with what it held before so the change can be taken back. A cell with no value, text or not applicable '
+      + 'leaves its period without data. Counted with app-import batches (`importWrite`).',
+  })
+  @ApiResponse({ status: 200, description: 'The periods recorded, with what each held before, and those refused', type: LifeValuesResponseDto })
+  @ApiResponse({ status: 400, description: 'No cell, more than 200, or a cell that is not well formed (`VALIDATION_FAILED`)' })
+  setValues(@CurrentUser() user: AuthenticatedUser, @Body() dto: SetLifeValuesDto): Promise<LifeValuesResponseDto> {
+    return this.batch.setMany(user.userId, dto);
   }
 
   @Put('metrics/:id/values/:period')

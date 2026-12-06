@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent } from 'react';
 
 /** Where the arrow keys and Enter go from a cell. */
 export type GridMove = 'up' | 'down' | 'left' | 'right';
@@ -26,13 +26,21 @@ interface LifeValueCellProps {
   readonly onCommit: (text: string) => Promise<boolean>;
   /** Drops a refusal once the text is put back as saved. */
   readonly onRevert: () => void;
+  /** A key the grid handles first (drawing a block, filling, undoing): true when it did. `drafting`: the cell has text not saved. */
+  readonly onKey?: (event: KeyboardEvent<HTMLInputElement>, drafting: boolean) => boolean;
+  /** Text pasted: true when the grid pasted it as a block, so it is not typed into the cell. */
+  readonly onPasteText?: (text: string) => boolean;
+  readonly onCopy?: (event: ClipboardEvent<HTMLInputElement>) => void;
+  readonly onMouseDown?: (event: MouseEvent<HTMLInputElement>) => void;
 }
 
 /**
  * One period of the grid, edited as typed: the arrow keys move between cells (left and right once the caret
  * reaches the edge of the text), Enter saves and goes down, Escape puts back what was saved, and leaving the cell saves it.
  */
-function LifeValueCell({ saved, label, hint, words = false, describedBy, active, disabled, errorId, registerInput, onFocus, onMove, onCommit, onRevert }: LifeValueCellProps) {
+function LifeValueCell({
+  saved, label, hint, words = false, describedBy, active, disabled, errorId, registerInput, onFocus, onMove, onCommit, onRevert, onKey, onPasteText, onCopy, onMouseDown,
+}: LifeValueCellProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const text = draft ?? saved;
@@ -46,6 +54,7 @@ function LifeValueCell({ saved, label, hint, words = false, describedBy, active,
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (onKey?.(event, draft !== null && draft !== saved)) return;
     const input = event.currentTarget;
     const atStart = input.selectionStart === 0;
     const atEnd = input.selectionEnd === input.value.length;
@@ -91,6 +100,14 @@ function LifeValueCell({ saved, label, hint, words = false, describedBy, active,
       onChange={(event) => setDraft(event.target.value)}
       onBlur={() => void commit()}
       onKeyDown={onKeyDown}
+      onCopy={onCopy}
+      onMouseDown={onMouseDown}
+      onPaste={(event) => {
+        if (onPasteText?.(event.clipboardData.getData('text/plain'))) {
+          event.preventDefault();
+          setDraft(null);
+        }
+      }}
     />
   );
 }

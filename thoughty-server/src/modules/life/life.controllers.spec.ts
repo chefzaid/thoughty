@@ -51,7 +51,8 @@ describe('Life ERP controllers', () => {
       set: jest.fn().mockResolvedValue('set'),
       clear: jest.fn().mockResolvedValue('cleared'),
     };
-    const controller = new LifeMetricsController(metrics as never, values as never, logs as never);
+    const batch = { setMany: jest.fn().mockResolvedValue('batch') };
+    const controller = new LifeMetricsController(metrics as never, values as never, logs as never, batch as never);
 
     await expect(controller.inputs(user)).resolves.toEqual({ metrics: ['metric'], logs: ['log'] });
     expect(metrics.listAll).toHaveBeenCalledWith(7);
@@ -69,6 +70,8 @@ describe('Life ERP controllers', () => {
     expect(metrics.reorder).toHaveBeenCalledWith(7, 3, [12]);
     expect(values.set).toHaveBeenCalledWith(7, 12, '2026-03', { value: 4 });
     expect(values.clear).toHaveBeenCalledWith(7, 12, '2026-03');
+    await expect(controller.setValues(user, { cells: [{ metricId: 12, period: '2026-03', value: 4 }] })).resolves.toBe('batch');
+    expect(batch.setMany).toHaveBeenCalledWith(7, { cells: [{ metricId: 12, period: '2026-03', value: 4 }] });
   });
 
   it('passes the writer and the request to the templates', async () => {

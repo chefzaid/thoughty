@@ -39,6 +39,7 @@ the names it lists).
 | counter (Life tracking), reflection (check-in) | compteur, réflexion | contador, reflexión |
 | formula, calculated (Life tracking) | formule, calculé | fórmula, calculado |
 | roll-up, fed by a log (Life tracking) | synthèse, alimenté par un carnet | resumen, alimentado por un registro |
+| spreadsheet, fill down / right, paste (Life tracking) | tableur, recopier vers le bas / à droite, coller | hoja de cálculo, rellenar hacia abajo / a la derecha, pegar |
 | wishlist (a log item's status) | envie | deseo |
 | recycle bin | corbeille | papelera |
 | feed, public feed | fil public | feed, feed público |

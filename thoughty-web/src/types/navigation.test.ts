@@ -12,6 +12,7 @@ import {
   getViewForPath,
   getLifeAreaPath,
   getLifeCheckInPath,
+  getLifeImportPath,
   getLifeSetupPath,
   withoutPageLanguageParam,
 } from './navigation';
@@ -129,5 +130,8 @@ describe('signed-in paths', () => {
     expect(getLifeCheckInPath()).toBe('/life/check-in');
     expect(getViewForPath('/life/check-in')).toBe('life');
     expect(getViewForPath('/life/check-in/2')).toBeNull();
+    expect(getLifeImportPath()).toBe('/life/import');
+    expect(getViewForPath('/life/import')).toBe('life');
+    expect(getViewForPath('/life/import/2')).toBeNull();
   });
 });

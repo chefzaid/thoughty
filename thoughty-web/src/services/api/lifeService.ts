@@ -23,6 +23,12 @@ export type LifeValue = Schemas['LifeValueResponseDto'] & { readonly calculated?
 export type LifeValueList = Schemas['LifeValueListResponseDto'];
 /** A period's value as sent: a number (a choice's option key), a text metric's words, or not applicable. No data is `clearValue`. */
 export type LifeValueInput = Schemas['SetLifeValueDto'];
+/** A period of a metric sent with others: a value, a text, not applicable, or none of them for no data. */
+export type LifeValueCellInput = Schemas['LifeValueCellDto'];
+/** What a batch recorded (each period with what it held before and holds now) and refused (with the API's code). */
+export type LifeValuesBatch = Schemas['LifeValuesResponseDto'];
+export type LifeValueChange = Schemas['LifeValueChangeDto'];
+export type LifeValueRefusal = Schemas['LifeValueRefusalDto'];
 export type LifeTemplateCatalog = Schemas['LifeTemplateListResponseDto'];
 export type LifeTemplate = Schemas['LifeTemplateDto'];
 export type LifeTemplateArea = Schemas['LifeTemplateAreaDto'];
@@ -120,6 +126,10 @@ export const createLifeService = (authFetch: AuthFetchFunction) => {
     },
     setValue(metricId: number, period: string, value: LifeValueInput): Promise<ServiceResult<LifeValue>> {
       return requestJson(authFetch(`/api/life/metrics/${metricId}/values/${encodeURIComponent(period)}`, { method: 'PUT', ...json(value) }), 'lifeValueSaveFailed');
+    },
+    /** Records up to 200 periods of the writer's metrics at once; each refused one is listed, the others recorded. */
+    setValues(cells: LifeValueCellInput[]): Promise<ServiceResult<LifeValuesBatch>> {
+      return requestJson(authFetch('/api/life/values', { method: 'PUT', ...json({ cells }) }), 'lifeValueSaveFailed');
     },
     /** The setup templates, written in `language`. */
     templates(language: string): Promise<ServiceResult<LifeTemplateCatalog>> {
