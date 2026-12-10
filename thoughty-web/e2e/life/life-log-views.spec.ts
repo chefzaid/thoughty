@@ -12,13 +12,16 @@ const NOW = new Date('2026-06-15T10:00:00');
 const at = '2026-06-01T09:00:00.000Z';
 
 function life(): MockLifeOptions {
-  const cost = (value: number) => [{ fieldId: 33, value, text: null, date: null }];
+  const cost = (value: number, indoors = 1) => [{ fieldId: 33, value, text: null, date: null }, { fieldId: 34, value: indoors, text: null, date: null }];
   return {
     areas: [{ id: 1, name: 'Health', icon: '🏃', color: '#3A86FF', description: null, position: 0, archived: false, createdAt: at, updatedAt: at }],
     logs: [{ id: 4, areaId: 1, name: 'Sessions', icon: '🏋️', position: 0, archived: false }],
-    logFields: [{ id: 33, logId: 4, name: 'Cost', type: 'money', minValue: 0, maxValue: null, unit: '€', labels: [], position: 0 }],
+    logFields: [
+      { id: 33, logId: 4, name: 'Cost', type: 'money', minValue: 0, maxValue: null, unit: '€', labels: [], position: 0 },
+      { id: 34, logId: 4, name: 'Indoors', type: 'boolean', minValue: null, maxValue: null, unit: null, labels: [], position: 1 },
+    ],
     logItems: [
-      { id: 120, logId: 4, title: 'Climbing', status: 'done', occurredOn: '2026-06-02', endedOn: '2026-06-03', createdAt: at, updatedAt: at, values: cost(18) },
+      { id: 120, logId: 4, title: 'Climbing', status: 'done', occurredOn: '2026-06-02', endedOn: '2026-06-03', createdAt: at, updatedAt: at, values: cost(18, 0) },
       { id: 121, logId: 4, title: 'Yoga', status: 'done', occurredOn: '2026-06-10', endedOn: null, createdAt: at, updatedAt: at, values: cost(25) },
       { id: 122, logId: 4, title: 'Pilates', status: 'done', occurredOn: '2026-05-20', endedOn: null, createdAt: at, updatedAt: at, values: cost(12) },
       { id: 123, logId: 4, title: 'Surfing', status: 'wishlist', occurredOn: null, endedOn: null, createdAt: at, updatedAt: at, values: [] },
@@ -46,6 +49,11 @@ test.describe('Life tracking log views', () => {
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 
+    await logs.getByRole('button', { name: 'Timeline' }).click();
+    const year = logs.getByRole('region', { name: '2026' });
+    await expect(year.getByRole('button', { name: /^Climbing, June 2, 2026 – June 3, 2026/ })).toBeVisible();
+    await expect(year.getByRole('button')).toHaveCount(3);
+
     await logs.getByRole('button', { name: 'Records' }).click();
     const records = logs.getByRole('table', { name: 'Records of Cost' });
     await expect(records.getByRole('row')).toHaveCount(2);
@@ -59,6 +67,9 @@ test.describe('Life tracking log views', () => {
     await logs.getByLabel('Search').fill('rowing');
     await expect(logs.getByText('No item matches this search.')).toBeVisible();
     await logs.getByLabel('Search').fill('');
+    await logs.getByLabel('Only').selectOption({ label: 'No' });
+    await expect(logs.getByRole('table').getByRole('rowheader')).toHaveText(['Climbing']);
+    await logs.getByLabel('Only').selectOption({ label: 'Every value' });
 
     await logs.getByRole('button', { name: 'Edit Yoga' }).click();
     const form = logs.getByRole('group', { name: 'Change Yoga' });
