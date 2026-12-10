@@ -6,7 +6,7 @@ import {
   POSTGRES_SETUP_TIMEOUT_MS,
   type PostgresTestDatabase,
 } from '@/database/postgres-test-database.test-helpers';
-import { Attachment, Diary, DiaryWritingReminder, Entry, EntryRevision, LifeCheckInReminder, MonthlyRecapEmail, OnThisDayEmail, Setting, User, WritingReminderEmail, YearReviewEmail, YearReviewMood } from '@/database/entities';
+import { Attachment, Diary, DiaryWritingReminder, Entry, EntryRevision, LifeCheckInReminder, LifeLogItem, MonthlyRecapEmail, OnThisDayEmail, Setting, User, WritingReminderEmail, YearReviewEmail, YearReviewMood } from '@/database/entities';
 import type { RenderedEmail } from '@/modules/auth/services/email.service';
 import { ConfigService } from '@/modules/config';
 import { EntriesQueryService } from '@/modules/entries';
@@ -16,6 +16,7 @@ import { YearReviewService } from '@/modules/review';
 import { MonthlyRecapDeliveryService } from './monthly-recap-delivery.service';
 import { MonthlyRecapEmailService } from './monthly-recap-email.service';
 import { MonthlyRecapService } from './monthly-recap.service';
+import { LifeMonthService } from '@/modules/life/life-month.service';
 import { timeCapsuleServiceOn } from '@/modules/time-capsules/time-capsules.test-helpers';
 import { rereadReminderServiceOn } from '@/modules/reread-reminders/reread-reminders.test-helpers';
 import { personDatesServiceOn } from '@/modules/people/person-dates.test-helpers';
@@ -67,6 +68,8 @@ describePostgres('PostgreSQL monthly recap email', () => {
     delivery = new MonthlyRecapDeliveryService(
       dataSource,
       new MonthlyRecapService(review, queries),
+      new LifeMonthService(dataSource.getRepository(LifeLogItem)),
+      { isEnabled: async () => true } as never,
       new ConfigService(dataSource.getRepository(Setting)),
       emailService as never,
       nestConfig as never,
@@ -157,6 +160,19 @@ describePostgres('PostgreSQL monthly recap email', () => {
     expect(sent[0].email.text).toContain('You didn’t write in October 2026.');
     expect(sent[0].email.text).not.toContain('Your month in numbers');
     expect(sent[0].email.text).toContain(`/journal?entry=${longest.id}`);
+  });
+
+  it('names the month’s log items while Life tracking is on, and sends for them alone', async () => {
+    await saveAt('2026-10-10T12:00:00Z');
+    await dataSource.query("INSERT INTO settings (user_id, key, value) VALUES ($1, 'lifeTracking', 'true')", [writerId]);
+    const [area] = (await dataSource.query("INSERT INTO life_areas (user_id, name) VALUES ($1, 'Travels') RETURNING id", [writerId])) as { id: number }[];
+    const [log] = (await dataSource.query("INSERT INTO life_logs (area_id, name, icon) VALUES ($1, 'Trips', '🧳') RETURNING id", [area!.id])) as { id: number }[];
+    for (const [title, day, status] of [['Lisbon', '2026-10-03', 'done'], ['Porto', '2026-10-20', 'done'], ['Rome', '2026-10-25', 'in_progress'], ['Oslo', '2026-10-28', 'done'], ['Wish', '2026-10-29', 'wishlist'], ['Before', '2026-09-30', 'done']]) {
+      await dataSource.query('INSERT INTO life_log_items (log_id, title, status, occurred_on) VALUES ($1, $2, $3, $4)', [log!.id, title, status, day]);
+    }
+
+    await expect(delivery.deliverDue(FIRST_OF_NOVEMBER_IN_PARIS)).resolves.toBe(1);
+    expect(sent[0].email.text).toContain('In your logs\n- 🧳 Trips: Lisbon, Porto, Rome, and 1 more');
   });
 
   it('skips a month with neither entries nor a past memory, and overlapping runs send once', async () => {

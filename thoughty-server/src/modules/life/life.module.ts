@@ -34,6 +34,7 @@ import { LifeValueBatchService } from './life-value-batch';
 import { LifeValuesService } from './life-values.service';
 import { WritersCalendarModule } from '@/modules/writers-calendar';
 import { LifeLogRepeatsService } from './life-log-repeats';
+import { LifeMonthService } from './life-month.service';
 import { LifeLogRepeatsWorkerService } from './life-log-repeats-worker.service';
 
 /** Life ERP (ADR 0029): the writer's areas of life, their metrics, scale presets, the metrics' values, the logs, notes on values and items, counters, the check-in and its reflections, goals, dashboards, life events, behind the `lifeErp` flag. */
@@ -43,7 +44,7 @@ import { LifeLogRepeatsWorkerService } from './life-log-repeats-worker.service';
     WritersCalendarModule,
   ],
   controllers: [LifeAreasController, LifeMetricsController, LifeScalesController, LifeTemplatesController, LifeLogsController, LifeLinksController, LifeGoalsController, LifeDashboardsController, LifeEventsController, LifeOutlooksController, LifeOnThisDayController],
-  providers: [LifeAreasService, LifeMetricsService, LifeScalesService, LifeValuesService, LifeValueBatchService, LifeTemplatesService, LifeLogsService, LifeLogItemsService, LifeEntryLinksService, LifeAreaEntriesService, LifeCheckInService, LifeCountersService, LifeLogFeedsService, LifeCheckInReflectionsService, LifeGoalsService, LifeDashboardsService, LifeEventsService, LifeOutlooksService, LifeOnThisDayService, LifeTemplateFileService, LifeLogRepeatsService, LifeLogRepeatsWorkerService],
-  exports: [LifeCheckInService, LifeOnThisDayService, LifeLogRepeatsWorkerService],
+  providers: [LifeAreasService, LifeMetricsService, LifeScalesService, LifeValuesService, LifeValueBatchService, LifeTemplatesService, LifeLogsService, LifeLogItemsService, LifeEntryLinksService, LifeAreaEntriesService, LifeCheckInService, LifeCountersService, LifeLogFeedsService, LifeCheckInReflectionsService, LifeGoalsService, LifeDashboardsService, LifeEventsService, LifeOutlooksService, LifeOnThisDayService, LifeTemplateFileService, LifeLogRepeatsService, LifeLogRepeatsWorkerService, LifeMonthService],
+  exports: [LifeCheckInService, LifeOnThisDayService, LifeLogRepeatsWorkerService, LifeMonthService],
 })
 export class LifeModule {}

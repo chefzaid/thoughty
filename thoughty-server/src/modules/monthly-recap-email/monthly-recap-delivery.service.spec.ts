@@ -24,10 +24,14 @@ const recap = (overrides: Partial<MonthlyRecap> = {}): MonthlyRecap => ({
   topTags: [],
   mood: null,
   memory: null,
+  lifeLogs: [],
   ...overrides,
 });
 
 describe('MonthlyRecapDeliveryService', () => {
+  const trips = { logId: 4, logName: 'Trips', logIcon: '🧳', count: 2, titles: ['Lisbon', 'Porto'] };
+  let lifeMonth: { logs: jest.Mock };
+  let featureFlags: { isEnabled: jest.Mock };
   // 07:00 UTC on 1 November 2026 is 08:00 in Paris (winter time).
   const now = new Date('2026-11-01T07:00:20Z');
   const secret = 's'.repeat(48);
@@ -62,9 +66,13 @@ describe('MonthlyRecapDeliveryService', () => {
     configService = { getConfig: jest.fn().mockResolvedValue({ language: 'en' }) };
     emailService = { isConfigured: jest.fn().mockReturnValue(true), sendRenderedEmail: jest.fn().mockResolvedValue(undefined) };
     const values: Record<string, string> = { FRONTEND_URL: 'https://thoughty.example.com', UNSUBSCRIBE_SECRET: secret };
+    lifeMonth = { logs: jest.fn().mockResolvedValue([trips]) };
+    featureFlags = { isEnabled: jest.fn().mockResolvedValue(true) };
     service = new MonthlyRecapDeliveryService(
       dataSource as never,
       monthlyRecapService as never,
+      lifeMonth as never,
+      featureFlags as never,
       configService as never,
       emailService as never,
       { get: jest.fn((key: string, fallback?: string) => values[key] ?? fallback) } as never,
@@ -88,7 +96,7 @@ describe('MonthlyRecapDeliveryService', () => {
 
     await expect(service.deliverDue(now)).resolves.toBe(1);
 
-    expect(monthlyRecapService.build).toHaveBeenCalledWith(3, { year: 2026, month: 10 }, 4);
+    expect(monthlyRecapService.build).toHaveBeenCalledWith(3, { year: 2026, month: 10 }, 4, []);
     expect(updates()[0][1]).toEqual([3, new Date('2026-12-01T07:00:00Z'), true, '2026-11-01']);
     const [to, email] = emailService.sendRenderedEmail.mock.calls[0];
     expect(to).toBe('writer@example.com');
@@ -96,6 +104,20 @@ describe('MonthlyRecapDeliveryService', () => {
     const token = new URL(/href="([^"]*unsubscribe[^"]*)"/.exec(email.html)![1].replaceAll('&amp;', '&')).searchParams.get('token')!;
     expect(verifyEmailUnsubscribeToken(token, secret)).toEqual({ kind: 'monthly-recap', userId: 3 });
     expect(email.headers['List-Unsubscribe']).toBe(`<https://thoughty.example.com/api/email-unsubscribe?token=${encodeURIComponent(token)}>`);
+  });
+
+  it('adds the month’s log items while Life tracking is on, and leaves them out while the flag or the switch is off', async () => {
+    configService.getConfig.mockResolvedValue({ language: 'en', lifeTracking: 'true' });
+    withBatches([row({ diary_id: 4 })]);
+
+    await expect(service.deliverDue(now)).resolves.toBe(1);
+    expect(lifeMonth.logs).toHaveBeenCalledWith(3, 2026, 10);
+    expect(monthlyRecapService.build).toHaveBeenCalledWith(3, { year: 2026, month: 10 }, 4, [trips]);
+
+    featureFlags.isEnabled.mockResolvedValue(false);
+    withBatches([row({ user_id: 5, diary_id: 4 })]);
+    await service.deliverDue(now);
+    expect(monthlyRecapService.build).toHaveBeenLastCalledWith(5, { year: 2026, month: 10 }, 4, []);
   });
 
   it('leaves the counts out for a writer in quiet mode', async () => {
@@ -116,8 +138,8 @@ describe('MonthlyRecapDeliveryService', () => {
 
     await service.deliverDue(new Date('2026-11-30T23:00:00Z'));
 
-    expect(monthlyRecapService.build).toHaveBeenNthCalledWith(1, 3, { year: 2026, month: 11 }, null);
-    expect(monthlyRecapService.build).toHaveBeenNthCalledWith(2, 4, { year: 2026, month: 10 }, null);
+    expect(monthlyRecapService.build).toHaveBeenNthCalledWith(1, 3, { year: 2026, month: 11 }, null, []);
+    expect(monthlyRecapService.build).toHaveBeenNthCalledWith(2, 4, { year: 2026, month: 10 }, null, []);
     expect(updates()[0][1]).toEqual([3, new Date('2026-12-31T23:00:00Z'), true, '2026-12-01']);
     expect(updates()[1][1]).toEqual([4, new Date('2026-12-01T16:00:00Z'), true, '2026-11-30']);
   });
@@ -143,7 +165,7 @@ describe('MonthlyRecapDeliveryService', () => {
 
     withBatches([row({ user_id: 6, last_sent_on: '2026-10-01' })]);
     await expect(service.deliverDue(now)).resolves.toBe(1);
-    expect(monthlyRecapService.build).toHaveBeenCalledWith(6, { year: 2026, month: 10 }, null);
+    expect(monthlyRecapService.build).toHaveBeenCalledWith(6, { year: 2026, month: 10 }, null, []);
   });
 
   it('logs a failed email by writer ID and reply code only', async () => {

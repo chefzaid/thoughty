@@ -20,6 +20,7 @@ const article: HelpArticle = {
       heading: 'What it holds',
       paragraphs: [
         'How many entries, words and writing days the month had, your top three tags, the average of the moods you recorded, one memory from the same month in an earlier year (its title and at most its first 200 characters, with a link), and a link to your year in review.',
+        'With Life tracking on, a section on your logs follows: each log’s items of the month, its first three titles and how many more.',
       ],
     },
   ],
@@ -28,7 +29,7 @@ const article: HelpArticle = {
     'The **Year in review by email**, just below in your profile, does the same for the whole year on January 1.',
   ],
   limits: [
-    'A month with no entries and no memory sends nothing.',
+    'A month with no entries, no memory and no log items sends nothing.',
     'The memory can be a private entry, since the email goes only to your verified address. Entries in the recycle bin are left out, and no AI reads your entries.',
   ],
 };

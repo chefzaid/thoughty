@@ -24,6 +24,7 @@ const recap = (overrides: Partial<MonthlyRecap> = {}): MonthlyRecap => ({
   topTags: [{ tag: 'family', count: 5 }, { tag: 'work<b>', count: 3 }],
   mood: { average: 3.6, entries: 7 },
   memory: memoryEntry(),
+  lifeLogs: [],
   ...overrides,
 });
 
@@ -85,6 +86,24 @@ describe('monthly recap email content', () => {
     expect(email.html).not.toContain('Your month in numbers');
     expect(email.html).toContain('A memory from February 2024');
     expect(email.html).toContain('Untitled entry');
+  });
+
+  it.each([
+    ['en', 'In your logs', '🧳 Trips: Lisbon, Porto &lt;b&gt;, Rome, and 2 more', 'Books: Dune'],
+    ['fr', 'Dans vos carnets', '🧳 Trips: Lisbon, Porto &lt;b&gt;, Rome, et 2 de plus', 'Books: Dune'],
+    ['es', 'En tus registros', '🧳 Trips: Lisbon, Porto &lt;b&gt;, Rome, y 2 más', 'Books: Dune'],
+  ] as const)('names the month’s log items in %s, each log’s first titles and how many more', (language, heading, trips, books) => {
+    const lifeLogs = [
+      { logId: 4, logName: 'Trips', logIcon: '🧳', count: 5, titles: ['Lisbon', 'Porto <b>', 'Rome'] },
+      { logId: 5, logName: 'Books', logIcon: null, count: 1, titles: ['Dune'] },
+    ];
+    const email = buildMonthlyRecapEmail({ ...links, language, recap: recap({ lifeLogs }) });
+
+    expect(email.html).toContain(heading);
+    expect(email.html).toContain(`<li>${trips}</li><li>${books}</li>`);
+    expect(email.text).toContain(`${heading}\n- ${trips.replace('&lt;b&gt;', '<b>')}\n- ${books}`);
+    const quiet = buildMonthlyRecapEmail({ ...links, language, quietMode: true, recap: recap({ lifeLogs }) });
+    expect(quiet.text).toContain('- 🧳 Trips: Lisbon, Porto <b>, Rome\n');
   });
 
   it('tells the month without a number in quiet mode: top tags by name and the mood in words', () => {

@@ -45,6 +45,7 @@ describe('MonthlyRecapService', () => {
       topTags: [{ tag: 'family', count: 3 }, { tag: 'sea', count: 2 }, { tag: 'art', count: 1 }],
       mood: { average: 3.5, entries: 2 },
       memory,
+      lifeLogs: [],
     });
     expect(yearReviewService.loadEntries).toHaveBeenCalledWith(3, { from: '2026-10-01', to: '2026-10-31' }, 4);
     expect(entriesQueryService.findMonthMemory).toHaveBeenCalledWith(3, { year: 2026, month: 10, diaryId: 4 });
@@ -59,7 +60,12 @@ describe('MonthlyRecapService', () => {
     expect(yearReviewService.loadEntries).toHaveBeenCalledWith(3, { from: '2026-02-01', to: '2026-02-28' }, undefined);
   });
 
-  it('skips a month with neither entries nor a memory', async () => {
+  it('skips a month with neither entries, a memory nor log items', async () => {
     await expect(service.build(3, { year: 2026, month: 10 }, null)).resolves.toBeNull();
+  });
+
+  it('keeps a month with log items alone', async () => {
+    const lifeLogs = [{ logId: 4, logName: 'Trips', logIcon: null, count: 1, titles: ['Lisbon'] }];
+    await expect(service.build(3, { year: 2026, month: 10 }, null, lifeLogs)).resolves.toEqual(expect.objectContaining({ entries: 0, memory: null, lifeLogs }));
   });
 });

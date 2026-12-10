@@ -19,6 +19,7 @@ import {
   summaryTagAndMoodLines,
   yearReviewUrl,
 } from '@/modules/opt-in-email/writing-summary-lines';
+import type { LifeMonthLog } from '@/modules/life/life-month';
 import type { MonthlyRecap } from './monthly-recap.service';
 
 interface RecapCopy {
@@ -30,6 +31,10 @@ interface RecapCopy {
   quietHeading: string;
   memoryHeading: (monthOfYear: string) => string;
   review: (year: number) => string;
+  /** The heading of the month's log items, while Life tracking is on. */
+  lifeHeading: string;
+  /** How many more items a log held than it names. */
+  more: (count: number) => string;
   footer: string;
 }
 
@@ -45,6 +50,8 @@ const COPY: Record<EmailLanguage, RecapCopy> = {
     quietHeading: 'Your month',
     memoryHeading: (monthOfYear) => `A memory from ${monthOfYear}`,
     review: (year) => `See your ${year} in review`,
+    lifeHeading: 'In your logs',
+    more: (count) => `and ${count} more`,
     footer:
       'You receive this email because you turned on the monthly recap email in your Thoughty profile. ' +
       'Change the hour or the diary there.',
@@ -57,6 +64,8 @@ const COPY: Record<EmailLanguage, RecapCopy> = {
     quietHeading: 'Votre mois',
     memoryHeading: (monthOfYear) => `Un souvenir ${frenchOf(monthOfYear)}`,
     review: (year) => `Voir votre année ${year}`,
+    lifeHeading: 'Dans vos carnets',
+    more: (count) => `et ${count} de plus`,
     footer:
       'Vous recevez cet e-mail car vous avez activé le bilan mensuel par e-mail dans votre profil Thoughty. ' +
       'Vous pouvez y changer l’heure ou le journal.',
@@ -69,6 +78,8 @@ const COPY: Record<EmailLanguage, RecapCopy> = {
     quietHeading: 'Tu mes',
     memoryHeading: (monthOfYear) => `Un recuerdo de ${monthOfYear}`,
     review: (year) => `Ver el resumen de tu año ${year}`,
+    lifeHeading: 'En tus registros',
+    more: (count) => `y ${count} más`,
     footer:
       'Recibes este correo porque activaste el correo de resumen mensual en tu perfil de Thoughty. ' +
       'Allí puedes cambiar la hora o el diario.',
@@ -92,11 +103,18 @@ function formatMonth(year: number, month: number, language: EmailLanguage): stri
 
 const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
+/** A log's line: its icon and name, then the first items' titles, and in numbers mode how many more it held. */
+function lifeLogLine(log: LifeMonthLog, copy: RecapCopy, quietMode: boolean): string {
+  const more = !quietMode && log.count > log.titles.length ? `, ${copy.more(log.count - log.titles.length)}` : '';
+  return `${[log.logIcon, log.logName].filter(Boolean).join(' ')}: ${log.titles.join(', ')}${more}`;
+}
+
 /**
  * The monthly recap: how much the writer wrote in the month just ended (entries, words, writing days, top
  * tags, and the moods they recorded, without AI), one memory of that calendar month from an earlier year
  * (its title, at most 200 characters of plain text and a permalink), and a link to the year in review.
- * In quiet mode the month is told without numbers: only its top tags by name and its mood in words.
+ * In quiet mode the month is told without numbers: only its top tags by name and its mood in words. While Life
+ * tracking is on, the month's log items follow, each log with its first titles (and how many more, outside quiet mode).
  */
 export function buildMonthlyRecapEmail(input: MonthlyRecapEmailInput): RenderedEmail {
   const { recap, language } = input;
@@ -110,6 +128,7 @@ export function buildMonthlyRecapEmail(input: MonthlyRecapEmailInput): RenderedE
   const memoryHeading = recap.memory
     ? copy.memoryHeading(formatMonth(Number(recap.memory.entry.date.slice(0, 4)), recap.month, language))
     : '';
+  const lifeLines = (recap.lifeLogs ?? []).map((log) => lifeLogLine(log, copy, input.quietMode === true));
   const reviewUrl = yearReviewUrl(input.frontendUrl, recap.year, recap.diaryId);
   const reviewLabel = copy.review(recap.year);
 
@@ -127,18 +146,20 @@ export function buildMonthlyRecapEmail(input: MonthlyRecapEmailInput): RenderedE
         ${emailHeading2Html(memoryHeading)}${renderEntryCardHtml(memory, 3)}
       </section>`
     : '';
+  const lifeHtml = lifeLines.length > 0 ? renderLinesSectionHtml(copy.lifeHeading, lifeLines) : '';
   const reviewHtml = renderLinkParagraphHtml(reviewLabel, reviewUrl);
 
   const sections = [
     ...linesSectionText(linesHeading, lines),
     ...(memory ? [`${memoryHeading}\n\n${entryCardText(memory)}`] : []),
+    ...(lifeLines.length > 0 ? linesSectionText(copy.lifeHeading, lifeLines) : []),
     `${reviewLabel}: ${reviewUrl}`,
   ];
 
   const subject = copy.subject(month);
   return {
     subject,
-    html: renderEmailDocument({ ...frame, language, subject, bodyHtml: numbersHtml + memoryHtml + reviewHtml }),
+    html: renderEmailDocument({ ...frame, language, subject, bodyHtml: numbersHtml + memoryHtml + lifeHtml + reviewHtml }),
     text: renderEmailText(frame, sections),
     headers: oneClickUnsubscribeHeaders(input.oneClickUnsubscribeUrl),
   };
