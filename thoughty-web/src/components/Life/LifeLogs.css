@@ -172,3 +172,63 @@
 .life-log-matrix-total {
   font-weight: 600;
 }
+
+/* A log's calendar: a month of weeks, each day with the items it was part of */
+.life-log-calendar {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.life-log-calendar-table {
+  table-layout: fixed;
+  min-width: 42rem;
+}
+
+.life-log-calendar-table td {
+  height: 5.5rem;
+  vertical-align: top;
+}
+
+.life-log-calendar-outside {
+  background: transparent;
+  opacity: 0.4;
+}
+
+.life-log-calendar-day {
+  display: block;
+  color: var(--life-muted);
+  font-size: 0.75rem;
+}
+
+.life-log-calendar-items {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life-log-calendar-item {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 0.1rem 0.3rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.25rem;
+  background: var(--life-surface);
+  color: inherit;
+  font-size: 0.75rem;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.life-log-calendar-item {
+  min-height: 1.5rem;
+  cursor: pointer;
+}
+
+button.life-log-calendar-item:focus-visible {
+  outline: 2px solid var(--life-focus);
+  outline-offset: 1px;
+}
