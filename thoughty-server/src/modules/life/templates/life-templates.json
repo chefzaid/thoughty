@@ -133,6 +133,11 @@
       "en": ["Breakfast", "Lunch", "Dinner", "Snack"],
       "fr": ["Petit-déjeuner", "Déjeuner", "Dîner", "En-cas"],
       "es": ["Desayuno", "Comida", "Cena", "Tentempié"]
+    },
+    "muscle-group": {
+      "en": ["Chest", "Back", "Legs", "Shoulders", "Arms", "Core", "Full body"],
+      "fr": ["Pectoraux", "Dos", "Jambes", "Épaules", "Bras", "Gainage", "Corps entier"],
+      "es": ["Pecho", "Espalda", "Piernas", "Hombros", "Brazos", "Core", "Cuerpo entero"]
     }
   },
   "areas": [
@@ -518,6 +523,17 @@
         { "key": "calories", "type": "number", "min": 0, "max": 10000, "unit": "kcal", "name": { "en": "Calories", "fr": "Calories", "es": "Calorías" } },
         { "key": "protein", "type": "number", "min": 0, "max": 1000, "unit": "g", "name": { "en": "Protein", "fr": "Protéines", "es": "Proteínas" } },
         { "key": "notes", "type": "text", "name": { "en": "Notes", "fr": "Notes", "es": "Notas" } }
+      ]
+    },
+    {
+      "key": "lifts", "icon": "🏋️",
+      "name": { "en": "Lifts", "fr": "Séries de musculation", "es": "Series de pesas" },
+      "fields": [
+        { "key": "exercise", "type": "text", "name": { "en": "Exercise", "fr": "Exercice", "es": "Ejercicio" } },
+        { "key": "muscle-group", "type": "choice", "options": "muscle-group", "name": { "en": "Muscle group", "fr": "Groupe musculaire", "es": "Grupo muscular" } },
+        { "key": "sets", "type": "number", "min": 0, "max": 100, "name": { "en": "Sets", "fr": "Séries", "es": "Series" } },
+        { "key": "reps", "type": "number", "min": 0, "max": 1000, "name": { "en": "Reps", "fr": "Répétitions", "es": "Repeticiones" } },
+        { "key": "load", "type": "number", "min": 0, "max": 1000, "unit": "kg", "name": { "en": "Load", "fr": "Charge", "es": "Carga" } }
       ]
     },
     {

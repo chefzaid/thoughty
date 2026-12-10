@@ -26,7 +26,20 @@ export type LifeLogCalendarTranslationKey =
   | 'lifeLogItemRepeatNeedsDay'
   | 'lifeLogItemRepeatUntilInvalid'
   | 'lifeLogSearch'
-  | 'lifeLogItemsNoneFound';
+  | 'lifeLogItemsNoneFound'
+  | 'lifeLogViewRecords'
+  | 'lifeLogRecordsBestOf'
+  | 'lifeLogRecordsForEach'
+  | 'lifeLogRecordsWholeLog'
+  | 'lifeLogRecordsBest'
+  | 'lifeLogRecordsLatest'
+  | 'lifeLogRecordsChange'
+  | 'lifeLogRecordsItems'
+  | 'lifeLogRecordsOf'
+  | 'lifeLogRecordsOfEach'
+  | 'lifeLogRecordsNone'
+  | 'lifeLogRecordsNoField'
+  | 'lifeLogRecordsAverage';
 
 export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalendarTranslationKey, string>> = {
   en: {
@@ -55,6 +68,19 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogItemRepeatUntilInvalid: 'The last day comes on or after the day it happened.',
     lifeLogSearch: 'Search',
     lifeLogItemsNoneFound: 'No item matches this search.',
+    lifeLogViewRecords: 'Records',
+    lifeLogRecordsBestOf: 'Best of',
+    lifeLogRecordsForEach: 'For each',
+    lifeLogRecordsWholeLog: 'The whole log',
+    lifeLogRecordsBest: 'Best',
+    lifeLogRecordsLatest: 'Latest',
+    lifeLogRecordsChange: 'Since the first',
+    lifeLogRecordsItems: 'Items',
+    lifeLogRecordsOf: 'Records of {field}',
+    lifeLogRecordsOfEach: 'Records of {field} for each {by}',
+    lifeLogRecordsNone: 'No item has a day and a {field} yet.',
+    lifeLogRecordsNoField: "Add a number, an amount or a rating field to see the log's records.",
+    lifeLogRecordsAverage: 'Average',
   },
   fr: {
     lifeLogViewCalendar: 'Calendrier',
@@ -82,6 +108,19 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogItemRepeatUntilInvalid: 'Le dernier jour tombe le jour où il a eu lieu ou après.',
     lifeLogSearch: 'Rechercher',
     lifeLogItemsNoneFound: 'Aucun élément ne correspond à cette recherche.',
+    lifeLogViewRecords: 'Records',
+    lifeLogRecordsBestOf: 'Le meilleur de',
+    lifeLogRecordsForEach: 'Pour chaque',
+    lifeLogRecordsWholeLog: 'Tout le carnet',
+    lifeLogRecordsBest: 'Meilleur',
+    lifeLogRecordsLatest: 'Dernier',
+    lifeLogRecordsChange: 'Depuis le premier',
+    lifeLogRecordsItems: 'Éléments',
+    lifeLogRecordsOf: 'Records de {field}',
+    lifeLogRecordsOfEach: 'Records de {field} pour chaque {by}',
+    lifeLogRecordsNone: 'Aucun élément n’a encore de jour et de {field}.',
+    lifeLogRecordsNoField: 'Ajoutez un champ nombre, montant ou note pour voir les records du carnet.',
+    lifeLogRecordsAverage: 'Moyenne',
   },
   es: {
     lifeLogViewCalendar: 'Calendario',
@@ -109,5 +148,18 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogItemRepeatUntilInvalid: 'El último día es el día en que ocurrió o después.',
     lifeLogSearch: 'Buscar',
     lifeLogItemsNoneFound: 'Ningún elemento coincide con esta búsqueda.',
+    lifeLogViewRecords: 'Récords',
+    lifeLogRecordsBestOf: 'Lo mejor de',
+    lifeLogRecordsForEach: 'Para cada',
+    lifeLogRecordsWholeLog: 'Todo el registro',
+    lifeLogRecordsBest: 'Mejor',
+    lifeLogRecordsLatest: 'Último',
+    lifeLogRecordsChange: 'Desde el primero',
+    lifeLogRecordsItems: 'Elementos',
+    lifeLogRecordsOf: 'Récords de {field}',
+    lifeLogRecordsOfEach: 'Récords de {field} para cada {by}',
+    lifeLogRecordsNone: 'Ningún elemento tiene aún día y {field}.',
+    lifeLogRecordsNoField: 'Añade un campo de número, importe o valoración para ver los récords del registro.',
+    lifeLogRecordsAverage: 'Media',
   },
 };
