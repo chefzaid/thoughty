@@ -247,6 +247,7 @@ const article: HelpArticle = {
         'Plutôt que de partir de rien, après **Nouveau carnet**, choisissez-en un sous **Ou partez d’un carnet tout prêt** (séjours, livres, films, séances de sport, événements, rendez-vous…) et appuyez sur **Ajouter ce carnet** : il arrive avec ses champs, dans votre langue, à modifier comme vous voulez.',
         'Affichez-les sur un **Calendrier**, un mois à la fois, chaque élément sur chacun de ses jours ; appuyez sur l’un d’eux pour le modifier.',
         'Sous **Trier par**, rangez-les des plus récents ou des plus anciens, par titre, par statut ou par n’importe quel champ : nombres et notes du plus haut, mots de A à Z, dates du plus tôt.',
+        'Tapez dans **Rechercher** pour garder les éléments dont le titre, les mots ou les choix contiennent chaque mot tapé, sans tenir compte des majuscules ni des accents.',
         'Pour un élément qui revient, comme un abonnement ou une séance chaque semaine, choisissez **Chaque semaine**, **Chaque mois** ou **Chaque année** sous **Se répète**, et un dernier jour sous **Jusqu’au (facultatif)** s’il prend fin. Une copie avec les mêmes champs est ajoutée chaque jour où il tombe, jusqu’à aujourd’hui ; une copie supprimée n’est pas ajoutée de nouveau.',
       ],
     },

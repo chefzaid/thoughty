@@ -4,8 +4,8 @@ import type { MockLifeOptions } from '../support/mockApp.routes.life';
 import { expect, test, type Page } from '../support/test';
 
 /**
- * A log's calendar, its sorting and repeating items (ADR 0029 › Logs): the items of a month on their days, the table
- * sorted by a field, and an item made to repeat every month, in English and French, with axe.
+ * A log's calendar, its sorting, search and repeating items (ADR 0029 › Logs): the items of a month on their days, the
+ * table sorted by a field and searched, and an item made to repeat every month, in English and French, with axe.
  */
 const NOW = new Date('2026-06-15T10:00:00');
 const at = '2026-06-01T09:00:00.000Z';
@@ -48,6 +48,11 @@ test.describe('Life tracking log views', () => {
     await logs.getByRole('button', { name: 'Table' }).click();
     await logs.getByLabel('Sort by').selectOption({ label: 'Cost, highest first' });
     await expect(logs.getByRole('table').getByRole('rowheader')).toHaveText(['Yoga', 'Climbing', 'Pilates', 'Surfing']);
+    await logs.getByLabel('Search').fill('CLIMB');
+    await expect(logs.getByRole('table').getByRole('rowheader')).toHaveText(['Climbing']);
+    await logs.getByLabel('Search').fill('rowing');
+    await expect(logs.getByText('No item matches this search.')).toBeVisible();
+    await logs.getByLabel('Search').fill('');
 
     await logs.getByRole('button', { name: 'Edit Yoga' }).click();
     const form = logs.getByRole('group', { name: 'Change Yoga' });

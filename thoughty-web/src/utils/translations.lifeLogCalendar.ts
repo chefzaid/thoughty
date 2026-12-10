@@ -24,7 +24,9 @@ export type LifeLogCalendarTranslationKey =
   | 'lifeLogItemRepeatYear'
   | 'lifeLogItemRepeatUntil'
   | 'lifeLogItemRepeatNeedsDay'
-  | 'lifeLogItemRepeatUntilInvalid';
+  | 'lifeLogItemRepeatUntilInvalid'
+  | 'lifeLogSearch'
+  | 'lifeLogItemsNoneFound';
 
 export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalendarTranslationKey, string>> = {
   en: {
@@ -51,6 +53,8 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogItemRepeatUntil: 'Until (optional)',
     lifeLogItemRepeatNeedsDay: 'A repeating item needs the day it happened.',
     lifeLogItemRepeatUntilInvalid: 'The last day comes on or after the day it happened.',
+    lifeLogSearch: 'Search',
+    lifeLogItemsNoneFound: 'No item matches this search.',
   },
   fr: {
     lifeLogViewCalendar: 'Calendrier',
@@ -76,6 +80,8 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogItemRepeatUntil: 'Jusqu’au (facultatif)',
     lifeLogItemRepeatNeedsDay: 'Un élément qui se répète a besoin du jour où il a eu lieu.',
     lifeLogItemRepeatUntilInvalid: 'Le dernier jour tombe le jour où il a eu lieu ou après.',
+    lifeLogSearch: 'Rechercher',
+    lifeLogItemsNoneFound: 'Aucun élément ne correspond à cette recherche.',
   },
   es: {
     lifeLogViewCalendar: 'Calendario',
@@ -101,5 +107,7 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogItemRepeatUntil: 'Hasta el (opcional)',
     lifeLogItemRepeatNeedsDay: 'Un elemento que se repite necesita el día en que ocurrió.',
     lifeLogItemRepeatUntilInvalid: 'El último día es el día en que ocurrió o después.',
+    lifeLogSearch: 'Buscar',
+    lifeLogItemsNoneFound: 'Ningún elemento coincide con esta búsqueda.',
   },
 };

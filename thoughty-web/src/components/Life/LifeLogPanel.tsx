@@ -9,6 +9,7 @@ import LifeLogCards from './LifeLogCards';
 import LifeLogItemForm from './LifeLogItemForm';
 import LifeLogItemNotes from './LifeLogItemNotes';
 import LifeLogCalendarView from './LifeLogCalendarView';
+import { searchLogItems } from './lifeLogSearch';
 import { fieldSortWay, sortLogItems, type LifeLogSort } from './lifeLogSort';
 import LifeLogMatrixView from './LifeLogMatrixView';
 import LifeLogSettings from './LifeLogSettings';
@@ -38,6 +39,12 @@ interface LifeLogPanelProps {
   readonly t: TranslationFunction;
 }
 
+/** What an empty list says: the log has no item, none matches the search, or none has the status shown. */
+function emptyKey(itemCount: number, query: string): string {
+  if (itemCount === 0) return 'lifeLogItemsEmpty';
+  return query.trim() ? 'lifeLogItemsNoneFound' : 'lifeLogItemsNoneShown';
+}
+
 /**
  * One log: its items as a table, as cards or as the year × month matrix, narrowed to a status (the wishlist among
  * them) and grouped by a choice field (a bucket list by region); an item added or changed in its form; the entries
@@ -50,6 +57,7 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
   const [view, setView] = useState<LogView>('table');
   const [filter, setFilter] = useState<LifeLogFilter>('all');
   const [sort, setSort] = useState<LifeLogSort>('newest');
+  const [query, setQuery] = useState('');
   const [groupBy, setGroupBy] = useState('');
   const [form, setForm] = useState<'add' | LifeLogItem | null>(null);
   const [settings, setSettings] = useState(false);
@@ -72,7 +80,7 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
     onReport(null, t(item ? 'lifeLogItemSaved' : 'lifeLogItemAdded', { title: draft.title ?? '' }));
     return null;
   };
-  const shown = sortLogItems(filterLogItems(items.data?.items ?? [], filter), sort, log.fields);
+  const shown = sortLogItems(searchLogItems(filterLogItems(items.data?.items ?? [], filter), query, log.fields), sort, log.fields);
   const sortKeys = { highest: 'lifeLogSortHighest', order: 'lifeLogSortInOrder', earliest: 'lifeLogSortEarliest' } as const;
   const viewProps = {
     log,
@@ -146,6 +154,10 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
         </div>
         {view !== 'matrix' && (
           <>
+            <label className="life-field" htmlFor={`${id}-search`}>
+              <span>{t('lifeLogSearch')}</span>
+              <input id={`${id}-search`} type="search" className="life-input" value={query} maxLength={100} onChange={(event) => setQuery(event.target.value)} />
+            </label>
             <label className="life-field" htmlFor={`${id}-filter`}>
               <span>{t('lifeLogShow')}</span>
               <select id={`${id}-filter`} className="life-input" value={filter} onChange={(event) => setFilter(event.target.value as LifeLogFilter)}>
@@ -183,7 +195,7 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
       {items.isPending && <p className="life-muted" role="status">{t('lifeLoading')}</p>}
       {items.data && view === 'matrix' && <LifeLogMatrixView log={log} items={items.data.items} language={language} t={t} />}
       {items.data && view !== 'matrix' && shown.length === 0 && (
-        <p className="life-empty">{t(items.data.items.length === 0 ? 'lifeLogItemsEmpty' : 'lifeLogItemsNoneShown')}</p>
+        <p className="life-empty">{t(emptyKey(items.data.items.length, query))}</p>
       )}
       {items.data && view === 'table' && shown.length > 0 && <LifeLogTable {...viewProps} />}
       {items.data && view === 'cards' && shown.length > 0 && <LifeLogCards {...viewProps} />}
