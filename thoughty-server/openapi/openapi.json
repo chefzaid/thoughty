@@ -26888,6 +26888,29 @@
                       ]
                     }
                   ],
+                  "readyLogs": [
+                    {
+                      "key": "trips",
+                      "name": "Trips",
+                      "icon": "🧳",
+                      "fields": [
+                        {
+                          "key": "country",
+                          "name": "Country",
+                          "type": "text",
+                          "minValue": null,
+                          "maxValue": null,
+                          "unit": null,
+                          "labels": [
+                            {
+                              "value": 5,
+                              "label": "Excellent"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
                   "templates": [
                     {
                       "key": "life-basics",
@@ -27418,6 +27441,117 @@
           }
         ],
         "summary": "Add a template file’s areas, metrics and logs, merging by name as applying a template does",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
+    "/api/life/templates/ready-log": {
+      "post": {
+        "operationId": "LifeTemplatesController_addReadyLog",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddLifeReadyLogDto"
+              },
+              "example": {
+                "areaId": 1,
+                "key": "films",
+                "language": "en"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was created, to take back with `undo`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeTemplateApplyResponseDto"
+                },
+                "example": {
+                  "areaIds": [
+                    3
+                  ],
+                  "subAreaIds": [
+                    7
+                  ],
+                  "metricIds": [
+                    12,
+                    13
+                  ],
+                  "scaleIds": [
+                    2
+                  ],
+                  "logIds": [
+                    4
+                  ],
+                  "keptAreas": 1,
+                  "keptMetrics": 2,
+                  "keptLogs": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No ready-made log of this key (`LIFE_TEMPLATE_UNKNOWN`), or the area’s log limit is reached (`LIFE_LOG_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "No ready-made log of this key (`LIFE_TEMPLATE_UNKNOWN`), or the area’s log limit is reached (`LIFE_LOG_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "The area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a ready-made log with its fields to one of the writer’s areas, keeping a log of that name it already has",
         "tags": [
           "Life ERP"
         ]
@@ -56371,6 +56505,13 @@
               "$ref": "#/components/schemas/LifeTemplateAreaDto"
             }
           },
+          "readyLogs": {
+            "description": "Every ready-made log an area can take on its own: those of the areas above, then those of none",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeTemplateLogDto"
+            }
+          },
           "templates": {
             "description": "The ready-made choices of those areas and metrics",
             "type": "array",
@@ -56382,6 +56523,7 @@
         "required": [
           "version",
           "areas",
+          "readyLogs",
           "templates"
         ],
         "example": {
@@ -56451,6 +56593,29 @@
                           "label": "Excellent"
                         }
                       ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "readyLogs": [
+            {
+              "key": "trips",
+              "name": "Trips",
+              "icon": "🧳",
+              "fields": [
+                {
+                  "key": "country",
+                  "name": "Country",
+                  "type": "text",
+                  "minValue": null,
+                  "maxValue": null,
+                  "unit": null,
+                  "labels": [
+                    {
+                      "value": 5,
+                      "label": "Excellent"
                     }
                   ]
                 }
@@ -57385,6 +57550,42 @@
               ]
             }
           ]
+        }
+      },
+      "AddLifeReadyLogDto": {
+        "type": "object",
+        "properties": {
+          "areaId": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1
+          },
+          "key": {
+            "type": "string",
+            "example": "films",
+            "maxLength": 50,
+            "description": "The ready-made log’s key, as the catalogue lists it"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr",
+              "es"
+            ],
+            "example": "en",
+            "description": "The language its name and fields are written in"
+          }
+        },
+        "required": [
+          "areaId",
+          "key",
+          "language"
+        ],
+        "example": {
+          "areaId": 1,
+          "key": "films",
+          "language": "en"
         }
       },
       "LifeLogLimitsDto": {

@@ -168,7 +168,7 @@ const templateMetric = (overrides: Partial<LifeTemplateMetric> & Pick<LifeTempla
   helpText: null, subArea: null, type: 'rating', frequency: 'month', direction: 'higher', minValue: 1, maxValue: 5, unit: null, labels: [], scale: null, formula: null, inputs: [], log: null, plannedDays: [], ...overrides,
 });
 
-/** A small catalogue of templates: Life (Happiness, and Outlook's General) and Work (Stress, Pay, and a Projects log), with two templates. */
+/** A small catalogue of templates: Life (Happiness, and Outlook's General) and Work (Stress, Pay, and a Projects log), with two templates and a ready-made Films log. */
 export const templateCatalog = (): LifeTemplateCatalog => ({
   version: 1,
   areas: [
@@ -187,6 +187,13 @@ export const templateCatalog = (): LifeTemplateCatalog => ({
         key: 'projects', name: 'Projects', icon: '🗂️',
         fields: [{ key: 'client', name: 'Client', type: 'text', minValue: null, maxValue: null, unit: null, labels: [] }],
       }],
+    },
+  ],
+  readyLogs: [
+    { key: 'projects', name: 'Projects', icon: '🗂️', fields: [{ key: 'client', name: 'Client', type: 'text', minValue: null, maxValue: null, unit: null, labels: [] }] },
+    {
+      key: 'films', name: 'Films', icon: '🎬',
+      fields: [{ key: 'director', name: 'Director', type: 'text', minValue: null, maxValue: null, unit: null, labels: [] }, { key: 'rating', name: 'Rating', type: 'rating', minValue: 1, maxValue: 5, unit: null, labels: [] }],
     },
   ],
   templates: [

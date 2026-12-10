@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "scales": {
     "quality": {
       "name": { "en": "Quality", "fr": "Qualité", "es": "Calidad" },
@@ -85,7 +85,8 @@
   },
   "units": {
     "money": { "en": "$", "fr": "€", "es": "€" },
-    "days": { "en": "days", "fr": "jours", "es": "días" }
+    "days": { "en": "days", "fr": "jours", "es": "días" },
+    "minutes": { "en": "min", "fr": "min", "es": "min" }
   },
   "choices": {
     "program": {
@@ -112,6 +113,21 @@
       "en": ["Electronics", "Apparel", "Home", "Garden", "Other"],
       "fr": ["Électronique", "Vêtements", "Maison", "Jardin", "Autre"],
       "es": ["Electrónica", "Ropa", "Hogar", "Jardín", "Otros"]
+    },
+    "film-place": {
+      "en": ["Cinema", "At home", "Festival"],
+      "fr": ["Au cinéma", "À la maison", "En festival"],
+      "es": ["En el cine", "En casa", "En un festival"]
+    },
+    "session-kind": {
+      "en": ["Strength", "Cardio", "Mobility", "Sport"],
+      "fr": ["Musculation", "Cardio", "Mobilité", "Sport"],
+      "es": ["Fuerza", "Cardio", "Movilidad", "Deporte"]
+    },
+    "event-kind": {
+      "en": ["Party", "Wedding", "Dinner", "Concert", "Other"],
+      "fr": ["Fête", "Mariage", "Dîner", "Concert", "Autre"],
+      "es": ["Fiesta", "Boda", "Cena", "Concierto", "Otro"]
     }
   },
   "areas": [
@@ -424,6 +440,47 @@
             { "key": "cost", "type": "money", "min": 0, "unit": "money", "name": { "en": "Cost", "fr": "Coût", "es": "Coste" } }
           ]
         }
+      ]
+    }
+  ],
+  "readyLogs": [
+    {
+      "key": "films", "icon": "🎬",
+      "name": { "en": "Films", "fr": "Films", "es": "Películas" },
+      "fields": [
+        { "key": "director", "type": "text", "name": { "en": "Director", "fr": "Réalisation", "es": "Dirección" } },
+        { "key": "place", "type": "choice", "options": "film-place", "name": { "en": "Where", "fr": "Où", "es": "Dónde" } },
+        { "key": "company", "type": "choice", "options": "company", "name": { "en": "With", "fr": "Avec", "es": "Con quién" } },
+        { "key": "rating", "type": "rating", "scale": "quality", "name": { "en": "Rating", "fr": "Note", "es": "Valoración" } }
+      ]
+    },
+    {
+      "key": "workout-sessions", "icon": "🏋️",
+      "name": { "en": "Workout sessions", "fr": "Séances de sport", "es": "Sesiones de entrenamiento" },
+      "fields": [
+        { "key": "kind", "type": "choice", "options": "session-kind", "name": { "en": "Kind", "fr": "Type", "es": "Tipo" } },
+        { "key": "duration", "type": "number", "min": 0, "unit": "minutes", "name": { "en": "Duration", "fr": "Durée", "es": "Duración" } },
+        { "key": "effort", "type": "rating", "scale": "amount", "name": { "en": "Effort", "fr": "Effort", "es": "Esfuerzo" } },
+        { "key": "notes", "type": "text", "name": { "en": "Notes", "fr": "Notes", "es": "Notas" } }
+      ]
+    },
+    {
+      "key": "events", "icon": "🎉",
+      "name": { "en": "Events", "fr": "Événements", "es": "Eventos" },
+      "fields": [
+        { "key": "kind", "type": "choice", "options": "event-kind", "name": { "en": "Kind", "fr": "Type", "es": "Tipo" } },
+        { "key": "place", "type": "text", "name": { "en": "Place", "fr": "Lieu", "es": "Lugar" } },
+        { "key": "company", "type": "choice", "options": "company", "name": { "en": "With", "fr": "Avec", "es": "Con quién" } },
+        { "key": "rating", "type": "rating", "scale": "quality", "name": { "en": "Rating", "fr": "Note", "es": "Valoración" } }
+      ]
+    },
+    {
+      "key": "appointments", "icon": "🩺",
+      "name": { "en": "Appointments", "fr": "Rendez-vous", "es": "Citas" },
+      "fields": [
+        { "key": "practitioner", "type": "text", "name": { "en": "With whom", "fr": "Avec qui", "es": "Con quién" } },
+        { "key": "reason", "type": "text", "name": { "en": "Reason", "fr": "Motif", "es": "Motivo" } },
+        { "key": "cost", "type": "money", "min": 0, "unit": "money", "name": { "en": "Cost", "fr": "Coût", "es": "Coste" } }
       ]
     }
   ],

@@ -1,9 +1,10 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
 import { LifeArea, LifeLog, LifeLogField, LifeMetric, LifeScale, LifeSubArea } from '@/database/entities';
 import {
+  AddLifeReadyLogDto,
   ApplyLifeTemplateDto,
   LIFE_AREA_LIMIT,
   LIFE_LOG_LIMIT,
@@ -115,6 +116,23 @@ export class LifeTemplatesService {
     const added = new Map<string, NewLifeTemplateMetricDto[]>();
     for (const choice of dto.areas) added.set(choice.key, [...(added.get(choice.key) ?? []), ...(choice.newMetrics ?? [])]);
     return this.applyAreas(userId, chosen, added);
+  }
+
+  /**
+   * Adds a ready-made log of the catalogue to one of the writer's areas (`404 LIFE_AREA_NOT_FOUND`), named and with its
+   * fields in `language`; an unknown key is refused (`400 LIFE_TEMPLATE_UNKNOWN`). Merged by name as applying a template
+   * is: a log of that name already in the area is kept as it is. What was created is taken back with `undo`.
+   */
+  async addReadyLog(userId: number, dto: AddLifeReadyLogDto): Promise<LifeTemplateApplyResponseDto> {
+    const log = this.list(dto.language).readyLogs.find((each) => each.key === dto.key);
+    if (!log) throw apiError(BadRequestException, 'LIFE_TEMPLATE_UNKNOWN', 'No ready-made log of this key');
+    return this.areaRepository.manager.transaction(async (manager) => {
+      const area = await manager.getRepository(LifeArea).findOne({ where: { id: dto.areaId, userId }, select: { id: true } });
+      if (!area) throw apiError(NotFoundException, 'LIFE_AREA_NOT_FOUND');
+      const result: LifeTemplateApplyResponseDto = { areaIds: [], subAreaIds: [], metricIds: [], scaleIds: [], logIds: [], keptAreas: 0, keptMetrics: 0, keptLogs: 0 };
+      await addLogs(manager, area.id, [log], result);
+      return result;
+    });
   }
 
   /**

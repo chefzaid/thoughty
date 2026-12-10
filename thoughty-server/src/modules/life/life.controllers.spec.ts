@@ -78,7 +78,7 @@ describe('Life ERP controllers', () => {
   });
 
   it('passes the writer and the request to the templates', async () => {
-    const templates = { list: jest.fn().mockReturnValue('catalogue'), apply: jest.fn().mockResolvedValue('applied'), undo: jest.fn().mockResolvedValue('undone') };
+    const templates = { list: jest.fn().mockReturnValue('catalogue'), apply: jest.fn().mockResolvedValue('applied'), undo: jest.fn().mockResolvedValue('undone'), addReadyLog: jest.fn().mockResolvedValue('added') };
     const files = { exportFile: jest.fn().mockResolvedValue('file'), importFile: jest.fn().mockResolvedValue('imported') };
     const controller = new LifeTemplatesController(templates as never, files as never);
     const added = { areaIds: [3], subAreaIds: [], metricIds: [12], scaleIds: [], logIds: [] };
@@ -94,6 +94,8 @@ describe('Life ERP controllers', () => {
     await expect(controller.importFile(user, file)).resolves.toBe('imported');
     expect(files.exportFile).toHaveBeenCalledWith(7, 3);
     expect(files.importFile).toHaveBeenCalledWith(7, file);
+    await expect(controller.addReadyLog(user, { areaId: 3, key: 'films', language: 'fr' })).resolves.toBe('added');
+    expect(templates.addReadyLog).toHaveBeenCalledWith(7, { areaId: 3, key: 'films', language: 'fr' });
   });
 
   it('passes the writer and the request to the scale presets', async () => {

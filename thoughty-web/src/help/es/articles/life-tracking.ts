@@ -243,6 +243,7 @@ const article: HelpArticle = {
         'Un elemento pasa de **Deseo** a **Previsto**, **En curso** y **Hecho**, o queda **Abandonado**. Muestra solo tus deseos en **Mostrar**, y agrúpalos por una opción, como la región, en **Agrupar por**, para una lista de sueños por región. Cuando un deseo se cumpla, cambia su estado a Hecho y ponle su fecha.',
         'Muestra los elementos como **Tabla** o como **Fichas**. Los enlaces se abren en una pestaña nueva.',
         'Cuando hay elementos que rellenan un campo, su tipo no cambia; su nombre y sus opciones sí pueden cambiar, y renombrar una opción conserva los elementos que la eligieron.',
+        'En lugar de empezar de cero, tras **Nuevo registro**, elige uno en **O empieza con un registro ya preparado** (escapadas, libros, películas, sesiones de entrenamiento, eventos, citas…) y pulsa **Añadir este registro**: llega con sus campos, en tu idioma, para cambiarlos como quieras.',
       ],
     },
     {

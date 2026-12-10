@@ -1,7 +1,7 @@
 import { applyDecorators } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsOptional, IsString, Matches, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 import { StrictInt } from '@/common/validation';
 import { LIFE_METRIC_DIRECTIONS, type LifeMetricDirection } from '@/database/entities';
 import { LIFE_TEMPLATE_LANGUAGES, type LifeTemplateLanguage } from '../life-template-catalog';
@@ -30,6 +30,24 @@ export class LifeTemplatesQueryDto {
   @IsOptional()
   @IsIn(LIFE_TEMPLATE_LANGUAGES)
   language?: LifeTemplateLanguage;
+}
+
+/** `POST /api/life/templates/ready-log`: a ready-made log to add to one of the writer's areas. */
+export class AddLifeReadyLogDto {
+  @ApiProperty({ example: 1, minimum: 1 })
+  @StrictInt()
+  @Min(1)
+  areaId!: number;
+
+  @ApiProperty({ example: 'films', maxLength: 50, description: 'The ready-made log’s key, as the catalogue lists it' })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(50)
+  key!: string;
+
+  @ApiProperty({ enum: LIFE_TEMPLATE_LANGUAGES, example: 'en', description: 'The language its name and fields are written in' })
+  @IsIn(LIFE_TEMPLATE_LANGUAGES)
+  language!: LifeTemplateLanguage;
 }
 
 /** Where a template's log metric reads from: a log of the catalogue by its names in this language, and the field it sums. */
@@ -224,6 +242,9 @@ export class LifeTemplateListResponseDto {
 
   @ApiProperty({ type: [LifeTemplateAreaDto], description: 'Every area a template can add, with every metric it offers' })
   areas!: LifeTemplateAreaDto[];
+
+  @ApiProperty({ type: [LifeTemplateLogDto], description: 'Every ready-made log an area can take on its own: those of the areas above, then those of none' })
+  readyLogs!: LifeTemplateLogDto[];
 
   @ApiProperty({ type: [LifeTemplateDto], description: 'The ready-made choices of those areas and metrics' })
   templates!: LifeTemplateDto[];

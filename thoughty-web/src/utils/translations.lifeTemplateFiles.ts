@@ -11,7 +11,11 @@ export type LifeTemplateFilesTranslationKey =
   | 'lifeTemplateFileImport'
   | 'lifeTemplateFileInvalid'
   | 'lifeTemplateFileFailed'
-  | 'lifeTemplateFileImportFailed';
+  | 'lifeTemplateFileImportFailed'
+  | 'lifeReadyLog'
+  | 'lifeReadyLogAdd'
+  | 'lifeReadyLogHint'
+  | 'lifeReadyLogKept';
 
 export const lifeTemplateFilesTranslations: Record<Language, Record<LifeTemplateFilesTranslationKey, string>> = {
   en: {
@@ -25,6 +29,10 @@ export const lifeTemplateFilesTranslations: Record<Language, Record<LifeTemplate
     lifeTemplateFileInvalid: 'This is not a Thoughty template file.',
     lifeTemplateFileFailed: 'The template file could not be made. Try again.',
     lifeTemplateFileImportFailed: 'The template file could not be added. Try again.',
+    lifeReadyLog: 'Or start from a ready-made log',
+    lifeReadyLogAdd: 'Add this log',
+    lifeReadyLogHint: 'Its fields: {fields}. Add or change them after.',
+    lifeReadyLogKept: 'You already have a log named {name} in this area.',
   },
   fr: {
     lifeTemplateFilesTitle: 'Fichiers modèles',
@@ -37,6 +45,10 @@ export const lifeTemplateFilesTranslations: Record<Language, Record<LifeTemplate
     lifeTemplateFileInvalid: 'Ce n’est pas un fichier modèle Thoughty.',
     lifeTemplateFileFailed: 'Le fichier modèle n’a pas pu être créé. Réessayez.',
     lifeTemplateFileImportFailed: 'Le fichier modèle n’a pas pu être ajouté. Réessayez.',
+    lifeReadyLog: 'Ou partez d’un carnet tout prêt',
+    lifeReadyLogAdd: 'Ajouter ce carnet',
+    lifeReadyLogHint: 'Ses champs : {fields}. Ajoutez-en ou modifiez-les ensuite.',
+    lifeReadyLogKept: 'Vous avez déjà un carnet nommé {name} dans ce domaine.',
   },
   es: {
     lifeTemplateFilesTitle: 'Archivos de plantilla',
@@ -49,5 +61,9 @@ export const lifeTemplateFilesTranslations: Record<Language, Record<LifeTemplate
     lifeTemplateFileInvalid: 'Esto no es un archivo de plantilla de Thoughty.',
     lifeTemplateFileFailed: 'No se pudo crear el archivo de plantilla. Inténtalo de nuevo.',
     lifeTemplateFileImportFailed: 'No se pudo añadir el archivo de plantilla. Inténtalo de nuevo.',
+    lifeReadyLog: 'O empieza con un registro ya preparado',
+    lifeReadyLogAdd: 'Añadir este registro',
+    lifeReadyLogHint: 'Sus campos: {fields}. Añade o cambia campos después.',
+    lifeReadyLogKept: 'Ya tienes un registro llamado {name} en este ámbito.',
   },
 };

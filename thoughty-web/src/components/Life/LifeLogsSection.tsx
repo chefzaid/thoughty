@@ -6,6 +6,7 @@ import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { Language } from '../../utils/translations';
 import LifeLogForm from './LifeLogForm';
 import LifeLogPanel from './LifeLogPanel';
+import LifeReadyLogPicker from './LifeReadyLogPicker';
 import { useLifeLogActions, useLifeLogs } from './useLifeLogs';
 import './LifeGrids.css';
 import './LifeLogs.css';
@@ -50,6 +51,20 @@ function LifeLogsSection({ areaId, diaryId, language, onReport, theme, t }: Life
       </div>
       <p className="life-muted">{t('lifeLogsHelp')}</p>
       {isFull && <p className="life-muted">{t('lifeLogLimit', { limit: logs.data.limits.logs })}</p>}
+      {adding && (
+        <LifeReadyLogPicker
+          areaId={areaId}
+          language={language}
+          onAdded={(outcome) => {
+            if ('error' in outcome) return onReport(outcome.error, '');
+            if ('kept' in outcome) return onReport(null, t('lifeReadyLogKept', { name: outcome.kept }));
+            setAdding(false);
+            setChosen(outcome.logId);
+            return onReport(null, t('lifeLogAdded', { name: outcome.name }));
+          }}
+          t={t}
+        />
+      )}
       {adding && (
         <LifeLogForm
           onSubmit={async (draft) => {

@@ -60,6 +60,7 @@ export function useLifeTemplateActions() {
     apply: useCallback(async (application: LifeTemplateApplication) => settle(await service.applyTemplate(application), 'lifeSetupFailed'), [service, settle]),
     undo: useCallback(async (added: LifeTemplateAdded) => settle(await service.undoTemplate(added), 'lifeSetupUndoFailed'), [service, settle]),
     importFile: useCallback(async (file: LifeTemplateFile) => settle(await service.importTemplateFile(file), 'lifeTemplateFileImportFailed'), [service, settle]),
+    addReadyLog: useCallback(async (areaId: number, key: string, language: string) => settle(await service.addReadyLog(areaId, key, language), 'lifeSaveFailed'), [service, settle]),
   };
 }
 

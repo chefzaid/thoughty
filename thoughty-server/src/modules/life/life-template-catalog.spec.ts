@@ -240,4 +240,17 @@ describe('chooseLifeTemplateAreas', () => {
     await expectApiError(attempt(() => chooseLifeTemplateAreas(english, [{ key: 'life', metrics: [], logs: ['trips'] }])), BadRequestException, 'LIFE_TEMPLATE_UNKNOWN');
     await expectApiError(attempt(() => lifeTemplateChoices(english, 'nope')), BadRequestException, 'LIFE_TEMPLATE_UNKNOWN');
   });
+
+  it('lists every ready-made log, the areas’ then those of none, in each language', () => {
+    const english = localizeLifeTemplates('en');
+    expect(english.readyLogs.map((log) => log.key)).toEqual([
+      ...english.areas.flatMap((area) => area.logs.map((log) => log.key)), 'films', 'workout-sessions', 'events', 'appointments',
+    ]);
+    expect(new Set(english.readyLogs.map((log) => log.key)).size).toBe(english.readyLogs.length);
+    const sessions = localizeLifeTemplates('fr').readyLogs.find((log) => log.key === 'workout-sessions')!;
+    expect(sessions).toMatchObject({ name: 'Séances de sport', icon: '🏋️' });
+    expect(sessions.fields.map((field) => [field.name, field.type, field.unit])).toEqual([['Type', 'choice', null], ['Durée', 'number', 'min'], ['Effort', 'rating', null], ['Notes', 'text', null]]);
+    expect(sessions.fields[0]!.labels.map((label) => label.label)).toEqual(['Musculation', 'Cardio', 'Mobilité', 'Sport']);
+    expect(localizeLifeTemplates('es').readyLogs.find((log) => log.key === 'appointments')!.fields[2]).toMatchObject({ name: 'Coste', type: 'money', unit: '€', minValue: 0 });
+  });
 });

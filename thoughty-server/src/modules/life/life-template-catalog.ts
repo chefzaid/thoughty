@@ -104,6 +104,8 @@ export interface LifeTemplateCatalog {
   /** The options of choice metrics, in each language, in their order. */
   choices?: Record<string, Record<LifeTemplateLanguage, string[]>>;
   areas: CatalogArea[];
+  /** Ready-made logs of no area, added to an area one at a time (`LifeTemplatesService.addReadyLog`). */
+  readyLogs?: CatalogLog[];
   templates: CatalogTemplate[];
 }
 
@@ -182,6 +184,8 @@ export interface LifeTemplateAreaChoice {
 export interface LocalizedLifeTemplateCatalog {
   version: number;
   areas: LifeTemplateArea[];
+  /** Every ready-made log an area can take on its own: those of the catalogue's areas, then those of none. */
+  readyLogs: LifeTemplateLog[];
   templates: LifeTemplate[];
 }
 
@@ -264,9 +268,7 @@ export function localizeLifeTemplates(
     description: area.description[language],
     subAreas: (area.subAreas ?? []).map((subArea) => ({ key: subArea.key, name: subArea.name[language] })),
     metrics: area.metrics.map((metric) => localizeMetric(catalog, area, metric, language)),
-    logs: (area.logs ?? []).map((log) => ({
-      key: log.key, name: log.name[language], icon: log.icon, fields: log.fields.map((field) => localizeField(catalog, field, language)),
-    })),
+    logs: (area.logs ?? []).map((log) => localizeLog(catalog, log, language)),
   }));
   const templates = catalog.templates.map((template) => ({
     key: template.key,
@@ -283,7 +285,12 @@ export function localizeLifeTemplates(
       };
     }),
   }));
-  return { version: catalog.version, areas, templates };
+  const readyLogs = [...areas.flatMap((area) => area.logs), ...(catalog.readyLogs ?? []).map((log) => localizeLog(catalog, log, language))];
+  return { version: catalog.version, areas, readyLogs, templates };
+}
+
+function localizeLog(catalog: LifeTemplateCatalog, log: CatalogLog, language: LifeTemplateLanguage): LifeTemplateLog {
+  return { key: log.key, name: log.name[language], icon: log.icon, fields: log.fields.map((field) => localizeField(catalog, field, language)) };
 }
 
 const unknown = (what: string) => apiError(BadRequestException, 'LIFE_TEMPLATE_UNKNOWN', `No ${what} of this name in the templates`);

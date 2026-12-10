@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import {
@@ -120,5 +120,19 @@ describePostgres('PostgreSQL Life ERP templates', () => {
     expect(((await dataSource.query('SELECT name FROM life_logs')) as { name: string }[]).map((log) => log.name)).toEqual(['Books']);
     await dataSource.query('DELETE FROM life_log_items');
     await expect(templates.undo(writerId, added)).resolves.toMatchObject({ removedLogs: 1, removedAreas: 1 });
+  });
+
+  it('adds a ready-made log with its fields to an area, keeps one of that name, and refuses an unknown key or someone else’s area', async () => {
+    const work = await areas.create(writerId, { name: 'Travail' });
+    const added = await templates.addReadyLog(writerId, { areaId: work.id, key: 'films', language: 'fr' });
+    expect(added.logIds).toHaveLength(1);
+    const fields = (await dataSource.query('SELECT l.name AS log, f.name, f.type FROM life_logs l JOIN life_log_fields f ON f.log_id = l.id WHERE l.id = $1 ORDER BY f.position', [added.logIds[0]])) as { log: string; name: string; type: string }[];
+    expect(fields.map((field) => [field.log, field.name, field.type])).toEqual([['Films', 'Réalisation', 'text'], ['Films', 'Où', 'choice'], ['Films', 'Avec', 'choice'], ['Films', 'Note', 'rating']]);
+    await expect(templates.addReadyLog(writerId, { areaId: work.id, key: 'films', language: 'en' })).resolves.toMatchObject({ logIds: [], keptLogs: 1 });
+    await expect(templates.addReadyLog(writerId, { areaId: work.id, key: 'trips', language: 'en' })).resolves.toMatchObject({ keptLogs: 0 });
+    await expectApiError(templates.addReadyLog(writerId, { areaId: work.id, key: 'nothing', language: 'en' }), BadRequestException, 'LIFE_TEMPLATE_UNKNOWN');
+    await expectApiError(templates.addReadyLog(otherId, { areaId: work.id, key: 'films', language: 'en' }), NotFoundException, 'LIFE_AREA_NOT_FOUND');
+    await templates.undo(writerId, added);
+    expect(Number(((await dataSource.query('SELECT COUNT(*) AS count FROM life_logs WHERE area_id = $1', [work.id])) as { count: string }[])[0]!.count)).toBe(1);
   });
 });

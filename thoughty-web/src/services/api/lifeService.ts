@@ -136,6 +136,10 @@ export const createLifeService = (authFetch: AuthFetchFunction) => {
     templates(language: string): Promise<ServiceResult<LifeTemplateCatalog>> {
       return requestJson(authFetch(`/api/life/templates?${new URLSearchParams({ language })}`), 'lifeLoadFailed');
     },
+    /** Adds a ready-made log of the catalogue to an area, named and with its fields in `language`; one of that name is kept. */
+    addReadyLog(areaId: number, key: string, language: string): Promise<ServiceResult<LifeTemplateApplied>> {
+      return requestJson(authFetch('/api/life/templates/ready-log', { method: 'POST', ...json({ areaId, key, language }) }), 'lifeSaveFailed');
+    },
     /** Adds the chosen areas and metrics, merging by name with what the writer has. */
     /** One area's setup, or every tracked one's, as a template file: by name, without values or items. */
     templateFile(areaId: number | null): Promise<ServiceResult<LifeTemplateFile>> {

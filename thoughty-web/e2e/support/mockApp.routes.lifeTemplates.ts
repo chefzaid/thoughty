@@ -35,6 +35,7 @@ interface TemplatesDocument {
       fields: Array<{ key: string; type: Schemas['LifeLogFieldResponseDto']['type']; scale?: string; options?: string; min?: number; max?: number; unit?: string; name: Localized }>;
     }>;
   }>;
+  readyLogs?: TemplatesDocument['areas'][number]['logs'];
   templates: Array<{ key: string; icon: string; name: Localized; description: Localized; areas: Array<{ area: string; metrics?: string[]; logs?: string[] }> }>;
 }
 
@@ -58,6 +59,16 @@ export function mockLifeTemplates(language: Language): Catalog {
     return (item.options ? document.choices?.[item.options]?.[language] ?? [] : []).map((label, index) => ({ value: index + 1, label }));
   };
   const unitOf = (unit: string | undefined) => (unit === undefined ? null : (document.units[unit]?.[language] ?? unit));
+  const logOf = (log: NonNullable<TemplatesDocument['readyLogs']>[number]) => ({
+    key: log.key, name: log.name[language], icon: log.icon,
+    fields: log.fields.map((field) => {
+      const scale = field.scale ? document.scales[field.scale] : undefined;
+      return {
+        key: field.key, name: field.name[language], type: field.type, minValue: scale?.min ?? field.min ?? null, maxValue: scale?.max ?? field.max ?? null,
+        unit: unitOf(field.unit), labels: labelsOf(field),
+      };
+    }),
+  });
   const catalog: Catalog = {
     version: document.version,
     areas: document.areas.map((area) => ({
@@ -78,17 +89,9 @@ export function mockLifeTemplates(language: Language): Catalog {
           plannedDays: metric.plan ?? [],
         };
       }),
-      logs: (area.logs ?? []).map((log) => ({
-        key: log.key, name: log.name[language], icon: log.icon,
-        fields: log.fields.map((field) => {
-          const scale = field.scale ? document.scales[field.scale] : undefined;
-          return {
-            key: field.key, name: field.name[language], type: field.type, minValue: scale?.min ?? field.min ?? null, maxValue: scale?.max ?? field.max ?? null,
-            unit: unitOf(field.unit), labels: labelsOf(field),
-          };
-        }),
-      })),
+      logs: (area.logs ?? []).map(logOf),
     })),
+    readyLogs: [...document.areas.flatMap((area) => area.logs ?? []), ...(document.readyLogs ?? [])].map(logOf),
     templates: document.templates.map((template) => ({
       key: template.key, name: template.name[language], icon: template.icon, description: template.description[language],
       areas: template.areas.map((choice) => {
@@ -265,6 +268,18 @@ export async function handleLifeTemplateRoutes({ route, request, pathname, url, 
     const result = applyTemplate(state.life, request.postDataJSON() as Schemas['ApplyLifeTemplateDto']);
     if (typeof result === 'string') await fulfillApiError(route, 400, result, 'The template cannot be applied');
     else await fulfillJson(route, result);
+    return true;
+  }
+  if (method === 'POST' && pathname === '/api/life/templates/ready-log') {
+    const body = request.postDataJSON() as Schemas['AddLifeReadyLogDto'];
+    const log = mockLifeTemplates(body.language as Language).readyLogs.find((each) => each.key === body.key);
+    const area = state.life.areas.find((each) => each.id === body.areaId);
+    if (!log) await fulfillApiError(route, 400, 'LIFE_TEMPLATE_UNKNOWN', 'No ready-made log of this key');
+    else if (!area) await fulfillApiError(route, 404, 'LIFE_AREA_NOT_FOUND', 'Life area not found');
+    else await fulfillJson(route, mockImportTemplateFile(state.life, {
+      format: 'thoughty-life-template', version: 1,
+      areas: [{ name: area.name, icon: area.icon, color: area.color, description: area.description, subAreas: [], metrics: [], logs: [{ name: log.name, icon: log.icon, fields: log.fields }] }],
+    }, new Date().toISOString()));
     return true;
   }
   if (pathname === '/api/life/templates/file') {

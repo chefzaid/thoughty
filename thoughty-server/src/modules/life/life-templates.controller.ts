@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 import { AuthenticatedUser, CurrentUser } from '@/common/decorators';
 import { RequireFeature } from '@/common/feature-flags';
 import {
+  AddLifeReadyLogDto,
   ApplyLifeTemplateDto,
   LifeTemplateAddedDto,
   LifeTemplateFileDto,
@@ -64,5 +65,15 @@ export class LifeTemplatesController {
   @ApiResponse({ status: 400, description: 'Not a template file, an invalid metric, field or formula, or a limit would be passed (`LIFE_AREA_LIMIT_REACHED`, `LIFE_SUB_AREA_LIMIT_REACHED`, `LIFE_METRIC_LIMIT_REACHED`, `LIFE_LOG_LIMIT_REACHED`)' })
   importFile(@CurrentUser() user: AuthenticatedUser, @Body() file: LifeTemplateFileDto): Promise<LifeTemplateApplyResponseDto> {
     return this.files.importFile(user.userId, file);
+  }
+
+  @Post('ready-log')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Add a ready-made log with its fields to one of the writer’s areas, keeping a log of that name it already has' })
+  @ApiResponse({ status: 200, description: 'What was created, to take back with `undo`', type: LifeTemplateApplyResponseDto })
+  @ApiResponse({ status: 400, description: 'No ready-made log of this key (`LIFE_TEMPLATE_UNKNOWN`), or the area’s log limit is reached (`LIFE_LOG_LIMIT_REACHED`)' })
+  @ApiResponse({ status: 404, description: 'The area is not the writer’s (`LIFE_AREA_NOT_FOUND`)' })
+  addReadyLog(@CurrentUser() user: AuthenticatedUser, @Body() dto: AddLifeReadyLogDto): Promise<LifeTemplateApplyResponseDto> {
+    return this.templates.addReadyLog(user.userId, dto);
   }
 }

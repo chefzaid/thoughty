@@ -242,6 +242,7 @@ const article: HelpArticle = {
       paragraphs: [
         'An item moves from **Wishlist** to **Planned**, **In progress** and **Done**, or is **Abandoned**. Show only your wishlist under **Show**, and group it by a choice, such as a region, under **Group by**, for a bucket list by region. Once a wish happens, change its status to Done and give it its day.',
         'Show the items as a **Table** or as **Cards**. Links open in a new tab.',
+        'Rather than starting from nothing, after **New log** choose one under **Or start from a ready-made log** (trips, books, films, workout sessions, events, appointments…) and press **Add this log**: it comes with its fields, in your language, for you to change.',
         'Once items fill a field, its type stays as it is; its name and options can still change, and renaming an option keeps the items that chose it.',
       ],
     },

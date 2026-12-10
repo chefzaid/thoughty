@@ -243,6 +243,7 @@ const article: HelpArticle = {
         'Un élément passe d’**Envie** à **Prévu**, **En cours** et **Fait**, ou est **Abandonné**. N’affichez que vos envies sous **Afficher**, et regroupez-les par un choix, comme une région, sous **Regrouper par**, pour une liste de rêves par région. Quand une envie se réalise, passez son statut à Fait et donnez-lui sa date.',
         'Affichez les éléments en **Tableau** ou en **Fiches**. Les liens s’ouvrent dans un nouvel onglet.',
         'Une fois qu’un champ est rempli par des éléments, son type ne change plus ; son nom et ses options peuvent encore changer, et renommer une option garde les éléments qui l’ont choisie.',
+        'Plutôt que de partir de rien, après **Nouveau carnet**, choisissez-en un sous **Ou partez d’un carnet tout prêt** (séjours, livres, films, séances de sport, événements, rendez-vous…) et appuyez sur **Ajouter ce carnet** : il arrive avec ses champs, dans votre langue, à modifier comme vous voulez.',
       ],
     },
     {

@@ -4114,6 +4114,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/life/templates/ready-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a ready-made log with its fields to one of the writer’s areas, keeping a log of that name it already has */
+        post: operations["LifeTemplatesController_addReadyLog"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/life/areas/{id}/logs": {
         parameters: {
             query?: never;
@@ -18971,6 +18988,29 @@ export interface components {
          *           ]
          *         }
          *       ],
+         *       "readyLogs": [
+         *         {
+         *           "key": "trips",
+         *           "name": "Trips",
+         *           "icon": "🧳",
+         *           "fields": [
+         *             {
+         *               "key": "country",
+         *               "name": "Country",
+         *               "type": "text",
+         *               "minValue": null,
+         *               "maxValue": null,
+         *               "unit": null,
+         *               "labels": [
+         *                 {
+         *                   "value": 5,
+         *                   "label": "Excellent"
+         *                 }
+         *               ]
+         *             }
+         *           ]
+         *         }
+         *       ],
          *       "templates": [
          *         {
          *           "key": "life-basics",
@@ -19000,6 +19040,8 @@ export interface components {
             version: number;
             /** @description Every area a template can add, with every metric it offers */
             areas: components["schemas"]["LifeTemplateAreaDto"][];
+            /** @description Every ready-made log an area can take on its own: those of the areas above, then those of none */
+            readyLogs: components["schemas"]["LifeTemplateLogDto"][];
             /** @description The ready-made choices of those areas and metrics */
             templates: components["schemas"]["LifeTemplateDto"][];
         };
@@ -19626,6 +19668,28 @@ export interface components {
              */
             version: 1;
             areas: components["schemas"]["LifeTemplateFileAreaDto"][];
+        };
+        /**
+         * @example {
+         *       "areaId": 1,
+         *       "key": "films",
+         *       "language": "en"
+         *     }
+         */
+        AddLifeReadyLogDto: {
+            /** @example 1 */
+            areaId: number;
+            /**
+             * @description The ready-made log’s key, as the catalogue lists it
+             * @example films
+             */
+            key: string;
+            /**
+             * @description The language its name and fields are written in
+             * @example en
+             * @enum {string}
+             */
+            language: "en" | "fr" | "es";
         };
         /**
          * @example {
@@ -45296,6 +45360,29 @@ export interface operations {
                      *           ]
                      *         }
                      *       ],
+                     *       "readyLogs": [
+                     *         {
+                     *           "key": "trips",
+                     *           "name": "Trips",
+                     *           "icon": "🧳",
+                     *           "fields": [
+                     *             {
+                     *               "key": "country",
+                     *               "name": "Country",
+                     *               "type": "text",
+                     *               "minValue": null,
+                     *               "maxValue": null,
+                     *               "unit": null,
+                     *               "labels": [
+                     *                 {
+                     *                   "value": 5,
+                     *                   "label": "Excellent"
+                     *                 }
+                     *               ]
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
                      *       "templates": [
                      *         {
                      *           "key": "life-basics",
@@ -45767,6 +45854,111 @@ export interface operations {
                      *       "message": "Not a template file, an invalid metric, field or formula, or a limit would be passed (`LIFE_AREA_LIMIT_REACHED`, `LIFE_SUB_AREA_LIMIT_REACHED`, `LIFE_METRIC_LIMIT_REACHED`, `LIFE_LOG_LIMIT_REACHED`)",
                      *       "error": "Bad Request",
                      *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeTemplatesController_addReadyLog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "areaId": 1,
+                 *       "key": "films",
+                 *       "language": "en"
+                 *     }
+                 */
+                "application/json": components["schemas"]["AddLifeReadyLogDto"];
+            };
+        };
+        responses: {
+            /** @description What was created, to take back with `undo` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "areaIds": [
+                     *         3
+                     *       ],
+                     *       "subAreaIds": [
+                     *         7
+                     *       ],
+                     *       "metricIds": [
+                     *         12,
+                     *         13
+                     *       ],
+                     *       "scaleIds": [
+                     *         2
+                     *       ],
+                     *       "logIds": [
+                     *         4
+                     *       ],
+                     *       "keptAreas": 1,
+                     *       "keptMetrics": 2,
+                     *       "keptLogs": 0
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeTemplateApplyResponseDto"];
+                };
+            };
+            /** @description No ready-made log of this key (`LIFE_TEMPLATE_UNKNOWN`), or the area’s log limit is reached (`LIFE_LOG_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "No ready-made log of this key (`LIFE_TEMPLATE_UNKNOWN`), or the area’s log limit is reached (`LIFE_LOG_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description The area is not the writer’s (`LIFE_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "The area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
                      *     }
                      */
                     "application/json": components["schemas"]["ApiErrorResponse"];
