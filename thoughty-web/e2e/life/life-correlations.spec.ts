@@ -78,6 +78,7 @@ test.describe('Life tracking correlations', () => {
     await expect(page).toHaveURL(/\/life\/correlations$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Correlations' })).toBeVisible();
 
+    await expect(page.getByRole('region', { name: 'Insights' })).toContainText('In months when Happiness (🏃 Health) was above 4, Stress (💼 Work) averaged 1.33; in the other months, 3.8.');
     const opposite = page.getByRole('listitem').filter({ hasText: 'When Happiness (🏃 Health) is higher, Stress (💼 Work) tends to be lower.' });
     await expect(opposite).toContainText(/Strongly linked: r = -0\.9\d over 8 months\./);
     await expect(page.getByText('Happiness (🏃 Health) and Mood tend to rise and fall together.')).toBeVisible();

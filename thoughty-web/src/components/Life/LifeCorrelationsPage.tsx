@@ -4,24 +4,29 @@ import { Link, useNavigate } from 'react-router-dom';
 import PageHeader from '../PageHeader/PageHeader';
 import { getLifeScoresPath } from '../../types/navigation';
 import { getPathForView } from '../../types';
+import { writersToday } from '../../utils/entryDate';
 import { resolveLanguage } from '../../utils/language';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import { LIFE_SCORE_SPANS, type LifeScoreSpan } from './lifeAreaScores';
 import LifeCorrelationLinks from './LifeCorrelationLinks';
 import LifeCorrelationMatrix from './LifeCorrelationMatrix';
 import { correlate, pairedValues, pairKey, shiftedSeries, strengthOf, strongestLinks, type Correlation, type CorrelationSeries } from './lifeCorrelations';
+import { lifeInsights } from './lifeInsights';
+import LifeInsightsSection from './LifeInsightsSection';
 import type { LifePageProps } from './LifeOverviewPage';
 import LifeScatterPlot from './LifeScatterPlot';
 import { spanPeriodText } from './lifeScoreCharts';
 import LifeSeasonsSection from './LifeSeasonsSection';
-import { lifeNumberFormat } from './lifeValues';
+import { averageNumberFormat } from './lifeValues';
 import { useLifeCorrelations } from './useLifeCorrelations';
 import './Life.css';
 import './LifeScores.css';
 import './LifeCorrelations.css';
 
-/** The strongest links listed at the top. */
+/** The strongest links listed. */
 const LINKS_SHOWN = 8;
+/** The insights told at the top. */
+const INSIGHTS_SHOWN = 6;
 /** Compared in the same period, the next one, or two later. */
 const LAGS = [0, 1, 2] as const;
 const JOURNAL = 'journal';
@@ -31,8 +36,8 @@ const MATRIX_JOURNAL: ReadonlySet<string> = new Set(['mood', 'writingDays']);
 /**
  * `/life/correlations` (ADR 0029 › Correlations): what moves together across the writer's metrics, moods, writing and
  * tags, month by month, quarter by quarter or year by year, in the same period or one coming before the other: the
- * strongest links in words, a matrix of an area's metrics (or the journal's series), the scatter plot of any pair, and
- * the seasons of any series. Worked out in the browser, without AI.
+ * insights in plain language, the strongest links in words, a matrix of an area's metrics (or the journal's series), the
+ * scatter plot of any pair, and the seasons of any series. Worked out in the browser, without AI.
  */
 function LifeCorrelationsPage({ theme = 'dark', language: rawLanguage, t }: LifePageProps) {
   const language = resolveLanguage(rawLanguage);
@@ -46,6 +51,11 @@ function LifeCorrelationsPage({ theme = 'dark', language: rawLanguage, t }: Life
   const data = useLifeCorrelations(span, t);
   const { series, shortName, fullName, areaName } = data;
   const links = useMemo(() => strongestLinks(series, LINKS_SHOWN, lag, span), [lag, series, span]);
+  const today = writersToday();
+  const insights = useMemo(
+    () => lifeInsights(series, lag === 0 ? links : strongestLinks(series, LINKS_SHOWN), span, today, INSIGHTS_SHOWN),
+    [lag, links, series, span, today],
+  );
 
   const later = lag === 0 ? null : t(`lifeCorrelationsLater_${lag}_${span}`);
   const laterName = (name: string) => (later ? t('lifeCorrelationsLaterName', { name, later }) : name);
@@ -107,6 +117,7 @@ function LifeCorrelationsPage({ theme = 'dark', language: rawLanguage, t }: Life
             {select('span', t('lifeScoresSpan'), span, LIFE_SCORE_SPANS.map((each) => ({ value: each, label: t(`lifeScoresSpans_${each}`) })), (value) => setSpan(value as LifeScoreSpan))}
             {select('lag', t('lifeCorrelationsLag'), String(lag), LAGS.map((each) => ({ value: String(each), label: t(`lifeCorrelationsLag_${each}`) })), (value) => setLag(Number(value)))}
           </div>
+          <LifeInsightsSection insights={insights} span={span} nameOf={fullName} language={language} t={t} />
           <p className="life-muted">{t(lag === 0 ? 'lifeCorrelationsHint' : 'lifeCorrelationsLagHint')}</p>
           <section className="life-section" aria-labelledby={`${id}-links`}>
             <h2 id={`${id}-links`} className="life-section-title">{t('lifeCorrelationsLinksTitle')}</h2>
@@ -147,7 +158,7 @@ function LifeCorrelationsPage({ theme = 'dark', language: rawLanguage, t }: Life
                 reading={pairCorrelation ? reading(pairCorrelation) : null}
                 periodHeader={t(`lifeScoresSpan_${span}`)}
                 periodText={(period) => spanPeriodText(span, period, language, t)}
-                format={lifeNumberFormat(language)}
+                format={averageNumberFormat(language)}
                 t={t}
               />
             </section>

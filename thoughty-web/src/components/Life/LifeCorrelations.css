@@ -31,6 +31,42 @@
   margin: 0;
 }
 
+.life-insights {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* An insight, its tone said in words and marked by the bar on its side */
+.life-insight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--life-border);
+  border-left-width: 4px;
+  border-radius: 0.5rem;
+  background: var(--life-surface);
+}
+
+.life-insight--better {
+  border-left-color: var(--life-correlation-together);
+}
+
+.life-insight--worse {
+  border-left-color: var(--life-correlation-opposite);
+}
+
+.life-insight-tone {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
 .life-correlation-matrix th[scope='col'] {
   min-width: 5rem;
   max-width: 9rem;

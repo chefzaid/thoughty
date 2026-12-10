@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { CorrelationSeries } from './lifeCorrelations';
 import { seasonPeaks, seasonsOf } from './lifeSeasons';
 
-const seriesOf = (entries: [string, number][]): CorrelationSeries => ({ key: 'metric:1', source: 'metric', name: 'Mood', areaId: 1, values: new Map(entries) });
+const seriesOf = (entries: [string, number][]): CorrelationSeries => ({ key: 'metric:1', source: 'metric', name: 'Mood', areaId: 1, direction: 'higher', values: new Map(entries) });
 
 describe('seasons', () => {
   it('averages each month of the year across the years that have it', () => {

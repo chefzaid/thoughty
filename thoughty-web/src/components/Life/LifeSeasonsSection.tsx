@@ -6,7 +6,7 @@ import type { CorrelationSeries } from './lifeCorrelations';
 import type { LifeChartData } from './lifeCharts';
 import { seasonPeaks, seasonsOf, type Season, type SeasonSpan } from './lifeSeasons';
 import LifeTrendChart from './LifeTrendChart';
-import { lifeNumberFormat } from './lifeValues';
+import { averageNumberFormat } from './lifeValues';
 
 interface LifeSeasonsSectionProps {
   readonly series: readonly CorrelationSeries[];
@@ -29,7 +29,7 @@ function seasonsChart(seasons: readonly Season[], series: CorrelationSeries, nam
   const high = Math.max(...drawn);
   const room = high > low ? (high - low) * 0.1 : 1;
   const scale = { low, high: high + room };
-  const format = lifeNumberFormat(language);
+  const format = averageNumberFormat(language);
   return {
     title: t(`lifeCorrelationsSeasonsChart_${span}`, { name }),
     periodHeader: t(`lifeScoresSpan_${span}`),
@@ -55,7 +55,7 @@ function LifeSeasonsSection({ series, span, nameOf, language, t }: LifeSeasonsSe
   const name = nameOf(shown);
   const seasons = seasonsOf(shown, span);
   const peaks = seasonPeaks(seasons);
-  const format = lifeNumberFormat(language);
+  const format = averageNumberFormat(language);
   const slotName = (slot: number) => (span === 'month' ? monthName(slot, language, 'long') : t('lifeQuarterFull', { quarter: slot }));
 
   return (

@@ -14,7 +14,7 @@ const value = (metricId: number, period: string, number: number | null, notAppli
 const valuesMap = (values: LifeValue[]) => new Map(values.map((each) => [lifeCellKey(each.metricId, each.period), each]));
 const months = (count: number) => Array.from({ length: count }, (_, index) => `2025-${String(index + 1).padStart(2, '0')}`);
 const seriesOf = (key: string, entries: [string, number][], source: CorrelationSeries['source'] = 'metric'): CorrelationSeries =>
-  ({ key, source, name: key, areaId: source === 'metric' ? 1 : null, values: new Map(entries) });
+  ({ key, source, name: key, areaId: source === 'metric' ? 1 : null, direction: 'neutral', values: new Map(entries) });
 const stats = (overrides: Partial<StatsData>): StatsData => ({ ...EMPTY_STATS, topWords: { words: [] }, ...overrides } as StatsData);
 
 describe('pearson', () => {

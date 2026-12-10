@@ -58,6 +58,7 @@ const article: HelpArticle = {
       ],
       paragraphs: [
         'Una correlación va de -1, cuando uno está alto mientras el otro está bajo, a 1, cuando están altos a la vez. Se lee en los periodos en que ambos tienen un valor, a partir de seis, y una relación aparece desde 0,3 en un sentido u otro. Dice que dos cosas subieron y bajaron juntas, nunca que una causara la otra.',
+        'Arriba, **Lo que destaca** dice lo que sobresale: un último valor lejos de lo habitual, algo que sube o baja tres periodos seguidos (**Conviene mirarlo** cuando empeora, **Buena noticia** cuando mejora, según el sentido en que cada indicador es mejor), y lo que significan en cifras las relaciones más fuertes, como tu felicidad en los meses con más salidas frente a los demás.',
         'Cuenta cada indicador con números, con sus días o semanas promediados en cada mes. Tu estado de ánimo es la media de los que anotaste; los días escritos y las palabras cuentan desde tu primera entrada, cero en un periodo sin ninguna. No se envía nada: la página lo calcula a partir de lo que ya muestra, sin IA.',
       ],
     },

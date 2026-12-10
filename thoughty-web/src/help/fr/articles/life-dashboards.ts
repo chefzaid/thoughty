@@ -58,6 +58,7 @@ const article: HelpArticle = {
       ],
       paragraphs: [
         'Une corrélation va de -1, quand l’un est haut pendant que l’autre est bas, à 1, quand ils sont hauts ensemble. Elle se lit sur les périodes où les deux ont une valeur, à partir de six, et un lien apparaît dès 0,3 dans un sens ou dans l’autre. Elle dit que deux choses ont monté et baissé ensemble, jamais que l’une a causé l’autre.',
+        'En haut, **À retenir** dit ce qui ressort : une dernière valeur loin de l’habitude, quelque chose qui monte ou baisse trois périodes de suite (**À surveiller** quand cela empire, **Bonne nouvelle** quand cela s’améliore, selon le sens où chaque indicateur est meilleur), et ce que les liens les plus forts veulent dire en chiffres, comme votre bonheur les mois avec plus de sorties face aux autres.',
         'Chaque indicateur chiffré compte, ses jours ou ses semaines moyennés dans chaque mois. Votre humeur est la moyenne des humeurs notées ; les jours d’écriture et les mots comptent depuis votre première entrée, zéro dans une période sans aucune. Rien n’est envoyé : la page les calcule à partir de ce qu’elle affiche déjà, sans IA.',
       ],
     },

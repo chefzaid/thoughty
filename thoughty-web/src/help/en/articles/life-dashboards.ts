@@ -58,6 +58,7 @@ const article: HelpArticle = {
       ],
       paragraphs: [
         'A correlation runs from -1, when one is high as the other is low, to 1, when they are high together. It is read over the periods where both have a value, from six of them on, and a link shows from 0.3 either way. It says that two things went up and down together, never that one caused the other.',
+        'At the top, **Insights** tells what stands out: a latest value far from the usual, something rising or falling three periods in a row (**Worth a look** when it is getting worse, **Good news** when better, by the way each metric says is better), and what the strongest links mean in numbers, such as your happiness in months with more social events against the others.',
         'Every metric holding numbers counts, its days or weeks averaged in each month. Your mood is the average of the moods you recorded; days written and words count from your first entry, zero in a period without any. Nothing is sent anywhere: the page works it out from what it already shows, without AI.',
       ],
     },

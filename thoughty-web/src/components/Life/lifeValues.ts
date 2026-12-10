@@ -83,6 +83,12 @@ export function lifeNumberFormat(language: string): (value: number) => string {
   return (value) => format.format(value);
 }
 
+/** An average as the reader's language writes it, to two decimals at most (3.67, not 3.666667). */
+export function averageNumberFormat(language: string): (value: number) => string {
+  const format = new Intl.NumberFormat(language, { maximumFractionDigits: 2, useGrouping: false });
+  return (value) => format.format(value);
+}
+
 /** The key under which a metric's value for a period is kept. */
 export const lifeCellKey = (metricId: number, period: string): string => `${metricId}:${period}`;
 

@@ -65,6 +65,9 @@ describe('LifeCorrelationsPage', () => {
     expect(await screen.findByText('When Happiness (🏃 Health) is higher, Stress (💼 Work) tends to be lower.')).toBeInTheDocument();
     expect(screen.getByText('Happiness (🏃 Health) and Mood tend to rise and fall together.')).toBeInTheDocument();
     expect(screen.getAllByText(/^Strongly linked: r = [+-]0\.\d\d over 8 months\.$/).length).toBeGreaterThanOrEqual(2);
+    const insights = screen.getByRole('region', { name: 'Insights' });
+    expect(within(insights).getByText('In months when Happiness (🏃 Health) was above 4, Stress (💼 Work) averaged 1.33; in the other months, 3.8.')).toBeInTheDocument();
+    expect(within(insights).queryByText('Worth a look')).not.toBeInTheDocument();
     expect(authFetch.mock.calls[0]![0]).toMatch(/^\/api\/stats\?today=2026-02-20&timeZone=Europe%2FParis$/);
 
     await user.click(screen.getByRole('button', { name: 'Scatter plot of Stress (💼 Work) against Happiness (🏃 Health)' }));
@@ -145,5 +148,20 @@ describe('LifeCorrelationsPage', () => {
     expect(screen.getByRole('img', { name: 'Mood by quarter of the year' })).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('Periods'), 'Years');
     expect(screen.queryByRole('heading', { name: 'Seasons' })).not.toBeInTheDocument();
+  });
+
+  it('tells a latest value far from the usual as worth a look when it is worse', async () => {
+    life.values.mockImplementation(async (areaId: number) => ok({
+      values: areaId === 1
+        ? MONTHS.map((month, index) => value(1, month, HAPPINESS[index]!))
+        : MONTHS.map((month, index) => value(2, month, [2, 2, 2, 3, 2, 2, 2, 5][index]!)),
+    }));
+    renderLife(<LifeCorrelationsPage t={t} />, '/life/correlations');
+
+    const insights = await screen.findByRole('region', { name: 'Insights' });
+    const alert = within(insights).getAllByRole('listitem')[0]!;
+    expect(alert).toHaveTextContent('Worth a look');
+    expect(alert).toHaveTextContent('February 2026: Stress (💼 Work) was unusually high, 5 against 2.14 on average before.');
+    expect(alert).toHaveClass('life-insight--worse');
   });
 });

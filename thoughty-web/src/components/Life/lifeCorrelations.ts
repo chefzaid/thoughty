@@ -36,6 +36,8 @@ export interface CorrelationSeries {
   readonly name: string;
   /** The metric's area, or null for the journal. */
   readonly areaId: number | null;
+  /** Which way is better: a metric's direction, higher for the mood, neither for counts. */
+  readonly direction: LifeMetric['direction'];
   readonly values: ReadonlyMap<string, number>;
 }
 
@@ -89,7 +91,7 @@ export function metricSeries(areas: readonly LifeArea[], metrics: readonly LifeM
     .map((metric) => ({ metric, values: averages(byId.get(metric.id)!) }))
     .filter((series) => series.values.size > 0)
     .sort((left, right) => (order.get(left.metric.areaId)! - order.get(right.metric.areaId)!) || (left.metric.position - right.metric.position))
-    .map(({ metric, values: averaged }) => ({ key: `metric:${metric.id}`, source: 'metric', name: metric.name, areaId: metric.areaId, values: averaged }));
+    .map(({ metric, values: averaged }) => ({ key: `metric:${metric.id}`, source: 'metric', name: metric.name, areaId: metric.areaId, direction: metric.direction, values: averaged }));
 }
 
 /** Counts per period from the journal's first one to `today`'s, zero where there is none. */
@@ -120,15 +122,15 @@ export function journalSeries(stats: StatsData, span: LifeScoreSpan, today: stri
     moods.set(period, sum);
   }
   const mood = new Map([...moods].flatMap(([period, sum]) => (sum.entries > 0 ? [[period, sum.total / sum.entries] as const] : [])));
-  if (mood.size > 0) series.push({ key: 'mood', source: 'mood', name: '', areaId: null, values: mood });
+  if (mood.size > 0) series.push({ key: 'mood', source: 'mood', name: '', areaId: null, direction: 'higher', values: mood });
   series.push(
-    { key: 'writingDays', source: 'writingDays', name: '', areaId: null, values: counted(span, days.map((day) => [day, 1] as const), first, today) },
-    { key: 'words', source: 'words', name: '', areaId: null, values: counted(span, Object.entries(stats.wordsPerDay), first, today) },
+    { key: 'writingDays', source: 'writingDays', name: '', areaId: null, direction: 'neutral', values: counted(span, days.map((day) => [day, 1] as const), first, today) },
+    { key: 'words', source: 'words', name: '', areaId: null, direction: 'neutral', values: counted(span, Object.entries(stats.wordsPerDay), first, today) },
   );
   const tags = Object.entries(stats.thoughtsPerTag).sort(([leftTag, left], [rightTag, right]) => right - left || leftTag.localeCompare(rightTag)).slice(0, TAG_SERIES);
   for (const [tag] of tags) {
     const months = Object.entries(stats.tagsPerMonth).map(([month, perTag]) => [`${month}-01`, perTag[tag] ?? 0] as const);
-    series.push({ key: `tag:${tag}`, source: 'tag', name: tag, areaId: null, values: counted(span, months, first, today) });
+    series.push({ key: `tag:${tag}`, source: 'tag', name: tag, areaId: null, direction: 'neutral', values: counted(span, months, first, today) });
   }
   return series;
 }
