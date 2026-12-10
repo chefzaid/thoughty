@@ -44,7 +44,29 @@ export type LifeCorrelationsTranslationKey =
   | 'lifeCorrelations_writingDays'
   | 'lifeCorrelations_words'
   | 'lifeCorrelationsTag'
-  | 'lifeCorrelationsNamed';
+  | 'lifeCorrelationsNamed'
+  | 'lifeCorrelationsLag'
+  | 'lifeCorrelationsLag_0'
+  | 'lifeCorrelationsLag_1'
+  | 'lifeCorrelationsLag_2'
+  | 'lifeCorrelationsLagHint'
+  | 'lifeCorrelationsLater_1_month'
+  | 'lifeCorrelationsLater_1_quarter'
+  | 'lifeCorrelationsLater_1_year'
+  | 'lifeCorrelationsLater_2_month'
+  | 'lifeCorrelationsLater_2_quarter'
+  | 'lifeCorrelationsLater_2_year'
+  | 'lifeCorrelationsTogetherLater'
+  | 'lifeCorrelationsOppositeLater'
+  | 'lifeCorrelationsLaterName'
+  | 'lifeCorrelationsMatrixCaptionLater'
+  | 'lifeCorrelationsSeasonsTitle'
+  | 'lifeCorrelationsSeasonsHint'
+  | 'lifeCorrelationsSeasonsOf'
+  | 'lifeCorrelationsSeasonsChart_month'
+  | 'lifeCorrelationsSeasonsChart_quarter'
+  | 'lifeCorrelationsSeasonsPeak'
+  | 'lifeCorrelationsSeasonsNone';
 
 export const lifeCorrelationsTranslations: Record<Language, Record<LifeCorrelationsTranslationKey, string>> = {
   en: {
@@ -88,6 +110,28 @@ export const lifeCorrelationsTranslations: Record<Language, Record<LifeCorrelati
     lifeCorrelations_words: 'Words written',
     lifeCorrelationsTag: 'Entries tagged {tag}',
     lifeCorrelationsNamed: '{name} ({area})',
+    lifeCorrelationsLag: 'Compared with',
+    lifeCorrelationsLag_0: 'The same period',
+    lifeCorrelationsLag_1: 'The next period',
+    lifeCorrelationsLag_2: 'Two periods later',
+    lifeCorrelationsLagHint: 'Each period is compared with a later one, to see whether one thing tends to come before another: a month of poor sleep before a month of low mood, say. In the matrix, the rows come first and the columns after. It still does not say that one caused the other.',
+    lifeCorrelationsLater_1_month: 'the next month',
+    lifeCorrelationsLater_1_quarter: 'the next quarter',
+    lifeCorrelationsLater_1_year: 'the next year',
+    lifeCorrelationsLater_2_month: 'two months later',
+    lifeCorrelationsLater_2_quarter: 'two quarters later',
+    lifeCorrelationsLater_2_year: 'two years later',
+    lifeCorrelationsTogetherLater: 'When {x} is higher, {y} tends to be higher {later}.',
+    lifeCorrelationsOppositeLater: 'When {x} is higher, {y} tends to be lower {later}.',
+    lifeCorrelationsLaterName: '{name}, {later}',
+    lifeCorrelationsMatrixCaptionLater: 'Correlations in {group}, each row with each column {later}',
+    lifeCorrelationsSeasonsTitle: 'Seasons',
+    lifeCorrelationsSeasonsHint: 'The average of each month or quarter of the year, across every year it has a value: what changes with the time of year.',
+    lifeCorrelationsSeasonsOf: 'Seasons of',
+    lifeCorrelationsSeasonsChart_month: '{name} by month of the year',
+    lifeCorrelationsSeasonsChart_quarter: '{name} by quarter of the year',
+    lifeCorrelationsSeasonsPeak: '{name} is highest in {high} ({highValue} on average) and lowest in {low} ({lowValue}).',
+    lifeCorrelationsSeasonsNone: 'No seasons to see yet: they show once two months or quarters of the year have different values.',
   },
   fr: {
     lifeCorrelationsTitle: 'Corrélations',
@@ -130,6 +174,28 @@ export const lifeCorrelationsTranslations: Record<Language, Record<LifeCorrelati
     lifeCorrelations_words: 'Mots écrits',
     lifeCorrelationsTag: 'Entrées avec le tag {tag}',
     lifeCorrelationsNamed: '{name} ({area})',
+    lifeCorrelationsLag: 'Comparé avec',
+    lifeCorrelationsLag_0: 'La même période',
+    lifeCorrelationsLag_1: 'La période suivante',
+    lifeCorrelationsLag_2: 'Deux périodes plus tard',
+    lifeCorrelationsLagHint: 'Chaque période est comparée à une période plus tardive, pour voir si une chose a tendance à en précéder une autre : un mois de mauvais sommeil avant un mois d’humeur basse, par exemple. Dans la matrice, les lignes viennent d’abord et les colonnes ensuite. Cela ne dit toujours pas que l’une a causé l’autre.',
+    lifeCorrelationsLater_1_month: 'le mois suivant',
+    lifeCorrelationsLater_1_quarter: 'le trimestre suivant',
+    lifeCorrelationsLater_1_year: 'l’année suivante',
+    lifeCorrelationsLater_2_month: 'deux mois plus tard',
+    lifeCorrelationsLater_2_quarter: 'deux trimestres plus tard',
+    lifeCorrelationsLater_2_year: 'deux ans plus tard',
+    lifeCorrelationsTogetherLater: 'Quand {x} est plus haut, {y} a tendance à être plus haut {later}.',
+    lifeCorrelationsOppositeLater: 'Quand {x} est plus haut, {y} a tendance à être plus bas {later}.',
+    lifeCorrelationsLaterName: '{name}, {later}',
+    lifeCorrelationsMatrixCaptionLater: 'Corrélations de {group}, chaque ligne avec chaque colonne {later}',
+    lifeCorrelationsSeasonsTitle: 'Saisons',
+    lifeCorrelationsSeasonsHint: 'La moyenne de chaque mois ou trimestre de l’année, sur toutes les années où il a une valeur : ce qui change selon le moment de l’année.',
+    lifeCorrelationsSeasonsOf: 'Saisons de',
+    lifeCorrelationsSeasonsChart_month: '{name} par mois de l’année',
+    lifeCorrelationsSeasonsChart_quarter: '{name} par trimestre de l’année',
+    lifeCorrelationsSeasonsPeak: '{name} est au plus haut en {high} ({highValue} en moyenne) et au plus bas en {low} ({lowValue}).',
+    lifeCorrelationsSeasonsNone: 'Pas encore de saisons à voir : elles apparaissent dès que deux mois ou trimestres de l’année ont des valeurs différentes.',
   },
   es: {
     lifeCorrelationsTitle: 'Correlaciones',
@@ -172,5 +238,27 @@ export const lifeCorrelationsTranslations: Record<Language, Record<LifeCorrelati
     lifeCorrelations_words: 'Palabras escritas',
     lifeCorrelationsTag: 'Entradas con la etiqueta {tag}',
     lifeCorrelationsNamed: '{name} ({area})',
+    lifeCorrelationsLag: 'Comparado con',
+    lifeCorrelationsLag_0: 'El mismo periodo',
+    lifeCorrelationsLag_1: 'El periodo siguiente',
+    lifeCorrelationsLag_2: 'Dos periodos después',
+    lifeCorrelationsLagHint: 'Cada periodo se compara con uno posterior, para ver si una cosa suele venir antes que otra: un mes de mal sueño antes de un mes de ánimo bajo, por ejemplo. En la matriz, las filas van primero y las columnas después. Sigue sin decir que una causara la otra.',
+    lifeCorrelationsLater_1_month: 'al mes siguiente',
+    lifeCorrelationsLater_1_quarter: 'al trimestre siguiente',
+    lifeCorrelationsLater_1_year: 'al año siguiente',
+    lifeCorrelationsLater_2_month: 'dos meses después',
+    lifeCorrelationsLater_2_quarter: 'dos trimestres después',
+    lifeCorrelationsLater_2_year: 'dos años después',
+    lifeCorrelationsTogetherLater: 'Cuando {x} es más alto, {y} suele ser más alto {later}.',
+    lifeCorrelationsOppositeLater: 'Cuando {x} es más alto, {y} suele ser más bajo {later}.',
+    lifeCorrelationsLaterName: '{name}, {later}',
+    lifeCorrelationsMatrixCaptionLater: 'Correlaciones de {group}, cada fila con cada columna {later}',
+    lifeCorrelationsSeasonsTitle: 'Estaciones',
+    lifeCorrelationsSeasonsHint: 'La media de cada mes o trimestre del año, en todos los años en que tiene un valor: lo que cambia según la época del año.',
+    lifeCorrelationsSeasonsOf: 'Estaciones de',
+    lifeCorrelationsSeasonsChart_month: '{name} por mes del año',
+    lifeCorrelationsSeasonsChart_quarter: '{name} por trimestre del año',
+    lifeCorrelationsSeasonsPeak: '{name} está más alto en {high} ({highValue} de media) y más bajo en {low} ({lowValue}).',
+    lifeCorrelationsSeasonsNone: 'Todavía no hay estaciones que ver: aparecen cuando dos meses o trimestres del año tienen valores distintos.',
   },
 };

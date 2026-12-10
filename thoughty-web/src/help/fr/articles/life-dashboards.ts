@@ -53,6 +53,8 @@ const article: HelpArticle = {
         'Sous **Périodes**, choisissez **Mois**, **Trimestres** ou **Années**.',
         'Lisez les liens les plus forts, puis appuyez sur **Nuage de points** à côté de l’un d’eux pour voir chaque période en un point.',
         'Sous **Comparer**, choisissez un domaine pour voir ses indicateurs entre eux et face à votre humeur et aux jours où vous avez écrit, ou **Votre journal** pour votre humeur, votre écriture et vos tags les plus utilisés. Appuyez sur un nombre pour son nuage de points ; **Afficher en tableau** donne les mêmes périodes en chiffres.',
+        'Sous **Comparé avec**, choisissez **La période suivante** ou **Deux périodes plus tard** pour voir ce qui a tendance à venir avant quoi ; la matrice lit alors chaque ligne face à chaque colonne plus tard.',
+        'Sous **Saisons de**, choisissez ce que vous voulez pour voir sa moyenne par mois ou par trimestre de l’année, sur toutes les années.',
       ],
       paragraphs: [
         'Une corrélation va de -1, quand l’un est haut pendant que l’autre est bas, à 1, quand ils sont hauts ensemble. Elle se lit sur les périodes où les deux ont une valeur, à partir de six, et un lien apparaît dès 0,3 dans un sens ou dans l’autre. Elle dit que deux choses ont monté et baissé ensemble, jamais que l’une a causé l’autre.',

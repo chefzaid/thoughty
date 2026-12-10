@@ -73,7 +73,7 @@ describe('LifeCorrelationsPage', () => {
     expect(plot.querySelectorAll('.life-scatter-dot')).toHaveLength(8);
     await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: 'Scatter plot' })).toHaveFocus());
 
-    await user.click(screen.getByRole('button', { name: 'Show as table' }));
+    await user.click(within(screen.getByRole('region', { name: 'Scatter plot' })).getByRole('button', { name: 'Show as table' }));
     const table = screen.getByRole('table', { name: 'Stress (💼 Work) against Happiness (🏃 Health)' });
     expect(within(table).getAllByRole('row')).toHaveLength(9);
     expect(within(table).getByRole('row', { name: 'July 2025 2 5' })).toBeInTheDocument();
@@ -116,5 +116,34 @@ describe('LifeCorrelationsPage', () => {
     renderLife(<LifeCorrelationsPage t={t} />, '/life/correlations');
     expect(await screen.findByText(/^Nothing to compare yet\./)).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('compares each period with the next one, rows first, and a series with itself', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderLife(<LifeCorrelationsPage t={t} />, '/life/correlations');
+
+    await user.selectOptions(await screen.findByLabelText('Compared with'), 'The next period');
+    expect(screen.getByText(/^Each period is compared with a later one/)).toBeInTheDocument();
+    expect(screen.getAllByText(/tends to be (higher|lower) the next month\.$/).length).toBeGreaterThan(0);
+    const matrix = screen.getByRole('table', { name: 'Correlations in 🏃 Health, each row with each column the next month' });
+    expect(within(matrix).getByRole('button', { name: /^Happiness and Happiness, the next month\. Strongly linked: r = \+0\.\d\d over 7 months\.$/ })).toBeInTheDocument();
+    await user.click(within(matrix).getByRole('button', { name: /^Happiness and Mood, the next month\. / }));
+    expect(screen.getByRole('img', { name: 'Mood, the next month against Happiness (🏃 Health)' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Mood, the next month against Happiness (🏃 Health)' }).querySelectorAll('.life-scatter-dot')).toHaveLength(7);
+  });
+
+  it('shows the seasons of any series by month or quarter of the year, and none by year', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderLife(<LifeCorrelationsPage t={t} />, '/life/correlations');
+
+    expect(await screen.findByText('Happiness (🏃 Health) is highest in January (5 on average) and lowest in July (2).')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Happiness (🏃 Health) by month of the year' })).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Seasons of'), 'Mood');
+    expect(screen.getByText('Mood is highest in February (5 on average) and lowest in July (2).')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Periods'), 'Quarters');
+    expect(screen.getByRole('img', { name: 'Mood by quarter of the year' })).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Periods'), 'Years');
+    expect(screen.queryByRole('heading', { name: 'Seasons' })).not.toBeInTheDocument();
   });
 });

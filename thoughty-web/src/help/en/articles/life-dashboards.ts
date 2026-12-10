@@ -53,6 +53,8 @@ const article: HelpArticle = {
         'Under **Periods**, choose **Months**, **Quarters** or **Years**.',
         'Read the strongest links, then press **Scatter plot** beside one to see each period as a dot.',
         'Under **Compare**, choose an area to see its metrics against each other and against your mood and the days you wrote, or **Your journal** for your mood, your writing and your most used tags. Press a number for its scatter plot; **Show as table** gives the same periods as numbers.',
+        'Under **Compared with**, choose **The next period** or **Two periods later** to see what tends to come before what; the matrix then reads each row against each column later.',
+        'Under **Seasons of**, choose anything compared to see its average by month or quarter of the year, across the years.',
       ],
       paragraphs: [
         'A correlation runs from -1, when one is high as the other is low, to 1, when they are high together. It is read over the periods where both have a value, from six of them on, and a link shows from 0.3 either way. It says that two things went up and down together, never that one caused the other.',

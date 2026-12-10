@@ -2,7 +2,7 @@ import type { LifeArea, LifeMetric, LifeValue } from '../../services/api';
 import type { StatsData } from '../Stats/emptyStats';
 import { countsIn, type LifeScoreSpan } from './lifeAreaScores';
 import { anchorOf } from './lifeRollups';
-import { periodOfDay, periodsFrom } from './lifeSequence';
+import { periodOfDay, periodsFrom, shiftPeriod } from './lifeSequence';
 import { hasAverage } from './lifeStats';
 
 /**
@@ -159,8 +159,18 @@ export function pearson(pairs: readonly { x: number; y: number }[]): Correlation
   return { r: Math.max(-1, Math.min(1, covariance / Math.sqrt(spreadX * spreadY))), count };
 }
 
-/** A pair's key, the same whichever way round. */
-export const pairKey = (x: CorrelationSeries, y: CorrelationSeries): string => [x.key, y.key].sort((left, right) => left.localeCompare(right)).join('|');
+/** A pair's key: the same whichever way round in the same period, `x` first with a lag (`x` then `y` later). */
+export const pairKey = (x: CorrelationSeries, y: CorrelationSeries, lag = 0): string =>
+  (lag === 0 ? [x.key, y.key].sort((left, right) => left.localeCompare(right)).join('|') : `${x.key}>${y.key}`);
+
+/**
+ * A series moved `by` periods of `span` (its value of March under February for -1), so that pairing another series
+ * with it compares each period with a later one of this series: a lag.
+ */
+export function shiftedSeries(series: CorrelationSeries, span: LifeScoreSpan, by: number): CorrelationSeries {
+  if (by === 0) return series;
+  return { ...series, values: new Map([...series.values].map(([period, value]) => [shiftPeriod(span, period, by), value])) };
+}
 
 /** The correlation of two series. */
 export const correlate = (x: CorrelationSeries, y: CorrelationSeries): Correlation | null => pearson(pairedValues(x, y));
@@ -176,10 +186,11 @@ export function bestFit(pairs: readonly { x: number; y: number }[]): { slope: nu
   return { slope, intercept: meanY - slope * meanX };
 }
 
-/** Two series worth telling about, and how they move together. */
+/** Two series worth telling about, and how they move together: `x` in a period, `y` in the same one or `lag` after. */
 export interface CorrelationLink extends Correlation {
   readonly x: CorrelationSeries;
   readonly y: CorrelationSeries;
+  readonly lag: number;
 }
 
 /** The journal's writing days and words follow each other by nature: a link between them tells nothing. */
@@ -188,15 +199,17 @@ const ACTIVITY: ReadonlySet<CorrelationSource> = new Set(['writingDays', 'words'
 /**
  * The strongest links between any two series, at least {@link TOLD_STRENGTH} either way, strongest first (then those
  * read over more periods), up to `limit`. Two metrics of different areas, a metric and the journal, and the journal's
- * mood and tags all count; the journal's writing days against its words do not.
+ * mood and tags all count; the journal's writing days against its words do not. With a `lag`, each series in a period
+ * is compared with every other `lag` periods of `span` later, both ways round.
  */
-export function strongestLinks(series: readonly CorrelationSeries[], limit: number): CorrelationLink[] {
+export function strongestLinks(series: readonly CorrelationSeries[], limit: number, lag = 0, span: LifeScoreSpan = 'month'): CorrelationLink[] {
   const links: CorrelationLink[] = [];
+  const later = new Map(series.map((each) => [each.key, shiftedSeries(each, span, -lag)] as const));
   series.forEach((x, index) => {
-    for (const y of series.slice(index + 1)) {
+    for (const y of lag === 0 ? series.slice(index + 1) : series.filter((other) => other.key !== x.key)) {
       if (ACTIVITY.has(x.source) && ACTIVITY.has(y.source)) continue;
-      const found = correlate(x, y);
-      if (found && Math.abs(found.r) >= TOLD_STRENGTH) links.push({ ...found, x, y });
+      const found = correlate(x, later.get(y.key)!);
+      if (found && Math.abs(found.r) >= TOLD_STRENGTH) links.push({ ...found, x, y, lag });
     }
   });
   return links.sort((left, right) => Math.abs(right.r) - Math.abs(left.r) || right.count - left.count).slice(0, limit);

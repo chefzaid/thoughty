@@ -53,6 +53,8 @@ const article: HelpArticle = {
         'En **Periodos**, elige **Meses**, **Trimestres** o **Años**.',
         'Lee las relaciones más fuertes y pulsa **Diagrama de dispersión** junto a una para ver cada periodo como un punto.',
         'En **Comparar**, elige un ámbito para ver sus indicadores entre sí y frente a tu estado de ánimo y los días que escribiste, o **Tu diario** para tu estado de ánimo, tu escritura y tus etiquetas más usadas. Pulsa un número para ver su diagrama de dispersión; **Mostrar como tabla** da los mismos periodos en cifras.',
+        'En **Comparado con**, elige **El periodo siguiente** o **Dos periodos después** para ver qué suele venir antes de qué; la matriz lee entonces cada fila frente a cada columna después.',
+        'En **Estaciones de**, elige cualquier serie para ver su media por mes o trimestre del año, a lo largo de los años.',
       ],
       paragraphs: [
         'Una correlación va de -1, cuando uno está alto mientras el otro está bajo, a 1, cuando están altos a la vez. Se lee en los periodos en que ambos tienen un valor, a partir de seis, y una relación aparece desde 0,3 en un sentido u otro. Dice que dos cosas subieron y bajaron juntas, nunca que una causara la otra.',

@@ -4,7 +4,7 @@ import type { LifeValue } from '../../services/api';
 import { EMPTY_STATS, type StatsData } from '../Stats/emptyStats';
 import { area, metric } from './life.test-helpers';
 import {
-  bestFit, correlate, FEWEST_PAIRS, isCorrelated, journalSeries, metricSeries, pairedValues, pairKey, pearson, strengthOf, strongestLinks,
+  bestFit, correlate, FEWEST_PAIRS, isCorrelated, journalSeries, metricSeries, pairedValues, pairKey, pearson, shiftedSeries, strengthOf, strongestLinks,
   type CorrelationSeries,
 } from './lifeCorrelations';
 import { lifeCellKey } from './lifeValues';
@@ -127,5 +127,21 @@ describe('links', () => {
     expect(links[2]!.r).toBeCloseTo(0.907, 3);
     expect(links.every((link) => Math.abs(link.r) >= 0.3 && link.count === 8)).toBe(true);
     expect(strongestLinks([happiness, stress, sleep, days, words], 2)).toHaveLength(2);
+  });
+
+  it('compares each period with a later one, both ways round, with a lag', () => {
+    const x = seriesOf('metric:5', [3, 1, 4, 1, 5, 9, 2, 6].map((number, index) => [`2025-0${index + 1}`, number]));
+    // The same values a month later
+    const y = seriesOf('metric:6', [3, 1, 4, 1, 5, 9, 2, 6].map((number, index) => [`2025-0${index + 2}`, number]));
+    expect([...shiftedSeries(y, 'month', -1).values.keys()].slice(0, 2)).toEqual(['2025-01', '2025-02']);
+    expect(shiftedSeries(y, 'month', 0)).toBe(y);
+    expect([...shiftedSeries(seriesOf('metric:7', [['2025-Q4', 1]]), 'quarter', 1).values.keys()]).toEqual(['2026-Q1']);
+    expect(correlate(x, y)?.r).toBeCloseTo(-0.181, 3);
+    expect(strongestLinks([x, y], 10)).toEqual([]);
+    const later = strongestLinks([x, y], 10, 1, 'month');
+    expect(later.map((link) => [link.x.key, link.y.key, link.lag, link.count])).toEqual([['metric:5', 'metric:6', 1, 8]]);
+    expect(later[0]!.r).toBeCloseTo(1);
+    expect(pairKey(x, y, 1)).toBe('metric:5>metric:6');
+    expect(pairKey(y, x, 1)).not.toBe(pairKey(x, y, 1));
   });
 });

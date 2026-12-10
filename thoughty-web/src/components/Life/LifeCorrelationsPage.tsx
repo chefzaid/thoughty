@@ -4,73 +4,57 @@ import { Link, useNavigate } from 'react-router-dom';
 import PageHeader from '../PageHeader/PageHeader';
 import { getLifeScoresPath } from '../../types/navigation';
 import { getPathForView } from '../../types';
-import { writersToday } from '../../utils/entryDate';
 import { resolveLanguage } from '../../utils/language';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import { LIFE_SCORE_SPANS, type LifeScoreSpan } from './lifeAreaScores';
+import LifeCorrelationLinks from './LifeCorrelationLinks';
 import LifeCorrelationMatrix from './LifeCorrelationMatrix';
-import { correlate, journalSeries, metricSeries, pairedValues, pairKey, strengthOf, strongestLinks, type Correlation, type CorrelationSeries } from './lifeCorrelations';
+import { correlate, pairedValues, pairKey, shiftedSeries, strengthOf, strongestLinks, type Correlation, type CorrelationSeries } from './lifeCorrelations';
 import type { LifePageProps } from './LifeOverviewPage';
 import LifeScatterPlot from './LifeScatterPlot';
 import { spanPeriodText } from './lifeScoreCharts';
+import LifeSeasonsSection from './LifeSeasonsSection';
 import { lifeNumberFormat } from './lifeValues';
-import { useLifeAreas, useLifeInputs } from './useLife';
-import { useLifeAreasValues } from './useLifeAreasValues';
-import { useJournalStats } from './useLifeDashboards';
+import { useLifeCorrelations } from './useLifeCorrelations';
 import './Life.css';
 import './LifeScores.css';
 import './LifeCorrelations.css';
 
 /** The strongest links listed at the top. */
 const LINKS_SHOWN = 8;
+/** Compared in the same period, the next one, or two later. */
+const LAGS = [0, 1, 2] as const;
 const JOURNAL = 'journal';
 /** The journal's series an area's matrix compares its metrics with. */
 const MATRIX_JOURNAL: ReadonlySet<string> = new Set(['mood', 'writingDays']);
 
 /**
  * `/life/correlations` (ADR 0029 › Correlations): what moves together across the writer's metrics, moods, writing and
- * tags, month by month, quarter by quarter or year by year: the strongest links in words, a matrix of an area's metrics
- * (or the journal's series) and the scatter plot of any pair. Worked out in the browser, without AI.
+ * tags, month by month, quarter by quarter or year by year, in the same period or one coming before the other: the
+ * strongest links in words, a matrix of an area's metrics (or the journal's series), the scatter plot of any pair, and
+ * the seasons of any series. Worked out in the browser, without AI.
  */
 function LifeCorrelationsPage({ theme = 'dark', language: rawLanguage, t }: LifePageProps) {
   const language = resolveLanguage(rawLanguage);
   const navigate = useNavigate();
   const id = useId();
-  const today = writersToday();
   const scatterHeading = useRef<HTMLHeadingElement>(null);
-  const areas = useLifeAreas();
-  const inputs = useLifeInputs();
-  const stats = useJournalStats(true);
   const [span, setSpan] = useState<LifeScoreSpan>('month');
+  const [lag, setLag] = useState(0);
   const [group, setGroup] = useState<string | null>(null);
   const [chosen, setChosen] = useState<{ x: string; y: string } | null>(null);
+  const data = useLifeCorrelations(span, t);
+  const { series, shortName, fullName, areaName } = data;
+  const links = useMemo(() => strongestLinks(series, LINKS_SHOWN, lag, span), [lag, series, span]);
 
-  const tracked = useMemo(() => (areas.data?.areas ?? []).filter((area) => !area.archived), [areas.data]);
-  const metrics = useMemo(() => inputs.data?.metrics ?? [], [inputs.data]);
-  const areaIds = useMemo(() => tracked.filter((area) => metrics.some((metric) => metric.areaId === area.id && !metric.archived)).map((area) => area.id), [metrics, tracked]);
-  const read = useLifeAreasValues(areaIds, today);
-  const ready = read.ready && !stats.isPending;
-  const series = useMemo(() => (ready
-    ? [...metricSeries(tracked, metrics, read.values, span), ...(stats.data ? journalSeries(stats.data, span, today) : [])]
-    : []), [metrics, read.values, ready, span, stats.data, today, tracked]);
-  const links = useMemo(() => strongestLinks(series, LINKS_SHOWN), [series]);
-
-  const areaName = (areaId: number | null) => {
-    const area = tracked.find((each) => each.id === areaId);
-    return area ? [area.icon, area.name].filter(Boolean).join(' ') : '';
-  };
-  const shortName = (each: CorrelationSeries) => {
-    if (each.source === 'metric') return each.name;
-    return each.source === 'tag' ? t('lifeCorrelationsTag', { tag: each.name }) : t(`lifeCorrelations_${each.source}`);
-  };
-  const fullName = (each: CorrelationSeries) => (each.source === 'metric' ? t('lifeCorrelationsNamed', { name: each.name, area: areaName(each.areaId) }) : shortName(each));
+  const later = lag === 0 ? null : t(`lifeCorrelationsLater_${lag}_${span}`);
+  const laterName = (name: string) => (later ? t('lifeCorrelationsLaterName', { name, later }) : name);
   const rFormat = new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
   const formatR = (r: number) => rFormat.format(r);
-  const overText = (count: number) => pluralPhrase(t, `lifeCorrelationsOver_${span}`, count, language);
   const reading = (correlation: Correlation) => t('lifeCorrelationsReading', {
     strength: t(`lifeCorrelationsStrength_${strengthOf(correlation.r)}`),
     r: formatR(correlation.r),
-    over: overText(correlation.count),
+    over: pluralPhrase(t, `lifeCorrelationsOver_${span}`, correlation.count, language),
   });
   const choose = (x: CorrelationSeries, y: CorrelationSeries) => {
     setChosen({ x: x.key, y: y.key });
@@ -79,7 +63,7 @@ function LifeCorrelationsPage({ theme = 'dark', language: rawLanguage, t }: Life
   };
 
   const groups = [
-    ...tracked.filter((area) => series.some((each) => each.areaId === area.id)).map((area) => ({ value: String(area.id), label: areaName(area.id) })),
+    ...data.areaIds.filter((areaId) => series.some((each) => each.areaId === areaId)).map((areaId) => ({ value: String(areaId), label: areaName(areaId) })),
     ...(series.some((each) => each.areaId === null) ? [{ value: JOURNAL, label: t('lifeCorrelationsJournal') }] : []),
   ];
   const shownGroup = groups.find((each) => each.value === group) ?? groups[0];
@@ -88,7 +72,17 @@ function LifeCorrelationsPage({ theme = 'dark', language: rawLanguage, t }: Life
     : series.filter((each) => String(each.areaId) === shownGroup?.value || MATRIX_JOURNAL.has(each.source));
   const x = series.find((each) => each.key === chosen?.x);
   const y = series.find((each) => each.key === chosen?.y);
-  const pairCorrelation = x && y ? correlate(x, y) : null;
+  const pairs = x && y ? pairedValues(x, shiftedSeries(y, span, -lag)) : [];
+  const pairCorrelation = x && y ? correlate(x, shiftedSeries(y, span, -lag)) : null;
+
+  const select = (key: string, label: string, value: string, options: readonly { value: string; label: string }[], onChange: (value: string) => void) => (
+    <div className="life-scores-pick">
+      <label htmlFor={`${id}-${key}`}>{label}</label>
+      <select id={`${id}-${key}`} className="life-input" value={value} onChange={(event) => onChange(event.target.value)}>
+        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+    </div>
+  );
 
   return (
     <div className={`life-page ${theme}`}>
@@ -103,60 +97,38 @@ function LifeCorrelationsPage({ theme = 'dark', language: rawLanguage, t }: Life
           </Link>
         )}
       />
-      {!ready && !read.failed && <output className="life-muted">{t('lifeLoading')}</output>}
-      {read.failed && <p className="life-error" role="alert">{t('lifeLoadFailed')}</p>}
-      {ready && stats.isError && <p className="life-muted">{t('lifeCorrelationsJournalFailed')}</p>}
-      {ready && !read.failed && series.length < 2 && <p className="life-muted">{t('lifeCorrelationsEmpty')}</p>}
-      {ready && series.length >= 2 && (
+      {!data.ready && !data.failed && <output className="life-muted">{t('lifeLoading')}</output>}
+      {data.failed && <p className="life-error" role="alert">{t('lifeLoadFailed')}</p>}
+      {data.ready && data.journalFailed && <p className="life-muted">{t('lifeCorrelationsJournalFailed')}</p>}
+      {data.ready && !data.failed && series.length < 2 && <p className="life-muted">{t('lifeCorrelationsEmpty')}</p>}
+      {data.ready && series.length >= 2 && (
         <>
           <div className="life-scores-controls">
-            <div className="life-scores-pick">
-              <label htmlFor={`${id}-span`}>{t('lifeScoresSpan')}</label>
-              <select id={`${id}-span`} className="life-input" value={span} onChange={(event) => setSpan(event.target.value as LifeScoreSpan)}>
-                {LIFE_SCORE_SPANS.map((each) => <option key={each} value={each}>{t(`lifeScoresSpans_${each}`)}</option>)}
-              </select>
-            </div>
+            {select('span', t('lifeScoresSpan'), span, LIFE_SCORE_SPANS.map((each) => ({ value: each, label: t(`lifeScoresSpans_${each}`) })), (value) => setSpan(value as LifeScoreSpan))}
+            {select('lag', t('lifeCorrelationsLag'), String(lag), LAGS.map((each) => ({ value: String(each), label: t(`lifeCorrelationsLag_${each}`) })), (value) => setLag(Number(value)))}
           </div>
-          <p className="life-muted">{t('lifeCorrelationsHint')}</p>
+          <p className="life-muted">{t(lag === 0 ? 'lifeCorrelationsHint' : 'lifeCorrelationsLagHint')}</p>
           <section className="life-section" aria-labelledby={`${id}-links`}>
             <h2 id={`${id}-links`} className="life-section-title">{t('lifeCorrelationsLinksTitle')}</h2>
-            {links.length === 0 && <p className="life-muted">{t('lifeCorrelationsLinksNone')}</p>}
-            {links.length > 0 && (
-              <ul className="life-correlation-links">
-                {links.map((link) => (
-                  <li key={pairKey(link.x, link.y)}>
-                    <p>{t(link.r >= 0 ? 'lifeCorrelationsTogether' : 'lifeCorrelationsOpposite', { x: fullName(link.x), y: fullName(link.y) })}</p>
-                    <p className="life-muted privacy-text">{reading(link)}</p>
-                    <button
-                      type="button"
-                      className="life-button"
-                      aria-label={t('lifeCorrelationsShowPair', { x: fullName(link.x), y: fullName(link.y) })}
-                      onClick={() => choose(link.x, link.y)}
-                    >
-                      <span className="codicon codicon-graph-scatter" aria-hidden="true" /> {t('lifeCorrelationsShow')}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <LifeCorrelationLinks links={links} nameOf={fullName} later={later} reading={reading} onChoose={choose} t={t} />
           </section>
           {shownGroup && (
             <section className="life-section" aria-labelledby={`${id}-matrix`}>
               <h2 id={`${id}-matrix`} className="life-section-title">{t('lifeCorrelationsMatrixTitle')}</h2>
               <p className="life-muted">{t('lifeCorrelationsMatrixHint')}</p>
               <div className="life-scores-controls">
-                <div className="life-scores-pick">
-                  <label htmlFor={`${id}-group`}>{t('lifeCorrelationsMatrixOf')}</label>
-                  <select id={`${id}-group`} className="life-input" value={shownGroup.value} onChange={(event) => setGroup(event.target.value)}>
-                    {groups.map((each) => <option key={each.value} value={each.value}>{each.label}</option>)}
-                  </select>
-                </div>
+                {select('group', t('lifeCorrelationsMatrixOf'), shownGroup.value, groups, setGroup)}
               </div>
               <LifeCorrelationMatrix
                 series={matrix}
-                caption={t('lifeCorrelationsMatrixCaption', { group: shownGroup.label })}
+                caption={later
+                  ? t('lifeCorrelationsMatrixCaptionLater', { group: shownGroup.label, later })
+                  : t('lifeCorrelationsMatrixCaption', { group: shownGroup.label })}
                 nameOf={shortName}
-                chosen={x && y ? pairKey(x, y) : null}
+                lag={lag}
+                span={span}
+                laterNameOf={(each) => laterName(shortName(each))}
+                chosen={x && y ? pairKey(x, y, lag) : null}
                 onChoose={choose}
                 formatR={formatR}
                 reading={reading}
@@ -169,8 +141,8 @@ function LifeCorrelationsPage({ theme = 'dark', language: rawLanguage, t }: Life
               <h2 id={`${id}-scatter`} ref={scatterHeading} tabIndex={-1} className="life-section-title">{t('lifeCorrelationsScatterSection')}</h2>
               <LifeScatterPlot
                 xName={fullName(x)}
-                yName={fullName(y)}
-                pairs={pairedValues(x, y)}
+                yName={laterName(fullName(y))}
+                pairs={pairs}
                 correlation={pairCorrelation}
                 reading={pairCorrelation ? reading(pairCorrelation) : null}
                 periodHeader={t(`lifeScoresSpan_${span}`)}
@@ -180,6 +152,7 @@ function LifeCorrelationsPage({ theme = 'dark', language: rawLanguage, t }: Life
               />
             </section>
           )}
+          {span !== 'year' && <LifeSeasonsSection series={series} span={span} nameOf={fullName} language={language} t={t} />}
         </>
       )}
     </div>

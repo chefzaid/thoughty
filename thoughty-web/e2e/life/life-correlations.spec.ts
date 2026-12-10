@@ -93,7 +93,7 @@ test.describe('Life tracking correlations', () => {
     await expect(page.getByRole('img', { name: 'Mood against Happiness (🏃 Health)' })).toBeVisible();
     await expectAccessible(page);
 
-    await page.getByRole('button', { name: 'Show as table' }).click();
+    await page.getByRole('region', { name: 'Scatter plot' }).getByRole('button', { name: 'Show as table' }).click();
     const table = page.getByRole('table', { name: 'Mood against Happiness (🏃 Health)' });
     await expect(table.getByRole('row')).toHaveCount(9);
     await expect(table.getByRole('row', { name: 'July 2025 2 2' })).toBeVisible();
@@ -102,6 +102,14 @@ test.describe('Life tracking correlations', () => {
     const journal = page.getByRole('table', { name: 'Correlations in Your journal' });
     await expect(journal.getByRole('columnheader')).toHaveText(['Mood', 'Days written', 'Words written', 'Entries tagged work']);
     await expect(journal.getByRole('button', { name: /^Mood and Entries tagged work\. / })).toBeVisible();
+
+    await expect(page.getByText('Happiness (🏃 Health) is highest in January (5 on average) and lowest in July (2).')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Happiness (🏃 Health) by month of the year' })).toBeVisible();
+
+    await page.getByLabel('Compared with').selectOption({ label: 'The next period' });
+    const later = page.getByRole('table', { name: 'Correlations in Your journal, each row with each column the next month' });
+    await expect(later.getByRole('button', { name: /^Mood and Mood, the next month\. / })).toBeVisible();
+    await page.getByLabel('Compared with').selectOption({ label: 'The same period' });
 
     await page.getByLabel('Periods').selectOption({ label: 'Years' });
     await expect(page.getByText(/^Nothing moves together clearly yet\./)).toBeVisible();
