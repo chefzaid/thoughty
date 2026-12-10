@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "scales": {
     "quality": {
       "name": { "en": "Quality", "fr": "Qualité", "es": "Calidad" },
@@ -128,6 +128,11 @@
       "en": ["Party", "Wedding", "Dinner", "Concert", "Other"],
       "fr": ["Fête", "Mariage", "Dîner", "Concert", "Autre"],
       "es": ["Fiesta", "Boda", "Cena", "Concierto", "Otro"]
+    },
+    "meal": {
+      "en": ["Breakfast", "Lunch", "Dinner", "Snack"],
+      "fr": ["Petit-déjeuner", "Déjeuner", "Dîner", "En-cas"],
+      "es": ["Desayuno", "Comida", "Cena", "Tentempié"]
     }
   },
   "areas": [
@@ -310,6 +315,28 @@
           "formula": "change({weight})",
           "name": { "en": "Weight change", "fr": "Variation de poids", "es": "Cambio de peso" },
           "help": { "en": "This month’s weight less last month’s: below zero when you lost weight.", "fr": "Le poids du mois moins celui du mois précédent : en dessous de zéro quand vous en avez perdu.", "es": "El peso del mes menos el del mes anterior: por debajo de cero si lo perdiste." }
+        },
+        {
+          "key": "waist", "subArea": "body", "type": "number", "frequency": "month", "direction": "lower", "min": 0, "max": 300, "unit": "cm",
+          "name": { "en": "Waist", "fr": "Tour de taille", "es": "Cintura" }
+        },
+        {
+          "key": "fat-mass", "subArea": "body", "type": "formula", "frequency": "month", "direction": "lower", "unit": "kg",
+          "formula": "{weight} * {body-fat} / 100",
+          "name": { "en": "Fat mass", "fr": "Masse grasse en kilos", "es": "Masa grasa" },
+          "help": { "en": "The part of your weight that is body fat, worked out from both.", "fr": "La part de votre poids qui est de la masse grasse, calculée à partir des deux.", "es": "La parte de tu peso que es grasa corporal, calculada a partir de ambos." }
+        },
+        {
+          "key": "fat-change", "subArea": "body", "type": "formula", "frequency": "month", "direction": "lower", "unit": "kg",
+          "formula": "change({weight} * {body-fat} / 100)",
+          "name": { "en": "Fat lost or gained", "fr": "Masse grasse perdue ou prise", "es": "Grasa perdida o ganada" },
+          "help": { "en": "This month’s fat mass less last month’s: below zero when you lost fat.", "fr": "La masse grasse du mois moins celle du mois précédent : en dessous de zéro quand vous en avez perdu.", "es": "La masa grasa del mes menos la del mes anterior: por debajo de cero si la perdiste." }
+        },
+        {
+          "key": "lean-change", "subArea": "body", "type": "formula", "frequency": "month", "direction": "higher", "unit": "kg",
+          "formula": "change({weight} * (1 - {body-fat} / 100))",
+          "name": { "en": "Lean mass gained or lost", "fr": "Masse maigre prise ou perdue", "es": "Masa magra ganada o perdida" },
+          "help": { "en": "This month’s lean mass less last month’s: above zero when you built muscle.", "fr": "La masse maigre du mois moins celle du mois précédent : au-dessus de zéro quand vous avez pris du muscle.", "es": "La masa magra del mes menos la del mes anterior: por encima de cero si ganaste músculo." }
         }
       ]
     },
@@ -481,6 +508,16 @@
         { "key": "practitioner", "type": "text", "name": { "en": "With whom", "fr": "Avec qui", "es": "Con quién" } },
         { "key": "reason", "type": "text", "name": { "en": "Reason", "fr": "Motif", "es": "Motivo" } },
         { "key": "cost", "type": "money", "min": 0, "unit": "money", "name": { "en": "Cost", "fr": "Coût", "es": "Coste" } }
+      ]
+    },
+    {
+      "key": "meals", "icon": "🥗",
+      "name": { "en": "Meals", "fr": "Repas", "es": "Comidas" },
+      "fields": [
+        { "key": "meal", "type": "choice", "options": "meal", "name": { "en": "Meal", "fr": "Repas", "es": "Comida" } },
+        { "key": "calories", "type": "number", "min": 0, "max": 10000, "unit": "kcal", "name": { "en": "Calories", "fr": "Calories", "es": "Calorías" } },
+        { "key": "protein", "type": "number", "min": 0, "max": 1000, "unit": "g", "name": { "en": "Protein", "fr": "Protéines", "es": "Proteínas" } },
+        { "key": "notes", "type": "text", "name": { "en": "Notes", "fr": "Notes", "es": "Notas" } }
       ]
     }
   ],

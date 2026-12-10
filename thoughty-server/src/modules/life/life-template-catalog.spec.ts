@@ -116,7 +116,7 @@ describe('the setup templates document', () => {
 
   it.each(LIFE_TEMPLATE_LANGUAGES)('writes each formula in %s with the names of metrics of its area, one the API takes', (language) => {
     const formulas = localizeLifeTemplates(language).areas.flatMap((area) => area.metrics.filter((metric) => metric.type === 'formula').map((metric) => ({ area, metric })));
-    expect(formulas.map(({ metric }) => metric.key)).toEqual(['lean-mass', 'weight-change', 'savings-rate', 'yearly-savings', 'net-worth']);
+    expect(formulas.map(({ metric }) => metric.key)).toEqual(['lean-mass', 'weight-change', 'fat-mass', 'fat-change', 'lean-change', 'savings-rate', 'yearly-savings', 'net-worth']);
     for (const { area, metric } of formulas) {
       const ids = new Map(area.metrics.map((input, index) => [input.name.toLowerCase(), index + 1]));
       const stored = lifeFormulaFromNames(metric.formula!, (name) => ids.get(name.toLowerCase()));
@@ -244,7 +244,7 @@ describe('chooseLifeTemplateAreas', () => {
   it('lists every ready-made log, the areas’ then those of none, in each language', () => {
     const english = localizeLifeTemplates('en');
     expect(english.readyLogs.map((log) => log.key)).toEqual([
-      ...english.areas.flatMap((area) => area.logs.map((log) => log.key)), 'films', 'workout-sessions', 'events', 'appointments',
+      ...english.areas.flatMap((area) => area.logs.map((log) => log.key)), 'films', 'workout-sessions', 'events', 'appointments', 'meals',
     ]);
     expect(new Set(english.readyLogs.map((log) => log.key)).size).toBe(english.readyLogs.length);
     const sessions = localizeLifeTemplates('fr').readyLogs.find((log) => log.key === 'workout-sessions')!;

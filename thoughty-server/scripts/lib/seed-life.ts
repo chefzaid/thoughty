@@ -8,10 +8,10 @@
  * Slice 4: the ratings follow scale presets named after the catalogue's shared scales; Happiness succeeds an older
  * Happiness out of 10 (2017 and 2018, archived with its values); and Cigarettes ends with 2021, when smoking stopped.
  * Slice 6: the example's logs hold items (trips with a bucket list, festivals, books, purchases, past relationships;
- * `seed-life-logs.ts`). Slice 9: the example's formulas (lean mass, weight change, savings rate and the year's savings, net
- * worth) are kept with the metrics they read, and hold no values: the browser works them out. Slice 10: the yearly Travels
- * and Goods expenses of Finances are fed by the Trips and Purchases logs, and keep values typed only for the years before
- * those logs' first items.
+ * `seed-life-logs.ts`). Slice 9: the example's formulas (lean mass, weight change, fat mass, fat and lean mass changes,
+ * savings rate and the year's savings, net worth) are kept with the metrics they read, and hold no values: the browser
+ * works them out. Slice 10: the yearly Travels and Goods expenses of Finances are fed by the Trips and Purchases logs,
+ * and keep values typed only for the years before those logs' first items.
  */
 import { LIFE_TEXT_VALUE_MAX_LENGTH } from '../../src/modules/life/dto';
 import { dayBefore } from '../../src/modules/life/life-dates';
@@ -94,6 +94,7 @@ const NUMBERS: Record<string, NumberShape> = {
     'workout/days-off': (_moment, rng) => Math.floor(range(rng, 6, 14)),
     'workout/weight': trend(84, 75, 1.6, 1),
     'workout/body-fat': trend(25, 16, 1.2, 1),
+    'workout/waist': trend(98, 86, 1.5, 1),
     'finances/income': ({ progress, month }, rng) => round(3200 + 1700 * progress + (month === 12 ? 1500 : 0) + spread(rng, 200), -1),
     'finances/home': trend(950, 1150, 0),
     'finances/food': trend(380, 520, 120),

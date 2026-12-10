@@ -88,7 +88,7 @@ test.describe('Life tracking setup', () => {
     await expect(page.getByRole('group')).toHaveCount(11);
     // The example's logs come with their areas (slice 6)
     await expect(page.getByRole('group', { name: 'Travels' }).getByRole('checkbox', { name: /Trips/ })).toBeChecked();
-    await expect(page.getByText('Chosen: 11 areas, 86 metrics. And 5 logs.')).toBeVisible();
+    await expect(page.getByText('Chosen: 11 areas, 90 metrics. And 5 logs.')).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Start tracking' }).click();
 
