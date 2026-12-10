@@ -839,7 +839,7 @@ After slice 16 the plan is revisited; the logs' remaining views and fields, fina
 
 - [x] Body composition log (weight, fat %, waist…) with calculated lean mass, fat loss and gains, and an optional nutrition log. Done (2026-12-10): the templates' Workout area (catalogue version 9) adds **Waist** and the formulas **Fat mass**, **Fat lost or gained** and **Lean mass gained or lost** beside weight, body fat, lean mass and weight change; the ready-made **Meals** log (meal, calories, protein, notes) is the nutrition log.
 - [ ] Workout log: program pattern, training days by type, days off, ratings such as Motivation, Strength and Stamina, and progressive overload per exercise or muscle group (average load, volume, personal records).
-- [ ] Symptoms, conditions and medication log with start and end dates, and substance use per period (any substances the writer chooses) with goals to reduce.
+- [x] Symptoms, conditions and medication log with start and end dates, and substance use per period (any substances the writer chooses) with goals to reduce. Done (2026-12-10): the ready-made **Symptoms** (severity, where, possible cause), **Conditions** (diagnosed by, treatment) and **Medications** (dose, reason, prescribed by) logs, whose items' first and last days are the start and end; substance use is the Health area's Alcohol and Cigarettes, or any metric the writer adds, with a goal at most (direction lower, ADR 0029 › Goals).
 - [ ] Appointments and check-ups with reminders.
 
 ### Socials

@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "scales": {
     "quality": {
       "name": { "en": "Quality", "fr": "Qualité", "es": "Calidad" },
@@ -518,6 +518,32 @@
         { "key": "calories", "type": "number", "min": 0, "max": 10000, "unit": "kcal", "name": { "en": "Calories", "fr": "Calories", "es": "Calorías" } },
         { "key": "protein", "type": "number", "min": 0, "max": 1000, "unit": "g", "name": { "en": "Protein", "fr": "Protéines", "es": "Proteínas" } },
         { "key": "notes", "type": "text", "name": { "en": "Notes", "fr": "Notes", "es": "Notas" } }
+      ]
+    },
+    {
+      "key": "symptoms", "icon": "🤒",
+      "name": { "en": "Symptoms", "fr": "Symptômes", "es": "Síntomas" },
+      "fields": [
+        { "key": "severity", "type": "rating", "scale": "severity", "name": { "en": "Severity", "fr": "Intensité", "es": "Intensidad" } },
+        { "key": "where", "type": "text", "name": { "en": "Where", "fr": "Où", "es": "Dónde" } },
+        { "key": "cause", "type": "text", "name": { "en": "Possible cause", "fr": "Cause possible", "es": "Posible causa" } }
+      ]
+    },
+    {
+      "key": "conditions", "icon": "🩹",
+      "name": { "en": "Conditions", "fr": "Affections", "es": "Afecciones" },
+      "fields": [
+        { "key": "diagnosed-by", "type": "text", "name": { "en": "Diagnosed by", "fr": "Diagnostiquée par", "es": "Diagnosticada por" } },
+        { "key": "treatment", "type": "text", "name": { "en": "Treatment", "fr": "Traitement", "es": "Tratamiento" } }
+      ]
+    },
+    {
+      "key": "medications", "icon": "💊",
+      "name": { "en": "Medications", "fr": "Médicaments", "es": "Medicamentos" },
+      "fields": [
+        { "key": "dose", "type": "text", "name": { "en": "Dose", "fr": "Dose", "es": "Dosis" } },
+        { "key": "reason", "type": "text", "name": { "en": "Reason", "fr": "Motif", "es": "Motivo" } },
+        { "key": "prescribed-by", "type": "text", "name": { "en": "Prescribed by", "fr": "Prescrit par", "es": "Recetado por" } }
       ]
     }
   ],
