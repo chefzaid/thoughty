@@ -4096,6 +4096,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/life/templates/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the writer’s areas, or every tracked one, as a template file: its sub-areas, metrics and logs by name, without values or items */
+        get: operations["LifeTemplatesController_exportFile"];
+        put?: never;
+        /** Add a template file’s areas, metrics and logs, merging by name as applying a template does */
+        post: operations["LifeTemplatesController_importFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/life/areas/{id}/logs": {
         parameters: {
             query?: never;
@@ -19254,6 +19272,363 @@ export interface components {
         };
         /**
          * @example {
+         *       "area": "Travels",
+         *       "log": "Trips",
+         *       "field": "Expenses"
+         *     }
+         */
+        LifeTemplateFileLogSourceDto: {
+            /** @example Travels */
+            area: string;
+            /** @example Trips */
+            log: string;
+            /**
+             * @description The field summed; null to count the items
+             * @example Expenses
+             */
+            field: string | null;
+        };
+        /**
+         * @example {
+         *       "name": "Happiness",
+         *       "frequency": "month",
+         *       "helpText": "5 = a great month",
+         *       "direction": "higher",
+         *       "minValue": 1,
+         *       "maxValue": 1,
+         *       "unit": "kg",
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ],
+         *       "formula": "ratio({14}, {12}) * 100",
+         *       "plannedDays": [
+         *         1,
+         *         3,
+         *         5
+         *       ],
+         *       "type": "rating",
+         *       "subArea": "Sleep",
+         *       "scale": "Quality",
+         *       "log": {
+         *         "area": "Travels",
+         *         "log": "Trips",
+         *         "field": "Expenses"
+         *       }
+         *     }
+         */
+        LifeTemplateFileMetricDto: {
+            /** @example Happiness */
+            name: string;
+            /**
+             * @example month
+             * @enum {string}
+             */
+            frequency: "day" | "week" | "month" | "quarter" | "year";
+            /** @example 5 = a great month */
+            helpText?: string | null;
+            /**
+             * @description Whether a higher value is better (`higher`, the default), worse (`lower`) or neither
+             * @example higher
+             * @enum {string}
+             */
+            direction?: "higher" | "lower" | "neutral";
+            /**
+             * Format: double
+             * @description The lowest value: a rating’s scale starts there (1 when left out), whole; a number’s or a duration’s is optional; the other types have a fixed scale or none
+             * @example 1
+             */
+            minValue?: number | null;
+            /**
+             * Format: double
+             * @description The highest value: a rating’s scale ends there (5 when left out), whole; a number’s or a duration’s is optional
+             * @example 1
+             */
+            maxValue?: number | null;
+            /**
+             * @description A number’s unit; a duration’s unit of time (minutes, hours, days, weeks, months, years; hours when left out); the other types have none
+             * @example kg
+             */
+            unit?: string | null;
+            /** @description A rating’s words for some values of its scale, one each; a choice’s options (2 to 20), each with its own key; the other types have none */
+            labels?: components["schemas"]["LifeMetricLabelDto"][];
+            /**
+             * @description A formula only (ADR 0031): how it is calculated from the area’s other metrics, each named by its id in braces (`{12}`), with numbers, + - * / and parentheses, and sum, average, min, max, count, last, ratio, change, previous, running, round and abs
+             * @example ratio({14}, {12}) * 100
+             */
+            formula?: string | null;
+            /**
+             * @description The days of the week your typical week plans it on (1 for Monday to 7 for Sunday): a daily yes or no, or a number, counter, log or formula metric counting days, tracked weekly or less often; empty for none
+             * @example [
+             *       1,
+             *       3,
+             *       5
+             *     ]
+             */
+            plannedDays?: number[];
+            /**
+             * @example rating
+             * @enum {string}
+             */
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "formula" | "log";
+            /**
+             * @description Its sub-area, by name; null for none
+             * @example Sleep
+             */
+            subArea: string | null;
+            /**
+             * @description A rating’s shared scale, by name: the writer’s scale preset of that name and range, added when they have none
+             * @example Quality
+             */
+            scale: string | null;
+            /** @description A log metric’s log, by names; null for another type */
+            log: components["schemas"]["LifeTemplateFileLogSourceDto"] | null;
+        };
+        /**
+         * @example {
+         *       "name": "Country",
+         *       "type": "text",
+         *       "minValue": 1,
+         *       "maxValue": 1,
+         *       "unit": "€",
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ]
+         *     }
+         */
+        CreateLifeLogFieldDto: {
+            /** @example Country */
+            name: string;
+            /**
+             * @example text
+             * @enum {string}
+             */
+            type: "rating" | "number" | "boolean" | "choice" | "text" | "date" | "money" | "link";
+            /**
+             * Format: double
+             * @description A rating’s lowest value (1 when left out), whole; a number’s or an amount’s is optional; the other types have none
+             * @example 1
+             */
+            minValue?: number | null;
+            /**
+             * Format: double
+             * @description A rating’s highest value (5 when left out), whole; a number’s or an amount’s is optional
+             * @example 1
+             */
+            maxValue?: number | null;
+            /**
+             * @description A number’s unit, or an amount’s currency; the other types have none
+             * @example €
+             */
+            unit?: string | null;
+            /** @description A rating’s words for some values of its scale, one each; a choice’s options (2 to 20), each with its own key; the other types have none */
+            labels?: components["schemas"]["LifeMetricLabelDto"][];
+        };
+        /**
+         * @example {
+         *       "name": "Trips",
+         *       "icon": "🧳",
+         *       "fields": [
+         *         {
+         *           "name": "Country",
+         *           "type": "text",
+         *           "minValue": 1,
+         *           "maxValue": 1,
+         *           "unit": "€",
+         *           "labels": [
+         *             {
+         *               "value": 5,
+         *               "label": "Excellent"
+         *             }
+         *           ]
+         *         }
+         *       ]
+         *     }
+         */
+        LifeTemplateFileLogDto: {
+            /** @example Trips */
+            name: string;
+            /** @example 🧳 */
+            icon: string | null;
+            fields: components["schemas"]["CreateLifeLogFieldDto"][];
+        };
+        /**
+         * @example {
+         *       "name": "Health",
+         *       "icon": "🏃",
+         *       "color": "#2A9D8F",
+         *       "description": "Body and mind",
+         *       "subAreas": [
+         *         "Sleep"
+         *       ],
+         *       "metrics": [
+         *         {
+         *           "name": "Happiness",
+         *           "frequency": "month",
+         *           "helpText": "5 = a great month",
+         *           "direction": "higher",
+         *           "minValue": 1,
+         *           "maxValue": 1,
+         *           "unit": "kg",
+         *           "labels": [
+         *             {
+         *               "value": 5,
+         *               "label": "Excellent"
+         *             }
+         *           ],
+         *           "formula": "ratio({14}, {12}) * 100",
+         *           "plannedDays": [
+         *             1,
+         *             3,
+         *             5
+         *           ],
+         *           "type": "rating",
+         *           "subArea": "Sleep",
+         *           "scale": "Quality",
+         *           "log": {
+         *             "area": "Travels",
+         *             "log": "Trips",
+         *             "field": "Expenses"
+         *           }
+         *         }
+         *       ],
+         *       "logs": [
+         *         {
+         *           "name": "Trips",
+         *           "icon": "🧳",
+         *           "fields": [
+         *             {
+         *               "name": "Country",
+         *               "type": "text",
+         *               "minValue": 1,
+         *               "maxValue": 1,
+         *               "unit": "€",
+         *               "labels": [
+         *                 {
+         *                   "value": 5,
+         *                   "label": "Excellent"
+         *                 }
+         *               ]
+         *             }
+         *           ]
+         *         }
+         *       ]
+         *     }
+         */
+        LifeTemplateFileAreaDto: {
+            /** @example Health */
+            name: string;
+            /**
+             * @description An emoji; null for the default one
+             * @example 🏃
+             */
+            icon?: string | null;
+            /**
+             * @description Accent colour (#RRGGBB)
+             * @example #2A9D8F
+             */
+            color?: string | null;
+            /** @example Body and mind */
+            description?: string | null;
+            /**
+             * @description Its sub-areas, by name
+             * @example [
+             *       "Sleep"
+             *     ]
+             */
+            subAreas: string[];
+            metrics: components["schemas"]["LifeTemplateFileMetricDto"][];
+            logs: components["schemas"]["LifeTemplateFileLogDto"][];
+        };
+        /**
+         * @example {
+         *       "format": "thoughty-life-template",
+         *       "version": 1,
+         *       "areas": [
+         *         {
+         *           "name": "Health",
+         *           "icon": "🏃",
+         *           "color": "#2A9D8F",
+         *           "description": "Body and mind",
+         *           "subAreas": [
+         *             "Sleep"
+         *           ],
+         *           "metrics": [
+         *             {
+         *               "name": "Happiness",
+         *               "frequency": "month",
+         *               "helpText": "5 = a great month",
+         *               "direction": "higher",
+         *               "minValue": 1,
+         *               "maxValue": 1,
+         *               "unit": "kg",
+         *               "labels": [
+         *                 {
+         *                   "value": 5,
+         *                   "label": "Excellent"
+         *                 }
+         *               ],
+         *               "formula": "ratio({14}, {12}) * 100",
+         *               "plannedDays": [
+         *                 1,
+         *                 3,
+         *                 5
+         *               ],
+         *               "type": "rating",
+         *               "subArea": "Sleep",
+         *               "scale": "Quality",
+         *               "log": {
+         *                 "area": "Travels",
+         *                 "log": "Trips",
+         *                 "field": "Expenses"
+         *               }
+         *             }
+         *           ],
+         *           "logs": [
+         *             {
+         *               "name": "Trips",
+         *               "icon": "🧳",
+         *               "fields": [
+         *                 {
+         *                   "name": "Country",
+         *                   "type": "text",
+         *                   "minValue": 1,
+         *                   "maxValue": 1,
+         *                   "unit": "€",
+         *                   "labels": [
+         *                     {
+         *                       "value": 5,
+         *                       "label": "Excellent"
+         *                     }
+         *                   ]
+         *                 }
+         *               ]
+         *             }
+         *           ]
+         *         }
+         *       ]
+         *     }
+         */
+        LifeTemplateFileDto: {
+            /**
+             * @example thoughty-life-template
+             * @enum {string}
+             */
+            format: "thoughty-life-template";
+            /**
+             * @example 1
+             * @enum {number}
+             */
+            version: 1;
+            areas: components["schemas"]["LifeTemplateFileAreaDto"][];
+        };
+        /**
+         * @example {
          *       "logs": 20,
          *       "fields": 30,
          *       "items": 5000
@@ -19318,49 +19693,6 @@ export interface components {
             /** @description The area’s logs in their order, archived ones included */
             logs: components["schemas"]["LifeLogResponseDto"][];
             limits: components["schemas"]["LifeLogLimitsDto"];
-        };
-        /**
-         * @example {
-         *       "name": "Country",
-         *       "type": "text",
-         *       "minValue": 1,
-         *       "maxValue": 1,
-         *       "unit": "€",
-         *       "labels": [
-         *         {
-         *           "value": 5,
-         *           "label": "Excellent"
-         *         }
-         *       ]
-         *     }
-         */
-        CreateLifeLogFieldDto: {
-            /** @example Country */
-            name: string;
-            /**
-             * @example text
-             * @enum {string}
-             */
-            type: "rating" | "number" | "boolean" | "choice" | "text" | "date" | "money" | "link";
-            /**
-             * Format: double
-             * @description A rating’s lowest value (1 when left out), whole; a number’s or an amount’s is optional; the other types have none
-             * @example 1
-             */
-            minValue?: number | null;
-            /**
-             * Format: double
-             * @description A rating’s highest value (5 when left out), whole; a number’s or an amount’s is optional
-             * @example 1
-             */
-            maxValue?: number | null;
-            /**
-             * @description A number’s unit, or an amount’s currency; the other types have none
-             * @example €
-             */
-            unit?: string | null;
-            /** @description A rating’s words for some values of its scale, one each; a choice’s options (2 to 20), each with its own key; the other types have none */
-            labels?: components["schemas"]["LifeMetricLabelDto"][];
         };
         /**
          * @example {
@@ -45162,6 +45494,282 @@ export interface operations {
                      *     }
                      */
                     "application/json": components["schemas"]["LifeTemplateUndoResponseDto"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeTemplatesController_exportFile: {
+        parameters: {
+            query?: {
+                /** @description One of the writer’s areas; every tracked area when left out */
+                areaId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The template file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "format": "thoughty-life-template",
+                     *       "version": 1,
+                     *       "areas": [
+                     *         {
+                     *           "name": "Health",
+                     *           "icon": "🏃",
+                     *           "color": "#2A9D8F",
+                     *           "description": "Body and mind",
+                     *           "subAreas": [
+                     *             "Sleep"
+                     *           ],
+                     *           "metrics": [
+                     *             {
+                     *               "name": "Happiness",
+                     *               "frequency": "month",
+                     *               "helpText": "5 = a great month",
+                     *               "direction": "higher",
+                     *               "minValue": 1,
+                     *               "maxValue": 1,
+                     *               "unit": "kg",
+                     *               "labels": [
+                     *                 {
+                     *                   "value": 5,
+                     *                   "label": "Excellent"
+                     *                 }
+                     *               ],
+                     *               "formula": "ratio({14}, {12}) * 100",
+                     *               "plannedDays": [
+                     *                 1,
+                     *                 3,
+                     *                 5
+                     *               ],
+                     *               "type": "rating",
+                     *               "subArea": "Sleep",
+                     *               "scale": "Quality",
+                     *               "log": {
+                     *                 "area": "Travels",
+                     *                 "log": "Trips",
+                     *                 "field": "Expenses"
+                     *               }
+                     *             }
+                     *           ],
+                     *           "logs": [
+                     *             {
+                     *               "name": "Trips",
+                     *               "icon": "🧳",
+                     *               "fields": [
+                     *                 {
+                     *                   "name": "Country",
+                     *                   "type": "text",
+                     *                   "minValue": 1,
+                     *                   "maxValue": 1,
+                     *                   "unit": "€",
+                     *                   "labels": [
+                     *                     {
+                     *                       "value": 5,
+                     *                       "label": "Excellent"
+                     *                     }
+                     *                   ]
+                     *                 }
+                     *               ]
+                     *             }
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeTemplateFileDto"];
+                };
+            };
+            /** @description The area is not the writer’s (`LIFE_AREA_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "The area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeTemplatesController_importFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "format": "thoughty-life-template",
+                 *       "version": 1,
+                 *       "areas": [
+                 *         {
+                 *           "name": "Health",
+                 *           "icon": "🏃",
+                 *           "color": "#2A9D8F",
+                 *           "description": "Body and mind",
+                 *           "subAreas": [
+                 *             "Sleep"
+                 *           ],
+                 *           "metrics": [
+                 *             {
+                 *               "name": "Happiness",
+                 *               "frequency": "month",
+                 *               "helpText": "5 = a great month",
+                 *               "direction": "higher",
+                 *               "minValue": 1,
+                 *               "maxValue": 1,
+                 *               "unit": "kg",
+                 *               "labels": [
+                 *                 {
+                 *                   "value": 5,
+                 *                   "label": "Excellent"
+                 *                 }
+                 *               ],
+                 *               "formula": "ratio({14}, {12}) * 100",
+                 *               "plannedDays": [
+                 *                 1,
+                 *                 3,
+                 *                 5
+                 *               ],
+                 *               "type": "rating",
+                 *               "subArea": "Sleep",
+                 *               "scale": "Quality",
+                 *               "log": {
+                 *                 "area": "Travels",
+                 *                 "log": "Trips",
+                 *                 "field": "Expenses"
+                 *               }
+                 *             }
+                 *           ],
+                 *           "logs": [
+                 *             {
+                 *               "name": "Trips",
+                 *               "icon": "🧳",
+                 *               "fields": [
+                 *                 {
+                 *                   "name": "Country",
+                 *                   "type": "text",
+                 *                   "minValue": 1,
+                 *                   "maxValue": 1,
+                 *                   "unit": "€",
+                 *                   "labels": [
+                 *                     {
+                 *                       "value": 5,
+                 *                       "label": "Excellent"
+                 *                     }
+                 *                   ]
+                 *                 }
+                 *               ]
+                 *             }
+                 *           ]
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["LifeTemplateFileDto"];
+            };
+        };
+        responses: {
+            /** @description What was created, to take back with `undo` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "areaIds": [
+                     *         3
+                     *       ],
+                     *       "subAreaIds": [
+                     *         7
+                     *       ],
+                     *       "metricIds": [
+                     *         12,
+                     *         13
+                     *       ],
+                     *       "scaleIds": [
+                     *         2
+                     *       ],
+                     *       "logIds": [
+                     *         4
+                     *       ],
+                     *       "keptAreas": 1,
+                     *       "keptMetrics": 2,
+                     *       "keptLogs": 0
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeTemplateApplyResponseDto"];
+                };
+            };
+            /** @description Not a template file, an invalid metric, field or formula, or a limit would be passed (`LIFE_AREA_LIMIT_REACHED`, `LIFE_SUB_AREA_LIMIT_REACHED`, `LIFE_METRIC_LIMIT_REACHED`, `LIFE_LOG_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "Not a template file, an invalid metric, field or formula, or a limit would be passed (`LIFE_AREA_LIMIT_REACHED`, `LIFE_SUB_AREA_LIMIT_REACHED`, `LIFE_METRIC_LIMIT_REACHED`, `LIFE_LOG_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
             /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */

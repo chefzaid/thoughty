@@ -405,6 +405,7 @@ export const CONTRACT_SUITES = {
   'life-timeline': ['GET /api/life/events', 'PUT /api/life/events/{entryId}', 'DELETE /api/life/events/{entryId}'],
   'life-outlooks': ['GET /api/life/outlooks', 'PUT /api/life/outlooks/{year}'],
   'life-on-this-day': ['GET /api/life/on-this-day'],
+  'life-template-files': ['GET /api/life/templates/file', 'POST /api/life/templates/file'],
   // The writer's time zone and week start (ADR 0030), chosen and reported by the device
   'writers-calendar': ['GET /api/config/calendar', 'PUT /api/config/calendar', 'PUT /api/config/calendar/device'],
   calendar: ['GET /api/calendar', 'GET /api/calendar/events', 'GET /api/calendar/days', 'POST /api/calendar/import', 'DELETE /api/calendar'],

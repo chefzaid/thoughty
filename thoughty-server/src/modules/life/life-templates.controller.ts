@@ -5,11 +5,14 @@ import { RequireFeature } from '@/common/feature-flags';
 import {
   ApplyLifeTemplateDto,
   LifeTemplateAddedDto,
+  LifeTemplateFileDto,
+  LifeTemplateFileQueryDto,
   LifeTemplateApplyResponseDto,
   LifeTemplateListResponseDto,
   LifeTemplatesQueryDto,
   LifeTemplateUndoResponseDto,
 } from './dto';
+import { LifeTemplateFileService } from './life-template-file.service';
 import { LifeTemplatesService } from './life-templates.service';
 
 @ApiTags('Life ERP')
@@ -17,7 +20,10 @@ import { LifeTemplatesService } from './life-templates.service';
 @RequireFeature('lifeErp')
 @Controller('life/templates')
 export class LifeTemplatesController {
-  constructor(private readonly templates: LifeTemplatesService) {}
+  constructor(
+    private readonly templates: LifeTemplatesService,
+    private readonly files: LifeTemplateFileService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'The setup templates: ready-made areas and metrics, and the templates that choose among them' })
@@ -41,5 +47,22 @@ export class LifeTemplatesController {
   @ApiResponse({ status: 200, description: 'What was removed and kept', type: LifeTemplateUndoResponseDto })
   undo(@CurrentUser() user: AuthenticatedUser, @Body() dto: LifeTemplateAddedDto): Promise<LifeTemplateUndoResponseDto> {
     return this.templates.undo(user.userId, dto);
+  }
+
+  @Get('file')
+  @ApiOperation({ summary: 'One of the writer’s areas, or every tracked one, as a template file: its sub-areas, metrics and logs by name, without values or items' })
+  @ApiResponse({ status: 200, description: 'The template file', type: LifeTemplateFileDto })
+  @ApiResponse({ status: 404, description: 'The area is not the writer’s (`LIFE_AREA_NOT_FOUND`)' })
+  exportFile(@CurrentUser() user: AuthenticatedUser, @Query() { areaId }: LifeTemplateFileQueryDto): Promise<LifeTemplateFileDto> {
+    return this.files.exportFile(user.userId, areaId);
+  }
+
+  @Post('file')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Add a template file’s areas, metrics and logs, merging by name as applying a template does' })
+  @ApiResponse({ status: 200, description: 'What was created, to take back with `undo`', type: LifeTemplateApplyResponseDto })
+  @ApiResponse({ status: 400, description: 'Not a template file, an invalid metric, field or formula, or a limit would be passed (`LIFE_AREA_LIMIT_REACHED`, `LIFE_SUB_AREA_LIMIT_REACHED`, `LIFE_METRIC_LIMIT_REACHED`, `LIFE_LOG_LIMIT_REACHED`)' })
+  importFile(@CurrentUser() user: AuthenticatedUser, @Body() file: LifeTemplateFileDto): Promise<LifeTemplateApplyResponseDto> {
+    return this.files.importFile(user.userId, file);
   }
 }

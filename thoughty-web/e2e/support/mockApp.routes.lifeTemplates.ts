@@ -8,6 +8,7 @@ import { MOCK_LIFE_LIMITS, type MockLifeMetric, type MockLifeState } from './moc
 import { MOCK_LIFE_LOG_LIMITS, removeMockLogs } from './mockApp.routes.lifeLogs';
 import { MOCK_LIFE_SCALE_LIMIT } from './mockApp.routes.lifeScales';
 import { mockStoredFormula } from './mockApp.routes.lifeFormulas';
+import { mockImportTemplateFile, mockTemplateFile } from './mockApp.lifeTemplateFiles';
 
 type Schemas = components['schemas'];
 type Language = 'en' | 'fr' | 'es';
@@ -264,6 +265,19 @@ export async function handleLifeTemplateRoutes({ route, request, pathname, url, 
     const result = applyTemplate(state.life, request.postDataJSON() as Schemas['ApplyLifeTemplateDto']);
     if (typeof result === 'string') await fulfillApiError(route, 400, result, 'The template cannot be applied');
     else await fulfillJson(route, result);
+    return true;
+  }
+  if (pathname === '/api/life/templates/file') {
+    if (method === 'GET') {
+      const areaId = url.searchParams.get('areaId');
+      const file = mockTemplateFile(state.life, areaId === null ? null : Number(areaId));
+      if (file) await fulfillJson(route, file);
+      else await fulfillApiError(route, 404, 'LIFE_AREA_NOT_FOUND', 'Life area not found');
+      return true;
+    }
+    const body = request.postDataJSON() as Schemas['LifeTemplateFileDto'];
+    if (body?.format !== 'thoughty-life-template') await fulfillApiError(route, 400, 'VALIDATION_FAILED', 'format must be thoughty-life-template');
+    else await fulfillJson(route, mockImportTemplateFile(state.life, body, new Date().toISOString()));
     return true;
   }
   if (method === 'POST' && pathname === '/api/life/templates/undo') {

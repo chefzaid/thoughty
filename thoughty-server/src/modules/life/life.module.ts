@@ -15,6 +15,7 @@ import { LifeOutlooksController } from './life-outlooks.controller';
 import { LifeOutlooksService } from './life-outlooks.service';
 import { LifeOnThisDayController } from './life-on-this-day.controller';
 import { LifeOnThisDayService } from './life-on-this-day.service';
+import { LifeTemplateFileService } from './life-template-file.service';
 import { LifeGoalsController } from './life-goals.controller';
 import { LifeGoalsService } from './life-goals.service';
 import { LifeLinksController } from './life-links.controller';
@@ -40,7 +41,7 @@ import { WritersCalendarModule } from '@/modules/writers-calendar';
     WritersCalendarModule,
   ],
   controllers: [LifeAreasController, LifeMetricsController, LifeScalesController, LifeTemplatesController, LifeLogsController, LifeLinksController, LifeGoalsController, LifeDashboardsController, LifeEventsController, LifeOutlooksController, LifeOnThisDayController],
-  providers: [LifeAreasService, LifeMetricsService, LifeScalesService, LifeValuesService, LifeValueBatchService, LifeTemplatesService, LifeLogsService, LifeLogItemsService, LifeEntryLinksService, LifeAreaEntriesService, LifeCheckInService, LifeCountersService, LifeLogFeedsService, LifeCheckInReflectionsService, LifeGoalsService, LifeDashboardsService, LifeEventsService, LifeOutlooksService, LifeOnThisDayService],
+  providers: [LifeAreasService, LifeMetricsService, LifeScalesService, LifeValuesService, LifeValueBatchService, LifeTemplatesService, LifeLogsService, LifeLogItemsService, LifeEntryLinksService, LifeAreaEntriesService, LifeCheckInService, LifeCountersService, LifeLogFeedsService, LifeCheckInReflectionsService, LifeGoalsService, LifeDashboardsService, LifeEventsService, LifeOutlooksService, LifeOnThisDayService, LifeTemplateFileService],
   exports: [LifeCheckInService, LifeOnThisDayService],
 })
 export class LifeModule {}

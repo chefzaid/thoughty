@@ -12,6 +12,7 @@ import {
   type LifeMetricSuccessorDraft,
   type LifeScaleDraft,
   type LifeTemplateAdded,
+  type LifeTemplateFile,
   type LifeTemplateApplication,
   type LifeValue,
   type LifeValueCellInput,
@@ -58,6 +59,7 @@ export function useLifeTemplateActions() {
   return {
     apply: useCallback(async (application: LifeTemplateApplication) => settle(await service.applyTemplate(application), 'lifeSetupFailed'), [service, settle]),
     undo: useCallback(async (added: LifeTemplateAdded) => settle(await service.undoTemplate(added), 'lifeSetupUndoFailed'), [service, settle]),
+    importFile: useCallback(async (file: LifeTemplateFile) => settle(await service.importTemplateFile(file), 'lifeTemplateFileImportFailed'), [service, settle]),
   };
 }
 

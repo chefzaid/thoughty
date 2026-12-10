@@ -114,7 +114,14 @@ export class LifeTemplatesService {
     const chosen = chooseLifeTemplateAreas(this.list(dto.language), dto.areas);
     const added = new Map<string, NewLifeTemplateMetricDto[]>();
     for (const choice of dto.areas) added.set(choice.key, [...(added.get(choice.key) ?? []), ...(choice.newMetrics ?? [])]);
+    return this.applyAreas(userId, chosen, added);
+  }
 
+  /**
+   * Applies areas in the catalogue's shape (a built-in template's, or a template file's), with the writer's own metrics
+   * to add to some of them by area key, as one transaction.
+   */
+  async applyAreas(userId: number, chosen: readonly LifeTemplateArea[], added: ReadonlyMap<string, NewLifeTemplateMetricDto[]> = new Map()): Promise<LifeTemplateApplyResponseDto> {
     return this.areaRepository.manager.transaction(async (manager) => {
       await lockList(manager, 'life_areas', userId);
       const areas = manager.getRepository(LifeArea);
@@ -132,7 +139,8 @@ export class LifeTemplatesService {
         let areaId = existing.get(nameKey(area.name));
         if (areaId === undefined) {
           const created = await areas.save(areas.create({
-            userId, name: area.name, icon: area.icon, color: area.color, description: area.description, position: position++, archivedAt: null,
+            // A template file may leave the icon, the colour or the description out
+            userId, name: area.name, icon: area.icon || null, color: area.color || null, description: area.description || null, position: position++, archivedAt: null,
           }));
           areaId = created.id;
           result.areaIds.push(areaId);
@@ -340,7 +348,7 @@ async function addLogs(manager: EntityManager, areaId: number, logs: LifeTemplat
   let position = await nextPosition(manager, 'life_logs', 'area_id', areaId);
   const fields = manager.getRepository(LifeLogField);
   for (const log of missing) {
-    const created = await repository.save(repository.create({ areaId, name: log.name, icon: log.icon, position: position++, archivedAt: null }));
+    const created = await repository.save(repository.create({ areaId, name: log.name, icon: log.icon || null, position: position++, archivedAt: null }));
     await fields.save(log.fields.map((field, index) => fields.create({
       logId: created.id, name: field.name, position: index, ...storedFieldDefinition(resolveFieldDefinition(null, field)),
     })));

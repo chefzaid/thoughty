@@ -5,6 +5,7 @@ import type { LifeTemplateApplied } from '../../services/api';
 import { getPathForView } from '../../types';
 import { resolveLanguage } from '../../utils/language';
 import LifeSetup from './LifeSetup';
+import LifeTemplateFiles from './LifeTemplateFiles';
 import type { LifePageProps } from './LifeOverviewPage';
 import { useLifeAreas } from './useLife';
 import './Life.css';
@@ -45,6 +46,13 @@ function LifeSetupPage({ theme = 'dark', language: rawLanguage, t }: LifePagePro
           ownedAreaNames={areas.data.areas.map((area) => area.name)}
           onApplied={(applied) => navigate(overview, { state: { lifeApplied: applied } satisfies LifeSetupLocationState })}
           onCancel={() => navigate(overview)}
+          t={t}
+        />
+      )}
+      {areas.isSuccess && (
+        <LifeTemplateFiles
+          areas={areas.data.areas}
+          onImported={(applied) => navigate(overview, { state: { lifeApplied: applied } satisfies LifeSetupLocationState })}
           t={t}
         />
       )}

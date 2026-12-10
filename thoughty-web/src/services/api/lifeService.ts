@@ -39,6 +39,7 @@ export type LifeTemplateNewMetric = Schemas['NewLifeTemplateMetricDto'];
 export type LifeTemplateApplied = Schemas['LifeTemplateApplyResponseDto'];
 export type LifeTemplateAdded = Schemas['LifeTemplateAddedDto'];
 export type LifeTemplateUndone = Schemas['LifeTemplateUndoResponseDto'];
+export type LifeTemplateFile = Schemas['LifeTemplateFileDto'];
 export type LifeScale = Schemas['LifeScaleResponseDto'];
 export type LifeScaleList = Schemas['LifeScaleListResponseDto'];
 export type LifeScaleDraft = Schemas['CreateLifeScaleDto'];
@@ -136,6 +137,17 @@ export const createLifeService = (authFetch: AuthFetchFunction) => {
       return requestJson(authFetch(`/api/life/templates?${new URLSearchParams({ language })}`), 'lifeLoadFailed');
     },
     /** Adds the chosen areas and metrics, merging by name with what the writer has. */
+    /** One area's setup, or every tracked one's, as a template file: by name, without values or items. */
+    templateFile(areaId: number | null): Promise<ServiceResult<LifeTemplateFile>> {
+      const query = areaId === null ? '' : `?${new URLSearchParams({ areaId: String(areaId) }).toString()}`;
+      return requestJson(authFetch(`/api/life/templates/file${query}`), 'lifeTemplateFileFailed');
+    },
+
+    /** Adds a template file's areas, metrics and logs, merged by name, as applying a template does. */
+    importTemplateFile(file: LifeTemplateFile): Promise<ServiceResult<LifeTemplateApplied>> {
+      return requestJson(authFetch('/api/life/templates/file', { method: 'POST', ...json(file) }), 'lifeTemplateFileImportFailed');
+    },
+
     applyTemplate(application: LifeTemplateApplication): Promise<ServiceResult<LifeTemplateApplied>> {
       return requestJson(authFetch('/api/life/templates/apply', { method: 'POST', ...json(application) }), 'lifeSetupFailed');
     },
