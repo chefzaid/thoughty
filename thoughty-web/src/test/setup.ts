@@ -15,6 +15,8 @@ installInertWebSocket();
 // Weeks from Monday in the process's zone, as for a writer in Paris, whatever language jsdom reports (en-US starts on
 // Sunday); a test of another week start or zone sets its own
 beforeEach(() => setWritersCalendar({ timeZone: deviceTimeZone() ?? 'UTC', weekStart: 'monday' }));
+// A log opens as it was left in this browser: each test starts from the default views
+beforeEach(() => globalThis.localStorage?.removeItem('thoughty.lifeLogViews'));
 
 // Mock the Web Speech API globally for all tests
 if (!globalThis.speechSynthesis) {

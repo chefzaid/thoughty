@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import type { LifeLog, LifeLogItem, LifeLogItemDraft } from '../../services/api';
@@ -13,13 +13,13 @@ import { searchLogItems } from './lifeLogSearch';
 import { fieldSortWay, sortLogItems, type LifeLogSort } from './lifeLogSort';
 import LifeLogMatrixView from './LifeLogMatrixView';
 import LifeLogRecordsView from './LifeLogRecordsView';
+import { readLogView, saveLogView, type LogView } from './lifeLogViewSettings';
 import LifeLogSettings from './LifeLogSettings';
 import LifeLogTable from './LifeLogTable';
 import { filterLogItems, groupLogItems, LIFE_LOG_STATUSES, LIFE_LOG_STATUS_KEYS, type LifeLogFilter } from './lifeLogs';
 import { useLifeEntryLinks } from './useLifeLinks';
 import { useLifeLogItems, type LifeLogActions } from './useLifeLogs';
 
-type LogView = 'table' | 'cards' | 'calendar' | 'records' | 'matrix';
 const VIEWS: readonly { view: LogView; key: string; icon: string }[] = [
   { view: 'table', key: 'lifeLogViewTable', icon: 'codicon-table' },
   { view: 'cards', key: 'lifeLogViewCards', icon: 'codicon-preview' },
@@ -56,11 +56,14 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
   const id = useId();
   const items = useLifeLogItems(log.id);
   const words = lifeWords(t);
-  const [view, setView] = useState<LogView>('table');
-  const [filter, setFilter] = useState<LifeLogFilter>('all');
-  const [sort, setSort] = useState<LifeLogSort>('newest');
+  // The log opens as the writer left it in this browser
+  const [kept] = useState(() => readLogView(log.id));
+  const [view, setView] = useState<LogView>(kept.view);
+  const [filter, setFilter] = useState<LifeLogFilter>(kept.filter);
+  const [sort, setSort] = useState<LifeLogSort>(kept.sort);
   const [query, setQuery] = useState('');
-  const [groupBy, setGroupBy] = useState('');
+  const [groupBy, setGroupBy] = useState(kept.groupBy);
+  useEffect(() => saveLogView(log.id, { view, sort, filter, groupBy }), [log.id, view, sort, filter, groupBy]);
   const [form, setForm] = useState<'add' | LifeLogItem | null>(null);
   const [settings, setSettings] = useState(false);
   const [pendingItem, setPendingItem] = useState<LifeLogItem | null>(null);
