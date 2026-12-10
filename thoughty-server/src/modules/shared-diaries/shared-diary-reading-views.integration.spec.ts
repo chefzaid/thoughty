@@ -15,6 +15,7 @@ const DAY = '2025-11-20';
 const TODAY = '2026-11-20';
 /** Random picks are drawn this many times, so a withheld entry would come up among them. */
 const DRAWS = 25;
+const DRAWS_TIMEOUT_MS = 30_000;
 
 /**
  * The reading views of shared diaries on PostgreSQL (ADR 0026, slice 3): Highlights (the random entry and On this day),
@@ -125,7 +126,8 @@ describePostgres('PostgreSQL reading views across shared diaries', () => {
     expect(['ana', 'dee']).toContain(nameOf(randomEntry!.id));
     await expect(bed.journal.getRandomEntry(ids.eve, {})).rejects.toMatchObject({ status: 404 });
     expect((await bed.journal.getHighlights(ids.eve, { today: TODAY })).randomEntry).toBeNull();
-  });
+    // 150 draws, each a few queries: Jest's 5 seconds run out while the other suites share the database
+  }, DRAWS_TIMEOUT_MS);
 
   it('offers comfort reads from the shared diaries with their writers, nothing withheld', async () => {
     const picksOf = async (userId: number) => (await bed.journal.getComfortReads(userId, {})).entries;
