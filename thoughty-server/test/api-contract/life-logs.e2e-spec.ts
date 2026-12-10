@@ -81,4 +81,22 @@ describeContract('life-logs', (context) => {
     const listed = ((await call('GET /api/life/logs/{id}/items', { as: alice, params: { id: subscriptions.id }, status: 200 })).body as { items: Item[] }).items;
     expect(listed.map((item) => item.occurredOn)).toEqual(['2020-04-30', '2020-03-31', '2020-02-29', '2020-01-31']);
   });
+
+  it('gives items the journal’s tags, counted, renamed and deleted with the entries’ in the tag manager', async () => {
+    const { alice } = context;
+    const area = (await call('POST /api/life/areas', { as: alice, json: { name: 'Leisure' }, status: 201 })).body as { id: number };
+    const films = (await call('POST /api/life/areas/{id}/logs', { as: alice, params: { id: area.id }, json: { name: 'Films' }, status: 201 })).body as Log;
+    const dune = (await call('POST /api/life/logs/{id}/items', {
+      as: alice, params: { id: films.id }, json: { title: 'Dune', occurredOn: '2024-03-01', tags: [' cinema ', 'cinema', 'scifi'] }, status: 201,
+    })).body as Item & { tags: string[] };
+    expect(dune.tags).toEqual(['cinema', 'scifi']);
+    const usage = async () => ((await call('GET /api/entries/tags', { as: alice, status: 200 })).body as { tags: { tag: string; count: number; lifeItemCount: number }[] }).tags;
+    expect(await usage()).toEqual(expect.arrayContaining([{ tag: 'scifi', count: 0, sharedCount: 0, lifeItemCount: 1 }]));
+
+    await call('PATCH /api/entries/tags/rename', { as: alice, json: { oldTag: 'scifi', newTag: 'science fiction' }, status: 200 });
+    await call('DELETE /api/entries/tags', { as: alice, query: { tag: 'cinema' }, status: 200 });
+    const items = ((await call('GET /api/life/logs/{id}/items', { as: alice, params: { id: films.id }, status: 200 })).body as { items: (Item & { tags: string[] })[] }).items;
+    expect(items[0]!.tags).toEqual(['science fiction']);
+    await call('PATCH /api/life/log-items/{id}', { as: alice, params: { id: dune.id }, json: { tags: [] }, status: 200 });
+  });
 });

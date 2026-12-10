@@ -54,4 +54,29 @@ describe('TagOrganizationSection', () => {
     const deletes = screen.getAllByRole('button').filter((button) => button.classList.contains('tag-manager-delete'));
     expect(deletes).toHaveLength(1);
   });
+
+  it.each([
+    ['en', '1 entry · 2 log items · 1 entry by co-writers', '1 log item'],
+    ['es', '1 entrada · 2 elementos de registro · 1 entrada de coautores', '1 elemento de registro'],
+  ] as const)('counts the writer’s log items with their entries in %s, a tag only items carry being theirs', (language, both, items) => {
+    render(
+      <TagOrganizationSection
+        allTags={['kite', 'trip']}
+        localConfig={{ language }}
+        setLocalConfig={vi.fn()}
+        renameDrafts={{}}
+        setRenameDrafts={vi.fn()}
+        tagUsage={{ kite: 1 }}
+        sharedTagUsage={{ kite: 1, trip: 3 }}
+        lifeItemUsage={{ kite: 2, trip: 1 }}
+        isDark
+        t={(key, params) => getTranslation(language, key, params)}
+      />,
+    );
+
+    expect(screen.getByText(both)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`^${items}`))).toBeInTheDocument();
+    const names = screen.getAllByRole('textbox').filter((field) => field.getAttribute('name')?.startsWith('tag-name-'));
+    expect(names.map((field) => field.hasAttribute('readonly'))).toEqual([false, false]);
+  });
 });

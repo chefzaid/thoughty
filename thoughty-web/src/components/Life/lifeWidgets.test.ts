@@ -5,7 +5,7 @@ import { metric, t } from './life.test-helpers';
 import { hasChart, hasSpan, latestEvents, latestItems, showsMetric, widgetAreaIds, widgetMetrics, widgetTitle } from './lifeWidgets';
 
 const item = (id: number, status: LifeLogItem['status'], occurredOn: string | null, endedOn: string | null = null): LifeLogItem =>
-  ({ id, logId: 4, title: `Item ${id}`, status, occurredOn, endedOn, repeatEvery: null, repeatUntil: null, values: [], createdAt: '', updatedAt: '' });
+  ({ id, logId: 4, title: `Item ${id}`, status, occurredOn, endedOn, repeatEvery: null, repeatUntil: null, tags: [], values: [], createdAt: '', updatedAt: '' });
 const books = { id: 4, areaId: 2, name: 'Books' } as LifeLog;
 
 describe('dashboard widgets', () => {

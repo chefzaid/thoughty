@@ -53,6 +53,8 @@ function TagManagerPage({
   const [tagUsage, setTagUsage] = useState<Record<string, number>>({});
   // The co-writers' entries of the diaries shared with the writer, which a rename or a delete leaves alone
   const [sharedTagUsage, setSharedTagUsage] = useState<Record<string, number>>({});
+  // The writer's Life tracking log items, whose tags a rename or a delete changes with the entries'
+  const [lifeItemUsage, setLifeItemUsage] = useState<Record<string, number>>({});
   const [newTagName, setNewTagName] = useState('');
   const [tagError, setTagError] = useState('');
   const [tagPendingDelete, setTagPendingDelete] = useState<string | null>(null);
@@ -66,6 +68,7 @@ function TagManagerPage({
     if (usage) {
       setTagUsage(Object.fromEntries(usage.map(({ tag, count }) => [tag, count])));
       setSharedTagUsage(Object.fromEntries(usage.filter(({ sharedCount }) => sharedCount > 0).map(({ tag, sharedCount }) => [tag, sharedCount])));
+      setLifeItemUsage(Object.fromEntries(usage.filter(({ lifeItemCount }) => lifeItemCount > 0).map(({ tag, lifeItemCount }) => [tag, lifeItemCount])));
     }
   }, [onLoadTagUsage]);
 
@@ -76,15 +79,16 @@ function TagManagerPage({
   const isDark = localConfig.theme !== 'light';
   // The journal's tags and every tag the usage counts, whichever diary the journal last showed
   const usedTags = useMemo(
-    () => [...new Set([...allTags, ...Object.keys(tagUsage), ...Object.keys(sharedTagUsage)])],
-    [allTags, sharedTagUsage, tagUsage],
+    () => [...new Set([...allTags, ...Object.keys(tagUsage), ...Object.keys(sharedTagUsage), ...Object.keys(lifeItemUsage)])],
+    [allTags, lifeItemUsage, sharedTagUsage, tagUsage],
   );
   const knownTags = useMemo(
     () => listKnownTags(usedTags, parseTagMetadata(localConfig.tagMetadata)),
     [usedTags, localConfig.tagMetadata],
   );
-  /** Whether the writer's own entries carry the tag, so the API renames or deletes it on them. */
-  const onOwnEntries = (tag: string): boolean => (tagUsage[tag] ?? 0) > 0 || (allTags.includes(tag) && !(tag in sharedTagUsage));
+  /** Whether the writer's own entries or log items carry the tag, so the API renames or deletes it on them. */
+  const onOwnEntries = (tag: string): boolean =>
+    (tagUsage[tag] ?? 0) > 0 || (lifeItemUsage[tag] ?? 0) > 0 || (allTags.includes(tag) && !(tag in sharedTagUsage));
 
   /** Saves the tag metadata; resolves false, with the page back on the saved settings, when the save fails. */
   const persistTagMetadata = async (tagMetadata: string): Promise<boolean> => {
@@ -224,6 +228,7 @@ function TagManagerPage({
         setRenameDrafts={setRenameDrafts}
         tagUsage={tagUsage}
         sharedTagUsage={sharedTagUsage}
+        lifeItemUsage={lifeItemUsage}
         onDeleteTag={setTagPendingDelete}
         isDark={isDark}
         t={t}

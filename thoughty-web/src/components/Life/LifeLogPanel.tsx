@@ -131,6 +131,7 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
           language={language}
           onSubmit={(draft) => saveItem(draft, form === 'add' ? undefined : form)}
           onCancel={() => setForm(null)}
+          theme={theme}
           t={t}
         />
       )}

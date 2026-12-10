@@ -36,6 +36,7 @@ vi.mock('../ProfilePage/TagOrganizationSection', () => ({
       <span data-testid="listed-tags">{allTags.join(',')}</span>
       <span data-testid="shared-usage">{JSON.stringify(sharedTagUsage)}</span>
       <button type="button" onClick={() => onDeleteTag('theirs')}>mock-delete-theirs</button>
+      <button type="button" onClick={() => onDeleteTag('trip')}>mock-delete-trip</button>
     </>
   ),
 }));
@@ -205,6 +206,16 @@ describe('TagManagerPage', () => {
 
       await user.click(screen.getByRole('button', { name: 'mock-delete-focus' }));
       expect(screen.getByText(expected)).toBeInTheDocument();
+    });
+
+    it('lists a tag only log items carry and deletes it through the API, which takes it off them', async () => {
+      const user = userEvent.setup();
+      const props = renderPage({ allTags: [], onLoadTagUsage: vi.fn().mockResolvedValue([{ tag: 'trip', count: 0, sharedCount: 0, lifeItemCount: 2 }]) });
+      await waitFor(() => expect(screen.getByTestId('listed-tags')).toHaveTextContent('trip'));
+
+      await user.click(screen.getByRole('button', { name: 'mock-delete-trip' }));
+      await user.click(screen.getByRole('button', { name: 'delete' }));
+      await waitFor(() => expect(props.onDeleteTag).toHaveBeenCalledWith('trip'));
     });
 
     it('loads tag usage counts', async () => {

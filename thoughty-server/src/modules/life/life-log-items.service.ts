@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
+import { sanitizeString } from '@/common/utils';
 import { LifeArea, LifeLog, LifeLogField, LifeLogItem } from '@/database/entities';
 import {
   CreateLifeLogItemDto,
@@ -79,7 +80,7 @@ export class LifeLogItemsService {
       if (await repository.count({ where: { logId: log.id } }) >= LIFE_LOG_ITEM_LIMIT) {
         throw apiError(BadRequestException, 'LIFE_LOG_ITEM_LIMIT_REACHED', `Item limit reached (${LIFE_LOG_ITEM_LIMIT})`);
       }
-      const created = await repository.save(repository.create({ logId: log.id, title: dto.title, status: dto.status ?? 'done', occurredOn, endedOn, ...repeat }));
+      const created = await repository.save(repository.create({ logId: log.id, title: dto.title, status: dto.status ?? 'done', occurredOn, endedOn, tags: itemTags(dto.tags ?? []), ...repeat }));
       await writeValues(manager, created.id, writes);
       return created;
     });
@@ -101,6 +102,7 @@ export class LifeLogItemsService {
     const writes = this.valueWrites(await this.logs.fieldsOf(item.logId), dto.values ?? []);
     if (dto.title !== undefined) item.title = dto.title;
     if (dto.status !== undefined) item.status = dto.status;
+    if (dto.tags !== undefined) item.tags = itemTags(dto.tags);
     Object.assign(item, { occurredOn: occurredOn ?? null, endedOn: endedOn ?? null, ...repeat });
     const saved = await this.itemRepository.manager.transaction(async (manager) => {
       const updated = await manager.getRepository(LifeLogItem).save(item);
@@ -167,6 +169,11 @@ export class LifeLogItemsService {
   }
 }
 
+/** Tags as an item keeps them: as an entry's, trimmed, cleaned, at most 50 characters each, each once, 20 at most. */
+export function itemTags(raw: readonly string[]): string[] {
+  return [...new Set(raw.map((tag) => sanitizeString(tag.trim()).substring(0, 50)).filter(Boolean))].slice(0, 20);
+}
+
 /**
  * An end needs a start and comes after it, and both fall between 1900 and 2100; a repeat needs the day it happened, and
  * its last day comes after it (`400 LIFE_DATES_INVALID`).
@@ -216,6 +223,7 @@ export function toLifeLogItemResponse(item: LifeLogItem, values: LifeLogItemValu
     endedOn: item.endedOn ?? null,
     repeatEvery: item.repeatEvery ?? null,
     repeatUntil: item.repeatUntil ?? null,
+    tags: item.tags ?? [],
     values,
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,

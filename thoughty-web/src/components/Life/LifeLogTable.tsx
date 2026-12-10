@@ -20,6 +20,16 @@ interface LifeLogItemsViewProps {
 }
 
 /** A field's value in a cell or on a card: a link opens in a new tab, anything else is text, both under the privacy blur. */
+/** An item's tags, each as the journal writes it (`#travel`); nothing for an item without one. */
+export function LifeLogTagList({ tags }: { readonly tags: readonly string[] }) {
+  if (tags.length === 0) return null;
+  return (
+    <span className="life-log-tags">
+      {tags.map((tag) => <span key={tag} className="life-log-tag privacy-text">#{tag}</span>)}
+    </span>
+  );
+}
+
 /** How often a repeating item comes back, beside its days; nothing for an item that does not. */
 export function LifeLogRepeatNote({ item, t }: { readonly item: LifeLogItem; readonly t: TranslationFunction }) {
   if (!item.repeatEvery) return null;
@@ -82,7 +92,7 @@ function LifeLogTable({ log, groups, words, language, onEdit, onDelete, onNotes,
               <tbody>
                 {group.items.map((item) => (
                   <tr key={item.id}>
-                    <th scope="row"><span className="privacy-text">{item.title}</span></th>
+                    <th scope="row"><span className="privacy-text">{item.title}</span><LifeLogTagList tags={item.tags} /></th>
                     <td className="life-log-days">{itemDaysText(item, language)}<LifeLogRepeatNote item={item} t={t} /></td>
                     <td><span className={`life-log-status life-log-status--${item.status}`}>{t(LIFE_LOG_STATUS_KEYS[item.status])}</span></td>
                     {log.fields.map((field) => <td key={field.id} className={['money', 'number', 'rating', 'date'].includes(field.type) ? 'life-log-days' : undefined}><LifeLogValue text={fieldValueText(field, valueOf(item, field.id), words, language)} /></td>)}

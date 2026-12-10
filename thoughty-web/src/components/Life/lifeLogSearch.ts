@@ -2,15 +2,15 @@ import type { LifeLogField, LifeLogItem } from '../../services/api';
 import { valueOf } from './lifeLogs';
 
 /**
- * Searching a log's items (ADR 0029 › Logs): an item matches when every word typed is found in its title, in a text or
- * link field, or in the label of a choice it holds, whatever the case and accents.
+ * Searching a log's items (ADR 0029 › Logs): an item matches when every word typed is found in its title, its tags, a
+ * text or link field, or the label of a choice it holds, whatever the case and accents.
  */
 
 const plain = (text: string) => text.toLowerCase().normalize('NFD').replaceAll(/\p{Diacritic}/gu, '');
 
 /** The words of an item a search reads. */
 function itemWords(item: LifeLogItem, fields: readonly LifeLogField[]): string {
-  const words = [item.title];
+  const words = [item.title, ...item.tags];
   for (const field of fields) {
     const value = valueOf(item, field.id);
     if (value?.text) words.push(value.text);

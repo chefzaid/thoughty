@@ -67,6 +67,7 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
                       'items', (SELECT COALESCE(json_agg(json_build_object(
                                          'id', i.id, 'title', i.title, 'status', i.status,
                                          'occurredOn', to_char(i.occurred_on, 'YYYY-MM-DD'), 'endedOn', to_char(i.ended_on, 'YYYY-MM-DD'),
+                                         'repeatEvery', i.repeat_every, 'repeatUntil', to_char(i.repeat_until, 'YYYY-MM-DD'), 'tags', i.tags,
                                          'createdAt', i.created_at, 'updatedAt', i.updated_at,
                                          'notes', (SELECT COALESCE(json_agg(json_build_object('entryId', n.entry_id, 'createdAt', n.created_at)
                                                                    ORDER BY n.entry_id), '[]'::json)

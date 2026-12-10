@@ -2,10 +2,12 @@ import { useId, useRef, useState, type FormEvent } from 'react';
 
 import type { LifeLog, LifeLogField, LifeLogItem, LifeLogItemDraft, LifeLogItemStatus, LifeLogRepeat } from '../../services/api';
 import type { TranslationFunction } from '../../types';
+import TagPicker from '../TagPicker/TagPicker';
 import { lifeWords, LIFE_TEXT_MAX_LENGTH } from './lifeCells';
 import { LOG_ITEM_TITLE_MAX_LENGTH } from './lifeLogFieldDraft';
 import { fieldInputText, LIFE_LOG_REPEAT_KEYS, LIFE_LOG_STATUSES, LIFE_LOG_STATUS_KEYS, parseFieldInput, valueOf } from './lifeLogs';
 import { lifeNumberFormat } from './lifeValues';
+import { useWriterTags } from './useWriterTags';
 
 interface LifeLogItemFormProps {
   readonly log: LifeLog;
@@ -17,6 +19,7 @@ interface LifeLogItemFormProps {
   /** Saves the item; resolves to an error message to show, or null once saved. */
   readonly onSubmit: (draft: LifeLogItemDraft) => Promise<string | null>;
   readonly onCancel: () => void;
+  readonly theme?: 'light' | 'dark';
   readonly t: TranslationFunction;
 }
 
@@ -24,17 +27,20 @@ interface LifeLogItemFormProps {
 type ProblemAt = 'title' | 'dates' | 'repeat' | number;
 
 /**
- * An item's form: its title, status, the day it happened (and ended), how often it repeats (and until when), and a
+ * An item's form: its title, status, the day it happened (and ended), how often it repeats (and until when), its tags
+ * (the journal's, one tag concept across entries and logs), and a
  * field for each of the log's fields, typed as the field asks (a list for a choice or yes or no, a day, a link, words or
  * a number), checked before it is sent. A repeating item gets a copy on each day it falls on, added by the server.
  */
-function LifeLogItemForm({ log, item, initialStatus = 'done', language, onSubmit, onCancel, t }: LifeLogItemFormProps) {
+function LifeLogItemForm({ log, item, initialStatus = 'done', language, onSubmit, onCancel, theme = 'dark', t }: LifeLogItemFormProps) {
   const format = lifeNumberFormat(language);
   const words = lifeWords(t);
   const [title, setTitle] = useState(item?.title ?? '');
   const [status, setStatus] = useState<LifeLogItemStatus>(item?.status ?? initialStatus);
   const [days, setDays] = useState({ occurredOn: item?.occurredOn ?? '', endedOn: item?.endedOn ?? '' });
   const [repeat, setRepeat] = useState({ every: item?.repeatEvery ?? '', until: item?.repeatUntil ?? '' });
+  const [tags, setTags] = useState<string[]>(item?.tags ?? []);
+  const writerTags = useWriterTags();
   const [inputs, setInputs] = useState<Record<number, string>>(() =>
     Object.fromEntries(log.fields.map((field) => [field.id, item ? fieldInputText(valueOf(item, field.id), format) : ''])));
   const [problem, setProblem] = useState<{ at: ProblemAt | null; message: string } | null>(null);
@@ -68,7 +74,7 @@ function LifeLogItemForm({ log, item, initialStatus = 'done', language, onSubmit
     setProblem(null);
     const repeatEvery = (repeat.every || null) as LifeLogRepeat | null;
     const repeatUntil = repeatEvery ? repeat.until || null : null;
-    const error = await onSubmit({ title: title.trim(), status, occurredOn: days.occurredOn || null, endedOn: days.endedOn || null, repeatEvery, repeatUntil, values });
+    const error = await onSubmit({ title: title.trim(), status, occurredOn: days.occurredOn || null, endedOn: days.endedOn || null, repeatEvery, repeatUntil, tags, values });
     setSaving(false);
     if (error) setProblem({ at: null, message: error });
   };
@@ -139,6 +145,10 @@ function LifeLogItemForm({ log, item, initialStatus = 'done', language, onSubmit
               <input ref={keep('repeat')} id={`${id}-until`} type="date" min="1900-01-01" max="2100-12-31" className="life-input" value={repeat.until} onChange={(event) => setRepeat((current) => ({ ...current, until: event.target.value }))} {...invalid('repeat')} />
             </label>
           )}
+          <div className="life-field life-field--wide">
+            <span>{t('lifeLogItemTags')}</span>
+            <TagPicker availableTags={writerTags} selectedTags={tags} onChange={setTags} allowNew placeholder={t('lifeLogItemTagsPlaceholder')} theme={theme} t={t} />
+          </div>
           {log.fields.map((field) => (
             <label key={field.id} className={`life-field${field.type === 'text' ? ' life-field--wide' : ''}`} htmlFor={`${id}-field-${field.id}`}>
               <span>{fieldLabel(field)}</span>

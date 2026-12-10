@@ -1,5 +1,5 @@
 import { fieldValueText, itemDaysText, LIFE_LOG_STATUS_KEYS, valueOf } from './lifeLogs';
-import { LifeLogItemActions, LifeLogRepeatNote, LifeLogValue, type LifeLogItemsViewProps } from './LifeLogTable';
+import { LifeLogItemActions, LifeLogRepeatNote, LifeLogTagList, LifeLogValue, type LifeLogItemsViewProps } from './LifeLogTable';
 
 /** A log's items as cards: the title, the days and status, then each field it fills with its name. */
 function LifeLogCards({ log, groups, words, language, onEdit, onDelete, onNotes, noteCounts, t }: LifeLogItemsViewProps) {
@@ -20,6 +20,7 @@ function LifeLogCards({ log, groups, words, language, onEdit, onDelete, onNotes,
                   {item.occurredOn && <> · {itemDaysText(item, language)}</>}
                   <LifeLogRepeatNote item={item} t={t} />
                 </p>
+                <LifeLogTagList tags={item.tags} />
                 <dl className="life-log-card-fields">
                   {log.fields.flatMap((field) => {
                     const text = fieldValueText(field, valueOf(item, field.id), words, language);

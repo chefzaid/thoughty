@@ -149,7 +149,7 @@ describe('the grids', () => {
 
 describe('entries about log items', () => {
   const trips: LifeLog = { id: 4, areaId: 1, name: 'Trips', icon: '🧳', position: 0, archived: false, itemCount: 1, fields: [] };
-  const lisbon: LifeLogItem = { id: 120, logId: 4, title: 'Lisbon', status: 'done', occurredOn: '2024-05-10', endedOn: null, repeatEvery: null, repeatUntil: null, createdAt: '', updatedAt: '', values: [] };
+  const lisbon: LifeLogItem = { id: 120, logId: 4, title: 'Lisbon', status: 'done', occurredOn: '2024-05-10', endedOn: null, repeatEvery: null, repeatUntil: null, tags: [], createdAt: '', updatedAt: '', values: [] };
   const story = link({ id: 40, entryId: 130, entryTitle: 'The trip', metricId: null, metricName: null, frequency: null, period: null, logItemId: 120, logItemTitle: 'Lisbon', logId: 4, logName: 'Trips' });
 
   it('names an item link by its log and item', () => {

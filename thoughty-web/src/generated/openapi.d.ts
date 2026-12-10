@@ -7220,7 +7220,8 @@ export interface components {
          * @example {
          *       "tag": "reflection",
          *       "count": 3,
-         *       "sharedCount": 0
+         *       "sharedCount": 0,
+         *       "lifeItemCount": 0
          *     }
          */
         TagUsageDto: {
@@ -7232,6 +7233,11 @@ export interface components {
              * @example 0
              */
             sharedCount: number;
+            /**
+             * @description How many of your Life tracking log items carry the tag: a rename or a delete changes these too
+             * @example 0
+             */
+            lifeItemCount: number;
         };
         /**
          * @example {
@@ -7239,7 +7245,8 @@ export interface components {
          *         {
          *           "tag": "reflection",
          *           "count": 3,
-         *           "sharedCount": 0
+         *           "sharedCount": 0,
+         *           "lifeItemCount": 0
          *         }
          *       ]
          *     }
@@ -19893,6 +19900,9 @@ export interface components {
          *       "endedOn": "2024-05-14",
          *       "repeatEvery": null,
          *       "repeatUntil": null,
+         *       "tags": [
+         *         "travel"
+         *       ],
          *       "values": [
          *         {
          *           "fieldId": 31,
@@ -19939,6 +19949,13 @@ export interface components {
              * @example null
              */
             repeatUntil: string | null;
+            /**
+             * @description The journal’s tags it carries
+             * @example [
+             *       "travel"
+             *     ]
+             */
+            tags: string[];
             /** @description The fields it fills, in the log’s order; a field left empty is not listed */
             values: components["schemas"]["LifeLogItemValueDto"][];
             /**
@@ -19964,6 +19981,9 @@ export interface components {
          *           "endedOn": "2024-05-14",
          *           "repeatEvery": null,
          *           "repeatUntil": null,
+         *           "tags": [
+         *             "travel"
+         *           ],
          *           "values": [
          *             {
          *               "fieldId": 31,
@@ -20019,6 +20039,9 @@ export interface components {
          *       "endedOn": "2019-03-01",
          *       "repeatEvery": "month",
          *       "repeatUntil": "2019-03-01",
+         *       "tags": [
+         *         "travel"
+         *       ],
          *       "values": [
          *         {
          *           "fieldId": 31,
@@ -20062,6 +20085,13 @@ export interface components {
              * @example 2019-03-01
              */
             repeatUntil?: string | null;
+            /**
+             * @description The journal’s tags it carries: cleaned as an entry’s are (50 characters at most), each once; the list sent replaces the one it had
+             * @example [
+             *       "travel"
+             *     ]
+             */
+            tags?: string[];
             /** @description Its fields’ values, one per field at most */
             values?: components["schemas"]["LifeLogItemValueInputDto"][];
         };
@@ -20073,6 +20103,9 @@ export interface components {
          *       "endedOn": "2019-03-01",
          *       "repeatEvery": "month",
          *       "repeatUntil": "2019-03-01",
+         *       "tags": [
+         *         "travel"
+         *       ],
          *       "values": [
          *         {
          *           "fieldId": 31,
@@ -20116,6 +20149,13 @@ export interface components {
              * @example 2019-03-01
              */
             repeatUntil?: string | null;
+            /**
+             * @description The journal’s tags it carries: cleaned as an entry’s are (50 characters at most), each once; the list sent replaces the one it had
+             * @example [
+             *       "travel"
+             *     ]
+             */
+            tags?: string[];
             /** @description Its fields’ values, one per field at most */
             values?: components["schemas"]["LifeLogItemValueInputDto"][];
         };
@@ -26159,7 +26199,8 @@ export interface operations {
                      *         {
                      *           "tag": "reflection",
                      *           "count": 3,
-                     *           "sharedCount": 0
+                     *           "sharedCount": 0,
+                     *           "lifeItemCount": 0
                      *         }
                      *       ]
                      *     }
@@ -46915,6 +46956,9 @@ export interface operations {
                      *           "endedOn": "2024-05-14",
                      *           "repeatEvery": null,
                      *           "repeatUntil": null,
+                     *           "tags": [
+                     *             "travel"
+                     *           ],
                      *           "values": [
                      *             {
                      *               "fieldId": 31,
@@ -46987,6 +47031,9 @@ export interface operations {
                  *       "endedOn": "2019-03-01",
                  *       "repeatEvery": "month",
                  *       "repeatUntil": "2019-03-01",
+                 *       "tags": [
+                 *         "travel"
+                 *       ],
                  *       "values": [
                  *         {
                  *           "fieldId": 31,
@@ -47017,6 +47064,9 @@ export interface operations {
                      *       "endedOn": "2024-05-14",
                      *       "repeatEvery": null,
                      *       "repeatUntil": null,
+                     *       "tags": [
+                     *         "travel"
+                     *       ],
                      *       "values": [
                      *         {
                      *           "fieldId": 31,
@@ -47199,6 +47249,9 @@ export interface operations {
                  *       "endedOn": "2019-03-01",
                  *       "repeatEvery": "month",
                  *       "repeatUntil": "2019-03-01",
+                 *       "tags": [
+                 *         "travel"
+                 *       ],
                  *       "values": [
                  *         {
                  *           "fieldId": 31,
@@ -47229,6 +47282,9 @@ export interface operations {
                      *       "endedOn": "2024-05-14",
                      *       "repeatEvery": null,
                      *       "repeatUntil": null,
+                     *       "tags": [
+                     *         "travel"
+                     *       ],
                      *       "values": [
                      *         {
                      *           "fieldId": 31,

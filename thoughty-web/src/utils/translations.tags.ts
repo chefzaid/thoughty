@@ -50,6 +50,8 @@ export type TagsTranslationKey =
   | "deleteTagFailed"
   | "tagUsageCount_one"
   | "tagUsageCount_other"
+  | "tagLifeItemCount_one"
+  | "tagLifeItemCount_other"
   | "tagUnused"
   | "tagSharedUsageCount_one"
   | "tagSharedUsageCount_other"
@@ -108,6 +110,8 @@ export const tagsTranslations: Record<Language, Record<TagsTranslationKey, strin
     deleteTagFailed: "Unable to delete the tag. Please try again.",
     tagUsageCount_one: "{count} entry",
     tagUsageCount_other: "{count} entries",
+    tagLifeItemCount_one: "{count} log item",
+    tagLifeItemCount_other: "{count} log items",
     tagUnused: "Unused",
     tagSharedUsageCount_one: "{count} entry by co-writers",
     tagSharedUsageCount_other: "{count} entries by co-writers",
@@ -166,6 +170,8 @@ export const tagsTranslations: Record<Language, Record<TagsTranslationKey, strin
     deleteTagFailed: "Impossible de supprimer le tag. Veuillez réessayer.",
     tagUsageCount_one: "{count} entrée",
     tagUsageCount_other: "{count} entrées",
+    tagLifeItemCount_one: "{count} élément de carnet",
+    tagLifeItemCount_other: "{count} éléments de carnet",
     tagUnused: "Inutilisé",
     tagSharedUsageCount_one: "{count} entrée de coauteurs",
     tagSharedUsageCount_other: "{count} entrées de coauteurs",
@@ -223,6 +229,8 @@ export const tagsTranslations: Record<Language, Record<TagsTranslationKey, strin
     deleteTagFailed: "No se pudo eliminar la etiqueta. Vuelve a intentarlo.",
     tagUsageCount_one: "{count} entrada",
     tagUsageCount_other: "{count} entradas",
+    tagLifeItemCount_one: "{count} elemento de registro",
+    tagLifeItemCount_other: "{count} elementos de registro",
     tagUnused: "Sin usar",
     tagSharedUsageCount_one: "{count} entrada de coautores",
     tagSharedUsageCount_other: "{count} entradas de coautores",

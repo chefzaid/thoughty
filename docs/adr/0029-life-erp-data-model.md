@@ -187,6 +187,10 @@ Migration `1792713600000-life-erp-logs`.
 - **The web**: an area's page lists its logs under **Logs**; one log opens at a time, as a table or as cards, narrowed to a status (the wishlist among them) and grouped by a choice field (a bucket list by region), or as the **year × month matrix**: the items done or in progress, by the month they began, counted or summed by a number or money field, with each year's and each month's totals and the average a year. Wishes, plans and items given up are not in it. Like the scores (slice 5), the matrix is worked out in the browser from the items the page reads (`lifeLogMatrix.ts`), so nothing is stored for it.
 - **Not yet**: a span of days, places and people as field types, item photos and files through the attachments (linked by item), tags on items, calendar, timeline and map views, saved views, reordering logs and fields, and recurring items. Links from items to entries came with slice 8.
 
+### Tags on log items
+
+- `life_log_items.tags` (`TEXT[]`, GIN-indexed, migration `1793836800000`) holds the journal's tags, cleaned as `sanitizeEntryTags` cleans an entry's: one tag concept across entries and logs. `GET /api/entries/tags` adds each tag's `lifeItemCount` (the writer's own items, a tag only items carry listed with `count` 0), and `PATCH /api/entries/tags/rename` and `DELETE /api/entries/tags` change the items with the entries (`array_replace`, or `array_remove` where the item already has the new name); a rename finds a tag on items alone too.
+
 ### Repeating log items
 
 - `life_log_items.repeat_every` (`week`, `month` or `year`) needs `occurred_on`; `repeat_until` (optional) needs a repeat and falls on or after `occurred_on`; `repeated_on` is the day of the last copy added (migration `1793750400000`).

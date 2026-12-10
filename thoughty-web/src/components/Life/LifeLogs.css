@@ -243,3 +243,20 @@ button.life-log-calendar-item:focus-visible {
   font-size: 0.8rem;
   white-space: nowrap;
 }
+
+/* A log item's tags, under its title */
+.life-log-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.2rem;
+  font-weight: 400;
+}
+
+.life-log-tag {
+  padding: 0 0.35rem;
+  border: 1px solid var(--life-border);
+  border-radius: 999px;
+  color: var(--life-muted);
+  font-size: 0.75rem;
+}

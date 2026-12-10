@@ -70,6 +70,19 @@ describe('EntriesCommandService', () => {
     await expect(service.renameTag(1, 'missing', 'new')).rejects.toThrow(NotFoundException);
   });
 
+  it('renames and deletes a tag on the writer’s log items too, a tag only items carry included', async () => {
+    const getMany = jest.fn().mockResolvedValue([]);
+    const andWhere = jest.fn().mockReturnValue({ getMany });
+    const where = jest.fn().mockReturnValue({ andWhere });
+    entryRepository.createQueryBuilder.mockReturnValue({ withDeleted: jest.fn().mockReturnValue({ where }) });
+    entryRepository.query.mockResolvedValueOnce([{ id: 9 }]);
+
+    await expect(service.renameTag(1, 'trip', 'travel')).resolves.toEqual({ success: true, affectedCount: 0 });
+    expect(entryRepository.query).toHaveBeenCalledWith(expect.stringContaining('array_replace(i.tags, $2, $3)'), [1, 'trip', 'travel']);
+    await service.deleteTag(1, 'travel');
+    expect(entryRepository.query).toHaveBeenLastCalledWith(expect.stringContaining('UPDATE life_log_items i'), [1, 'travel', null]);
+  });
+
   it('reorders entries for a day and validates missing ids', async () => {
     entryRepository.find.mockResolvedValue([
       { id: 1, index: 1 },

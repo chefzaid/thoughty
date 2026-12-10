@@ -82,6 +82,8 @@ export const refused = (error: string) => ({ data: null, error });
 /** The Life service the hooks reach, each call a mock. */
 export function lifeServiceMock() {
   return {
+    // The writer's tags a log item's picker suggests (the entries service's tag usage)
+    fetchTagUsage: vi.fn().mockResolvedValue([]),
     areas: vi.fn(),
     createArea: vi.fn(),
     reorderAreas: vi.fn(),

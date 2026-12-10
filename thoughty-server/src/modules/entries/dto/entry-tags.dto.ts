@@ -35,6 +35,9 @@ export class TagUsageDto {
     example: 0,
   })
   sharedCount: number;
+
+  @ApiProperty({ description: 'How many of your Life tracking log items carry the tag: a rename or a delete changes these too', example: 0 })
+  lifeItemCount: number;
 }
 
 export class TagUsageListResponseDto {

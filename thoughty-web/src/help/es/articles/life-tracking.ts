@@ -249,6 +249,7 @@ const article: HelpArticle = {
         'En **Ordenar por**, ponlos de más recientes o más antiguos, por título, por estado o por cualquier campo: números y valoraciones de mayor a menor, palabras de la A a la Z, fechas de la más temprana.',
         'Escribe en **Buscar** para quedarte con los elementos cuyo título, palabras u opciones contienen cada palabra que escribes, sin importar mayúsculas ni acentos.',
         'Cada registro se abre como lo dejaste en este dispositivo: la misma vista, orden, estado y agrupación.',
+        'Dale **Etiquetas** a un elemento, las mismas que las de tu diario: se muestran bajo su título y **Buscar** las encuentra.',
         'Elige **Récords** para ver lo mejor y lo último de un número, un importe o una valoración, con sus días y el cambio desde el primero: en **Lo mejor de**, elige el campo, como la carga de un registro de series de pesas o su volumen (series × repeticiones × carga), y en **Para cada**, un campo de palabras u opciones, como el ejercicio, o **Todo el registro**.',
         'Para un elemento que vuelve, como una suscripción o una sesión semanal, elige **Cada semana**, **Cada mes** o **Cada año** en **Se repite**, y un último día en **Hasta el (opcional)** si termina. Se añade una copia con los mismos campos cada día en que cae, hasta hoy; una copia que borres no se vuelve a añadir.',
       ],

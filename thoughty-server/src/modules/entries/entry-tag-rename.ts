@@ -10,6 +10,23 @@ function sanitizeTagName(tag?: string | null): string {
   return sanitizeString(String(tag ?? '').trim()).substring(0, 50);
 }
 
+/**
+ * Gives the writer's Life tracking log items carrying `tag` the same change (one tag concept across entries and logs):
+ * renamed to `to` where it stands (dropped where the item has `to` already), or removed when `to` is null; how many.
+ */
+async function retagLifeItems(entryRepository: Repository<Entry>, userId: number, tag: string, to: string | null): Promise<number> {
+  const changed = (await entryRepository.query(
+    `UPDATE life_log_items i
+        SET tags = CASE WHEN $3::text IS NULL OR $3 = ANY(i.tags) THEN array_remove(i.tags, $2) ELSE array_replace(i.tags, $2, $3) END
+       FROM life_logs l
+       JOIN life_areas a ON a.id = l.area_id AND a.user_id = $1
+      WHERE l.id = i.log_id AND $2 = ANY(i.tags)
+      RETURNING i.id`,
+    [userId, tag, to],
+  )) as unknown[];
+  return changed.length;
+}
+
 function countOutsideBin(entries: Entry[]): number {
   return entries.filter((entry) => !entry.deletedAt).length;
 }
@@ -50,7 +67,8 @@ export async function renameEntryTag(
   }
 
   const entries = await entriesTagged(entryRepository, userId, sourceTag);
-  if (entries.length === 0) {
+  const items = await retagLifeItems(entryRepository, userId, sourceTag, targetTag);
+  if (entries.length === 0 && items === 0) {
     throw apiError(NotFoundException, 'TAG_NOT_FOUND');
   }
 
@@ -70,6 +88,7 @@ export async function deleteEntryTag(entryRepository: Repository<Entry>, userId:
   }
 
   const entries = await entriesTagged(entryRepository, userId, targetTag);
+  await retagLifeItems(entryRepository, userId, targetTag, null);
   for (const entry of entries) {
     entry.tags = entry.tags.filter((current) => current !== targetTag);
     await entryRepository.save(entry);

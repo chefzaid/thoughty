@@ -40,7 +40,9 @@ export type LifeLogCalendarTranslationKey =
   | 'lifeLogRecordsNone'
   | 'lifeLogRecordsNoField'
   | 'lifeLogRecordsAverage'
-  | 'lifeLogRecordsVolume';
+  | 'lifeLogRecordsVolume'
+  | 'lifeLogItemTags'
+  | 'lifeLogItemTagsPlaceholder';
 
 export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalendarTranslationKey, string>> = {
   en: {
@@ -83,6 +85,8 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogRecordsNoField: "Add a number, an amount or a rating field to see the log's records.",
     lifeLogRecordsAverage: 'Average',
     lifeLogRecordsVolume: 'Volume ({fields})',
+    lifeLogItemTags: 'Tags',
+    lifeLogItemTagsPlaceholder: 'Add a tag',
   },
   fr: {
     lifeLogViewCalendar: 'Calendrier',
@@ -124,6 +128,8 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogRecordsNoField: 'Ajoutez un champ nombre, montant ou note pour voir les records du carnet.',
     lifeLogRecordsAverage: 'Moyenne',
     lifeLogRecordsVolume: 'Volume ({fields})',
+    lifeLogItemTags: 'Tags',
+    lifeLogItemTagsPlaceholder: 'Ajouter un tag',
   },
   es: {
     lifeLogViewCalendar: 'Calendario',
@@ -165,5 +171,7 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogRecordsNoField: 'Añade un campo de número, importe o valoración para ver los récords del registro.',
     lifeLogRecordsAverage: 'Media',
     lifeLogRecordsVolume: 'Volumen ({fields})',
+    lifeLogItemTags: 'Etiquetas',
+    lifeLogItemTagsPlaceholder: 'Añadir una etiqueta',
   },
 };

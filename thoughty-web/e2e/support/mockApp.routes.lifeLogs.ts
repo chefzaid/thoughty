@@ -10,9 +10,9 @@ type LifeLog = Schemas['LifeLogResponseDto'];
 export type MockLifeLog = Omit<LifeLog, 'itemCount' | 'fields'>;
 export type MockLifeLogField = Schemas['LifeLogFieldResponseDto'];
 type LifeLogItemResponse = Schemas['LifeLogItemResponseDto'];
-/** A log item of the mock; a seed may leave the repeat out, which the API then gives as none. */
-export type MockLifeLogItem = Omit<LifeLogItemResponse, 'repeatEvery' | 'repeatUntil'> & Partial<Pick<LifeLogItemResponse, 'repeatEvery' | 'repeatUntil'>>;
-const served = (item: MockLifeLogItem): LifeLogItemResponse => ({ repeatEvery: null, repeatUntil: null, ...item });
+/** A log item of the mock; a seed may leave the repeat and the tags out, which the API then gives as none. */
+export type MockLifeLogItem = Omit<LifeLogItemResponse, 'repeatEvery' | 'repeatUntil' | 'tags'> & Partial<Pick<LifeLogItemResponse, 'repeatEvery' | 'repeatUntil' | 'tags'>>;
+const served = (item: MockLifeLogItem): LifeLogItemResponse => ({ repeatEvery: null, repeatUntil: null, tags: [], ...item });
 type FieldDraft = Schemas['CreateLifeLogFieldDto'];
 type ValueInput = Schemas['LifeLogItemValueInputDto'];
 
@@ -118,6 +118,7 @@ async function saveItem({ route, request, state }: RouteContext, log: MockLifeLo
     endedOn,
     repeatEvery,
     repeatUntil,
+    tags: body.tags ? [...new Set(body.tags.map((tag) => tag.trim()).filter(Boolean))] : (item?.tags ?? []),
     values,
     createdAt: item?.createdAt ?? now,
     updatedAt: now,

@@ -275,6 +275,14 @@ export class CreateLifeLogItemDto {
   @LifeDateProperty('The last day a copy may fall on (needs `repeatEvery`, not before `occurredOn`); null for no end')
   repeatUntil?: string | null;
 
+  @ApiProperty({ type: [String], required: false, maxItems: 20, example: ['travel'], description: 'The journal’s tags it carries: cleaned as an entry’s are (50 characters at most), each once; the list sent replaces the one it had' })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsString({ each: true })
+  @MaxLength(200, { each: true })
+  tags?: string[];
+
   @ApiProperty({ type: [LifeLogItemValueInputDto], required: false, description: 'Its fields’ values, one per field at most' })
   @IsOptional()
   @IsArray()
@@ -325,6 +333,9 @@ export class LifeLogItemResponseDto {
 
   @ApiProperty({ type: String, format: 'date', nullable: true, example: null, description: 'The last day a copy may fall on; null for no end' })
   repeatUntil!: string | null;
+
+  @ApiProperty({ type: [String], example: ['travel'], description: 'The journal’s tags it carries' })
+  tags!: string[];
 
   @ApiProperty({ type: [LifeLogItemValueDto], description: 'The fields it fills, in the log’s order; a field left empty is not listed' })
   values!: LifeLogItemValueDto[];

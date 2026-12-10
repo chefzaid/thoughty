@@ -27,6 +27,7 @@ const article: HelpArticle = {
         '**Reset** puts a tag’s color and category back. **Delete tag** removes the tag from all its entries, after you confirm. The entries themselves are kept.',
         'To prepare a tag before using it, type it under **New tag** and press **Add tag**.',
         'With a shared diary, each tag also counts your co-writers’ entries. Renaming or deleting a tag changes only your own entries; a tag only your co-writers use is theirs to rename or delete.',
+        'With Life tracking on, your log items take the same tags: each tag counts them too, and renaming or deleting it changes them with your entries.',
       ],
       screenshot: {
         id: 'tags-page',

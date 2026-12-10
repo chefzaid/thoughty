@@ -58,7 +58,7 @@ interface DueRow {
 
 /**
  * Repeating log items (ADR 0029 › Logs): an item that comes back every week, month or year gets a copy, with its title,
- * status, length and fields, on each day it falls on up to the writer's today (in their time zone) and its last day.
+ * status, length, tags and fields, on each day it falls on up to the writer's today (in their time zone) and its last day.
  * The item keeps the rule and the day of its last copy, so a copy the writer deletes or changes stays as they left it.
  * Archived logs wait. Copies stop at the log's item limit. Run after an item is saved and by the background worker.
  */
@@ -105,8 +105,8 @@ async function addCopies(manager: EntityManager, item: RepeatingItem & { id: num
   const span = item.endedOn === null ? null : Math.round((Date.parse(item.endedOn) - Date.parse(item.occurredOn)) / DAY_MS);
   const copies = days.map((day) => ({ day, ended: span === null ? null : addDays(day, span) }));
   const added = (await manager.query(
-    `INSERT INTO life_log_items (log_id, title, status, occurred_on, ended_on)
-     SELECT i.log_id, i.title, i.status, c.day, c.ended
+    `INSERT INTO life_log_items (log_id, title, status, occurred_on, ended_on, tags)
+     SELECT i.log_id, i.title, i.status, c.day, c.ended, i.tags
        FROM life_log_items i CROSS JOIN jsonb_to_recordset($2::jsonb) AS c(day date, ended date)
       WHERE i.id = $1
      RETURNING id`,

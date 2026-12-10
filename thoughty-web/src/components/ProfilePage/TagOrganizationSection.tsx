@@ -26,9 +26,25 @@ interface TagOrganizationSectionProps {
    * theirs to rename or delete (ADR 0026), so its name is read-only here and it has no delete.
    */
   readonly sharedTagUsage?: Record<string, number>;
+  /** How many of the writer's Life tracking log items carry each tag: a rename or a delete changes them too. */
+  readonly lifeItemUsage?: Record<string, number>;
   readonly onDeleteTag?: (tag: string) => void;
   readonly isDark: boolean;
   readonly t: TranslationFunction;
+}
+
+/** How a tag is used: by the writer's entries, their log items and the co-writers' entries, or not at all. */
+function usageText(
+  { usageCount, itemCount, sharedCount }: { usageCount: number; itemCount: number; sharedCount: number },
+  language: ReturnType<typeof resolveLanguage>,
+  t: TranslationFunction,
+): string {
+  const parts = [
+    usageCount > 0 ? pluralPhrase(t, 'tagUsageCount', usageCount, language) : null,
+    itemCount > 0 ? pluralPhrase(t, 'tagLifeItemCount', itemCount, language) : null,
+    sharedCount > 0 ? pluralPhrase(t, 'tagSharedUsageCount', sharedCount, language) : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length > 0 ? parts.join(' · ') : t('tagUnused');
 }
 
 function TagOrganizationSection({
@@ -39,6 +55,7 @@ function TagOrganizationSection({
   setRenameDrafts,
   tagUsage = {},
   sharedTagUsage = {},
+  lifeItemUsage = {},
   onDeleteTag,
   isDark,
   t,
@@ -94,7 +111,8 @@ function TagOrganizationSection({
               const previewTag = (renameDrafts[tag] ?? tag).trim() || tag;
               const usageCount = tagUsage[tag] ?? 0;
               const sharedCount = sharedTagUsage[tag] ?? 0;
-              const sharedOnly = usageCount === 0 && sharedCount > 0;
+              const itemCount = lifeItemUsage[tag] ?? 0;
+              const sharedOnly = usageCount === 0 && itemCount === 0 && sharedCount > 0;
               const sharedNoteId = `tag-shared-only-${normalizeTagKey(tag)}`;
               const language = resolveLanguage(localConfig.language);
 
@@ -113,10 +131,7 @@ function TagOrganizationSection({
                       />
                     </div>
                     <span className="tag-manager-usage">
-                      {usageCount === 0 && !sharedOnly && t('tagUnused')}
-                      {usageCount > 0 && pluralPhrase(t, 'tagUsageCount', usageCount, language)}
-                      {usageCount > 0 && sharedCount > 0 && ' · '}
-                      {sharedCount > 0 && pluralPhrase(t, 'tagSharedUsageCount', sharedCount, language)}
+                      {usageText({ usageCount, itemCount, sharedCount }, language, t)}
                     </span>
                     {sharedOnly && <p id={sharedNoteId} className="tag-manager-shared-note">{t('tagSharedOnly')}</p>}
                   </div>

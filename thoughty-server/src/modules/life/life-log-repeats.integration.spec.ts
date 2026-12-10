@@ -57,10 +57,11 @@ describePostgres('PostgreSQL Life ERP repeating log items', () => {
       occurredOn: first,
       endedOn: addDays(first, 1),
       repeatEvery: 'week',
+      tags: ['gym', ' gym ', 'sport'],
       values: [{ fieldId: cost!.id, value: 12.5 }, { fieldId: coach!.id, text: 'Sam' }],
     });
 
-    expect(gym).toMatchObject({ repeatEvery: 'week', repeatUntil: null });
+    expect(gym).toMatchObject({ repeatEvery: 'week', repeatUntil: null, tags: ['gym', 'sport'] });
     expect(await titlesAndDays(sessions.id)).toEqual([
       ['Gym', today, addDays(today, 1)],
       ['Gym', addDays(today, -7), addDays(today, -6)],
@@ -69,6 +70,7 @@ describePostgres('PostgreSQL Life ERP repeating log items', () => {
     ]);
     const copies = (await items.list(writerId, sessions.id)).items.filter((item) => item.id !== gym.id);
     expect(copies.every((copy) => copy.repeatEvery === null && copy.values.length === 2 && copy.values[0]!.value === 12.5)).toBe(true);
+    expect(copies.map((copy) => copy.tags)).toEqual([['gym', 'sport'], ['gym', 'sport'], ['gym', 'sport']]);
 
     await items.delete(writerId, copies[0]!.id);
     expect(await repeats.fillDue()).toBe(0);

@@ -196,7 +196,7 @@ describeContract('shared-diaries', (context) => {
     await call('PATCH /api/entries/{id}/tasks', { as: carol, params: { id: memory }, json: { line: 1, checked: false }, status: 404, code: 'ENTRY_NOT_FOUND' });
 
     const usage = (await call('GET /api/entries/tags', { as: alice, status: 200 })).body as { tags: { tag: string; count: number; sharedCount: number }[] };
-    expect(usage.tags).toEqual(expect.arrayContaining([{ tag: 'kite', count: 0, sharedCount: 1 }]));
+    expect(usage.tags).toEqual(expect.arrayContaining([{ tag: 'kite', count: 0, sharedCount: 1, lifeItemCount: 0 }]));
     await call('PATCH /api/entries/tags/rename', { as: alice, json: { oldTag: 'kite', newTag: 'flight' }, status: 404, code: 'TAG_NOT_FOUND' });
     await call('DELETE /api/entries/tags', { as: alice, query: { tag: 'gratitude' }, status: 200 });
     const kept = (await call('GET /api/entries/by-date', { as: bob, query: { id: String(memory) }, status: 200 })).body as { entry: { tags: string[] } };

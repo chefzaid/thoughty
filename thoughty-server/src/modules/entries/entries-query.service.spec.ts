@@ -238,13 +238,13 @@ describe('EntriesQueryService', () => {
   it('lists user-scoped tag usage counts outside the recycle bin', async () => {
     entryRepository.query.mockResolvedValue([
       { tag: 'focus', count: '3', shared_count: '0' },
-      { tag: 'work', count: 1, shared_count: 0 },
+      { tag: 'work', count: 1, shared_count: 0, item_count: '2' },
     ]);
 
     await expect(service.getTagUsage(4)).resolves.toEqual({
       tags: [
-        { tag: 'focus', count: 3, sharedCount: 0 },
-        { tag: 'work', count: 1, sharedCount: 0 },
+        { tag: 'focus', count: 3, sharedCount: 0, lifeItemCount: 0 },
+        { tag: 'work', count: 1, sharedCount: 0, lifeItemCount: 2 },
       ],
     });
     expect(entryRepository.query).toHaveBeenCalledWith(
@@ -262,8 +262,8 @@ describe('EntriesQueryService', () => {
 
     await expect(service.getTagUsage(4)).resolves.toEqual({
       tags: [
-        { tag: 'kite', count: 1, sharedCount: 2 },
-        { tag: 'theirs', count: 0, sharedCount: 1 },
+        { tag: 'kite', count: 1, sharedCount: 2, lifeItemCount: 0 },
+        { tag: 'theirs', count: 0, sharedCount: 1, lifeItemCount: 0 },
       ],
     });
     const [sql, parameters] = entryRepository.query.mock.calls[0]!;

@@ -41,6 +41,10 @@ export class LifeLogItem {
   @Column({ name: 'repeat_until', type: 'date', nullable: true })
   repeatUntil: string | null;
 
+  /** The journal's tags it carries, each once (one tag concept across entries and logs). */
+  @Column({ type: 'text', array: true, default: () => "'{}'" })
+  tags: string[];
+
   /** `YYYY-MM-DD`, the day of the last copy added; null before the first. A copy deleted is not added again. */
   @Column({ name: 'repeated_on', type: 'date', nullable: true })
   repeatedOn: string | null;

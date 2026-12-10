@@ -66,25 +66,40 @@ export class EntriesQueryService {
   /**
    * The tags the tag manager lists: each with how many of the writer's own entries use it (`count`, which a rename or a
    * delete changes) and how many of the other members' entries of the diaries shared with them do (`sharedCount`, left
-   * alone by both, ADR 0026), never counting an entry the writer may not reach.
+   * alone by both, ADR 0026), never counting an entry the writer may not reach; and how many of the writer's Life
+   * tracking log items carry it (`lifeItemCount`, which a rename or a delete changes too), a tag only items carry
+   * included.
    */
   async getTagUsage(userId: number): Promise<TagUsageListResponseDto> {
     const { sharedDiaryIds } = await this.sharedDiaries.readScope(userId);
     const scope = sharedDiaryIds.length > 0 ? sharedListScopeSql('e', '$1', '$2') : 'e.user_id = $1';
-    const rows: Array<{ tag: string; count: number | string; shared_count: number | string }> = await this.entryRepository.query(
-      `SELECT t.tag AS tag,
-              COUNT(*) FILTER (WHERE e.user_id = $1)::int AS count,
-              COUNT(*) FILTER (WHERE e.user_id <> $1)::int AS shared_count
-         FROM entries e
-         CROSS JOIN LATERAL UNNEST(e.tags) AS t(tag)
-        WHERE ${scope} AND e.deleted_at IS NULL${hideLockedEntriesSql(userId)}
-        GROUP BY t.tag
-        ORDER BY t.tag`,
+    const rows: Array<{ tag: string; count: number | string; shared_count: number | string; item_count?: number | string }> = await this.entryRepository.query(
+      `WITH entry_tags AS (
+         SELECT t.tag AS tag,
+                COUNT(*) FILTER (WHERE e.user_id = $1)::int AS count,
+                COUNT(*) FILTER (WHERE e.user_id <> $1)::int AS shared_count
+           FROM entries e
+           CROSS JOIN LATERAL UNNEST(e.tags) AS t(tag)
+          WHERE ${scope} AND e.deleted_at IS NULL${hideLockedEntriesSql(userId)}
+          GROUP BY t.tag
+       ), item_tags AS (
+         SELECT t.tag AS tag, COUNT(*)::int AS item_count
+           FROM life_log_items i
+           JOIN life_logs l ON l.id = i.log_id
+           JOIN life_areas a ON a.id = l.area_id AND a.user_id = $1
+           CROSS JOIN LATERAL UNNEST(i.tags) AS t(tag)
+          GROUP BY t.tag
+       )
+       SELECT COALESCE(e.tag, i.tag) AS tag, COALESCE(e.count, 0) AS count, COALESCE(e.shared_count, 0) AS shared_count,
+              COALESCE(i.item_count, 0) AS item_count
+         FROM entry_tags e
+         FULL JOIN item_tags i ON i.tag = e.tag
+        ORDER BY 1`,
       sharedDiaryIds.length > 0 ? [userId, sharedDiaryIds] : [userId],
     );
 
     return {
-      tags: rows.map(({ tag, count, shared_count }) => ({ tag, count: Number(count), sharedCount: Number(shared_count) })),
+      tags: rows.map(({ tag, count, shared_count, item_count }) => ({ tag, count: Number(count), sharedCount: Number(shared_count), lifeItemCount: Number(item_count ?? 0) })),
     };
   }
 

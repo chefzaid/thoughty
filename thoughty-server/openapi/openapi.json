@@ -3730,7 +3730,8 @@
                     {
                       "tag": "reflection",
                       "count": 3,
-                      "sharedCount": 0
+                      "sharedCount": 0,
+                      "lifeItemCount": 0
                     }
                   ]
                 }
@@ -28423,6 +28424,9 @@
                       "endedOn": "2024-05-14",
                       "repeatEvery": null,
                       "repeatUntil": null,
+                      "tags": [
+                        "travel"
+                      ],
                       "values": [
                         {
                           "fieldId": 31,
@@ -28508,6 +28512,9 @@
                 "endedOn": "2019-03-01",
                 "repeatEvery": "month",
                 "repeatUntil": "2019-03-01",
+                "tags": [
+                  "travel"
+                ],
                 "values": [
                   {
                     "fieldId": 31,
@@ -28537,6 +28544,9 @@
                   "endedOn": "2024-05-14",
                   "repeatEvery": null,
                   "repeatUntil": null,
+                  "tags": [
+                    "travel"
+                  ],
                   "values": [
                     {
                       "fieldId": 31,
@@ -28654,6 +28664,9 @@
                 "endedOn": "2019-03-01",
                 "repeatEvery": "month",
                 "repeatUntil": "2019-03-01",
+                "tags": [
+                  "travel"
+                ],
                 "values": [
                   {
                     "fieldId": 31,
@@ -28683,6 +28696,9 @@
                   "endedOn": "2024-05-14",
                   "repeatEvery": null,
                   "repeatUntil": null,
+                  "tags": [
+                    "travel"
+                  ],
                   "values": [
                     {
                       "fieldId": 31,
@@ -38145,17 +38161,24 @@
             "type": "number",
             "description": "How many entries of the other members of the diaries shared with you use it; a rename or a delete leaves them alone (they are each member’s own tags), and an entry you may not reach is never counted",
             "example": 0
+          },
+          "lifeItemCount": {
+            "type": "number",
+            "description": "How many of your Life tracking log items carry the tag: a rename or a delete changes these too",
+            "example": 0
           }
         },
         "required": [
           "tag",
           "count",
-          "sharedCount"
+          "sharedCount",
+          "lifeItemCount"
         ],
         "example": {
           "tag": "reflection",
           "count": 3,
-          "sharedCount": 0
+          "sharedCount": 0,
+          "lifeItemCount": 0
         }
       },
       "TagUsageListResponseDto": {
@@ -38176,7 +38199,8 @@
             {
               "tag": "reflection",
               "count": 3,
-              "sharedCount": 0
+              "sharedCount": 0,
+              "lifeItemCount": 0
             }
           ]
         }
@@ -57957,6 +57981,16 @@
             "example": null,
             "description": "The last day a copy may fall on; null for no end"
           },
+          "tags": {
+            "example": [
+              "travel"
+            ],
+            "description": "The journal’s tags it carries",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "values": {
             "description": "The fields it fills, in the log’s order; a field left empty is not listed",
             "type": "array",
@@ -57984,6 +58018,7 @@
           "endedOn",
           "repeatEvery",
           "repeatUntil",
+          "tags",
           "values",
           "createdAt",
           "updatedAt"
@@ -57997,6 +58032,9 @@
           "endedOn": "2024-05-14",
           "repeatEvery": null,
           "repeatUntil": null,
+          "tags": [
+            "travel"
+          ],
           "values": [
             {
               "fieldId": 31,
@@ -58034,6 +58072,9 @@
               "endedOn": "2024-05-14",
               "repeatEvery": null,
               "repeatUntil": null,
+              "tags": [
+                "travel"
+              ],
               "values": [
                 {
                   "fieldId": 31,
@@ -58140,6 +58181,17 @@
             "example": "2019-03-01",
             "description": "The last day a copy may fall on (needs `repeatEvery`, not before `occurredOn`); null for no end"
           },
+          "tags": {
+            "maxItems": 20,
+            "example": [
+              "travel"
+            ],
+            "description": "The journal’s tags it carries: cleaned as an entry’s are (50 characters at most), each once; the list sent replaces the one it had",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "values": {
             "description": "Its fields’ values, one per field at most",
             "type": "array",
@@ -58158,6 +58210,9 @@
           "endedOn": "2019-03-01",
           "repeatEvery": "month",
           "repeatUntil": "2019-03-01",
+          "tags": [
+            "travel"
+          ],
           "values": [
             {
               "fieldId": 31,
@@ -58221,6 +58276,17 @@
             "example": "2019-03-01",
             "description": "The last day a copy may fall on (needs `repeatEvery`, not before `occurredOn`); null for no end"
           },
+          "tags": {
+            "maxItems": 20,
+            "example": [
+              "travel"
+            ],
+            "description": "The journal’s tags it carries: cleaned as an entry’s are (50 characters at most), each once; the list sent replaces the one it had",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "values": {
             "description": "Its fields’ values, one per field at most",
             "type": "array",
@@ -58236,6 +58302,9 @@
           "endedOn": "2019-03-01",
           "repeatEvery": "month",
           "repeatUntil": "2019-03-01",
+          "tags": [
+            "travel"
+          ],
           "values": [
             {
               "fieldId": 31,

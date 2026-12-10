@@ -27,6 +27,7 @@ const article: HelpArticle = {
         '**Restablecer** devuelve el color y la categoría de una etiqueta a como estaban. **Eliminar la etiqueta** quita la etiqueta de todas sus entradas, después de que confirmes. Las entradas se conservan.',
         'Para preparar una etiqueta antes de usarla, escríbela en **Etiqueta nueva** y pulsa **Añadir la etiqueta**.',
         'Con un diario compartido, cada etiqueta cuenta también las entradas de tus coautores. Cambiar el nombre de una etiqueta o eliminarla solo cambia tus propias entradas; una etiqueta que solo usan tus coautores es suya para renombrarla o eliminarla.',
+        'Con el Seguimiento vital activado, los elementos de tus registros llevan las mismas etiquetas: cada etiqueta los cuenta también, y cambiarle el nombre o eliminarla los cambia junto con tus entradas.',
       ],
       screenshot: {
         id: 'tags-page',
