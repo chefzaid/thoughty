@@ -7,7 +7,7 @@ import type { LifeLogSort } from './lifeLogSort';
  * not read back as a choice the panel offers is dropped.
  */
 
-export const LOG_VIEWS = ['table', 'cards', 'calendar', 'records', 'matrix'] as const;
+export const LOG_VIEWS = ['table', 'cards', 'calendar', 'timeline', 'records', 'matrix'] as const;
 export type LogView = (typeof LOG_VIEWS)[number];
 
 export interface LogViewSettings {

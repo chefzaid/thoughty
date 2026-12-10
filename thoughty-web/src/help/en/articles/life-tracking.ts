@@ -244,6 +244,7 @@ const article: HelpArticle = {
         'An item moves from **Wishlist** to **Planned**, **In progress** and **Done**, or is **Abandoned**. Show only your wishlist under **Show**, and group it by a choice, such as a region, under **Group by**, for a bucket list by region. Once a wish happens, change its status to Done and give it its day.',
         'Show the items as a **Table** or as **Cards**. Links open in a new tab.',
         'Show them on a **Calendar**, a month at a time, each item on every day it covered; press one to change it.',
+        'Or on a **Timeline**: a band for each year, each item a bar from its first day to its last.',
         'Under **Sort by**, put them newest or oldest first, by title, by status, or by any field: numbers and ratings highest first, words from A to Z, dates earliest first.',
         'Type in **Search** to keep the items whose title, words or choices hold every word you type, whatever the case and accents.',
         'Each log opens as you left it on this device: the same view, sort, status and grouping.',

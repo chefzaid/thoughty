@@ -246,6 +246,7 @@ const article: HelpArticle = {
         'Cuando hay elementos que rellenan un campo, su tipo no cambia; su nombre y sus opciones sí pueden cambiar, y renombrar una opción conserva los elementos que la eligieron.',
         'En lugar de empezar de cero, tras **Nuevo registro**, elige uno en **O empieza con un registro ya preparado** (escapadas, libros, películas, sesiones de entrenamiento, eventos, citas…) y pulsa **Añadir este registro**: llega con sus campos, en tu idioma, para cambiarlos como quieras.',
         'Muéstralos en un **Calendario**, un mes cada vez, cada elemento en cada uno de sus días; pulsa uno para cambiarlo.',
+        'O en una **Línea de tiempo**: una franja por año, cada elemento una barra desde su primer día hasta el último.',
         'En **Ordenar por**, ponlos de más recientes o más antiguos, por título, por estado o por cualquier campo: números y valoraciones de mayor a menor, palabras de la A a la Z, fechas de la más temprana.',
         'Escribe en **Buscar** para quedarte con los elementos cuyo título, palabras u opciones contienen cada palabra que escribes, sin importar mayúsculas ni acentos.',
         'Cada registro se abre como lo dejaste en este dispositivo: la misma vista, orden, estado y agrupación.',

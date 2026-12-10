@@ -246,6 +246,7 @@ const article: HelpArticle = {
         'Une fois qu’un champ est rempli par des éléments, son type ne change plus ; son nom et ses options peuvent encore changer, et renommer une option garde les éléments qui l’ont choisie.',
         'Plutôt que de partir de rien, après **Nouveau carnet**, choisissez-en un sous **Ou partez d’un carnet tout prêt** (séjours, livres, films, séances de sport, événements, rendez-vous…) et appuyez sur **Ajouter ce carnet** : il arrive avec ses champs, dans votre langue, à modifier comme vous voulez.',
         'Affichez-les sur un **Calendrier**, un mois à la fois, chaque élément sur chacun de ses jours ; appuyez sur l’un d’eux pour le modifier.',
+        'Ou sur une **Frise** : une bande par année, chaque élément une barre de son premier à son dernier jour.',
         'Sous **Trier par**, rangez-les des plus récents ou des plus anciens, par titre, par statut ou par n’importe quel champ : nombres et notes du plus haut, mots de A à Z, dates du plus tôt.',
         'Tapez dans **Rechercher** pour garder les éléments dont le titre, les mots ou les choix contiennent chaque mot tapé, sans tenir compte des majuscules ni des accents.',
         'Chaque carnet s’ouvre comme vous l’avez laissé sur cet appareil : même vue, même tri, même statut et même regroupement.',

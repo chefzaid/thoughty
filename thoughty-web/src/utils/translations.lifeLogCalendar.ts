@@ -44,7 +44,10 @@ export type LifeLogCalendarTranslationKey =
   | 'lifeLogItemTags'
   | 'lifeLogItemTagsPlaceholder'
   | 'lifeLogOnly'
-  | 'lifeLogOnlyAll';
+  | 'lifeLogOnlyAll'
+  | 'lifeLogViewTimeline'
+  | 'lifeLogTimelineUndated_one'
+  | 'lifeLogTimelineUndated_other';
 
 export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalendarTranslationKey, string>> = {
   en: {
@@ -91,6 +94,9 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogItemTagsPlaceholder: 'Add a tag',
     lifeLogOnly: 'Only',
     lifeLogOnlyAll: 'Every value',
+    lifeLogViewTimeline: 'Timeline',
+    lifeLogTimelineUndated_one: '{count} item has no day, so it is not on the timeline.',
+    lifeLogTimelineUndated_other: '{count} items have no day, so they are not on the timeline.',
   },
   fr: {
     lifeLogViewCalendar: 'Calendrier',
@@ -136,6 +142,9 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogItemTagsPlaceholder: 'Ajouter un tag',
     lifeLogOnly: 'Seulement',
     lifeLogOnlyAll: 'Toutes les valeurs',
+    lifeLogViewTimeline: 'Frise',
+    lifeLogTimelineUndated_one: '{count} élément n’a pas de jour : il n’est pas sur la frise.',
+    lifeLogTimelineUndated_other: '{count} éléments n’ont pas de jour : ils ne sont pas sur la frise.',
   },
   es: {
     lifeLogViewCalendar: 'Calendario',
@@ -181,5 +190,8 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogItemTagsPlaceholder: 'Añadir una etiqueta',
     lifeLogOnly: 'Solo',
     lifeLogOnlyAll: 'Todos los valores',
+    lifeLogViewTimeline: 'Línea de tiempo',
+    lifeLogTimelineUndated_one: '{count} elemento no tiene día, así que no está en la línea de tiempo.',
+    lifeLogTimelineUndated_other: '{count} elementos no tienen día, así que no están en la línea de tiempo.',
   },
 };

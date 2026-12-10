@@ -13,6 +13,7 @@ import { filterByField, filterFields, searchLogItems } from './lifeLogSearch';
 import { fieldSortWay, sortLogItems, type LifeLogSort } from './lifeLogSort';
 import LifeLogMatrixView from './LifeLogMatrixView';
 import LifeLogRecordsView from './LifeLogRecordsView';
+import LifeLogTimelineView from './LifeLogTimelineView';
 import { readLogView, saveLogView, type LogView } from './lifeLogViewSettings';
 import LifeLogSettings from './LifeLogSettings';
 import LifeLogTable from './LifeLogTable';
@@ -24,6 +25,7 @@ const VIEWS: readonly { view: LogView; key: string; icon: string }[] = [
   { view: 'table', key: 'lifeLogViewTable', icon: 'codicon-table' },
   { view: 'cards', key: 'lifeLogViewCards', icon: 'codicon-preview' },
   { view: 'calendar', key: 'lifeLogViewCalendar', icon: 'codicon-calendar' },
+  { view: 'timeline', key: 'lifeLogViewTimeline', icon: 'codicon-milestone' },
   { view: 'records', key: 'lifeLogViewRecords', icon: 'codicon-star-full' },
   { view: 'matrix', key: 'lifeLogViewMatrix', icon: 'codicon-graph' },
 ];
@@ -190,7 +192,7 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
                 </select>
               </label>
             )}
-            {view !== 'calendar' && view !== 'records' && (
+            {view !== 'calendar' && view !== 'records' && view !== 'timeline' && (
               <label className="life-field" htmlFor={`${id}-sort`}>
                 <span>{t('lifeLogSort')}</span>
                 <select id={`${id}-sort`} className="life-input" value={sort} onChange={(event) => setSort(event.target.value as LifeLogSort)}>
@@ -202,7 +204,7 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
                 </select>
               </label>
             )}
-            {choices.length > 0 && view !== 'calendar' && view !== 'records' && (
+            {choices.length > 0 && view !== 'calendar' && view !== 'records' && view !== 'timeline' && (
               <label className="life-field" htmlFor={`${id}-group`}>
                 <span>{t('lifeLogGroupBy')}</span>
                 <select id={`${id}-group`} className="life-input" value={groupBy} onChange={(event) => setGroupBy(event.target.value)}>
@@ -223,6 +225,7 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
       )}
       {items.data && view === 'table' && shown.length > 0 && <LifeLogTable {...viewProps} />}
       {items.data && view === 'cards' && shown.length > 0 && <LifeLogCards {...viewProps} />}
+      {items.data && view === 'timeline' && shown.length > 0 && <LifeLogTimelineView items={shown} language={language as Language} onEdit={viewProps.onEdit} t={t} />}
       {items.data && view === 'records' && shown.length > 0 && <LifeLogRecordsView log={log} items={shown} language={language as Language} t={t} />}
       {items.data && view === 'calendar' && shown.length > 0 && <LifeLogCalendarView items={shown} language={language as Language} onEdit={viewProps.onEdit} t={t} />}
 
