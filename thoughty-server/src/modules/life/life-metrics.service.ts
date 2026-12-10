@@ -336,9 +336,12 @@ export function storedDefinition(definition: LifeMetricDefinition): Pick<LifeMet
   };
 }
 
-/** Whether the check-in asks for a metric: as the writer chose, but never for a counter, a formula or a log metric, which work themselves out. */
+/** The types that work themselves out, which the check-in never asks for. */
+const WORKED_OUT_TYPES: readonly LifeMetricDefinition['type'][] = ['counter', 'formula', 'log', 'mood'];
+
+/** Whether the check-in asks for a metric: as the writer chose, but never for one that works itself out (a counter, a formula, a log or the journal's mood). */
 function asksInCheckIn(definition: LifeMetricDefinition, chosen: boolean): boolean {
-  return definition.type !== 'counter' && definition.type !== 'formula' && definition.type !== 'log' && chosen;
+  return !WORKED_OUT_TYPES.includes(definition.type) && chosen;
 }
 
 /** Refuses one more metric in a full area (`400 LIFE_METRIC_LIMIT_REACHED`), archived ones counted. */

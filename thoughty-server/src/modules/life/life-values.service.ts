@@ -31,7 +31,8 @@ const VALUE_COLUMNS = `v.number_value AS "numberValue", v.choice_value AS "choic
  * The values of the writer's metrics, one per metric and period (ADR 0029). A period without a row has no data; a row
  * holds a number (zero is a number), a choice's option or a text, or says the period does not apply. An archived
  * metric keeps its values as they are (`409 LIFE_METRIC_ARCHIVED`). A value may carry a marker typed after `|` in its cell. A counter's periods in which the writer wrote an
- * entry are counted from the entries, not typed (`409 LIFE_COUNTER_COUNTED`); its other periods take a count by hand, and
+ * entry are counted from the entries, not typed (`409 LIFE_COUNTER_COUNTED`), and a mood metric's periods with an entry with a
+ * mood are their moods' average (`409 LIFE_MOOD_RECORDED`); its other periods take a count by hand, and
  * so does a log metric outside the periods its log feeds (`409 LIFE_LOG_FED`). A formula is calculated from the others
  * in the browser (ADR 0031) and holds no value (`409 LIFE_FORMULA_CALCULATED`).
  */
@@ -77,6 +78,7 @@ export class LifeValuesService {
     const idsOf = (type: string) => metrics.filter((metric) => metric.type === type).map((metric) => metric.id);
     const worked = new Map([
       ...await this.counters.counts(userId, idsOf('counter')),
+      ...await this.counters.moods(userId, idsOf('mood')),
       ...await this.logFeeds.sums(userId, idsOf('log')),
     ]);
     const typed = rows.filter((row) => !worked.get(row.metricId)?.has(row.periodStart)).map(toLifeValueResponse);
@@ -124,6 +126,9 @@ export class LifeValuesService {
     }
     if (definition.type === 'counter' && await this.counters.isCounted(userId, metric.frequency, periodStart)) {
       throw apiError(ConflictException, 'LIFE_COUNTER_COUNTED');
+    }
+    if (definition.type === 'mood' && await this.counters.hasMood(userId, metric.frequency, periodStart)) {
+      throw apiError(ConflictException, 'LIFE_MOOD_RECORDED');
     }
     if (definition.type === 'log' && await this.logFeeds.isFed(userId, metric, periodStart)) {
       throw apiError(ConflictException, 'LIFE_LOG_FED');

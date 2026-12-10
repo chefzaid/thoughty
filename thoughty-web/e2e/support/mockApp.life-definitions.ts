@@ -41,6 +41,12 @@ export function definitionOf(draft: Partial<MetricDraft>, base?: Definition): De
       const valid = labels.length === 0 && !upsideDown && (minValue ?? 0) >= 0 && DURATION_UNITS.includes(unit);
       return valid ? { type, minValue, maxValue, unit, labels: [] } : null;
     }
+    case 'mood': {
+      // The journal's mood: 1 to 5, its words the moods', no unit
+      const other = (given: number | null | undefined, own: number) => given !== undefined && given !== null && given !== own;
+      if (other(draft.minValue, 1) || other(draft.maxValue, 5) || clean(draft.unit)) return null;
+      return { type, minValue: 1, maxValue: 5, unit: null, labels: labels.filter((label) => label.value >= 1 && label.value <= 5) };
+    }
     case 'counter':
       // Whole entries from zero, with no other range, unit or words
       if (labels.length > 0 || (draft.minValue ?? 0) !== 0 || (draft.maxValue ?? null) !== null || clean(draft.unit)) return null;

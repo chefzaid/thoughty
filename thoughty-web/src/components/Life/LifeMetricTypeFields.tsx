@@ -127,6 +127,7 @@ function LifeMetricTypeFields({ id, fields, preset, fixed, set, invalid, registe
           )}
         </fieldset>
       )}
+      {fields.type === 'mood' && <p className="life-muted">{t('lifeMoodHelp')}</p>}
       {fields.type === 'counter' && (
         <LifeCounterFields id={id} fields={fields} set={set} invalid={invalid('counter')} register={(element) => register('counter', element)} t={t} />
       )}

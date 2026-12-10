@@ -110,6 +110,28 @@ describePostgres('PostgreSQL Life ERP counters, item links and reflections', () 
     expect(downloaded?.values).toHaveLength(2);
   });
 
+  it('averages the journal’s moods in every period with one, takes values by hand in the others, and never asks in the check-in', async () => {
+    const area = await areas.create(writerId, { name: 'Life' });
+    await expectApiError(metrics.create(writerId, area.id, { name: 'Mood', type: 'mood', frequency: 'month', minValue: 0 }), BadRequestException, 'LIFE_METRIC_SCALE_INVALID');
+    const mood = await metrics.create(writerId, area.id, { name: 'Mood', type: 'mood', frequency: 'month' });
+    expect(mood).toMatchObject({ type: 'mood', minValue: 1, maxValue: 5, checkIn: false });
+    const moody = (date: string, value: number, userId = writerId) => dataSource.query("INSERT INTO entries (user_id, date, content, mood) VALUES ($1, $2, 'Text', $3)", [userId, date, value]);
+    await moody('2026-03-02', 4);
+    await moody('2026-03-20', 5);
+    await moody('2026-03-25', 2);
+    await entry(writerId, '2026-04-03');
+    await moody('2026-05-01', 3, otherId);
+
+    // March: the average of three moods; April: written in without a mood, so not worked out
+    expect(await countsOf(area.id, mood.id)).toEqual([['2026-03', 3.67, true]]);
+    await expectApiError(values.set(writerId, mood.id, '2026-03', { value: 1 }), ConflictException, 'LIFE_MOOD_RECORDED');
+    await values.set(writerId, mood.id, '2026-04', { value: 2 });
+    await expectApiError(values.set(writerId, mood.id, '2026-05', { value: 6 }), BadRequestException, 'LIFE_VALUE_OUT_OF_RANGE');
+    expect(await countsOf(area.id, mood.id)).toEqual([['2026-03', 3.67, true], ['2026-04', 2, false]]);
+    const daily = await metrics.create(writerId, area.id, { name: 'Daily mood', type: 'mood', frequency: 'day' });
+    expect((await countsOf(area.id, daily.id)).map(([period, value]) => [period, value])).toEqual([['2026-03-02', 4], ['2026-03-20', 5], ['2026-03-25', 2]]);
+  });
+
   it('follows a merge of people and stops counting a person deleted', async () => {
     const people = new PeopleService(dataSource.getRepository(Person));
     const marie = await person(writerId, 'Marie');

@@ -292,6 +292,7 @@ const article: HelpArticle = {
       paragraphs: [
         'Cada periodo en el que escribiste cuenta tus entradas con una de las etiquetas, que mencionan a una de las personas o a alguien de uno de los grupos, cero cuando ninguna lo hace. Estas cuentas se ven en gris en la cuadrícula y no se escriben; cuentan en las puntuaciones y los gráficos como cualquier valor.',
         'Un periodo sin ninguna entrada, como un año anterior a tu diario, toma una cuenta que escribes. Las entradas bloqueadas cuentan una vez desbloqueadas, y las cápsulas del tiempo selladas nunca. El repaso nunca pide un contador, y fusionar a dos personas mantiene sus contadores.',
+        'Para el ánimo de tu diario, elige mejor el tipo **Ánimo del diario**: cada periodo en el que anotaste un ánimo vale la media de los estados de ánimo de tus entradas, de Muy bajo (1) a Muy bueno (5), en gris como una cuenta; un periodo sin ánimo admite uno que escribes.',
       ],
     },
     {

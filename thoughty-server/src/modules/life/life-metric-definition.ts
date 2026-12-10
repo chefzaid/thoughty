@@ -53,6 +53,7 @@ export function definitionOf(metric: Pick<LifeMetric, 'type' | 'minValue' | 'max
  * - yes or no, how often and a trend have their fixed scale, and a text has none: none of them takes a range, a unit or words;
  * - a choice has 2 to 20 options, each a word with its own whole key from 1;
  * - a counter counts whole entries from zero, with no range, unit or words;
+ * - the journal's mood goes from 1 to 5, with words for its values and no unit;
  * - a formula is calculated (ADR 0031), and a log metric adds up its log's items: an optional unit, and no range or words.
  * A metric that changes type starts from that type's defaults for what the change does not give.
  */
@@ -97,6 +98,10 @@ export function resolveDefinition(
       if (minValue !== null || maxValue !== null) throw scaleInvalid('A formula or a log metric is calculated, with no range');
       if (labels.length > 0) throw scaleInvalid('Only a rating has words for its values, and a choice options');
       return { type, minValue: null, maxValue: null, unit, labels: [] };
+    case 'mood':
+      // The journal's mood: Very low (1) to Very good (5), with those words in the writer's language as its labels
+      assertNoRange(changes, LIFE_FIXED_SCALES.mood, 'The journal’s mood goes from 1 to 5, with no unit');
+      return { type, minValue: LIFE_FIXED_SCALES.mood.min, maxValue: LIFE_FIXED_SCALES.mood.max, unit: null, labels: checkLabels(labels, 1, 5) };
     case 'choice':
       assertNoRange(changes, null, 'A choice has options, not a range or a unit');
       return { type, minValue: null, maxValue: null, unit: null, labels: checkOptions(labels) };

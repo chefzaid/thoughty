@@ -47,6 +47,9 @@ function stateOf(columns: Omit<StoredState, 'metricId' | 'periodStart'> | null):
  * held before, so the change can be taken back by sending those back. A cell holding none of a value, a text and not
  * applicable leaves its period without data.
  */
+/** Why a worked-out period takes no value by hand, by the metric's type. */
+const WORKED_REFUSAL: Partial<Record<LifeMetric['type'], LifeValueRefusalCode>> = { log: 'LIFE_LOG_FED', mood: 'LIFE_MOOD_RECORDED' };
+
 @Injectable()
 export class LifeValueBatchService {
   constructor(
@@ -66,9 +69,10 @@ export class LifeValueBatchService {
       .getMany();
     const byId = new Map(metrics.map((metric) => [metric.id, metric]));
     const idsOf = (type: LifeMetric['type']) => metrics.filter((metric) => metric.type === type).map((metric) => metric.id);
-    // The periods a counter counts from the entries, or a log feeds, take no value by hand
+    // The periods a counter counts from the entries, a mood metric averages from them, or a log feeds, take no value by hand
     const worked = new Map([
       ...await this.counters.counts(userId, idsOf('counter')),
+      ...await this.counters.moods(userId, idsOf('mood')),
       ...await this.logFeeds.sums(userId, idsOf('log')),
     ]);
     const { weekStart } = await this.calendar.effective(userId);
@@ -108,7 +112,7 @@ export class LifeValueBatchService {
   private refusal(metric: LifeMetric, periodStart: string, worked: Map<number, Map<string, number>>, seen: Set<string>): LifeValueRefusalCode | null {
     if (metric.archivedAt !== null) return 'LIFE_METRIC_ARCHIVED';
     if (metric.type === 'formula') return 'LIFE_FORMULA_CALCULATED';
-    if (worked.get(metric.id)?.has(periodStart)) return metric.type === 'log' ? 'LIFE_LOG_FED' : 'LIFE_COUNTER_COUNTED';
+    if (worked.get(metric.id)?.has(periodStart)) return WORKED_REFUSAL[metric.type] ?? 'LIFE_COUNTER_COUNTED';
     if (seen.has(keyOf(metric.id, periodStart))) return 'VALIDATION_FAILED';
     return null;
   }

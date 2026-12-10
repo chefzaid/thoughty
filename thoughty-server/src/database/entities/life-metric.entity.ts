@@ -8,7 +8,7 @@ import { LifeSubArea } from './life-sub-area.entity';
  * (Never to Many), a trend (`--` to `++`), a text, a counter of the entries carrying a tag or mentioning someone, a formula calculated from
  * other metrics, and a metric fed by a log (its items counted, or a field of theirs summed, in each period).
  */
-export const LIFE_METRIC_TYPES = ['rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter', 'formula', 'log'] as const;
+export const LIFE_METRIC_TYPES = ['rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter', 'formula', 'log', 'mood'] as const;
 export type LifeMetricType = (typeof LIFE_METRIC_TYPES)[number];
 
 /** How often a metric is recorded: one value per day, week, month, quarter or year. */

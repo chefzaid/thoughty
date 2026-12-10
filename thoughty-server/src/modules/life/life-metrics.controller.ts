@@ -160,7 +160,7 @@ export class LifeMetricsController {
   @ApiResponse({ status: 200, description: 'The value recorded', type: LifeValueResponseDto })
   @ApiResponse({ status: 400, description: 'A period of another shape (`LIFE_PERIOD_INVALID`) or a value off the scale or range (`LIFE_VALUE_OUT_OF_RANGE`)' })
   @ApiResponse({ status: 404, description: METRIC_NOT_FOUND })
-  @ApiResponse({ status: 409, description: 'The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`), for a counter a period with entries (`LIFE_COUNTER_COUNTED`), or for a log metric a period its log feeds (`LIFE_LOG_FED`)' })
+  @ApiResponse({ status: 409, description: 'The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`), for a counter a period with entries (`LIFE_COUNTER_COUNTED`), for a mood metric a period with entries with a mood (`LIFE_MOOD_RECORDED`), or for a log metric a period its log feeds (`LIFE_LOG_FED`)' })
   setValue(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseIntPipe) id: number,

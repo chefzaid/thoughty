@@ -173,6 +173,7 @@ export const API_ERROR_MESSAGES = {
   LIFE_ENTRY_LINK_LIMIT_REACHED: 'Note limit reached for this value or entry',
   LIFE_COUNTER_SOURCE_REQUIRED: 'A counter counts the entries of at least one tag, person or group',
   LIFE_COUNTER_COUNTED: 'This period has entries: the counter counts them itself',
+  LIFE_MOOD_RECORDED: 'This period has entries with a mood: the mood metric averages them itself',
   LIFE_REFLECTION_LIMIT_REACHED: 'Reflection limit reached for this day',
   LIFE_REFLECTION_NOT_FOUND: 'Reflection not found',
   LIFE_FORMULA_INVALID: 'This formula cannot be calculated',

@@ -292,6 +292,7 @@ const article: HelpArticle = {
       paragraphs: [
         'Each period you wrote in counts your entries carrying one of the tags, mentioning one of the people or someone in one of the groups, zero when none does. These counts are shown greyed in the grid and cannot be typed over; they count in the scores and charts like any value.',
         'A period without any entry, such as a year before you kept a journal, takes a count you type. Locked entries count once you have unlocked them, and sealed time capsules never do. The check-in never asks for a counter, and merging two people keeps their counters counting.',
+        'For your journal’s mood, choose the type **Journal mood** instead: each period you recorded a mood in is the average of your entries’ moods, from Very low (1) to Very good (5), greyed like a count; a period without one takes a mood you type.',
       ],
     },
     {

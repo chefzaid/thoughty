@@ -224,7 +224,7 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
       id: nextId(life.metrics), areaId: area.id, subAreaId: draft.subAreaId ?? null, name: draft.name.trim(), helpText: clean(draft.helpText),
       frequency: draft.frequency, direction: draft.direction ?? 'higher', ...scaled.definition, scaleId: scaled.scaleId, ...dates,
       replacesMetricId: null, position: Math.max(-1, ...siblings.map((item) => item.position)) + 1, ...sources, formula: formula.formula, ...feed, ...rollup, ...plan,
-      checkIn: !['counter', 'formula', 'log'].includes(scaled.definition.type) && (draft.checkIn ?? true), scoreWeight: draft.scoreWeight ?? 1, archived: false,
+      checkIn: !['counter', 'formula', 'log', 'mood'].includes(scaled.definition.type) && (draft.checkIn ?? true), scoreWeight: draft.scoreWeight ?? 1, archived: false,
     };
     life.metrics.push(metric);
     await fulfillJson(route, metricOf(life, metric), { status: 201 });
@@ -316,7 +316,7 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
     ...rollup,
     ...plan,
   });
-  if (metric.type === 'counter' || metric.type === 'formula' || metric.type === 'log') metric.checkIn = false;
+  if (metric.type === 'counter' || metric.type === 'formula' || metric.type === 'log' || metric.type === 'mood') metric.checkIn = false;
   await fulfillJson(route, metricOf(life, metric));
 }
 

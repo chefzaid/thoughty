@@ -26265,7 +26265,7 @@
             }
           },
           "409": {
-            "description": "The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`), for a counter a period with entries (`LIFE_COUNTER_COUNTED`), or for a log metric a period its log feeds (`LIFE_LOG_FED`)",
+            "description": "The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`), for a counter a period with entries (`LIFE_COUNTER_COUNTED`), for a mood metric a period with entries with a mood (`LIFE_MOOD_RECORDED`), or for a log metric a period its log feeds (`LIFE_LOG_FED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -26273,7 +26273,7 @@
                 },
                 "example": {
                   "statusCode": 409,
-                  "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`), for a counter a period with entries (`LIFE_COUNTER_COUNTED`), or for a log metric a period its log feeds (`LIFE_LOG_FED`)",
+                  "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`), a formula calculated from others (`LIFE_FORMULA_CALCULATED`), for a counter a period with entries (`LIFE_COUNTER_COUNTED`), for a mood metric a period with entries with a mood (`LIFE_MOOD_RECORDED`), or for a log metric a period its log feeds (`LIFE_LOG_FED`)",
                   "error": "Conflict",
                   "code": "CONFLICT"
                 }
@@ -53745,7 +53745,8 @@
               "text",
               "counter",
               "formula",
-              "log"
+              "log",
+              "mood"
             ],
             "example": "rating"
           },
@@ -54553,7 +54554,8 @@
               "text",
               "counter",
               "formula",
-              "log"
+              "log",
+              "mood"
             ],
             "example": "rating"
           },
@@ -54904,7 +54906,8 @@
               "text",
               "counter",
               "formula",
-              "log"
+              "log",
+              "mood"
             ],
             "example": "rating"
           },
@@ -55169,7 +55172,8 @@
               "text",
               "counter",
               "formula",
-              "log"
+              "log",
+              "mood"
             ],
             "example": "rating"
           },
@@ -55705,6 +55709,7 @@
               "LIFE_METRIC_ARCHIVED",
               "LIFE_FORMULA_CALCULATED",
               "LIFE_COUNTER_COUNTED",
+              "LIFE_MOOD_RECORDED",
               "LIFE_LOG_FED",
               "LIFE_VALUE_OUT_OF_RANGE",
               "VALIDATION_FAILED"
@@ -56075,7 +56080,8 @@
               "text",
               "counter",
               "formula",
-              "log"
+              "log",
+              "mood"
             ],
             "example": "rating"
           },
@@ -57222,7 +57228,8 @@
               "trend",
               "text",
               "formula",
-              "log"
+              "log",
+              "mood"
             ],
             "example": "rating"
           },
@@ -63144,6 +63151,7 @@
           "LIFE_ENTRY_LINK_LIMIT_REACHED",
           "LIFE_COUNTER_SOURCE_REQUIRED",
           "LIFE_COUNTER_COUNTED",
+          "LIFE_MOOD_RECORDED",
           "LIFE_REFLECTION_LIMIT_REACHED",
           "LIFE_REFLECTION_NOT_FOUND",
           "LIFE_FORMULA_INVALID",

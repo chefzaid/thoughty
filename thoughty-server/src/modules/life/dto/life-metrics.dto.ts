@@ -16,10 +16,11 @@ import { isSet, optionalText, trim } from './life-text';
 import { areaTags, LIFE_AREA_TAG_LIMIT, LIFE_AREA_TAG_MAX_LENGTH, LifeAreaResponseDto, LifeSubAreaResponseDto } from './life-areas.dto';
 
 /**
- * The metric types (ADR 0029), a formula calculated from other metrics (ADR 0031) and a metric fed by a log among them.
+ * The metric types (ADR 0029), a formula calculated from other metrics (ADR 0031), a metric fed by a log and the
+ * journal's mood among them.
  */
 export const LIFE_METRIC_API_TYPES = [
-  'rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter', 'formula', 'log',
+  'rating', 'number', 'duration', 'boolean', 'choice', 'frequency', 'trend', 'text', 'counter', 'formula', 'log', 'mood',
 ] as const satisfies readonly LifeMetricType[];
 export type LifeMetricApiType = (typeof LIFE_METRIC_API_TYPES)[number];
 /** One value a day, a week (starting on Monday), a month, a quarter or a year. */
@@ -38,6 +39,8 @@ export const LIFE_FIXED_SCALES = {
   boolean: { min: 0, max: 1 },
   frequency: { min: 0, max: 4 },
   trend: { min: -2, max: 2 },
+  // The journal's mood check-in: very low (1) to very good (5)
+  mood: { min: 1, max: 5 },
 } as const satisfies Partial<Record<LifeMetricApiType, { min: number; max: number }>>;
 /** How many options a choice metric offers. */
 export const LIFE_CHOICE_OPTIONS = { min: 2, max: 20 } as const;

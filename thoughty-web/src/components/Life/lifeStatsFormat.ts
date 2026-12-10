@@ -84,7 +84,9 @@ export function averageText(metric: LifeMetric, average: number, words: LifeWord
 export function scoreText(metric: LifeMetric, value: number, words: LifeWords, language: Language, t: TranslationFunction): string {
   const text = lifeCellText(metric, { value, text: null, notApplicable: false }, words, lifeNumberFormat(language));
   const unit = metric.type === 'number' || metric.type === 'formula' || metric.type === 'log' ? unitText(metric, t) : null;
-  const label = metric.type === 'rating' ? metric.labels.find((each) => each.value === value)?.label : undefined;
+  // A rating's word for its value; the journal's mood's for the nearest mood, its values being averages
+  const scaled = metric.type === 'mood' ? Math.round(value) : value;
+  const label = metric.type === 'rating' || metric.type === 'mood' ? metric.labels.find((each) => each.value === scaled)?.label : undefined;
   return [unit ? `${text} ${unit}` : text, label].filter(Boolean).join(' · ');
 }
 

@@ -47,7 +47,7 @@ function rolledShape(metric: LifeMetric, rollup: LifeRollup): Pick<LifeMetric, '
   const none = { minValue: null, maxValue: null, labels: [], scaleId: null };
   if (rollup === 'count') return { ...none, type: 'number', unit: null };
   if (metric.type === 'duration') return { ...none, type: 'duration', unit: metric.unit };
-  const keepsScale = rollup !== 'sum' && (metric.type === 'rating' || (rollup !== 'average' && ['boolean', 'frequency', 'trend'].includes(metric.type)));
+  const keepsScale = rollup !== 'sum' && (metric.type === 'rating' || metric.type === 'mood' || (rollup !== 'average' && ['boolean', 'frequency', 'trend'].includes(metric.type)));
   if (keepsScale) return { type: metric.type, unit: null, minValue: metric.minValue, maxValue: metric.maxValue, labels: metric.labels, scaleId: metric.scaleId };
   return { ...none, type: 'number', unit: ['number', 'formula', 'log'].includes(metric.type) ? metric.unit : null };
 }

@@ -89,6 +89,10 @@ describe('lifeCells', () => {
     expect(lifeCellText(metric(), undefined, english, format)).toBe('');
     expect(lifeCellHint(skin, cell(2), english)).toBe('Much better');
     expect(lifeCellHint(metric(), cell(5), english)).toBe('Excellent');
+    // The journal's mood averages its entries' moods: its word is the nearest mood's
+    const mood = metric({ name: 'Mood', type: 'mood', minValue: 1, maxValue: 5, labels: [{ value: 3, label: 'Okay' }, { value: 4, label: 'Good' }] });
+    expect([lifeCellHint(mood, cell(3.67), english), lifeCellHint(mood, cell(3.2), english)]).toEqual(['Good', 'Okay']);
+    expect(takesWords(mood)).toBe(false);
     expect(lifeCellHint(gym, cell(1), english)).toBeNull();
     expect(lifeCellHint(metric(), undefined, english)).toBeNull();
   });

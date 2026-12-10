@@ -49,7 +49,7 @@ interface LifeMetricFormProps {
 const TYPES = Object.keys(LIFE_TYPE_KEYS) as MetricFields['type'][];
 const FREQUENCIES = Object.keys(FREQUENCY_KEYS) as MetricFields['frequency'][];
 /** The types that work their values out, which the check-in never asks for, with why. */
-const NO_CHECK_IN: Partial<Record<MetricFields['type'], string>> = { counter: 'lifeCounterNoCheckIn', formula: 'lifeFormulaNoCheckIn', log: 'lifeLogFeedNoCheckIn' };
+const NO_CHECK_IN: Partial<Record<MetricFields['type'], string>> = { counter: 'lifeCounterNoCheckIn', formula: 'lifeFormulaNoCheckIn', log: 'lifeLogFeedNoCheckIn', mood: 'lifeMoodNoCheckIn' };
 
 /**
  * A metric's settings: its name, type (a rating, a number, a duration, yes or no, a choice, how often, a trend, a text
@@ -77,7 +77,8 @@ function LifeMetricForm({ metric, redefine = false, subAreas, scales = [], eras 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const known = metric?.type === 'choice' ? metric.labels.map((option) => option.value) : [];
-    const checked = metricDraft(fields, known, scales, { metrics, self });
+    const moodLabels = [1, 2, 3, 4, 5].map((value) => ({ value, label: t(`moodLevel${value}`) }));
+    const checked = metricDraft(fields, known, scales, { metrics, self }, moodLabels);
     if ('problem' in checked) {
       setProblem(checked.problem);
       firstFieldOf.current[checked.problem.field]?.focus();

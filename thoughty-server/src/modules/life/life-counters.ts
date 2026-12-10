@@ -120,6 +120,44 @@ export class LifeCountersService {
     return counts;
   }
 
+  /**
+   * The worked-out periods of the writer's mood metrics (`metricIds`, already checked as theirs), by metric: each
+   * period's first day and the average, to two decimals, of the moods of its entries, for every period with one.
+   */
+  async moods(userId: number, metricIds: readonly number[]): Promise<Map<number, Map<string, number>>> {
+    const moods = new Map<number, Map<string, number>>();
+    if (metricIds.length === 0) return moods;
+    const { weekStart } = await this.calendar.effective(userId);
+    const rows = (await this.metricRepository.query(
+      `SELECT m.id AS "metricId", to_char(${entryPeriodSql('m.frequency', '$3')}, 'YYYY-MM-DD') AS "periodStart",
+              round(avg(e.mood), 2)::float AS average
+         FROM life_metrics m
+         JOIN entries e ON ${countedEntriesSql(userId)} AND e.mood IS NOT NULL
+        WHERE m.id = ANY($2::int[]) AND m.type = 'mood'
+        GROUP BY m.id, 2`,
+      [userId, metricIds, ISO_DAY_OF[weekStart]],
+    )) as { metricId: number; periodStart: string; average: number }[];
+    for (const row of rows) {
+      const own = moods.get(row.metricId) ?? new Map<string, number>();
+      own.set(row.periodStart, Number(row.average));
+      moods.set(row.metricId, own);
+    }
+    return moods;
+  }
+
+  /** Whether an entry of the period of `frequency` starting on `periodStart` has a mood, so a mood metric works it out. */
+  async hasMood(userId: number, frequency: LifeMetricFrequency, periodStart: string): Promise<boolean> {
+    const { weekStart } = await this.calendar.effective(userId);
+    const [{ recorded }] = (await this.metricRepository.query(
+      `SELECT EXISTS (
+         SELECT 1 FROM entries e
+          WHERE ${countedEntriesSql(userId)} AND e.mood IS NOT NULL AND ${entryPeriodSql('$2::text', '$4')} = $3::date
+       ) AS recorded`,
+      [userId, frequency, periodStart, ISO_DAY_OF[weekStart]],
+    )) as { recorded: boolean }[];
+    return recorded;
+  }
+
   /** Whether the writer wrote an entry in the period of `frequency` starting on `periodStart`, so a counter counts it. */
   async isCounted(userId: number, frequency: LifeMetricFrequency, periodStart: string): Promise<boolean> {
     const { weekStart } = await this.calendar.effective(userId);

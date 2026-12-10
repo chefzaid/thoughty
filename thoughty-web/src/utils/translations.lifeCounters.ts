@@ -6,6 +6,9 @@ import type { Language } from './translations';
  */
 export type LifeCountersTranslationKey =
   | 'lifeMetricTypeCounter'
+  | 'lifeMetricTypeMood'
+  | 'lifeMoodHelp'
+  | 'lifeMoodNoCheckIn'
   | 'lifeValueCount'
   | 'lifeCounterSourcesInvalid'
   | 'lifeCounterCounts'
@@ -63,6 +66,9 @@ export type LifeCountersTranslationKey =
 export const lifeCountersTranslations: Record<Language, Record<LifeCountersTranslationKey, string>> = {
   en: {
     lifeMetricTypeCounter: 'Counter of entries',
+    lifeMetricTypeMood: 'Journal mood',
+    lifeMoodHelp: 'Your journal’s mood: each period’s value is the average of the moods of its entries, from Very low (1) to Very good (5). A period without a mood takes one by hand.',
+    lifeMoodNoCheckIn: 'The check-in never asks for it: your entries’ moods give it.',
     lifeValueCount: 'A count is a whole number from 0.',
     lifeCounterSourcesInvalid: 'Choose what the counter counts: at least one tag, person or group, and at most 10 tags, 20 people and 5 groups.',
     lifeCounterCounts: 'What it counts',
@@ -119,6 +125,9 @@ export const lifeCountersTranslations: Record<Language, Record<LifeCountersTrans
   },
   fr: {
     lifeMetricTypeCounter: 'Compteur d’entrées',
+    lifeMetricTypeMood: 'Humeur du journal',
+    lifeMoodHelp: 'L’humeur de votre journal : la valeur de chaque période est la moyenne des humeurs de ses entrées, de Très basse (1) à Très bonne (5). Une période sans humeur en prend une à la main.',
+    lifeMoodNoCheckIn: 'Le point ne la demande jamais : les humeurs de vos entrées la donnent.',
     lifeValueCount: 'Un compte est un nombre entier à partir de 0.',
     lifeCounterSourcesInvalid: 'Choisissez ce que le compteur compte : au moins une étiquette, une personne ou un groupe, et au plus 10 étiquettes, 20 personnes et 5 groupes.',
     lifeCounterCounts: 'Ce qu’il compte',
@@ -175,6 +184,9 @@ export const lifeCountersTranslations: Record<Language, Record<LifeCountersTrans
   },
   es: {
     lifeMetricTypeCounter: 'Contador de entradas',
+    lifeMetricTypeMood: 'Ánimo del diario',
+    lifeMoodHelp: 'El ánimo de tu diario: el valor de cada periodo es la media de los estados de ánimo de sus entradas, de Muy bajo (1) a Muy bueno (5). Un periodo sin ánimo admite uno a mano.',
+    lifeMoodNoCheckIn: 'La revisión nunca la pide: la dan los estados de ánimo de tus entradas.',
     lifeValueCount: 'Una cuenta es un número entero desde 0.',
     lifeCounterSourcesInvalid: 'Elige lo que cuenta el contador: al menos una etiqueta, una persona o un grupo, y como mucho 10 etiquetas, 20 personas y 5 grupos.',
     lifeCounterCounts: 'Lo que cuenta',

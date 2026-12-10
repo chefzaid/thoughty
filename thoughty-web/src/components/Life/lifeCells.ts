@@ -230,12 +230,13 @@ function valueText(metric: LifeMetric, cell: LifeCellValue | undefined, words: L
 export function lifeCellHint(metric: LifeMetric, cell: LifeCellValue | undefined, words: LifeWords): string | null {
   if (cell?.value === null || cell?.value === undefined) return null;
   if (metric.type === 'trend') return words.trend[cell.value + 2] ?? null;
+  if (metric.type === 'mood') return metric.labels.find((label) => label.value === Math.round(cell.value!))?.label ?? null;
   if (metric.type !== 'rating') return null;
   return metric.labels.find((label) => label.value === cell.value)?.label ?? null;
 }
 
 /** Whether a cell takes words rather than a number: the keyboard it asks a phone for. */
-export const takesWords = (metric: Pick<LifeMetric, 'type'>): boolean => !['rating', 'number', 'duration', 'counter', 'formula', 'log'].includes(metric.type);
+export const takesWords = (metric: Pick<LifeMetric, 'type'>): boolean => !['rating', 'number', 'duration', 'counter', 'formula', 'log', 'mood'].includes(metric.type);
 
 /** The words a metric's cells take or show, as listed under its grid. */
 export function legendItems(metric: LifeMetric, words: LifeWords, format: (value: number) => string): string[] {

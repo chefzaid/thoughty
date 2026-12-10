@@ -98,4 +98,10 @@ describe('choiceOptions', () => {
     expect(choiceOptions([{ key: null, label: ' A ' }, { key: null, label: '' }, { key: 2, label: 'B' }], [7])).toEqual([{ value: 8, label: 'A' }, { value: 2, label: 'B' }]);
     expect(choiceOptions(Array.from({ length: 21 }, (_, index) => ({ key: null, label: `O${index}` })), [])).toBeNull();
   });
+
+  it('makes the journal’s mood a 1 to 5 scale with the moods’ words, never asked in the check-in', () => {
+    const fields = { ...metricFields(undefined, []), name: 'Mood', type: 'mood' as const, checkIn: true };
+    const words = [1, 2, 3, 4, 5].map((value) => ({ value, label: getTranslation('en', `moodLevel${value}`) }));
+    expect(metricDraft(fields, [], [], undefined, words)).toEqual({ draft: expect.objectContaining({ type: 'mood', minValue: 1, maxValue: 5, unit: null, labels: words, checkIn: false }) });
+  });
 });

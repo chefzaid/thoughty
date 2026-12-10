@@ -20,6 +20,7 @@ export const LIFE_TYPE_KEYS: Record<LifeMetric['type'], string> = {
   trend: 'lifeMetricTypeTrend',
   text: 'lifeMetricTypeText',
   counter: 'lifeMetricTypeCounter',
+  mood: 'lifeMetricTypeMood',
   formula: 'lifeMetricTypeFormula',
   log: 'lifeMetricTypeLog',
 };

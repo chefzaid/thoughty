@@ -60,8 +60,8 @@ function decimalsOf(value: number): number {
 export function checkLifeValue(metric: LifeMetric, value: number, format: (value: number) => string): LifeValueProblem | null {
   const { minValue: min, maxValue: max } = metric;
   if (!Number.isFinite(value) || Math.abs(value) > NUMBER_LIMIT) return { key: 'lifeValueTooLarge' };
-  if (metric.type === 'rating') {
-    // The API gives every rating its scale, 1 to 5 unless the writer chose another
+  if (metric.type === 'rating' || metric.type === 'mood') {
+    // The API gives every rating its scale, 1 to 5 unless the writer chose another, and the journal's mood 1 to 5
     const [low, high] = [min ?? 1, max ?? 5];
     return Number.isInteger(value) && value >= low && value <= high
       ? null

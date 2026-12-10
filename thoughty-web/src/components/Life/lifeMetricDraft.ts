@@ -194,13 +194,14 @@ function rangeOf(fields: MetricFields): { minValue: number | null; maxValue: num
 /**
  * The first field the writer must fix, or the draft the API takes. `known` holds the option keys a choice has had;
  * `scales` the writer's presets, one of which a rating may follow (its scale and words then come from the preset); a
- * formula reads among `formula`'s metrics.
+ * formula reads among `formula`'s metrics; the journal's mood takes `moodLabels`, the moods' words in the writer's language.
  */
 export function metricDraft(
   fields: MetricFields,
   known: readonly number[] = [],
   scales: readonly LifeScale[] = [],
   formula: FormulaContext = { metrics: [], self: null },
+  moodLabels: LifeMetricDraft['labels'] = [],
 ): { problem: MetricProblem } | { draft: LifeMetricDraft } {
   const name = fields.name.trim();
   if (!name) return { problem: { field: 'name', key: 'lifeMetricNameRequired' } };
@@ -247,6 +248,9 @@ export function metricDraft(
       const labels = choiceOptions(fields.options, known);
       return labels ? { draft: { ...common, ...none, labels } } : { problem: { field: 'options', key: 'lifeMetricOptionsInvalid' } };
     }
+    case 'mood':
+      // The journal's mood averages its entries' moods: the check-in never asks for it, and its words are the moods'
+      return { draft: { ...common, minValue: 1, maxValue: 5, unit: null, labels: moodLabels, checkIn: false } };
     case 'counter': {
       // A counter counts itself: the check-in never asks for it
       const sources = counterSources(fields);

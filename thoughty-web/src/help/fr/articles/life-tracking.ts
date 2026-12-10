@@ -292,6 +292,7 @@ const article: HelpArticle = {
       paragraphs: [
         'Chaque période où vous avez écrit compte vos entrées portant l’une des étiquettes, mentionnant l’une des personnes ou quelqu’un de l’un des groupes, zéro quand aucune ne le fait. Ces comptes s’affichent grisés dans la grille et ne se saisissent pas ; ils comptent dans les scores et les graphiques comme toute valeur.',
         'Une période sans aucune entrée, comme une année d’avant votre journal, prend un compte que vous saisissez. Les entrées verrouillées comptent une fois déverrouillées, et les capsules temporelles scellées jamais. Le point ne demande jamais un compteur, et fusionner deux personnes garde leurs compteurs.',
+        'Pour l’humeur de votre journal, choisissez plutôt le type **Humeur du journal** : chaque période où vous avez noté une humeur vaut la moyenne des humeurs de vos entrées, de Très basse (1) à Très bonne (5), grisée comme un compte ; une période sans humeur en prend une que vous saisissez.',
       ],
     },
     {

@@ -41,6 +41,7 @@ export type LifeApiErrorTranslationKey = Extract<
   | 'apiError_LIFE_ENTRY_LINK_LIMIT_REACHED'
   | 'apiError_LIFE_COUNTER_SOURCE_REQUIRED'
   | 'apiError_LIFE_COUNTER_COUNTED'
+  | 'apiError_LIFE_MOOD_RECORDED'
   | 'apiError_LIFE_REFLECTION_LIMIT_REACHED'
   | 'apiError_LIFE_REFLECTION_NOT_FOUND'
   | 'apiError_LIFE_FORMULA_INVALID'
@@ -105,6 +106,7 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_ENTRY_LINK_LIMIT_REACHED: 'A value holds at most 20 notes, and an entry is a note on 20 values at most.',
     apiError_LIFE_COUNTER_SOURCE_REQUIRED: 'A counter counts the entries of at least one tag, person or group.',
     apiError_LIFE_COUNTER_COUNTED: 'This period has entries: the counter counts them itself.',
+    apiError_LIFE_MOOD_RECORDED: 'This period has entries with a mood: the mood metric averages them itself.',
     apiError_LIFE_REFLECTION_LIMIT_REACHED: 'A day’s check-in keeps 20 reflections at most.',
     apiError_LIFE_REFLECTION_NOT_FOUND: 'This reflection no longer exists.',
     apiError_LIFE_FORMULA_INVALID: 'This formula cannot be calculated: check the metrics and functions it names.',
@@ -167,6 +169,7 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_ENTRY_LINK_LIMIT_REACHED: 'Une valeur a au plus 20 notes, et une entrée est une note sur 20 valeurs au plus.',
     apiError_LIFE_COUNTER_SOURCE_REQUIRED: 'Un compteur compte les entrées d’au moins une étiquette, une personne ou un groupe.',
     apiError_LIFE_COUNTER_COUNTED: 'Cette période a des entrées : le compteur les compte lui-même.',
+    apiError_LIFE_MOOD_RECORDED: 'Cette période a des entrées avec une humeur : l’indicateur d’humeur en fait lui-même la moyenne.',
     apiError_LIFE_REFLECTION_LIMIT_REACHED: 'Le point d’un jour garde au plus 20 réflexions.',
     apiError_LIFE_REFLECTION_NOT_FOUND: 'Cette réflexion n’existe plus.',
     apiError_LIFE_FORMULA_INVALID: 'Cette formule ne peut pas être calculée : vérifiez les indicateurs et les fonctions qu’elle nomme.',
@@ -229,6 +232,7 @@ export const lifeApiErrorsTranslations: Record<Language, Record<LifeApiErrorTran
     apiError_LIFE_ENTRY_LINK_LIMIT_REACHED: 'Un valor tiene como mucho 20 notas, y una entrada es nota de 20 valores como mucho.',
     apiError_LIFE_COUNTER_SOURCE_REQUIRED: 'Un contador cuenta las entradas de al menos una etiqueta, persona o grupo.',
     apiError_LIFE_COUNTER_COUNTED: 'Este periodo tiene entradas: el contador las cuenta solo.',
+    apiError_LIFE_MOOD_RECORDED: 'Este periodo tiene entradas con estado de ánimo: el indicador de ánimo hace la media solo.',
     apiError_LIFE_REFLECTION_LIMIT_REACHED: 'El repaso de un día guarda como mucho 20 reflexiones.',
     apiError_LIFE_REFLECTION_NOT_FOUND: 'Esta reflexión ya no existe.',
     apiError_LIFE_FORMULA_INVALID: 'Esta fórmula no se puede calcular: revisa los indicadores y las funciones que nombra.',

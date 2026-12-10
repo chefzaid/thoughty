@@ -29,6 +29,7 @@ export function heatScaleOf(metric: LifeMetric, recorded: readonly number[]): Li
   let scale: LifeHeatScale | null;
   switch (metric.type) {
     case 'rating':
+    case 'mood':
       scale = { low: metric.minValue ?? 1, high: metric.maxValue ?? 5 };
       break;
     case 'frequency':

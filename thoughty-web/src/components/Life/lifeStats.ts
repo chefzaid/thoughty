@@ -87,7 +87,7 @@ export const hasScores = (metric: Pick<LifeMetric, 'type'>): boolean => metric.t
 /** The types whose values are numbers to average: every one but a choice and a text. */
 export const hasAverage = (metric: Pick<LifeMetric, 'type'>): boolean => metric.type !== 'text' && metric.type !== 'choice';
 /** The types whose values are a scale's scores or words, so a share of periods at each one means something. */
-export const hasShares = (metric: Pick<LifeMetric, 'type'>): boolean => !['number', 'duration', 'counter', 'formula', 'log', 'text'].includes(metric.type);
+export const hasShares = (metric: Pick<LifeMetric, 'type'>): boolean => !['number', 'duration', 'counter', 'formula', 'log', 'text', 'mood'].includes(metric.type);
 
 /** Whether two metrics read the same values the same way: their type, frequency, range, unit and a choice's options. */
 export function sameScale(left: LifeMetric, right: LifeMetric): boolean {
