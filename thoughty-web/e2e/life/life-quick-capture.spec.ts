@@ -24,6 +24,8 @@ async function open(page: Page, language: 'en' | 'fr', names: { area: string; me
   await page.clock.setFixedTime(NOW);
   const app = await setupMockApp(page, { startAuthenticated: true, config: { language, theme: 'dark', lifeTracking: true }, life: life(names) });
   await page.goto('/journal');
+  // The shortcut is the app's once it has loaded, with its menu
+  await expect(page.getByRole('button', { name: language === 'fr' ? 'Capture rapide' : 'Quick capture' })).toBeVisible();
   await page.keyboard.press('Control+Shift+Space');
   return app;
 }

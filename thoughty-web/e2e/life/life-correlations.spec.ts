@@ -99,7 +99,7 @@ test.describe('Life tracking correlations', () => {
     await expect(table.getByRole('row')).toHaveCount(9);
     await expect(table.getByRole('row', { name: 'July 2025 2 2' })).toBeVisible();
 
-    await page.getByLabel('Compare').selectOption({ label: 'Your journal' });
+    await page.getByLabel('Compare', { exact: true }).selectOption({ label: 'Your journal' });
     const journal = page.getByRole('table', { name: 'Correlations in Your journal' });
     await expect(journal.getByRole('columnheader')).toHaveText(['Mood', 'Days written', 'Words written', 'Entries tagged work']);
     await expect(journal.getByRole('button', { name: /^Mood and Entries tagged work\. / })).toBeVisible();
