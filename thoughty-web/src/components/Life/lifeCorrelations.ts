@@ -109,8 +109,8 @@ function counted(span: LifeScoreSpan, counts: Iterable<readonly [string, number]
  * mood), its writing days and words, and the entries carrying each of its {@link TAG_SERIES} most used tags.
  */
 export function journalSeries(stats: StatsData, span: LifeScoreSpan, today: string): CorrelationSeries[] {
-  const days = Object.keys(stats.thoughtsPerDay).sort();
-  const first = journalFirstDay(stats);
+  const days = Object.keys(stats.thoughtsPerDay).sort((left, right) => left.localeCompare(right));
+  const first = days[0];
   if (!first) return [];
   const series: CorrelationSeries[] = [];
   const moods = new Map<string, { total: number; entries: number }>();
@@ -137,7 +137,8 @@ export function journalSeries(stats: StatsData, span: LifeScoreSpan, today: stri
 
 /** The day of the journal's first entry, or null without one. */
 export function journalFirstDay(stats: StatsData): string | null {
-  return Object.keys(stats.thoughtsPerDay).sort()[0] ?? null;
+  const days = Object.keys(stats.thoughtsPerDay).sort((left, right) => left.localeCompare(right));
+  return days[0] ?? null;
 }
 
 /**
@@ -235,5 +236,6 @@ export function strongestLinks(series: readonly CorrelationSeries[], limit: numb
       if (found && Math.abs(found.r) >= TOLD_STRENGTH) links.push({ ...found, x, y, lag });
     }
   });
-  return links.sort((left, right) => Math.abs(right.r) - Math.abs(left.r) || right.count - left.count).slice(0, limit);
+  links.sort((left, right) => Math.abs(right.r) - Math.abs(left.r) || right.count - left.count);
+  return links.slice(0, limit);
 }

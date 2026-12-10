@@ -22,7 +22,10 @@ const monthName = (slot: number, language: Language, month: 'long' | 'short') =>
 
 /** The bars of a series' seasons, on a scale with a little room around its averages. */
 function seasonsChart(seasons: readonly Season[], series: CorrelationSeries, name: string, span: SeasonSpan, language: Language, t: TranslationFunction): LifeChartData {
-  const label = (slot: number, short = false) => (span === 'month' ? monthName(slot, language, short ? 'short' : 'long') : t('lifeQuarterFull', { quarter: slot }));
+  const label = (slot: number, short = false) => {
+    if (span !== 'month') return t('lifeQuarterFull', { quarter: slot });
+    return monthName(slot, language, short ? 'short' : 'long');
+  };
   const averages = seasons.map((season) => season.average);
   const drawn = averages.filter((average): average is number => average !== null);
   const low = Math.min(0, ...drawn);

@@ -78,6 +78,111 @@ function drawLegend(ctx: CanvasRenderingContext2D, content: ChartImageContent, y
   });
 }
 
+/** Where a chart's periods and values go in the plot's box. */
+interface Placing {
+  readonly box: ReturnType<typeof plotBox>;
+  readonly step: number;
+  readonly xOf: (index: number) => number;
+  readonly yOf: (value: number) => number;
+}
+
+function placing(ctx: CanvasRenderingContext2D, content: ChartImageContent): Placing {
+  const { data } = content;
+  const box = plotBox(ctx, content);
+  const step = (box.right - box.left) / Math.max(1, data.periods.length);
+  return {
+    box,
+    step,
+    xOf: (index) => box.left + step * index + step / 2,
+    yOf: (value) => box.bottom - ((value - data.scale.low) / (data.scale.high - data.scale.low)) * (box.bottom - box.top),
+  };
+}
+
+/** The background in the card's gradient, and the title. */
+function drawFrame(ctx: CanvasRenderingContext2D, content: ChartImageContent) {
+  const { width, height } = CHART_IMAGE_SIZE;
+  const theme = CARD_THEMES[content.theme];
+  const gradient = ctx.createLinearGradient(0, 0, width, height);
+  theme.background.forEach((stop, index) => gradient.addColorStop(index / Math.max(1, theme.background.length - 1), stop));
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = theme.text;
+  ctx.font = font(700, TITLE_SIZE);
+  ctx.fillText(ellipsize(content.data.title, width - 2 * PADDING, (text) => ctx.measureText(text).width), PADDING, PADDING);
+}
+
+/** Each level's line across the plot, its value at the left. */
+function drawLevels(ctx: CanvasRenderingContext2D, content: ChartImageContent, { box, yOf }: Placing) {
+  const theme = CARD_THEMES[content.theme];
+  ctx.font = font(500, LABEL_SIZE);
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'right';
+  ctx.strokeStyle = theme.muted;
+  ctx.lineWidth = 0.5;
+  for (const level of content.data.levels) {
+    const y = yOf(level);
+    ctx.fillStyle = theme.muted;
+    ctx.fillText(content.data.formatLevel(level), box.left - 10, y);
+    ctx.beginPath();
+    ctx.moveTo(box.left, y);
+    ctx.lineTo(box.right, y);
+    ctx.stroke();
+  }
+}
+
+/** Each series as bars side by side in each period, standing on zero when the scale holds it. */
+function drawBars(ctx: CanvasRenderingContext2D, content: ChartImageContent, { step, xOf, yOf }: Placing) {
+  const { data } = content;
+  const baseline = yOf(data.scale.low <= 0 && data.scale.high >= 0 ? 0 : data.scale.low);
+  const barWidth = (step * 0.8) / Math.max(1, data.series.length);
+  data.series.forEach((line, index) => {
+    ctx.fillStyle = colorOf(content.theme, index);
+    line.values.forEach((value, at) => {
+      if (value === null) return;
+      ctx.fillRect(xOf(at) - step * 0.4 + barWidth * index, Math.min(yOf(value), baseline), barWidth, Math.max(1, Math.abs(yOf(value) - baseline)));
+    });
+  });
+}
+
+/** Each series as a line with its own colour and dashes. */
+function drawLines(ctx: CanvasRenderingContext2D, content: ChartImageContent, { xOf, yOf }: Placing) {
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  content.data.series.forEach((line, index) => {
+    ctx.strokeStyle = colorOf(content.theme, index);
+    ctx.setLineDash([...DASHES[index % DASHES.length]!]);
+    strokeRuns(ctx, line.values.map((value, at) => (value === null ? null : { x: xOf(at), y: yOf(value) })));
+    ctx.setLineDash([]);
+  });
+}
+
+/** The periods' labels under the plot, each shortened to its share of the width. */
+function drawTicks(ctx: CanvasRenderingContext2D, content: ChartImageContent, { box, xOf }: Placing) {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = CARD_THEMES[content.theme].muted;
+  ctx.font = font(500, LABEL_SIZE);
+  const tickWidth = (box.right - box.left) / Math.max(1, content.data.ticks.length);
+  for (const tick of content.data.ticks) {
+    ctx.fillText(ellipsize(tick.label, tickWidth - 4, (text) => ctx.measureText(text).width), xOf(tick.index), box.bottom + 8);
+  }
+}
+
+/** The brand's name at the bottom right, the logo before it. */
+function drawMark(ctx: CanvasRenderingContext2D, content: ChartImageContent, logo: CanvasImageSource | null) {
+  const { width, height } = CHART_IMAGE_SIZE;
+  const middle = height - PADDING - LOGO_SIZE / 2;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = CARD_THEMES[content.theme].text;
+  ctx.font = font(700, MARK_SIZE);
+  const right = width - PADDING;
+  ctx.fillText(content.markLabel, right, middle);
+  if (logo) ctx.drawImage(logo, right - ctx.measureText(content.markLabel).width - 8 - LOGO_SIZE, middle - LOGO_SIZE / 2, LOGO_SIZE, LOGO_SIZE);
+}
+
 /**
  * Draws the chart on `canvas` at the picture's size; false when the browser gives no 2D context. The `logo` (the app's
  * mark) goes before the brand's name when the mark is shown.
@@ -88,82 +193,15 @@ export function drawChartImage(canvas: HTMLCanvasElement, content: ChartImageCon
   canvas.height = height * CARD_SCALE;
   const ctx = canvas.getContext('2d');
   if (!ctx) return false;
-  const theme = CARD_THEMES[content.theme];
-  const { data } = content;
   ctx.setTransform(CARD_SCALE, 0, 0, CARD_SCALE, 0, 0);
-
-  const gradient = ctx.createLinearGradient(0, 0, width, height);
-  theme.background.forEach((stop, index) => gradient.addColorStop(index / Math.max(1, theme.background.length - 1), stop));
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.textBaseline = 'top';
-  ctx.textAlign = 'left';
-  ctx.fillStyle = theme.text;
-  ctx.font = font(700, TITLE_SIZE);
-  ctx.fillText(ellipsize(data.title, width - 2 * PADDING, (text) => ctx.measureText(text).width), PADDING, PADDING);
-
-  const box = plotBox(ctx, content);
-  const step = (box.right - box.left) / Math.max(1, data.periods.length);
-  const xOf = (index: number) => box.left + step * index + step / 2;
-  const yOf = (value: number) => box.bottom - ((value - data.scale.low) / (data.scale.high - data.scale.low)) * (box.bottom - box.top);
-
-  ctx.font = font(500, LABEL_SIZE);
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'right';
-  ctx.strokeStyle = theme.muted;
-  ctx.lineWidth = 0.5;
-  for (const level of data.levels) {
-    const y = yOf(level);
-    ctx.fillStyle = theme.muted;
-    ctx.fillText(data.formatLevel(level), box.left - 10, y);
-    ctx.beginPath();
-    ctx.moveTo(box.left, y);
-    ctx.lineTo(box.right, y);
-    ctx.stroke();
-  }
-
-  ctx.lineWidth = 2.5;
-  ctx.lineJoin = 'round';
-  const baseline = yOf(data.scale.low <= 0 && data.scale.high >= 0 ? 0 : data.scale.low);
-  const barWidth = (step * 0.8) / Math.max(1, data.series.length);
-  data.series.forEach((line, index) => {
-    ctx.strokeStyle = colorOf(content.theme, index);
-    ctx.fillStyle = colorOf(content.theme, index);
-    if (content.kind === 'bar') {
-      line.values.forEach((value, at) => {
-        if (value === null) return;
-        const top = Math.min(yOf(value), baseline);
-        ctx.fillRect(xOf(at) - step * 0.4 + barWidth * index, top, barWidth, Math.max(1, Math.abs(yOf(value) - baseline)));
-      });
-      return;
-    }
-    ctx.setLineDash([...DASHES[index % DASHES.length]!]);
-    strokeRuns(ctx, line.values.map((value, at) => (value === null ? null : { x: xOf(at), y: yOf(value) })));
-    ctx.setLineDash([]);
-  });
-
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  ctx.fillStyle = theme.muted;
-  ctx.font = font(500, LABEL_SIZE);
-  const tickWidth = (box.right - box.left) / Math.max(1, data.ticks.length);
-  for (const tick of data.ticks) {
-    ctx.fillText(ellipsize(tick.label, tickWidth - 4, (text) => ctx.measureText(text).width), xOf(tick.index), box.bottom + 8);
-  }
-
-  drawLegend(ctx, content, box.bottom + LABEL_SIZE + 26);
-
-  if (content.showMark) {
-    const middle = height - PADDING - LOGO_SIZE / 2;
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = theme.text;
-    ctx.font = font(700, MARK_SIZE);
-    const right = width - PADDING;
-    ctx.fillText(content.markLabel, right, middle);
-    if (logo) ctx.drawImage(logo, right - ctx.measureText(content.markLabel).width - 8 - LOGO_SIZE, middle - LOGO_SIZE / 2, LOGO_SIZE, LOGO_SIZE);
-  }
+  drawFrame(ctx, content);
+  const place = placing(ctx, content);
+  drawLevels(ctx, content, place);
+  if (content.kind === 'bar') drawBars(ctx, content, place);
+  else drawLines(ctx, content, place);
+  drawTicks(ctx, content, place);
+  drawLegend(ctx, content, place.box.bottom + LABEL_SIZE + 26);
+  if (content.showMark) drawMark(ctx, content, logo);
   return true;
 }
 
