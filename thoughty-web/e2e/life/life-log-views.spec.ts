@@ -31,14 +31,14 @@ function life(): MockLifeOptions {
 
 async function openLogs(page: Page, language: 'en' | 'fr') {
   await page.clock.setFixedTime(NOW);
-  await setupMockApp(page, { startAuthenticated: true, config: { language, theme: 'dark', lifeTracking: true }, life: life() });
+  const app = await setupMockApp(page, { startAuthenticated: true, config: { language, theme: 'dark', lifeTracking: true }, life: life() });
   await page.goto('/life/1');
-  return page.getByRole('region', { name: language === 'en' ? 'Logs' : 'Carnets' });
+  return { app, logs: page.getByRole('region', { name: language === 'en' ? 'Logs' : 'Carnets' }) };
 }
 
 test.describe('Life tracking log views', () => {
   test('shows a month on a calendar, sorts by a field and makes an item repeat, in English', async ({ page }) => {
-    const logs = await openLogs(page, 'en');
+    const { app, logs } = await openLogs(page, 'en');
     await logs.getByRole('button', { name: 'Calendar' }).click();
     const june = logs.getByRole('table', { name: 'June 2026' });
     await expect(june.getByRole('cell', { name: 'Tuesday, June 2' }).getByRole('button', { name: 'Climbing' })).toBeVisible();
@@ -74,12 +74,17 @@ test.describe('Life tracking log views', () => {
     await logs.getByRole('button', { name: 'Edit Yoga' }).click();
     const form = logs.getByRole('group', { name: 'Change Yoga' });
     await form.getByLabel('Repeats').selectOption({ label: 'Every month' });
+    const tag = form.getByRole('combobox', { name: 'Add a tag' });
+    await tag.fill('flow');
+    await tag.press('Enter');
     await form.getByRole('button', { name: 'Save' }).click();
     await expect(logs.getByRole('table').getByRole('row', { name: /Yoga/ })).toContainText('Every month');
+    await expect(logs.getByRole('table').getByRole('row', { name: /Yoga/ })).toContainText('#flow');
+    expect(app.state.life.logItems.find((item) => item.id === 121)?.tags).toEqual(['flow']);
   });
 
   test('names the calendar, the sorting and the repeat in French', async ({ page }) => {
-    const logs = await openLogs(page, 'fr');
+    const { logs } = await openLogs(page, 'fr');
     await logs.getByRole('button', { name: 'Calendrier' }).click();
     await expect(logs.getByRole('table', { name: 'juin 2026' })).toBeVisible();
     await logs.getByRole('button', { name: 'Tableau' }).click();
