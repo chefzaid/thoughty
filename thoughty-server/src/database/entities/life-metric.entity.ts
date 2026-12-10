@@ -76,6 +76,10 @@ export class LifeMetric {
   maxValue: string | null;
 
   /** A number's unit (kg, km), or the unit of time a duration counts in (`hours`); null for the other types. */
+  /** A rating's step, the gap between two values of its scale (0.5 for halves); null for whole steps. */
+  @Column({ type: 'numeric', precision: 10, scale: 4, nullable: true })
+  step: string | null;
+
   @Column({ type: 'varchar', length: 20, nullable: true })
   unit: string | null;
 

@@ -63,9 +63,12 @@ export function checkLifeValue(metric: LifeMetric, value: number, format: (value
   if (metric.type === 'rating' || metric.type === 'mood') {
     // The API gives every rating its scale, 1 to 5 unless the writer chose another, and the journal's mood 1 to 5
     const [low, high] = [min ?? 1, max ?? 5];
-    return Number.isInteger(value) && value >= low && value <= high
-      ? null
-      : { key: 'lifeValueRatingRange', params: { min: format(low), max: format(high) } };
+    const step = metric.type === 'rating' ? metric.step ?? 1 : 1;
+    const onStep = Number.isInteger(Number(((value - low) / step).toFixed(6)));
+    if (onStep && value >= low && value <= high) return null;
+    return step === 1
+      ? { key: 'lifeValueRatingRange', params: { min: format(low), max: format(high) } }
+      : { key: 'lifeValueRatingStep', params: { min: format(low), max: format(high), step: format(step) } };
   }
   // A counter counts whole entries, from zero
   if (metric.type === 'counter' && (!Number.isInteger(value) || value < 0)) return { key: 'lifeValueCount' };

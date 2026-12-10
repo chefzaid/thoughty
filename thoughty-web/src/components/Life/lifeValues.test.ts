@@ -5,7 +5,7 @@ import { checkLifeValue, lifeCellKey, lifeNumberFormat, parseLifeValue } from '.
 
 const rating: LifeMetric = {
   id: 6, areaId: 1, subAreaId: null, name: 'Happiness', helpText: null, type: 'rating', frequency: 'month', direction: 'higher',
-  minValue: 1, maxValue: 5, unit: null, labels: [{ value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null, replacedByMetricId: null, position: 0, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, rollup: null, logId: null, logFieldId: null, target: null, habit: false, plannedDays: [], scoreWeight: 1, archived: false, valueCount: 0,
+  minValue: 1, maxValue: 5, step: null, unit: null, labels: [{ value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null, replacedByMetricId: null, position: 0, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, rollup: null, logId: null, logFieldId: null, target: null, habit: false, plannedDays: [], scoreWeight: 1, archived: false, valueCount: 0,
 };
 const weight: LifeMetric = { ...rating, id: 7, name: 'Weight', type: 'number', minValue: 0, maxValue: null, unit: 'kg', labels: [] };
 const format = lifeNumberFormat('en');
@@ -35,6 +35,10 @@ describe('lifeValues', () => {
     expect(checkLifeValue(rating, 4, format)).toBeNull();
     expect(checkLifeValue(rating, 4.5, format)).toEqual({ key: 'lifeValueRatingRange', params: { min: '1', max: '5' } });
     expect(checkLifeValue(rating, 6, format)).toEqual({ key: 'lifeValueRatingRange', params: { min: '1', max: '5' } });
+    // A rating by halves takes its half values, and says its step when refused
+    const halves = { ...rating, minValue: 1, maxValue: 10, step: 0.5 };
+    expect(checkLifeValue(halves, 7.5, format)).toBeNull();
+    expect(checkLifeValue(halves, 7.25, format)).toEqual({ key: 'lifeValueRatingStep', params: { min: '1', max: '10', step: '0.5' } });
     expect(checkLifeValue({ ...rating, minValue: null, maxValue: null }, 0, format)).toEqual({ key: 'lifeValueRatingRange', params: { min: '1', max: '5' } });
     expect(checkLifeValue(weight, 72.25, format)).toBeNull();
     expect(checkLifeValue(weight, -1, format)).toEqual({ key: 'lifeValueAtLeast', params: { min: '0' } });

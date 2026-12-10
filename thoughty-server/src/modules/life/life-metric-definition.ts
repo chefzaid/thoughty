@@ -19,9 +19,11 @@ export interface LifeMetricDefinition {
   maxValue: number | null;
   unit: string | null;
   labels: LifeMetricLabel[];
+  /** A rating's step when it is not 1 (0.5 for halves); null or left out for whole steps. */
+  step?: number | null;
 }
 
-type DefinitionChanges = Pick<UpdateLifeMetricDto, 'type' | 'minValue' | 'maxValue' | 'unit' | 'labels'>;
+type DefinitionChanges = Pick<UpdateLifeMetricDto, 'type' | 'minValue' | 'maxValue' | 'unit' | 'labels' | 'step'>;
 
 const scaleInvalid = (message: string) => apiError(BadRequestException, 'LIFE_METRIC_SCALE_INVALID', message);
 
@@ -34,13 +36,15 @@ export function numberOf(stored: string | null): number | null {
 }
 
 /** The definition a metric has now. */
-export function definitionOf(metric: Pick<LifeMetric, 'type' | 'minValue' | 'maxValue' | 'unit' | 'labels'>): LifeMetricDefinition {
+export function definitionOf(metric: Pick<LifeMetric, 'type' | 'minValue' | 'maxValue' | 'unit' | 'labels'> & Partial<Pick<LifeMetric, 'step'>>): LifeMetricDefinition {
   return {
     type: metric.type,
     minValue: numberOf(metric.minValue),
     maxValue: numberOf(metric.maxValue),
     unit: metric.unit,
     labels: metric.labels ?? [],
+    // A rating's step only when it has one, whole steps being the rule
+    ...(metric.step ? { step: Number(metric.step) } : {}),
   };
 }
 
@@ -75,6 +79,7 @@ export function resolveDefinition(
         pick(changes.minValue, base?.minValue ?? null, DEFAULT_RATING_SCALE.min),
         pick(changes.maxValue, base?.maxValue ?? null, DEFAULT_RATING_SCALE.max),
         labels,
+        pick(changes.step, base?.step ?? null, null),
       );
     case 'number':
     case 'duration': {
@@ -114,15 +119,26 @@ export function resolveDefinition(
   }
 }
 
-/** A rating's whole scale and its words, checked as a rating metric's are; a scale preset's too. */
-export function ratingDefinition(minValue: number | null, maxValue: number | null, labels: LifeMetricLabel[]): LifeMetricDefinition {
+/** How many steps of `step` go from `low` to `value`: a whole number when the value is on the scale. */
+const stepsTo = (low: number, value: number, step: number) => Number(((value - low) / step).toFixed(6));
+
+/**
+ * A rating's whole scale, its step and its words, checked as a rating metric's are (a scale preset's too, without a
+ * step): whole lowest and highest values, at most 100 steps between them, the step (1 unless given) going from one to
+ * the other, and words only for the scale's values.
+ */
+export function ratingDefinition(minValue: number | null, maxValue: number | null, labels: LifeMetricLabel[], step: number | null = null): LifeMetricDefinition {
   if (minValue === null || maxValue === null || !Number.isInteger(minValue) || !Number.isInteger(maxValue)) {
     throw scaleInvalid('A rating’s scale needs whole numbers for its lowest and highest values');
   }
-  if (minValue >= maxValue || maxValue - minValue > MAX_RATING_SCALE_SPAN) {
-    throw scaleInvalid(`A rating’s scale goes up from its lowest value, by ${MAX_RATING_SCALE_SPAN} at most`);
+  const gap = step === null || step === 1 ? 1 : step;
+  const steps = stepsTo(minValue, maxValue, gap);
+  if (!(gap > 0) || minValue >= maxValue || !Number.isInteger(steps) || steps > MAX_RATING_SCALE_SPAN) {
+    throw scaleInvalid(`A rating’s scale goes up from its lowest value to its highest in ${MAX_RATING_SCALE_SPAN} steps at most`);
   }
-  return { type: 'rating', minValue, maxValue, unit: null, labels: checkLabels(labels, minValue, maxValue) };
+  const off = labels.find((label) => !Number.isInteger(stepsTo(minValue, label.value, gap)));
+  if (off) throw scaleInvalid('A rating has words only for the values of its scale');
+  return { type: 'rating', minValue, maxValue, unit: null, labels: checkLabels(labels, minValue, maxValue), ...(gap === 1 ? {} : { step: gap }) };
 }
 
 /** A type with a fixed scale or none refuses another range, and any unit; its own scale, or none, may be given back. */
@@ -162,7 +178,7 @@ function checkOptions(options: LifeMetricLabel[]): LifeMetricLabel[] {
  * number's or a duration's range, or one of a choice's option keys; a log metric any number, for a period its log does
  * not feed. A text metric takes no number, and a formula none typed (it is calculated).
  */
-export function valueFits(definition: Pick<LifeMetricDefinition, 'type' | 'minValue' | 'maxValue' | 'labels'>, value: number): boolean {
+export function valueFits(definition: Pick<LifeMetricDefinition, 'type' | 'minValue' | 'maxValue' | 'labels' | 'step'>, value: number): boolean {
   if (!Number.isFinite(value) || Number(value.toFixed(6)) !== value) return false;
   switch (definition.type) {
     case 'text':
@@ -173,6 +189,10 @@ export function valueFits(definition: Pick<LifeMetricDefinition, 'type' | 'minVa
     case 'number':
     case 'duration':
     case 'log':
+      break;
+    case 'rating':
+      // On the scale: a whole number of steps from its lowest value
+      if (!Number.isInteger(stepsTo(definition.minValue ?? 1, value, definition.step ?? 1))) return false;
       break;
     default:
       if (!Number.isInteger(value)) return false;

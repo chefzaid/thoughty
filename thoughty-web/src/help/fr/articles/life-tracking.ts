@@ -73,7 +73,7 @@ const article: HelpArticle = {
       heading: 'Choisir ce que vous suivez',
       steps: [
         'Ouvrez un domaine et appuyez sur **Ajouter un indicateur**.',
-        'Choisissez son **Type** : une **Note**, sur une échelle de 1 à 5 sauf si vous en choisissez une autre, avec un libellé par note si vous le souhaitez ; un **Nombre**, avec une **Unité** et des valeurs minimale et maximale facultatives ; une **Durée**, **Compté en** minutes, heures, jours, semaines, mois ou années ; **Oui ou non** ; un **Choix** parmi des **Options** que vous écrivez ; une **Fréquence**, de Jamais à Beaucoup ; une **Tendance**, de `--` (bien moins bien qu’avant) à `++` (bien mieux) ; ou un **Texte**, quelques mots pour chaque période.',
+        'Choisissez son **Type** : une **Note**, sur une échelle de 1 à 5 sauf si vous en choisissez une autre, par pas de 1 ou d’un autre comme 0,5 pour des demis, avec un libellé par note entière si vous le souhaitez ; un **Nombre**, avec une **Unité** et des valeurs minimale et maximale facultatives ; une **Durée**, **Compté en** minutes, heures, jours, semaines, mois ou années ; **Oui ou non** ; un **Choix** parmi des **Options** que vous écrivez ; une **Fréquence**, de Jamais à Beaucoup ; une **Tendance**, de `--` (bien moins bien qu’avant) à `++` (bien mieux) ; ou un **Texte**, quelques mots pour chaque période.',
         'Choisissez s’il est **Quotidien**, **Hebdomadaire**, **Mensuel**, **Trimestriel** ou **Annuel**, dans quel sens c’est mieux, et écrivez une **Aide (facultative)** qui dit ce que veut dire chaque valeur.',
         'Appuyez sur **Ajouter l’indicateur**.',
       ],

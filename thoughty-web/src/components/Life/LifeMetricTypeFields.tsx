@@ -46,10 +46,11 @@ const TYPE_HELP: Partial<Record<MetricFields['type'], string>> = {
  */
 function LifeMetricTypeFields({ id, fields, preset, fixed, set, invalid, register, t }: LifeMetricTypeFieldsProps) {
   const ownScale = fields.type === 'rating' && !preset;
-  const values = ownScale ? scaleValues(fields) : [];
+  // Words go with the whole values of the scale
+  const values = ownScale ? scaleValues(fields).filter((value) => Number.isInteger(value)) : [];
   const help = TYPE_HELP[fields.type];
 
-  const numberField = (key: 'scaleMin' | 'scaleMax' | 'minValue' | 'maxValue', label: string, group: 'scale' | 'range') => (
+  const numberField = (key: 'scaleMin' | 'scaleMax' | 'scaleStep' | 'minValue' | 'maxValue', label: string, group: 'scale' | 'range') => (
     <label className="life-field" htmlFor={`${id}-${key}`}>
       <span>{label}</span>
       <input
@@ -76,6 +77,7 @@ function LifeMetricTypeFields({ id, fields, preset, fixed, set, invalid, registe
           <>
             {numberField('scaleMin', t('lifeMetricScaleMin'), 'scale')}
             {numberField('scaleMax', t('lifeMetricScaleMax'), 'scale')}
+            {numberField('scaleStep', t('lifeMetricScaleStep'), 'scale')}
           </>
         )}
         {(fields.type === 'number' || fields.type === 'formula' || fields.type === 'log') && (

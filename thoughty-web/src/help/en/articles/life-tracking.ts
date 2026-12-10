@@ -73,7 +73,7 @@ const article: HelpArticle = {
       heading: 'Choose what to track',
       steps: [
         'Open an area and press **Add a metric**.',
-        'Pick its **Type**: a **Rating** on a scale from 1 to 5 unless you choose another, with a label for each score if you like; a **Number**, with a **Unit** and an optional lowest and highest value; a **Duration**, **Counted in** minutes, hours, days, weeks, months or years; **Yes or no**; a **Choice** among **Options** you write; **How often**, from Never to Many; a **Trend**, from `--` (much worse than before) to `++` (much better); or a **Text**, a few words for each period.',
+        'Pick its **Type**: a **Rating** on a scale from 1 to 5 unless you choose another, by a **Step** of 1 or another such as 0.5 for halves, with a label for each whole score if you like; a **Number**, with a **Unit** and an optional lowest and highest value; a **Duration**, **Counted in** minutes, hours, days, weeks, months or years; **Yes or no**; a **Choice** among **Options** you write; **How often**, from Never to Many; a **Trend**, from `--` (much worse than before) to `++` (much better); or a **Text**, a few words for each period.',
         'Choose whether it is **Daily**, **Weekly**, **Monthly**, **Quarterly** or **Yearly**, which way is better, and write a **Help text (optional)** saying what each value means.',
         'Press **Add metric**.',
       ],

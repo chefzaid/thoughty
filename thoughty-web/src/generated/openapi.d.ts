@@ -16981,6 +16981,7 @@ export interface components {
          *       "direction": "higher",
          *       "minValue": 1,
          *       "maxValue": 5,
+         *       "step": null,
          *       "unit": null,
          *       "labels": [
          *         {
@@ -17047,6 +17048,12 @@ export interface components {
              * @example 5
              */
             maxValue: number | null;
+            /**
+             * Format: double
+             * @description A rating’s step when it is not 1 (0.5 for halves); null for whole steps
+             * @example null
+             */
+            step: number | null;
             /** @example null */
             unit: string | null;
             /** @description A rating’s words or a choice’s options, by value */
@@ -17212,6 +17219,7 @@ export interface components {
          *           "direction": "higher",
          *           "minValue": 1,
          *           "maxValue": 5,
+         *           "step": null,
          *           "unit": null,
          *           "labels": [
          *             {
@@ -17465,6 +17473,7 @@ export interface components {
          *           "direction": "higher",
          *           "minValue": 1,
          *           "maxValue": 5,
+         *           "step": null,
          *           "unit": null,
          *           "labels": [
          *             {
@@ -17542,6 +17551,7 @@ export interface components {
          *       "direction": "higher",
          *       "minValue": 1,
          *       "maxValue": 1,
+         *       "step": 0.5,
          *       "unit": "kg",
          *       "labels": [
          *         {
@@ -17615,6 +17625,11 @@ export interface components {
              * @example 1
              */
             maxValue?: number | null;
+            /**
+             * @description A rating’s step, the gap between two values of its scale (0.5 for 1 to 10 by halves), going from its lowest value to its highest in 100 steps at most; null or 1 for whole steps. Only a rating has one
+             * @example 0.5
+             */
+            step?: number | null;
             /**
              * @description A number’s unit; a duration’s unit of time (minutes, hours, days, weeks, months, years; hours when left out); the other types have none
              * @example kg
@@ -17789,6 +17804,7 @@ export interface components {
          *       "direction": "higher",
          *       "minValue": 1,
          *       "maxValue": 1,
+         *       "step": 0.5,
          *       "unit": "kg",
          *       "labels": [
          *         {
@@ -17863,6 +17879,11 @@ export interface components {
              * @example 1
              */
             maxValue?: number | null;
+            /**
+             * @description A rating’s step, the gap between two values of its scale (0.5 for 1 to 10 by halves), going from its lowest value to its highest in 100 steps at most; null or 1 for whole steps. Only a rating has one
+             * @example 0.5
+             */
+            step?: number | null;
             /**
              * @description A number’s unit; a duration’s unit of time (minutes, hours, days, weeks, months, years; hours when left out); the other types have none
              * @example kg
@@ -17977,6 +17998,7 @@ export interface components {
          *       "direction": "higher",
          *       "minValue": 1,
          *       "maxValue": 1,
+         *       "step": 0.5,
          *       "unit": "kg",
          *       "labels": [
          *         {
@@ -18049,6 +18071,11 @@ export interface components {
              * @example 1
              */
             maxValue?: number | null;
+            /**
+             * @description A rating’s step, the gap between two values of its scale (0.5 for 1 to 10 by halves), going from its lowest value to its highest in 100 steps at most; null or 1 for whole steps. Only a rating has one
+             * @example 0.5
+             */
+            step?: number | null;
             /**
              * @description A number’s unit; a duration’s unit of time (minutes, hours, days, weeks, months, years; hours when left out); the other types have none
              * @example kg
@@ -18159,6 +18186,7 @@ export interface components {
          *         "direction": "higher",
          *         "minValue": 1,
          *         "maxValue": 5,
+         *         "step": null,
          *         "unit": null,
          *         "labels": [
          *           {
@@ -18199,6 +18227,7 @@ export interface components {
          *         "direction": "higher",
          *         "minValue": 1,
          *         "maxValue": 5,
+         *         "step": null,
          *         "unit": null,
          *         "labels": [
          *           {
@@ -20422,6 +20451,7 @@ export interface components {
          *           "direction": "higher",
          *           "minValue": 1,
          *           "maxValue": 5,
+         *           "step": null,
          *           "unit": null,
          *           "labels": [
          *             {
@@ -43240,6 +43270,7 @@ export interface operations {
                      *           "direction": "higher",
                      *           "minValue": 1,
                      *           "maxValue": 5,
+                     *           "step": null,
                      *           "unit": null,
                      *           "labels": [
                      *             {
@@ -43814,6 +43845,7 @@ export interface operations {
                      *           "direction": "higher",
                      *           "minValue": 1,
                      *           "maxValue": 5,
+                     *           "step": null,
                      *           "unit": null,
                      *           "labels": [
                      *             {
@@ -43918,6 +43950,7 @@ export interface operations {
                  *       "direction": "higher",
                  *       "minValue": 1,
                  *       "maxValue": 1,
+                 *       "step": 0.5,
                  *       "unit": "kg",
                  *       "labels": [
                  *         {
@@ -43975,6 +44008,7 @@ export interface operations {
                      *       "direction": "higher",
                      *       "minValue": 1,
                      *       "maxValue": 5,
+                     *       "step": null,
                      *       "unit": null,
                      *       "labels": [
                      *         {
@@ -44150,6 +44184,7 @@ export interface operations {
                      *           "direction": "higher",
                      *           "minValue": 1,
                      *           "maxValue": 5,
+                     *           "step": null,
                      *           "unit": null,
                      *           "labels": [
                      *             {
@@ -44412,6 +44447,7 @@ export interface operations {
                  *       "direction": "higher",
                  *       "minValue": 1,
                  *       "maxValue": 1,
+                 *       "step": 0.5,
                  *       "unit": "kg",
                  *       "labels": [
                  *         {
@@ -44470,6 +44506,7 @@ export interface operations {
                      *       "direction": "higher",
                      *       "minValue": 1,
                      *       "maxValue": 5,
+                     *       "step": null,
                      *       "unit": null,
                      *       "labels": [
                      *         {
@@ -44594,6 +44631,7 @@ export interface operations {
                  *       "direction": "higher",
                  *       "minValue": 1,
                  *       "maxValue": 1,
+                 *       "step": 0.5,
                  *       "unit": "kg",
                  *       "labels": [
                  *         {
@@ -44651,6 +44689,7 @@ export interface operations {
                      *         "direction": "higher",
                      *         "minValue": 1,
                      *         "maxValue": 5,
+                     *         "step": null,
                      *         "unit": null,
                      *         "labels": [
                      *           {
@@ -44691,6 +44730,7 @@ export interface operations {
                      *         "direction": "higher",
                      *         "minValue": 1,
                      *         "maxValue": 5,
+                     *         "step": null,
                      *         "unit": null,
                      *         "labels": [
                      *           {
@@ -47858,6 +47898,7 @@ export interface operations {
                      *           "direction": "higher",
                      *           "minValue": 1,
                      *           "maxValue": 5,
+                     *           "step": null,
                      *           "unit": null,
                      *           "labels": [
                      *             {

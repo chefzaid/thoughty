@@ -34,8 +34,8 @@ type Fed = 'rollup' | 'logId' | 'logFieldId';
 /** What slice 12 adds: a target, a habit and the days of the week planned. */
 type Planned = 'target' | 'habit' | 'plannedDays';
 /** A metric as kept; its dates, scale preset, the metric it succeeds, a counter's sources, a formula, a roll-up and a log are none unless given. */
-export type MockLifeMetric = Omit<LifeMetric, 'valueCount' | 'replacedByMetricId' | Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula' | Fed | Planned | Weighted>
-  & Partial<Pick<LifeMetric, Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula' | Fed | Planned | Weighted>>;
+export type MockLifeMetric = Omit<LifeMetric, 'valueCount' | 'replacedByMetricId' | Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula' | Fed | Planned | Weighted | 'step'>
+  & Partial<Pick<LifeMetric, Dated | 'scaleId' | 'replacesMetricId' | 'checkIn' | Counted | 'formula' | Fed | Planned | Weighted | 'step'>>;
 /** A value as kept: typed, never counted (a counter's counts are worked out from the entries when answered). */
 export type MockLifeValue = Omit<Schemas['LifeValueResponseDto'], 'counted'> & { counted?: boolean };
 
@@ -102,6 +102,7 @@ function metricOf(life: MockLifeState, metric: MockLifeMetric): LifeMetric {
     startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null,
     rollup: null, logId: null, logFieldId: null, target: null, habit: false, plannedDays: [], scoreWeight: 1,
     ...metric,
+    step: metric.step ?? null,
     valueCount: life.values.filter((value) => value.metricId === metric.id).length,
     replacedByMetricId: life.metrics.find((other) => other.replacesMetricId === metric.id)?.id ?? null,
   };

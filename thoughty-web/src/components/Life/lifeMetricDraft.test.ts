@@ -11,7 +11,7 @@ const tEs = (key: string, params?: Record<string, string | number>) => getTransl
 
 const happiness: LifeMetric = {
   id: 6, areaId: 1, subAreaId: 3, name: 'Happiness', helpText: '5 = great', type: 'rating', frequency: 'month', direction: 'higher',
-  minValue: 1, maxValue: 5, unit: null, labels: [{ value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null, replacedByMetricId: null, position: 0, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, rollup: null, logId: null, logFieldId: null, target: null, habit: false, plannedDays: [], scoreWeight: 1, archived: false, valueCount: 2,
+  minValue: 1, maxValue: 5, step: null, unit: null, labels: [{ value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, replacesMetricId: null, replacedByMetricId: null, position: 0, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, rollup: null, logId: null, logFieldId: null, target: null, habit: false, plannedDays: [], scoreWeight: 1, archived: false, valueCount: 2,
 };
 const sleep = { id: 3, areaId: 1, name: 'Sleep', position: 0 };
 
@@ -28,7 +28,7 @@ describe('lifeMetricDraft', () => {
     expect(metricDraft(fields)).toEqual({
       draft: {
         name: 'Happiness', type: 'rating', frequency: 'month', subAreaId: 3, direction: 'higher', helpText: '5 = great',
-        minValue: 1, maxValue: 5, unit: null, labels: [{ value: 1, label: 'Abysmal' }, { value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, checkIn: true,
+        minValue: 1, maxValue: 5, step: null, unit: null, labels: [{ value: 1, label: 'Abysmal' }, { value: 5, label: 'Excellent' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, checkIn: true,
         target: null, habit: false, plannedDays: [], scoreWeight: 1,
       },
     });
@@ -103,5 +103,14 @@ describe('choiceOptions', () => {
     const fields = { ...metricFields(undefined, []), name: 'Mood', type: 'mood' as const, checkIn: true };
     const words = [1, 2, 3, 4, 5].map((value) => ({ value, label: getTranslation('en', `moodLevel${value}`) }));
     expect(metricDraft(fields, [], [], undefined, words)).toEqual({ draft: expect.objectContaining({ type: 'mood', minValue: 1, maxValue: 5, unit: null, labels: words, checkIn: false }) });
+  });
+
+  it('gives a rating a step, its words on whole values only, and refuses a step not reaching the highest value', () => {
+    const fields = { ...metricFields(undefined, []), name: 'Sleep quality', type: 'rating' as const, scaleMin: '1', scaleMax: '10', scaleStep: '0.5', labels: { 10: 'Best', 1: 'Worst', '1.5': 'Off' } };
+    expect(scaleValues(fields)).toHaveLength(19);
+    expect(metricDraft(fields)).toEqual({ draft: expect.objectContaining({ minValue: 1, maxValue: 10, step: 0.5, labels: [{ value: 1, label: 'Worst' }, { value: 10, label: 'Best' }] }) });
+    expect(metricDraft({ ...fields, scaleStep: '1' })).toEqual({ draft: expect.objectContaining({ step: null }) });
+    expect(metricDraft({ ...fields, scaleStep: '0.4' })).toEqual({ problem: { field: 'scale', key: 'lifeMetricScaleInvalid' } });
+    expect(metricFields({ ...happiness, minValue: 1, maxValue: 10, step: 0.5 }, []).scaleStep).toBe('0.5');
   });
 });

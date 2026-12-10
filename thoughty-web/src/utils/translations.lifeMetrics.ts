@@ -25,6 +25,8 @@ export type LifeMetricsTranslationKey =
   | 'lifeDirectionNeutral'
   | 'lifeMetricScaleMin'
   | 'lifeMetricScaleMax'
+  | 'lifeMetricScaleStep'
+  | 'lifeValueRatingStep'
   | 'lifeMetricUnit'
   | 'lifeMetricUnitPlaceholder'
   | 'lifeMetricMin'
@@ -94,6 +96,8 @@ export const lifeMetricsTranslations: Record<Language, Record<LifeMetricsTransla
     lifeDirectionNeutral: 'Neither is better',
     lifeMetricScaleMin: 'Lowest score',
     lifeMetricScaleMax: 'Highest score',
+    lifeMetricScaleStep: 'Step (0.5 for halves)',
+    lifeValueRatingStep: 'Type a score from {min} to {max} by steps of {step}.',
     lifeMetricUnit: 'Unit',
     lifeMetricUnitPlaceholder: 'kg, km, hours…',
     lifeMetricMin: 'Lowest allowed (optional)',
@@ -162,6 +166,8 @@ export const lifeMetricsTranslations: Record<Language, Record<LifeMetricsTransla
     lifeDirectionNeutral: 'Ni l’un ni l’autre',
     lifeMetricScaleMin: 'Note la plus basse',
     lifeMetricScaleMax: 'Note la plus haute',
+    lifeMetricScaleStep: 'Pas (0,5 pour des demis)',
+    lifeValueRatingStep: 'Tapez une note de {min} à {max} par pas de {step}.',
     lifeMetricUnit: 'Unité',
     lifeMetricUnitPlaceholder: 'kg, km, heures…',
     lifeMetricMin: 'Minimum autorisé (facultatif)',
@@ -230,6 +236,8 @@ export const lifeMetricsTranslations: Record<Language, Record<LifeMetricsTransla
     lifeDirectionNeutral: 'Ninguno es mejor',
     lifeMetricScaleMin: 'Puntuación más baja',
     lifeMetricScaleMax: 'Puntuación más alta',
+    lifeMetricScaleStep: 'Paso (0,5 para medios)',
+    lifeValueRatingStep: 'Escribe una puntuación de {min} a {max} en pasos de {step}.',
     lifeMetricUnit: 'Unidad',
     lifeMetricUnitPlaceholder: 'kg, km, horas…',
     lifeMetricMin: 'Mínimo permitido (opcional)',

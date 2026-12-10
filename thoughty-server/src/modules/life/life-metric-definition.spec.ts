@@ -24,6 +24,20 @@ describe('resolveDefinition', () => {
     expect(resolveDefinition(weight, { unit: null, maxValue: 300 })).toEqual({ ...weight, unit: null, maxValue: 300 });
   });
 
+  it('gives a rating a step from its lowest value to its highest, in 100 steps at most, words only on its values', () => {
+    const halves = resolveDefinition(null, { name: 'Sleep quality', type: 'rating', frequency: 'day', minValue: 1, maxValue: 10, step: 0.5, labels: [{ value: 10, label: 'Best' }] });
+    expect(halves).toEqual({ type: 'rating', minValue: 1, maxValue: 10, unit: null, labels: [{ value: 10, label: 'Best' }], step: 0.5 });
+    // A change leaving the step out keeps it, and a step of 1 is whole steps
+    expect(resolveDefinition(halves, { maxValue: 6, labels: [] })).toEqual({ ...halves, maxValue: 6, labels: [] });
+    expect(resolveDefinition(halves, { step: 1 })).toEqual({ type: 'rating', minValue: 1, maxValue: 10, unit: null, labels: [{ value: 10, label: 'Best' }] });
+    expect(resolveDefinition(rating, { step: 1 })).toEqual(rating);
+    expect(() => resolveDefinition(rating, { step: 0.3 })).toThrow(BadRequestException);
+    expect(() => resolveDefinition(rating, { minValue: 0, maxValue: 100, step: 0.5 })).toThrow(BadRequestException);
+    expect(() => resolveDefinition(null, { name: 'Odd', type: 'rating', frequency: 'day', minValue: 1, maxValue: 9, step: 2, labels: [{ value: 2, label: 'Off' }] })).toThrow(BadRequestException);
+    expect([valueFits(halves, 7.5), valueFits(halves, 7.25), valueFits(halves, 0.5)]).toEqual([true, false, false]);
+    expect(definitionOf({ type: 'rating', minValue: '1.000000', maxValue: '10.000000', unit: null, labels: [], step: '0.5000' })).toMatchObject({ step: 0.5 });
+  });
+
   it('counts a duration in hours unless given another unit of time, from zero up', () => {
     expect(resolveDefinition(null, { name: 'Sleep', type: 'duration', frequency: 'day' })).toEqual({ ...sleep, maxValue: null });
     expect(resolveDefinition(sleep, { unit: 'minutes', minValue: 0 })).toEqual({ ...sleep, unit: 'minutes', minValue: 0 });

@@ -73,7 +73,7 @@ const article: HelpArticle = {
       heading: 'Elige qué seguir',
       steps: [
         'Abre un ámbito y pulsa **Añadir un indicador**.',
-        'Elige su **Tipo**: una **Puntuación**, en una escala del 1 al 5 salvo que elijas otra, con una etiqueta por puntuación si quieres; un **Número**, con una **Unidad** y valores mínimo y máximo opcionales; una **Duración**, **Contado en** minutos, horas, días, semanas, meses o años; **Sí o no**; una **Opción** entre **Opciones** que escribes; una **Frecuencia**, de Nunca a Mucho; una **Tendencia**, de `--` (mucho peor que antes) a `++` (mucho mejor); o un **Texto**, unas palabras para cada periodo.',
+        'Elige su **Tipo**: una **Puntuación**, en una escala del 1 al 5 salvo que elijas otra, en pasos de 1 o de otro como 0,5 para medios, con una etiqueta por puntuación entera si quieres; un **Número**, con una **Unidad** y valores mínimo y máximo opcionales; una **Duración**, **Contado en** minutos, horas, días, semanas, meses o años; **Sí o no**; una **Opción** entre **Opciones** que escribes; una **Frecuencia**, de Nunca a Mucho; una **Tendencia**, de `--` (mucho peor que antes) a `++` (mucho mejor); o un **Texto**, unas palabras para cada periodo.',
         'Elige si es **Diario**, **Semanal**, **Mensual**, **Trimestral** o **Anual**, en qué sentido es mejor, y escribe una **Ayuda (opcional)** que diga qué significa cada valor.',
         'Pulsa **Añadir indicador**.',
       ],

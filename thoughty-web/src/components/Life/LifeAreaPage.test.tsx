@@ -83,7 +83,7 @@ describe('LifeAreaPage', () => {
     await user.click(screen.getByRole('button', { name: 'Add metric' }));
     expect(life.createMetric).toHaveBeenCalledWith(1, {
       name: 'Energy', type: 'rating', frequency: 'month', subAreaId: 3, direction: 'higher', helpText: null,
-      minValue: 1, maxValue: 3, unit: null, labels: [{ value: 3, label: 'High' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, checkIn: true,
+      minValue: 1, maxValue: 3, step: null, unit: null, labels: [{ value: 3, label: 'High' }], scaleId: null, startsOn: null, endsOn: null, eraId: null, checkIn: true,
       target: null, habit: false, plannedDays: [], scoreWeight: 2,
     });
 

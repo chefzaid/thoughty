@@ -132,6 +132,18 @@ describePostgres('PostgreSQL Life ERP counters, item links and reflections', () 
     expect((await countsOf(area.id, daily.id)).map(([period, value]) => [period, value])).toEqual([['2026-03-02', 4], ['2026-03-20', 5], ['2026-03-25', 2]]);
   });
 
+  it('keeps a rating’s step, and takes only the values on its scale', async () => {
+    const area = await areas.create(writerId, { name: 'Health' });
+    const sleep = await metrics.create(writerId, area.id, { name: 'Sleep quality', type: 'rating', frequency: 'month', minValue: 1, maxValue: 10, step: 0.5 });
+    expect(sleep).toMatchObject({ minValue: 1, maxValue: 10, step: 0.5 });
+    await values.set(writerId, sleep.id, '2026-03', { value: 7.5 });
+    await expectApiError(values.set(writerId, sleep.id, '2026-04', { value: 7.25 }), BadRequestException, 'LIFE_VALUE_OUT_OF_RANGE');
+    expect(await countsOf(area.id, sleep.id)).toEqual([['2026-03', 7.5, false]]);
+    // Whole steps no longer hold 7.5; a 0.25 step still does
+    await expectApiError(metrics.update(writerId, sleep.id, { step: 1 }), ConflictException, 'LIFE_METRIC_VALUES_OUT_OF_RANGE');
+    await expect(metrics.update(writerId, sleep.id, { step: 0.25 })).resolves.toMatchObject({ step: 0.25 });
+  });
+
   it('follows a merge of people and stops counting a person deleted', async () => {
     const people = new PeopleService(dataSource.getRepository(Person));
     const marie = await person(writerId, 'Marie');

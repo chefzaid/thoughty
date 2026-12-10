@@ -37,6 +37,8 @@ export interface MetricFields {
   helpText: string;
   scaleMin: string;
   scaleMax: string;
+  /** A rating's step: 1 for whole steps, 0.5 for halves. */
+  scaleStep: string;
   minValue: string;
   maxValue: string;
   unit: string;
@@ -120,6 +122,7 @@ export function metricFields(metric: LifeMetric | undefined, subAreas: readonly 
     helpText: metric?.helpText ?? '',
     scaleMin: rating ? text(metric?.minValue ?? 1) : '1',
     scaleMax: rating ? text(metric?.maxValue ?? 5) : '5',
+    scaleStep: rating ? text(metric?.step ?? 1) : '1',
     minValue: hasRange(type) ? text(metric?.minValue ?? null) : '',
     maxValue: hasRange(type) ? text(metric?.maxValue ?? null) : '',
     unit: type === 'number' || type === 'formula' || type === 'log' ? metric?.unit ?? '' : '',
@@ -164,10 +167,13 @@ function numberOf(value: string): number | null {
 }
 
 /** The values of a rating's scale, from its lowest to its highest; empty while the scale is not valid. */
-export function scaleValues(fields: Pick<MetricFields, 'scaleMin' | 'scaleMax'>): number[] {
+export function scaleValues(fields: Pick<MetricFields, 'scaleMin' | 'scaleMax'> & Partial<Pick<MetricFields, 'scaleStep'>>): number[] {
   const [min, max] = [numberOf(fields.scaleMin), numberOf(fields.scaleMax)];
-  if (min === null || max === null || !Number.isInteger(min) || !Number.isInteger(max) || min >= max || max - min > MAX_SCALE_SPAN) return [];
-  return Array.from({ length: max - min + 1 }, (_, index) => min + index);
+  const step = fields.scaleStep === undefined || fields.scaleStep.trim() === '' ? 1 : numberOf(fields.scaleStep);
+  if (min === null || max === null || step === null || !(step > 0) || !Number.isInteger(min) || !Number.isInteger(max) || min >= max) return [];
+  const steps = Number(((max - min) / step).toFixed(6));
+  if (!Number.isInteger(steps) || steps > MAX_SCALE_SPAN) return [];
+  return Array.from({ length: steps + 1 }, (_, index) => Number((min + index * step).toFixed(4)));
 }
 
 /**
@@ -232,10 +238,13 @@ export function metricDraft(
     case 'rating': {
       const values = scaleValues(fields);
       if (values.length === 0) return { problem: { field: 'scale', key: 'lifeMetricScaleInvalid' } };
+      // Words go with the whole values of the scale
       const labels = values
+        .filter((value) => Number.isInteger(value))
         .map((value) => ({ value, label: (fields.labels[String(value)] ?? '').trim() }))
         .filter((label) => label.label);
-      return { draft: { ...common, minValue: values[0], maxValue: values.at(-1), unit: null, labels } };
+      const step = values[1]! - values[0]!;
+      return { draft: { ...common, minValue: values[0], maxValue: values.at(-1), step: Math.abs(step - 1) < 1e-9 ? null : Number(step.toFixed(4)), unit: null, labels } };
     }
     case 'number':
     case 'duration': {

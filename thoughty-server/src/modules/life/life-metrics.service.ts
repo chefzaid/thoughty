@@ -316,23 +316,26 @@ export class LifeMetricsService {
     const [{ outside }] = (await this.metricRepository.query(
       `SELECT COUNT(*)::int AS outside FROM life_metric_values
         WHERE metric_id = $1 AND (
-          (number_value IS NOT NULL AND (($2::numeric IS NOT NULL AND number_value < $2::numeric) OR ($3::numeric IS NOT NULL AND number_value > $3::numeric)))
+          (number_value IS NOT NULL AND (($2::numeric IS NOT NULL AND number_value < $2::numeric) OR ($3::numeric IS NOT NULL AND number_value > $3::numeric)
+                                         OR ($5::numeric IS NOT NULL AND mod(number_value - $2::numeric, $5::numeric) <> 0)))
           OR (choice_value IS NOT NULL AND NOT choice_value = ANY($4::int[])))`,
-      [metricId, definition.minValue, definition.maxValue, definition.labels.map((option) => option.value)],
+      // A rating's values also stay on its steps
+      [metricId, definition.minValue, definition.maxValue, definition.labels.map((option) => option.value), definition.type === 'rating' ? (definition.step ?? 1) : null],
     )) as { outside: number }[];
     if (outside > 0) {
-      throw apiError(ConflictException, 'LIFE_METRIC_VALUES_OUT_OF_RANGE', `${outside} value(s) fall outside this range or these options`);
+      throw apiError(ConflictException, 'LIFE_METRIC_VALUES_OUT_OF_RANGE', `${outside} value(s) fall outside this range, these steps or these options`);
     }
   }
 }
 
-export function storedDefinition(definition: LifeMetricDefinition): Pick<LifeMetric, 'type' | 'minValue' | 'maxValue' | 'unit' | 'labels'> {
+export function storedDefinition(definition: LifeMetricDefinition): Pick<LifeMetric, 'type' | 'minValue' | 'maxValue' | 'unit' | 'labels' | 'step'> {
   return {
     type: definition.type,
     minValue: definition.minValue === null ? null : String(definition.minValue),
     maxValue: definition.maxValue === null ? null : String(definition.maxValue),
     unit: definition.unit,
     labels: definition.labels,
+    step: definition.step ? String(definition.step) : null,
   };
 }
 
@@ -363,6 +366,7 @@ export function toLifeMetricResponse(metric: LifeMetric, valueCount: number, rep
     direction: metric.direction,
     minValue: numberOf(metric.minValue),
     maxValue: numberOf(metric.maxValue),
+    step: numberOf(metric.step ?? null),
     unit: metric.unit,
     labels: metric.labels ?? [],
     scaleId: metric.scaleId ?? null,

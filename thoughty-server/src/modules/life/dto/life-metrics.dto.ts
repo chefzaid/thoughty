@@ -137,6 +137,20 @@ export class CreateLifeMetricDto {
   maxValue?: number | null;
 
   @ApiProperty({
+    type: Number,
+    nullable: true,
+    required: false,
+    example: 0.5,
+    description: 'A rating’s step, the gap between two values of its scale (0.5 for 1 to 10 by halves), going from its lowest value to its highest in 100 steps at most; null or 1 for whole steps. Only a rating has one',
+  })
+  @IsOptional()
+  @ValidateIf(isSet)
+  @StrictNumber()
+  @Min(0.0001)
+  @Max(LIFE_NUMBER_LIMIT)
+  step?: number | null;
+
+  @ApiProperty({
     type: String,
     nullable: true,
     required: false,
@@ -375,6 +389,9 @@ export class LifeMetricResponseDto {
 
   @ApiProperty({ type: Number, format: 'double', nullable: true, example: 5 })
   maxValue!: number | null;
+
+  @ApiProperty({ type: Number, format: 'double', nullable: true, example: null, description: 'A rating’s step when it is not 1 (0.5 for halves); null for whole steps' })
+  step!: number | null;
 
   @ApiProperty({ type: String, nullable: true, example: null })
   unit!: string | null;

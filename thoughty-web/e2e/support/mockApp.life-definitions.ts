@@ -3,7 +3,7 @@ import type { components } from '../../src/generated/openapi';
 type Schemas = components['schemas'];
 type Metric = Omit<Schemas['LifeMetricResponseDto'], 'valueCount'>;
 export type MetricDraft = Schemas['CreateLifeMetricDto'] & { archived?: boolean };
-type Definition = Pick<Metric, 'type' | 'minValue' | 'maxValue' | 'unit' | 'labels'>;
+type Definition = Pick<Metric, 'type' | 'minValue' | 'maxValue' | 'unit' | 'labels'> & { step?: number | null };
 
 const clean = (value: string | null | undefined) => (value?.trim() ? value.trim() : null);
 const DURATION_UNITS = ['minutes', 'hours', 'days', 'weeks', 'months', 'years'];
@@ -27,9 +27,12 @@ export function definitionOf(draft: Partial<MetricDraft>, base?: Definition): De
   switch (type) {
     case 'rating': {
       const [low, high] = [pick('minValue', 1) ?? 1, pick('maxValue', 5) ?? 5];
-      const valid = Number.isInteger(low) && Number.isInteger(high) && low < high && high - low <= 100;
+      const given = draft.step === undefined ? (keep ? base.step ?? null : null) : draft.step;
+      const step = given ?? 1;
+      const steps = Number(((high - low) / step).toFixed(6));
+      const valid = Number.isInteger(low) && Number.isInteger(high) && low < high && step > 0 && Number.isInteger(steps) && steps <= 100;
       const inScale = labels.filter((label) => label.value >= low && label.value <= high);
-      return valid ? { type, minValue: low, maxValue: high, unit: null, labels: [...inScale].sort((a, b) => a.value - b.value) } : null;
+      return valid ? { type, minValue: low, maxValue: high, unit: null, labels: [...inScale].sort((a, b) => a.value - b.value), step: step === 1 ? null : step } : null;
     }
     case 'number':
       return labels.length > 0 || upsideDown ? null : { type, minValue, maxValue, unit: clean(pick('unit', null)), labels: [] };
@@ -67,10 +70,11 @@ export function definitionOf(draft: Partial<MetricDraft>, base?: Definition): De
 }
 
 /** Whether a metric takes a number: within a number's or a duration's range, whole on the other scales, a choice's key. */
-export function fits(metric: Pick<Metric, 'type' | 'minValue' | 'maxValue' | 'labels'>, value: number): boolean {
+export function fits(metric: Pick<Metric, 'type' | 'minValue' | 'maxValue' | 'labels'> & { step?: number | null }, value: number): boolean {
   if (metric.type === 'text' || metric.type === 'formula') return false;
   if (metric.type === 'choice') return metric.labels.some((option) => option.value === value);
-  if (metric.type !== 'number' && metric.type !== 'duration' && metric.type !== 'log' && !Number.isInteger(value)) return false;
+  if (metric.type === 'rating' && !Number.isInteger(Number(((value - (metric.minValue ?? 1)) / (metric.step ?? 1)).toFixed(6)))) return false;
+  if (metric.type !== 'number' && metric.type !== 'duration' && metric.type !== 'log' && metric.type !== 'rating' && !Number.isInteger(value)) return false;
   if (metric.type === 'duration' && value < 0) return false;
   return (metric.minValue === null || value >= metric.minValue) && (metric.maxValue === null || value <= metric.maxValue);
 }

@@ -40,6 +40,7 @@ export const metric = (overrides: Partial<LifeMetric> = {}): LifeMetric => ({
   frequency: 'month',
   direction: 'higher',
   minValue: 1,
+  step: null,
   maxValue: 5,
   unit: null,
   labels: [{ value: 5, label: 'Excellent' }],

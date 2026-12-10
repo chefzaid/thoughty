@@ -24382,6 +24382,7 @@
                       "direction": "higher",
                       "minValue": 1,
                       "maxValue": 5,
+                      "step": null,
                       "unit": null,
                       "labels": [
                         {
@@ -25009,6 +25010,7 @@
                       "direction": "higher",
                       "minValue": 1,
                       "maxValue": 5,
+                      "step": null,
                       "unit": null,
                       "labels": [
                         {
@@ -25129,6 +25131,7 @@
                 "direction": "higher",
                 "minValue": 1,
                 "maxValue": 1,
+                "step": 0.5,
                 "unit": "kg",
                 "labels": [
                   {
@@ -25185,6 +25188,7 @@
                   "direction": "higher",
                   "minValue": 1,
                   "maxValue": 5,
+                  "step": null,
                   "unit": null,
                   "labels": [
                     {
@@ -25372,6 +25376,7 @@
                       "direction": "higher",
                       "minValue": 1,
                       "maxValue": 5,
+                      "step": null,
                       "unit": null,
                       "labels": [
                         {
@@ -25580,6 +25585,7 @@
                 "direction": "higher",
                 "minValue": 1,
                 "maxValue": 1,
+                "step": 0.5,
                 "unit": "kg",
                 "labels": [
                   {
@@ -25637,6 +25643,7 @@
                   "direction": "higher",
                   "minValue": 1,
                   "maxValue": 5,
+                  "step": null,
                   "unit": null,
                   "labels": [
                     {
@@ -25859,6 +25866,7 @@
                 "direction": "higher",
                 "minValue": 1,
                 "maxValue": 1,
+                "step": 0.5,
                 "unit": "kg",
                 "labels": [
                   {
@@ -25915,6 +25923,7 @@
                     "direction": "higher",
                     "minValue": 1,
                     "maxValue": 5,
+                    "step": null,
                     "unit": null,
                     "labels": [
                       {
@@ -25955,6 +25964,7 @@
                     "direction": "higher",
                     "minValue": 1,
                     "maxValue": 5,
+                    "step": null,
                     "unit": null,
                     "labels": [
                       {
@@ -29426,6 +29436,7 @@
                       "direction": "higher",
                       "minValue": 1,
                       "maxValue": 5,
+                      "step": null,
                       "unit": null,
                       "labels": [
                         {
@@ -53782,6 +53793,13 @@
             "nullable": true,
             "example": 5
           },
+          "step": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": null,
+            "description": "A rating’s step when it is not 1 (0.5 for halves); null for whole steps"
+          },
           "unit": {
             "type": "string",
             "nullable": true,
@@ -53946,6 +53964,7 @@
           "direction",
           "minValue",
           "maxValue",
+          "step",
           "unit",
           "labels",
           "scaleId",
@@ -53981,6 +54000,7 @@
           "direction": "higher",
           "minValue": 1,
           "maxValue": 5,
+          "step": null,
           "unit": null,
           "labels": [
             {
@@ -54103,6 +54123,7 @@
               "direction": "higher",
               "minValue": 1,
               "maxValue": 5,
+              "step": null,
               "unit": null,
               "labels": [
                 {
@@ -54471,6 +54492,7 @@
               "direction": "higher",
               "minValue": 1,
               "maxValue": 5,
+              "step": null,
               "unit": null,
               "labels": [
                 {
@@ -54605,6 +54627,12 @@
             "nullable": true,
             "example": 1,
             "description": "The highest value: a rating’s scale ends there (5 when left out), whole; a number’s or a duration’s is optional"
+          },
+          "step": {
+            "type": "number",
+            "nullable": true,
+            "example": 0.5,
+            "description": "A rating’s step, the gap between two values of its scale (0.5 for 1 to 10 by halves), going from its lowest value to its highest in 100 steps at most; null or 1 for whole steps. Only a rating has one"
           },
           "unit": {
             "type": "string",
@@ -54763,6 +54791,7 @@
           "direction": "higher",
           "minValue": 1,
           "maxValue": 1,
+          "step": 0.5,
           "unit": "kg",
           "labels": [
             {
@@ -54958,6 +54987,12 @@
             "example": 1,
             "description": "The highest value: a rating’s scale ends there (5 when left out), whole; a number’s or a duration’s is optional"
           },
+          "step": {
+            "type": "number",
+            "nullable": true,
+            "example": 0.5,
+            "description": "A rating’s step, the gap between two values of its scale (0.5 for 1 to 10 by halves), going from its lowest value to its highest in 100 steps at most; null or 1 for whole steps. Only a rating has one"
+          },
           "unit": {
             "type": "string",
             "nullable": true,
@@ -55114,6 +55149,7 @@
           "direction": "higher",
           "minValue": 1,
           "maxValue": 1,
+          "step": 0.5,
           "unit": "kg",
           "labels": [
             {
@@ -55223,6 +55259,12 @@
             "nullable": true,
             "example": 1,
             "description": "The highest value: a rating’s scale ends there (5 when left out), whole; a number’s or a duration’s is optional"
+          },
+          "step": {
+            "type": "number",
+            "nullable": true,
+            "example": 0.5,
+            "description": "A rating’s step, the gap between two values of its scale (0.5 for 1 to 10 by halves), going from its lowest value to its highest in 100 steps at most; null or 1 for whole steps. Only a rating has one"
           },
           "unit": {
             "type": "string",
@@ -55376,6 +55418,7 @@
           "direction": "higher",
           "minValue": 1,
           "maxValue": 1,
+          "step": 0.5,
           "unit": "kg",
           "labels": [
             {
@@ -55446,6 +55489,7 @@
             "direction": "higher",
             "minValue": 1,
             "maxValue": 5,
+            "step": null,
             "unit": null,
             "labels": [
               {
@@ -55486,6 +55530,7 @@
             "direction": "higher",
             "minValue": 1,
             "maxValue": 5,
+            "step": null,
             "unit": null,
             "labels": [
               {
@@ -58737,6 +58782,7 @@
               "direction": "higher",
               "minValue": 1,
               "maxValue": 5,
+              "step": null,
               "unit": null,
               "labels": [
                 {
