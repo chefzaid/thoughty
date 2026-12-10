@@ -25,6 +25,7 @@ import { lifeOutlookTranslations } from "./translations.lifeOutlook";
 import { lifeCorrelationsTranslations } from "./translations.lifeCorrelations";
 import { lifeInsightsTranslations } from "./translations.lifeInsights";
 import { lifeQuickCaptureTranslations } from "./translations.lifeQuickCapture";
+import { lifeChartShareTranslations } from "./translations.lifeChartShare";
 import { lifeMarkersTranslations } from "./translations.lifeMarkers";
 import { appImportTranslations } from "./translations.appImport";
 import { memoirTranslations } from "./translations.memoir";
@@ -268,6 +269,7 @@ const FEATURE_TABLES = [
   lifeCorrelationsTranslations,
   lifeInsightsTranslations,
   lifeQuickCaptureTranslations,
+  lifeChartShareTranslations,
   lifeMarkersTranslations,
   onThisDayEmailTranslations,
   monthlyRecapEmailTranslations,

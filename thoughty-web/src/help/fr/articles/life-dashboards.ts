@@ -92,6 +92,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'Sous chaque graphique, **Partager en image** le dessine en image, dans les **Couleurs** choisies, à télécharger, copier ou partager ; elle reste sur votre appareil jusque-là.',
     'Les scores suivent chaque valeur dès que vous l’enregistrez, formules comprises.',
     'Une carte de chaleur écrit chaque score dans sa case, elle se lit donc aussi sans couleur.',
   ],

@@ -810,7 +810,7 @@ After slice 16 the plan is revisited; the logs' remaining views and fields, fina
 - [ ] Bar, stacked, heatmap, calendar, radar, scatter and pie charts, chosen per widget, each with a table view like Stats. Done (slice 13): bars, heatmaps (tables whose cells take the grids' colours) and the radar of the wheel of life, each with its table, lines or bars or a heatmap chosen per widget. Remaining: stacked, calendar, scatter (with the correlations, slice 15) and pie charts.
 - [ ] Customizable **Life ERP dashboard** with widgets (metric trends, area scores, latest log items, goals, streaks, net worth, and the journal's activity, moods and tags) arranged by drag and drop or keyboard, and several dashboards (e.g. Overview, Health, Money). Done (slice 13): `/life/dashboard` with every widget but the journal's tags, several dashboards as tabs, arranged by drag or the keyboard. Done (slice 14b): a **Life events** widget. Remaining: the journal's tags.
 - [ ] Life eras and life events shown as bands and markers on every chart. Done (slice 14): an area's state spans as bands and its life events as markers on its metric and scale charts. Remaining: eras without an area and the dashboards' charts.
-- [ ] Share any chart as an image, like the entry image card.
+- [x] Share any chart as an image, like the entry image card. Done (2026-12-10): **Share as image** on every trend chart (an area's, the scores', the dashboards' and the seasons'), drawn on a canvas (`lifeChartImage.ts`, `LifeChartShareDialog`) in the card's colours with its title, levels, periods, legend and the Thoughty mark, downloaded, copied or shared as a 1600 × 900 PNG.
 
 ### Life Timeline & Events
 

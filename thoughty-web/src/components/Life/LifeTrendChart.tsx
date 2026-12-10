@@ -1,7 +1,8 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
+import LifeChartShareDialog from './LifeChartShareDialog';
 import { placeContext, type LifeChartContext } from './lifeChartContext';
 import type { LifeChartData, LifeChartSeries } from './lifeCharts';
 import { LifeScore, LifeTableScroll } from './LifeScoreTables';
@@ -49,12 +50,14 @@ const baselineOf = (low: number, high: number) => (low <= 0 && high >= 0 ? 0 : l
  * latest value, with a switch to the same values as a table for readers who cannot see the lines or prefer numbers. Each
  * line has its own colour, dashes and marker; each series of bars its colour and dashed outline. The drawing and the
  * table's values follow the privacy blur. An area's state spans show as bands and its life events as marks, said in the
- * description and under the table.
+ * description and under the table. **Share as image** draws it as a picture to download, copy or share.
  */
 function LifeTrendChart({ data, kind = 'line', labelledBy, context, language = 'en', t }: LifeTrendChartProps) {
   const { title, periodHeader, periods, ticks, series, scale, levels, format, formatLevel } = data;
   const id = useId();
   const [showTable, setShowTable] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const shareRef = useRef<HTMLButtonElement>(null);
   const titleId = labelledBy ?? `${id}-title`;
   const step = WIDTH / Math.max(1, periods.length);
   const xOf = (index: number) => step * index + step / 2;
@@ -82,10 +85,24 @@ function LifeTrendChart({ data, kind = 'line', labelledBy, context, language = '
     <div className="life-chart">
       <div className="life-section-header">
         {labelledBy ? <span /> : <h3 id={titleId} className="life-group-title">{title}</h3>}
-        <button type="button" className="life-button" aria-pressed={showTable} onClick={() => setShowTable((shown) => !shown)}>
-          {t('lifeChartTable')}
-        </button>
+        <div className="life-chart-actions">
+          <button ref={shareRef} type="button" className="life-button" aria-label={t('lifeChartShareNamed', { title })} onClick={() => setSharing(true)}>
+            <span className="codicon codicon-export" aria-hidden="true" /> {t('shareAsImage')}
+          </button>
+          <button type="button" className="life-button" aria-pressed={showTable} onClick={() => setShowTable((shown) => !shown)}>
+            {t('lifeChartTable')}
+          </button>
+        </div>
       </div>
+      {sharing && (
+        <LifeChartShareDialog
+          data={data}
+          kind={kind}
+          isDark={!shareRef.current?.closest('.life-page')?.classList.contains('light')}
+          onClose={() => setSharing(false)}
+          t={t}
+        />
+      )}
       {showTable ? (
         <LifeTableScroll label={title}>
           <table className="life-grid life-chart-table life-scores-table" aria-labelledby={titleId}>

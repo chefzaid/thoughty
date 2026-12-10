@@ -92,6 +92,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'Under any chart, **Share as image** draws it as a picture, in the **Colors** you choose, to download, copy or share; it stays on your device until you do.',
     'The scores follow each value as you save it, formulas included.',
     'A heatmap writes each score in its cell, so it reads without colour too.',
   ],

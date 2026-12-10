@@ -92,6 +92,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'Debajo de cada gráfico, **Compartir como imagen** lo dibuja como imagen, con los **Colores** que elijas, para descargarla, copiarla o compartirla; se queda en tu dispositivo hasta entonces.',
     'Las puntuaciones siguen cada valor en cuanto lo guardas, fórmulas incluidas.',
     'Un mapa de calor escribe cada puntuación en su casilla, así que también se lee sin color.',
   ],

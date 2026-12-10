@@ -181,6 +181,12 @@ body.high-contrast-mode .life-page.light {
   gap: 0.5rem;
 }
 
+.life-chart-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .life-chart-body {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
