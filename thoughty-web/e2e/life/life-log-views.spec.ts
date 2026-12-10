@@ -4,8 +4,9 @@ import type { MockLifeOptions } from '../support/mockApp.routes.life';
 import { expect, test, type Page } from '../support/test';
 
 /**
- * A log's calendar, its sorting, search and repeating items (ADR 0029 › Logs): the items of a month on their days, the
- * table sorted by a field and searched, and an item made to repeat every month, in English and French, with axe.
+ * A log's calendar, records, sorting, search and repeating items (ADR 0029 › Logs): the items of a month on their days,
+ * the best cost, the table sorted by a field and searched, and an item made to repeat every month, in English and
+ * French, with axe.
  */
 const NOW = new Date('2026-06-15T10:00:00');
 const at = '2026-06-01T09:00:00.000Z';
@@ -44,6 +45,11 @@ test.describe('Life tracking log views', () => {
     await expect(logs.getByRole('table', { name: 'May 2026' }).getByRole('button', { name: 'Pilates' })).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+
+    await logs.getByRole('button', { name: 'Records' }).click();
+    const records = logs.getByRole('table', { name: 'Records of Cost' });
+    await expect(records.getByRole('row')).toHaveCount(2);
+    await expect(records.getByRole('row').nth(1)).toContainText('3');
 
     await logs.getByRole('button', { name: 'Table' }).click();
     await logs.getByLabel('Sort by').selectOption({ label: 'Cost, highest first' });
