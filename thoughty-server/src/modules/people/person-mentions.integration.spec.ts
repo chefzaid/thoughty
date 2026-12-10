@@ -122,4 +122,3 @@ describePostgres('PostgreSQL mentions over time', () => {
     await expect(mentions.mostMentioned(otherId, '2026-11-22')).resolves.toEqual([{ personId: expect.any(Number), name: 'Ana', months: [{ month: '2026-01', entries: 1 }] }]);
   });
 });
-

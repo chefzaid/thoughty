@@ -176,4 +176,3 @@ describe('LifeCorrelationsPage', () => {
     expect(within(journal).getByRole('button', { name: /^Entries mentioning Iris and Mood\. / })).toBeInTheDocument();
   });
 });
-

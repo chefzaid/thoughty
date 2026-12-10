@@ -187,4 +187,3 @@ describe('OnThisDayDeliveryService', () => {
     expect(lifeOnThisDay.items).not.toHaveBeenCalled();
   });
 });
-

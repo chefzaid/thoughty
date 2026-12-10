@@ -106,4 +106,3 @@ describe('PersonMentionsService', () => {
     expect(repository.query).toHaveBeenCalledWith(expect.stringContaining('LIMIT $3'), [7, '2026-11-22', 5]);
   });
 });
-
