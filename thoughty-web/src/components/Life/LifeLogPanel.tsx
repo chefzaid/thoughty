@@ -9,6 +9,7 @@ import LifeLogCards from './LifeLogCards';
 import LifeLogItemForm from './LifeLogItemForm';
 import LifeLogItemNotes from './LifeLogItemNotes';
 import LifeLogCalendarView from './LifeLogCalendarView';
+import { fieldSortWay, sortLogItems, type LifeLogSort } from './lifeLogSort';
 import LifeLogMatrixView from './LifeLogMatrixView';
 import LifeLogSettings from './LifeLogSettings';
 import LifeLogTable from './LifeLogTable';
@@ -48,6 +49,7 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
   const words = lifeWords(t);
   const [view, setView] = useState<LogView>('table');
   const [filter, setFilter] = useState<LifeLogFilter>('all');
+  const [sort, setSort] = useState<LifeLogSort>('newest');
   const [groupBy, setGroupBy] = useState('');
   const [form, setForm] = useState<'add' | LifeLogItem | null>(null);
   const [settings, setSettings] = useState(false);
@@ -70,7 +72,8 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
     onReport(null, t(item ? 'lifeLogItemSaved' : 'lifeLogItemAdded', { title: draft.title ?? '' }));
     return null;
   };
-  const shown = filterLogItems(items.data?.items ?? [], filter);
+  const shown = sortLogItems(filterLogItems(items.data?.items ?? [], filter), sort, log.fields);
+  const sortKeys = { highest: 'lifeLogSortHighest', order: 'lifeLogSortInOrder', earliest: 'lifeLogSortEarliest' } as const;
   const viewProps = {
     log,
     groups: groupLogItems(shown, groupField, t),
@@ -151,6 +154,18 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
                 {LIFE_LOG_STATUSES.map((status) => <option key={status} value={status}>{t(LIFE_LOG_STATUS_KEYS[status])}</option>)}
               </select>
             </label>
+            {view !== 'calendar' && (
+              <label className="life-field" htmlFor={`${id}-sort`}>
+                <span>{t('lifeLogSort')}</span>
+                <select id={`${id}-sort`} className="life-input" value={sort} onChange={(event) => setSort(event.target.value as LifeLogSort)}>
+                  <option value="newest">{t('lifeLogSortNewest')}</option>
+                  <option value="oldest">{t('lifeLogSortOldest')}</option>
+                  <option value="title">{t('lifeLogSortTitle')}</option>
+                  <option value="status">{t('lifeLogSortStatus')}</option>
+                  {log.fields.map((field) => <option key={field.id} value={`field:${field.id}`}>{t(sortKeys[fieldSortWay(field)], { field: field.name })}</option>)}
+                </select>
+              </label>
+            )}
             {choices.length > 0 && view !== 'calendar' && (
               <label className="life-field" htmlFor={`${id}-group`}>
                 <span>{t('lifeLogGroupBy')}</span>
