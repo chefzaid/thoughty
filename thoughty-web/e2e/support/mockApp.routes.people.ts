@@ -4,7 +4,7 @@ import type { MockAppState, MockEntry } from './mockApp.shared';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import { mockMergedPersonDates, mockPersonDatesRefusal, mockSavedPersonDates } from './mockApp.person-dates';
 import { mockContactRefusal, mockLastMentionedOn } from './mockApp.reach-outs';
-import { mockMentionsOverTime } from './mockApp.person-mentions';
+import { mockMentionsByMonth, mockMentionsOverTime } from './mockApp.person-mentions';
 import { ownEntries } from './mockApp.social-shared';
 
 export const MOCK_PEOPLE_LIMIT = 1000;
@@ -90,6 +90,11 @@ export async function handlePeopleRoutes({ route, request, pathname, searchParam
   }
 
   const today = searchParams.get('today') ?? new Date().toISOString().slice(0, 10);
+  if (pathname === '/api/people/mentions-by-month' && request.method() === 'GET') {
+    const byId = new Map(state.people.map((person) => [person.id, person] as const));
+    await fulfillJson(route, mockMentionsByMonth(state, (entry, personId) => mockMentions(entry, byId.get(personId)!), today));
+    return true;
+  }
   if (pathname === '/api/people/mentions-over-time' && request.method() === 'GET') {
     const group = groupKey(searchParams.get('group')?.trim() ?? '');
     if (!group) {

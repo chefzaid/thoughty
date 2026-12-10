@@ -4729,6 +4729,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/people/mentions-by-month": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many entries mention each of the writer’s 5 most mentioned people, month by month since their first mention, up to the writer’s day */
+        get: operations["PeopleController_mentionsByMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/people/{id}/mentions-over-time": {
         parameters: {
             query?: never;
@@ -21197,6 +21214,64 @@ export interface components {
             months: components["schemas"]["MentionPeriodDto"][];
             /** @description Every year from the first one with a mention to the writer’s year, oldest first, years without a mention counting 0; empty when nothing mentions them */
             years: components["schemas"]["MentionPeriodDto"][];
+        };
+        /**
+         * @example {
+         *       "month": "2026-03",
+         *       "entries": 3
+         *     }
+         */
+        MentionMonthCountDto: {
+            /**
+             * @description The month (YYYY-MM)
+             * @example 2026-03
+             */
+            month: string;
+            /**
+             * @description Entries of the month that mention them, each counted once
+             * @example 3
+             */
+            entries: number;
+        };
+        /**
+         * @example {
+         *       "personId": 12,
+         *       "name": "Marie",
+         *       "months": [
+         *         {
+         *           "month": "2026-03",
+         *           "entries": 3
+         *         }
+         *       ]
+         *     }
+         */
+        MentionedPersonMonthsDto: {
+            /** @example 12 */
+            personId: number;
+            /** @example Marie */
+            name: string;
+            /** @description Every month with a mention, oldest first, up to the writer’s day; months without one are left out */
+            months: components["schemas"]["MentionMonthCountDto"][];
+        };
+        /**
+         * @example {
+         *       "people": [
+         *         {
+         *           "personId": 12,
+         *           "name": "Marie",
+         *           "months": [
+         *             {
+         *               "month": "2026-03",
+         *               "entries": 3
+         *             }
+         *           ]
+         *         }
+         *       ]
+         *     }
+         */
+        MentionsByMonthResponseDto: {
+            /** @description The writer’s 5 most mentioned people at most, the most entries first (then the earliest added), counting entries up to the writer’s day and leaving out the recycle bin, sealed time capsules and (unless unlocked) locked entries */
+            people: components["schemas"]["MentionedPersonMonthsDto"][];
         };
         /**
          * @example {
@@ -49066,6 +49141,62 @@ export interface operations {
                      * @example {
                      *       "statusCode": 400,
                      *       "message": "A missing or blank group, a group name over 40 characters, or a day that is not the writer’s",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    PeopleController_mentionsByMonth: {
+        parameters: {
+            query?: {
+                /** @description The writer’s own day (the UTC day or the one before or after it): the months end with its month and the years with its year, and entries dated after it are left out; the server’s UTC day when left out */
+                today?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The most mentioned people’s months */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "people": [
+                     *         {
+                     *           "personId": 12,
+                     *           "name": "Marie",
+                     *           "months": [
+                     *             {
+                     *               "month": "2026-03",
+                     *               "entries": 3
+                     *             }
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["MentionsByMonthResponseDto"];
+                };
+            };
+            /** @description A day that is not the writer’s */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A day that is not the writer’s",
                      *       "error": "Bad Request",
                      *       "code": "VALIDATION_FAILED"
                      *     }

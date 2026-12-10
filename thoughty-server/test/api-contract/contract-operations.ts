@@ -151,6 +151,7 @@ export const CONTRACT_SUITES = {
     'POST /api/people/{id}/contacted',
     'GET /api/people/{id}/mentions-over-time',
     'GET /api/people/mentions-over-time',
+    'GET /api/people/mentions-by-month',
   ],
   drafts: ['GET /api/composer-draft', 'PUT /api/composer-draft', 'DELETE /api/composer-draft'],
   'content-lock': [

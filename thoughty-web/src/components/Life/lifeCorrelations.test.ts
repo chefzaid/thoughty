@@ -4,7 +4,8 @@ import type { LifeValue } from '../../services/api';
 import { EMPTY_STATS, type StatsData } from '../Stats/emptyStats';
 import { area, metric } from './life.test-helpers';
 import {
-  bestFit, correlate, FEWEST_PAIRS, isCorrelated, journalSeries, metricSeries, pairedValues, pairKey, pearson, shiftedSeries, strengthOf, strongestLinks,
+  bestFit, correlate, FEWEST_PAIRS, isCorrelated, journalFirstDay, journalSeries, metricSeries, pairedValues, pairKey, pearson, peopleSeries, shiftedSeries, strengthOf,
+  strongestLinks,
   type CorrelationSeries,
 } from './lifeCorrelations';
 import { lifeCellKey } from './lifeValues';
@@ -95,6 +96,16 @@ describe('journal series', () => {
     const quarters = new Map(journalSeries(journal, 'quarter', '2025-04-10').map((each) => [each.key, [...each.values]]));
     expect(quarters.get('mood')).toEqual([['2025-Q1', 3.5]]);
     expect(quarters.get('writingDays')).toEqual([['2025-Q1', 3], ['2025-Q2', 0]]);
+  });
+
+  it('counts the entries mentioning each of the most mentioned people from the journal’s first period, zero in the others', () => {
+    const journal = stats({ thoughtsPerDay: { '2025-01-05': 1, '2025-03-02': 1 } });
+    expect(journalFirstDay(journal)).toBe('2025-01-05');
+    const [iris] = peopleSeries([{ personId: 4, name: 'Iris', months: [{ month: '2025-03', entries: 2 }] }], journalFirstDay(journal), 'month', '2025-04-10');
+    expect(iris).toMatchObject({ key: 'person:4', source: 'person', name: 'Iris', areaId: null, direction: 'neutral' });
+    expect([...iris!.values]).toEqual([['2025-01', 0], ['2025-02', 0], ['2025-03', 2], ['2025-04', 0]]);
+    expect(peopleSeries([{ personId: 4, name: 'Iris', months: [] }], null, 'month', '2025-04-10')).toEqual([]);
+    expect(journalFirstDay(stats({}))).toBeNull();
   });
 
   it('has nothing without an entry, and no mood without one recorded', () => {

@@ -87,3 +87,52 @@ export function mentionsOverTime(rows: readonly MentionMonthRow[], today: string
   });
   return { entries: years.reduce((sum, period) => sum + period.entries, 0), months, years };
 }
+
+/** How many of the writer's people, the most mentioned first, the mentions by month cover. */
+export const MOST_MENTIONED_PEOPLE = 5;
+
+/** One person's entries in one month, as the database sums them up. */
+export interface MentionedMonthRow {
+  personId: number;
+  name: string;
+  month: string;
+  entries: number | string;
+}
+
+export interface PersonMentionMonths {
+  personId: number;
+  name: string;
+  months: { month: string; entries: number }[];
+}
+
+/**
+ * The entries dated up to the writer's day `$2` that mention each of the writer's `$3` most mentioned people (most
+ * entries first, then the earliest added), by month, every month with a mention since the first: the same entries as
+ * `mentionMonthsSql`, each counted once per person.
+ */
+export const mostMentionedMonthsSql = (lockFilter: string) => `
+  WITH mentioned AS (
+    SELECT DISTINCT e.id, to_char(e.date, 'YYYY-MM') AS month, ep.person_id
+      FROM entries e
+      JOIN entry_people ep ON ep.entry_id = e.id
+     WHERE e.user_id = $1 AND e.deleted_at IS NULL AND e.sealed_until IS NULL AND e.date <= $2::date${lockFilter}
+  ), top AS (
+    SELECT person_id, COUNT(*) AS entries FROM mentioned GROUP BY person_id ORDER BY entries DESC, person_id LIMIT $3
+  )
+  SELECT p.id AS "personId", p.name, m.month, COUNT(*)::int AS entries
+    FROM top
+    JOIN people p ON p.id = top.person_id AND p.user_id = $1
+    JOIN mentioned m ON m.person_id = top.person_id
+   GROUP BY p.id, p.name, top.entries, m.month
+   ORDER BY top.entries DESC, p.id, m.month`;
+
+/** The rows by person, in the database's order, each person's months oldest first. */
+export function mentionsByMonth(rows: readonly MentionedMonthRow[]): PersonMentionMonths[] {
+  const people = new Map<number, PersonMentionMonths>();
+  for (const row of rows) {
+    const person = people.get(row.personId) ?? { personId: row.personId, name: row.name, months: [] };
+    person.months.push({ month: row.month, entries: Number(row.entries) });
+    people.set(row.personId, person);
+  }
+  return [...people.values()];
+}

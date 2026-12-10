@@ -164,4 +164,16 @@ describe('LifeCorrelationsPage', () => {
     expect(alert).toHaveTextContent('February 2026: Stress (💼 Work) was unusually high, 5 against 2.14 on average before.');
     expect(alert).toHaveClass('life-insight--worse');
   });
+
+  it('compares the most mentioned people with the journal’s series', async () => {
+    Object.assign(life, { mentionsByMonth: vi.fn().mockResolvedValue(ok({ people: [{ personId: 4, name: 'Iris', months: MONTHS.slice(0, 4).map((month) => ({ month, entries: 1 })) }] })) });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderLife(<LifeCorrelationsPage t={t} />, '/life/correlations');
+
+    await user.selectOptions(await screen.findByLabelText('Compare'), 'Your journal');
+    const journal = screen.getByRole('table', { name: 'Correlations in Your journal' });
+    expect(within(journal).getAllByRole('columnheader').map((header) => header.textContent)).toContain('Entries mentioning Iris');
+    expect(within(journal).getByRole('button', { name: /^Entries mentioning Iris and Mood\. / })).toBeInTheDocument();
+  });
 });
+

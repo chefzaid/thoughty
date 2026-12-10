@@ -102,4 +102,24 @@ describePostgres('PostgreSQL mentions over time', () => {
     await expect(mentions.forGroup(writerId, 'Family', '2026-11-22')).resolves.toMatchObject({ entries: 0, years: [] });
     await expect(mentions.forGroup(otherId, 'Friends', '2026-11-22')).resolves.toMatchObject({ entries: 0, years: [] });
   });
+
+  it('gives the most mentioned people month by month, the most entries first, each entry once, without what is left out', async () => {
+    await write('2025-11-02', 'Hike with @Ana.');
+    await write('2026-01-05', 'Lunch with @Ana and @Ben, then @Ana again.');
+    await write('2026-01-09', 'Call with @Ben.');
+    await write('2026-02-01', 'Dinner with @Ana.');
+    await write('2026-12-01', 'Planned trip with @Ben and @Ben.');
+    const binned = await write('2026-02-02', 'Coffee with @Ben.');
+    await bed.journal.delete(writerId, binned);
+    for (const name of ['Cleo', 'Dan', 'Eve', 'Fay']) await write('2026-01-20', `Met @${name}.`);
+    await write('2026-01-21', 'Someone else’s @Ana.', {}, otherId);
+    const [ana, ben] = [await personNamed('Ana'), await personNamed('Ben')];
+
+    const people = await mentions.mostMentioned(writerId, '2026-11-22');
+    expect(people.map(({ name }) => name)).toEqual(['Ana', 'Ben', 'Cleo', 'Dan', 'Eve']);
+    expect(people[0]).toEqual({ personId: ana.id, name: 'Ana', months: [{ month: '2025-11', entries: 1 }, { month: '2026-01', entries: 1 }, { month: '2026-02', entries: 1 }] });
+    expect(people[1]).toEqual({ personId: ben.id, name: 'Ben', months: [{ month: '2026-01', entries: 2 }] });
+    await expect(mentions.mostMentioned(otherId, '2026-11-22')).resolves.toEqual([{ personId: expect.any(Number), name: 'Ana', months: [{ month: '2026-01', entries: 1 }] }]);
+  });
 });
+

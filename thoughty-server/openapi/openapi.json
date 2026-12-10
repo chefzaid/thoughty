@@ -31675,6 +31675,75 @@
         ]
       }
     },
+    "/api/people/mentions-by-month": {
+      "get": {
+        "operationId": "PeopleController_mentionsByMonth",
+        "parameters": [
+          {
+            "name": "today",
+            "required": false,
+            "in": "query",
+            "description": "The writer’s own day (the UTC day or the one before or after it): the months end with its month and the years with its year, and entries dated after it are left out; the server’s UTC day when left out",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-22",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The most mentioned people’s months",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MentionsByMonthResponseDto"
+                },
+                "example": {
+                  "people": [
+                    {
+                      "personId": 12,
+                      "name": "Marie",
+                      "months": [
+                        {
+                          "month": "2026-03",
+                          "entries": 3
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A day that is not the writer’s",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A day that is not the writer’s",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How many entries mention each of the writer’s 5 most mentioned people, month by month since their first mention, up to the writer’s day",
+        "tags": [
+          "People"
+        ]
+      }
+    },
     "/api/people/{id}/mentions-over-time": {
       "get": {
         "operationId": "PeopleController_personMentions",
@@ -59294,6 +59363,94 @@
               "entries": 3,
               "moodEntries": 2,
               "averageMood": 4.5
+            }
+          ]
+        }
+      },
+      "MentionMonthCountDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-03",
+            "description": "The month (YYYY-MM)"
+          },
+          "entries": {
+            "type": "number",
+            "example": 3,
+            "minimum": 1,
+            "description": "Entries of the month that mention them, each counted once"
+          }
+        },
+        "required": [
+          "month",
+          "entries"
+        ],
+        "example": {
+          "month": "2026-03",
+          "entries": 3
+        }
+      },
+      "MentionedPersonMonthsDto": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "number",
+            "example": 12
+          },
+          "name": {
+            "type": "string",
+            "example": "Marie"
+          },
+          "months": {
+            "description": "Every month with a mention, oldest first, up to the writer’s day; months without one are left out",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MentionMonthCountDto"
+            }
+          }
+        },
+        "required": [
+          "personId",
+          "name",
+          "months"
+        ],
+        "example": {
+          "personId": 12,
+          "name": "Marie",
+          "months": [
+            {
+              "month": "2026-03",
+              "entries": 3
+            }
+          ]
+        }
+      },
+      "MentionsByMonthResponseDto": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "description": "The writer’s 5 most mentioned people at most, the most entries first (then the earliest added), counting entries up to the writer’s day and leaving out the recycle bin, sealed time capsules and (unless unlocked) locked entries",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MentionedPersonMonthsDto"
+            }
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "example": {
+          "people": [
+            {
+              "personId": 12,
+              "name": "Marie",
+              "months": [
+                {
+                  "month": "2026-03",
+                  "entries": 3
+                }
+              ]
             }
           ]
         }

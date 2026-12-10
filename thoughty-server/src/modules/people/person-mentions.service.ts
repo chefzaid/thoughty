@@ -4,7 +4,17 @@ import { Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
 import { hideLockedEntriesSql } from '@/common/content-lock';
 import { Person } from '@/database/entities';
-import { mentionMonthsSql, mentionsOverTime, type MentionMonthRow, type MentionsOverTime } from './person-mentions';
+import {
+  MOST_MENTIONED_PEOPLE,
+  mentionMonthsSql,
+  mentionsByMonth,
+  mentionsOverTime,
+  mostMentionedMonthsSql,
+  type MentionedMonthRow,
+  type MentionMonthRow,
+  type MentionsOverTime,
+  type PersonMentionMonths,
+} from './person-mentions';
 
 const groupKey = (name: string) => name.toLocaleLowerCase();
 
@@ -32,6 +42,15 @@ export class PersonMentionsService {
     const people = await this.personRepository.find({ where: { userId }, select: { id: true, groups: true } });
     const ids = people.filter((person) => person.groups.some((name) => groupKey(name) === key)).map((person) => person.id);
     return this.count(userId, ids, today);
+  }
+
+  /** The writer's most mentioned people, each with their entries month by month since their first mention. */
+  async mostMentioned(userId: number, today: string): Promise<PersonMentionMonths[]> {
+    const rows = (await this.personRepository.query(
+      mostMentionedMonthsSql(hideLockedEntriesSql(userId)),
+      [userId, today, MOST_MENTIONED_PEOPLE],
+    )) as MentionedMonthRow[];
+    return mentionsByMonth(rows);
   }
 
   private async count(userId: number, ids: number[], today: string): Promise<MentionsOverTime> {

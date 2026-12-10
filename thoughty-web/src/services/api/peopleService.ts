@@ -5,6 +5,7 @@ export type Person = components['schemas']['PersonResponseDto'];
 export type PersonList = components['schemas']['PersonListResponseDto'];
 export type MentionsOverTime = components['schemas']['MentionsOverTimeResponseDto'];
 export type MentionPeriod = components['schemas']['MentionPeriodDto'];
+export type MentionsByMonth = components['schemas']['MentionsByMonthResponseDto'];
 type PersonDeleteResult = components['schemas']['SuccessResponseDto'];
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
@@ -47,6 +48,11 @@ export const createPeopleService = (authFetch: AuthFetchFunction) => ({
   /** How many entries up to the writer's day `today` mention the person, by month over the last 12 months and by year. */
   mentionsOverTime(id: number, today: string): Promise<ServiceResult<MentionsOverTime>> {
     return requestJson(authFetch(`/api/people/${id}/mentions-over-time?${new URLSearchParams({ today }).toString()}`), 'personMentionsFailed');
+  },
+
+  /** The writer's most mentioned people, each with their entries month by month since their first mention, up to `today`. */
+  mentionsByMonth(today: string): Promise<ServiceResult<MentionsByMonth>> {
+    return requestJson(authFetch(`/api/people/mentions-by-month?${new URLSearchParams({ today }).toString()}`), 'personMentionsFailed');
   },
 
   /** The same for anyone in one of the writer's groups, each entry counted once. */

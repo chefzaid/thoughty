@@ -17,6 +17,7 @@ describe('peopleService', () => {
     await service.remove(12);
     await service.mentionsOverTime(12, '2026-11-22');
     await service.groupMentionsOverTime('Friends & co', '2026-11-22');
+    await service.mentionsByMonth('2026-11-22');
 
     expect(authFetch.mock.calls.map(([url, options]) => [url, options?.method, options?.body])).toEqual([
       ['/api/people', undefined, undefined],
@@ -27,6 +28,7 @@ describe('peopleService', () => {
       ['/api/people/12', 'DELETE', undefined],
       ['/api/people/12/mentions-over-time?today=2026-11-22', undefined, undefined],
       ['/api/people/mentions-over-time?group=Friends+%26+co&today=2026-11-22', undefined, undefined],
+      ['/api/people/mentions-by-month?today=2026-11-22', undefined, undefined],
     ]);
   });
 

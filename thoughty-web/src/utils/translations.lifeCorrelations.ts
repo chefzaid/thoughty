@@ -44,6 +44,7 @@ export type LifeCorrelationsTranslationKey =
   | 'lifeCorrelations_writingDays'
   | 'lifeCorrelations_words'
   | 'lifeCorrelationsTag'
+  | 'lifeCorrelationsPerson'
   | 'lifeCorrelationsNamed'
   | 'lifeCorrelationsLag'
   | 'lifeCorrelationsLag_0'
@@ -109,6 +110,7 @@ export const lifeCorrelationsTranslations: Record<Language, Record<LifeCorrelati
     lifeCorrelations_writingDays: 'Days written',
     lifeCorrelations_words: 'Words written',
     lifeCorrelationsTag: 'Entries tagged {tag}',
+    lifeCorrelationsPerson: 'Entries mentioning {name}',
     lifeCorrelationsNamed: '{name} ({area})',
     lifeCorrelationsLag: 'Compared with',
     lifeCorrelationsLag_0: 'The same period',
@@ -173,6 +175,7 @@ export const lifeCorrelationsTranslations: Record<Language, Record<LifeCorrelati
     lifeCorrelations_writingDays: 'Jours d’écriture',
     lifeCorrelations_words: 'Mots écrits',
     lifeCorrelationsTag: 'Entrées avec le tag {tag}',
+    lifeCorrelationsPerson: 'Entrées qui mentionnent {name}',
     lifeCorrelationsNamed: '{name} ({area})',
     lifeCorrelationsLag: 'Comparé avec',
     lifeCorrelationsLag_0: 'La même période',
@@ -237,6 +240,7 @@ export const lifeCorrelationsTranslations: Record<Language, Record<LifeCorrelati
     lifeCorrelations_writingDays: 'Días escritos',
     lifeCorrelations_words: 'Palabras escritas',
     lifeCorrelationsTag: 'Entradas con la etiqueta {tag}',
+    lifeCorrelationsPerson: 'Entradas que mencionan a {name}',
     lifeCorrelationsNamed: '{name} ({area})',
     lifeCorrelationsLag: 'Comparado con',
     lifeCorrelationsLag_0: 'El mismo periodo',

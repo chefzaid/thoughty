@@ -91,4 +91,19 @@ describe('PersonMentionsService', () => {
     await expect(service.forGroup(7, 'Climbing', '2026-11-22')).resolves.toMatchObject({ entries: 0, years: [] });
     expect(repository.query).not.toHaveBeenCalled();
   });
+
+  it('asks for the five most mentioned people up to the writer’s day and puts each one’s months together', async () => {
+    repository.query.mockResolvedValue([
+      { personId: 4, name: 'Iris', month: '2026-03', entries: 2 },
+      { personId: 4, name: 'Iris', month: '2026-05', entries: '1' },
+      { personId: 2, name: 'Omar', month: '2026-04', entries: 1 },
+    ]);
+
+    await expect(service.mostMentioned(7, '2026-11-22')).resolves.toEqual([
+      { personId: 4, name: 'Iris', months: [{ month: '2026-03', entries: 2 }, { month: '2026-05', entries: 1 }] },
+      { personId: 2, name: 'Omar', months: [{ month: '2026-04', entries: 1 }] },
+    ]);
+    expect(repository.query).toHaveBeenCalledWith(expect.stringContaining('LIMIT $3'), [7, '2026-11-22', 5]);
+  });
 });
+

@@ -288,5 +288,15 @@ describeContract('rereading', (context) => {
     const bobs = await call('GET /api/people/mentions-over-time', { as: bob, query: { group: 'Friends' }, status: 200 });
     expect(bobs.body).toMatchObject({ entries: 0, years: [] });
     await call('GET /api/people/mentions-over-time', { as: alice, query: { group: '  ' }, status: 400, code: 'VALIDATION_FAILED' });
+
+    // The most mentioned people month by month (the suite's earlier tests mention others), the most entries first
+    const byMonth = await call('GET /api/people/mentions-by-month', { as: alice, query: { today }, status: 200 });
+    const listed = (byMonth.body as { people: { personId: number; months: { entries: number }[] }[] }).people;
+    expect(listed.length).toBeLessThanOrEqual(5);
+    expect(listed).toContainEqual({ personId: iris, name: 'Iris', months: [{ month: today.slice(0, 7), entries: 2 }] });
+    const totals = listed.map(({ months }) => months.reduce((sum, month) => sum + month.entries, 0));
+    expect(totals).toEqual([...totals].sort((left, right) => right - left));
+    await expect(call('GET /api/people/mentions-by-month', { as: bob, status: 200 })).resolves.toMatchObject({ body: { people: [] } });
+    await call('GET /api/people/mentions-by-month', { as: alice, query: { today: '2020-01-01' }, status: 400, code: 'VALIDATION_FAILED' });
   });
 });

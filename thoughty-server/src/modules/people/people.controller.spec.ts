@@ -2,7 +2,7 @@ import { PeopleController } from './people.controller';
 
 describe('PeopleController', () => {
   const peopleService = { list: jest.fn(), update: jest.fn(), markContacted: jest.fn(), merge: jest.fn(), delete: jest.fn() };
-  const mentionsService = { forPerson: jest.fn(), forGroup: jest.fn() };
+  const mentionsService = { forPerson: jest.fn(), forGroup: jest.fn(), mostMentioned: jest.fn() };
   const controller = new PeopleController(peopleService as never, mentionsService as never);
   const user = { userId: 7, email: 'writer@example.com' };
 
@@ -44,6 +44,10 @@ describe('PeopleController', () => {
 
       await expect(controller.groupMentions(user as never, { group: 'Friends' })).resolves.toEqual({ entries: 5, months: [], years: [] });
       expect(mentionsService.forGroup).toHaveBeenCalledWith(7, 'Friends', '2026-11-22');
+
+      mentionsService.mostMentioned.mockResolvedValue([{ personId: 4, name: 'Iris', months: [] }]);
+      await expect(controller.mentionsByMonth(user as never, {})).resolves.toEqual({ people: [{ personId: 4, name: 'Iris', months: [] }] });
+      expect(mentionsService.mostMentioned).toHaveBeenCalledWith(7, '2026-11-22');
     } finally {
       jest.useRealTimers();
     }

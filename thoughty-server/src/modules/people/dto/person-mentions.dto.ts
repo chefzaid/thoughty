@@ -3,7 +3,7 @@ import { Transform } from 'class-transformer';
 import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { WritersDay } from '@/common/validation';
 import { PERSON_GROUP_NAME_MAX_LENGTH } from '../person-groups';
-import { PERSON_MENTION_MONTHS } from '../person-mentions';
+import { MOST_MENTIONED_PEOPLE, PERSON_MENTION_MONTHS } from '../person-mentions';
 
 const TODAY_DESCRIPTION =
   'The writer’s own day (the UTC day or the one before or after it): the months end with its month and the years with its ' +
@@ -77,4 +77,38 @@ export class MentionsOverTimeResponseDto {
       'empty when nothing mentions them',
   })
   years!: MentionPeriodDto[];
+}
+
+/** One month of a person's mentions. */
+export class MentionMonthCountDto {
+  @ApiProperty({ example: '2026-03', description: 'The month (YYYY-MM)' })
+  month!: string;
+
+  @ApiProperty({ example: 3, minimum: 1, description: 'Entries of the month that mention them, each counted once' })
+  entries!: number;
+}
+
+/** One of the writer's most mentioned people, with their months. */
+export class MentionedPersonMonthsDto {
+  @ApiProperty({ example: 12 })
+  personId!: number;
+
+  @ApiProperty({ example: 'Marie' })
+  name!: string;
+
+  @ApiProperty({
+    type: () => [MentionMonthCountDto],
+    description: 'Every month with a mention, oldest first, up to the writer’s day; months without one are left out',
+  })
+  months!: MentionMonthCountDto[];
+}
+
+export class MentionsByMonthResponseDto {
+  @ApiProperty({
+    type: () => [MentionedPersonMonthsDto],
+    description:
+      `The writer’s ${MOST_MENTIONED_PEOPLE} most mentioned people at most, the most entries first (then the earliest added), ` +
+      'counting entries up to the writer’s day and leaving out the recycle bin, sealed time capsules and (unless unlocked) locked entries',
+  })
+  people!: MentionedPersonMonthsDto[];
 }

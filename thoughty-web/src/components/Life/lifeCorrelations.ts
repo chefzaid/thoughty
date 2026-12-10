@@ -1,4 +1,4 @@
-import type { LifeArea, LifeMetric, LifeValue } from '../../services/api';
+import type { LifeArea, LifeMetric, LifeValue, MentionsByMonth } from '../../services/api';
 import type { StatsData } from '../Stats/emptyStats';
 import { countsIn, type LifeScoreSpan } from './lifeAreaScores';
 import { anchorOf } from './lifeRollups';
@@ -25,14 +25,14 @@ export const TAG_SERIES = 5;
 /** A link this strong or stronger (either way) is worth telling. */
 export const TOLD_STRENGTH = 0.3;
 
-export type CorrelationSource = 'metric' | 'mood' | 'writingDays' | 'words' | 'tag';
+export type CorrelationSource = 'metric' | 'mood' | 'writingDays' | 'words' | 'tag' | 'person';
 
 /** One thing measured period by period. */
 export interface CorrelationSeries {
-  /** `metric:12`, `mood`, `writingDays`, `words` or `tag:work`. */
+  /** `metric:12`, `mood`, `writingDays`, `words`, `tag:work` or `person:4`. */
   readonly key: string;
   readonly source: CorrelationSource;
-  /** The metric's or the tag's name; the journal's own are named by the page. */
+  /** The metric's, the tag's or the person's name; the journal's own are named by the page. */
   readonly name: string;
   /** The metric's area, or null for the journal. */
   readonly areaId: number | null;
@@ -110,7 +110,7 @@ function counted(span: LifeScoreSpan, counts: Iterable<readonly [string, number]
  */
 export function journalSeries(stats: StatsData, span: LifeScoreSpan, today: string): CorrelationSeries[] {
   const days = Object.keys(stats.thoughtsPerDay).sort();
-  const first = days[0];
+  const first = journalFirstDay(stats);
   if (!first) return [];
   const series: CorrelationSeries[] = [];
   const moods = new Map<string, { total: number; entries: number }>();
@@ -133,6 +133,27 @@ export function journalSeries(stats: StatsData, span: LifeScoreSpan, today: stri
     series.push({ key: `tag:${tag}`, source: 'tag', name: tag, areaId: null, direction: 'neutral', values: counted(span, months, first, today) });
   }
   return series;
+}
+
+/** The day of the journal's first entry, or null without one. */
+export function journalFirstDay(stats: StatsData): string | null {
+  return Object.keys(stats.thoughtsPerDay).sort()[0] ?? null;
+}
+
+/**
+ * A series per person of the writer's most mentioned (`GET /api/people/mentions-by-month`): the entries mentioning them
+ * in each period, zero from the journal's first period (`first`) on.
+ */
+export function peopleSeries(people: MentionsByMonth['people'], first: string | null, span: LifeScoreSpan, today: string): CorrelationSeries[] {
+  if (!first) return [];
+  return people.map((person) => ({
+    key: `person:${person.personId}`,
+    source: 'person',
+    name: person.name,
+    areaId: null,
+    direction: 'neutral',
+    values: counted(span, person.months.map((month) => [`${month.month}-01`, month.entries] as const), first, today),
+  }));
 }
 
 /** The periods both series have a value, in order, with both values. */

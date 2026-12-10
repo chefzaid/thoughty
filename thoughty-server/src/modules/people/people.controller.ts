@@ -7,6 +7,7 @@ import { writersDayOr } from '@/common/utils/writers-day.util';
 import {
   GroupMentionsQueryDto,
   MarkPersonContactedDto,
+  MentionsByMonthResponseDto,
   MentionsOverTimeResponseDto,
   MergePersonDto,
   PersonListResponseDto,
@@ -15,6 +16,7 @@ import {
   UpdatePersonDto,
 } from './dto';
 import { PeopleService } from './people.service';
+import { MOST_MENTIONED_PEOPLE } from './person-mentions';
 import { PersonMentionsService } from './person-mentions.service';
 
 const MENTIONS_SUMMARY =
@@ -43,6 +45,16 @@ export class PeopleController {
   @ApiResponse({ status: 400, description: 'A missing or blank group, a group name over 40 characters, or a day that is not the writer’s' })
   async groupMentions(@CurrentUser() user: AuthenticatedUser, @Query() query: GroupMentionsQueryDto): Promise<MentionsOverTimeResponseDto> {
     return this.personMentionsService.forGroup(user.userId, query.group, writersDayOr(query.today));
+  }
+
+  @Get('mentions-by-month')
+  @ApiOperation({
+    summary: `How many entries mention each of the writer’s ${MOST_MENTIONED_PEOPLE} most mentioned people, month by month since their first mention, up to the writer’s day`,
+  })
+  @ApiResponse({ status: 200, description: 'The most mentioned people’s months', type: MentionsByMonthResponseDto })
+  @ApiResponse({ status: 400, description: 'A day that is not the writer’s' })
+  async mentionsByMonth(@CurrentUser() user: AuthenticatedUser, @Query() query: PersonMentionsQueryDto): Promise<MentionsByMonthResponseDto> {
+    return { people: await this.personMentionsService.mostMentioned(user.userId, writersDayOr(query.today)) };
   }
 
   @Get(':id/mentions-over-time')
