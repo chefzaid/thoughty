@@ -1,6 +1,6 @@
 import type { Language } from './translations';
 
-/** A log's calendar view (ADR 0029 › Logs), its items on the days they covered a month at a time, and sorting its items. */
+/** A log's calendar view (ADR 0029 › Logs), its items on the days they covered a month at a time, sorting its items, and repeating items. */
 export type LifeLogCalendarTranslationKey =
   | 'lifeLogViewCalendar'
   | 'lifeLogCalendarMove'
@@ -16,7 +16,15 @@ export type LifeLogCalendarTranslationKey =
   | 'lifeLogSortStatus'
   | 'lifeLogSortHighest'
   | 'lifeLogSortInOrder'
-  | 'lifeLogSortEarliest';
+  | 'lifeLogSortEarliest'
+  | 'lifeLogItemRepeat'
+  | 'lifeLogItemRepeatNever'
+  | 'lifeLogItemRepeatWeek'
+  | 'lifeLogItemRepeatMonth'
+  | 'lifeLogItemRepeatYear'
+  | 'lifeLogItemRepeatUntil'
+  | 'lifeLogItemRepeatNeedsDay'
+  | 'lifeLogItemRepeatUntilInvalid';
 
 export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalendarTranslationKey, string>> = {
   en: {
@@ -35,6 +43,14 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogSortHighest: '{field}, highest first',
     lifeLogSortInOrder: '{field}, in order',
     lifeLogSortEarliest: '{field}, earliest first',
+    lifeLogItemRepeat: 'Repeats',
+    lifeLogItemRepeatNever: 'Never',
+    lifeLogItemRepeatWeek: 'Every week',
+    lifeLogItemRepeatMonth: 'Every month',
+    lifeLogItemRepeatYear: 'Every year',
+    lifeLogItemRepeatUntil: 'Until (optional)',
+    lifeLogItemRepeatNeedsDay: 'A repeating item needs the day it happened.',
+    lifeLogItemRepeatUntilInvalid: 'The last day comes on or after the day it happened.',
   },
   fr: {
     lifeLogViewCalendar: 'Calendrier',
@@ -52,6 +68,14 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogSortHighest: '{field}, du plus haut',
     lifeLogSortInOrder: '{field}, dans l’ordre',
     lifeLogSortEarliest: '{field}, du plus tôt',
+    lifeLogItemRepeat: 'Se répète',
+    lifeLogItemRepeatNever: 'Jamais',
+    lifeLogItemRepeatWeek: 'Chaque semaine',
+    lifeLogItemRepeatMonth: 'Chaque mois',
+    lifeLogItemRepeatYear: 'Chaque année',
+    lifeLogItemRepeatUntil: 'Jusqu’au (facultatif)',
+    lifeLogItemRepeatNeedsDay: 'Un élément qui se répète a besoin du jour où il a eu lieu.',
+    lifeLogItemRepeatUntilInvalid: 'Le dernier jour tombe le jour où il a eu lieu ou après.',
   },
   es: {
     lifeLogViewCalendar: 'Calendario',
@@ -69,5 +93,13 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogSortHighest: '{field}, de mayor a menor',
     lifeLogSortInOrder: '{field}, en orden',
     lifeLogSortEarliest: '{field}, del más temprano',
+    lifeLogItemRepeat: 'Se repite',
+    lifeLogItemRepeatNever: 'Nunca',
+    lifeLogItemRepeatWeek: 'Cada semana',
+    lifeLogItemRepeatMonth: 'Cada mes',
+    lifeLogItemRepeatYear: 'Cada año',
+    lifeLogItemRepeatUntil: 'Hasta el (opcional)',
+    lifeLogItemRepeatNeedsDay: 'Un elemento que se repite necesita el día en que ocurrió.',
+    lifeLogItemRepeatUntilInvalid: 'El último día es el día en que ocurrió o después.',
   },
 };

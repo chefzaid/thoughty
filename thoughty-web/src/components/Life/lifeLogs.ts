@@ -1,4 +1,4 @@
-import type { LifeLogField, LifeLogItem, LifeLogItemStatus, LifeLogItemValue, LifeMetric } from '../../services/api';
+import type { LifeLogField, LifeLogItem, LifeLogItemStatus, LifeLogItemValue, LifeLogRepeat, LifeMetric } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { LIFE_TEXT_MAX_LENGTH, type LifeWords } from './lifeCells';
 import { checkLifeValue, parseLifeValue, type LifeValueProblem } from './lifeValues';
@@ -27,6 +27,9 @@ export const LIFE_LOG_FIELD_TYPE_KEYS: Record<LifeLogField['type'], string> = {
 
 /** Which items a view shows: all, those that happened (done or under way), or one status. */
 export type LifeLogFilter = 'all' | 'logged' | LifeLogItemStatus;
+
+/** How each repeat is named: in the item's form and beside a repeating item. */
+export const LIFE_LOG_REPEAT_KEYS: Readonly<Record<LifeLogRepeat, string>> = { week: 'lifeLogItemRepeatWeek', month: 'lifeLogItemRepeatMonth', year: 'lifeLogItemRepeatYear' };
 
 /** Whether an item happened, or is happening: it counts in the matrix by the day it began. */
 export const isLogged = (item: Pick<LifeLogItem, 'status'>): boolean => item.status === 'done' || item.status === 'in_progress';

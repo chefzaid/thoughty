@@ -9,7 +9,10 @@ type LifeLog = Schemas['LifeLogResponseDto'];
 /** A log as kept; its item count and fields are worked out when answered. */
 export type MockLifeLog = Omit<LifeLog, 'itemCount' | 'fields'>;
 export type MockLifeLogField = Schemas['LifeLogFieldResponseDto'];
-export type MockLifeLogItem = Schemas['LifeLogItemResponseDto'];
+type LifeLogItemResponse = Schemas['LifeLogItemResponseDto'];
+/** A log item of the mock; a seed may leave the repeat out, which the API then gives as none. */
+export type MockLifeLogItem = Omit<LifeLogItemResponse, 'repeatEvery' | 'repeatUntil'> & Partial<Pick<LifeLogItemResponse, 'repeatEvery' | 'repeatUntil'>>;
+const served = (item: MockLifeLogItem): LifeLogItemResponse => ({ repeatEvery: null, repeatUntil: null, ...item });
 type FieldDraft = Schemas['CreateLifeLogFieldDto'];
 type ValueInput = Schemas['LifeLogItemValueInputDto'];
 
@@ -97,7 +100,12 @@ async function saveItem({ route, request, state }: RouteContext, log: MockLifeLo
   const body = request.postDataJSON() as Schemas['UpdateLifeLogItemDto'];
   const occurredOn = body.occurredOn !== undefined ? body.occurredOn : (item?.occurredOn ?? null);
   const endedOn = body.endedOn !== undefined ? body.endedOn : (item?.endedOn ?? null);
-  if (!datesWork(occurredOn, endedOn)) return fulfillApiError(route, 400, 'LIFE_DATES_INVALID', 'These dates are not valid');
+  const repeatEvery = body.repeatEvery !== undefined ? body.repeatEvery : (item?.repeatEvery ?? null);
+  const untilAsked = body.repeatUntil !== undefined ? body.repeatUntil : (item?.repeatUntil ?? null);
+  const repeatUntil = repeatEvery ? untilAsked : null;
+  if (!datesWork(occurredOn, endedOn) || (repeatEvery && !occurredOn) || (repeatUntil && occurredOn && repeatUntil < occurredOn)) {
+    return fulfillApiError(route, 400, 'LIFE_DATES_INVALID', 'These dates are not valid');
+  }
   const values = valuesAfter(state.life, log.id, item?.values ?? [], body.values ?? []);
   if (typeof values === 'string') return fulfillApiError(route, values === 'LIFE_LOG_FIELD_NOT_FOUND' ? 404 : 400, values, 'This value is not one the field takes');
   const now = new Date().toISOString();
@@ -108,12 +116,14 @@ async function saveItem({ route, request, state }: RouteContext, log: MockLifeLo
     status: body.status ?? item?.status ?? 'done',
     occurredOn,
     endedOn,
+    repeatEvery,
+    repeatUntil,
     values,
     createdAt: item?.createdAt ?? now,
     updatedAt: now,
   };
   state.life.logItems = [...state.life.logItems.filter((other) => other.id !== saved.id), saved];
-  await fulfillJson(route, saved, { status: item ? 200 : 201 });
+  await fulfillJson(route, served(saved), { status: item ? 200 : 201 });
 }
 
 async function saveField({ route, request, state }: RouteContext, log: MockLifeLog, field: MockLifeLogField | null): Promise<void> {
@@ -181,7 +191,7 @@ export async function handleLifeLogRoutes(context: RouteContext): Promise<boolea
     else if (logMatch[2] === '/items' && method === 'GET') {
       const items = life.logItems.filter((item) => item.logId === log.id)
         .sort((a, b) => (b.occurredOn ?? '').localeCompare(a.occurredOn ?? '') || a.title.localeCompare(b.title) || a.id - b.id);
-      await fulfillJson(route, { items: [...items.filter((item) => item.occurredOn), ...items.filter((item) => !item.occurredOn)] });
+      await fulfillJson(route, { items: [...items.filter((item) => item.occurredOn), ...items.filter((item) => !item.occurredOn)].map(served) });
     } else if (logMatch[2] === '/items') await saveItem(context, log, null);
     else if (method === 'DELETE' && mockFedMetrics(life, [log.id]).length > 0) await fulfillApiError(route, 409, 'LIFE_LOG_FEEDS_METRIC', 'A metric is fed by this log');
     else if (method === 'DELETE') {

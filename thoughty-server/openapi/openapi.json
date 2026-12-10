@@ -28421,6 +28421,8 @@
                       "status": "done",
                       "occurredOn": "2024-05-10",
                       "endedOn": "2024-05-14",
+                      "repeatEvery": null,
+                      "repeatUntil": null,
                       "values": [
                         {
                           "fieldId": 31,
@@ -28504,6 +28506,8 @@
                 "status": "done",
                 "occurredOn": "2019-03-01",
                 "endedOn": "2019-03-01",
+                "repeatEvery": "month",
+                "repeatUntil": "2019-03-01",
                 "values": [
                   {
                     "fieldId": 31,
@@ -28531,6 +28535,8 @@
                   "status": "done",
                   "occurredOn": "2024-05-10",
                   "endedOn": "2024-05-14",
+                  "repeatEvery": null,
+                  "repeatUntil": null,
                   "values": [
                     {
                       "fieldId": 31,
@@ -28646,6 +28652,8 @@
                 "status": "done",
                 "occurredOn": "2019-03-01",
                 "endedOn": "2019-03-01",
+                "repeatEvery": "month",
+                "repeatUntil": "2019-03-01",
                 "values": [
                   {
                     "fieldId": 31,
@@ -28673,6 +28681,8 @@
                   "status": "done",
                   "occurredOn": "2024-05-10",
                   "endedOn": "2024-05-14",
+                  "repeatEvery": null,
+                  "repeatUntil": null,
                   "values": [
                     {
                       "fieldId": 31,
@@ -57907,6 +57917,24 @@
             "nullable": true,
             "example": "2024-05-14"
           },
+          "repeatEvery": {
+            "type": "string",
+            "enum": [
+              "week",
+              "month",
+              "year"
+            ],
+            "nullable": true,
+            "example": null,
+            "description": "How often it comes back; null for never"
+          },
+          "repeatUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": null,
+            "description": "The last day a copy may fall on; null for no end"
+          },
           "values": {
             "description": "The fields it fills, in the log’s order; a field left empty is not listed",
             "type": "array",
@@ -57932,6 +57960,8 @@
           "status",
           "occurredOn",
           "endedOn",
+          "repeatEvery",
+          "repeatUntil",
           "values",
           "createdAt",
           "updatedAt"
@@ -57943,6 +57973,8 @@
           "status": "done",
           "occurredOn": "2024-05-10",
           "endedOn": "2024-05-14",
+          "repeatEvery": null,
+          "repeatUntil": null,
           "values": [
             {
               "fieldId": 31,
@@ -57978,6 +58010,8 @@
               "status": "done",
               "occurredOn": "2024-05-10",
               "endedOn": "2024-05-14",
+              "repeatEvery": null,
+              "repeatUntil": null,
               "values": [
                 {
                   "fieldId": 31,
@@ -58066,6 +58100,24 @@
             "example": "2019-03-01",
             "description": "The last day of an item that lasted (needs `occurredOn`, not before it); null for one day"
           },
+          "repeatEvery": {
+            "type": "string",
+            "enum": [
+              "week",
+              "month",
+              "year"
+            ],
+            "nullable": true,
+            "example": "month",
+            "description": "How often it comes back (needs `occurredOn`): the server adds a copy, with its fields, on each day it falls on up to the writer’s today; null for never"
+          },
+          "repeatUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2019-03-01",
+            "description": "The last day a copy may fall on (needs `repeatEvery`, not before `occurredOn`); null for no end"
+          },
           "values": {
             "description": "Its fields’ values, one per field at most",
             "type": "array",
@@ -58082,6 +58134,8 @@
           "status": "done",
           "occurredOn": "2019-03-01",
           "endedOn": "2019-03-01",
+          "repeatEvery": "month",
+          "repeatUntil": "2019-03-01",
           "values": [
             {
               "fieldId": 31,
@@ -58127,6 +58181,24 @@
             "example": "2019-03-01",
             "description": "The last day of an item that lasted (needs `occurredOn`, not before it); null for one day"
           },
+          "repeatEvery": {
+            "type": "string",
+            "enum": [
+              "week",
+              "month",
+              "year"
+            ],
+            "nullable": true,
+            "example": "month",
+            "description": "How often it comes back (needs `occurredOn`): the server adds a copy, with its fields, on each day it falls on up to the writer’s today; null for never"
+          },
+          "repeatUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2019-03-01",
+            "description": "The last day a copy may fall on (needs `repeatEvery`, not before `occurredOn`); null for no end"
+          },
           "values": {
             "description": "Its fields’ values, one per field at most",
             "type": "array",
@@ -58140,6 +58212,8 @@
           "status": "done",
           "occurredOn": "2019-03-01",
           "endedOn": "2019-03-01",
+          "repeatEvery": "month",
+          "repeatUntil": "2019-03-01",
           "values": [
             {
               "fieldId": 31,

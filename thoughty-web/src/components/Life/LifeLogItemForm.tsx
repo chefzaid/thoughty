@@ -1,10 +1,10 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 
-import type { LifeLog, LifeLogField, LifeLogItem, LifeLogItemDraft, LifeLogItemStatus } from '../../services/api';
+import type { LifeLog, LifeLogField, LifeLogItem, LifeLogItemDraft, LifeLogItemStatus, LifeLogRepeat } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { lifeWords, LIFE_TEXT_MAX_LENGTH } from './lifeCells';
 import { LOG_ITEM_TITLE_MAX_LENGTH } from './lifeLogFieldDraft';
-import { fieldInputText, LIFE_LOG_STATUSES, LIFE_LOG_STATUS_KEYS, parseFieldInput, valueOf } from './lifeLogs';
+import { fieldInputText, LIFE_LOG_REPEAT_KEYS, LIFE_LOG_STATUSES, LIFE_LOG_STATUS_KEYS, parseFieldInput, valueOf } from './lifeLogs';
 import { lifeNumberFormat } from './lifeValues';
 
 interface LifeLogItemFormProps {
@@ -20,12 +20,13 @@ interface LifeLogItemFormProps {
   readonly t: TranslationFunction;
 }
 
-/** Where the writer must look: the title, the days, or one field. */
-type ProblemAt = 'title' | 'dates' | number;
+/** Where the writer must look: the title, the days, the repeat, or one field. */
+type ProblemAt = 'title' | 'dates' | 'repeat' | number;
 
 /**
- * An item's form: its title, status, the day it happened (and ended), and a field for each of the log's fields, typed
- * as the field asks (a list for a choice or yes or no, a day, a link, words or a number), checked before it is sent.
+ * An item's form: its title, status, the day it happened (and ended), how often it repeats (and until when), and a
+ * field for each of the log's fields, typed as the field asks (a list for a choice or yes or no, a day, a link, words or
+ * a number), checked before it is sent. A repeating item gets a copy on each day it falls on, added by the server.
  */
 function LifeLogItemForm({ log, item, initialStatus = 'done', language, onSubmit, onCancel, t }: LifeLogItemFormProps) {
   const format = lifeNumberFormat(language);
@@ -33,6 +34,7 @@ function LifeLogItemForm({ log, item, initialStatus = 'done', language, onSubmit
   const [title, setTitle] = useState(item?.title ?? '');
   const [status, setStatus] = useState<LifeLogItemStatus>(item?.status ?? initialStatus);
   const [days, setDays] = useState({ occurredOn: item?.occurredOn ?? '', endedOn: item?.endedOn ?? '' });
+  const [repeat, setRepeat] = useState({ every: item?.repeatEvery ?? '', until: item?.repeatUntil ?? '' });
   const [inputs, setInputs] = useState<Record<number, string>>(() =>
     Object.fromEntries(log.fields.map((field) => [field.id, item ? fieldInputText(valueOf(item, field.id), format) : ''])));
   const [problem, setProblem] = useState<{ at: ProblemAt | null; message: string } | null>(null);
@@ -53,6 +55,8 @@ function LifeLogItemForm({ log, item, initialStatus = 'done', language, onSubmit
     event.preventDefault();
     if (!title.trim()) return fail('title', t('lifeLogItemTitleRequired'));
     if (days.endedOn && (!days.occurredOn || days.endedOn < days.occurredOn)) return fail('dates', t('lifeLogItemDatesInvalid'));
+    if (repeat.every && !days.occurredOn) return fail('dates', t('lifeLogItemRepeatNeedsDay'));
+    if (repeat.every && repeat.until && repeat.until < days.occurredOn) return fail('repeat', t('lifeLogItemRepeatUntilInvalid'));
     const values: LifeLogItemDraft['values'] = [];
     for (const field of log.fields) {
       const parsed = parseFieldInput(field, inputs[field.id] ?? '', words, format);
@@ -62,7 +66,9 @@ function LifeLogItemForm({ log, item, initialStatus = 'done', language, onSubmit
     }
     setSaving(true);
     setProblem(null);
-    const error = await onSubmit({ title: title.trim(), status, occurredOn: days.occurredOn || null, endedOn: days.endedOn || null, values });
+    const repeatEvery = (repeat.every || null) as LifeLogRepeat | null;
+    const repeatUntil = repeatEvery ? repeat.until || null : null;
+    const error = await onSubmit({ title: title.trim(), status, occurredOn: days.occurredOn || null, endedOn: days.endedOn || null, repeatEvery, repeatUntil, values });
     setSaving(false);
     if (error) setProblem({ at: null, message: error });
   };
@@ -120,6 +126,19 @@ function LifeLogItemForm({ log, item, initialStatus = 'done', language, onSubmit
             <span>{t('lifeLogItemEndedOn')}</span>
             <input id={`${id}-ended`} type="date" min="1900-01-01" max="2100-12-31" className="life-input" value={days.endedOn} onChange={(event) => setDays((current) => ({ ...current, endedOn: event.target.value }))} {...invalid('dates')} />
           </label>
+          <label className="life-field" htmlFor={`${id}-repeat`}>
+            <span>{t('lifeLogItemRepeat')}</span>
+            <select id={`${id}-repeat`} className="life-input" value={repeat.every} onChange={(event) => setRepeat((current) => ({ ...current, every: event.target.value }))}>
+              <option value="">{t('lifeLogItemRepeatNever')}</option>
+              {(Object.keys(LIFE_LOG_REPEAT_KEYS) as LifeLogRepeat[]).map((every) => <option key={every} value={every}>{t(LIFE_LOG_REPEAT_KEYS[every])}</option>)}
+            </select>
+          </label>
+          {repeat.every && (
+            <label className="life-field" htmlFor={`${id}-until`}>
+              <span>{t('lifeLogItemRepeatUntil')}</span>
+              <input ref={keep('repeat')} id={`${id}-until`} type="date" min="1900-01-01" max="2100-12-31" className="life-input" value={repeat.until} onChange={(event) => setRepeat((current) => ({ ...current, until: event.target.value }))} {...invalid('repeat')} />
+            </label>
+          )}
           {log.fields.map((field) => (
             <label key={field.id} className={`life-field${field.type === 'text' ? ' life-field--wide' : ''}`} htmlFor={`${id}-field-${field.id}`}>
               <span>{fieldLabel(field)}</span>

@@ -17,6 +17,8 @@ export type LifeLogItemValue = Schemas['LifeLogItemValueDto'];
 /** One field's value as sent: a number or a choice's key, words or a link, or a day; none of them clears it. */
 export type LifeLogItemValueInput = Schemas['LifeLogItemValueInputDto'];
 export type LifeLogItemStatus = LifeLogItem['status'];
+/** How often a log item comes back: every week, month or year. */
+export type LifeLogRepeat = NonNullable<LifeLogItem['repeatEvery']>;
 export type LifeLogFieldType = LifeLogField['type'];
 type Success = Schemas['SuccessResponseDto'];
 

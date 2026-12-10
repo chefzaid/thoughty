@@ -187,6 +187,12 @@ Migration `1792713600000-life-erp-logs`.
 - **The web**: an area's page lists its logs under **Logs**; one log opens at a time, as a table or as cards, narrowed to a status (the wishlist among them) and grouped by a choice field (a bucket list by region), or as the **year × month matrix**: the items done or in progress, by the month they began, counted or summed by a number or money field, with each year's and each month's totals and the average a year. Wishes, plans and items given up are not in it. Like the scores (slice 5), the matrix is worked out in the browser from the items the page reads (`lifeLogMatrix.ts`), so nothing is stored for it.
 - **Not yet**: a span of days, places and people as field types, item photos and files through the attachments (linked by item), tags on items, calendar, timeline and map views, saved views, reordering logs and fields, and recurring items. Links from items to entries came with slice 8.
 
+### Repeating log items
+
+- `life_log_items.repeat_every` (`week`, `month` or `year`) needs `occurred_on`; `repeat_until` (optional) needs a repeat and falls on or after `occurred_on`; `repeated_on` is the day of the last copy added (migration `1793750400000`).
+- The copies are ordinary items: the title, status, length (`ended_on` minus `occurred_on`) and field values of the repeating item, on each day it falls on after `repeated_on` (or `occurred_on`) up to the writer's today in their time zone and `repeat_until`. A month or a year keeps the day of the month, counted from `occurred_on` so a 31st falls on the last day of shorter months and comes back to the 31st.
+- The repeating item keeps the rule, so changing its fields changes the copies to come, and `repeated_on` keeps a deleted copy from coming back. They are added right after the item is saved and hourly by the background worker (`LifeLogRepeatsWorkerService`, not during read-only maintenance), one item at a time under the log's lock, at most 500 per item per run and never past the log's item limit. Archived logs wait.
+
 ### Links and check-ins (shipped in slice 7)
 
 Migration `1792800000000-life-erp-links-check-ins`.

@@ -2,7 +2,7 @@ import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
 import { StrictBoolean, StrictInt, StrictNumber } from '@/common/validation';
-import { LIFE_LOG_ITEM_STATUSES, type LifeLogFieldType, type LifeLogItemStatus } from '@/database/entities';
+import { LIFE_LOG_ITEM_STATUSES, LIFE_LOG_REPEATS, type LifeLogFieldType, type LifeLogItemStatus, type LifeLogRepeat } from '@/database/entities';
 import { LifeDateProperty } from './life-dates';
 import {
   LIFE_METRIC_UNIT_MAX_LENGTH,
@@ -267,6 +267,14 @@ export class CreateLifeLogItemDto {
   @LifeDateProperty('The last day of an item that lasted (needs `occurredOn`, not before it); null for one day')
   endedOn?: string | null;
 
+  @ApiProperty({ enum: LIFE_LOG_REPEATS, nullable: true, required: false, example: 'month', description: 'How often it comes back (needs `occurredOn`): the server adds a copy, with its fields, on each day it falls on up to the writer’s today; null for never' })
+  @IsOptional()
+  @IsIn(LIFE_LOG_REPEATS)
+  repeatEvery?: LifeLogRepeat | null;
+
+  @LifeDateProperty('The last day a copy may fall on (needs `repeatEvery`, not before `occurredOn`); null for no end')
+  repeatUntil?: string | null;
+
   @ApiProperty({ type: [LifeLogItemValueInputDto], required: false, description: 'Its fields’ values, one per field at most' })
   @IsOptional()
   @IsArray()
@@ -311,6 +319,12 @@ export class LifeLogItemResponseDto {
 
   @ApiProperty({ type: String, format: 'date', nullable: true, example: '2024-05-14' })
   endedOn!: string | null;
+
+  @ApiProperty({ enum: LIFE_LOG_REPEATS, nullable: true, example: null, description: 'How often it comes back; null for never' })
+  repeatEvery!: LifeLogRepeat | null;
+
+  @ApiProperty({ type: String, format: 'date', nullable: true, example: null, description: 'The last day a copy may fall on; null for no end' })
+  repeatUntil!: string | null;
 
   @ApiProperty({ type: [LifeLogItemValueDto], description: 'The fields it fills, in the log’s order; a field left empty is not listed' })
   values!: LifeLogItemValueDto[];

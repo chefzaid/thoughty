@@ -14,6 +14,7 @@ import {
 } from './dto';
 import { assertLifeDates } from './life-dates';
 import { fieldDefinitionOf, storedLogValue, type StoredLogValue } from './life-log-fields';
+import { LifeLogRepeatsService } from './life-log-repeats';
 import { LifeLogsService } from './life-logs.service';
 import { lockList } from './life-writes';
 
@@ -34,7 +35,8 @@ const VALUE_COLUMNS = `v.item_id AS "itemId", v.field_id AS "fieldId", v.number_
 /**
  * The items of the writer's logs (ADR 0029 › Logs): a title, a status, an optional day it happened (and ended), and a
  * value for each field it fills, checked against the field (`400 LIFE_LOG_VALUE_INVALID`). An archived log keeps its
- * items as they are (`409 LIFE_LOG_ARCHIVED`).
+ * items as they are (`409 LIFE_LOG_ARCHIVED`). An item may repeat every week, month or year: once saved, the copies
+ * already due are added (`LifeLogRepeatsService`).
  */
 @Injectable()
 export class LifeLogItemsService {
@@ -68,7 +70,8 @@ export class LifeLogItemsService {
     const log = await this.writableLog(userId, logId);
     const occurredOn = dto.occurredOn ?? null;
     const endedOn = dto.endedOn ?? null;
-    assertItemDates(occurredOn, endedOn);
+    const repeat = { repeatEvery: dto.repeatEvery ?? null, repeatUntil: dto.repeatUntil ?? null };
+    assertItemDates(occurredOn, endedOn, repeat);
     const writes = this.valueWrites(await this.logs.fieldsOf(log.id), dto.values ?? []);
     const item = await this.itemRepository.manager.transaction(async (manager) => {
       await lockList(manager, 'life_log_items', log.id);
@@ -76,10 +79,11 @@ export class LifeLogItemsService {
       if (await repository.count({ where: { logId: log.id } }) >= LIFE_LOG_ITEM_LIMIT) {
         throw apiError(BadRequestException, 'LIFE_LOG_ITEM_LIMIT_REACHED', `Item limit reached (${LIFE_LOG_ITEM_LIMIT})`);
       }
-      const created = await repository.save(repository.create({ logId: log.id, title: dto.title, status: dto.status ?? 'done', occurredOn, endedOn }));
+      const created = await repository.save(repository.create({ logId: log.id, title: dto.title, status: dto.status ?? 'done', occurredOn, endedOn, ...repeat }));
       await writeValues(manager, created.id, writes);
       return created;
     });
+    await this.addRepeats(item);
     return this.describe(item);
   }
 
@@ -89,16 +93,21 @@ export class LifeLogItemsService {
     await this.writableLog(userId, item.logId);
     const occurredOn = dto.occurredOn !== undefined ? dto.occurredOn : item.occurredOn;
     const endedOn = dto.endedOn !== undefined ? dto.endedOn : item.endedOn;
-    assertItemDates(occurredOn ?? null, endedOn ?? null);
+    const repeatEvery = dto.repeatEvery !== undefined ? dto.repeatEvery : item.repeatEvery;
+    const repeatUntil = dto.repeatUntil !== undefined ? dto.repeatUntil : item.repeatUntil;
+    // Turning the repeat off ends it: its last day goes with it
+    const repeat = { repeatEvery: repeatEvery ?? null, repeatUntil: repeatEvery ? repeatUntil ?? null : null };
+    assertItemDates(occurredOn ?? null, endedOn ?? null, repeat);
     const writes = this.valueWrites(await this.logs.fieldsOf(item.logId), dto.values ?? []);
     if (dto.title !== undefined) item.title = dto.title;
     if (dto.status !== undefined) item.status = dto.status;
-    Object.assign(item, { occurredOn: occurredOn ?? null, endedOn: endedOn ?? null });
+    Object.assign(item, { occurredOn: occurredOn ?? null, endedOn: endedOn ?? null, ...repeat });
     const saved = await this.itemRepository.manager.transaction(async (manager) => {
       const updated = await manager.getRepository(LifeLogItem).save(item);
       await writeValues(manager, updated.id, writes);
       return updated;
     });
+    await this.addRepeats(saved);
     return this.describe(saved);
   }
 
@@ -119,6 +128,11 @@ export class LifeLogItemsService {
       .getOne();
     if (!item) throw apiError(NotFoundException, 'LIFE_LOG_ITEM_NOT_FOUND');
     return item;
+  }
+
+  /** Adds the copies a repeating item already has due, as the background worker would later. */
+  private async addRepeats(item: LifeLogItem): Promise<void> {
+    if (item.repeatEvery) await new LifeLogRepeatsService(this.itemRepository).fillDue(item.logId);
   }
 
   private async writableLog(userId: number, logId: number): Promise<LifeLog> {
@@ -153,10 +167,18 @@ export class LifeLogItemsService {
   }
 }
 
-/** An end needs a start and comes after it, and both fall between 1900 and 2100 (`400 LIFE_DATES_INVALID`). */
-function assertItemDates(occurredOn: string | null, endedOn: string | null): void {
+/**
+ * An end needs a start and comes after it, and both fall between 1900 and 2100; a repeat needs the day it happened, and
+ * its last day comes after it (`400 LIFE_DATES_INVALID`).
+ */
+function assertItemDates(occurredOn: string | null, endedOn: string | null, repeat: Pick<LifeLogItem, 'repeatEvery' | 'repeatUntil'> = { repeatEvery: null, repeatUntil: null }): void {
   if (endedOn !== null && occurredOn === null) throw apiError(BadRequestException, 'LIFE_DATES_INVALID');
+  if (repeat.repeatEvery !== null && occurredOn === null) throw apiError(BadRequestException, 'LIFE_DATES_INVALID', 'A repeating item needs the day it happened');
+  if (repeat.repeatUntil !== null && (repeat.repeatEvery === null || occurredOn === null || repeat.repeatUntil < occurredOn)) {
+    throw apiError(BadRequestException, 'LIFE_DATES_INVALID', 'A repeat ends after the item’s day');
+  }
   assertLifeDates({ startsOn: occurredOn, endsOn: endedOn });
+  if (repeat.repeatUntil !== null) assertLifeDates({ startsOn: occurredOn, endsOn: repeat.repeatUntil });
 }
 
 async function writeValues(manager: EntityManager, itemId: number, writes: ValueWrite[]): Promise<void> {
@@ -192,6 +214,8 @@ export function toLifeLogItemResponse(item: LifeLogItem, values: LifeLogItemValu
     status: item.status,
     occurredOn: item.occurredOn ?? null,
     endedOn: item.endedOn ?? null,
+    repeatEvery: item.repeatEvery ?? null,
+    repeatUntil: item.repeatUntil ?? null,
     values,
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,

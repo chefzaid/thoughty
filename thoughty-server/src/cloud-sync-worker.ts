@@ -9,6 +9,7 @@ import { MonthlyRecapDeliveryWorkerService } from './modules/monthly-recap-email
 import { WritingReminderDeliveryWorkerService } from './modules/writing-reminder-email/writing-reminder-delivery-worker.service';
 import { YearReviewDeliveryWorkerService } from './modules/year-review-email/year-review-delivery-worker.service';
 import { LifeCheckInReminderWorkerService } from './modules/life-check-in-reminder/life-check-in-reminder-worker.service';
+import { LifeLogRepeatsWorkerService } from './modules/life/life-log-repeats-worker.service';
 import { RecycleBinPurgeWorkerService } from './modules/recycle-bin/recycle-bin-purge-worker.service';
 import { AccountPurgeWorkerService } from './modules/account-purge/account-purge-worker.service';
 import { TimeCapsuleDeliveryWorkerService } from './modules/time-capsules/time-capsule-delivery-worker.service';
@@ -44,6 +45,7 @@ async function bootstrap(): Promise<void> {
   await app.get(WritingReminderDeliveryWorkerService).start();
   await app.get(YearReviewDeliveryWorkerService).start();
   await app.get(LifeCheckInReminderWorkerService).start();
+  await app.get(LifeLogRepeatsWorkerService).start();
   await app.get(TimeCapsuleDeliveryWorkerService).start();
   await app.get(RecycleBinPurgeWorkerService).start();
   await app.get(AccountPurgeWorkerService).start();

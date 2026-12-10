@@ -232,3 +232,14 @@ button.life-log-calendar-item:focus-visible {
   outline: 2px solid var(--life-focus);
   outline-offset: 1px;
 }
+
+/* A repeating item's note beside its days */
+.life-log-repeat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-start: 0.5rem;
+  color: var(--life-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}

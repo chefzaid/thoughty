@@ -5,6 +5,10 @@ import { LifeLog } from './life-log.entity';
 export const LIFE_LOG_ITEM_STATUSES = ['wishlist', 'planned', 'in_progress', 'done', 'abandoned'] as const;
 export type LifeLogItemStatus = (typeof LIFE_LOG_ITEM_STATUSES)[number];
 
+/** How often an item comes back: every week, month or year. */
+export const LIFE_LOG_REPEATS = ['week', 'month', 'year'] as const;
+export type LifeLogRepeat = (typeof LIFE_LOG_REPEATS)[number];
+
 /** One event or thing of a log (ADR 0029 › Logs): a trip, a book, a purchase. */
 @Entity('life_log_items')
 @Index('idx_life_log_items_log_occurred', ['logId', 'occurredOn'])
@@ -28,6 +32,18 @@ export class LifeLogItem {
   /** `YYYY-MM-DD`, the last day of an item that lasted (a trip); null for one day or while it goes on. */
   @Column({ name: 'ended_on', type: 'date', nullable: true })
   endedOn: string | null;
+
+  /** How often it comes back (a subscription, a weekly session): the server adds a copy on each day it falls on. */
+  @Column({ name: 'repeat_every', type: 'varchar', length: 8, nullable: true })
+  repeatEvery: LifeLogRepeat | null;
+
+  /** `YYYY-MM-DD`, the last day a copy may fall on; null to repeat with no end. */
+  @Column({ name: 'repeat_until', type: 'date', nullable: true })
+  repeatUntil: string | null;
+
+  /** `YYYY-MM-DD`, the day of the last copy added; null before the first. A copy deleted is not added again. */
+  @Column({ name: 'repeated_on', type: 'date', nullable: true })
+  repeatedOn: string | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;

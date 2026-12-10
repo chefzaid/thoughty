@@ -19891,6 +19891,8 @@ export interface components {
          *       "status": "done",
          *       "occurredOn": "2024-05-10",
          *       "endedOn": "2024-05-14",
+         *       "repeatEvery": null,
+         *       "repeatUntil": null,
          *       "values": [
          *         {
          *           "fieldId": 31,
@@ -19925,6 +19927,18 @@ export interface components {
              * @example 2024-05-14
              */
             endedOn: string | null;
+            /**
+             * @description How often it comes back; null for never
+             * @example null
+             * @enum {string|null}
+             */
+            repeatEvery: "week" | "month" | "year" | null;
+            /**
+             * Format: date
+             * @description The last day a copy may fall on; null for no end
+             * @example null
+             */
+            repeatUntil: string | null;
             /** @description The fields it fills, in the log’s order; a field left empty is not listed */
             values: components["schemas"]["LifeLogItemValueDto"][];
             /**
@@ -19948,6 +19962,8 @@ export interface components {
          *           "status": "done",
          *           "occurredOn": "2024-05-10",
          *           "endedOn": "2024-05-14",
+         *           "repeatEvery": null,
+         *           "repeatUntil": null,
          *           "values": [
          *             {
          *               "fieldId": 31,
@@ -20001,6 +20017,8 @@ export interface components {
          *       "status": "done",
          *       "occurredOn": "2019-03-01",
          *       "endedOn": "2019-03-01",
+         *       "repeatEvery": "month",
+         *       "repeatUntil": "2019-03-01",
          *       "values": [
          *         {
          *           "fieldId": 31,
@@ -20032,6 +20050,18 @@ export interface components {
              * @example 2019-03-01
              */
             endedOn?: string | null;
+            /**
+             * @description How often it comes back (needs `occurredOn`): the server adds a copy, with its fields, on each day it falls on up to the writer’s today; null for never
+             * @example month
+             * @enum {string|null}
+             */
+            repeatEvery?: "week" | "month" | "year" | null;
+            /**
+             * Format: date
+             * @description The last day a copy may fall on (needs `repeatEvery`, not before `occurredOn`); null for no end
+             * @example 2019-03-01
+             */
+            repeatUntil?: string | null;
             /** @description Its fields’ values, one per field at most */
             values?: components["schemas"]["LifeLogItemValueInputDto"][];
         };
@@ -20041,6 +20071,8 @@ export interface components {
          *       "status": "done",
          *       "occurredOn": "2019-03-01",
          *       "endedOn": "2019-03-01",
+         *       "repeatEvery": "month",
+         *       "repeatUntil": "2019-03-01",
          *       "values": [
          *         {
          *           "fieldId": 31,
@@ -20072,6 +20104,18 @@ export interface components {
              * @example 2019-03-01
              */
             endedOn?: string | null;
+            /**
+             * @description How often it comes back (needs `occurredOn`): the server adds a copy, with its fields, on each day it falls on up to the writer’s today; null for never
+             * @example month
+             * @enum {string|null}
+             */
+            repeatEvery?: "week" | "month" | "year" | null;
+            /**
+             * Format: date
+             * @description The last day a copy may fall on (needs `repeatEvery`, not before `occurredOn`); null for no end
+             * @example 2019-03-01
+             */
+            repeatUntil?: string | null;
             /** @description Its fields’ values, one per field at most */
             values?: components["schemas"]["LifeLogItemValueInputDto"][];
         };
@@ -46779,6 +46823,8 @@ export interface operations {
                      *           "status": "done",
                      *           "occurredOn": "2024-05-10",
                      *           "endedOn": "2024-05-14",
+                     *           "repeatEvery": null,
+                     *           "repeatUntil": null,
                      *           "values": [
                      *             {
                      *               "fieldId": 31,
@@ -46849,6 +46895,8 @@ export interface operations {
                  *       "status": "done",
                  *       "occurredOn": "2019-03-01",
                  *       "endedOn": "2019-03-01",
+                 *       "repeatEvery": "month",
+                 *       "repeatUntil": "2019-03-01",
                  *       "values": [
                  *         {
                  *           "fieldId": 31,
@@ -46877,6 +46925,8 @@ export interface operations {
                      *       "status": "done",
                      *       "occurredOn": "2024-05-10",
                      *       "endedOn": "2024-05-14",
+                     *       "repeatEvery": null,
+                     *       "repeatUntil": null,
                      *       "values": [
                      *         {
                      *           "fieldId": 31,
@@ -47057,6 +47107,8 @@ export interface operations {
                  *       "status": "done",
                  *       "occurredOn": "2019-03-01",
                  *       "endedOn": "2019-03-01",
+                 *       "repeatEvery": "month",
+                 *       "repeatUntil": "2019-03-01",
                  *       "values": [
                  *         {
                  *           "fieldId": 31,
@@ -47085,6 +47137,8 @@ export interface operations {
                      *       "status": "done",
                      *       "occurredOn": "2024-05-10",
                      *       "endedOn": "2024-05-14",
+                     *       "repeatEvery": null,
+                     *       "repeatUntil": null,
                      *       "values": [
                      *         {
                      *           "fieldId": 31,

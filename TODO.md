@@ -786,7 +786,7 @@ After slice 16 the plan is revisited; the logs' remaining views and fields, fina
 - [x] Year × month count matrix for any log (e.g. trips per month per year) with totals, and totals and averages of its number and money fields per month and year (e.g. travel spending per year). Done (slice 6): **By month**, counting the items done or in progress or summing a number or money field, with each year's and month's totals and the average a year.
 - [ ] Log items use the journal's tags (one tag concept across entries and logs), with counts per tag.
 - [ ] Link log items to entries and periods: write an entry about a trip or a book from its item, see the entries written during a trip, and link a purchase to its receipt. Done (slice 8): **Write about it** from an item (a private entry for today in the area's diary, linked to the item, with the item's count of entries), the entries about it listed and unlinked, and the link back from the journal. Remaining: the entries written during an item's days, and receipts (attachments on items).
-- [ ] Recurring log items (subscriptions, weekly sessions) created automatically.
+- [x] Recurring log items (subscriptions, weekly sessions) created automatically. Done (2026-12-10): **Repeats** (every week, month or year) and **Until** on an item (migration `1793750400000-life-erp-repeating-items`, `life-log-repeats.ts`): the server adds a copy with its fields on each day it falls on up to the writer's today, right after the item is saved and hourly in the background worker (`LifeLogRepeatsWorkerService`); a deleted copy is not added again.
 
 ### Calculations & Formulas
 

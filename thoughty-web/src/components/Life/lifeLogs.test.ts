@@ -22,7 +22,7 @@ const field = (overrides: Partial<LifeLogField>): LifeLogField => ({ id: 1, logI
 const company = field({ id: 2, name: 'With', type: 'choice', labels: [{ value: 1, label: 'Solo' }, { value: 2, label: 'Friends' }] });
 const cost = field({ id: 3, name: 'Cost', type: 'money', unit: '€', minValue: 0 });
 const item = (overrides: Partial<LifeLogItem>): LifeLogItem => ({
-  id: 10, logId: 4, title: 'Lisbon', status: 'done', occurredOn: '2024-05-10', endedOn: null, values: [], createdAt: '', updatedAt: '', ...overrides,
+  id: 10, logId: 4, title: 'Lisbon', status: 'done', occurredOn: '2024-05-10', endedOn: null, repeatEvery: null, repeatUntil: null, values: [], createdAt: '', updatedAt: '', ...overrides,
 });
 const words = lifeWords(t);
 const format = lifeNumberFormat('en');

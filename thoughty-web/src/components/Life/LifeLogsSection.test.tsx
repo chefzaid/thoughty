@@ -22,7 +22,7 @@ const trips = (overrides: Partial<LifeLog> = {}): LifeLog => ({
   ...overrides,
 });
 const item = (overrides: Partial<LifeLogItem>): LifeLogItem => ({
-  id: 120, logId: 4, title: 'Lisbon', status: 'done', occurredOn: '2024-05-10', endedOn: '2024-05-14', createdAt: '', updatedAt: '',
+  id: 120, logId: 4, title: 'Lisbon', status: 'done', occurredOn: '2024-05-10', endedOn: '2024-05-14', repeatEvery: null, repeatUntil: null, createdAt: '', updatedAt: '',
   values: [
     { fieldId: 31, value: null, text: 'Portugal', date: null },
     { fieldId: 32, value: 1, text: null, date: null },
@@ -122,7 +122,7 @@ describe('LifeLogsSection', () => {
     await user.type(within(form).getByLabelText('Day it happened or began'), '2024-05-28');
     await user.click(within(form).getByRole('button', { name: 'Add the item' }));
     await waitFor(() => expect(life.createItem).toHaveBeenCalledWith(4, {
-      title: 'Porto', status: 'done', occurredOn: '2024-05-28', endedOn: '2024-06-01',
+      title: 'Porto', status: 'done', occurredOn: '2024-05-28', endedOn: '2024-06-01', repeatEvery: null, repeatUntil: null,
       values: [{ fieldId: 32, value: 1 }, { fieldId: 33, value: 320.5 }],
     }));
     await waitFor(() => expect(screen.queryByRole('group', { name: 'Add to Trips' })).not.toBeInTheDocument());

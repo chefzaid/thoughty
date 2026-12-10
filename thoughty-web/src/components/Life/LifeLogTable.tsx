@@ -1,7 +1,7 @@
 import type { LifeLog, LifeLogItem } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import type { LifeWords } from './lifeCells';
-import { fieldValueText, isWebLink, itemDaysText, LIFE_LOG_STATUS_KEYS, valueOf } from './lifeLogs';
+import { fieldValueText, isWebLink, itemDaysText, LIFE_LOG_REPEAT_KEYS, LIFE_LOG_STATUS_KEYS, valueOf } from './lifeLogs';
 
 interface LifeLogItemsViewProps {
   readonly log: LifeLog;
@@ -20,6 +20,16 @@ interface LifeLogItemsViewProps {
 }
 
 /** A field's value in a cell or on a card: a link opens in a new tab, anything else is text, both under the privacy blur. */
+/** How often a repeating item comes back, beside its days; nothing for an item that does not. */
+export function LifeLogRepeatNote({ item, t }: { readonly item: LifeLogItem; readonly t: TranslationFunction }) {
+  if (!item.repeatEvery) return null;
+  return (
+    <span className="life-log-repeat">
+      <span className="codicon codicon-sync" aria-hidden="true" /> {t(LIFE_LOG_REPEAT_KEYS[item.repeatEvery])}
+    </span>
+  );
+}
+
 export function LifeLogValue({ text }: Readonly<{ text: string }>) {
   if (isWebLink(text)) {
     return <a className="life-log-link privacy-text" href={text} target="_blank" rel="noopener noreferrer">{new URL(text).hostname}</a>;
@@ -73,7 +83,7 @@ function LifeLogTable({ log, groups, words, language, onEdit, onDelete, onNotes,
                 {group.items.map((item) => (
                   <tr key={item.id}>
                     <th scope="row"><span className="privacy-text">{item.title}</span></th>
-                    <td className="life-log-days">{itemDaysText(item, language)}</td>
+                    <td className="life-log-days">{itemDaysText(item, language)}<LifeLogRepeatNote item={item} t={t} /></td>
                     <td><span className={`life-log-status life-log-status--${item.status}`}>{t(LIFE_LOG_STATUS_KEYS[item.status])}</span></td>
                     {log.fields.map((field) => <td key={field.id} className={['money', 'number', 'rating', 'date'].includes(field.type) ? 'life-log-days' : undefined}><LifeLogValue text={fieldValueText(field, valueOf(item, field.id), words, language)} /></td>)}
                     <td><LifeLogItemActions item={item} onEdit={onEdit} onDelete={onDelete} onNotes={onNotes} noteCounts={noteCounts} t={t} /></td>

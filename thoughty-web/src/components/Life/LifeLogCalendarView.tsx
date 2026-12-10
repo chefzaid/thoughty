@@ -46,7 +46,7 @@ function LifeLogCalendarView({ items, language, onEdit, t }: LifeLogCalendarView
           {t('lifeLogCalendarLater')} <span className="codicon codicon-arrow-right" aria-hidden="true" />
         </button>
       </fieldset>
-      <div className="life-grid-scroll" tabIndex={0} role="group" aria-labelledby={`${id}-month`}>
+      <section className="life-grid-scroll" tabIndex={0} aria-labelledby={`${id}-month`}>
         <table className="life-grid life-log-calendar-table">
           <caption id={`${id}-month`} aria-live="polite">{monthName}</caption>
           <thead>
@@ -85,7 +85,7 @@ function LifeLogCalendarView({ items, language, onEdit, t }: LifeLogCalendarView
             ))}
           </tbody>
         </table>
-      </div>
+      </section>
       {undated > 0 && <p className="life-muted">{pluralPhrase(t, 'lifeLogCalendarUndated', undated, language)}</p>}
     </div>
   );

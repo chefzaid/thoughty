@@ -27,6 +27,7 @@ describe('cloud-sync-worker bootstrap', () => {
     const FakeWritingReminderWorkerService = class {};
     const FakeYearReviewWorkerService = class {};
     const FakeLifeCheckInWorkerService = class {};
+    const FakeLifeLogRepeatsWorkerService = class {};
     const FakeTimeCapsuleWorkerService = class {};
     const FakeRecycleBinWorkerService = class {};
     const FakeAccountPurgeWorkerService = class {};
@@ -60,6 +61,9 @@ describe('cloud-sync-worker bootstrap', () => {
     jest.doMock('./modules/life-check-in-reminder/life-check-in-reminder-worker.service', () => ({
       LifeCheckInReminderWorkerService: FakeLifeCheckInWorkerService,
     }));
+    jest.doMock('./modules/life/life-log-repeats-worker.service', () => ({
+      LifeLogRepeatsWorkerService: FakeLifeLogRepeatsWorkerService,
+    }));
     jest.doMock('./modules/time-capsules/time-capsule-delivery-worker.service', () => ({
       TimeCapsuleDeliveryWorkerService: FakeTimeCapsuleWorkerService,
     }));
@@ -89,11 +93,12 @@ describe('cloud-sync-worker bootstrap', () => {
     expect(app.get).toHaveBeenCalledWith(FakeWritingReminderWorkerService);
     expect(app.get).toHaveBeenCalledWith(FakeYearReviewWorkerService);
     expect(app.get).toHaveBeenCalledWith(FakeLifeCheckInWorkerService);
+    expect(app.get).toHaveBeenCalledWith(FakeLifeLogRepeatsWorkerService);
     expect(app.get).toHaveBeenCalledWith(FakeTimeCapsuleWorkerService);
     expect(app.get).toHaveBeenCalledWith(FakeRecycleBinWorkerService);
     expect(app.get).toHaveBeenCalledWith(FakeAccountPurgeWorkerService);
     expect(app.get).toHaveBeenCalledWith(FakeModerationWorkerService);
-    expect(start).toHaveBeenCalledTimes(11);
+    expect(start).toHaveBeenCalledTimes(12);
     expect(typeof handlers.SIGINT).toBe('function');
     expect(typeof handlers.SIGTERM).toBe('function');
 
@@ -131,6 +136,7 @@ describe('cloud-sync-worker bootstrap', () => {
     jest.doMock('./modules/life-check-in-reminder/life-check-in-reminder-worker.service', () => ({
       LifeCheckInReminderWorkerService: class {},
     }));
+    jest.doMock('./modules/life/life-log-repeats-worker.service', () => ({ LifeLogRepeatsWorkerService: class {} }));
     jest.doMock('./modules/time-capsules/time-capsule-delivery-worker.service', () => ({
       TimeCapsuleDeliveryWorkerService: class {},
     }));

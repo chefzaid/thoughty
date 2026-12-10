@@ -11,6 +11,7 @@ import { TimeCapsuleDeliveryWorkerService } from './modules/time-capsules/time-c
 import { WritingReminderDeliveryWorkerService } from './modules/writing-reminder-email/writing-reminder-delivery-worker.service';
 import { YearReviewDeliveryWorkerService } from './modules/year-review-email/year-review-delivery-worker.service';
 import { LifeCheckInReminderWorkerService } from './modules/life-check-in-reminder/life-check-in-reminder-worker.service';
+import { LifeLogRepeatsWorkerService } from './modules/life/life-log-repeats-worker.service';
 import type { AppSettingsService } from './common/app-settings/app-settings.service';
 
 interface Worker {
@@ -31,6 +32,7 @@ function workers(settings: AppSettingsService) {
     new WritingReminderDeliveryWorkerService(delivery as never, delivery as never, settings),
     new MemoirDeliveryWorkerService({ deliverDueQuestions: calls } as never, settings),
     new RecycleBinPurgeWorkerService({ purgeExpired: calls } as never, settings),
+    new LifeLogRepeatsWorkerService({ fillDue: calls } as never, settings),
     new ModerationWorkerService({ precheckPending: calls, hideOverdue: jest.fn(async () => { await calls(); return { hidden: 0 }; }) } as never, settings),
     new AccountPurgeWorkerService(
       { purgeExpiredSignUps: calls, purgeExpiredSessions: calls, purgeExpired: jest.fn(async () => { await calls(); return { purgedUserIds: [], failedUserIds: [] }; }), purgeAfterDays: 30 } as never,
@@ -69,7 +71,7 @@ describe('the background worker during read-only maintenance', () => {
 
   it('runs every job while the app is writable', async () => {
     const calls = await runOnce(appSettingsWith());
-    // Four emails and the writing reminder's two, memoir, recycle bin, moderation twice, purges thrice, cloud sync thrice
-    expect(calls).toHaveBeenCalledTimes(18);
+    // Four emails and the writing reminder's two, memoir, recycle bin, repeating log items, moderation twice, purges thrice, cloud sync thrice
+    expect(calls).toHaveBeenCalledTimes(19);
   });
 });

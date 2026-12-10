@@ -245,6 +245,7 @@ const article: HelpArticle = {
         'Show the items as a **Table** or as **Cards**. Links open in a new tab.',
         'Show them on a **Calendar**, a month at a time, each item on every day it covered; press one to change it.',
         'Under **Sort by**, put them newest or oldest first, by title, by status, or by any field: numbers and ratings highest first, words from A to Z, dates earliest first.',
+        'For an item that comes back, such as a subscription or a weekly session, choose **Every week**, **Every month** or **Every year** under **Repeats**, and a last day under **Until (optional)** if it ends. A copy with the same fields is added on each day it falls on, up to today; a copy you delete is not added again.',
         'Rather than starting from nothing, after **New log** choose one under **Or start from a ready-made log** (trips, books, films, workout sessions, events, appointments…) and press **Add this log**: it comes with its fields, in your language, for you to change.',
         'Once items fill a field, its type stays as it is; its name and options can still change, and renaming an option keeps the items that chose it.',
       ],

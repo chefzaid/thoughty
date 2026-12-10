@@ -67,4 +67,18 @@ describeContract('life-logs', (context) => {
     await call('DELETE /api/life/logs/{id}', { as: alice, params: { id: trips.id }, status: 200 });
     expect(((await call('GET /api/life/areas/{id}/logs', { as: alice, params: { id: area.id }, status: 200 })).body as { logs: Log[] }).logs).toEqual([]);
   });
+
+  it('adds the copies of a repeating item already due, and refuses a repeat without a day', async () => {
+    const { alice } = context;
+    const area = (await call('POST /api/life/areas', { as: alice, json: { name: 'Bills' }, status: 201 })).body as { id: number };
+    const subscriptions = (await call('POST /api/life/areas/{id}/logs', { as: alice, params: { id: area.id }, json: { name: 'Subscriptions' }, status: 201 })).body as Log;
+    await call('POST /api/life/logs/{id}/items', { as: alice, params: { id: subscriptions.id }, json: { title: 'Someday', repeatEvery: 'month' }, status: 400, code: 'LIFE_DATES_INVALID' });
+    await call('POST /api/life/logs/{id}/items', { as: alice, params: { id: subscriptions.id }, json: { title: 'Daily', occurredOn: '2020-01-01', repeatEvery: 'day' }, status: 400, code: 'VALIDATION_FAILED' });
+    const music = (await call('POST /api/life/logs/{id}/items', {
+      as: alice, params: { id: subscriptions.id }, json: { title: 'Music', occurredOn: '2020-01-31', repeatEvery: 'month', repeatUntil: '2020-04-30' }, status: 201,
+    })).body as Item;
+    expect(music).toMatchObject({ repeatEvery: 'month', repeatUntil: '2020-04-30' });
+    const listed = ((await call('GET /api/life/logs/{id}/items', { as: alice, params: { id: subscriptions.id }, status: 200 })).body as { items: Item[] }).items;
+    expect(listed.map((item) => item.occurredOn)).toEqual(['2020-04-30', '2020-03-31', '2020-02-29', '2020-01-31']);
+  });
 });
