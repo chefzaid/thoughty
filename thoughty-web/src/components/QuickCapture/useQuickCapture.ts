@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 
-import type { Notifier } from '../../hooks/useAppNotice';
+import type { NoticeAction, Notifier } from '../../hooks/useAppNotice';
 import type { createEntriesService } from '../../services/api/entriesService';
 import { writersToday } from '../../utils/entryDate';
 
@@ -30,6 +30,8 @@ export interface QuickCaptureState {
     readonly close: () => void;
     readonly save: () => Promise<void>;
     readonly openInFull: () => void;
+    /** Closes the box after something else was saved from it (a Life tracking value or log item), and says so. */
+    readonly done: (message: string, action?: NoticeAction) => void;
 }
 
 /**
@@ -106,5 +108,10 @@ export function useQuickCapture({
         onOpenInFull(carried);
     }, [onOpenInFull, text]);
 
-    return { isOpen, text, setText, saving, error, open, close, save, openInFull };
+    const done = useCallback((message: string, action?: NoticeAction) => {
+        setIsOpen(false);
+        notifier.notify(message, action);
+    }, [notifier]);
+
+    return { isOpen, text, setText, saving, error, open, close, save, openInFull, done };
 }

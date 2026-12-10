@@ -160,7 +160,7 @@ function AuthenticatedAppLayout({
               lifeTracking={config.lifeTracking === true}
             />}
 
-            {quickCapture && !chromeless && <QuickCaptureDialog quickCapture={quickCapture} theme={config.theme} t={t} />}
+            {quickCapture && !chromeless && <QuickCaptureDialog quickCapture={quickCapture} theme={config.theme} lifeTracking={config.lifeTracking === true} language={config.language} t={t} />}
 
             <ConfirmModal
               isOpen={deleteModalOpen}

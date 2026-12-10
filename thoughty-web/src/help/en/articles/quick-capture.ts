@@ -25,6 +25,18 @@ const article: HelpArticle = {
       },
     },
     {
+      heading: 'Log a value or a log item',
+      steps: [
+        'With Life tracking on, open quick capture and choose **Value** or **Log item** under **What to capture**.',
+        'For a value, choose the **Metric**: the value is for its current period, this month for a monthly one. Type the **Value** as you would in its grid: a score, `7:30`, yes or no, `n/a`, or `4 | flu` with a marker.',
+        'For a log item, choose the **Log** and give the item a **Title**: it is saved as done today, and you add its other fields on the area’s page.',
+        'Press **Save**. The message that follows opens the area.',
+      ],
+      paragraphs: [
+        'The metrics offered are the ones the check-in asks for, each in its current period. Each time quick capture opens, it starts on the note.',
+      ],
+    },
+    {
       heading: 'Need more room?',
       paragraphs: [
         '**Open in full** takes your note to the journal’s composer, after anything already there, so you can add a title, tags, a mood or files before saving.',

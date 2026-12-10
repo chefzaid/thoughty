@@ -7,6 +7,13 @@ import NavMenu from '../NavMenu/NavMenu';
 import QuickCaptureDialog from './QuickCaptureDialog';
 import { useQuickCapture } from './useQuickCapture';
 
+// The Life tracking forms have their own tests (LifeQuickCapture.test.tsx): here, one that saves at once
+vi.mock('../Life/LifeQuickCapture', () => ({
+    default: ({ mode, onDone }: { mode: string; onDone: (message: string) => void }) => (
+        <button type="button" onClick={() => onDone(`${mode} saved`)}>{`Save the ${mode}`}</button>
+    ),
+}));
+
 const pressShortcut = (init: KeyboardEventInit = {}) => {
     const event = new KeyboardEvent('keydown', { key: ' ', code: 'Space', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true, ...init });
     act(() => { (document.activeElement ?? document.body).dispatchEvent(event); });
@@ -15,7 +22,7 @@ const pressShortcut = (init: KeyboardEventInit = {}) => {
 
 type CreateEntry = Parameters<typeof useQuickCapture>[0]['entriesService']['createEntry'];
 
-function Harness({ createEntry, language = 'en' }: { createEntry: CreateEntry; language?: 'en' | 'fr' }) {
+function Harness({ createEntry, language = 'en', lifeTracking = false }: { createEntry: CreateEntry; language?: 'en' | 'fr'; lifeTracking?: boolean }) {
     const t = (key: string, params?: Record<string, string | number>) => getTranslation(language, key, params);
     const [notice, setNotice] = useState('');
     const quickCapture = useQuickCapture({
@@ -31,7 +38,7 @@ function Harness({ createEntry, language = 'en' }: { createEntry: CreateEntry; l
             <NavMenu currentView="stats" onViewChange={() => undefined} t={t} quickCapture={quickCapture} />
             <textarea aria-label="Elsewhere" />
             <p data-testid="notice">{notice}</p>
-            <QuickCaptureDialog quickCapture={quickCapture} t={t} />
+            <QuickCaptureDialog quickCapture={quickCapture} lifeTracking={lifeTracking} t={t} />
         </>
     );
 }
@@ -40,6 +47,30 @@ const saved = () => vi.fn<CreateEntry>().mockResolvedValue({ success: true, entr
 const navButton = () => screen.getByRole('button', { name: 'Quick capture' });
 
 describe('QuickCaptureDialog', () => {
+    it('logs a Life tracking value or log item instead of a note while Life tracking is on, starting on the note each time', () => {
+        const { unmount } = render(<Harness createEntry={saved()} />);
+        fireEvent.click(navButton());
+        expect(screen.queryByRole('group', { name: 'What to capture' })).not.toBeInTheDocument();
+        unmount();
+
+        render(<Harness createEntry={saved()} lifeTracking />);
+        fireEvent.click(navButton());
+        const modes = screen.getByRole('group', { name: 'What to capture' });
+        expect(modes).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: 'Note' })).toBeChecked();
+        fireEvent.click(screen.getByRole('radio', { name: 'Value' }));
+        expect(screen.queryByRole('textbox', { name: "What's on your mind?" })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Save the value' }));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(screen.getByTestId('notice')).toHaveTextContent('value saved');
+
+        fireEvent.click(navButton());
+        expect(screen.getByRole('radio', { name: 'Note' })).toBeChecked();
+        expect(screen.getByRole('textbox', { name: "What's on your mind?" })).toHaveFocus();
+        fireEvent.click(screen.getByRole('radio', { name: 'Log item' }));
+        expect(screen.getByRole('button', { name: 'Save the item' })).toBeInTheDocument();
+    });
+
     it('opens from the navigation as a labelled dialog with its field focused, and Escape returns focus', () => {
         render(<Harness createEntry={saved()} />);
         const button = navButton();

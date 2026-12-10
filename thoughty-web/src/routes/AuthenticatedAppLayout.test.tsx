@@ -84,7 +84,7 @@ describe('AuthenticatedAppLayout', () => {
   it('offers quick capture in the navigation and shows its box when open', () => {
     const quickCapture = {
       isOpen: false, text: '', setText: vi.fn(), saving: false, error: '',
-      open: vi.fn(), close: vi.fn(), save: vi.fn(), openInFull: vi.fn(),
+      open: vi.fn(), close: vi.fn(), save: vi.fn(), openInFull: vi.fn(), done: vi.fn(),
     };
     const { rerender } = render(
       <AuthenticatedAppLayout {...defaultProps} quickCapture={quickCapture}>
@@ -107,7 +107,7 @@ describe('AuthenticatedAppLayout', () => {
   it('shows the simple memoir screen alone: no menu, quick capture box or footer', () => {
     const quickCapture = {
       isOpen: true, text: '', setText: vi.fn(), saving: false, error: '',
-      open: vi.fn(), close: vi.fn(), save: vi.fn(), openInFull: vi.fn(),
+      open: vi.fn(), close: vi.fn(), save: vi.fn(), openInFull: vi.fn(), done: vi.fn(),
     };
     render(
       <AuthenticatedAppLayout {...defaultProps} currentView="memoirSimple" quickCapture={quickCapture}>

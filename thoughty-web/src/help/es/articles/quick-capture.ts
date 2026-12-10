@@ -25,6 +25,18 @@ const article: HelpArticle = {
       },
     },
     {
+      heading: 'Anotar un valor o un elemento de registro',
+      steps: [
+        'Con el Seguimiento vital activado, abre la captura rápida y elige **Valor** o **Elemento de registro** en **Qué anotar**.',
+        'Para un valor, elige el **Indicador**: el valor es para su periodo en curso, este mes para uno mensual. Escribe el **Valor** como en su cuadrícula: una puntuación, `7:30`, sí o no, `n/a`, o `4 | gripe` con una marca.',
+        'Para un elemento de registro, elige el **Registro** y ponle un **Título** al elemento: se guarda como hecho hoy, y añades sus demás campos en la página del ámbito.',
+        'Pulsa **Guardar**. El mensaje que aparece abre el ámbito.',
+      ],
+      paragraphs: [
+        'Los indicadores que se ofrecen son los que pide el repaso, cada uno en su periodo en curso. Cada vez que se abre, la captura rápida empieza en la nota.',
+      ],
+    },
+    {
       heading: '¿Necesitas más espacio?',
       paragraphs: [
         '**Abrir completo** lleva tu nota al editor del diario, después de lo que ya hubiera en él, para que puedas añadir un título, etiquetas, un estado de ánimo o archivos antes de guardar.',

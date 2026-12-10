@@ -25,6 +25,18 @@ const article: HelpArticle = {
       },
     },
     {
+      heading: 'Noter une valeur ou un élément de carnet',
+      steps: [
+        'Avec le Suivi de vie activé, ouvrez la capture rapide et choisissez **Valeur** ou **Élément de carnet** sous **Que noter**.',
+        'Pour une valeur, choisissez l’**Indicateur** : la valeur vaut pour sa période en cours, ce mois-ci pour un indicateur mensuel. Saisissez la **Valeur** comme dans sa grille : une note, `7:30`, oui ou non, `s.o.`, ou `4 | grippe` avec un repère.',
+        'Pour un élément de carnet, choisissez le **Carnet** et donnez un **Titre** à l’élément : il est enregistré comme fait aujourd’hui, et vous ajoutez ses autres champs sur la page du domaine.',
+        'Appuyez sur **Enregistrer**. Le message qui suit ouvre le domaine.',
+      ],
+      paragraphs: [
+        'Les indicateurs proposés sont ceux que le point demande, chacun pour sa période en cours. À chaque ouverture, la capture rapide commence sur la note.',
+      ],
+    },
+    {
       heading: 'Besoin de plus de place ?',
       paragraphs: [
         '**Ouvrir dans l’éditeur** emmène votre note dans l’éditeur du journal, après ce qui s’y trouve déjà, pour y ajouter un titre, des tags, une humeur ou des fichiers avant d’enregistrer.',
