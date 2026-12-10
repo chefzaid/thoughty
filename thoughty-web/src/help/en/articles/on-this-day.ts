@@ -13,7 +13,7 @@ const article: HelpArticle = {
       paragraphs: [
         'Press **Highlights** in the journal. Under **On This Day**, the entries dated on today’s month and day in earlier years are grouped by how long ago you wrote them.',
         'The entries of the diaries shared with you count too, each showing who wrote it. The email holds only your own.',
-        'With Life tracking on, **On this day in your logs** follows: the items of your logs that were happening on this day in earlier years, a trip by any of its days, each opening its area.',
+        'With Life tracking on, **On this day in Life tracking** follows: the items of your logs that were happening on this day in earlier years, a trip by any of its days, and what you recorded that day for your daily ratings, numbers, durations, yes or no and choices, such as a mood of 4, each opening its area.',
       ],
       screenshot: {
         id: 'on-this-day',

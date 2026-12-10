@@ -31356,6 +31356,28 @@
                       "occurredOn": "2025-12-08",
                       "endedOn": "2025-12-14"
                     }
+                  ],
+                  "values": [
+                    {
+                      "yearsAgo": 1,
+                      "day": "2025-12-10",
+                      "metricId": 12,
+                      "metricName": "Mood",
+                      "areaId": 1,
+                      "areaName": "Life",
+                      "areaIcon": "🙂",
+                      "type": "rating",
+                      "unit": null,
+                      "minValue": 1,
+                      "maxValue": 5,
+                      "labels": [
+                        {
+                          "value": 5,
+                          "label": "Excellent"
+                        }
+                      ],
+                      "value": 4
+                    }
                   ]
                 }
               }
@@ -59825,6 +59847,118 @@
           "endedOn": "2025-12-14"
         }
       },
+      "LifeOnThisDayValueDto": {
+        "type": "object",
+        "properties": {
+          "yearsAgo": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "description": "How many years before the writer’s year it was"
+          },
+          "day": {
+            "type": "string",
+            "example": "2025-12-10",
+            "description": "The day of the value"
+          },
+          "metricId": {
+            "type": "number",
+            "example": 12
+          },
+          "metricName": {
+            "type": "string",
+            "example": "Mood"
+          },
+          "areaId": {
+            "type": "number",
+            "example": 1
+          },
+          "areaName": {
+            "type": "string",
+            "example": "Life"
+          },
+          "areaIcon": {
+            "type": "string",
+            "nullable": true,
+            "example": "🙂"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "rating",
+              "number",
+              "duration",
+              "boolean",
+              "choice"
+            ],
+            "example": "rating"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "A number’s unit, or a duration’s (`minutes` or `hours`)"
+          },
+          "minValue": {
+            "type": "number",
+            "nullable": true,
+            "example": 1
+          },
+          "maxValue": {
+            "type": "number",
+            "nullable": true,
+            "example": 5
+          },
+          "labels": {
+            "description": "A rating’s or a choice’s words for its values",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeMetricLabelDto"
+            }
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "example": 4,
+            "description": "The number, the duration, 1 for yes and 0 for no, or the choice’s key"
+          }
+        },
+        "required": [
+          "yearsAgo",
+          "day",
+          "metricId",
+          "metricName",
+          "areaId",
+          "areaName",
+          "areaIcon",
+          "type",
+          "unit",
+          "minValue",
+          "maxValue",
+          "labels",
+          "value"
+        ],
+        "example": {
+          "yearsAgo": 1,
+          "day": "2025-12-10",
+          "metricId": 12,
+          "metricName": "Mood",
+          "areaId": 1,
+          "areaName": "Life",
+          "areaIcon": "🙂",
+          "type": "rating",
+          "unit": null,
+          "minValue": 1,
+          "maxValue": 5,
+          "labels": [
+            {
+              "value": 5,
+              "label": "Excellent"
+            }
+          ],
+          "value": 4
+        }
+      },
       "LifeOnThisDayResponseDto": {
         "type": "object",
         "properties": {
@@ -59834,10 +59968,18 @@
             "items": {
               "$ref": "#/components/schemas/LifeOnThisDayItemDto"
             }
+          },
+          "values": {
+            "description": "Values of daily ratings, numbers, durations, yes or no and choices, in metrics and areas still tracked, on the month and day up to 50 years back; the most recent first, 12 at most",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeOnThisDayValueDto"
+            }
           }
         },
         "required": [
-          "items"
+          "items",
+          "values"
         ],
         "example": {
           "items": [
@@ -59852,6 +59994,28 @@
               "areaId": 1,
               "occurredOn": "2025-12-08",
               "endedOn": "2025-12-14"
+            }
+          ],
+          "values": [
+            {
+              "yearsAgo": 1,
+              "day": "2025-12-10",
+              "metricId": 12,
+              "metricName": "Mood",
+              "areaId": 1,
+              "areaName": "Life",
+              "areaIcon": "🙂",
+              "type": "rating",
+              "unit": null,
+              "minValue": 1,
+              "maxValue": 5,
+              "labels": [
+                {
+                  "value": 5,
+                  "label": "Excellent"
+                }
+              ],
+              "value": 4
             }
           ]
         }

@@ -2,12 +2,15 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
-import { createLifeOnThisDayService, type LifeOnThisDayItem } from '../../services/api';
+import { createLifeOnThisDayService, type LifeMetric, type LifeOnThisDayItem, type LifeOnThisDayValue } from '../../services/api';
 import { getLifeAreaPath } from '../../types/navigation';
 import { writersToday } from '../../utils/entryDate';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { Language } from '../../utils/translations';
+import { lifeCellHint, lifeCellText, lifeWords } from '../Life/lifeCells';
 import { formatLifeDay } from '../Life/lifeDates';
+import { unitText } from '../Life/lifeMetricSummary';
+import { lifeNumberFormat } from '../Life/lifeValues';
 import './OnThisDaySection.css';
 
 interface LifeOnThisDaySectionProps {
@@ -23,10 +26,26 @@ function daysText(item: LifeOnThisDayItem, language: Language, t: LifeOnThisDayS
   return item.endedOn && item.endedOn !== item.occurredOn ? t('lifeOnThisDayDays', { first, last: formatLifeDay(item.endedOn, language) }) : first;
 }
 
+/** A value in its metric's words: a rating out of its scale with its label (`4/5, Good`), the others as the grids write them with their unit. */
+function valueText(found: LifeOnThisDayValue, language: Language, t: LifeOnThisDaySectionProps['t']): string {
+  const metric = { ...found, id: found.metricId, name: found.metricName } as unknown as LifeMetric;
+  const cell = { value: found.value, text: null, notApplicable: false };
+  const text = lifeCellText(metric, cell, lifeWords(t), lifeNumberFormat(language));
+  if (found.type !== 'rating') {
+    // Hours read as 7:30 already; minutes and a number's unit follow the value
+    const unit = found.type === 'duration' && found.unit === 'hours' ? null : unitText(metric, t);
+    return unit ? `${text} ${unit}` : text;
+  }
+  const label = lifeCellHint(metric, cell, lifeWords(t));
+  const scaled = found.maxValue === null ? text : `${text}/${lifeNumberFormat(language)(found.maxValue)}`;
+  return label ? `${scaled}, ${label}` : scaled;
+}
+
 /**
  * Highlights' Life tracking on this day (ADR 0029 › Links to the rest of Thoughty), while Life tracking is on: the log
- * items happening on this month and day in earlier years ("a year ago today you were in Lisbon"), grouped by how many
- * years ago, each opening its area. Nothing shows without one. The titles follow the privacy blur.
+ * items happening on this month and day in earlier years ("a year ago today you were in Lisbon"), and the daily ratings,
+ * numbers, durations, yes or no and choices recorded that day ("your mood was 4/5"), grouped by how many years ago, each
+ * opening its area. Nothing shows without one. The titles and values follow the privacy blur.
  */
 function LifeOnThisDaySection({ language, onOpenArea, t }: LifeOnThisDaySectionProps) {
   const service = useAuthenticatedService(createLifeOnThisDayService);
@@ -36,12 +55,13 @@ function LifeOnThisDaySection({ language, onOpenArea, t }: LifeOnThisDaySectionP
     queryFn: async () => {
       const result = await service.items(today);
       if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
-      return result.data.items;
+      return result.data;
     },
   });
-  const items = found.data ?? [];
-  if (items.length === 0) return null;
-  const years = [...new Set(items.map((item) => item.yearsAgo))].sort((left, right) => left - right);
+  const items = found.data?.items ?? [];
+  const values = found.data?.values ?? [];
+  if (items.length === 0 && values.length === 0) return null;
+  const years = [...new Set([...items, ...values].map((each) => each.yearsAgo))].sort((left, right) => left - right);
 
   return (
     <div className="highlight-section on-this-day life-on-this-day">
@@ -61,6 +81,16 @@ function LifeOnThisDaySection({ language, onOpenArea, t }: LifeOnThisDaySectionP
                     <span className="life-on-this-day-meta">
                       {[item.logIcon, item.logName].filter(Boolean).join(' ')} · {daysText(item, language, t)}
                     </span>
+                  </Link>
+                </li>
+              ))}
+              {values.filter((value) => value.yearsAgo === yearsAgo).map((value) => (
+                <li key={`value-${value.metricId}`}>
+                  <Link to={getLifeAreaPath(value.areaId)} onClick={onOpenArea} className="life-on-this-day-item">
+                    <span className="life-on-this-day-title">
+                      {value.metricName} <span className="privacy-text">{valueText(value, language, t)}</span>
+                    </span>
+                    <span className="life-on-this-day-meta">{[value.areaIcon, value.areaName].filter(Boolean).join(' ')} · {t('lifeOnThisDayValues')}</span>
                   </Link>
                 </li>
               ))}

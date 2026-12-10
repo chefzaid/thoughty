@@ -2,8 +2,11 @@ import type { components } from '../../src/generated/openapi';
 import type { MockLifeState } from './mockApp.routes.life';
 
 type LifeOnThisDayItem = components['schemas']['LifeOnThisDayItemDto'];
+type LifeOnThisDayValue = components['schemas']['LifeOnThisDayValueDto'];
 
 const MOCK_ON_THIS_DAY_ITEMS = 10;
+const MOCK_ON_THIS_DAY_VALUES = 12;
+const VALUE_TYPES = new Set(['rating', 'number', 'duration', 'boolean', 'choice']);
 
 /** A day moved on by whole years, 29 February on the 28th in a year without one, as PostgreSQL's date arithmetic does. */
 function plusYears(day: string, years: number): string {
@@ -17,7 +20,7 @@ function plusYears(day: string, years: number): string {
  * `GET /api/life/on-this-day` as the API answers it: the items done or under way, in logs and areas still tracked, whose
  * days moved on by the fewest whole years (from their last year, then their first) hold `today`, the most recent first.
  */
-export function mockLifeOnThisDay(life: MockLifeState, today: string): { items: LifeOnThisDayItem[] } {
+export function mockLifeOnThisDay(life: MockLifeState, today: string): { items: LifeOnThisDayItem[]; values: LifeOnThisDayValue[] } {
   const year = Number(today.slice(0, 4));
   const items = life.logItems.flatMap((item) => {
     const log = life.logs.find((each) => each.id === item.logId);
@@ -33,5 +36,22 @@ export function mockLifeOnThisDay(life: MockLifeState, today: string): { items: 
     return [{ yearsAgo, day, itemId: item.id, title: item.title, logId: log.id, logName: log.name, logIcon: log.icon ?? null, areaId: area.id, occurredOn: first, endedOn: item.endedOn ?? null }];
   });
   items.sort((left, right) => left.yearsAgo - right.yearsAgo || right.occurredOn.localeCompare(left.occurredOn) || left.itemId - right.itemId);
-  return { items: items.slice(0, MOCK_ON_THIS_DAY_ITEMS) };
+  return { items: items.slice(0, MOCK_ON_THIS_DAY_ITEMS), values: pastValues(life, today) };
+}
+
+/** The daily values read as one number on `today`'s month and day up to 50 years back, the most recent first. */
+function pastValues(life: MockLifeState, today: string): LifeOnThisDayValue[] {
+  const values = life.values.flatMap((value) => {
+    const metric = life.metrics.find((each) => each.id === value.metricId);
+    const area = metric && life.areas.find((each) => each.id === metric.areaId);
+    if (!metric || !area || metric.archived || area.archived || metric.frequency !== 'day' || !VALUE_TYPES.has(metric.type)) return [];
+    const yearsAgo = Number(today.slice(0, 4)) - Number(value.period.slice(0, 4));
+    if (yearsAgo < 1 || yearsAgo > 50 || plusYears(today, -yearsAgo) !== value.period || value.notApplicable || value.value === null) return [];
+    return [{
+      yearsAgo, day: value.period, metricId: metric.id, metricName: metric.name, areaId: area.id, areaName: area.name, areaIcon: area.icon ?? null,
+      type: metric.type as LifeOnThisDayValue['type'], unit: metric.unit, minValue: metric.minValue, maxValue: metric.maxValue, labels: metric.labels, value: value.value,
+    }];
+  });
+  values.sort((left, right) => left.yearsAgo - right.yearsAgo || left.areaId - right.areaId || left.metricId - right.metricId);
+  return values.slice(0, MOCK_ON_THIS_DAY_VALUES);
 }

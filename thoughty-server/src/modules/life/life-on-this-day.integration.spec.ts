@@ -83,4 +83,37 @@ describePostgres('PostgreSQL Life ERP on this day', () => {
     expect(many).toHaveLength(LIFE_ON_THIS_DAY_ITEMS);
     expect(many[0]).toEqual(['Year 2011', 15, '2011-06-15']);
   });
+
+  it('gives the daily values of the same day in earlier years, with their metric’s words, leaving out the rest', async () => {
+    const { areaId } = await logIn(writerId, 'Life');
+    const metric = async (name: string, type: string, extra: Record<string, unknown> = {}) => {
+      const [row] = (await dataSource.query(
+        `INSERT INTO life_metrics (area_id, name, type, frequency, min_value, max_value, unit, labels, archived_at, position)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+        [areaId, name, type, extra.frequency ?? 'day', extra.min ?? null, extra.max ?? null, extra.unit ?? null, JSON.stringify(extra.labels ?? []), extra.archived ? new Date() : null, extra.position ?? 0],
+      )) as { id: number }[];
+      return row!.id;
+    };
+    const value = (metricId: number, day: string, number: number | null, notApplicable = false) =>
+      dataSource.query('INSERT INTO life_metric_values (metric_id, period_start, number_value, not_applicable) VALUES ($1, $2, $3, $4)', [metricId, day, number, notApplicable]);
+    const mood = await metric('Mood', 'rating', { min: 1, max: 5, labels: [{ value: 4, label: 'Good' }], position: 0 });
+    const sleep = await metric('Sleep', 'duration', { unit: 'hours', position: 1 });
+    const notes = await metric('Notes', 'text', { position: 2 });
+    const old = await metric('Old', 'number', { archived: true, position: 4 });
+    await value(mood, '2025-12-10', 4);
+    await value(mood, '2023-12-10', 2);
+    await value(sleep, '2025-12-10', 7.5);
+    await value(sleep, '2024-12-10', null, true);
+    await value(mood, '2025-12-09', 5);
+    await dataSource.query("INSERT INTO life_metric_values (metric_id, period_start, text_value) VALUES ($1, '2025-12-10', 'calm')", [notes]);
+    await value(old, '2025-12-10', 9);
+
+    const { values } = await onThisDay.items(writerId, '2026-12-10');
+    expect(values.map(({ metricName, yearsAgo, day, value: number }) => [metricName, yearsAgo, day, number])).toEqual([
+      ['Mood', 1, '2025-12-10', 4], ['Sleep', 1, '2025-12-10', 7.5], ['Mood', 3, '2023-12-10', 2],
+    ]);
+    expect(values[0]).toMatchObject({ areaName: 'Life area', type: 'rating', minValue: 1, maxValue: 5, labels: [{ value: 4, label: 'Good' }] });
+    expect(values[1]).toMatchObject({ type: 'duration', unit: 'hours', minValue: null });
+    expect((await onThisDay.items(otherId, '2026-12-10')).values).toEqual([]);
+  });
 });

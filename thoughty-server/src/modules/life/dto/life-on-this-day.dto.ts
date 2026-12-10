@@ -1,7 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional } from 'class-validator';
 import { WritersDay } from '@/common/validation';
-import { LIFE_ON_THIS_DAY_ITEMS } from '../life-on-this-day';
+import { LIFE_ON_THIS_DAY_ITEMS, LIFE_ON_THIS_DAY_TYPES, LIFE_ON_THIS_DAY_VALUES, LIFE_ON_THIS_DAY_YEARS } from '../life-on-this-day';
+import { LifeMetricLabelDto } from './life-metrics.dto';
 
 /** `GET /api/life/on-this-day`: the writer's day. */
 export class LifeOnThisDayQueryDto {
@@ -48,10 +49,58 @@ export class LifeOnThisDayItemDto {
   endedOn!: string | null;
 }
 
+/** A daily metric's value on the writer's month and day in an earlier year. */
+export class LifeOnThisDayValueDto {
+  @ApiProperty({ example: 1, minimum: 1, description: 'How many years before the writer’s year it was' })
+  yearsAgo!: number;
+
+  @ApiProperty({ example: '2025-12-10', description: 'The day of the value' })
+  day!: string;
+
+  @ApiProperty({ example: 12 })
+  metricId!: number;
+
+  @ApiProperty({ example: 'Mood' })
+  metricName!: string;
+
+  @ApiProperty({ example: 1 })
+  areaId!: number;
+
+  @ApiProperty({ example: 'Life' })
+  areaName!: string;
+
+  @ApiProperty({ type: String, nullable: true, example: '🙂' })
+  areaIcon!: string | null;
+
+  @ApiProperty({ enum: LIFE_ON_THIS_DAY_TYPES, example: 'rating' })
+  type!: (typeof LIFE_ON_THIS_DAY_TYPES)[number];
+
+  @ApiProperty({ type: String, nullable: true, example: null, description: 'A number’s unit, or a duration’s (`minutes` or `hours`)' })
+  unit!: string | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: 1 })
+  minValue!: number | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: 5 })
+  maxValue!: number | null;
+
+  @ApiProperty({ type: [LifeMetricLabelDto], description: 'A rating’s or a choice’s words for its values' })
+  labels!: LifeMetricLabelDto[];
+
+  @ApiProperty({ type: Number, format: 'double', example: 4, description: 'The number, the duration, 1 for yes and 0 for no, or the choice’s key' })
+  value!: number;
+}
+
 export class LifeOnThisDayResponseDto {
   @ApiProperty({
     type: () => [LifeOnThisDayItemDto],
     description: `Items done or under way, in logs and areas still tracked, whose days hold the month and day; the most recent first, ${LIFE_ON_THIS_DAY_ITEMS} at most`,
   })
   items!: LifeOnThisDayItemDto[];
+
+  @ApiProperty({
+    type: () => [LifeOnThisDayValueDto],
+    description: `Values of daily ratings, numbers, durations, yes or no and choices, in metrics and areas still tracked, on the month and day up to ${LIFE_ON_THIS_DAY_YEARS} years back; the most recent first, ${LIFE_ON_THIS_DAY_VALUES} at most`,
+  })
+  values!: LifeOnThisDayValueDto[];
 }

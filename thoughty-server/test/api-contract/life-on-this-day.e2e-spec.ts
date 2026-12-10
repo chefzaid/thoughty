@@ -3,7 +3,7 @@ import { describeContract } from './contract-suite';
 
 interface Item { yearsAgo: number; day: string; title: string; logName: string; occurredOn: string; endedOn: string | null }
 
-/** Life ERP on this day over HTTP: the log items happening on this month and day in earlier years; bob never sees alice's. */
+/** Life ERP on this day over HTTP: the log items and daily values of this month and day in earlier years; bob never sees alice's. */
 describeContract('life-on-this-day', (context) => {
   const call: typeof context.client.call = (operation, options) => context.client.call(operation, options);
 
@@ -20,5 +20,10 @@ describeContract('life-on-this-day', (context) => {
     expect(found.items).toEqual([expect.objectContaining({ yearsAgo: 1, title: 'Lisbon', logName: 'Trips', occurredOn: yearAgo, endedOn: null })]);
     expect(((await call('GET /api/life/on-this-day', { as: bob, status: 200 })).body as { items: Item[] }).items).toEqual([]);
     await call('GET /api/life/on-this-day', { as: alice, query: { today: '2020-01-01' }, status: 400, code: 'VALIDATION_FAILED' });
+
+    const mood = (await call('POST /api/life/areas/{id}/metrics', { as: alice, params: { id: area.id }, json: { name: 'Mood', type: 'rating', frequency: 'day' }, status: 201 })).body as { id: number };
+    await call('PUT /api/life/metrics/{id}/values/{period}', { as: alice, params: { id: mood.id, period: yearAgo }, json: { value: 4 }, status: 200 });
+    const withValues = (await call('GET /api/life/on-this-day', { as: alice, query: { today }, status: 200 })).body as { values: { yearsAgo: number; metricName: string; type: string; value: number }[] };
+    expect(withValues.values).toEqual([expect.objectContaining({ yearsAgo: 1, metricName: 'Mood', type: 'rating', value: 4, day: yearAgo })]);
   });
 });

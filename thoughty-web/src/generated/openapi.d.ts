@@ -21192,6 +21192,72 @@ export interface components {
         };
         /**
          * @example {
+         *       "yearsAgo": 1,
+         *       "day": "2025-12-10",
+         *       "metricId": 12,
+         *       "metricName": "Mood",
+         *       "areaId": 1,
+         *       "areaName": "Life",
+         *       "areaIcon": "🙂",
+         *       "type": "rating",
+         *       "unit": null,
+         *       "minValue": 1,
+         *       "maxValue": 5,
+         *       "labels": [
+         *         {
+         *           "value": 5,
+         *           "label": "Excellent"
+         *         }
+         *       ],
+         *       "value": 4
+         *     }
+         */
+        LifeOnThisDayValueDto: {
+            /**
+             * @description How many years before the writer’s year it was
+             * @example 1
+             */
+            yearsAgo: number;
+            /**
+             * @description The day of the value
+             * @example 2025-12-10
+             */
+            day: string;
+            /** @example 12 */
+            metricId: number;
+            /** @example Mood */
+            metricName: string;
+            /** @example 1 */
+            areaId: number;
+            /** @example Life */
+            areaName: string;
+            /** @example 🙂 */
+            areaIcon: string | null;
+            /**
+             * @example rating
+             * @enum {string}
+             */
+            type: "rating" | "number" | "duration" | "boolean" | "choice";
+            /**
+             * @description A number’s unit, or a duration’s (`minutes` or `hours`)
+             * @example null
+             */
+            unit: string | null;
+            /** @example 1 */
+            minValue: number | null;
+            /** @example 5 */
+            maxValue: number | null;
+            /** @description A rating’s or a choice’s words for its values */
+            labels: components["schemas"]["LifeMetricLabelDto"][];
+            /**
+             * Format: double
+             * @description The number, the duration, 1 for yes and 0 for no, or the choice’s key
+             * @example 4
+             */
+            value: number;
+        };
+        /**
+         * @example {
          *       "items": [
          *         {
          *           "yearsAgo": 1,
@@ -21205,12 +21271,36 @@ export interface components {
          *           "occurredOn": "2025-12-08",
          *           "endedOn": "2025-12-14"
          *         }
+         *       ],
+         *       "values": [
+         *         {
+         *           "yearsAgo": 1,
+         *           "day": "2025-12-10",
+         *           "metricId": 12,
+         *           "metricName": "Mood",
+         *           "areaId": 1,
+         *           "areaName": "Life",
+         *           "areaIcon": "🙂",
+         *           "type": "rating",
+         *           "unit": null,
+         *           "minValue": 1,
+         *           "maxValue": 5,
+         *           "labels": [
+         *             {
+         *               "value": 5,
+         *               "label": "Excellent"
+         *             }
+         *           ],
+         *           "value": 4
+         *         }
          *       ]
          *     }
          */
         LifeOnThisDayResponseDto: {
             /** @description Items done or under way, in logs and areas still tracked, whose days hold the month and day; the most recent first, 10 at most */
             items: components["schemas"]["LifeOnThisDayItemDto"][];
+            /** @description Values of daily ratings, numbers, durations, yes or no and choices, in metrics and areas still tracked, on the month and day up to 50 years back; the most recent first, 12 at most */
+            values: components["schemas"]["LifeOnThisDayValueDto"][];
         };
         /**
          * @example {
@@ -49472,6 +49562,28 @@ export interface operations {
                      *           "areaId": 1,
                      *           "occurredOn": "2025-12-08",
                      *           "endedOn": "2025-12-14"
+                     *         }
+                     *       ],
+                     *       "values": [
+                     *         {
+                     *           "yearsAgo": 1,
+                     *           "day": "2025-12-10",
+                     *           "metricId": 12,
+                     *           "metricName": "Mood",
+                     *           "areaId": 1,
+                     *           "areaName": "Life",
+                     *           "areaIcon": "🙂",
+                     *           "type": "rating",
+                     *           "unit": null,
+                     *           "minValue": 1,
+                     *           "maxValue": 5,
+                     *           "labels": [
+                     *             {
+                     *               "value": 5,
+                     *               "label": "Excellent"
+                     *             }
+                     *           ],
+                     *           "value": 4
                      *         }
                      *       ]
                      *     }

@@ -38,7 +38,7 @@ describe('LifeOnThisDaySection', () => {
     service.items.mockResolvedValue({ data: { items: [item({}), item({ itemId: 2, title: 'Kyoto', yearsAgo: 5, occurredOn: '2021-12-10', endedOn: null, logIcon: null })] }, error: null });
     const { onOpenArea } = renderSection();
 
-    expect(await screen.findByRole('heading', { level: 3, name: 'On this day in your logs' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 3, name: 'On this day in Life tracking' })).toBeInTheDocument();
     expect(service.items).toHaveBeenCalledWith('2026-12-10');
     const lisbon = screen.getByRole('link', { name: /^Lisbon/ });
     expect(lisbon).toHaveAttribute('href', '/life/2');
@@ -50,6 +50,40 @@ describe('LifeOnThisDaySection', () => {
     vi.useRealTimers();
     await userEvent.click(lisbon);
     expect(onOpenArea).toHaveBeenCalled();
+  });
+
+  it('shows the daily values of this day with the items, a rating out of its scale with its label, the others with their unit', async () => {
+    const value = (fields: Record<string, unknown>) => ({ day: '2025-12-10', areaId: 3, areaName: 'Life', areaIcon: '🙂', unit: null, minValue: null, maxValue: null, labels: [], yearsAgo: 1, ...fields });
+    service.items.mockResolvedValue({
+      data: {
+        items: [item({})],
+        values: [
+          value({ metricId: 7, metricName: 'Mood', type: 'rating', minValue: 1, maxValue: 5, labels: [{ value: 4, label: 'Good' }], value: 4 }),
+          value({ metricId: 8, metricName: 'Sleep', type: 'duration', unit: 'hours', value: 7.5 }),
+          value({ metricId: 9, metricName: 'Reading', type: 'duration', unit: 'minutes', value: 45 }),
+          value({ metricId: 10, metricName: 'Weight', type: 'number', unit: 'kg', value: 71.2 }),
+          value({ metricId: 11, metricName: 'Walked', type: 'boolean', value: 1, yearsAgo: 3, day: '2023-12-10' }),
+        ],
+      },
+      error: null,
+    });
+    renderSection();
+
+    const mood = await screen.findByRole('link', { name: /^Mood/ });
+    expect(mood).toHaveAttribute('href', '/life/3');
+    expect(mood).toHaveTextContent('Mood 4/5, Good🙂 Life · What you recorded');
+    expect(within(mood).getByText('4/5, Good')).toHaveClass('privacy-text');
+    expect(screen.getByRole('link', { name: /^Sleep/ })).toHaveTextContent('Sleep 7:30');
+    expect(screen.getByRole('link', { name: /^Reading/ })).toHaveTextContent('Reading 45 minutes');
+    expect(screen.getByRole('link', { name: /^Weight/ })).toHaveTextContent('Weight 71.2 kg');
+    expect(screen.getByRole('link', { name: /^Walked/ })).toHaveTextContent('Walked Yes');
+    expect(screen.getByText('3 years ago')).toBeInTheDocument();
+  });
+
+  it('shows the values alone on a day without items', async () => {
+    service.items.mockResolvedValue({ data: { items: [], values: [{ day: '2025-12-10', areaId: 3, areaName: 'Life', areaIcon: null, metricId: 7, metricName: 'Mood', type: 'rating', unit: null, minValue: 1, maxValue: 5, labels: [], value: 3, yearsAgo: 1 }] }, error: null });
+    renderSection();
+    expect(await screen.findByRole('link', { name: /^Mood/ })).toHaveTextContent('Mood 3/5Life · What you recorded');
   });
 
   it('shows nothing without an item, or when they cannot be read', async () => {

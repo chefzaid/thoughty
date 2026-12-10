@@ -60,3 +60,60 @@ export const LIFE_ON_THIS_DAY_SQL = `
 /** The rows as the API answers them, the years as numbers. */
 export const toLifeOnThisDay = (rows: readonly LifeOnThisDayRow[]): LifeOnThisDayItem[] =>
   rows.map((row) => ({ ...row, yearsAgo: Number(row.yearsAgo) }));
+
+/** The most values one day shows, the most recent years first. */
+export const LIFE_ON_THIS_DAY_VALUES = 12;
+/** How many years back a day's values are looked for. */
+export const LIFE_ON_THIS_DAY_YEARS = 50;
+/** The daily metrics whose values come back: those read as one number. */
+export const LIFE_ON_THIS_DAY_TYPES = ['rating', 'number', 'duration', 'boolean', 'choice'] as const;
+
+/** One value on the day, as the database answers it. */
+export interface LifeOnThisDayValueRow {
+  yearsAgo: number | string;
+  day: string;
+  metricId: number;
+  metricName: string;
+  areaId: number;
+  areaName: string;
+  areaIcon: string | null;
+  type: (typeof LIFE_ON_THIS_DAY_TYPES)[number];
+  unit: string | null;
+  minValue: string | null;
+  maxValue: string | null;
+  labels: { value: number; label: string }[];
+  value: string | number;
+}
+
+export interface LifeOnThisDayValue extends Omit<LifeOnThisDayValueRow, 'yearsAgo' | 'minValue' | 'maxValue' | 'value'> {
+  yearsAgo: number;
+  minValue: number | null;
+  maxValue: number | null;
+  value: number;
+}
+
+/**
+ * The values the writer (`$1`) recorded for their daily metrics read as one number (a rating, a number, a duration, yes
+ * or no, a choice), in metrics and areas still tracked, on `$2` moved back by 1 to `$3` whole years: "a year ago today
+ * your mood was 4". Not applicable and empty days are left out. The most recent years first, then in the writer's
+ * order of areas and metrics, at most `$4`.
+ */
+export const LIFE_ON_THIS_DAY_VALUES_SQL = `
+  SELECT years.k AS "yearsAgo", to_char(v.period_start, 'YYYY-MM-DD') AS day,
+         m.id AS "metricId", m.name AS "metricName", a.id AS "areaId", a.name AS "areaName", a.icon AS "areaIcon",
+         m.type, m.unit, m.min_value AS "minValue", m.max_value AS "maxValue", m.labels,
+         COALESCE(v.number_value, v.choice_value) AS value
+    FROM generate_series(1, $3::int) AS years(k)
+    JOIN life_metric_values v ON v.period_start = ($2::date - make_interval(years => years.k))::date
+    JOIN life_metrics m ON m.id = v.metric_id AND m.frequency = 'day' AND m.archived_at IS NULL
+                       AND m.type IN (${LIFE_ON_THIS_DAY_TYPES.map((type) => `'${type}'`).join(', ')})
+    JOIN life_areas a ON a.id = m.area_id AND a.user_id = $1 AND a.archived_at IS NULL
+   WHERE v.not_applicable = FALSE AND COALESCE(v.number_value, v.choice_value) IS NOT NULL
+   ORDER BY years.k, a.position, a.id, m.position, m.id
+   LIMIT $4`;
+
+const numberOrNull = (value: string | null) => (value === null ? null : Number(value));
+
+/** The rows as the API answers them: the years, range and value as numbers. */
+export const toLifeOnThisDayValues = (rows: readonly LifeOnThisDayValueRow[]): LifeOnThisDayValue[] =>
+  rows.map((row) => ({ ...row, yearsAgo: Number(row.yearsAgo), minValue: numberOrNull(row.minValue), maxValue: numberOrNull(row.maxValue), value: Number(row.value) }));
