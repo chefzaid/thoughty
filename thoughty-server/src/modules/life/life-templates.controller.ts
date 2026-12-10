@@ -28,9 +28,9 @@ export class LifeTemplatesController {
 
   @Get()
   @ApiOperation({ summary: 'The setup templates: ready-made areas and metrics, and the templates that choose among them' })
-  @ApiResponse({ status: 200, description: 'The catalogue, in the language asked for', type: LifeTemplateListResponseDto })
-  list(@Query() { language }: LifeTemplatesQueryDto): LifeTemplateListResponseDto {
-    return this.templates.list(language);
+  @ApiResponse({ status: 200, description: 'The catalogue, in the language asked for, its amounts in the writer\'s currency (`lifeCurrency`) when they chose one', type: LifeTemplateListResponseDto })
+  list(@CurrentUser() user: AuthenticatedUser, @Query() { language }: LifeTemplatesQueryDto): Promise<LifeTemplateListResponseDto> {
+    return this.templates.listFor(user.userId, language);
   }
 
   @Post('apply')

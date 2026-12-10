@@ -135,4 +135,13 @@ describePostgres('PostgreSQL Life ERP templates', () => {
     await templates.undo(writerId, added);
     expect(Number(((await dataSource.query('SELECT COUNT(*) AS count FROM life_logs WHERE area_id = $1', [work.id])) as { count: string }[])[0]!.count)).toBe(1);
   });
+
+  it('gives a ready-made log’s amounts the writer’s currency once they chose one', async () => {
+    const health = await areas.create(writerId, { name: 'Health care' });
+    await dataSource.query('INSERT INTO settings (user_id, key, value) VALUES ($1, $2, $3)', [writerId, 'lifeCurrency', 'CHF']);
+    const added = await templates.addReadyLog(writerId, { areaId: health.id, key: 'appointments', language: 'en' });
+    const units = (await dataSource.query("SELECT f.unit FROM life_log_fields f WHERE f.log_id = $1 AND f.type = 'money'", [added.logIds[0]])) as { unit: string }[];
+    expect(units).toEqual([{ unit: 'CHF' }]);
+    await dataSource.query('DELETE FROM settings WHERE user_id = $1 AND key = $2', [writerId, 'lifeCurrency']);
+  });
 });

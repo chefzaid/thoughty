@@ -17,6 +17,7 @@ const article: HelpArticle = {
       ],
       paragraphs: [
         'Le désactiver le masque de nouveau et garde tout ce que vous avez saisi.',
+        'Sous **Devise des montants**, choisissez ou tapez la devise de vos montants, comme € ou CHF : les nouveaux champs de montant et les montants des modèles la reprennent. Vide, les montants utilisent $ en anglais et € en français et en espagnol.',
       ],
     },
     {

@@ -17,6 +17,7 @@ const article: HelpArticle = {
       ],
       paragraphs: [
         'Turning it off hides it again and keeps everything you recorded.',
+        'Under **Currency for amounts**, pick or type the currency your amounts start with, such as € or CHF: new amount fields and the templates’ amounts use it. Left empty, amounts use $ in English and € in French and Spanish.',
       ],
     },
     {

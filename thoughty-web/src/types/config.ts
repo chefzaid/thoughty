@@ -35,6 +35,8 @@ export interface Config {
   memoirSimpleMode?: boolean;
   /** Life tracking (Life ERP, ADR 0029): the navigation offers it and its pages open; off unless true. */
   lifeTracking?: boolean;
+  /** The currency Life tracking amounts start with (`€`, `CHF`); the language's money while empty. */
+  lifeCurrency?: string;
   /** The first-run welcome page was answered or skipped; false for a new account, which then lands on it. */
   onboardingDone?: boolean;
   openRouterModel?: string;

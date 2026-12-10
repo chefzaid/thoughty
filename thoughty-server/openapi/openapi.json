@@ -5572,6 +5572,7 @@
                   "ttsVoiceUri": "https://thoughty.example.com/callback",
                   "language": "en",
                   "defaultCommentPolicy": "everyone",
+                  "lifeCurrency": "example",
                   "openRouterModel": "example",
                   "openRouterTagModel": "reflection",
                   "openRouterWritingModel": "example",
@@ -5647,6 +5648,7 @@
                 "comfortReads": "true",
                 "entryLocation": "true",
                 "lifeTracking": "true",
+                "lifeCurrency": "example",
                 "memoirSimpleMode": "true",
                 "onboardingDone": "true",
                 "openRouterModel": "example",
@@ -26809,7 +26811,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The catalogue, in the language asked for",
+            "description": "The catalogue, in the language asked for, its amounts in the writer's currency (`lifeCurrency`) when they chose one",
             "content": {
               "application/json": {
                 "schema": {
@@ -39451,6 +39453,12 @@
             ],
             "description": "Who may comment on public entries that have no choice of their own: everyone, followers only, or no one"
           },
+          "lifeCurrency": {
+            "type": "string",
+            "maxLength": 8,
+            "description": "Life tracking: the currency amounts start with (`€`, `$`, `CHF`), for new amount fields and the templates; their language's money when empty",
+            "pattern": "^\\S*$"
+          },
           "openRouterModel": {
             "type": "string",
             "maxLength": 300,
@@ -39624,6 +39632,7 @@
           "ttsVoiceUri": "https://thoughty.example.com/callback",
           "language": "en",
           "defaultCommentPolicy": "everyone",
+          "lifeCurrency": "example",
           "openRouterModel": "example",
           "openRouterTagModel": "reflection",
           "openRouterWritingModel": "example",
@@ -39887,6 +39896,12 @@
             ],
             "description": "Life tracking: the Life ERP pages (areas of life, their metrics and values) in the menu; off unless true"
           },
+          "lifeCurrency": {
+            "type": "string",
+            "maxLength": 8,
+            "description": "Life tracking: the currency amounts start with (`€`, `$`, `CHF`), for new amount fields and the templates; their language's money when empty",
+            "pattern": "^\\S*$"
+          },
           "memoirSimpleMode": {
             "oneOf": [
               {
@@ -40027,6 +40042,7 @@
           "comfortReads": "true",
           "entryLocation": "true",
           "lifeTracking": "true",
+          "lifeCurrency": "example",
           "memoirSimpleMode": "true",
           "onboardingDone": "true",
           "openRouterModel": "example",

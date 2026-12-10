@@ -143,6 +143,9 @@ export class UpdateConfigDto {
   @SettingChoice(BOOLEAN_TEXT, 'Life tracking: the Life ERP pages (areas of life, their metrics and values) in the menu; off unless true')
   lifeTracking?: string;
 
+  @SettingText(8, 'Life tracking: the currency amounts start with (`€`, `$`, `CHF`), for new amount fields and the templates; their language\'s money when empty', /^\S*$/u)
+  lifeCurrency?: string;
+
   @SettingChoice(BOOLEAN_TEXT, 'Simple memoir mode: signing in and the weekly question link open one large question with a record button; off unless true')
   memoirSimpleMode?: string;
 
@@ -226,6 +229,7 @@ export const USER_CONFIG_KEYS: ReadonlySet<string> = new Set<keyof UpdateConfigD
   'comfortReads',
   'entryLocation',
   'lifeTracking',
+  'lifeCurrency',
   'memoirSimpleMode',
   'onboardingDone',
   'openRouterModel',

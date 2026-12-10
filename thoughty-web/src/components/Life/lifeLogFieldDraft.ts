@@ -1,5 +1,6 @@
 import type { LifeLogField, LifeLogFieldDraft } from '../../services/api';
 import { choiceOptions, scaleValues, type OptionField } from './lifeMetricDraft';
+import { lifeCurrency } from '../../utils/lifeCurrency';
 
 export const LOG_NAME_MAX_LENGTH = 80;
 export const LOG_ICON_MAX_LENGTH = 16;
@@ -27,8 +28,6 @@ export interface LogFieldProblem {
   readonly key: string;
 }
 
-/** The currency an amount starts with until the currency setting lands: dollars in English, euros otherwise. */
-export const defaultCurrency = (language: string): string => (language === 'en' ? '$' : '€');
 
 const text = (value: number | null) => (value === null ? '' : String(value));
 
@@ -42,7 +41,7 @@ export function logFieldFields(field: LifeLogField | undefined, language: string
     scaleMax: rating ? text(field.maxValue) : '5',
     minValue: rating ? '' : text(field?.minValue ?? null),
     maxValue: rating ? '' : text(field?.maxValue ?? null),
-    unit: field?.unit ?? (field ? '' : defaultCurrency(language)),
+    unit: field?.unit ?? (field ? '' : lifeCurrency(language)),
     options: field?.type === 'choice'
       ? field.labels.map((option) => ({ key: option.value, label: option.label }))
       : [{ key: null, label: '' }, { key: null, label: '' }],

@@ -22,6 +22,7 @@ import type { TransientMessage } from '../hooks/useTransientMessage';
 import type { NoticeAction } from '../hooks/useAppNotice';
 import LifeEntryLinksProvider from '../components/Life/LifeEntryLinksProvider';
 import WritersCalendarProvider from '../components/WritersCalendar/WritersCalendarProvider';
+import { setLifeCurrency } from '../utils/lifeCurrency';
 
 interface AuthenticatedAppLayoutProps {
   readonly children: ReactNode;
@@ -120,6 +121,8 @@ function AuthenticatedAppLayout({
   const logOut = () => {
     void lockApi.lock().finally(onLogout);
   };
+  // Kept before the pages below render, so new amounts start with the writer's currency
+  setLifeCurrency(config.lifeCurrency);
   const isLight = config.theme === 'light';
   // Simple memoir mode shows one question and nothing else of the app: no menu, quick capture or footer
   const chromeless = currentView === 'memoirSimple';

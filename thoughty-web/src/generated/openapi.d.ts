@@ -8013,6 +8013,7 @@ export interface components {
          *       "ttsVoiceUri": "https://thoughty.example.com/callback",
          *       "language": "en",
          *       "defaultCommentPolicy": "everyone",
+         *       "lifeCurrency": "example",
          *       "openRouterModel": "example",
          *       "openRouterTagModel": "reflection",
          *       "openRouterWritingModel": "example",
@@ -8087,6 +8088,8 @@ export interface components {
              * @enum {string}
              */
             defaultCommentPolicy?: "everyone" | "followers" | "closed";
+            /** @description Life tracking: the currency amounts start with (`€`, `$`, `CHF`), for new amount fields and the templates; their language's money when empty */
+            lifeCurrency?: string;
             /** @description OpenRouter model id, or empty for the default */
             openRouterModel?: string;
             /** @description OpenRouter model id, or empty for the default */
@@ -8193,6 +8196,7 @@ export interface components {
          *       "comfortReads": "true",
          *       "entryLocation": "true",
          *       "lifeTracking": "true",
+         *       "lifeCurrency": "example",
          *       "memoirSimpleMode": "true",
          *       "onboardingDone": "true",
          *       "openRouterModel": "example",
@@ -8276,6 +8280,8 @@ export interface components {
             entryLocation?: ("true" | "false") | boolean;
             /** @description Life tracking: the Life ERP pages (areas of life, their metrics and values) in the menu; off unless true */
             lifeTracking?: ("true" | "false") | boolean;
+            /** @description Life tracking: the currency amounts start with (`€`, `$`, `CHF`), for new amount fields and the templates; their language's money when empty */
+            lifeCurrency?: string;
             /** @description Simple memoir mode: signing in and the weekly question link open one large question with a record button; off unless true */
             memoirSimpleMode?: ("true" | "false") | boolean;
             /** @description First-run onboarding answered or skipped: until true, signing in opens the welcome page that asks what the writer is here for */
@@ -27539,6 +27545,7 @@ export interface operations {
                      *       "ttsVoiceUri": "https://thoughty.example.com/callback",
                      *       "language": "en",
                      *       "defaultCommentPolicy": "everyone",
+                     *       "lifeCurrency": "example",
                      *       "openRouterModel": "example",
                      *       "openRouterTagModel": "reflection",
                      *       "openRouterWritingModel": "example",
@@ -27605,6 +27612,7 @@ export interface operations {
                  *       "comfortReads": "true",
                  *       "entryLocation": "true",
                  *       "lifeTracking": "true",
+                 *       "lifeCurrency": "example",
                  *       "memoirSimpleMode": "true",
                  *       "onboardingDone": "true",
                  *       "openRouterModel": "example",
@@ -45280,7 +45288,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The catalogue, in the language asked for */
+            /** @description The catalogue, in the language asked for, its amounts in the writer's currency (`lifeCurrency`) when they chose one */
             200: {
                 headers: {
                     [name: string]: unknown;

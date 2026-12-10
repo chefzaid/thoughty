@@ -159,6 +159,11 @@ describeContract('life', (context) => {
     };
     expect(catalogue.areas[0]).toMatchObject({ key: 'life', name: 'Vie', metrics: expect.arrayContaining([expect.objectContaining({ key: 'happiness', name: 'Bonheur' })]) });
     await call('GET /api/life/templates', { as: alice, query: { language: 'de' }, status: 400, code: 'VALIDATION_FAILED' });
+    await call('POST /api/config', { as: bob, json: { lifeCurrency: 'US $' }, status: 400, code: 'VALIDATION_FAILED' });
+    await call('POST /api/config', { as: bob, json: { lifeCurrency: 'CHF' }, status: 200 });
+    const priced = (await call('GET /api/life/templates', { as: bob, query: { language: 'fr' }, status: 200 })).body as typeof catalogue & { areas: Array<{ key: string; metrics: Array<{ key: string; unit: string | null }> }> };
+    expect(priced.areas.find((area) => area.key === 'finances')?.metrics.find((metric) => metric.key === 'income')).toMatchObject({ unit: 'CHF' });
+    await call('POST /api/config', { as: bob, json: { lifeCurrency: '' }, status: 200 });
     const lifeBasics = catalogue.templates.find((template) => template.key === 'life-basics')!.areas;
 
     const mine = await areaOf(alice, 'vie');

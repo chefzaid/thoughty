@@ -17,6 +17,7 @@ const article: HelpArticle = {
       ],
       paragraphs: [
         'Al desactivarlo se vuelve a ocultar y se conserva todo lo que registraste.',
+        'En **Moneda de los importes**, elige o escribe la moneda de tus importes, como € o CHF: los nuevos campos de importe y los importes de las plantillas la usan. Vacía, los importes usan $ en inglés y € en francés y español.',
       ],
     },
     {

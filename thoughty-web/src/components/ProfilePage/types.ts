@@ -30,6 +30,7 @@ export interface ProfileConfig {
   comfortReads?: boolean;
   entryLocation?: boolean;
   lifeTracking?: boolean;
+  lifeCurrency?: string;
   openRouterModel?: string;
   openRouterTagModel?: string;
   openRouterWritingModel?: string;

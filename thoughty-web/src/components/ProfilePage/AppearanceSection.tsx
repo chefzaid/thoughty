@@ -12,6 +12,7 @@ import { LANGUAGE_CHOICES } from '../../utils/language';
 import { getPreferredSpeechVoice, getSpeechLang, getSpeechVoicesForLanguage } from '../../utils/speechVoices';
 import AppearanceAccessibilitySettings from './AppearanceAccessibilitySettings';
 import SettingSwitch from './SettingSwitch';
+import LifeCurrencySetting from './LifeCurrencySetting';
 import FontSettings from './FontSettings';
 import { MoonIcon, SunIcon } from '../ThemeIcons/ThemeIcons';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
@@ -372,6 +373,9 @@ function AppearanceSection({
           enabled={localConfig.lifeTracking === true}
           handleChange={handleChange}
         />
+      )}
+      {lifeErp && localConfig.lifeTracking === true && (
+        <LifeCurrencySetting value={localConfig.lifeCurrency} isDark={isDark} handleChange={handleChange} t={t} />
       )}
 
       <SpeechSettings

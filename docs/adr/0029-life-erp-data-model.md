@@ -399,6 +399,7 @@ What already exists is linked, not copied:
 - **Feature flag `lifeErp`**: an operator switch, on unless turned off, as in ADR 0017. Production can hide the feature while slices land. Off, every `/api/life` route answers `503 FEATURE_DISABLED` and the web shows nothing of it.
 - **Profile › Appearance › Life tracking**: the writer's own switch (`lifeTracking`, a user setting, off by default). Off, there is no nav entry, and `/life` and `/life/:areaId` lead back to the journal.
 - The switch is a display preference: turning it off keeps every value, and the API stays usable, so a download or a later re-enable loses nothing. A writer who never turns it on sees the journal exactly as before.
+- **Currency for amounts** (`lifeCurrency`, a user setting, empty by default): up to eight characters without spaces. A new amount field starts with it, and the templates' and ready-made logs' amounts (catalogue unit `money`) take it on the server, in what `GET /api/life/templates` lists and in what applying adds. Empty, amounts take the language's money ($ in English, € otherwise). Amounts already saved keep their unit; converting between currencies is not done.
 
 ## Consequences
 

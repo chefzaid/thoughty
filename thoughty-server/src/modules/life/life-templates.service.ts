@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
-import { LifeArea, LifeLog, LifeLogField, LifeMetric, LifeScale, LifeSubArea } from '@/database/entities';
+import { LifeArea, LifeLog, LifeLogField, LifeMetric, LifeScale, LifeSubArea, Setting } from '@/database/entities';
 import {
   AddLifeReadyLogDto,
   ApplyLifeTemplateDto,
@@ -17,6 +17,7 @@ import {
   NewLifeTemplateMetricDto,
 } from './dto';
 import { lifeFormulaFromNames } from './life-formula';
+import { inCurrency, lifeCurrencyOf } from './life-template-currency';
 import { resolveLifeFormula, saveLifeFormulaInputs } from './life-formulas';
 import { SUMMED_FIELD_TYPES } from './life-log-feeds';
 import { resolveFieldDefinition } from './life-log-fields';
@@ -111,8 +112,13 @@ export class LifeTemplatesService {
     return catalog;
   }
 
+  /** The catalogue in `language`, its amounts in the writer's currency when they chose one. */
+  async listFor(userId: number, language: LifeTemplateLanguage = 'en'): Promise<LocalizedLifeTemplateCatalog> {
+    return inCurrency(this.list(language), language, await lifeCurrencyOf(this.areaRepository.manager.getRepository(Setting), userId));
+  }
+
   async apply(userId: number, dto: ApplyLifeTemplateDto): Promise<LifeTemplateApplyResponseDto> {
-    const chosen = chooseLifeTemplateAreas(this.list(dto.language), dto.areas);
+    const chosen = chooseLifeTemplateAreas(await this.listFor(userId, dto.language), dto.areas);
     const added = new Map<string, NewLifeTemplateMetricDto[]>();
     for (const choice of dto.areas) added.set(choice.key, [...(added.get(choice.key) ?? []), ...(choice.newMetrics ?? [])]);
     return this.applyAreas(userId, chosen, added);
@@ -124,7 +130,7 @@ export class LifeTemplatesService {
    * is: a log of that name already in the area is kept as it is. What was created is taken back with `undo`.
    */
   async addReadyLog(userId: number, dto: AddLifeReadyLogDto): Promise<LifeTemplateApplyResponseDto> {
-    const log = this.list(dto.language).readyLogs.find((each) => each.key === dto.key);
+    const log = (await this.listFor(userId, dto.language)).readyLogs.find((each) => each.key === dto.key);
     if (!log) throw apiError(BadRequestException, 'LIFE_TEMPLATE_UNKNOWN', 'No ready-made log of this key');
     return this.areaRepository.manager.transaction(async (manager) => {
       const area = await manager.getRepository(LifeArea).findOne({ where: { id: dto.areaId, userId }, select: { id: true } });

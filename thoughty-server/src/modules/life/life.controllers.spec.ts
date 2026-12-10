@@ -78,16 +78,16 @@ describe('Life ERP controllers', () => {
   });
 
   it('passes the writer and the request to the templates', async () => {
-    const templates = { list: jest.fn().mockReturnValue('catalogue'), apply: jest.fn().mockResolvedValue('applied'), undo: jest.fn().mockResolvedValue('undone'), addReadyLog: jest.fn().mockResolvedValue('added') };
+    const templates = { listFor: jest.fn().mockResolvedValue('catalogue'), apply: jest.fn().mockResolvedValue('applied'), undo: jest.fn().mockResolvedValue('undone'), addReadyLog: jest.fn().mockResolvedValue('added') };
     const files = { exportFile: jest.fn().mockResolvedValue('file'), importFile: jest.fn().mockResolvedValue('imported') };
     const controller = new LifeTemplatesController(templates as never, files as never);
     const added = { areaIds: [3], subAreaIds: [], metricIds: [12], scaleIds: [], logIds: [] };
     const file = { format: 'thoughty-life-template' as const, version: 1 as const, areas: [] };
 
-    expect(controller.list({ language: 'fr' })).toBe('catalogue');
+    await expect(controller.list(user, { language: 'fr' })).resolves.toBe('catalogue');
     await expect(controller.apply(user, { language: 'en', areas: [{ key: 'life', metrics: ['happiness'] }] })).resolves.toBe('applied');
     await expect(controller.undo(user, added)).resolves.toBe('undone');
-    expect(templates.list).toHaveBeenCalledWith('fr');
+    expect(templates.listFor).toHaveBeenCalledWith(7, 'fr');
     expect(templates.apply).toHaveBeenCalledWith(7, { language: 'en', areas: [{ key: 'life', metrics: ['happiness'] }] });
     expect(templates.undo).toHaveBeenCalledWith(7, added);
     await expect(controller.exportFile(user, { areaId: 3 })).resolves.toBe('file');

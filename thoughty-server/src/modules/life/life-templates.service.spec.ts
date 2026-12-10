@@ -6,7 +6,7 @@ import { LifeTemplatesService } from './life-templates.service';
 type Row = { id: number; name: string; areaId?: number; userId?: number } & Record<string, unknown>;
 
 /** A manager over in-memory tables, enough for applying: finds by owner, saves with new ids, answers the locks and positions. */
-function managerDouble(tables: { LifeArea: Row[]; LifeSubArea: Row[]; LifeMetric: Row[]; LifeScale?: Row[]; LifeLog?: Row[]; LifeLogField?: Row[] }) {
+function managerDouble(tables: { LifeArea: Row[]; LifeSubArea: Row[]; LifeMetric: Row[]; LifeScale?: Row[]; LifeLog?: Row[]; LifeLogField?: Row[] }, currency: string | null = null) {
   let nextId = 100;
   const repository = (rows: Row[]) => ({
     find: jest.fn(async ({ where }: { where: Partial<Row> }) => rows.filter((row) => Object.entries(where).every(([key, value]) => row[key] === value))),
@@ -29,7 +29,8 @@ function managerDouble(tables: { LifeArea: Row[]; LifeSubArea: Row[]; LifeMetric
     query: jest.fn(async (sql: string): Promise<unknown> => (sql.includes('COALESCE(MAX(position)') ? [{ next: 4 }] : [])),
     getRepository: jest.fn((entity: { name: keyof typeof repositories }) => repositories[entity.name]),
   };
-  const areaRepository = { manager: { transaction: jest.fn((work: (inner: typeof manager) => unknown) => work(manager)) } };
+  const settings = { findOne: jest.fn(async () => (currency === null ? null : { value: currency })) };
+  const areaRepository = { manager: { transaction: jest.fn((work: (inner: typeof manager) => unknown) => work(manager)), getRepository: jest.fn(() => settings) } };
   return { manager, repositories, service: new LifeTemplatesService(areaRepository as never) };
 }
 
@@ -122,6 +123,17 @@ describe('LifeTemplatesService', () => {
     expect(tables.LifeMetric[1]).toMatchObject({ unit: '$', minValue: null, helpText: expect.stringContaining('Trips log') });
     expect(tables.LifeMetric[2]).toMatchObject({ helpText: null });
     expect(result.metricIds).toEqual(tables.LifeMetric.map((metric) => metric.id));
+  });
+
+  it('lists and applies the amounts in the writer’s currency when they chose one', async () => {
+    const tables = { LifeArea: [] as Row[], LifeSubArea: [] as Row[], LifeMetric: [] as Row[] };
+    const { service } = managerDouble(tables, 'CHF');
+
+    const listed = await service.listFor(7, 'en');
+    expect(listed.areas.find((area) => area.key === 'finances')?.metrics.find((metric) => metric.key === 'income')).toMatchObject({ unit: 'CHF' });
+    expect(service.list('en').areas.find((area) => area.key === 'finances')?.metrics.find((metric) => metric.key === 'income')).toMatchObject({ unit: '$' });
+    await service.apply(7, apply([{ key: 'finances', metrics: ['income'] }]));
+    expect(tables.LifeMetric).toEqual([expect.objectContaining({ name: 'Income', unit: 'CHF' })]);
   });
 
   it('merges by name, whatever the case: what the writer has stays as it is and only what is missing is added', async () => {
