@@ -9,7 +9,7 @@ import LifeLogCards from './LifeLogCards';
 import LifeLogItemForm from './LifeLogItemForm';
 import LifeLogItemNotes from './LifeLogItemNotes';
 import LifeLogCalendarView from './LifeLogCalendarView';
-import { searchLogItems } from './lifeLogSearch';
+import { filterByField, filterFields, searchLogItems } from './lifeLogSearch';
 import { fieldSortWay, sortLogItems, type LifeLogSort } from './lifeLogSort';
 import LifeLogMatrixView from './LifeLogMatrixView';
 import LifeLogRecordsView from './LifeLogRecordsView';
@@ -41,7 +41,7 @@ interface LifeLogPanelProps {
   readonly t: TranslationFunction;
 }
 
-/** What an empty list says: the log has no item, none matches the search, or none has the status shown. */
+/** What an empty list says: the log has no item, none matches the search or the field filter, or none has the status shown. */
 function emptyKey(itemCount: number, query: string): string {
   if (itemCount === 0) return 'lifeLogItemsEmpty';
   return query.trim() ? 'lifeLogItemsNoneFound' : 'lifeLogItemsNoneShown';
@@ -63,7 +63,8 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
   const [sort, setSort] = useState<LifeLogSort>(kept.sort);
   const [query, setQuery] = useState('');
   const [groupBy, setGroupBy] = useState(kept.groupBy);
-  useEffect(() => saveLogView(log.id, { view, sort, filter, groupBy }), [log.id, view, sort, filter, groupBy]);
+  const [only, setOnly] = useState(kept.only);
+  useEffect(() => saveLogView(log.id, { view, sort, filter, groupBy, only }), [log.id, view, sort, filter, groupBy, only]);
   const [form, setForm] = useState<'add' | LifeLogItem | null>(null);
   const [settings, setSettings] = useState(false);
   const [pendingItem, setPendingItem] = useState<LifeLogItem | null>(null);
@@ -85,7 +86,9 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
     onReport(null, t(item ? 'lifeLogItemSaved' : 'lifeLogItemAdded', { title: draft.title ?? '' }));
     return null;
   };
-  const shown = sortLogItems(searchLogItems(filterLogItems(items.data?.items ?? [], filter), query, log.fields), sort, log.fields);
+  const filtered = filterByField(filterLogItems(items.data?.items ?? [], filter), only, log.fields);
+  const shown = sortLogItems(searchLogItems(filtered, query, log.fields), sort, log.fields);
+  const filterable = filterFields(log.fields);
   const sortKeys = { highest: 'lifeLogSortHighest', order: 'lifeLogSortInOrder', earliest: 'lifeLogSortEarliest' } as const;
   const viewProps = {
     log,
@@ -172,6 +175,21 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
                 {LIFE_LOG_STATUSES.map((status) => <option key={status} value={status}>{t(LIFE_LOG_STATUS_KEYS[status])}</option>)}
               </select>
             </label>
+            {filterable.length > 0 && (
+              <label className="life-field" htmlFor={`${id}-only`}>
+                <span>{t('lifeLogOnly')}</span>
+                <select id={`${id}-only`} className="life-input" value={only} onChange={(event) => setOnly(event.target.value)}>
+                  <option value="">{t('lifeLogOnlyAll')}</option>
+                  {filterable.map((field) => (
+                    <optgroup key={field.id} label={field.name}>
+                      {(field.type === 'boolean' ? [{ value: 1, label: words.yes }, { value: 0, label: words.no }] : field.labels).map((option) => (
+                        <option key={option.value} value={`${field.id}:${option.value}`}>{option.label}</option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+            )}
             {view !== 'calendar' && view !== 'records' && (
               <label className="life-field" htmlFor={`${id}-sort`}>
                 <span>{t('lifeLogSort')}</span>
@@ -201,7 +219,7 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
       {items.isPending && <p className="life-muted" role="status">{t('lifeLoading')}</p>}
       {items.data && view === 'matrix' && <LifeLogMatrixView log={log} items={items.data.items} language={language} t={t} />}
       {items.data && view !== 'matrix' && shown.length === 0 && (
-        <p className="life-empty">{t(emptyKey(items.data.items.length, query))}</p>
+        <p className="life-empty">{t(emptyKey(items.data.items.length, `${query}${only}`))}</p>
       )}
       {items.data && view === 'table' && shown.length > 0 && <LifeLogTable {...viewProps} />}
       {items.data && view === 'cards' && shown.length > 0 && <LifeLogCards {...viewProps} />}

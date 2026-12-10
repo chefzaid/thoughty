@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { LifeLogField, LifeLogItem } from '../../services/api';
-import { searchLogItems } from './lifeLogSearch';
+import { filterByField, filterFields, searchLogItems } from './lifeLogSearch';
 
 const fields = [
   { id: 1, name: 'Country', type: 'text', labels: [] },
@@ -22,5 +22,15 @@ describe('searching a log’s items', () => {
     expect(titles('640')).toEqual([]);
     expect(titles('lisbonne asie')).toEqual([]);
     expect(titles('ANDALUSIA')).toEqual(['Séville']);
+  });
+});
+
+describe('filtering a log’s items by a field', () => {
+  it('keeps the items holding a choice’s value, and all of them for no filter or a field gone', () => {
+    expect(filterFields(fields).map((field) => field.id)).toEqual([2]);
+    expect(filterByField(items, '2:1', fields).map((each) => each.title)).toEqual(['Lisbonne']);
+    expect(filterByField(items, '2:2', fields).map((each) => each.title)).toEqual(['Kyōto']);
+    expect(filterByField(items, '', fields)).toHaveLength(3);
+    expect(filterByField(items, '9:1', fields)).toHaveLength(3);
   });
 });

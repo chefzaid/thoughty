@@ -247,6 +247,7 @@ const article: HelpArticle = {
         'Under **Sort by**, put them newest or oldest first, by title, by status, or by any field: numbers and ratings highest first, words from A to Z, dates earliest first.',
         'Type in **Search** to keep the items whose title, words or choices hold every word you type, whatever the case and accents.',
         'Each log opens as you left it on this device: the same view, sort, status and grouping.',
+        'Under **Only**, keep the items holding one value of a choice or yes or no field, such as Europe in a Region field.',
         'Give an item **Tags**, the same as your journal’s: they show under its title and **Search** finds them.',
         'Choose **Records** to see the best and the latest of a number, an amount or a rating, with their days and the change since the first: under **Best of**, pick the field, such as the load of a Lifts log or its volume (sets × reps × load), and under **For each**, a words or choice field, such as the exercise, or **The whole log**.',
         'For an item that comes back, such as a subscription or a weekly session, choose **Every week**, **Every month** or **Every year** under **Repeats**, and a last day under **Until (optional)** if it ends. A copy with the same fields is added on each day it falls on, up to today; a copy you delete is not added again.',

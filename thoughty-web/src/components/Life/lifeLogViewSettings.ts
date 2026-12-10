@@ -2,8 +2,8 @@ import { LIFE_LOG_STATUSES, type LifeLogFilter } from './lifeLogs';
 import type { LifeLogSort } from './lifeLogSort';
 
 /**
- * What a log's panel shows, kept in this browser for each log (ADR 0029 › Logs): the view, the sort, the status filter
- * and the grouping, so a log opens as the writer left it. Only those choices are kept, never an item; anything that does
+ * What a log's panel shows, kept in this browser for each log (ADR 0029 › Logs): the view, the sort, the status filter,
+ * the field filter and the grouping, so a log opens as the writer left it. Only those choices are kept, never an item; anything that does
  * not read back as a choice the panel offers is dropped.
  */
 
@@ -16,9 +16,11 @@ export interface LogViewSettings {
   readonly filter: LifeLogFilter;
   /** A choice field's id, or '' for no grouping. */
   readonly groupBy: string;
+  /** A field's value the items are kept to, `fieldId:value`, or '' for all. */
+  readonly only: string;
 }
 
-export const DEFAULT_LOG_VIEW: LogViewSettings = { view: 'table', sort: 'newest', filter: 'all', groupBy: '' };
+export const DEFAULT_LOG_VIEW: LogViewSettings = { view: 'table', sort: 'newest', filter: 'all', groupBy: '', only: '' };
 
 const STORAGE_KEY = 'thoughty.lifeLogViews';
 /** The most logs kept; the oldest choices go first. */
@@ -41,12 +43,13 @@ function readAll(): Record<string, unknown> {
 export function readLogView(logId: number): LogViewSettings {
   const kept = readAll()[keyOf(logId)];
   if (!kept || typeof kept !== 'object') return DEFAULT_LOG_VIEW;
-  const { view, sort, filter, groupBy } = kept as Record<string, unknown>;
+  const { view, sort, filter, groupBy, only } = kept as Record<string, unknown>;
   return {
     view: LOG_VIEWS.includes(view as LogView) ? (view as LogView) : DEFAULT_LOG_VIEW.view,
     sort: typeof sort === 'string' && SORTS.test(sort) ? (sort as LifeLogSort) : DEFAULT_LOG_VIEW.sort,
     filter: typeof filter === 'string' && FILTERS.includes(filter) ? (filter as LifeLogFilter) : DEFAULT_LOG_VIEW.filter,
     groupBy: typeof groupBy === 'string' && /^\d{0,9}$/.test(groupBy) ? groupBy : DEFAULT_LOG_VIEW.groupBy,
+    only: typeof only === 'string' && /^(?:\d{1,9}:\d{1,9})?$/.test(only) ? only : DEFAULT_LOG_VIEW.only,
   };
 }
 

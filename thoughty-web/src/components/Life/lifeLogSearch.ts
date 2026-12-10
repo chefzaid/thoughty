@@ -28,3 +28,17 @@ export function searchLogItems(items: readonly LifeLogItem[], query: string, fie
     return terms.every((term) => words.includes(term));
   });
 }
+
+/** The fields an item can be filtered by: a choice, or yes or no. */
+export const filterFields = (fields: readonly LifeLogField[]) => fields.filter((field) => field.type === 'choice' || field.type === 'boolean');
+
+/**
+ * The items holding a field's value, `fieldId:value` (`32:1`, Europe in a Region field); all of them for an empty filter
+ * or one naming a field the log no longer has.
+ */
+export function filterByField(items: readonly LifeLogItem[], filter: string, fields: readonly LifeLogField[]): LifeLogItem[] {
+  const [fieldId, value] = filter.split(':').map(Number);
+  const field = fields.find((each) => each.id === fieldId);
+  if (!field || value === undefined || Number.isNaN(value)) return [...items];
+  return items.filter((item) => valueOf(item, field.id)?.value === value);
+}

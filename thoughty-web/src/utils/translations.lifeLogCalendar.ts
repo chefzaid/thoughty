@@ -42,7 +42,9 @@ export type LifeLogCalendarTranslationKey =
   | 'lifeLogRecordsAverage'
   | 'lifeLogRecordsVolume'
   | 'lifeLogItemTags'
-  | 'lifeLogItemTagsPlaceholder';
+  | 'lifeLogItemTagsPlaceholder'
+  | 'lifeLogOnly'
+  | 'lifeLogOnlyAll';
 
 export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalendarTranslationKey, string>> = {
   en: {
@@ -87,6 +89,8 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogRecordsVolume: 'Volume ({fields})',
     lifeLogItemTags: 'Tags',
     lifeLogItemTagsPlaceholder: 'Add a tag',
+    lifeLogOnly: 'Only',
+    lifeLogOnlyAll: 'Every value',
   },
   fr: {
     lifeLogViewCalendar: 'Calendrier',
@@ -130,6 +134,8 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogRecordsVolume: 'Volume ({fields})',
     lifeLogItemTags: 'Tags',
     lifeLogItemTagsPlaceholder: 'Ajouter un tag',
+    lifeLogOnly: 'Seulement',
+    lifeLogOnlyAll: 'Toutes les valeurs',
   },
   es: {
     lifeLogViewCalendar: 'Calendario',
@@ -173,5 +179,7 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogRecordsVolume: 'Volumen ({fields})',
     lifeLogItemTags: 'Etiquetas',
     lifeLogItemTagsPlaceholder: 'Añadir una etiqueta',
+    lifeLogOnly: 'Solo',
+    lifeLogOnlyAll: 'Todos los valores',
   },
 };

@@ -4,15 +4,15 @@ import { DEFAULT_LOG_VIEW, readLogView, saveLogView } from './lifeLogViewSetting
 
 describe('a log’s view, kept in the browser', () => {
   it('reads back what was kept for each log, and the defaults for another', () => {
-    saveLogView(4, { view: 'cards', sort: 'field:31', filter: 'wishlist', groupBy: '32' });
+    saveLogView(4, { view: 'cards', sort: 'field:31', filter: 'wishlist', groupBy: '32', only: '32:1' });
     saveLogView(5, { ...DEFAULT_LOG_VIEW, view: 'records' });
-    expect(readLogView(4)).toEqual({ view: 'cards', sort: 'field:31', filter: 'wishlist', groupBy: '32' });
+    expect(readLogView(4)).toEqual({ view: 'cards', sort: 'field:31', filter: 'wishlist', groupBy: '32', only: '32:1' });
     expect(readLogView(5).view).toBe('records');
     expect(readLogView(6)).toEqual(DEFAULT_LOG_VIEW);
   });
 
   it('drops what the panel does not offer, and anything unreadable', () => {
-    localStorage.setItem('thoughty.lifeLogViews', JSON.stringify({ 'log:4': { view: 'map', sort: 'price', filter: 'maybe', groupBy: '<b>' } }));
+    localStorage.setItem('thoughty.lifeLogViews', JSON.stringify({ 'log:4': { view: 'map', sort: 'price', filter: 'maybe', groupBy: '<b>', only: 'x:y' } }));
     expect(readLogView(4)).toEqual(DEFAULT_LOG_VIEW);
     localStorage.setItem('thoughty.lifeLogViews', '{not json');
     expect(readLogView(4)).toEqual(DEFAULT_LOG_VIEW);
