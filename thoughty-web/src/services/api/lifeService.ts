@@ -140,18 +140,16 @@ export const createLifeService = (authFetch: AuthFetchFunction) => {
     addReadyLog(areaId: number, key: string, language: string): Promise<ServiceResult<LifeTemplateApplied>> {
       return requestJson(authFetch('/api/life/templates/ready-log', { method: 'POST', ...json({ areaId, key, language }) }), 'lifeSaveFailed');
     },
-    /** Adds the chosen areas and metrics, merging by name with what the writer has. */
     /** One area's setup, or every tracked one's, as a template file: by name, without values or items. */
     templateFile(areaId: number | null): Promise<ServiceResult<LifeTemplateFile>> {
-      const query = areaId === null ? '' : `?${new URLSearchParams({ areaId: String(areaId) }).toString()}`;
-      return requestJson(authFetch(`/api/life/templates/file${query}`), 'lifeTemplateFileFailed');
+      const query: Record<string, string> = areaId === null ? {} : { areaId: String(areaId) };
+      return requestJson(authFetch(`/api/life/templates/file?${new URLSearchParams(query)}`), 'lifeTemplateFileFailed');
     },
-
     /** Adds a template file's areas, metrics and logs, merged by name, as applying a template does. */
     importTemplateFile(file: LifeTemplateFile): Promise<ServiceResult<LifeTemplateApplied>> {
       return requestJson(authFetch('/api/life/templates/file', { method: 'POST', ...json(file) }), 'lifeTemplateFileImportFailed');
     },
-
+    /** Adds the chosen areas and metrics, merging by name with what the writer has. */
     applyTemplate(application: LifeTemplateApplication): Promise<ServiceResult<LifeTemplateApplied>> {
       return requestJson(authFetch('/api/life/templates/apply', { method: 'POST', ...json(application) }), 'lifeSetupFailed');
     },

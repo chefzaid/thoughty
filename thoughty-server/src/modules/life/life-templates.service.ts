@@ -175,7 +175,7 @@ export class LifeTemplatesService {
           ...area.metrics.map((metric) => ({ ...metric, subArea: area.subAreas.find((subArea) => subArea.key === metric.subArea)?.name ?? null })),
           ...(added.get(area.key) ?? []).map((metric) => ({ ...metric, subArea: null, helpText: null, direction: 'higher' as const })),
         ];
-        await this.fillArea(manager, { userId, areaId, presets, pendingLogMetrics }, drafts, result);
+        await this.fillArea(manager, { userId, areaId, presets, pendingLogMetrics, subAreaOrder: area.subAreas.map((subArea) => subArea.name) }, drafts, result);
         await addLogs(manager, areaId, area.logs, result);
       }
       for (const pending of pendingLogMetrics) result.metricIds.push((await addLogMetric(manager, userId, pending)).id);
@@ -183,10 +183,10 @@ export class LifeTemplatesService {
     });
   }
 
-  /** Adds to one area the metrics it does not have yet by name, with the sub-areas they go in. */
+  /** Adds to one area the metrics it does not have yet by name, with the sub-areas they go in, in the area's order of them. */
   private async fillArea(
     manager: EntityManager,
-    { userId, areaId, presets, pendingLogMetrics }: { userId: number; areaId: number; presets: ScalePresets; pendingLogMetrics: PendingLogMetric[] },
+    { userId, areaId, presets, pendingLogMetrics, subAreaOrder }: { userId: number; areaId: number; presets: ScalePresets; pendingLogMetrics: PendingLogMetric[]; subAreaOrder: readonly string[] },
     drafts: MetricDraft[],
     result: LifeTemplateApplyResponseDto,
   ): Promise<void> {
@@ -208,6 +208,12 @@ export class LifeTemplatesService {
     });
     if (metricCount + toCreate.length > LIFE_METRIC_LIMIT) throw limitReached('LIFE_METRIC_LIMIT_REACHED', LIFE_METRIC_LIMIT);
     const newSubAreas = [...new Set(toCreate.flatMap((draft) => (draft.subArea ? [draft.subArea] : [])))].filter((name) => !subAreaIds.has(nameKey(name)));
+    // As the template lists them, not as their first metrics come (a file lists the log-fed metrics last)
+    const listed = (name: string) => {
+      const at = subAreaOrder.findIndex((each) => nameKey(each) === nameKey(name));
+      return at === -1 ? subAreaOrder.length : at;
+    };
+    newSubAreas.sort((left, right) => listed(left) - listed(right));
     if (subAreaIds.size + newSubAreas.length > LIFE_SUB_AREA_LIMIT) throw limitReached('LIFE_SUB_AREA_LIMIT_REACHED', LIFE_SUB_AREA_LIMIT);
 
     let subAreaPosition = await nextPosition(manager, 'life_sub_areas', 'area_id', areaId);

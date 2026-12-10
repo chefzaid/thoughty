@@ -27,7 +27,8 @@ describeContract('life-template-files', (context) => {
     expect([created.areaIds.length, created.metricIds.length, created.logIds.length]).toEqual([1, 3, 1]);
     expect((await call('GET /api/life/templates/file', { as: bob, status: 200 })).body).toEqual(file);
     await expect(call('POST /api/life/templates/file', { as: bob, json: file, status: 200 }).then((response) => response.body)).resolves.toMatchObject({ areaIds: [], keptAreas: 1, keptMetrics: 3, keptLogs: 1 });
-    await call('POST /api/life/templates/undo', { as: bob, json: created, status: 200 });
+    const { areaIds, subAreaIds, metricIds, scaleIds, logIds } = created as typeof created & { subAreaIds: number[]; scaleIds: number[] };
+    await call('POST /api/life/templates/undo', { as: bob, json: { areaIds, subAreaIds, metricIds, scaleIds, logIds }, status: 200 });
 
     await call('POST /api/life/templates/file', { as: bob, json: { ...file, format: 'other' }, status: 400, code: 'VALIDATION_FAILED' });
     await call('POST /api/life/templates/file', { as: bob, json: { ...file, areas: [{ ...file.areas[0], metrics: [{ name: 'Bad', type: 'formula', frequency: 'month', formula: '[Nowhere] + 1' }] }] }, status: 400 });
