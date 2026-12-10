@@ -61,11 +61,27 @@ function markedTexts(content) {
   ];
 }
 
-/** Whether `label` is a string of the app in `language`: the whole string, or the start of one before its hint. */
+/** The labels the app shows in each language: every text whole, and every text up to one of these separators. */
+const LABEL_SEPARATORS = [' (', ' - ', ' :', ':'];
+const appLabels = new Map();
+
+function labelsOf(language) {
+  let labels = appLabels.get(language);
+  if (labels) return labels;
+  labels = new Set(LITERAL_LABELS);
+  for (const value of Object.values(translations[language])) {
+    labels.add(value);
+    for (const separator of LABEL_SEPARATORS) {
+      for (let at = value.indexOf(separator); at > 0; at = value.indexOf(separator, at + 1)) labels.add(value.slice(0, at));
+    }
+  }
+  appLabels.set(language, labels);
+  return labels;
+}
+
+/** Whether the app shows a label: as a whole text, or as the start of one followed by a separator (`Save:`, `Save (2)`). */
 function isAppLabel(label, language) {
-  if (LITERAL_LABELS.has(label)) return true;
-  return Object.values(translations[language]).some((value) =>
-    value === label || [' (', ' - ', ' :', ':'].some((separator) => value.startsWith(label + separator)));
+  return labelsOf(language).has(label);
 }
 
 describe('help centre content', () => {

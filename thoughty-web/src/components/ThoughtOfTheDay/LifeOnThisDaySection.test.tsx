@@ -42,9 +42,9 @@ describe('LifeOnThisDaySection', () => {
     expect(service.items).toHaveBeenCalledWith('2026-12-10');
     const lisbon = screen.getByRole('link', { name: /^Lisbon/ });
     expect(lisbon).toHaveAttribute('href', '/life/2');
-    expect(lisbon).toHaveTextContent('🧳 Trips · 8 December 2025 to 14 December 2025');
+    expect(lisbon).toHaveTextContent('🧳 Trips · December 8, 2025 to December 14, 2025');
     expect(within(lisbon).getByText('Lisbon')).toHaveClass('privacy-text');
-    expect(screen.getByRole('link', { name: /^Kyoto/ })).toHaveTextContent('Trips · 10 December 2021');
+    expect(screen.getByRole('link', { name: /^Kyoto/ })).toHaveTextContent('Trips · December 10, 2021');
     expect(screen.getByText('1 year ago')).toBeInTheDocument();
     expect(screen.getByText('5 years ago')).toBeInTheDocument();
     vi.useRealTimers();

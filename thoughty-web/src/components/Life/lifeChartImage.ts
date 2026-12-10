@@ -36,6 +36,12 @@ export interface ChartImageContent {
 }
 
 const font = (weight: number, size: number) => `${weight} ${size}px ${FONT_FAMILY}`;
+
+/** A text as it is when it fits `maxWidth`, else shortened to end with an ellipsis. */
+const fitted = (ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string => {
+  const measure = (each: string) => ctx.measureText(each).width;
+  return measure(text) <= maxWidth ? text : ellipsize(text, maxWidth, measure);
+};
 const colorOf = (theme: CardThemeId, index: number) => SERIES_COLORS[theme === 'light' ? 'light' : 'other'][index % 8]!;
 
 /** The plot's box: right of the level labels, under the title, above the period labels and the legend. */
@@ -74,7 +80,7 @@ function drawLegend(ctx: CanvasRenderingContext2D, content: ChartImageContent, y
     ctx.fillStyle = colorOf(content.theme, index);
     ctx.fillRect(x, y - 3, SWATCH, 6);
     ctx.fillStyle = CARD_THEMES[content.theme].text;
-    ctx.fillText(ellipsize(line.name, slot - SWATCH - 14, (text) => ctx.measureText(text).width), x + SWATCH + 6, y);
+    ctx.fillText(fitted(ctx, line.name, slot - SWATCH - 14), x + SWATCH + 6, y);
   });
 }
 
@@ -110,7 +116,7 @@ function drawFrame(ctx: CanvasRenderingContext2D, content: ChartImageContent) {
   ctx.textAlign = 'left';
   ctx.fillStyle = theme.text;
   ctx.font = font(700, TITLE_SIZE);
-  ctx.fillText(ellipsize(content.data.title, width - 2 * PADDING, (text) => ctx.measureText(text).width), PADDING, PADDING);
+  ctx.fillText(fitted(ctx, content.data.title, width - 2 * PADDING), PADDING, PADDING);
 }
 
 /** Each level's line across the plot, its value at the left. */
@@ -166,7 +172,7 @@ function drawTicks(ctx: CanvasRenderingContext2D, content: ChartImageContent, { 
   ctx.font = font(500, LABEL_SIZE);
   const tickWidth = (box.right - box.left) / Math.max(1, content.data.ticks.length);
   for (const tick of content.data.ticks) {
-    ctx.fillText(ellipsize(tick.label, tickWidth - 4, (text) => ctx.measureText(text).width), xOf(tick.index), box.bottom + 8);
+    ctx.fillText(fitted(ctx, tick.label, tickWidth - 4), xOf(tick.index), box.bottom + 8);
   }
 }
 

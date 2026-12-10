@@ -56,7 +56,7 @@ describe('LifeOverviewPage', () => {
     await user.click(screen.getByRole('button', { name: 'Add area' }));
 
     expect(life.createArea).toHaveBeenCalledWith({ name: 'Friends', icon: '🫂', color: '#2A9D8F', description: 'People I love', startsOn: null, endsOn: null, eraId: null, scoreWeight: 1 });
-    await waitFor(() => expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Friends added.'));
+    expect(await screen.findByText('Friends added.')).toHaveAttribute('role', 'status');
     expect(screen.queryByRole('button', { name: 'Add area' })).not.toBeInTheDocument();
   });
 

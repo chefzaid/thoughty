@@ -36,7 +36,7 @@ test.describe('Life tracking on this day in Highlights', () => {
     await expect(section.getByRole('heading', { name: 'On this day in your logs' })).toBeVisible();
     await expect(section.getByText('1 year ago')).toBeVisible();
     await expect(section.getByText('5 years ago')).toBeVisible();
-    await expect(section.getByRole('link', { name: /^Lisbon/ })).toContainText('🧳 Trips · 8 December 2025 to 14 December 2025');
+    await expect(section.getByRole('link', { name: /^Lisbon/ })).toContainText('🧳 Trips · December 8, 2025 to December 14, 2025');
     await expect(section.getByRole('link', { name: /^Porto/ })).toHaveCount(0);
     const results = await new AxeBuilder({ page }).include('.life-on-this-day').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
