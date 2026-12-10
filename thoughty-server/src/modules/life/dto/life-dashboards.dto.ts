@@ -53,7 +53,8 @@ export class CreateLifeWidgetDto {
     example: 'metric',
     description: 'A metric’s chart (`metric`) or latest value (`latest`), the area and life scores (`scores`), the wheel of life (`wheel`), '
       + 'a log’s latest items (`log`), the goals, the habits’ streaks, the journal’s writing activity and moods, '
-      + 'or the life events (`events`: the latest ones and the year’s achievements and misfortunes)',
+      + 'the life events (`events`: the latest ones and the year’s achievements and misfortunes), '
+      + 'or the journal’s tags (`tags`: the most used over the last twelve months)',
   })
   @IsIn(LIFE_WIDGET_KINDS)
   kind!: LifeWidgetKind;

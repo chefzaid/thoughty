@@ -1,7 +1,7 @@
 import { useId, type HTMLAttributes, type ReactNode } from 'react';
 
 import type { LifeWidget } from '../../services/api';
-import { ActivityWidget, GoalsWidget, HabitsWidget, LogWidget, MoodsWidget } from './LifeWidgetLists';
+import { ActivityWidget, GoalsWidget, HabitsWidget, LogWidget, MoodsWidget, TagsWidget } from './LifeWidgetLists';
 import { LatestWidget, MetricWidget, ScoresWidget, WheelWidget } from './LifeWidgetCharts';
 import { EventsWidget } from './LifeWidgetEvents';
 import LifeReorderHandle from './LifeReorder';
@@ -43,6 +43,8 @@ function WidgetBody({ widget, titleId, context }: Readonly<{ widget: LifeWidget;
       return <HabitsWidget context={context} />;
     case 'activity':
       return <ActivityWidget titleId={titleId} context={context} />;
+    case 'tags':
+      return <TagsWidget context={context} />;
     case 'events':
       return <EventsWidget context={context} />;
     default:

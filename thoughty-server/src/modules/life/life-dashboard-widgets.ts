@@ -25,6 +25,7 @@ const KIND_NEEDS: Record<LifeWidgetKind, { metric?: true; log?: true; chart?: Li
   activity: {},
   moods: {},
   events: {},
+  tags: {},
 };
 
 const invalid = (message: string) => apiError(BadRequestException, 'LIFE_WIDGET_INVALID', message);

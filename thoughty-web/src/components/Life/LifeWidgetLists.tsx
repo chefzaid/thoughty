@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 
+import { pluralPhrase } from '../../utils/pluralPhrase';
+
 import type { LifeWidget } from '../../services/api';
 import { getLifeAreaPath, getLifeGoalsPath } from '../../types/navigation';
 import { monthPeriod, shiftMonth } from './lifePeriods';
@@ -150,4 +152,39 @@ export function MoodsWidget({ titleId, context }: Omit<WidgetProps, 'widget'>) {
     formatLevel: (value) => String(value),
   };
   return <LifeTrendChart data={data} labelledBy={titleId} t={t} />;
+}
+
+/** How many tags the tags widget names at most. */
+const TOP_TAGS = 8;
+
+/**
+ * The journal's most used tags over the last twelve months, each with how many entries carry it and a bar to compare;
+ * their names alone in quiet mode. Tags follow the privacy blur.
+ */
+export function TagsWidget({ context }: Omit<WidgetProps, 'widget' | 'titleId'>) {
+  const { stats, language, quiet, t } = context;
+  if (!stats) return <Muted text={context.statsFailed ? t('statsLoadError') : t('lifeLoading')} />;
+  const totals = new Map<string, number>();
+  for (const month of lastMonths(context.today)) {
+    for (const [tag, count] of Object.entries(stats.tagsPerMonth[month] ?? {})) totals.set(tag, (totals.get(tag) ?? 0) + count);
+  }
+  const top = [...totals].sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0])).slice(0, TOP_TAGS);
+  if (top.length === 0) return <Muted text={t('lifeWidgetTagsEmpty')} />;
+  const high = top[0]![1];
+  const format = new Intl.NumberFormat(language);
+  return (
+    <ul className="life-widget-tags">
+      {top.map(([tag, count]) => (
+        <li key={tag}>
+          <span className="life-widget-tag privacy-text">#{tag}</span>
+          {!quiet && (
+            <>
+              <span className="life-widget-tag-bar" aria-hidden="true" style={{ width: `${(count / high) * 100}%` }} />
+              <span className="life-widget-tag-count">{pluralPhrase(t, 'lifeWidgetTagEntries', count, language, { count: format.format(count) })}</span>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
 }

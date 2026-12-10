@@ -35,12 +35,14 @@ const overview: LifeDashboard = {
     widget(7, 'habits'),
     widget(8, 'activity'),
     widget(9, 'moods'),
+    widget(11, 'tags'),
   ],
 };
 const money: LifeDashboard = { id: 2, name: 'Money', position: 1, widgets: [widget(10, 'latest', { dashboardId: 2, metricId: 2 })] };
 const stats = {
   thoughtsPerMonth: { '2026-11': 4, '2026-12': 2 },
   moods: { months: [{ month: '2026-11', average: 3.8, entries: 4 }] },
+  tagsPerMonth: { '2025-10': { old: 9 }, '2026-11': { family: 3, sea: 1 }, '2026-12': { family: 1, work: 2 } },
 };
 let life: ReturnType<typeof lifeServiceMock>;
 
@@ -94,6 +96,9 @@ describe('LifeDashboardPage', () => {
     expect(within(screen.getByRole('region', { name: 'Habits' })).getByRole('button', { name: 'Stretched: Done today' })).toBeInTheDocument();
     expect(await screen.findByRole('img', { name: 'Writing activity' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Moods' })).toHaveAccessibleDescription('Average mood: from Nov 2026 to Nov 2026, lowest 3.8 · Good, highest 3.8 · Good, latest 3.8 · Good.');
+    // The journal's tags of the last twelve months, the most used first
+    const tags = within(screen.getByRole('region', { name: 'Journal tags' })).getAllByRole('listitem');
+    expect(tags.map((tag) => tag.textContent)).toEqual(['#family4 entries', '#work2 entries', '#sea1 entry']);
     expect(authFetch).toHaveBeenCalledTimes(1);
     expect(authFetch.mock.calls[0]![0]).toMatch(/^\/api\/stats\?today=2026-12-06&timeZone=Europe%2FParis$/);
   });
@@ -186,6 +191,7 @@ describe('LifeDashboardPage', () => {
     renderLife(<QuietModeOn><LifeDashboardPage t={t} /></QuietModeOn>, '/life/dashboard');
 
     expect(await screen.findByText('Quiet mode leaves out how much you write.')).toBeInTheDocument();
+    expect((await within(screen.getByRole('region', { name: 'Journal tags' })).findAllByRole('listitem')).map((tag) => tag.textContent)).toEqual(['#family', '#work', '#sea']);
     await user.click(screen.getByRole('button', { name: 'Arrange' }));
     await user.click(screen.getByRole('button', { name: 'Delete this dashboard' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Delete this dashboard?' });

@@ -40,7 +40,7 @@ export function useLifeWidgetContext(
   const scores = useLifeScoreData(kinds.has('scores') || kinds.has('wheel'));
   const goals = useLifeGoals(kinds.has('goals'));
   const goalsData = useLifeGoalsData(goals.data?.goals, today, kinds.has('goals'));
-  const stats = useJournalStats(kinds.has('activity') || kinds.has('moods'));
+  const stats = useJournalStats(kinds.has('activity') || kinds.has('moods') || kinds.has('tags'));
   const events = useLifeEvents(kinds.has('events'));
   const logIds = useMemo(() => [...new Set(widgets.flatMap((widget) => (widget.kind === 'log' && widget.logId !== null ? [widget.logId] : [])))], [widgets]);
   const itemLists = useQueries({

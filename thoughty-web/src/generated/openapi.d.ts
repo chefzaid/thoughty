@@ -20771,7 +20771,7 @@ export interface components {
              * @example metric
              * @enum {string}
              */
-            kind: "metric" | "latest" | "scores" | "wheel" | "log" | "goals" | "habits" | "activity" | "moods" | "events";
+            kind: "metric" | "latest" | "scores" | "wheel" | "log" | "goals" | "habits" | "activity" | "moods" | "events" | "tags";
             /** @example 12 */
             metricId: number | null;
             /** @example null */
@@ -20874,11 +20874,11 @@ export interface components {
          */
         CreateLifeWidgetDto: {
             /**
-             * @description A metric’s chart (`metric`) or latest value (`latest`), the area and life scores (`scores`), the wheel of life (`wheel`), a log’s latest items (`log`), the goals, the habits’ streaks, the journal’s writing activity and moods, or the life events (`events`: the latest ones and the year’s achievements and misfortunes)
+             * @description A metric’s chart (`metric`) or latest value (`latest`), the area and life scores (`scores`), the wheel of life (`wheel`), a log’s latest items (`log`), the goals, the habits’ streaks, the journal’s writing activity and moods, the life events (`events`: the latest ones and the year’s achievements and misfortunes), or the journal’s tags (`tags`: the most used over the last twelve months)
              * @example metric
              * @enum {string}
              */
-            kind: "metric" | "latest" | "scores" | "wheel" | "log" | "goals" | "habits" | "activity" | "moods" | "events";
+            kind: "metric" | "latest" | "scores" | "wheel" | "log" | "goals" | "habits" | "activity" | "moods" | "events" | "tags";
             /**
              * @description A metric of yours holding numbers, for a `metric` or `latest` widget; null for the other kinds
              * @example 12
@@ -20942,11 +20942,11 @@ export interface components {
          */
         UpdateLifeWidgetDto: {
             /**
-             * @description A metric’s chart (`metric`) or latest value (`latest`), the area and life scores (`scores`), the wheel of life (`wheel`), a log’s latest items (`log`), the goals, the habits’ streaks, the journal’s writing activity and moods, or the life events (`events`: the latest ones and the year’s achievements and misfortunes)
+             * @description A metric’s chart (`metric`) or latest value (`latest`), the area and life scores (`scores`), the wheel of life (`wheel`), a log’s latest items (`log`), the goals, the habits’ streaks, the journal’s writing activity and moods, the life events (`events`: the latest ones and the year’s achievements and misfortunes), or the journal’s tags (`tags`: the most used over the last twelve months)
              * @example metric
              * @enum {string}
              */
-            kind?: "metric" | "latest" | "scores" | "wheel" | "log" | "goals" | "habits" | "activity" | "moods" | "events";
+            kind?: "metric" | "latest" | "scores" | "wheel" | "log" | "goals" | "habits" | "activity" | "moods" | "events" | "tags";
             /**
              * @description A metric of yours holding numbers, for a `metric` or `latest` widget; null for the other kinds
              * @example 12

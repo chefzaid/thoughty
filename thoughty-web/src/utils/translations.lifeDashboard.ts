@@ -88,6 +88,12 @@ export type LifeDashboardTranslationKey =
   | 'lifeWidgetAverageMood'
   | 'lifeWidgetMoodsEmpty'
   | 'lifeWidgetEventsEmpty'
+  | 'lifeWidgetKind_tags'
+  | 'lifeWidgetKindHelp_tags'
+  | 'lifeWidget_tags'
+  | 'lifeWidgetTagsEmpty'
+  | 'lifeWidgetTagEntries_one'
+  | 'lifeWidgetTagEntries_other'
   | 'lifeWidgetEventsYear'
   | 'lifeWidgetOpenTimeline';
 
@@ -179,6 +185,12 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetAverageMood: 'Average mood',
     lifeWidgetMoodsEmpty: 'No mood recorded in the last year.',
     lifeWidgetEventsEmpty: 'No life event yet: mark an entry as one from its More actions menu, or write it from the Achievement or Misfortune template.',
+    lifeWidgetKind_tags: 'Journal tags',
+    lifeWidgetKindHelp_tags: 'The tags you used most in your journal over the last twelve months, with how many entries carry each.',
+    lifeWidget_tags: 'Journal tags',
+    lifeWidgetTagsEmpty: 'No tag in your journal over the last twelve months.',
+    lifeWidgetTagEntries_one: '{count} entry',
+    lifeWidgetTagEntries_other: '{count} entries',
     lifeWidgetEventsYear: '{year} so far: achievements {achievements} · misfortunes {misfortunes}',
     lifeWidgetOpenTimeline: 'Open the life timeline',
   },
@@ -269,6 +281,12 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetAverageMood: 'Humeur moyenne',
     lifeWidgetMoodsEmpty: 'Aucune humeur notée sur la dernière année.',
     lifeWidgetEventsEmpty: 'Aucun événement de vie pour l’instant : marquez une entrée depuis son menu Plus d’actions, ou écrivez-la avec le modèle Réussite ou Coup dur.',
+    lifeWidgetKind_tags: 'Tags du journal',
+    lifeWidgetKindHelp_tags: 'Les tags les plus utilisés dans votre journal ces douze derniers mois, avec le nombre d’entrées de chacun.',
+    lifeWidget_tags: 'Tags du journal',
+    lifeWidgetTagsEmpty: 'Aucun tag dans votre journal ces douze derniers mois.',
+    lifeWidgetTagEntries_one: '{count} entrée',
+    lifeWidgetTagEntries_other: '{count} entrées',
     lifeWidgetEventsYear: '{year} jusqu’ici : réussites {achievements} · coups durs {misfortunes}',
     lifeWidgetOpenTimeline: 'Ouvrir la frise de vie',
   },
@@ -359,6 +377,12 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetAverageMood: 'Estado de ánimo medio',
     lifeWidgetMoodsEmpty: 'Ningún estado de ánimo registrado en el último año.',
     lifeWidgetEventsEmpty: 'Aún no hay acontecimientos vitales: marca una entrada desde su menú Más acciones, o escríbela con la plantilla Logro o Revés.',
+    lifeWidgetKind_tags: 'Etiquetas del diario',
+    lifeWidgetKindHelp_tags: 'Las etiquetas que más usaste en tu diario en los últimos doce meses, con cuántas entradas lleva cada una.',
+    lifeWidget_tags: 'Etiquetas del diario',
+    lifeWidgetTagsEmpty: 'Ninguna etiqueta en tu diario en los últimos doce meses.',
+    lifeWidgetTagEntries_one: '{count} entrada',
+    lifeWidgetTagEntries_other: '{count} entradas',
     lifeWidgetEventsYear: '{year} hasta ahora: logros {achievements} · reveses {misfortunes}',
     lifeWidgetOpenTimeline: 'Abrir la línea de vida',
   },

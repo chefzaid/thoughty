@@ -9,7 +9,7 @@ import { User } from './user.entity';
  * (`log`), the goals, the habits' streaks, the journal's writing activity and moods, and the life events (`events`: the
  * latest ones and the year's achievements and misfortunes).
  */
-export const LIFE_WIDGET_KINDS = ['metric', 'latest', 'scores', 'wheel', 'log', 'goals', 'habits', 'activity', 'moods', 'events'] as const;
+export const LIFE_WIDGET_KINDS = ['metric', 'latest', 'scores', 'wheel', 'log', 'goals', 'habits', 'activity', 'moods', 'events', 'tags'] as const;
 export type LifeWidgetKind = (typeof LIFE_WIDGET_KINDS)[number];
 
 /** How a metric's widget or the scores' draw: lines, bars, or a heatmap of coloured cells. */

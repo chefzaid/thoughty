@@ -7,7 +7,7 @@ import { hasAverage } from './lifeStats';
  * The dashboards' widgets (ADR 0029 › Area scores and dashboards): what each kind reads and how it is named, the widgets
  * a first dashboard starts with, and which areas' values a dashboard needs.
  */
-export const LIFE_WIDGET_KINDS: readonly LifeWidgetKind[] = ['scores', 'wheel', 'metric', 'latest', 'log', 'goals', 'habits', 'events', 'activity', 'moods'];
+export const LIFE_WIDGET_KINDS: readonly LifeWidgetKind[] = ['scores', 'wheel', 'metric', 'latest', 'log', 'goals', 'habits', 'events', 'activity', 'moods', 'tags'];
 export const LIFE_WIDGET_CHARTS: readonly LifeWidgetChart[] = ['line', 'bar', 'heatmap'];
 export const LIFE_WIDGET_SPANS: readonly LifeWidgetSpan[] = ['month', 'quarter', 'year'];
 
