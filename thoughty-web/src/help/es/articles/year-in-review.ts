@@ -40,6 +40,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'Con el Seguimiento vital activado, una parte sobre el seguimiento vital del año sigue a los momentos para releer: tu puntuación vital y la de cada ámbito en el año, tu mejor mes y el más difícil, y lo que hiciste en cada registro. El modo tranquilo quita cuántos elementos tiene cada registro.',
     'Activa **Resumen del año por correo** en **Perfil** para recibir un resumen de tu año el 1 de enero.',
   ],
   limits: [

@@ -1,0 +1,31 @@
+/* Life tracking in the year in review: the life score, each area's, and what was done in each log. */
+.review-life .review-life-score {
+  margin: 0.5rem 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.review-life-areas,
+.review-life-logs {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.review-life-areas li,
+.review-life-logs li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.review-life-log {
+  font-weight: 600;
+}
+
+.review-life output.review-note {
+  display: block;
+}

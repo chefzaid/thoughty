@@ -40,6 +40,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'Avec le Suivi de vie activé, une partie sur le suivi de vie de l’année suit les moments à relire : votre score de vie et celui de chaque domaine pour l’année, votre meilleur et votre plus difficile mois, et ce que vous avez fait dans chaque carnet. Le mode calme retire le nombre d’éléments de chaque carnet.',
     'Activez **Bilan de l’année par e-mail** dans **Profil** pour recevoir un résumé de votre année le 1er janvier.',
   ],
   limits: [

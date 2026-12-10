@@ -40,6 +40,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'With Life tracking on, a Life tracking part follows the moments to reread: your life score and each area’s for the year, your best and hardest months, and what you did in each log. Quiet mode leaves out how many items each log holds.',
     'Turn on **Year in review by email** in **Profile** to get a summary of your year on January 1.',
   ],
   limits: [

@@ -9,6 +9,7 @@ import PageHeader from '../PageHeader/PageHeader';
 import YearReviewCharts from './YearReviewCharts';
 import YearReviewHero from './YearReviewHero';
 import YearReviewHighlights from './YearReviewHighlights';
+import YearReviewLife from './YearReviewLife';
 import YearReviewMood from './YearReviewMood';
 import YearReviewShare from './YearReviewShare';
 import { defaultReviewYear } from './yearReviewFormat';
@@ -24,7 +25,7 @@ export interface YearReviewPageProps {
   readonly theme?: 'light' | 'dark';
   readonly language?: string;
   readonly diaries: Diary[];
-  /** The writer turned Life tracking on: the year's outlook is a link away (ADR 0029 › The year's outlook and intentions). */
+  /** The writer turned Life tracking on: the year's scores show, and its outlook is a link away (ADR 0029 › The year's outlook and intentions). */
   readonly lifeTracking?: boolean;
   /** The year from the URL, or null to pick one. */
   readonly year: number | null;
@@ -83,6 +84,7 @@ function YearReviewPage({ theme, language: rawLanguage, diaries, lifeTracking = 
           </>
         )}
         <YearReviewHighlights review={data} language={language} onOpenEntry={onOpenEntry} t={t} />
+        {outlookOn && <YearReviewLife year={data.year} language={language} quiet={quiet} t={t} />}
         <YearReviewMood
           mood={data.mood}
           recordedMood={data.recordedMood}
