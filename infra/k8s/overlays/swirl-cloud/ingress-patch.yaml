@@ -18,7 +18,7 @@
   value: https://thoughty.swirlit.dev
 - op: add
   path: /metadata/annotations/gethomepage.dev~1icon
-  value: /icons/thoughty.svg
+  value: https://thoughty.swirlit.dev/favicon.svg
 - op: add
   path: /metadata/annotations/gethomepage.dev~1name
   value: Thoughty
