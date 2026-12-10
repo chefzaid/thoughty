@@ -145,7 +145,7 @@ export class LifeTemplatesService {
    * Applies areas in the catalogue's shape (a built-in template's, or a template file's), with the writer's own metrics
    * to add to some of them by area key, as one transaction.
    */
-  async applyAreas(userId: number, chosen: readonly LifeTemplateArea[], added: ReadonlyMap<string, NewLifeTemplateMetricDto[]> = new Map()): Promise<LifeTemplateApplyResponseDto> {
+  applyAreas(userId: number, chosen: readonly LifeTemplateArea[], added: ReadonlyMap<string, NewLifeTemplateMetricDto[]> = new Map()): Promise<LifeTemplateApplyResponseDto> {
     return this.areaRepository.manager.transaction(async (manager) => {
       await lockList(manager, 'life_areas', userId);
       const areas = manager.getRepository(LifeArea);
@@ -377,13 +377,12 @@ async function addLogs(manager: EntityManager, areaId: number, logs: LifeTemplat
   if (existing.length + missing.length > LIFE_LOG_LIMIT) throw limitReached('LIFE_LOG_LIMIT_REACHED', LIFE_LOG_LIMIT);
   let position = await nextPosition(manager, 'life_logs', 'area_id', areaId);
   const fields = manager.getRepository(LifeLogField);
-  for (const log of missing) {
-    const created = await repository.save(repository.create({ areaId, name: log.name, icon: log.icon || null, position: position++, archivedAt: null }));
-    await fields.save(log.fields.map((field, index) => fields.create({
-      logId: created.id, name: field.name, position: index, ...storedFieldDefinition(resolveFieldDefinition(null, field)),
-    })));
-    result.logIds.push(created.id);
-  }
+  // Saved together, in order: each log, then every field of them
+  const created = await repository.save(missing.map((log) => repository.create({ areaId, name: log.name, icon: log.icon || null, position: position++, archivedAt: null })));
+  await fields.save(missing.flatMap((log, at) => log.fields.map((field, index) => fields.create({
+    logId: created[at]!.id, name: field.name, position: index, ...storedFieldDefinition(resolveFieldDefinition(null, field)),
+  }))));
+  result.logIds.push(...created.map((log) => log.id));
 }
 
 /**

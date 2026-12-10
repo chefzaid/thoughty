@@ -46,7 +46,7 @@ function LifeLogCalendarView({ items, language, onEdit, t }: LifeLogCalendarView
           {t('lifeLogCalendarLater')} <span className="codicon codicon-arrow-right" aria-hidden="true" />
         </button>
       </fieldset>
-      <section className="life-grid-scroll" tabIndex={0} aria-labelledby={`${id}-month`}>
+      <section className="life-grid-scroll" aria-labelledby={`${id}-month`}>
         <table className="life-grid life-log-calendar-table">
           <caption id={`${id}-month`} aria-live="polite">{monthName}</caption>
           <thead>

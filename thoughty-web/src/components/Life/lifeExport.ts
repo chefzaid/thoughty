@@ -69,6 +69,18 @@ export function lifeItemsCsv(data: LifeExportData, { words, language, t }: Forma
   return toDelimited(rows, ',');
 }
 
+/** An item as the JSON export writes it: each value under its field's name. */
+function itemJson(log: LifeLog, item: LifeLogItem) {
+  const fieldName = (fieldId: number) => log.fields.find((field) => field.id === fieldId)?.name ?? null;
+  return {
+    title: item.title,
+    status: item.status,
+    occurredOn: item.occurredOn,
+    endedOn: item.endedOn,
+    values: item.values.map((value) => ({ field: fieldName(value.fieldId), value: value.value, text: value.text, date: value.date })),
+  };
+}
+
 /** Everything of the areas as JSON: each area with its metrics and their values, and its logs with their fields and items. */
 export function lifeExportJson(data: LifeExportData, exportedAt: string): string {
   const areas = data.areas.map((area) => ({
@@ -95,13 +107,7 @@ export function lifeExportJson(data: LifeExportData, exportedAt: string): string
       icon: log.icon,
       archived: log.archived,
       fields: log.fields.map(({ name, type, unit, labels }) => ({ name, type, unit, labels })),
-      items: (data.items.get(log.id) ?? []).map((item) => ({
-        title: item.title,
-        status: item.status,
-        occurredOn: item.occurredOn,
-        endedOn: item.endedOn,
-        values: item.values.map((value) => ({ field: log.fields.find((field) => field.id === value.fieldId)?.name ?? null, value: value.value, text: value.text, date: value.date })),
-      })),
+      items: (data.items.get(log.id) ?? []).map((item) => itemJson(log, item)),
     })),
   }));
   return `${JSON.stringify({ format: 'thoughty-life-tracking', version: 1, exportedAt, areas }, null, 2)}\n`;
@@ -112,5 +118,6 @@ export function lifeExportFilename(area: LifeArea | null, today: string, extensi
   const name = area
     ? area.name.normalize('NFKD').replaceAll(/[̀-ͯ]/g, '').toLowerCase().replaceAll(/[^a-z0-9]+/g, ' ').trim().replaceAll(' ', '-') || 'area'
     : 'life-tracking';
-  return `thoughty-${name}${part ? `-${part}` : ''}-${today}.${extension}`;
+  const suffix = part ? `-${part}` : '';
+  return `thoughty-${name}${suffix}-${today}.${extension}`;
 }
