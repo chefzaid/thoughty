@@ -33,7 +33,8 @@ function LifeOutlookReview({ year, rows, outlooks, board, current, language, t }
   const verdict = (hope: number | null, score: number | undefined) => {
     if (hope === null || score === undefined) return '—';
     const compared = compareWithHope(hope, score);
-    return compared.kind === 'met' ? t('lifeOutlookMet') : t(compared.kind === 'above' ? 'lifeOutlookAbove' : 'lifeOutlookBelow', { difference: format(compared.difference) });
+    if (compared.kind === 'met') return t('lifeOutlookMet');
+    return t(compared.kind === 'above' ? 'lifeOutlookAbove' : 'lifeOutlookBelow', { difference: format(compared.difference) });
   };
 
   return (

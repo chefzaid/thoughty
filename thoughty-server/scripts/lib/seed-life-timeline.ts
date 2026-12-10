@@ -88,20 +88,21 @@ export async function insertLifeTimeline(): Promise<number> {
         await query('INSERT INTO life_events (user_id, entry_id, area_id, impact) VALUES ($1, $2, $3, $4)', [TEST, entry.id, await areaId(event.area), event.impact]);
         marked += 1;
     }
-    const thisYear = new Date().getFullYear();
-    for (const outlook of LIFE_SEED_OUTLOOKS) {
-        await query(
-            'INSERT INTO life_year_outlooks (user_id, year, area_id, hope, intention) VALUES ($1, $2, $3, $4, $5)',
-            [TEST, thisYear - outlook.yearsAgo, await areaId(outlook.area), outlook.hope, outlook.intention],
-        );
-    }
-    for (const marker of LIFE_SEED_MARKERS) {
-        await query(
-            `UPDATE life_metric_values v SET marker = $4
-               FROM life_metrics m JOIN life_areas a ON a.id = m.area_id
-              WHERE v.metric_id = m.id AND a.user_id = $1 AND a.name = $2 AND m.name = $3 AND v.period_start = $5::date`,
-            [TEST, marker.area, marker.metric, marker.marker, `${marker.month}-01`],
-        );
-    }
+    // One statement each: an area found by name (none for the life as a whole, or one the example lacks)
+    await query(
+        `INSERT INTO life_year_outlooks (user_id, year, area_id, hope, intention)
+         SELECT $1::int, $2::int - o.years_ago, a.id, o.hope, o.intention
+           FROM jsonb_to_recordset($3::jsonb) AS o(years_ago int, area text, hope int, intention text)
+           LEFT JOIN life_areas a ON a.user_id = $1 AND a.name = o.area`,
+        [TEST, new Date().getFullYear(), JSON.stringify(LIFE_SEED_OUTLOOKS.map(({ yearsAgo, ...outlook }) => ({ years_ago: yearsAgo, ...outlook })))],
+    );
+    await query(
+        `UPDATE life_metric_values v SET marker = s.marker
+           FROM jsonb_to_recordset($2::jsonb) AS s(area text, metric text, month text, marker text)
+           JOIN life_areas a ON a.user_id = $1 AND a.name = s.area
+           JOIN life_metrics m ON m.area_id = a.id AND m.name = s.metric
+          WHERE v.metric_id = m.id AND v.period_start = (s.month || '-01')::date`,
+        [TEST, JSON.stringify(LIFE_SEED_MARKERS)],
+    );
     return marked;
 }

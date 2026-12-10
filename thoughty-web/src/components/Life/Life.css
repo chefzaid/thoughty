@@ -64,6 +64,11 @@
   line-height: 1.5;
 }
 
+/* A loading line written as an <output> (a status) sits on its own line like a paragraph */
+output.life-muted {
+  display: block;
+}
+
 .life-empty {
   padding: 1.5rem 0;
   text-align: center;

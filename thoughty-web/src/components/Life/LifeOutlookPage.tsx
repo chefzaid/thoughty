@@ -58,7 +58,7 @@ function LifeOutlookPage({ theme = 'dark', language: rawLanguage, t }: LifePageP
           </Link>
         )}
       />
-      <div className="life-timeline-buttons" role="group" aria-label={t('lifeOutlookMove')}>
+      <fieldset className="life-timeline-buttons" aria-label={t('lifeOutlookMove')}>
         <button type="button" className="life-button" onClick={() => go(year - 1)} disabled={year <= OUTLOOK_FIRST_YEAR}>
           <span className="codicon codicon-arrow-left" aria-hidden="true" /> {t('lifeOutlookEarlier')}
         </button>
@@ -68,9 +68,9 @@ function LifeOutlookPage({ theme = 'dark', language: rawLanguage, t }: LifePageP
         <button type="button" className="life-button" onClick={() => go(year + 1)} disabled={year >= OUTLOOK_LAST_YEAR}>
           {t('lifeOutlookLater')} <span className="codicon codicon-arrow-right" aria-hidden="true" />
         </button>
-      </div>
+      </fieldset>
       <h2 className="life-section-title" aria-live="polite">{t('lifeOutlookYear', { year })}</h2>
-      {!ready && !failed && <p className="life-muted" role="status">{t('lifeLoading')}</p>}
+      {!ready && !failed && <output className="life-muted">{t('lifeLoading')}</output>}
       {failed && <p className="life-error" role="alert">{t('lifeLoadFailed')}</p>}
       {ready && (
         <>
@@ -80,7 +80,7 @@ function LifeOutlookPage({ theme = 'dark', language: rawLanguage, t }: LifePageP
           {tense !== 'future' && (
             <section className="life-section" aria-labelledby={`${id}-review`}>
               <h3 id={`${id}-review`} className="life-section-title">{t(tense === 'current' ? 'lifeOutlookReviewSoFar' : 'lifeOutlookReviewTitle', { year })}</h3>
-              {!scoresReady && <p className="life-muted" role="status">{t('lifeLoading')}</p>}
+              {!scoresReady && <output className="life-muted">{t('lifeLoading')}</output>}
               <LifeOutlookReview year={year} rows={rows} outlooks={all} board={board} current={tense === 'current'} language={language} t={t} />
             </section>
           )}

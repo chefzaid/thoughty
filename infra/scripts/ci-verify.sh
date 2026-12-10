@@ -66,7 +66,7 @@ test_web() {
   npm run lint -- --concurrency="$workers"
   COVERAGE_POLICY_REPORT_ONLY=true npm run test:coverage -- --maxWorkers="$workers" \
     --reporter=default --reporter=junit --outputFile.junit=test-results.xml \
-    --coverage.reporter=text --coverage.reporter=lcov --coverage.reporter=cobertura
+    --coverage.reporter=text --coverage.reporter=lcov --coverage.reporter=cobertura --coverage.reportOnFailure
   popd >/dev/null
 }
 

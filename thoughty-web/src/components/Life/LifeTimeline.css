@@ -25,6 +25,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  /* A fieldset on the outlook page: none of its own frame */
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .life-timeline-buttons .life-button:disabled {

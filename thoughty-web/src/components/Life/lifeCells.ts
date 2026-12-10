@@ -123,6 +123,49 @@ export function parseLifeCell(metric: LifeMetric, typed: string, words: LifeWord
   }
 }
 
+/** A text cell, up to the longest text kept. */
+function parseText(trimmed: string): ParsedLifeCell {
+  return trimmed.length > LIFE_TEXT_MAX_LENGTH
+    ? { kind: 'invalid', problem: { key: 'lifeValueTextTooLong', params: { count: LIFE_TEXT_MAX_LENGTH } } }
+    : value(null, trimmed);
+}
+
+/** A yes/no cell, in English or the reader's words. */
+function parseBoolean(trimmed: string, words: LifeWords): ParsedLifeCell {
+  const text = plain(trimmed);
+  const yes = YES.includes(text) || text === plain(words.yes);
+  if (yes || NO.includes(text) || text === plain(words.no)) return value(yes ? 1 : 0);
+  return { kind: 'invalid', problem: { key: 'lifeValueYesNo', params: { yes: words.yes, no: words.no } } };
+}
+
+/** A trend cell: a mark, a number from -2 to 2, or the start of a word. */
+function parseTrend(trimmed: string, words: LifeWords): ParsedLifeCell {
+  const mark = trimmed.replaceAll(/[−–]/g, '-');
+  const index = TREND_MARKS.indexOf(mark as (typeof TREND_MARKS)[number]);
+  const number = /^[+-]?[0-2]$/.test(mark) ? Number(mark) + 2 : -1;
+  const named = [index, number].find((found) => found >= 0) ?? matchOption(words.trend, trimmed, false);
+  return named === null ? { kind: 'invalid', problem: { key: 'lifeValueTrend' } } : value(named - 2);
+}
+
+/** A choice or frequency cell: one of the metric's options. */
+function parseOption(metric: LifeMetric, trimmed: string, words: LifeWords): ParsedLifeCell {
+  const options = lifeOptions(metric, words);
+  const index = matchOption(options.map((option) => option.label), trimmed);
+  const chosen = index === null ? undefined : options[index];
+  return chosen
+    ? value(chosen.value)
+    : { kind: 'invalid', problem: { key: 'lifeValueOption', params: { options: options.map((option) => option.label).join(', ') } } };
+}
+
+/** A number cell (a duration also as hours and minutes), within the metric's range. */
+function parseNumber(metric: LifeMetric, trimmed: string, words: LifeWords, format: (value: number) => string): ParsedLifeCell {
+  const duration = metric.type === 'duration' ? hoursAndMinutes(trimmed.toLowerCase(), metric.unit) : null;
+  const parsed = duration === null ? parseLifeValue(trimmed, words.notApplicable) : { kind: 'number' as const, value: duration };
+  if (parsed.kind !== 'number') return { kind: 'invalid', problem: { key: 'lifeValueNotANumber' } };
+  const problem = checkLifeValue(metric, parsed.value, format);
+  return problem ? { kind: 'invalid', problem } : value(parsed.value);
+}
+
 /** Reads a cell's value, without a marker. */
 function parseValue(metric: LifeMetric, typed: string, words: LifeWords, format: (value: number) => string): ParsedLifeCell {
   const trimmed = typed.trim();
@@ -131,39 +174,16 @@ function parseValue(metric: LifeMetric, typed: string, words: LifeWords, format:
   if (isNotApplicable(trimmed, words.notApplicable)) return { kind: 'notApplicable' };
   switch (metric.type) {
     case 'text':
-      return trimmed.length > LIFE_TEXT_MAX_LENGTH
-        ? { kind: 'invalid', problem: { key: 'lifeValueTextTooLong', params: { count: LIFE_TEXT_MAX_LENGTH } } }
-        : value(null, trimmed);
-    case 'boolean': {
-      const text = plain(trimmed);
-      const yes = YES.includes(text) || text === plain(words.yes);
-      if (yes || NO.includes(text) || text === plain(words.no)) return value(yes ? 1 : 0);
-      return { kind: 'invalid', problem: { key: 'lifeValueYesNo', params: { yes: words.yes, no: words.no } } };
-    }
-    case 'trend': {
-      // A mark, a number from -2 to 2, or the start of a word
-      const mark = trimmed.replaceAll(/[−–]/g, '-');
-      const index = TREND_MARKS.indexOf(mark as (typeof TREND_MARKS)[number]);
-      const number = /^[+-]?[0-2]$/.test(mark) ? Number(mark) + 2 : -1;
-      const named = [index, number].find((found) => found >= 0) ?? matchOption(words.trend, trimmed, false);
-      return named === null ? { kind: 'invalid', problem: { key: 'lifeValueTrend' } } : value(named - 2);
-    }
+      return parseText(trimmed);
+    case 'boolean':
+      return parseBoolean(trimmed, words);
+    case 'trend':
+      return parseTrend(trimmed, words);
     case 'choice':
-    case 'frequency': {
-      const options = lifeOptions(metric, words);
-      const index = matchOption(options.map((option) => option.label), trimmed);
-      const chosen = index === null ? undefined : options[index];
-      return chosen
-        ? value(chosen.value)
-        : { kind: 'invalid', problem: { key: 'lifeValueOption', params: { options: options.map((option) => option.label).join(', ') } } };
-    }
-    default: {
-      const duration = metric.type === 'duration' ? hoursAndMinutes(trimmed.toLowerCase(), metric.unit) : null;
-      const parsed = duration === null ? parseLifeValue(trimmed, words.notApplicable) : { kind: 'number' as const, value: duration };
-      if (parsed.kind !== 'number') return { kind: 'invalid', problem: { key: 'lifeValueNotANumber' } };
-      const problem = checkLifeValue(metric, parsed.value, format);
-      return problem ? { kind: 'invalid', problem } : value(parsed.value);
-    }
+    case 'frequency':
+      return parseOption(metric, trimmed, words);
+    default:
+      return parseNumber(metric, trimmed, words, format);
   }
 }
 

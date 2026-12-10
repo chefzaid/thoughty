@@ -1,7 +1,11 @@
+// @ts-expect-error the web app's types leave out Node.js's modules; the tests run in Node.js
+import { Blob as NodeBufferBlob } from 'node:buffer';
+
 /**
- * The runtime's own Blob (the one `fetch` answers with), which streams and reads as text as browsers' do; jsdom's
- * cannot. Tests that read files through the ZIP reader or `File.text()` use it.
+ * Node's own Blob, which streams and reads as text as browsers' do; jsdom's cannot. Tests that read files through
+ * the ZIP reader or `File.text()` use it. Imported from `node:buffer`: the Blob a `Response` answers with is the
+ * global one on some Node.js versions, which the jsdom environment replaces with its own.
  */
 export async function nodeBlobClass(): Promise<typeof Blob> {
-  return (await new Response('').blob()).constructor as typeof Blob;
+  return NodeBufferBlob as unknown as typeof Blob;
 }
