@@ -10,3 +10,4 @@ export * from './life-goals.dto';
 export * from './life-dashboards.dto';
 export * from './life-events.dto';
 export * from './life-outlooks.dto';
+export * from './life-on-this-day.dto';

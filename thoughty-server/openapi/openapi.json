@@ -30879,6 +30879,93 @@
         ]
       }
     },
+    "/api/life/on-this-day": {
+      "get": {
+        "operationId": "LifeOnThisDayController_items",
+        "parameters": [
+          {
+            "name": "today",
+            "required": false,
+            "in": "query",
+            "description": "The writer’s own day (the UTC day or the one before or after it), whose month and day are looked for in earlier years; the server’s UTC day when left out",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-10",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The items, the most recent first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeOnThisDayResponseDto"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "yearsAgo": 1,
+                      "day": "2025-12-10",
+                      "itemId": 120,
+                      "title": "Lisbon",
+                      "logId": 4,
+                      "logName": "Trips",
+                      "logIcon": "🧳",
+                      "areaId": 1,
+                      "occurredOn": "2025-12-08",
+                      "endedOn": "2025-12-14"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A day that is not the writer’s",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A day that is not the writer’s",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The writer’s log items that were happening on this month and day in earlier years, for Highlights",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
     "/api/life/check-in/reminder": {
       "get": {
         "operationId": "LifeCheckInReminderController_get",
@@ -58618,6 +58705,113 @@
             "intention": "See my friends every month, and say yes to the trip.",
             "updatedAt": "2026-01-02T09:00:00.000Z"
           }
+        }
+      },
+      "LifeOnThisDayItemDto": {
+        "type": "object",
+        "properties": {
+          "yearsAgo": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "description": "How many years before the writer’s year it was"
+          },
+          "day": {
+            "type": "string",
+            "example": "2025-12-10",
+            "description": "The item’s own day that year: the month and day, or 29 February when shown on the 28th of a year without one"
+          },
+          "itemId": {
+            "type": "number",
+            "example": 120
+          },
+          "title": {
+            "type": "string",
+            "example": "Lisbon"
+          },
+          "logId": {
+            "type": "number",
+            "example": 4
+          },
+          "logName": {
+            "type": "string",
+            "example": "Trips"
+          },
+          "logIcon": {
+            "type": "string",
+            "nullable": true,
+            "example": "🧳"
+          },
+          "areaId": {
+            "type": "number",
+            "example": 1
+          },
+          "occurredOn": {
+            "type": "string",
+            "example": "2025-12-08",
+            "description": "The day it happened"
+          },
+          "endedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2025-12-14",
+            "description": "Its last day, for one that lasted"
+          }
+        },
+        "required": [
+          "yearsAgo",
+          "day",
+          "itemId",
+          "title",
+          "logId",
+          "logName",
+          "logIcon",
+          "areaId",
+          "occurredOn",
+          "endedOn"
+        ],
+        "example": {
+          "yearsAgo": 1,
+          "day": "2025-12-10",
+          "itemId": 120,
+          "title": "Lisbon",
+          "logId": 4,
+          "logName": "Trips",
+          "logIcon": "🧳",
+          "areaId": 1,
+          "occurredOn": "2025-12-08",
+          "endedOn": "2025-12-14"
+        }
+      },
+      "LifeOnThisDayResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Items done or under way, in logs and areas still tracked, whose days hold the month and day; the most recent first, 10 at most",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeOnThisDayItemDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "example": {
+          "items": [
+            {
+              "yearsAgo": 1,
+              "day": "2025-12-10",
+              "itemId": 120,
+              "title": "Lisbon",
+              "logId": 4,
+              "logName": "Trips",
+              "logIcon": "🧳",
+              "areaId": 1,
+              "occurredOn": "2025-12-08",
+              "endedOn": "2025-12-14"
+            }
+          ]
         }
       },
       "LifeCheckInReminderDto": {

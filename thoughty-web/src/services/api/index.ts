@@ -54,3 +54,4 @@ export * from './writersCalendarService';
 export * from './lifeDashboardService';
 export * from './lifeEventsService';
 export * from './lifeOutlooksService';
+export * from './lifeOnThisDayService';

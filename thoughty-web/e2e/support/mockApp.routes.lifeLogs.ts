@@ -2,6 +2,7 @@ import type { components } from '../../src/generated/openapi';
 import { fulfillApiError, fulfillJson, type RouteContext } from './mockApp.route-utils';
 import type { MockLifeState } from './mockApp.routes.life';
 import { mockFedMetrics } from './mockApp.routes.lifeRollups';
+import { mockLifeOnThisDay } from './mockApp.lifeOnThisDay';
 
 type Schemas = components['schemas'];
 type LifeLog = Schemas['LifeLogResponseDto'];
@@ -143,6 +144,11 @@ export async function handleLifeLogRoutes(context: RouteContext): Promise<boolea
   const { life } = state;
   const method = request.method();
   const notFound = (code: string, message: string) => fulfillApiError(route, 404, code, message);
+
+  if (pathname === '/api/life/on-this-day' && method === 'GET') {
+    await fulfillJson(route, mockLifeOnThisDay(life, context.searchParams.get('today') ?? new Date().toISOString().slice(0, 10)));
+    return true;
+  }
 
   const areaMatch = /^\/api\/life\/areas\/(\d+)\/logs$/.exec(pathname);
   if (areaMatch) {

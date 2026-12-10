@@ -1,0 +1,62 @@
+/**
+ * On this day in Life tracking (ADR 0029 › Links to the rest of Thoughty): the log items that were happening on the
+ * writer's month and day in an earlier year, "a year ago today you were in Lisbon", for Highlights beside the journal's
+ * entries of that day.
+ */
+
+/** The most items one day shows, the most recent years first. */
+export const LIFE_ON_THIS_DAY_ITEMS = 10;
+
+/** One item on the day, as the database answers it. */
+export interface LifeOnThisDayRow {
+  itemId: number;
+  title: string;
+  logId: number;
+  logName: string;
+  logIcon: string | null;
+  areaId: number;
+  occurredOn: string;
+  endedOn: string | null;
+  day: string;
+  yearsAgo: number | string;
+}
+
+export interface LifeOnThisDayItem extends Omit<LifeOnThisDayRow, 'yearsAgo'> {
+  yearsAgo: number;
+}
+
+/**
+ * The writer's (`$1`) log items done or under way, in logs and areas still tracked, whose days (from the day it happened
+ * to its last day, or that day alone), moved on by a whole number of years, hold `$2`: `yearsAgo` is the fewest such
+ * years (trying the item's last year, then its first, so a trip across New Year counts) and `day` the item's own day
+ * then. Moving a day on is date arithmetic, so a 29 February comes back on the 28th in a year without one. The most
+ * recent first, at most `$4`; `$3` is `$2`'s year.
+ */
+export const LIFE_ON_THIS_DAY_SQL = `
+  WITH placed AS (
+    SELECT i.id, i.title, i.occurred_on, i.ended_on, COALESCE(i.ended_on, i.occurred_on) AS last_on,
+           l.id AS log_id, l.name AS log_name, l.icon AS log_icon, l.area_id
+      FROM life_log_items i
+      JOIN life_logs l ON l.id = i.log_id AND l.archived_at IS NULL
+      JOIN life_areas a ON a.id = l.area_id AND a.user_id = $1 AND a.archived_at IS NULL
+     WHERE i.occurred_on IS NOT NULL AND i.occurred_on < $2::date AND i.status IN ('done', 'in_progress')
+  )
+  SELECT p.id AS "itemId", p.title, p.log_id AS "logId", p.log_name AS "logName", p.log_icon AS "logIcon", p.area_id AS "areaId",
+         to_char(p.occurred_on, 'YYYY-MM-DD') AS "occurredOn", to_char(p.ended_on, 'YYYY-MM-DD') AS "endedOn",
+         to_char(GREATEST(p.occurred_on, LEAST(p.last_on, ($2::date - make_interval(years => chosen.k))::date)), 'YYYY-MM-DD') AS day,
+         chosen.k AS "yearsAgo"
+    FROM placed p
+    CROSS JOIN LATERAL (
+      SELECT c.k
+        FROM (VALUES ($3::int - EXTRACT(YEAR FROM p.last_on)::int), ($3::int - EXTRACT(YEAR FROM p.occurred_on)::int)) AS c(k)
+       WHERE c.k >= 1
+         AND $2::date BETWEEN (p.occurred_on + make_interval(years => c.k))::date AND (p.last_on + make_interval(years => c.k))::date
+       ORDER BY c.k
+       LIMIT 1
+    ) chosen
+   ORDER BY chosen.k, p.occurred_on DESC, p.id
+   LIMIT $4`;
+
+/** The rows as the API answers them, the years as numbers. */
+export const toLifeOnThisDay = (rows: readonly LifeOnThisDayRow[]): LifeOnThisDayItem[] =>
+  rows.map((row) => ({ ...row, yearsAgo: Number(row.yearsAgo) }));

@@ -13,6 +13,7 @@ const article: HelpArticle = {
       paragraphs: [
         'Appuyez sur **Moments forts** dans le journal. Sous **Ce jour-là**, les entrées datées du même jour et du même mois les années passées sont regroupées selon leur ancienneté.',
         'Les entrées des journaux partagés avec vous comptent aussi, chacune avec son auteur. L’e-mail ne contient que les vôtres.',
+        'Avec le Suivi de vie activé, **Ce jour-là dans vos carnets** suit : les éléments de vos carnets qui avaient lieu ce jour-là les années passées, un voyage par n’importe lequel de ses jours, chacun ouvrant son domaine.',
       ],
       screenshot: {
         id: 'on-this-day',

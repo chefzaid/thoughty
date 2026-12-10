@@ -7,6 +7,8 @@ import ReachOutSection from './ReachOutSection';
 import WeeklyReflectionSection from './WeeklyReflectionSection';
 import { writersToday } from '../../utils/entryDate';
 import OnThisDaySection from './OnThisDaySection';
+import LifeOnThisDaySection from './LifeOnThisDaySection';
+import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 import type { Language } from '../../utils/translations';
 import './ThoughtOfTheDay.css';
 import { useAuth } from '../../contexts/AuthContext';
@@ -36,9 +38,12 @@ interface ThoughtOfTheDayProps {
      */
     readonly onOpenEntry?: (entryId: number) => void;
     readonly language?: Language;
+    /** The writer turned Life tracking on: their logs' items of this day in earlier years show too. */
+    readonly lifeTracking?: boolean;
 }
 
-function ThoughtOfTheDay({ isOpen, onClose, theme, t, diaryId, onNavigateToEntry, onOpenEntry, language = 'en' }: ThoughtOfTheDayProps) {
+function ThoughtOfTheDay({ isOpen, onClose, theme, t, diaryId, onNavigateToEntry, onOpenEntry, language = 'en', lifeTracking = false }: ThoughtOfTheDayProps) {
+    const lifeOn = useFeatureFlag('lifeErp') && lifeTracking;
     const { authFetch } = useAuth();
     const modalRef = useRef<HTMLDivElement | null>(null);
     const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -152,6 +157,7 @@ function ThoughtOfTheDay({ isOpen, onClose, theme, t, diaryId, onNavigateToEntry
         }
 
         const weeklyReflection = <WeeklyReflectionSection diaryId={diaryId ?? null} language={language} theme={theme} t={t} />;
+        const lifeOnThisDay = lifeOn ? <LifeOnThisDaySection language={language} onOpenArea={onClose} t={t} /> : null;
         if (!hasRandomEntry && !hasOnThisDay && openedCapsules.length === 0 && dueRereads.length === 0 && personDates.length === 0 && reachOuts.length === 0) {
             return (
                 <div className="thought-of-day-content">
@@ -161,6 +167,7 @@ function ThoughtOfTheDay({ isOpen, onClose, theme, t, diaryId, onNavigateToEntry
                         </svg>
                         <p>{t('noHighlights')}</p>
                     </div>
+                    {lifeOnThisDay}
                     {weeklyReflection}
                 </div>
             );
@@ -250,6 +257,7 @@ function ThoughtOfTheDay({ isOpen, onClose, theme, t, diaryId, onNavigateToEntry
                         onSelectEntry={handleEntryClick}
                     />
                 )}
+                {lifeOnThisDay}
             </div>
         );
     };

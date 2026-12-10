@@ -225,6 +225,7 @@ function JournalView({
         onOpenEntry={layoutRoute.openEntry}
         theme={config.theme}
         language={language}
+        lifeTracking={config.lifeTracking === true}
         t={t}
       />
 

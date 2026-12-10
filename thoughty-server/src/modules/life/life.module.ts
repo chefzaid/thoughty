@@ -13,6 +13,8 @@ import { LifeEventsController } from './life-events.controller';
 import { LifeEventsService } from './life-events.service';
 import { LifeOutlooksController } from './life-outlooks.controller';
 import { LifeOutlooksService } from './life-outlooks.service';
+import { LifeOnThisDayController } from './life-on-this-day.controller';
+import { LifeOnThisDayService } from './life-on-this-day.service';
 import { LifeGoalsController } from './life-goals.controller';
 import { LifeGoalsService } from './life-goals.service';
 import { LifeLinksController } from './life-links.controller';
@@ -37,8 +39,8 @@ import { WritersCalendarModule } from '@/modules/writers-calendar';
     TypeOrmModule.forFeature([LifeArea, LifeSubArea, LifeMetric, LifeMetricValue, LifeScale, LifeEra, LifeLog, LifeLogField, LifeLogItem, LifeLogItemValue, LifeEntryLink, LifeCheckInReflection, LifeGoal, LifeDashboard, LifeDashboardWidget, LifeEvent, LifeYearOutlook]),
     WritersCalendarModule,
   ],
-  controllers: [LifeAreasController, LifeMetricsController, LifeScalesController, LifeTemplatesController, LifeLogsController, LifeLinksController, LifeGoalsController, LifeDashboardsController, LifeEventsController, LifeOutlooksController],
-  providers: [LifeAreasService, LifeMetricsService, LifeScalesService, LifeValuesService, LifeValueBatchService, LifeTemplatesService, LifeLogsService, LifeLogItemsService, LifeEntryLinksService, LifeAreaEntriesService, LifeCheckInService, LifeCountersService, LifeLogFeedsService, LifeCheckInReflectionsService, LifeGoalsService, LifeDashboardsService, LifeEventsService, LifeOutlooksService],
+  controllers: [LifeAreasController, LifeMetricsController, LifeScalesController, LifeTemplatesController, LifeLogsController, LifeLinksController, LifeGoalsController, LifeDashboardsController, LifeEventsController, LifeOutlooksController, LifeOnThisDayController],
+  providers: [LifeAreasService, LifeMetricsService, LifeScalesService, LifeValuesService, LifeValueBatchService, LifeTemplatesService, LifeLogsService, LifeLogItemsService, LifeEntryLinksService, LifeAreaEntriesService, LifeCheckInService, LifeCountersService, LifeLogFeedsService, LifeCheckInReflectionsService, LifeGoalsService, LifeDashboardsService, LifeEventsService, LifeOutlooksService, LifeOnThisDayService],
   exports: [LifeCheckInService],
 })
 export class LifeModule {}

@@ -4561,6 +4561,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/life/on-this-day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The writer’s log items that were happening on this month and day in earlier years, for Highlights */
+        get: operations["LifeOnThisDayController_items"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/life/check-in/reminder": {
         parameters: {
             query?: never;
@@ -20678,6 +20695,76 @@ export interface components {
         LifeOutlookSetResponseDto: {
             /** @description The outlook as kept; null once neither a hope nor an intention is left */
             outlook: components["schemas"]["LifeOutlookResponseDto"] | null;
+        };
+        /**
+         * @example {
+         *       "yearsAgo": 1,
+         *       "day": "2025-12-10",
+         *       "itemId": 120,
+         *       "title": "Lisbon",
+         *       "logId": 4,
+         *       "logName": "Trips",
+         *       "logIcon": "🧳",
+         *       "areaId": 1,
+         *       "occurredOn": "2025-12-08",
+         *       "endedOn": "2025-12-14"
+         *     }
+         */
+        LifeOnThisDayItemDto: {
+            /**
+             * @description How many years before the writer’s year it was
+             * @example 1
+             */
+            yearsAgo: number;
+            /**
+             * @description The item’s own day that year: the month and day, or 29 February when shown on the 28th of a year without one
+             * @example 2025-12-10
+             */
+            day: string;
+            /** @example 120 */
+            itemId: number;
+            /** @example Lisbon */
+            title: string;
+            /** @example 4 */
+            logId: number;
+            /** @example Trips */
+            logName: string;
+            /** @example 🧳 */
+            logIcon: string | null;
+            /** @example 1 */
+            areaId: number;
+            /**
+             * @description The day it happened
+             * @example 2025-12-08
+             */
+            occurredOn: string;
+            /**
+             * @description Its last day, for one that lasted
+             * @example 2025-12-14
+             */
+            endedOn: string | null;
+        };
+        /**
+         * @example {
+         *       "items": [
+         *         {
+         *           "yearsAgo": 1,
+         *           "day": "2025-12-10",
+         *           "itemId": 120,
+         *           "title": "Lisbon",
+         *           "logId": 4,
+         *           "logName": "Trips",
+         *           "logIcon": "🧳",
+         *           "areaId": 1,
+         *           "occurredOn": "2025-12-08",
+         *           "endedOn": "2025-12-14"
+         *         }
+         *       ]
+         *     }
+         */
+        LifeOnThisDayResponseDto: {
+            /** @description Items done or under way, in logs and areas still tracked, whose days hold the month and day; the most recent first, 10 at most */
+            items: components["schemas"]["LifeOnThisDayItemDto"][];
         };
         /**
          * @example {
@@ -48467,6 +48554,81 @@ export interface operations {
                      *       "message": "The area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeOnThisDayController_items: {
+        parameters: {
+            query?: {
+                /** @description The writer’s own day (the UTC day or the one before or after it), whose month and day are looked for in earlier years; the server’s UTC day when left out */
+                today?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The items, the most recent first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "yearsAgo": 1,
+                     *           "day": "2025-12-10",
+                     *           "itemId": 120,
+                     *           "title": "Lisbon",
+                     *           "logId": 4,
+                     *           "logName": "Trips",
+                     *           "logIcon": "🧳",
+                     *           "areaId": 1,
+                     *           "occurredOn": "2025-12-08",
+                     *           "endedOn": "2025-12-14"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeOnThisDayResponseDto"];
+                };
+            };
+            /** @description A day that is not the writer’s */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A day that is not the writer’s",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
                      *     }
                      */
                     "application/json": components["schemas"]["ApiErrorResponse"];

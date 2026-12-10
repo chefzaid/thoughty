@@ -42,3 +42,42 @@
     background: linear-gradient(135deg, #78350f 0%, #92400e 100%);
     color: #fef3c7;
 }
+
+/* Life tracking on this day: the log items of this month and day, each a link to its area */
+.thought-of-day-modal .life-on-this-day-items {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thought-of-day-modal .life-on-this-day-item {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.thought-of-day-modal.dark .life-on-this-day-item {
+  background: rgb(55 65 81 / 50%);
+}
+
+.thought-of-day-modal.light .life-on-this-day-item {
+  background: #f3f4f6;
+}
+
+.thought-of-day-modal .life-on-this-day-item:hover .life-on-this-day-title {
+  text-decoration: underline;
+}
+
+.thought-of-day-modal .life-on-this-day-title {
+  font-weight: 600;
+}
+
+.thought-of-day-modal .life-on-this-day-meta {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}

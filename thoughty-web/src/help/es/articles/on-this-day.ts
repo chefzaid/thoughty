@@ -13,6 +13,7 @@ const article: HelpArticle = {
       paragraphs: [
         'Pulsa **Momentos destacados** en el diario. En **Un día como hoy**, las entradas con el mismo mes y día de hoy en años anteriores se agrupan según cuánto hace que las escribiste.',
         'También cuentan las entradas de los diarios compartidos contigo, y cada una muestra quién la escribió. El correo solo incluye las tuyas.',
+        'Con el Seguimiento vital activado, sigue **Un día como hoy en tus registros**: los elementos de tus registros que ocurrían este día en años anteriores, un viaje por cualquiera de sus días, cada uno abriendo su ámbito.',
       ],
       screenshot: {
         id: 'on-this-day',
