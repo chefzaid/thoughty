@@ -78,7 +78,7 @@ const article: HelpArticle = {
         'Pulsa **Añadir la etapa** o **Guardar los cambios**.',
       ],
       paragraphs: [
-        'Los gráficos del ámbito muestran sus estados como franjas y sus acontecimientos vitales como marcas, que también se leen en la descripción de cada gráfico y bajo su tabla. Un estado escrito una vez se ofrece de nuevo para la etapa siguiente.',
+        'Los gráficos del ámbito, en su página y en tus paneles, muestran sus estados y tus etapas sin ámbito (como Universidad) como franjas y sus acontecimientos vitales como marcas, que también se leen en la descripción de cada gráfico y bajo su tabla. Un estado escrito una vez se ofrece de nuevo para la etapa siguiente.',
         'En una fórmula, `share("En pareja")` es la parte de cada periodo pasada en ese estado, de 0 a 1, según todas las etapas que lo nombran. `round(share("En pareja") * 12, 1)` en una fórmula anual da los meses pasados en pareja cada año; el periodo en curso cuenta hasta hoy.',
       ],
     },

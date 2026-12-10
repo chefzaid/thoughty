@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 
 import type { LifeMetric, LifeWidget } from '../../services/api';
 import { getLifeAreaPath, getLifeScoresPath } from '../../types/navigation';
+import { areaChartContext, withMarkers } from './lifeChartContext';
 import { metricChart } from './lifeCharts';
 import { periodOfDay, shiftPeriod } from './lifeSequence';
 import { lifeMetricStats } from './lifeStats';
@@ -37,7 +38,7 @@ function metricSeries(widget: LifeWidget, context: LifeWidgetContext) {
   return { metric, area, series: lifeMetricStats(area, metric, own, context.values, context.today).current };
 }
 
-/** A metric's values as lines, bars or a heatmap, each with its table. */
+/** A metric's values as lines, bars or a heatmap, each with its table; lines and bars with the area's eras and events behind. */
 export function MetricWidget({ widget, titleId, context }: WidgetProps) {
   const { words, language, t } = context;
   if (!context.valuesReady) return <Muted text={t('lifeLoading')} />;
@@ -48,7 +49,10 @@ export function MetricWidget({ widget, titleId, context }: WidgetProps) {
     return heat ? <LifeHeatTable data={heat} labelledBy={titleId} t={t} /> : <Muted text={t('lifeScoresNoValues')} />;
   }
   const chart = metricChart(found.series, words, language, t);
-  return chart ? <LifeTrendChart data={chart} kind={widget.chart === 'bar' ? 'bar' : 'line'} labelledBy={titleId} t={t} /> : <Muted text={t('lifeScoresNoValues')} />;
+  if (!chart) return <Muted text={t('lifeScoresNoValues')} />;
+  // The area's state spans, the eras of no area, its life events and the markers typed beside the values, as on its page
+  const behind = withMarkers(areaChartContext(found.area.id, context.eras, context.events ?? [], context.today, t), found.metric, context.values.values(), t);
+  return <LifeTrendChart data={chart} kind={widget.chart === 'bar' ? 'bar' : 'line'} labelledBy={titleId} context={behind} language={language} t={t} />;
 }
 
 /** A metric's latest value (a net worth, say), when it was recorded, and how it changed since the same period a year earlier. */

@@ -1,4 +1,4 @@
-import type { LifeArea, LifeEvent, LifeGoal, LifeLog, LifeLogItem, LifeMetric, LifeValue } from '../../services/api';
+import type { LifeArea, LifeEra, LifeEvent, LifeGoal, LifeLog, LifeLogItem, LifeMetric, LifeValue } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 import type { StatsData } from '../Stats/emptyStats';
@@ -20,8 +20,10 @@ export interface LifeWidgetContext {
   readonly items: ReadonlyMap<number, readonly LifeLogItem[]>;
   readonly goals: readonly LifeGoal[] | undefined;
   readonly goalsData: LifeGoalsData;
-  /** The writer's life events, the earliest first; undefined until read, and unread without an events widget. */
+  /** The writer's life events, the earliest first; undefined until read, and unread without an events or a metric widget. */
   readonly events: readonly LifeEvent[] | undefined;
+  /** The writer's life eras, for the bands behind a metric's chart. */
+  readonly eras: readonly LifeEra[];
   /** The journal's statistics, for its activity and moods; undefined until read. */
   readonly stats: StatsData | undefined;
   readonly statsFailed: boolean;

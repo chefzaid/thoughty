@@ -78,7 +78,7 @@ const article: HelpArticle = {
         'Press **Add era** or **Save changes**.',
       ],
       paragraphs: [
-        'The area’s charts show its states as bands and its life events as marks, also said in each chart’s description and under its table. A state is typed once and offered again for the next era.',
+        'The area’s charts, on its page and on your dashboards, show its states and your eras of no area (such as University) as bands and its life events as marks, also said in each chart’s description and under its table. A state is typed once and offered again for the next era.',
         'In a formula, `share("In a relationship")` is the share of each period spent in that state, from 0 to 1, from every era naming it. `round(share("In a relationship") * 12, 1)` in a yearly formula gives the months spent together each year; the current period counts as far as it has gone.',
       ],
     },

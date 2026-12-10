@@ -6,7 +6,7 @@ import { impactLabelKey, impactMark, impactTone } from './lifeTimeline';
 
 /**
  * What an area's charts show behind their lines (ADR 0029 › Life timeline, events and state spans): the area's state
- * spans as bands (In a relationship from May 2018) and its life events as marks at their day (`▼` for a breakup), and on
+ * spans and the eras of no area as bands (In a relationship from May 2018, University) and its life events as marks at their day (`▼` for a breakup), and on
  * a metric's chart the markers typed beside its values (`|`, ADR 0029 › Markers typed in a cell), placed by the days each
  * period of the chart covers.
  */
@@ -18,10 +18,15 @@ export interface LifeChartContext {
   readonly today: string;
 }
 
-/** The area's state spans and life events, for its charts. */
+/** An era's band: its state and name for an area's state span, its name for an era of no area. */
+const eraLabel = (era: LifeEra) => (era.state ? `${era.state} · ${era.name}` : era.name);
+
+/** The area's state spans, the eras of no area (school years, a stay abroad) and the area's life events, for its charts. */
 export function areaChartContext(areaId: number, eras: readonly LifeEra[], events: readonly LifeEvent[], today: string, t: TranslationFunction): LifeChartContext {
   return {
-    bands: eras.filter((era) => era.areaId === areaId && era.state).map((era) => ({ key: `era-${era.id}`, label: `${era.state} · ${era.name}`, start: era.startDate, end: era.endDate })),
+    bands: eras
+      .filter((era) => (era.areaId === areaId && era.state) || era.areaId === null)
+      .map((era) => ({ key: `era-${era.id}`, label: eraLabel(era), start: era.startDate, end: era.endDate })),
     marks: events.filter((event) => event.areaId === areaId).map((event) => ({
       key: `event-${event.id}`, label: event.title?.trim() || t('lifeEventUntitled'), date: event.date, impact: event.impact,
     })),

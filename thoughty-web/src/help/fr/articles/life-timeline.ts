@@ -78,7 +78,7 @@ const article: HelpArticle = {
         'Appuyez sur **Ajouter la période** ou **Enregistrer les modifications**.',
       ],
       paragraphs: [
-        'Les graphiques du domaine affichent ses états en bandes et ses événements de vie en marques, aussi dits dans la description de chaque graphique et sous son tableau. Un état tapé une fois est proposé de nouveau pour la période suivante.',
+        'Les graphiques du domaine, sur sa page et sur vos tableaux de bord, affichent ses états et vos périodes sans domaine (comme Université) en bandes et ses événements de vie en marques, aussi dits dans la description de chaque graphique et sous son tableau. Un état tapé une fois est proposé de nouveau pour la période suivante.',
         'Dans une formule, `share("En couple")` est la part de chaque période passée dans cet état, de 0 à 1, d’après toutes les périodes qui le nomment. `round(share("En couple") * 12, 1)` dans une formule annuelle donne les mois passés ensemble chaque année ; la période en cours compte jusqu’à aujourd’hui.',
       ],
     },
