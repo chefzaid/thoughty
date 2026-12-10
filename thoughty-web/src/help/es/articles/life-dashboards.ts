@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-dashboards',
   category: 'stats-and-moods',
   title: 'Tu vida de un vistazo: paneles y puntuaciones de los ámbitos',
-  summary: 'Puntúa cada ámbito de tu vida y tu vida en conjunto mes a mes, compara dos periodos en la rueda de la vida, reúne gráficos, puntuaciones, objetivos, hábitos y la escritura y los estados de ánimo de tu diario en paneles, y consulta la mediana, los trimestres, la media móvil y los récords de un indicador.',
+  summary: 'Puntúa cada ámbito de tu vida y tu vida en conjunto mes a mes, compara dos periodos en la rueda de la vida, reúne gráficos, puntuaciones, objetivos, hábitos y la escritura y los estados de ánimo de tu diario en paneles, descubre qué cambia a la vez en tus indicadores y tu diario, y consulta la mediana, los trimestres, la media móvil y los récords de un indicador.',
   route: '/life',
   related: ['life-tracking', 'life-goals', 'stats-overview', 'quiet-mode'],
   sections: [
@@ -45,6 +45,19 @@ const article: HelpArticle = {
         alt: 'La rueda de la vida con cuatro ámbitos: las puntuaciones de este año en línea continua y las del año pasado en discontinua, Trabajo y Salud más altos que el año pasado.',
         caption: 'Este año en la rueda de la vida, comparado con el año pasado.',
       },
+    },
+    {
+      heading: 'Descubrir qué cambia a la vez',
+      steps: [
+        'Abre **Análisis** › **Seguimiento vital** y pulsa **Correlaciones**.',
+        'En **Periodos**, elige **Meses**, **Trimestres** o **Años**.',
+        'Lee las relaciones más fuertes y pulsa **Diagrama de dispersión** junto a una para ver cada periodo como un punto.',
+        'En **Comparar**, elige un ámbito para ver sus indicadores entre sí y frente a tu estado de ánimo y los días que escribiste, o **Tu diario** para tu estado de ánimo, tu escritura y tus etiquetas más usadas. Pulsa un número para ver su diagrama de dispersión; **Mostrar como tabla** da los mismos periodos en cifras.',
+      ],
+      paragraphs: [
+        'Una correlación va de -1, cuando uno está alto mientras el otro está bajo, a 1, cuando están altos a la vez. Se lee en los periodos en que ambos tienen un valor, a partir de seis, y una relación aparece desde 0,3 en un sentido u otro. Dice que dos cosas subieron y bajaron juntas, nunca que una causara la otra.',
+        'Cuenta cada indicador con números, con sus días o semanas promediados en cada mes. Tu estado de ánimo es la media de los que anotaste; los días escritos y las palabras cuentan desde tu primera entrada, cero en un periodo sin ninguna. No se envía nada: la página lo calcula a partir de lo que ya muestra, sin IA.',
+      ],
     },
     {
       heading: 'Crear un panel',

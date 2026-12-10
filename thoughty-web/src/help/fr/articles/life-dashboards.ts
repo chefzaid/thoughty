@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-dashboards',
   category: 'stats-and-moods',
   title: 'Voir votre vie d’un coup d’œil : tableaux de bord et scores des domaines',
-  summary: 'Donnez un score à chaque domaine de votre vie et à votre vie dans son ensemble mois par mois, comparez deux périodes sur la roue de la vie, rassemblez graphiques, scores, objectifs, habitudes, l’écriture et les humeurs de votre journal sur des tableaux de bord, et lisez la médiane, les trimestres, la moyenne mobile et les records d’un indicateur.',
+  summary: 'Donnez un score à chaque domaine de votre vie et à votre vie dans son ensemble mois par mois, comparez deux périodes sur la roue de la vie, rassemblez graphiques, scores, objectifs, habitudes, l’écriture et les humeurs de votre journal sur des tableaux de bord, trouvez ce qui évolue ensemble dans vos indicateurs et votre journal, et lisez la médiane, les trimestres, la moyenne mobile et les records d’un indicateur.',
   route: '/life',
   related: ['life-tracking', 'life-goals', 'stats-overview', 'quiet-mode'],
   sections: [
@@ -45,6 +45,19 @@ const article: HelpArticle = {
         alt: 'La roue de la vie avec quatre domaines : les scores de cette année en trait plein et ceux de l’an dernier en pointillés, Travail et Santé plus hauts que l’an dernier.',
         caption: 'Cette année sur la roue de la vie, comparée à l’an dernier.',
       },
+    },
+    {
+      heading: 'Trouver ce qui évolue ensemble',
+      steps: [
+        'Ouvrez **Analyses** › **Suivi de vie** et appuyez sur **Corrélations**.',
+        'Sous **Périodes**, choisissez **Mois**, **Trimestres** ou **Années**.',
+        'Lisez les liens les plus forts, puis appuyez sur **Nuage de points** à côté de l’un d’eux pour voir chaque période en un point.',
+        'Sous **Comparer**, choisissez un domaine pour voir ses indicateurs entre eux et face à votre humeur et aux jours où vous avez écrit, ou **Votre journal** pour votre humeur, votre écriture et vos tags les plus utilisés. Appuyez sur un nombre pour son nuage de points ; **Afficher en tableau** donne les mêmes périodes en chiffres.',
+      ],
+      paragraphs: [
+        'Une corrélation va de -1, quand l’un est haut pendant que l’autre est bas, à 1, quand ils sont hauts ensemble. Elle se lit sur les périodes où les deux ont une valeur, à partir de six, et un lien apparaît dès 0,3 dans un sens ou dans l’autre. Elle dit que deux choses ont monté et baissé ensemble, jamais que l’une a causé l’autre.',
+        'Chaque indicateur chiffré compte, ses jours ou ses semaines moyennés dans chaque mois. Votre humeur est la moyenne des humeurs notées ; les jours d’écriture et les mots comptent depuis votre première entrée, zéro dans une période sans aucune. Rien n’est envoyé : la page les calcule à partir de ce qu’elle affiche déjà, sans IA.',
+      ],
     },
     {
       heading: 'Créer un tableau de bord',

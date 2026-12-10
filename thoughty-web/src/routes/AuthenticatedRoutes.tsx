@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import { Route, Routes } from 'react-router-dom';
 
 import {
-  getLifeCheckInPath, getLifeDashboardPath, getLifeGoalsPath, getLifeImportPath, getLifeOutlookPath, getLifeScoresPath, getLifeSetupPath, getLifeTimelinePath,
+  getLifeCheckInPath, getLifeCorrelationsPath, getLifeDashboardPath, getLifeGoalsPath, getLifeImportPath, getLifeOutlookPath, getLifeScoresPath, getLifeSetupPath, getLifeTimelinePath,
   getPathForView, MOVED_VIEW_PATHS,
 } from '../types';
 import DiariesRoute from './DiariesRoute';
@@ -95,6 +95,7 @@ function AuthenticatedRoutes({
       <Route path={getLifeGoalsPath()} element={<LifeRoute {...lifeRouteProps} goals />} />
       <Route path={getLifeDashboardPath()} element={<LifeRoute {...lifeRouteProps} dashboard />} />
       <Route path={getLifeScoresPath()} element={<LifeRoute {...lifeRouteProps} scores />} />
+      <Route path={getLifeCorrelationsPath()} element={<LifeRoute {...lifeRouteProps} correlations />} />
       <Route path={getLifeTimelinePath()} element={<LifeRoute {...lifeRouteProps} timeline />} />
       <Route path={getLifeOutlookPath()} element={<LifeRoute {...lifeRouteProps} outlook />} />
       <Route path={`${getPathForView('life')}/:areaId`} element={<LifeRoute {...lifeRouteProps} />} />

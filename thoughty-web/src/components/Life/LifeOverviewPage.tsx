@@ -6,7 +6,7 @@ import { useLifeEraList } from '../LifeEras/useLifeEras';
 import PageHeader from '../PageHeader/PageHeader';
 import type { LifeArea, LifeAreaDraft, LifeTemplateApplied } from '../../services/api';
 import type { TranslationFunction } from '../../types';
-import { getLifeCheckInPath, getLifeDashboardPath, getLifeGoalsPath, getLifeTimelinePath, getLifeOutlookPath, getLifeImportPath, getLifeSetupPath } from '../../types/navigation';
+import { getLifeCheckInPath, getLifeCorrelationsPath, getLifeDashboardPath, getLifeGoalsPath, getLifeTimelinePath, getLifeOutlookPath, getLifeImportPath, getLifeSetupPath } from '../../types/navigation';
 import { resolveLanguage } from '../../utils/language';
 import LifeAreaCard from './LifeAreaCard';
 import LifeAreaForm from './LifeAreaForm';
@@ -118,6 +118,11 @@ function LifeOverviewPage({ theme = 'dark', language: rawLanguage, t }: LifePage
             {active.length > 0 && (
               <Link className="life-button" to={getLifeDashboardPath()}>
                 <span className="codicon codicon-dashboard" aria-hidden="true" /> {t('lifeDashboardsOpen')}
+              </Link>
+            )}
+            {active.length > 0 && (
+              <Link className="life-button" to={getLifeCorrelationsPath()}>
+                <span className="codicon codicon-graph-scatter" aria-hidden="true" /> {t('lifeCorrelationsOpen')}
               </Link>
             )}
             {active.length > 0 && (

@@ -4,7 +4,7 @@ const article: HelpArticle = {
   id: 'life-dashboards',
   category: 'stats-and-moods',
   title: 'See your life at a glance: dashboards and area scores',
-  summary: 'Score each area of your life and your life as a whole month by month, compare any two periods on the wheel of life, gather charts, scores, goals, habits and your journal’s writing and moods on dashboards, and read a metric’s median, quarters, moving average and records.',
+  summary: 'Score each area of your life and your life as a whole month by month, compare any two periods on the wheel of life, gather charts, scores, goals, habits and your journal’s writing and moods on dashboards, find what moves together across your metrics and your journal, and read a metric’s median, quarters, moving average and records.',
   route: '/life',
   related: ['life-tracking', 'life-goals', 'stats-overview', 'quiet-mode'],
   sections: [
@@ -45,6 +45,19 @@ const article: HelpArticle = {
         alt: 'The wheel of life with four areas: this year’s scores in a solid ring and last year’s dashed, Work and Health higher than last year.',
         caption: 'This year on the wheel of life, compared with last year.',
       },
+    },
+    {
+      heading: 'Find what moves together',
+      steps: [
+        'Open **Insights** › **Life tracking** and press **Correlations**.',
+        'Under **Periods**, choose **Months**, **Quarters** or **Years**.',
+        'Read the strongest links, then press **Scatter plot** beside one to see each period as a dot.',
+        'Under **Compare**, choose an area to see its metrics against each other and against your mood and the days you wrote, or **Your journal** for your mood, your writing and your most used tags. Press a number for its scatter plot; **Show as table** gives the same periods as numbers.',
+      ],
+      paragraphs: [
+        'A correlation runs from -1, when one is high as the other is low, to 1, when they are high together. It is read over the periods where both have a value, from six of them on, and a link shows from 0.3 either way. It says that two things went up and down together, never that one caused the other.',
+        'Every metric holding numbers counts, its days or weeks averaged in each month. Your mood is the average of the moods you recorded; days written and words count from your first entry, zero in a period without any. Nothing is sent anywhere: the page works it out from what it already shows, without AI.',
+      ],
     },
     {
       heading: 'Build a dashboard',

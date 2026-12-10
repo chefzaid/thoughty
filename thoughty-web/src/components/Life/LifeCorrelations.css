@@ -1,0 +1,169 @@
+/* Life tracking's correlations (ADR 0029 › Correlations): the strongest links, the matrix and the scatter plot. */
+.life-page {
+  --life-correlation-together: #56b4e9;
+  --life-correlation-opposite: #e69f00;
+}
+
+.life-page.light {
+  --life-correlation-together: #0072b2;
+  --life-correlation-opposite: #b35900;
+}
+
+.life-correlation-links {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life-correlation-links li {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.5rem;
+  background: var(--life-surface);
+}
+
+.life-correlation-links p {
+  margin: 0;
+}
+
+.life-correlation-matrix th[scope='col'] {
+  min-width: 5rem;
+  max-width: 9rem;
+  white-space: normal;
+}
+
+/* A cell tinted by its direction, more as the link is stronger; the sign says the direction without colour */
+.life-correlation {
+  background: color-mix(in srgb, var(--life-tint) calc(var(--life-correlation) * 45%), transparent);
+}
+
+.life-correlation--together {
+  --life-tint: var(--life-correlation-together);
+}
+
+.life-correlation--opposite {
+  --life-tint: var(--life-correlation-opposite);
+}
+
+.life-correlation-self {
+  color: var(--life-muted);
+}
+
+.life-correlation-button {
+  min-width: 3.5rem;
+  min-height: 1.75rem;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.life-correlation-button:hover {
+  border-color: var(--life-border);
+}
+
+.life-correlation-button:focus-visible {
+  outline: 2px solid var(--life-focus);
+  outline-offset: 1px;
+}
+
+.life-correlation-button[aria-pressed='true'] {
+  border-color: currentColor;
+  font-weight: 600;
+}
+
+/* The scatter plot: the second series up the side, the first across, a dot per period */
+.life-scatter-body {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  grid-template-rows: 1fr auto auto;
+  gap: 0.25rem 0.5rem;
+}
+
+.life-scatter-axis {
+  color: var(--life-muted);
+  font-size: 0.8rem;
+}
+
+.life-scatter-axis--y {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.life-scatter-axis--x {
+  grid-row: 3;
+  grid-column: 3;
+  justify-self: center;
+}
+
+.life-scatter-levels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  grid-row: 1;
+  grid-column: 2;
+  margin: 0;
+  padding: 0;
+  color: var(--life-muted);
+  font-size: 0.75rem;
+  list-style: none;
+  text-align: end;
+}
+
+.life-scatter-levels--x {
+  flex-direction: row;
+  grid-row: 2;
+  grid-column: 3;
+}
+
+.life-scatter-plot {
+  position: relative;
+  grid-row: 1;
+  grid-column: 3;
+  aspect-ratio: 2 / 1;
+  min-height: 10rem;
+  border-bottom: 1px solid var(--life-border);
+  border-left: 1px solid var(--life-border);
+}
+
+.life-scatter-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.life-scatter-fit {
+  stroke: var(--life-muted);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.life-scatter-dot {
+  position: absolute;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--life-surface);
+  border-radius: 50%;
+  background: var(--life-correlation-together);
+  transform: translate(-50%, -50%);
+}
+
+body.high-contrast-mode .life-scatter-dot {
+  border-color: currentColor;
+}
+
+body.high-contrast-mode .life-correlation-button {
+  text-decoration: underline;
+}

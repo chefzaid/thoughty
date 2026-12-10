@@ -185,6 +185,7 @@ export function buildStats(entries: StatsEntry[], timeZone: string | undefined, 
   const wordsPerDay: Record<string, number> = {};
   const thoughtsPerTag: Record<string, number> = {};
   const tagsPerYear: Record<string, Record<string, number>> = {};
+  const tagsPerMonth: Record<string, Record<string, number>> = {};
 
   for (const entry of entries) {
     const year = entry.date.slice(0, 4);
@@ -196,10 +197,12 @@ export function buildStats(entries: StatsEntry[], timeZone: string | undefined, 
     const sealed = entry.capsule && !entry.capsule.openedAt;
     wordsPerDay[entry.date] = (wordsPerDay[entry.date] || 0) + (sealed ? 0 : countMockWords(entry.content));
     tagsPerYear[year] ||= {};
+    tagsPerMonth[month] ||= {};
 
     for (const tag of entry.tags) {
       thoughtsPerTag[tag] = (thoughtsPerTag[tag] || 0) + 1;
       tagsPerYear[year][tag] = (tagsPerYear[year][tag] || 0) + 1;
+      tagsPerMonth[month][tag] = (tagsPerMonth[month][tag] || 0) + 1;
     }
   }
 
@@ -222,7 +225,7 @@ export function buildStats(entries: StatsEntry[], timeZone: string | undefined, 
     wordsPerDay,
     thoughtsPerTag,
     tagsPerYear,
-    tagsPerMonth: {},
+    tagsPerMonth,
     toneMoodAnalysis: null,
     subjectAnalysis:
       entries.length > 0

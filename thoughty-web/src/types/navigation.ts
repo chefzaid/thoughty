@@ -84,7 +84,7 @@ export function getPathForView(view: ViewType): string {
  * A Life tracking area's own page, `/life/<area id>`, the templates' page, `/life/setup`, the check-in, the spreadsheet
  * import, the goals, the dashboards, the area scores, the life timeline and the year outlook (ADR 0029).
  */
-const LIFE_AREA_PATH = /^\/life\/(?:[1-9]\d*|setup|check-in|import|goals|dashboard|scores|timeline|outlook)$/;
+const LIFE_AREA_PATH = /^\/life\/(?:[1-9]\d*|setup|check-in|import|goals|dashboard|scores|correlations|timeline|outlook)$/;
 
 /** The address of a Life tracking area's page. */
 export function getLifeAreaPath(areaId: number): string {
@@ -122,6 +122,11 @@ export function getLifeDashboardPath(): string {
 /** The address of Life tracking's area scores and wheel of life, `/life/scores` (ADR 0029 › Area scores and dashboards). */
 export function getLifeScoresPath(): string {
   return `${VIEW_PATHS.life}/scores`;
+}
+
+/** The address of Life tracking's correlations, `/life/correlations` (ADR 0029 › Correlations). */
+export function getLifeCorrelationsPath(): string {
+  return `${VIEW_PATHS.life}/correlations`;
 }
 
 /** The address of Life tracking's life timeline, `/life/timeline` (ADR 0029 › Life timeline, events and state spans). */

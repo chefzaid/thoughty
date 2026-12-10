@@ -15,6 +15,7 @@ import {
   getLifeDashboardPath,
   getLifeGoalsPath,
   getLifeScoresPath,
+  getLifeCorrelationsPath,
   getLifeImportPath,
   getLifeSetupPath,
   withoutPageLanguageParam,
@@ -142,5 +143,7 @@ describe('signed-in paths', () => {
     expect(getViewForPath('/life/dashboard')).toBe('life');
     expect(getLifeScoresPath()).toBe('/life/scores');
     expect(getViewForPath('/life/scores')).toBe('life');
+    expect(getLifeCorrelationsPath()).toBe('/life/correlations');
+    expect(getViewForPath('/life/correlations')).toBe('life');
   });
 });
