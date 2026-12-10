@@ -30,6 +30,7 @@ const article: HelpArticle = {
       ],
       paragraphs: [
         'On days with past entries, one email arrives at that hour, with each entry’s title, its first lines and a link to open it. Days without past entries send nothing.',
+        'With Life tracking on, the email also lists what your logs held on this day in earlier years, and comes on a day with such items even without past entries.',
       ],
     },
   ],

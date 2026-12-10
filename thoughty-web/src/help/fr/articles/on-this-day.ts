@@ -30,6 +30,7 @@ const article: HelpArticle = {
       ],
       paragraphs: [
         'Les jours qui ont des entrées passées, un e-mail arrive à cette heure, avec le titre de chaque entrée, ses premières lignes et un lien pour l’ouvrir. Les jours sans entrées passées, rien n’est envoyé.',
+        'Avec le Suivi de vie activé, l’e-mail donne aussi ce que vos carnets contenaient ce jour-là les années passées, et arrive un jour qui en a, même sans entrée passée.',
       ],
     },
   ],

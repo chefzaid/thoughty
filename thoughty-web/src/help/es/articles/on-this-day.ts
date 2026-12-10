@@ -30,6 +30,7 @@ const article: HelpArticle = {
       ],
       paragraphs: [
         'Los días con entradas pasadas llega un correo a esa hora, con el título de cada entrada, sus primeras líneas y un enlace para abrirla. Los días sin entradas pasadas no se envía nada.',
+        'Con el Seguimiento vital activado, el correo también incluye lo que tenían tus registros este día en años anteriores, y llega un día que los tenga aunque no haya entradas pasadas.',
       ],
     },
   ],

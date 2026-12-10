@@ -23,6 +23,8 @@ describe('OnThisDayDeliveryService', () => {
   let manager: { query: jest.Mock };
   let dataSource: { transaction: jest.Mock };
   let entriesQueryService: { findOnThisDay: jest.Mock };
+  let lifeOnThisDay: { items: jest.Mock };
+  let featureFlags: { isEnabled: jest.Mock };
   let configService: { getConfig: jest.Mock };
   let emailService: { isConfigured: jest.Mock; sendRenderedEmail: jest.Mock };
   let service: OnThisDayDeliveryService;
@@ -49,12 +51,16 @@ describe('OnThisDayDeliveryService', () => {
     manager = { query: jest.fn() };
     dataSource = { transaction: jest.fn(async (work: (value: typeof manager) => unknown) => work(manager)) };
     entriesQueryService = { findOnThisDay: jest.fn().mockResolvedValue([pastEntry(11)]) };
+    lifeOnThisDay = { items: jest.fn().mockResolvedValue({ items: [] }) };
+    featureFlags = { isEnabled: jest.fn().mockResolvedValue(true) };
     configService = { getConfig: jest.fn().mockResolvedValue({ language: 'fr' }) };
     emailService = { isConfigured: jest.fn().mockReturnValue(true), sendRenderedEmail: jest.fn().mockResolvedValue(undefined) };
     const values: Record<string, string> = { FRONTEND_URL: 'https://thoughty.example.com', UNSUBSCRIBE_SECRET: secret };
     service = new OnThisDayDeliveryService(
       dataSource as never,
       entriesQueryService as never,
+      lifeOnThisDay as never,
+      featureFlags as never,
       configService as never,
       emailService as never,
       { get: jest.fn((key: string, fallback?: string) => values[key] ?? fallback) } as never,
@@ -157,4 +163,28 @@ describe('OnThisDayDeliveryService', () => {
     expect(JSON.stringify(warn.mock.calls)).not.toContain('We swam');
     warn.mockRestore();
   });
+
+  it('adds the day’s log items while Life tracking is on, and sends on a day with items alone', async () => {
+    const lisbon = { yearsAgo: 1, day: '2025-10-27', itemId: 9, title: 'Lisbon', logId: 4, logName: 'Trips', logIcon: null, areaId: 1, occurredOn: '2025-10-25', endedOn: '2025-10-29' };
+    configService.getConfig.mockResolvedValue({ language: 'en', lifeTracking: 'true' });
+    lifeOnThisDay.items.mockResolvedValue({ items: [lisbon] });
+    withBatches([row()]);
+
+    await expect(service.deliverDue(now)).resolves.toBe(1);
+    expect(lifeOnThisDay.items).toHaveBeenCalledWith(3, '2026-10-27');
+    const [, email] = emailService.sendRenderedEmail.mock.calls[0];
+    expect(email.text).toContain('In your logs\n- 1 year ago: Lisbon, Trips, October 25, 2025 to October 29, 2025');
+
+    entriesQueryService.findOnThisDay.mockResolvedValue([]);
+    withBatches([row()]);
+    await expect(service.deliverDue(now)).resolves.toBe(1);
+    expect(emailService.sendRenderedEmail.mock.calls[1][1].text).toContain('What your logs held on October 27 in years past.');
+
+    featureFlags.isEnabled.mockResolvedValue(false);
+    lifeOnThisDay.items.mockClear();
+    withBatches([row()]);
+    await expect(service.deliverDue(now)).resolves.toBe(0);
+    expect(lifeOnThisDay.items).not.toHaveBeenCalled();
+  });
 });
+

@@ -6,10 +6,11 @@ import {
   POSTGRES_SETUP_TIMEOUT_MS,
   type PostgresTestDatabase,
 } from '@/database/postgres-test-database.test-helpers';
-import { Diary, Entry, EntryRevision, OnThisDayEmail, Setting, User } from '@/database/entities';
+import { Diary, Entry, EntryRevision, LifeLogItem, OnThisDayEmail, Setting, User } from '@/database/entities';
 import type { RenderedEmail } from '@/modules/auth/services/email.service';
 import { ConfigService } from '@/modules/config';
 import { EntriesQueryService } from '@/modules/entries';
+import { LifeOnThisDayService } from '@/modules/life/life-on-this-day.service';
 import { OnThisDayDeliveryService } from './on-this-day-delivery.service';
 import { OnThisDayEmailService } from './on-this-day-email.service';
 import { createUnsubscribeToken } from './on-this-day-unsubscribe-token';
@@ -55,6 +56,8 @@ describePostgres('PostgreSQL On this day email', () => {
     delivery = new OnThisDayDeliveryService(
       dataSource,
       queries,
+      new LifeOnThisDayService(dataSource.getRepository(LifeLogItem)),
+      { isEnabled: async () => true } as never,
       new ConfigService(dataSource.getRepository(Setting)),
       emailService as never,
       nestConfig as never,

@@ -41,6 +41,6 @@ import { WritersCalendarModule } from '@/modules/writers-calendar';
   ],
   controllers: [LifeAreasController, LifeMetricsController, LifeScalesController, LifeTemplatesController, LifeLogsController, LifeLinksController, LifeGoalsController, LifeDashboardsController, LifeEventsController, LifeOutlooksController, LifeOnThisDayController],
   providers: [LifeAreasService, LifeMetricsService, LifeScalesService, LifeValuesService, LifeValueBatchService, LifeTemplatesService, LifeLogsService, LifeLogItemsService, LifeEntryLinksService, LifeAreaEntriesService, LifeCheckInService, LifeCountersService, LifeLogFeedsService, LifeCheckInReflectionsService, LifeGoalsService, LifeDashboardsService, LifeEventsService, LifeOutlooksService, LifeOnThisDayService],
-  exports: [LifeCheckInService],
+  exports: [LifeCheckInService, LifeOnThisDayService],
 })
 export class LifeModule {}
