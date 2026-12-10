@@ -58,6 +58,7 @@ import timeAndCalendar from './articles/time-and-calendar.ts';
 import leaderboard from './articles/leaderboard.ts';
 import lifeEras from './articles/life-eras.ts';
 import lifeTracking from './articles/life-tracking.ts';
+import lifeLogs from './articles/life-logs.ts';
 import lifeGoals from './articles/life-goals.ts';
 import lifeDashboards from './articles/life-dashboards.ts';
 import lifeTimeline from './articles/life-timeline.ts';
@@ -174,6 +175,7 @@ const content: HelpContent = {
     recordsAndHabits,
     yearInReview,
     lifeTracking,
+    lifeLogs,
     lifeGoals,
     lifeDashboards,
     lifeTimeline,
