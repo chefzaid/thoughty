@@ -428,6 +428,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'At the bottom of **Life tracking**, **Export** downloads everything or one area: **Values (CSV)** in a layout the spreadsheet import reads back, **Log items (CSV)**, or **Everything (JSON)** with your areas, metrics and logs. Calculated and counted values are left out, since they follow from the others.',
     'Templates are written in the app’s language when you add them. Their money metrics use $ in English and € in French and Spanish: change the unit in the metric if you use another currency.',
     'Your values follow the privacy blur, and they are in your data download.',
   ],

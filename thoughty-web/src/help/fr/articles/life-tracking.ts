@@ -428,6 +428,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'En bas du **Suivi de vie**, **Exporter** télécharge tout ou un domaine : **Valeurs (CSV)** dans une forme que l’import de tableur relit, **Éléments des carnets (CSV)**, ou **Tout (JSON)** avec vos domaines, indicateurs et carnets. Les valeurs calculées et comptées sont laissées de côté, car elles découlent des autres.',
     'Les modèles sont écrits dans la langue de l’application au moment où vous les ajoutez. Leurs indicateurs d’argent sont en € en français et en espagnol, et en $ en anglais : changez l’unité de l’indicateur si vous utilisez une autre devise.',
     'Vos valeurs suivent le floutage de confidentialité, et elles font partie du téléchargement de vos données.',
   ],

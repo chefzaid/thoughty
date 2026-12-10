@@ -428,6 +428,7 @@ const article: HelpArticle = {
     },
   ],
   tips: [
+    'Al final del **Seguimiento vital**, **Exportar** descarga todo o un ámbito: **Valores (CSV)** en una forma que la importación de hojas de cálculo vuelve a leer, **Elementos de registros (CSV)**, o **Todo (JSON)** con tus ámbitos, indicadores y registros. Los valores calculados y contados se dejan fuera, porque se derivan de los demás.',
     'Las plantillas se escriben en el idioma de la aplicación en el momento de añadirlas. Sus indicadores de dinero van en € en español y en francés, y en $ en inglés: cambia la unidad del indicador si usas otra moneda.',
     'Tus valores siguen el desenfoque de privacidad y forman parte de la descarga de tus datos.',
   ],

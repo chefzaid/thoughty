@@ -13,6 +13,7 @@ import LifeAreaForm from './LifeAreaForm';
 import { reorderWithin } from './lifeOrder';
 import LifeReorderHandle, { LifeReorderHelp } from './LifeReorder';
 import LifeScales from './LifeScales';
+import LifeExportSection from './LifeExportSection';
 import LifeSetup from './LifeSetup';
 import LifeSetupNotice from './LifeSetupNotice';
 import type { LifeSetupLocationState } from './LifeSetupPage';
@@ -206,6 +207,7 @@ function LifeOverviewPage({ theme = 'dark', language: rawLanguage, t }: LifePage
       )}
 
       {all.length > 0 && <LifeScales language={language} onReport={report} theme={theme} t={t} />}
+      {all.length > 0 && <LifeExportSection areas={all} language={language} t={t} />}
 
       <ConfirmModal
         isOpen={pendingDelete !== null}

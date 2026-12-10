@@ -879,7 +879,7 @@ After slice 16 the plan is revisited; the logs' remaining views and fields, fina
 ### Import & Export
 
 - [ ] Spreadsheet import (CSV and Excel) of existing history through the preview-first import, with column-to-metric mapping, a year × month grid read as-is (rows = years, columns = months), and CSV templates for finances, subscriptions, health logs and mood tracking. Done (slice 11): the import at `/life/import`, CSV and Excel read in the browser, year × month grids read as they are, a row per date or a value per row, each grid, column or name mapped to a metric, the grid's checks and a summary before importing, and its undo. Remaining: the CSV templates.
-- [ ] Life ERP data in the exports (CSV, JSON and Excel, per area or everything), in cloud sync and in the data download, and erased with the account. Done (slice 1): in the data download (`lifeErp`) and erased with the account; slice 6 adds each area's logs with their fields and items. Remaining: the exports and cloud sync.
+- [ ] Life ERP data in the exports (CSV, JSON and Excel, per area or everything), in cloud sync and in the data download, and erased with the account. Done (slice 1): in the data download (`lifeErp`) and erased with the account; slice 6 adds each area's logs with their fields and items. Remaining: the exports and cloud sync. Done (2026-12-10): **Export** on Life tracking's overview (`lifeExport.ts`, `LifeExportSection`), everything or one area: values as a CSV the spreadsheet import reads back (area, metric, period, value as the grids write it), log items as a CSV, and everything with its definitions as JSON. Remaining: Excel, the journal's own exports and cloud sync.
 - [ ] Import from other trackers (mood apps, habit apps, Goodreads, fitness apps).
 
 ### Integrations
