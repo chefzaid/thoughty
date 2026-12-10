@@ -33,8 +33,22 @@ function matches(state: MockAppState, metric: Metric, entry: MockEntry): boolean
     && ((metric.counterPersonIds ?? []).includes(person.id) || (person.groups ?? []).some((group) => groups.includes(group.toLowerCase()))));
 }
 
-/** A counter's counted periods (ADR 0029 › Counters): every period the writer wrote in, with how many entries match. */
+/** A mood metric's worked-out periods: every period with an entry with a mood, the average of those moods to two decimals. */
+function mockMoodValues(state: MockAppState, metric: Metric): Value[] {
+  const moods = new Map<string, number[]>();
+  for (const entry of countedEntries(state)) {
+    if (entry.mood === null || entry.mood === undefined) continue;
+    const period = periodOfDay(metric.frequency, entry.date);
+    moods.set(period, [...(moods.get(period) ?? []), entry.mood]);
+  }
+  return [...moods].map(([period, values]) => ({
+    metricId: metric.id, period, value: Math.round((values.reduce((total, value) => total + value, 0) / values.length) * 100) / 100, text: null, notApplicable: false, counted: true,
+  }));
+}
+
+/** A counter's counted periods (ADR 0029 › Counters): every period the writer wrote in, with how many entries match; a mood metric's averages. */
 export function mockCountedValues(state: MockAppState, metric: Metric): Value[] {
+  if (metric.type === 'mood') return mockMoodValues(state, metric);
   if (metric.type !== 'counter') return [];
   const counts = new Map<string, number>();
   for (const entry of countedEntries(state)) {
