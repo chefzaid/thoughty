@@ -100,9 +100,9 @@ describePostgres('Development seed on a migrated database', () => {
     // Slice 8: a counter of entries tagged friends, and an entry about a trip
     expect(Number(counts.counters)).toBe(1);
     expect(Number(counts.item_notes)).toBe(1);
-    // Slice 9: the example's five formulas with what each reads (weight and savings are read twice), and slice 14's Months together, reading no metric
-    expect(Number(counts.formulas)).toBe(6);
-    expect(Number(counts.formula_inputs)).toBe(14);
+    // Slice 9: the example's eight formulas with what each reads (weight and body fat read by four, savings twice), and slice 14's Months together, reading no metric
+    expect(Number(counts.formulas)).toBe(9);
+    expect(Number(counts.formula_inputs)).toBe(20);
     // Slice 12: the workout program's three planned metrics, a daily habit, Happiness's target and four goals
     expect(Number(counts.planned)).toBe(3);
     expect(Number(counts.habits)).toBe(1);

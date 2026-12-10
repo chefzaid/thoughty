@@ -43,9 +43,10 @@ describe('LifeLogRecordsView', () => {
   });
 
   it('asks for a number field, and says when no item has one yet', () => {
-    const { rerender } = render(<LifeLogRecordsView log={{ ...lifts, fields: [lifts.fields[0]!] }} items={items} language="en" t={t} />);
+    const { unmount } = render(<LifeLogRecordsView log={{ ...lifts, fields: [lifts.fields[0]!] }} items={items} language="en" t={t} />);
     expect(screen.getByText('Add a number, an amount or a rating field to see the log\'s records.')).toBeInTheDocument();
-    rerender(<LifeLogRecordsView log={lifts} items={[]} language="en" t={t} />);
+    unmount();
+    render(<LifeLogRecordsView log={lifts} items={[]} language="en" t={t} />);
     expect(screen.getByText('No item has a day and a Load yet.')).toBeInTheDocument();
   });
 });

@@ -31,7 +31,7 @@ describeContract('life-template-files', (context) => {
     await call('POST /api/life/templates/undo', { as: bob, json: { areaIds, subAreaIds, metricIds, scaleIds, logIds }, status: 200 });
 
     await call('POST /api/life/templates/file', { as: bob, json: { ...file, format: 'other' }, status: 400, code: 'VALIDATION_FAILED' });
-    await call('POST /api/life/templates/file', { as: bob, json: { ...file, areas: [{ ...file.areas[0], metrics: [{ name: 'Bad', type: 'formula', frequency: 'month', formula: '[Nowhere] + 1' }] }] }, status: 400 });
+    await call('POST /api/life/templates/file', { as: bob, json: { ...file, areas: [{ ...file.areas[0], metrics: [{ name: 'Bad', type: 'formula', frequency: 'month', formula: '[Nowhere] + 1' }] }] }, status: 400, code: 'LIFE_FORMULA_INVALID' });
   });
 
   it('adds a ready-made log to an area in the language asked, once', async () => {
