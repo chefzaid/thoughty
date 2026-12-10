@@ -9,6 +9,28 @@ import { valueOf } from './lifeLogs';
 
 /** The fields a record can be the best of: those holding numbers. */
 export const recordFields = (fields: readonly LifeLogField[]) => fields.filter((field) => ['number', 'money', 'rating'].includes(field.type));
+/** The number fields a volume multiplies (sets × reps × load), when a log has two or more of them. */
+export const volumeFields = (fields: readonly LifeLogField[]) => {
+  const numbers = fields.filter((field) => field.type === 'number');
+  return numbers.length >= 2 ? numbers : [];
+};
+
+/** How a record reads an item's number: one field's value, or the product of several (a volume). */
+export type RecordReader = (item: LifeLogItem) => number | null;
+
+export const fieldReader = (field: LifeLogField): RecordReader => (item) => valueOf(item, field.id)?.value ?? null;
+
+/** The product of the fields' values, or null when one is missing. */
+export const productReader = (fields: readonly LifeLogField[]): RecordReader => (item) => {
+  let product = 1;
+  for (const field of fields) {
+    const value = valueOf(item, field.id)?.value;
+    if (value == null) return null;
+    product *= value;
+  }
+  return product;
+};
+
 /** The fields records can be kept for each of: words and choices. */
 export const recordGroupFields = (fields: readonly LifeLogField[]) => fields.filter((field) => field.type === 'text' || field.type === 'choice');
 
@@ -38,14 +60,14 @@ const groupOf = (item: LifeLogItem, field: LifeLogField | null): { key: string; 
 };
 
 /**
- * The records of `field` for each kind of `by` (or the whole log when null), those with the most items first, then by
+ * The records of what `read` reads (a field, or a volume) for each kind of `by` (or the whole log when null), those with the most items first, then by
  * name. An item counts once it has a day and the field's value; the best is the highest (the earliest of equal ones),
  * the latest the one of the latest day.
  */
-export function logRecords(items: readonly LifeLogItem[], field: LifeLogField, by: LifeLogField | null): LifeLogRecord[] {
+export function logRecords(items: readonly LifeLogItem[], read: RecordReader, by: LifeLogField | null): LifeLogRecord[] {
   const dated = items
     .flatMap((item) => {
-      const value = valueOf(item, field.id)?.value;
+      const value = read(item);
       const group = groupOf(item, by);
       return item.occurredOn && value != null && group ? [{ item, value, group, day: item.occurredOn }] : [];
     })

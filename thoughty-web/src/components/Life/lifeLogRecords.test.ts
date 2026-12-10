@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { LifeLogField, LifeLogItem } from '../../services/api';
-import { logRecords, recordFields, recordGroupFields } from './lifeLogRecords';
+import { fieldReader, logRecords, productReader, recordFields, recordGroupFields, volumeFields } from './lifeLogRecords';
 
 const exercise = { id: 1, name: 'Exercise', type: 'text', labels: [] } as unknown as LifeLogField;
 const muscle = { id: 2, name: 'Muscle group', type: 'choice', labels: [{ value: 1, label: 'Legs' }, { value: 2, label: 'Chest' }] } as unknown as LifeLogField;
@@ -25,7 +25,7 @@ const items = [
 
 describe('a log’s records', () => {
   it('keeps the best, the latest and the change of each kind, the most items first, words matched whatever the case', () => {
-    const records = logRecords(items, load, exercise);
+    const records = logRecords(items, fieldReader(load), exercise);
     expect(records.map(({ name, best, latest, change, average, count }) => [name, best.value, best.item.id, latest.value, latest.item.id, change, average, count])).toEqual([
       ['Squat', 105, 4, 100, 6, 10, 98.33, 3],
       ['Bench press', 70, 5, 70, 5, 0, 70, 1],
@@ -33,9 +33,18 @@ describe('a log’s records', () => {
   });
 
   it('keeps them by a choice, or for the whole log, and finds the fields they can use', () => {
-    expect(logRecords(items, load, muscle).map(({ name, count }) => [name, count])).toEqual([['Legs', 3], ['Chest', 1]]);
-    expect(logRecords(items, load, null).map(({ name, best, count }) => [name, best.value, count])).toEqual([[null, 105, 4]]);
+    expect(logRecords(items, fieldReader(load), muscle).map(({ name, count }) => [name, count])).toEqual([['Legs', 3], ['Chest', 1]]);
+    expect(logRecords(items, fieldReader(load), null).map(({ name, best, count }) => [name, best.value, count])).toEqual([[null, 105, 4]]);
     expect(recordFields([exercise, muscle, load]).map((field) => field.id)).toEqual([5]);
     expect(recordGroupFields([exercise, muscle, load]).map((field) => field.id)).toEqual([1, 2]);
+  });
+
+  it('multiplies two or more number fields into a volume, an item missing one left out', () => {
+    const reps = { id: 6, name: 'Reps', type: 'number', unit: null, labels: [] } as unknown as LifeLogField;
+    const withReps = (each: LifeLogItem, count: number | null) => ({ ...each, values: [...each.values, ...(count === null ? [] : [{ fieldId: 6, value: count, text: null, date: null }])] }) as LifeLogItem;
+    const sets = [withReps(items[0]!, 5), withReps(items[2]!, 3), withReps(items[3]!, null)];
+    expect(volumeFields([exercise, load])).toEqual([]);
+    expect(volumeFields([exercise, reps, load]).map((field) => field.id)).toEqual([6, 5]);
+    expect(logRecords(sets, productReader([reps, load]), exercise).map(({ best, latest, count }) => [best.value, latest.value, count])).toEqual([[500, 500, 2]]);
   });
 });

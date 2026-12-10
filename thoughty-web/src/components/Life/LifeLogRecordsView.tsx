@@ -4,7 +4,7 @@ import type { LifeLog, LifeLogField, LifeLogItem } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { lifeWords } from './lifeCells';
 import { formatLifeDay } from './lifeDates';
-import { logRecords, recordFields, recordGroupFields } from './lifeLogRecords';
+import { fieldReader, logRecords, productReader, recordFields, recordGroupFields, volumeFields } from './lifeLogRecords';
 import { fieldValueText } from './lifeLogs';
 import type { Language } from '../../utils/translations';
 
@@ -25,24 +25,32 @@ function LifeLogRecordsView({ log, items, language, t }: LifeLogRecordsViewProps
   const id = useId();
   const numbers = recordFields(log.fields);
   const kinds = recordGroupFields(log.fields);
-  const [fieldId, setFieldId] = useState(() => numbers.at(-1)?.id ?? null);
+  const multiplied = volumeFields(log.fields);
+  const [chosen, setChosen] = useState(() => String(numbers.at(-1)?.id ?? ''));
   const [byId, setById] = useState(() => kinds[0]?.id ?? null);
-  const field = numbers.find((each) => each.id === fieldId) ?? numbers[0];
+  const field = numbers.find((each) => String(each.id) === chosen) ?? numbers[0];
   if (!field) return <p className="life-empty">{t('lifeLogRecordsNoField')}</p>;
+  const volume = chosen === 'volume' && multiplied.length > 0;
+  const volumeName = t('lifeLogRecordsVolume', { fields: multiplied.map((each) => each.name).join(' × ') });
   const by = kinds.find((each) => each.id === byId) ?? null;
-  const records = logRecords(items, field, by);
+  const records = logRecords(items, volume ? productReader(multiplied) : fieldReader(field), by);
   const words = lifeWords(t);
-  const valueText = (value: number) => fieldValueText(field, { fieldId: field.id, value, text: null, date: null }, words, language);
+  // A volume is written as a number, with the unit of the one field that has one (kg for sets × reps × load)
+  const units = multiplied.flatMap((each) => (each.unit ? [each.unit] : []));
+  const shownField = volume ? { ...field, type: 'number' as const, unit: units.length === 1 ? units[0]! : null } : field;
+  const valueText = (value: number) => fieldValueText(shownField, { fieldId: field.id, value, text: null, date: null }, words, language);
   const changeText = (change: number) => (change > 0 ? `+${valueText(change)}` : valueText(change));
-  const caption = by ? t('lifeLogRecordsOfEach', { field: field.name, by: by.name }) : t('lifeLogRecordsOf', { field: field.name });
+  const name = volume ? volumeName : field.name;
+  const caption = by ? t('lifeLogRecordsOfEach', { field: name, by: by.name }) : t('lifeLogRecordsOf', { field: name });
 
   return (
     <div className="life-log-records">
       <div className="life-log-toolbar">
         <label className="life-field" htmlFor={`${id}-field`}>
           <span>{t('lifeLogRecordsBestOf')}</span>
-          <select id={`${id}-field`} className="life-input" value={field.id} onChange={(event) => setFieldId(Number(event.target.value))}>
-            {numbers.map((each: LifeLogField) => <option key={each.id} value={each.id}>{each.name}</option>)}
+          <select id={`${id}-field`} className="life-input" value={volume ? 'volume' : String(field.id)} onChange={(event) => setChosen(event.target.value)}>
+            {numbers.map((each: LifeLogField) => <option key={each.id} value={String(each.id)}>{each.name}</option>)}
+            {multiplied.length > 0 && <option value="volume">{volumeName}</option>}
           </select>
         </label>
         {kinds.length > 0 && (
@@ -56,7 +64,7 @@ function LifeLogRecordsView({ log, items, language, t }: LifeLogRecordsViewProps
         )}
       </div>
       {records.length === 0 ? (
-        <p className="life-empty">{t('lifeLogRecordsNone', { field: field.name })}</p>
+        <p className="life-empty">{t('lifeLogRecordsNone', { field: name })}</p>
       ) : (
         <table className="life-grid life-log-table">
           <caption className="sr-only">{caption}</caption>

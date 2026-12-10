@@ -37,6 +37,9 @@ describe('LifeLogRecordsView', () => {
     expect(within(screen.getByRole('table', { name: 'Records of Reps for each Exercise' })).getByRole('row', { name: /Squat/ })).toHaveTextContent('-3');
     await user.selectOptions(screen.getByLabelText('For each'), 'The whole log');
     expect(screen.getByRole('table', { name: 'Records of Reps' })).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Best of'), 'Volume (Reps × Load)');
+    const volume = screen.getByRole('table', { name: 'Records of Volume (Reps × Load)' });
+    expect(within(volume).getAllByRole('row')[1]).toHaveTextContent('720 kg · January 1, 2026');
   });
 
   it('asks for a number field, and says when no item has one yet', () => {
