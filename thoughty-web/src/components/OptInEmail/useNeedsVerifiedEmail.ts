@@ -1,4 +1,4 @@
-import { useOptionalAuthUser } from '../../contexts/AuthContext';
+import { useOptionalAuthUser } from '../../contexts/authUser';
 
 /**
  * Whether the writer must verify (or first give) an email address before emails can reach them: the only reason an

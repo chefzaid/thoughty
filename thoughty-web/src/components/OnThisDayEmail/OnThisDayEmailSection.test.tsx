@@ -11,7 +11,7 @@ import OnThisDayEmailSection from './OnThisDayEmailSection';
 const service = vi.hoisted(() => ({ get: vi.fn(), save: vi.fn() }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service }));
 const writer = vi.hoisted(() => ({ current: null as { emailVerified: boolean } | null }));
-vi.mock('../../contexts/AuthContext', () => ({ useOptionalAuthUser: () => writer.current }));
+vi.mock('../../contexts/authUser', () => ({ useOptionalAuthUser: () => writer.current }));
 vi.mock('../../utils/timeZone', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../utils/timeZone')>()),
   writersTimeZone: () => 'Europe/Paris',
