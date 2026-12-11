@@ -35,8 +35,10 @@ spec:
                 name: thoughty-database
             - secretRef:
                 name: thoughty-app
+            # The platform's mail account (thoughty-mail), once the platform lets Thoughty read it
             - secretRef:
                 name: thoughty-mail
+                optional: true
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
