@@ -63,6 +63,10 @@ export class BooksController {
   private sendBookFile(res: Response, bookFile: Awaited<ReturnType<BooksService['export']>>): void {
     res.setHeader('Content-Type', bookFile.contentType);
     res.setHeader('Content-Disposition', `attachment; filename="${bookFile.filename}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (bookFile.contentType.includes('text/html')) {
+      res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+    }
     res.send(bookFile.content);
   }
 

@@ -106,6 +106,7 @@ sync_username="${SYNC_USERNAME:-$REPOSITORY_NAME-sync}"
 sync_user_name="$REPOSITORY_NAME repository sync"
 [[ "$sync_username" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$ ]] || fail "SYNC_USERNAME is not a GitLab username"
 gitlab_host="${GITLAB_URL#https://}"
+gitlab_host="${gitlab_host#http://}"
 gitlab_host="${gitlab_host%%/*}"
 gitlab_api GET "users?username=$(jq -rn --arg value "$sync_username" '$value|@uri')" > "$work_dir/sync-user.json"
 sync_user_id="$(jq -r '.[0].id // empty' "$work_dir/sync-user.json")"
@@ -255,7 +256,10 @@ else
   gitlab_api PUT "projects/$project_id/hooks/$hook_id" "${webhook_args[@]}" >/dev/null
 fi
 
-gitlab_api PUT "projects/$project_id/hooks/$hook_id/custom_headers/Authorization"   --form-string "value=Bearer $GITHUB_ADMIN_TOKEN" >/dev/null
+GITHUB_ADMIN_TOKEN="$GITHUB_ADMIN_TOKEN" jq -n '{value:("Bearer " + $ENV.GITHUB_ADMIN_TOKEN)}' \
+  > "$work_dir/webhook-auth.json"
+gitlab_api PUT "projects/$project_id/hooks/$hook_id/custom_headers/Authorization" \
+  --header 'Content-Type: application/json' --data-binary "@$work_dir/webhook-auth.json" >/dev/null
 gitlab_api PUT "projects/$project_id/hooks/$hook_id/custom_headers/Accept"   --form-string 'value=application/vnd.github+json' >/dev/null
 gitlab_api PUT "projects/$project_id/hooks/$hook_id/custom_headers/X-GitHub-Api-Version"   --form-string 'value=2022-11-28' >/dev/null
 

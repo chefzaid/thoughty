@@ -45,7 +45,15 @@ describe('DiariesService', () => {
       update: jest.fn(),
       count: jest.fn().mockResolvedValue(0),
       query: jest.fn().mockResolvedValue([]),
-      manager: { transaction: jest.fn(async (work: (manager: unknown) => unknown) => work({ query: jest.fn().mockResolvedValue([]) })) },
+      manager: {
+        transaction: jest.fn(async (work: (manager: unknown) => unknown) =>
+          work({
+            query: jest.fn().mockResolvedValue([]),
+            update: (_entity: unknown, criteria: unknown, partial: unknown) => diaryRepository.update(criteria, partial),
+            save: (_entity: unknown, value: unknown) => diaryRepository.save(value),
+          }),
+        ),
+      },
     };
 
     diaryEntryTransferService = {

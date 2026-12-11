@@ -24,10 +24,15 @@ export async function verifyCloudOwnership(): Promise<void> {
 }
 
 // Each scheduled operation has its own cancellation context. Manual API calls
-// retain their existing behavior; cancelling one worker never cancels another.
+// retain their existing behavior with a bounded request timeout; cancelling one worker never cancels another.
 export async function cloudFetch(input: Parameters<typeof fetch>[0], init?: RequestInit): Promise<Response> {
   const operation = operations.getStore();
-  if (!operation) return reachProvider(input, init, init?.signal ?? undefined);
+  if (!operation) {
+    const signal = init?.signal
+      ? AbortSignal.any([init.signal, AbortSignal.timeout(60_000)])
+      : AbortSignal.timeout(60_000);
+    return reachProvider(input, { ...init, signal }, init?.signal ?? undefined);
+  }
   await verifyCloudOwnership();
   const signal = AbortSignal.any([operation.signal, AbortSignal.timeout(60_000), ...(init?.signal ? [init.signal] : [])]);
   return reachProvider(input, { ...init, signal }, operation.signal);

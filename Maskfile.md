@@ -273,15 +273,21 @@ echo ""
 
 # Wait for Postgres to be ready
 echo -e "${CYAN}→${NC} Waiting for database to be ready..."
-for i in $(seq 1 30); do
+DB_READY=false
+for _ in $(seq 1 30); do
   if (cd thoughty-server && npx ts-node -r tsconfig-paths/register -e "
     const { query, closeDatabase } = require('./scripts/lib/db');
     (async () => { try { await query('SELECT 1'); await closeDatabase(); process.exit(0); } catch { await closeDatabase().catch(()=>{}); process.exit(1); } })();
   " 2>/dev/null); then
+    DB_READY=true
     break
   fi
   sleep 1
 done
+if [ "$DB_READY" != "true" ]; then
+  echo -e "${RED}✖${NC} Database did not become ready within 30 seconds" >&2
+  exit 1
+fi
 echo -e "${GREEN}✔${NC} Database is ready"
 echo ""
 
@@ -571,8 +577,11 @@ if [ "$fix" == "true" ]; then
 fi
 
 echo -e "${CYAN}▸ LINTING SERVER${NC}"
-cd thoughty-server && npm run lint $FIX_FLAG
-cd ..
+if [ -n "$FIX_FLAG" ]; then
+  (cd thoughty-server && npm run lint -- "$FIX_FLAG")
+else
+  (cd thoughty-server && npm run lint)
+fi
 
 echo ""
 echo -e "${CYAN}▸ LINTING CLIENT${NC}"
@@ -597,7 +606,7 @@ if ($env:fix -eq "true") {
 
 Write-Host "`n▸ LINTING SERVER" -ForegroundColor Cyan
 Set-Location thoughty-server
-npm.cmd run lint $FIX_FLAG
+if ($FIX_FLAG) { npm.cmd run lint -- $FIX_FLAG } else { npm.cmd run lint }
 Set-Location ..
 
 Write-Host "`n▸ LINTING CLIENT" -ForegroundColor Cyan

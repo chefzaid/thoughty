@@ -68,7 +68,7 @@ describe('search engine files', () => {
       expect(crawlable(robots, path), path).toBe(true);
     }
     for (const path of ['/api/entries', '/journal?diary=all', '/feed', '/memoir', '/memoir/simple', '/profile', '/login', '/register',
-      '/reset-password?token=x', '/complete-sign-up', '/verify-email', '/unsubscribe', '/share-target?text=x', '/recycle-bin']) {
+      '/reset-password?token=x', '/complete-sign-up', '/verify-email', '/unsubscribe', '/cloud-callback', '/moderation', '/share-target?text=x', '/recycle-bin']) {
       expect(crawlable(robots, path), path).toBe(false);
     }
   });

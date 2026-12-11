@@ -11,6 +11,13 @@ const DROPBOX_API = 'https://api.dropboxapi.com/2';
 const DROPBOX_CONTENT_API = 'https://content.dropboxapi.com/2';
 const APP_FOLDER_PATH = '/Thoughty';
 
+/** Encodes a Dropbox-API-Arg JSON header so non-ASCII characters become ASCII `\uXXXX` escapes. */
+function encodeDropboxApiArg(arg: Record<string, unknown>): string {
+  return JSON.stringify(arg).replaceAll(/[\u007f-\uffff]/g, (char) =>
+    `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  );
+}
+
 @Injectable()
 export class DropboxProvider implements CloudProvider {
   private readonly logger = new Logger(DropboxProvider.name);
@@ -158,7 +165,7 @@ export class DropboxProvider implements CloudProvider {
       headers: {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/octet-stream',
-        'Dropbox-API-Arg': JSON.stringify({
+        'Dropbox-API-Arg': encodeDropboxApiArg({
           path: filePath,
           mode: 'overwrite',
           autorename: false,
@@ -188,7 +195,7 @@ export class DropboxProvider implements CloudProvider {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${accessToken}`,
-        'Dropbox-API-Arg': JSON.stringify({ path: fileId }),
+        'Dropbox-API-Arg': encodeDropboxApiArg({ path: fileId }),
       },
     });
 

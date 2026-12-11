@@ -71,6 +71,8 @@ export function buildRobotsTxt(origin: string): string {
     '/api/',
     ...Object.values(VIEW_PATHS),
     ...UNLISTED_PUBLIC_VIEWS.map((view) => PUBLIC_VIEW_PATHS[view]),
+    '/cloud-callback',
+    '/moderation',
     '/share-target',
   ];
   return [

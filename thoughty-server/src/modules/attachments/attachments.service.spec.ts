@@ -151,6 +151,14 @@ describe('AttachmentsService', () => {
       entryRepository.findOne.mockResolvedValue(null);
       await expect(service.upload(1, mockFile, 999)).rejects.toThrow(NotFoundException);
     });
+
+    it('refuses uploading to a locked or sealed entry', async () => {
+      entryRepository.findOne.mockResolvedValueOnce({ id: 10, userId: 1, isLocked: true, sealedUntil: null });
+      await expectApiError(service.upload(1, mockFile, 10), ContentLockedException, 'CONTENT_LOCKED');
+
+      entryRepository.findOne.mockResolvedValueOnce({ id: 10, userId: 1, isLocked: false, sealedUntil: new Date('2030-01-01T08:00:00Z') });
+      await expect(service.upload(1, mockFile, 10)).rejects.toMatchObject({ response: { code: 'ENTRY_SEALED' } });
+    });
   });
 
   describe('getOwnedAttachment', () => {
@@ -204,6 +212,18 @@ describe('AttachmentsService', () => {
       attachmentRepository.findOne.mockResolvedValue(mockAttachment);
       entryRepository.findOne.mockResolvedValue(null);
       await expect(service.linkToEntry(1, 1, 999)).rejects.toThrow(NotFoundException);
+    });
+
+    it('refuses re-linking from or into a locked or sealed entry', async () => {
+      attachmentRepository.findOne.mockResolvedValueOnce({
+        ...mockAttachment,
+        entry: { userId: 1, isLocked: true, sealedUntil: null },
+      });
+      await expectApiError(service.linkToEntry(1, 1, 20), ContentLockedException, 'CONTENT_LOCKED');
+
+      attachmentRepository.findOne.mockResolvedValueOnce({ ...mockAttachment, entryId: null, entry: null });
+      entryRepository.findOne.mockResolvedValueOnce({ id: 20, userId: 1, isLocked: true, sealedUntil: null });
+      await expectApiError(service.linkToEntry(1, 1, 20), ContentLockedException, 'CONTENT_LOCKED');
     });
   });
 
@@ -401,6 +421,22 @@ describe('AttachmentsService', () => {
     it('throws NotFoundException when attachment not found', async () => {
       attachmentRepository.findOne.mockResolvedValue(null);
       await expect(service.delete(1, 999)).rejects.toThrow(NotFoundException);
+    });
+
+    it('refuses deleting an attachment on a locked or sealed entry', async () => {
+      attachmentRepository.findOne.mockResolvedValueOnce({
+        ...mockAttachment,
+        entry: { userId: 1, isLocked: true, sealedUntil: null },
+      });
+      await expectApiError(service.delete(1, 1), ContentLockedException, 'CONTENT_LOCKED');
+      expect(attachmentRepository.remove).not.toHaveBeenCalled();
+
+      attachmentRepository.findOne.mockResolvedValueOnce({
+        ...mockAttachment,
+        entry: { userId: 1, isLocked: false, sealedUntil: new Date('2030-01-01T08:00:00Z') },
+      });
+      await expect(service.delete(1, 1)).rejects.toMatchObject({ response: { code: 'ENTRY_SEALED' } });
+      expect(attachmentRepository.remove).not.toHaveBeenCalled();
     });
   });
 

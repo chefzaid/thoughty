@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { buildAuthHeaders, safeJsonParse } from '../services/api/base';
+import { buildAuthHeaders, isApiUrl, safeJsonParse } from '../services/api/base';
 import { setContentUnlockToken } from '../services/api/contentUnlockToken';
 import { API_BASE } from './authRequests';
 import type { TokenResponse, User } from './authTypes';
@@ -362,12 +362,12 @@ export function useAuthSession() {
       const accessToken = getAccessToken();
 
       const makeRequest = async (token: string | null): Promise<Response> =>
-        fetch(url, { ...options, headers: buildAuthHeaders(options, token) });
+        fetch(url, { ...options, headers: buildAuthHeaders(options, token, url) });
 
       let response = await makeRequest(accessToken);
 
       // An expired token is refreshed, for a request sent in a session that is still on
-      if (response.status === 401 && accessToken !== null && epoch === sessionEpochRef.current) {
+      if (response.status === 401 && accessToken !== null && isApiUrl(url) && epoch === sessionEpochRef.current) {
         const { token, retryInMs } = await refreshSession();
         if (token) {
           response = await makeRequest(token);

@@ -107,8 +107,14 @@ describePostgres('Real-time public entries on PostgreSQL', () => {
     realtime = await startRealtimeOnPostgres(database);
   }, POSTGRES_SETUP_TIMEOUT_MS);
 
-  afterEach(() => {
-    for (const socket of opened.splice(0)) socket.socket.close();
+  afterEach(async () => {
+    await Promise.all(
+      opened.splice(0).map((socket) => {
+        socket.socket.close();
+        return socket.closed;
+      }),
+    );
+    await realtime?.gateway.whenIdle();
   });
 
   afterAll(async () => {
@@ -164,7 +170,10 @@ describePostgres('Real-time public entries on PostgreSQL', () => {
         throw new Error('rolled back');
       }),
     ).rejects.toThrow('rolled back');
-    // A marker after it: had the rolled-back event been sent, it would have come first
+    // A barrier after it: had the rolled-back event been sent, it would have arrived before the second marker
+    await notifyRealtime(dataSource, activityFor(ids.bob, ids.alice));
+    expect(await nextEvent(bob)).toEqual({ type: 'activity' });
+    await realtime.gateway.whenIdle();
     await notifyRealtime(dataSource, activityFor(ids.bob, ids.alice));
     expect(await nextEvent(bob)).toEqual({ type: 'activity' });
 
@@ -172,7 +181,7 @@ describePostgres('Real-time public entries on PostgreSQL', () => {
 
     // Not even who published
     expect(await nextEvent(bob)).toEqual({ type: 'feed' });
-    expect(bob.messages).toHaveLength(2);
+    expect(bob.messages).toHaveLength(3);
     for (const other of [carol, dave, erin]) expect(other.messages).toEqual([]);
   });
 

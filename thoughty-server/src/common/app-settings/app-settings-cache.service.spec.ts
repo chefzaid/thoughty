@@ -64,4 +64,23 @@ describe('AppSettingsCacheService', () => {
     await expect(cache.get('a')).resolves.toBe('1');
     expect(find).toHaveBeenCalledTimes(3);
   });
+
+  it('does not cache stale rows when invalidated during an in-flight load', async () => {
+    let resolveStale: (rows: unknown[]) => void = () => undefined;
+    const find = jest
+      .fn()
+      .mockImplementationOnce(() => new Promise((resolve) => (resolveStale = resolve)))
+      .mockResolvedValueOnce([{ key: 'maintenance', value: '{"enabled":true}' }]);
+    const cache = new AppSettingsCacheService({ find });
+
+    const staleRead = cache.get('maintenance');
+    cache.invalidate();
+    const freshRead = cache.get('maintenance');
+    resolveStale([{ key: 'maintenance', value: '{"enabled":false}' }]);
+
+    await expect(staleRead).resolves.toBe('{"enabled":false}');
+    await expect(freshRead).resolves.toBe('{"enabled":true}');
+    await expect(cache.get('maintenance')).resolves.toBe('{"enabled":true}');
+    expect(find).toHaveBeenCalledTimes(2);
+  });
 });

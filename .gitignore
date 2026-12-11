@@ -39,6 +39,7 @@ logs/
 # Testing
 coverage/
 .nyc_output/
+playwright-report/
 test-results/
 
 # CI-generated reports and release staging

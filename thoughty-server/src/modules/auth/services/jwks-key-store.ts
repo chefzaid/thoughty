@@ -6,13 +6,17 @@ export interface SigningJwk extends crypto.JsonWebKey {
 }
 
 const JWKS_CACHE_TTL_MS = 5 * 60 * 1_000;
+const JWKS_REFETCH_COOLDOWN_MS = 30 * 1_000;
 
 /**
  * Fetches and caches an identity provider's JSON Web Key Set. An unknown key id triggers one
- * refetch, so a provider's key rotation is picked up before the cache expires.
+ * refetch (bounded by a cooldown so forged key ids cannot hammer the provider), so a provider's
+ * key rotation is picked up before the cache expires.
  */
 export class JwksKeyStore {
   private cache: { expiresAt: number; keys: SigningJwk[] } | null = null;
+  private inFlight: Promise<void> | null = null;
+  private lastFetchedAt = 0;
 
   constructor(
     private readonly label: string,
@@ -33,7 +37,7 @@ export class JwksKeyStore {
       await this.refresh();
     }
     let signingKey = this.findKey(keyId);
-    if (!signingKey) {
+    if (!signingKey && Date.now() - this.lastFetchedAt >= JWKS_REFETCH_COOLDOWN_MS) {
       await this.refresh();
       signingKey = this.findKey(keyId);
     }
@@ -50,6 +54,13 @@ export class JwksKeyStore {
   }
 
   async refresh(): Promise<void> {
+    this.inFlight ??= this.fetchKeys().finally(() => {
+      this.inFlight = null;
+    });
+    return this.inFlight;
+  }
+
+  private async fetchKeys(): Promise<void> {
     const response = await fetch(this.jwksUri, {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(5_000),
@@ -61,9 +72,11 @@ export class JwksKeyStore {
     if (!Array.isArray(body.keys) || body.keys.length === 0) {
       throw new Error(`${this.label} JWKS response has no keys`);
     }
+    const now = Date.now();
+    this.lastFetchedAt = now;
     this.cache = {
       keys: body.keys,
-      expiresAt: Date.now() + JWKS_CACHE_TTL_MS,
+      expiresAt: now + JWKS_CACHE_TTL_MS,
     };
   }
 }

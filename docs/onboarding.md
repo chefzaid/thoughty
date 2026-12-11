@@ -8,7 +8,7 @@ The platform reads [`infra/onboarding.json`](../infra/onboarding.json). It never
 
 - a public subdomain (default `thoughty`; `@` selects the zone apex);
 - GitLab, registry, ingress/TLS, shared-service, and authentication settings, applied as text replacements in the listed files;
-- a registry pull credential and the Vault paths `apps/thoughty/database`, `apps/thoughty/app`, and `apps/thoughty/backup`;
+- a registry pull credential, the PostgreSQL provisioning login (`apps/thoughty/postgres-admin` / `thoughty_provisioner`), and the Vault paths `apps/thoughty/database`, `apps/thoughty/app`, `apps/thoughty/unleash`, and `apps/thoughty/backup` (plus `apps/thoughty/prod/mail` provisioned by platform mail onboarding);
 - the DNS record for the app host (see [Public DNS](deployment.md#public-dns));
 - a first pipeline, then readiness of the API, web, and worker Deployments.
 
@@ -16,7 +16,7 @@ The chosen settings are committed to `infra/onboarding-values.json` with the ren
 
 ## Secrets and features
 
-The platform generates the database password, `JWT_SECRET`, `REFRESH_SECRET`, `TWO_FACTOR_SECRET`, `UNSUBSCRIBE_SECRET`, and `CONFIG_ENCRYPTION_SECRET` when missing, and keeps existing values. Secrets stay in Vault, never in the settings file. S3, AI, cloud-provider, SMTP, and backup fields start empty. Onboarding does not provision attachment storage, and the backup CronJob stays suspended. Authentication uses the shared OAuth2 Proxy client; no Thoughty Keycloak client is created. See [Configuration and Secrets](deployment.md#configuration-and-secrets).
+The platform generates the database password, `JWT_SECRET`, `REFRESH_SECRET`, `TWO_FACTOR_SECRET`, `UNSUBSCRIBE_SECRET`, `CONFIG_ENCRYPTION_SECRET`, and Unleash's `DATABASE_PASSWORD` and `UNLEASH_DEFAULT_ADMIN_PASSWORD` when missing, and keeps existing values. Secrets stay in Vault, never in the settings file. S3, AI, cloud-provider, SMTP, and backup fields start empty. Onboarding does not provision attachment storage, and the backup CronJob stays suspended. Authentication uses the shared OAuth2 Proxy client; no Thoughty Keycloak client is created. See [Configuration and Secrets](deployment.md#configuration-and-secrets).
 
 ## First pipeline
 

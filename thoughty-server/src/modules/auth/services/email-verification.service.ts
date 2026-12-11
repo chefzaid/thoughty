@@ -11,7 +11,7 @@ import { isPlaceholderEmail } from '@/common/utils/placeholder-email.util';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as crypto from 'node:crypto';
-import { MoreThan, Repository } from 'typeorm';
+import { IsNull, MoreThan, Repository } from 'typeorm';
 import { Setting, User } from '@/database/entities';
 import { EmailService } from './email.service';
 import { findAccountLanguage } from './account-language';
@@ -99,6 +99,7 @@ export class EmailVerificationService {
       where: {
         emailVerificationToken: hashToken(token),
         emailVerificationTokenExpires: MoreThan(new Date()),
+        deletedAt: IsNull(),
       },
     });
 

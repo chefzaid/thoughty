@@ -37,4 +37,20 @@ describe('Keycloak sign-in', () => {
 
         expect(takeKeycloakSsoPreferencesQuery()).toBe(query);
     });
+
+    it('falls back safely when sessionStorage throws', () => {
+        vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+            throw new Error('blocked');
+        });
+        vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+            throw new Error('blocked');
+        });
+        vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+            throw new Error('blocked');
+        });
+
+        expect(hasPendingKeycloakSsoAttempt()).toBe(false);
+        expect(takeKeycloakSsoPreferencesQuery()).toBe('');
+        vi.restoreAllMocks();
+    });
 });

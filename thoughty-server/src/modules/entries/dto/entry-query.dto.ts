@@ -61,9 +61,10 @@ export class EntryFilterQueryDto {
   @Matches(/^\d+(,\d+)*$/)
   ids?: string;
 
-  @ApiPropertyOptional({ description: 'Comma-separated list of tags to filter by' })
+  @ApiPropertyOptional({ description: 'Comma-separated list of tags to filter by', maxLength: 1000 })
   @IsOptional()
   @IsString()
+  @MaxLength(1000)
   tags?: string;
 
   @ApiPropertyOptional({ enum: ['public', 'private', 'selected'] })
@@ -132,7 +133,9 @@ export class GetEntriesQueryDto extends EntryFilterQueryDto {
 
   @ApiPropertyOptional({ description: 'Filter by date (YYYY-MM-DD)' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' ? undefined : value))
   @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'date must be in YYYY-MM-DD format' })
   date?: string;
 
   @ApiPropertyOptional({ default: 10, minimum: 1, maximum: ENTRY_LIST_MAX_LIMIT, description: 'Entries in the batch' })
@@ -204,7 +207,9 @@ export class GetFirstEntryQueryDto extends EntryFilterQueryDto {
 export class GetEntryByDateQueryDto {
   @ApiPropertyOptional({ description: 'Entry date (YYYY-MM-DD)' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' ? undefined : value))
   @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'date must be in YYYY-MM-DD format' })
   date?: string;
 
   @ApiPropertyOptional({ description: 'Entry index for that day', default: 1 })

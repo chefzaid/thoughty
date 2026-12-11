@@ -26,6 +26,7 @@ export class AppSettingsCacheService {
   private readonly logger = new Logger(AppSettingsCacheService.name);
   private cache: { values: AppSettingValues; expiresAt: number } | null = null;
   private loading: Promise<AppSettingValues> | null = null;
+  private generation = 0;
 
   constructor(
     @InjectRepository(AppSetting)
@@ -35,9 +36,15 @@ export class AppSettingsCacheService {
   /** The settings as this process knows them, read again once expired. */
   values(): Promise<AppSettingValues> {
     if (this.cache && this.cache.expiresAt > Date.now()) return Promise.resolve(this.cache.values);
-    this.loading ??= this.load().finally(() => {
-      this.loading = null;
-    });
+    if (!this.loading) {
+      const generation = this.generation;
+      const request = this.load(generation).finally(() => {
+        if (this.loading === request) {
+          this.loading = null;
+        }
+      });
+      this.loading = request;
+    }
     return this.loading;
   }
 
@@ -48,20 +55,26 @@ export class AppSettingsCacheService {
 
   /** Forgets this process's copy, after an admin changed a setting through it. */
   invalidate(): void {
+    this.generation += 1;
     this.cache = null;
+    this.loading = null;
   }
 
-  private async load(): Promise<AppSettingValues> {
+  private async load(generation: number): Promise<AppSettingValues> {
     try {
       const rows = await this.settings.find({ select: { key: true, value: true } });
       const values = new Map(rows.map(({ key, value }) => [key, value]));
-      this.cache = { values, expiresAt: Date.now() + APP_SETTINGS_CACHE_TTL_MS };
+      if (this.generation === generation) {
+        this.cache = { values, expiresAt: Date.now() + APP_SETTINGS_CACHE_TTL_MS };
+      }
       return values;
     } catch (error) {
       // Keep serving what was known (every default before the first read), and try again soon
       this.logger.warn(`Could not read the app settings: ${error instanceof Error ? error.message : 'unknown error'}`);
       const values = this.cache?.values ?? new Map<string, string>();
-      this.cache = { values, expiresAt: Date.now() + APP_SETTINGS_CACHE_RETRY_MS };
+      if (this.generation === generation) {
+        this.cache = { values, expiresAt: Date.now() + APP_SETTINGS_CACHE_RETRY_MS };
+      }
       return values;
     }
   }

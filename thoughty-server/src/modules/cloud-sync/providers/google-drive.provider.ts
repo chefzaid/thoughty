@@ -160,8 +160,9 @@ export class GoogleDriveProvider implements CloudProvider {
     const folderId = await this.getOrCreateAppFolder(accessToken);
 
     // Check if file already exists to update it
+    const escapedFilename = filename.replaceAll('\\', '\\\\').replaceAll("'", "\\'");
     const searchParams = new URLSearchParams({
-      q: `name='${filename}' and '${folderId}' in parents and trashed=false`,
+      q: `name='${escapedFilename}' and '${folderId}' in parents and trashed=false`,
       fields: 'files(id)',
     });
 

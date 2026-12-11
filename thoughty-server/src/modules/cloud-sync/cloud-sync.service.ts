@@ -43,7 +43,12 @@ export class CloudSyncService {
     private readonly oneDriveProvider: OneDriveProvider,
     private readonly dropboxProvider: DropboxProvider,
   ) {
-    const secret = process.env.CONFIG_ENCRYPTION_SECRET || 'thoughty-default-config-secret-key';
+    const secret =
+      process.env.CONFIG_ENCRYPTION_SECRET ||
+      (process.env.NODE_ENV === 'production' ? '' : 'thoughty-default-config-secret-key');
+    if (!secret) {
+      throw new Error('CONFIG_ENCRYPTION_SECRET is required in production');
+    }
     this.encryptionKey = scryptSync(secret, 'salt', 32);
     this.providers = {
       google_drive: this.googleDriveProvider,

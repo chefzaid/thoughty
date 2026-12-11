@@ -22,7 +22,9 @@ describe('attachment utils', () => {
     expect(isAudioAttachment('audio/mpeg')).toBe(true);
     expect(isPdfAttachment('application/pdf')).toBe(true);
     expect(isTextAttachment('text/plain')).toBe(true);
+    expect(isTextAttachment('text/html')).toBe(false);
     expect(hasInlineAttachmentPreview('text/plain')).toBe(true);
+    expect(hasInlineAttachmentPreview('text/html')).toBe(false);
     expect(hasInlineAttachmentPreview('application/octet-stream')).toBe(false);
   });
 

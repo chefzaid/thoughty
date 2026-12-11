@@ -52,6 +52,25 @@ describe('CSP helpers', () => {
     expect(response.send(json)).toBe(json);
   });
 
+  it('does not inject nonces into HTML attachment downloads', () => {
+    const response = {
+      locals: {},
+      getHeader: jest.fn((name: string) =>
+        name === 'content-type'
+          ? 'text/html; charset=utf-8'
+          : name === 'content-disposition'
+            ? 'attachment; filename="book.html"'
+            : undefined,
+      ),
+      send: jest.fn((body) => body),
+    } as unknown as Response;
+
+    attachCspNonce({} as Request, response, jest.fn());
+    const html = '<script>alert(1)</script>';
+
+    expect(response.send(html)).toBe(html);
+  });
+
   it('uses nonce directives in production without unsafe inline fallbacks', () => {
     const options = buildHelmetOptions(true);
 

@@ -71,6 +71,15 @@ describe('local model settings', () => {
     expect(localStorage.getItem('thoughty.other')).toBe('kept');
   });
 
+  it('continues clearing remaining keys when one local model entry is corrupt JSON', () => {
+    localStorage.setItem('thoughty.localModel.1', '{corrupt');
+    writeLocalModelSettings(7, { ...ollama, apiKey: 'secret' });
+
+    forgetLocalModelKeys();
+
+    expect(readLocalModelSettings(7)).toEqual(ollama);
+  });
+
   it('says when the browser keeps nothing, and carries on when storage is blocked', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('blocked');

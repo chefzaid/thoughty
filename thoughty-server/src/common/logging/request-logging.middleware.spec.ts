@@ -133,4 +133,20 @@ describe('RequestLoggingMiddleware', () => {
       RequestLoggingMiddleware.name,
     );
   });
+
+  it('replaces invalid x-request-id headers with a generated UUID', () => {
+    const req = {
+      headers: { 'x-request-id': 'bad\r\nheader value' },
+      method: 'GET',
+      path: '/api/health',
+    } as unknown as Request;
+    const res = createResponse(200);
+
+    middleware.use(req, res, jest.fn());
+    res.emit('finish');
+
+    expect(res.headers['x-request-id']).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    );
+  });
 });

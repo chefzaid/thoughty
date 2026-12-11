@@ -131,6 +131,10 @@ export class IoController {
 
     res.setHeader('Content-Type', contentType);
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (contentType.includes('text/html')) {
+      res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+    }
     res.send(content);
   }
 

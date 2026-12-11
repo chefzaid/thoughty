@@ -142,14 +142,34 @@ export const readApiErrorMessage = async (
 /** The app sends JSON as text; any other body (FormData, Blob, ArrayBuffer, URLSearchParams, a stream) is not JSON. */
 const isJsonBody = (body: RequestInit['body']): boolean => body === undefined || body === null || typeof body === 'string';
 
+/** Only same-origin `/api` requests may carry the bearer token and content unlock header. */
+export const isApiUrl = (url: string): boolean => {
+  if (url.startsWith('/api') && (url.length === 4 || url[4] === '/' || url[4] === '?')) {
+    return true;
+  }
+  try {
+    const origin = globalThis.location?.origin;
+    if (!origin || origin === 'null') return false;
+    const parsed = new URL(url, origin);
+    return parsed.origin === origin && (parsed.pathname === '/api' || parsed.pathname.startsWith('/api/'));
+  } catch {
+    return false;
+  }
+};
+
 /**
  * The headers of an authenticated request: the caller's own, then `Content-Type: application/json` when the
  * caller set no content type and the body is JSON text (or there is none), then the bearer token. Other bodies
  * keep the type the browser gives them: a FormData its multipart boundary, a Blob its own type, URLSearchParams
  * a form encoding. A JSON type on a multipart body makes the API's JSON parser refuse it before the upload.
  * While the writer's PIN unlock lasts, it goes along too (`X-Content-Unlock`).
+ * Credentials are attached only when `url` is omitted or targets Thoughty's own `/api` path.
  */
-export const buildAuthHeaders = (options: RequestInit, token: string | null): Record<string, string> => {
+export const buildAuthHeaders = (
+  options: RequestInit,
+  token: string | null,
+  url?: string,
+): Record<string, string> => {
   const headers: Record<string, string> = options.headers instanceof Headers || Array.isArray(options.headers)
     ? Object.fromEntries(new Headers(options.headers).entries())
     : { ...options.headers };
@@ -157,7 +177,7 @@ export const buildAuthHeaders = (options: RequestInit, token: string | null): Re
   if (!hasContentType && isJsonBody(options.body)) {
     headers['Content-Type'] = 'application/json';
   }
-  if (token) {
+  if (token && (url === undefined || isApiUrl(url))) {
     headers.Authorization = `Bearer ${token}`;
     const unlockToken = getContentUnlockToken();
     if (unlockToken) {
@@ -189,7 +209,7 @@ export const createAuthFetch = (
     }
 
     const token = typeof getAccessToken === 'function' ? getAccessToken() : null;
-    return noticeUnavailable(await fetch(url, { ...options, headers: buildAuthHeaders(options, token) }));
+    return noticeUnavailable(await fetch(url, { ...options, headers: buildAuthHeaders(options, token, url) }));
   };
 };
 

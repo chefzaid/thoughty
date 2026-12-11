@@ -27,7 +27,12 @@ export function attachCspNonce(_req: Request, res: Response, next: NextFunction)
   const send = res.send.bind(res);
   res.send = ((body?: unknown) => {
     const contentType = res.getHeader('content-type');
+    const contentDisposition = res.getHeader('content-disposition');
+    const isAttachment =
+      typeof contentDisposition === 'string' &&
+      contentDisposition.toLowerCase().includes('attachment');
     const shouldPatchHtml =
+      !isAttachment &&
       typeof body === 'string' &&
       typeof contentType === 'string' &&
       contentType.includes('text/html');

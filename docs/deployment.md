@@ -52,6 +52,7 @@ Non-secret settings are in `infra/k8s/base/configmap.yaml`, overridden by `infra
 |---|---|
 | `apps/thoughty/database` | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` |
 | `apps/thoughty/app` | signing, encryption, S3, AI, OAuth, SMTP and web push (VAPID) values; `FEATURE_FLAG_PROVIDER_TOKEN`, the Unleash backend token |
+| `apps/thoughty/prod/mail` | platform mail-relay SMTP credentials and sender address (`thoughty-mail` ExternalSecret, overrides empty SMTP keys in `apps/thoughty/app`) |
 | `apps/thoughty/unleash` | Unleash's `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `DATABASE_NAME`, `UNLEASH_DEFAULT_ADMIN_PASSWORD` |
 | `apps/thoughty/backup` | backup bucket credentials |
 | `apps/thoughty/registry` | read-only registry pull credential |
@@ -86,7 +87,7 @@ Release is manual on `main`. It runs automatically from **Run pipeline** with `P
 4. Commits `release: <version>` with the new image tags, tags `v<version>`, commits the next minor baseline, and pushes.
 5. Creates a GitLab Release.
 
-`02-deploy` applies the `Application`, hard-refreshes it, waits up to 15 minutes for the pushed commit to be `Synced` and `Healthy`, then smoke-checks the internal API and web URLs. Release jobs share the `thoughty-production` resource group. CI artifacts expire after 7 days.
+`02-deploy` applies the `Application`, hard-refreshes it, waits up to 15 minutes for the pushed commit to be `Synced` and `Healthy`, then smoke-checks the internal API and web URLs. Release jobs share the `thoughty-production` resource group. CI artifacts expire after 7 days. In `swirl-cloud`, `allow-thoughty-ingress` restricts ingress to Thoughty pods, Traefik, Prometheus (`3001`), and GitLab CI jobs (`8080`/`3001`), `restrict-thoughty-web-egress` limits `thoughty-web` and `thoughty-web-canary` egress to cluster DNS (`kube-dns` TCP/UDP `53`) and `thoughty-server`/`thoughty-server-canary` (`3001`), and the database setup and migration Jobs enforce `activeDeadlineSeconds: 600`.
 
 **Versioning.** [`VERSION`](../VERSION) holds the baseline (for example `1.9.0`). Each later first-parent commit adds one to the patch. Releasing `1.9.3` prepares `1.10.0`. Only `set-major-version` changes the major number.
 

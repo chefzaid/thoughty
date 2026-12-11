@@ -6,8 +6,6 @@ Worked through with the [coding agent loop](https://github.com/chefzaid/agents/b
 
 Bugs, failing checks, security findings and code smells found while working on another task. Fixed bugs are removed once verified (full history in Git).
 
-- [ ] `thoughty-server/src/modules/shared-diaries/shared-diary-realtime.integration.spec.ts` › "announces nothing of a sealed time capsule or a locked entry" fails now and then in `04-postgres` (2026-12-11, pipelines 3663 and 3683). Its "nothing was announced" check sends an `activity` marker and expects it before any diary event, but a `diaryEntries` notification goes through an audience lookup (`RealtimeAudienceService`, a database query) before reaching the socket while the marker goes straight out, so a legitimate diary event can arrive after the marker: seen once as a diary event where the marker was expected, once as no diary event before the marker (with a version of the test that drained events up to the marker, reverted). Fix the order the test relies on (e.g. send the marker through the same audience path, or wait for each expected diary event before the marker), not the timing. *(found by: Coding Agent)*
-
 ## Needs Input
 
 Decisions and owner infrastructure actions that cannot advance without the owner. Answer under an item (or reply `done` once configured) and the next agent run applies it and removes the entry.

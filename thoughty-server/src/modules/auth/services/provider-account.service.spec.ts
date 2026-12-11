@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
-import { Diary, RefreshToken, SignUpRequest, User } from '@/database/entities';
+import { ContentUnlock, Diary, PersonalAccessToken, RefreshToken, SignUpRequest, User } from '@/database/entities';
 import { ProviderAccountService, type ProviderIdentity } from './provider-account.service';
 import { uniqueViolationOf } from './free-username';
 import { usernameLookup } from './auth-services.test-helpers';
@@ -42,7 +42,7 @@ const uniqueViolation = (constraint: string) =>
 
 describe('ProviderAccountService', () => {
   let users: { findOne: jest.Mock; save: jest.Mock; exists: jest.Mock };
-  let manager: { create: jest.Mock; save: jest.Mock; delete: jest.Mock; createQueryBuilder: jest.Mock };
+  let manager: { create: jest.Mock; save: jest.Mock; delete: jest.Mock; query: jest.Mock; createQueryBuilder: jest.Mock };
   let deleteQuery: Record<string, jest.Mock>;
   let dataSource: { transaction: jest.Mock };
   let service: ProviderAccountService;
@@ -64,6 +64,7 @@ describe('ProviderAccountService', () => {
       create: jest.fn((_entity: unknown, value: object) => ({ ...value })),
       save: jest.fn(async (entity: unknown, value: object) => (entity === User ? { id: 42, ...value } : value)),
       delete: jest.fn().mockResolvedValue({ affected: 1 }),
+      query: jest.fn().mockResolvedValue([]),
       createQueryBuilder: jest.fn(() => deleteQuery),
     };
     dataSource = { transaction: jest.fn((work: (m: typeof manager) => unknown) => work(manager)) };
@@ -171,7 +172,14 @@ describe('ProviderAccountService', () => {
       resetTokenExpires: null,
     });
     expect(manager.delete).toHaveBeenCalledWith(RefreshToken, { userId: 7 });
+    expect(manager.delete).toHaveBeenCalledWith(PersonalAccessToken, { userId: 7 });
+    expect(manager.delete).toHaveBeenCalledWith(ContentUnlock, { userId: 7 });
     expect(manager.delete).toHaveBeenCalledWith(SignUpRequest, { email: 'victim@example.com' });
+    expect(manager.query).toHaveBeenCalledWith('DELETE FROM push_subscriptions WHERE user_id = $1', [7]);
+    expect(manager.query).toHaveBeenCalledWith(
+      'SELECT pg_notify($1, $2)',
+      expect.arrayContaining(['thoughty_realtime']),
+    );
     expect(deleteQuery.where).toHaveBeenCalledWith('user_id = :userId', { userId: 7 });
     expect(deleteQuery.andWhere).toHaveBeenCalledWith('key LIKE :prefix', { prefix: 'cloud\\_%' });
     expect(deleteQuery.execute).toHaveBeenCalled();

@@ -99,6 +99,7 @@ function FramePreview({ name, mimetype, sourceUrl, variant }: Readonly<{ name: s
       title={name}
       className={getIframeClassName(variant)}
       loading="lazy"
+      sandbox={isTextAttachment(mimetype) ? '' : undefined}
       onLoad={focusReturn.onLoad}
     />
   );

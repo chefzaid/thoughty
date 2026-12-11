@@ -218,12 +218,13 @@ export class DiariesService {
       throw apiError(ConflictException, 'SHARED_DIARY_LOCKED_OUT');
     }
 
-    // Unset all other defaults
-    await this.diaryRepository.update({ userId }, { isDefault: false });
-
-    // Set new default
-    diary.isDefault = true;
-    return this.withCoWriters(await this.diaryRepository.save(diary));
+    const updated = await this.diaryRepository.manager.transaction(async (manager) => {
+      // Unset all other defaults and set the new default atomically
+      await manager.update(Diary, { userId }, { isDefault: false });
+      diary.isDefault = true;
+      return manager.save(Diary, diary);
+    });
+    return this.withCoWriters(updated);
   }
 
   /** Whether the diary has a co-writer or a pending invite. */

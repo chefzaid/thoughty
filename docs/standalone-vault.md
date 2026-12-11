@@ -51,7 +51,7 @@ vault kv put secret/thoughty/backup \
   POSTGRES_BACKUP_SECRET_KEY="<backup-bucket-secret-key>"
 ```
 
-The API and worker do not start without `CONFIG_ENCRYPTION_SECRET`. The JWT, refresh, and 2FA secrets fall back to insecure defaults, so always set them. Scope S3 and backup credentials to their own buckets. The three `WEB_PUSH_*` values turn on the writing reminder on writers' devices; leave them empty to keep it off, or set them from `npx web-push generate-vapid-keys` ([Operations › Web push](operations.md#web-push)).
+In production (`NODE_ENV=production`), the API and worker refuse to start without `CONFIG_ENCRYPTION_SECRET`, or if `JWT_SECRET` or `REFRESH_SECRET` (or `TWO_FACTOR_SECRET` / `UNSUBSCRIBE_SECRET` when set) is missing, an example value, or shorter than 32 characters (when unset, `TWO_FACTOR_SECRET` and `UNSUBSCRIBE_SECRET` are derived from `JWT_SECRET`). Scope S3 and backup credentials to their own buckets. The three `WEB_PUSH_*` values turn on the writing reminder on writers' devices; leave them empty to keep it off, or set them from `npx web-push generate-vapid-keys` ([Operations › Web push](operations.md#web-push)).
 
 ## 3. Create policies
 

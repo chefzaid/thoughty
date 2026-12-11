@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { safeJsonParse, readApiErrorMessage, createAuthFetch } from './base';
+import { safeJsonParse, readApiErrorMessage, createAuthFetch, isApiUrl } from './base';
 
 describe('safeJsonParse', () => {
   it('returns null for null response', async () => {
@@ -257,5 +257,21 @@ describe('createAuthFetch', () => {
       method: 'POST',
       body: '{}',
     }));
+  });
+
+  it('never attaches credentials to external or non-API URLs', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok'));
+    const fetcher = createAuthFetch(undefined, () => 'secret-token');
+
+    await fetcher('https://evil.example/api/steal');
+    await fetcher('//evil.example/api/steal');
+    await fetcher('/other/path');
+
+    expect(isApiUrl('/api/entries')).toBe(true);
+    expect(isApiUrl('https://evil.example/api/steal')).toBe(false);
+    expect(isApiUrl('//evil.example/api/steal')).toBe(false);
+    for (const [, init] of (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls) {
+      expect(init?.headers).not.toHaveProperty('Authorization');
+    }
   });
 });

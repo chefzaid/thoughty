@@ -88,7 +88,7 @@ export class UpdateConfigDto {
   @SettingText(
     1_000_000,
     'Profile picture as a base64 image data URL or an http(s) URL, or empty',
-    /^(data:image\/[\w.+-]+;base64,[\w+/=]*|https?:\/\/\S+)?$/i,
+    /^(data:image\/(?:jpeg|png|gif|webp);base64,[\w+/=]*|https?:\/\/\S+)?$/i,
   )
   avatarUrl?: string;
 

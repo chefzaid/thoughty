@@ -370,7 +370,7 @@ variables:
     name: docker.io/library/maven@sha256:a697e2f303fca5675052a656daefab51d845c79e6121a26edbdf8e3e4832ed97
     entrypoint: [""]
   cache:
-    - key: thoughty-kaniko-executor-v2
+    - key: thoughty-kaniko-executor-release-v1
       paths:
         - .cache/kaniko/
       policy: pull-push

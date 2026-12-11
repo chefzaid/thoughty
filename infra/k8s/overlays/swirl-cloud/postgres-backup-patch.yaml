@@ -63,6 +63,17 @@ spec:
                     name: thoughty-config
                 - secretRef:
                     name: thoughty-backup
+              env:
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: thoughty-backup
+                      key: POSTGRES_BACKUP_ACCESS_KEY
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: thoughty-backup
+                      key: POSTGRES_BACKUP_SECRET_KEY
               args:
                 - |
                   set -eu

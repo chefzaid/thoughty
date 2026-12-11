@@ -104,8 +104,14 @@ export function forgetLocalModelKeys(): void {
     const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index))
       .filter((key): key is string => key?.startsWith(STORAGE_PREFIX) ?? false);
     for (const key of keys) {
-      const parsed: unknown = JSON.parse(storage.getItem(key) ?? 'null');
-      if (isSettings(parsed) && parsed.apiKey) storage.setItem(key, JSON.stringify({ ...pickSettings(parsed), apiKey: '' }));
+      try {
+        const parsed: unknown = JSON.parse(storage.getItem(key) ?? 'null');
+        if (isSettings(parsed) && parsed.apiKey) {
+          storage.setItem(key, JSON.stringify({ ...pickSettings(parsed), apiKey: '' }));
+        }
+      } catch {
+        // Skip unreadable entries so remaining writers' keys are still cleared
+      }
     }
   } catch {
     // Nothing to forget when storage is blocked

@@ -182,6 +182,30 @@ describe('TwoFactorService', () => {
     ).rejects.toThrow('Invalid or expired two-factor challenge.');
   });
 
+  it('invalidates the challenge after 5 wrong verification attempts', async () => {
+    const user = createUser({ twoFactorEnabled: true });
+    const { result, code } = await issueChallenge(user, 'login');
+    const wrongCode = code === '000000' ? '111111' : '000000';
+    userRepository.findOne.mockResolvedValue(user);
+
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      await expectApiError(
+        service.consumeLogin({ challengeToken: result.challengeToken, code: wrongCode }),
+        UnauthorizedException,
+        'AUTH_INVALID_2FA_CODE',
+      );
+      expect(userRepository.update).not.toHaveBeenCalled();
+    }
+
+    await expectApiError(
+      service.consumeLogin({ challengeToken: result.challengeToken, code: wrongCode }),
+      UnauthorizedException,
+      'AUTH_INVALID_2FA_CODE',
+    );
+    expect(userRepository.update).toHaveBeenCalledTimes(1);
+    expect(user.twoFactorChallengeTokenHash).toBeNull();
+  });
+
   it('enables two-factor only for the owner of the setup challenge', async () => {
     const user = createUser();
     const { result, code } = await issueChallenge(user, 'enable');

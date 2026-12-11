@@ -3,7 +3,7 @@ import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { ConfigService } from '@nestjs/config';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Test, TestingModule } from '@nestjs/testing';
-import { MoreThan } from 'typeorm';
+import { IsNull, MoreThan } from 'typeorm';
 import { Setting, User } from '@/database/entities';
 import { EmailService } from './email.service';
 import { EmailVerificationService } from './email-verification.service';
@@ -149,6 +149,7 @@ describe('EmailVerificationService', () => {
       where: {
         emailVerificationToken: expect.any(String),
         emailVerificationTokenExpires: MoreThan(expect.any(Date)),
+        deletedAt: IsNull(),
       },
     });
     expect(userRepository.save).toHaveBeenCalledWith(

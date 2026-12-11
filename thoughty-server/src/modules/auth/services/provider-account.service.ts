@@ -2,8 +2,16 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
+import { notifySessionsEnded } from '@/common/realtime/realtime-events';
 import { isPlaceholderEmail, sanitizeString } from '@/common/utils';
-import { RefreshToken, Setting, SignUpRequest, User } from '@/database/entities';
+import {
+  ContentUnlock,
+  PersonalAccessToken,
+  RefreshToken,
+  Setting,
+  SignUpRequest,
+  User,
+} from '@/database/entities';
 import type { SignUpPreferences } from '../dto/sign-up-preferences.dto';
 import { saveNewAccount } from './default-diary';
 import { freeUsername, takenConflict, uniqueViolationOf, USERNAME_MAX_LENGTH } from './free-username';
@@ -144,7 +152,10 @@ export class ProviderAccountService {
         Object.assign(user, this.linkFields(user, identity), UNPROVEN_ACCESS_CLEARED),
       );
       await manager.delete(RefreshToken, { userId: user.id });
+      await manager.delete(PersonalAccessToken, { userId: user.id });
+      await manager.delete(ContentUnlock, { userId: user.id });
       await manager.delete(SignUpRequest, { email: user.email });
+      await manager.query('DELETE FROM push_subscriptions WHERE user_id = $1', [user.id]);
       // A cloud drive connected by the registrant would keep receiving the owner's backups
       await manager
         .createQueryBuilder()
@@ -153,6 +164,7 @@ export class ProviderAccountService {
         .where('user_id = :userId', { userId: user.id })
         .andWhere('key LIKE :prefix', { prefix: 'cloud\\_%' })
         .execute();
+      await notifySessionsEnded(manager, user.id);
       return claimed;
     });
   }

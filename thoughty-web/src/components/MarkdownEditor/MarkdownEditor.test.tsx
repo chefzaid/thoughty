@@ -6,14 +6,29 @@ import type { ICommand } from '@uiw/react-md-editor/commands';
 import MarkdownEditor from './MarkdownEditor';
 import MarkdownHelp from './MarkdownHelp';
 
+const previewOptionsSpy = vi.fn<(options?: { urlTransform?: (url: string) => string }) => void>();
+
 vi.mock('@uiw/react-md-editor/nohighlight', () => ({
-    default: ({ commands = [], className, style }: { commands?: ICommand[]; className?: string; style?: object }) => createElement(
-        'div',
-        { role: 'toolbar', className, style },
-        commands
-            .filter((command) => command.buttonProps?.['aria-label'])
-            .map((command) => createElement('button', { key: command.name, type: 'button' }, command.buttonProps?.['aria-label'])),
-    ),
+    default: ({
+        commands = [],
+        className,
+        style,
+        previewOptions,
+    }: {
+        commands?: ICommand[];
+        className?: string;
+        style?: object;
+        previewOptions?: { urlTransform?: (url: string) => string };
+    }) => {
+        previewOptionsSpy(previewOptions);
+        return createElement(
+            'div',
+            { role: 'toolbar', className, style },
+            commands
+                .filter((command) => command.buttonProps?.['aria-label'])
+                .map((command) => createElement('button', { key: command.name, type: 'button' }, command.buttonProps?.['aria-label'])),
+        );
+    },
 }));
 
 describe('MarkdownEditor', () => {
@@ -40,6 +55,17 @@ describe('MarkdownEditor', () => {
         const editor = screen.getByRole('toolbar');
         expect(editor).toHaveClass('entry-text-spacing');
         expect(editor.style.getPropertyValue('--entry-line-height')).toBe('');
+    });
+
+    it('sanitizes preview links against javascript: URLs while preserving inline attachment URLs', () => {
+        previewOptionsSpy.mockClear();
+        render(<MarkdownEditor value="" t={(key) => key} />);
+
+        const transform = previewOptionsSpy.mock.lastCall?.[0]?.urlTransform;
+        expect(transform).toBeTypeOf('function');
+        expect(transform?.('javascript:alert(1)')).toBe('');
+        expect(transform?.('https://example.com')).toBe('https://example.com');
+        expect(transform?.('attachment:42')).toBe('attachment:42');
     });
 });
 

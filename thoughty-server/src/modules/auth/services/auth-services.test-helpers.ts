@@ -98,6 +98,7 @@ export function createAuthServiceMocks(): AuthServiceMocks {
       entity === Setting ? Promise.resolve(value) : (entity === Diary ? diaryRepository : userRepository).save(value),
     ),
     delete: jest.fn().mockResolvedValue({ affected: 0 }),
+    query: jest.fn().mockResolvedValue([]),
     createQueryBuilder: jest.fn(() => deleteQuery),
   };
   return {

@@ -27,10 +27,13 @@ type TwoFactorPurpose = TwoFactorCodePurpose;
 
 const CHALLENGE_TTL_MS = 10 * 60 * 1000;
 const CHALLENGE_TTL_SECONDS = CHALLENGE_TTL_MS / 1000;
+const MAX_CHALLENGE_ATTEMPTS = 5;
+const MAX_TRACKED_CHALLENGES = 10_000;
 
 @Injectable()
 export class TwoFactorService {
   private readonly challengeSecret: string;
+  private readonly failedAttempts = new Map<string, number>();
 
   constructor(
     @InjectRepository(User)
@@ -165,12 +168,26 @@ export class TwoFactorService {
     userId?: number,
   ): Promise<User> {
     const user = await this.findChallenge(dto.challengeToken, purpose, userId);
+    const challengeHash = this.tokenHash(dto.challengeToken);
     if (!this.codesMatch(dto.code, user.twoFactorChallengeCodeHash!)) {
       // A wrong code at sign-in means someone holds the password: it is in the account activity
       if (purpose === 'login') await this.activity.record(user.id, 'sign_in_refused');
+      const attempts = (this.failedAttempts.get(challengeHash) ?? 0) + 1;
+      if (attempts >= MAX_CHALLENGE_ATTEMPTS) {
+        this.failedAttempts.delete(challengeHash);
+        await this.clearChallenge(user.id, challengeHash);
+        this.clearChallengeFields(user);
+      } else {
+        if (this.failedAttempts.size >= MAX_TRACKED_CHALLENGES) {
+          const oldest = this.failedAttempts.keys().next().value as string | undefined;
+          if (oldest) this.failedAttempts.delete(oldest);
+        }
+        this.failedAttempts.set(challengeHash, attempts);
+      }
       throw apiError(UnauthorizedException, 'AUTH_INVALID_2FA_CODE');
     }
-    if (!(await this.clearChallenge(user.id, this.tokenHash(dto.challengeToken)))) {
+    this.failedAttempts.delete(challengeHash);
+    if (!(await this.clearChallenge(user.id, challengeHash))) {
       throw apiError(UnauthorizedException, 'AUTH_2FA_CHALLENGE_USED');
     }
     this.clearChallengeFields(user);

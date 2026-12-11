@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 
 repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repository_root"
@@ -20,9 +21,8 @@ case "$mode" in
     : "${CI_REGISTRY_USER:?CI_REGISTRY_USER is required}"
     : "${CI_REGISTRY_PASSWORD:?CI_REGISTRY_PASSWORD is required}"
     mkdir -p /kaniko/.docker
-    jq -n --arg registry "$REGISTRY_PUSH_HOST" --arg username "$CI_REGISTRY_USER" \
-      --arg password "$CI_REGISTRY_PASSWORD" \
-      '{auths:{($registry):{username:$username,password:$password}}}' \
+    jq -n --arg registry "$REGISTRY_PUSH_HOST" \
+      '{auths:{($registry):{username:$ENV.CI_REGISTRY_USER,password:$ENV.CI_REGISTRY_PASSWORD}}}' \
       > /kaniko/.docker/config.json
     export DOCKER_CONFIG=/kaniko/.docker
     ;;

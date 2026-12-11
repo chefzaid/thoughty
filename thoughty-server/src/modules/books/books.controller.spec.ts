@@ -162,6 +162,8 @@ describe('BooksController', () => {
       await controller.exportWithCover(mockUser as any, query, coverImage, mockRes);
 
       expect(booksService.export).toHaveBeenCalledWith(1, query, coverImage);
+      expect(mockRes.setHeader).toHaveBeenCalledWith('X-Content-Type-Options', 'nosniff');
+      expect(mockRes.setHeader).toHaveBeenCalledWith('Content-Security-Policy', "default-src 'none'; sandbox");
       expect(mockRes.send).toHaveBeenCalledWith(bookFile.content);
     });
   });

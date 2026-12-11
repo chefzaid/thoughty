@@ -68,7 +68,7 @@ export function isPdfAttachment(mimetype: string): boolean {
 }
 
 export function isTextAttachment(mimetype: string): boolean {
-  return mimetype.startsWith('text/');
+  return mimetype === 'text/plain';
 }
 
 export function hasInlineAttachmentPreview(mimetype: string): boolean {

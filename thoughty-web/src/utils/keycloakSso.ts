@@ -6,25 +6,49 @@ const KEYCLOAK_SSO_FAILED_KEY = 'thoughty.keycloak-sso-failed';
 const KEYCLOAK_SSO_PREFERENCES_KEY = 'thoughty.keycloak-sso-preferences';
 const KEYCLOAK_SSO_START_URL = 'https://keycloak.swirlit.dev/oauth2/start';
 
+function readSession(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeSession(key: string, value: string): void {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {
+    // Storage blocked: continue without persisting SSO state
+  }
+}
+
+function removeSession(key: string): void {
+  try {
+    sessionStorage.removeItem(key);
+  } catch {
+    // Storage blocked: nothing to clear
+  }
+}
+
 export function hasPendingKeycloakSsoAttempt(): boolean {
-  return sessionStorage.getItem(KEYCLOAK_SSO_ATTEMPT_KEY) === 'pending';
+  return readSession(KEYCLOAK_SSO_ATTEMPT_KEY) === 'pending';
 }
 
 export function clearKeycloakSsoAttempt(): void {
-  sessionStorage.removeItem(KEYCLOAK_SSO_ATTEMPT_KEY);
+  removeSession(KEYCLOAK_SSO_ATTEMPT_KEY);
 }
 
 /** Remembers that the way back from Keycloak did not yield a session, for the sign-in page to say so. */
 export function markKeycloakSsoFailed(): void {
-  sessionStorage.setItem(KEYCLOAK_SSO_FAILED_KEY, 'true');
+  writeSession(KEYCLOAK_SSO_FAILED_KEY, 'true');
 }
 
 export function hasKeycloakSsoFailure(): boolean {
-  return sessionStorage.getItem(KEYCLOAK_SSO_FAILED_KEY) === 'true';
+  return readSession(KEYCLOAK_SSO_FAILED_KEY) === 'true';
 }
 
 export function clearKeycloakSsoFailure(): void {
-  sessionStorage.removeItem(KEYCLOAK_SSO_FAILED_KEY);
+  removeSession(KEYCLOAK_SSO_FAILED_KEY);
 }
 
 /**
@@ -32,8 +56,8 @@ export function clearKeycloakSsoFailure(): void {
  * way back, as the page reloads there, so an account the exchange creates starts with them.
  */
 export function startKeycloakSso(returnUrl = window.location.href, preferences: SignUpPreferences = {}): void {
-  sessionStorage.setItem(KEYCLOAK_SSO_ATTEMPT_KEY, 'pending');
-  sessionStorage.setItem(KEYCLOAK_SSO_PREFERENCES_KEY, JSON.stringify(preferences));
+  writeSession(KEYCLOAK_SSO_ATTEMPT_KEY, 'pending');
+  writeSession(KEYCLOAK_SSO_PREFERENCES_KEY, JSON.stringify(preferences));
   clearKeycloakSsoFailure();
   const loginUrl = `${KEYCLOAK_SSO_START_URL}?rd=${encodeURIComponent(returnUrl)}`;
   window.location.assign(loginUrl);
@@ -44,8 +68,8 @@ export function startKeycloakSso(returnUrl = window.location.href, preferences: 
  * by `startKeycloakSso`, read once. Only values the app offers are sent, whatever the storage holds.
  */
 export function takeKeycloakSsoPreferencesQuery(): string {
-  const stored = sessionStorage.getItem(KEYCLOAK_SSO_PREFERENCES_KEY);
-  sessionStorage.removeItem(KEYCLOAK_SSO_PREFERENCES_KEY);
+  const stored = readSession(KEYCLOAK_SSO_PREFERENCES_KEY);
+  removeSession(KEYCLOAK_SSO_PREFERENCES_KEY);
   let preferences: Record<string, unknown> = {};
   try {
     preferences = (JSON.parse(stored ?? '{}') as Record<string, unknown> | null) ?? {};

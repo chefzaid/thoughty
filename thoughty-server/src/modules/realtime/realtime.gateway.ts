@@ -64,6 +64,7 @@ export const SHUTDOWN_CLOSE_MS = 1_000;
 export class RealtimeGateway implements OnApplicationBootstrap, BeforeApplicationShutdown {
   private readonly logger = new Logger(RealtimeGateway.name);
   private readonly byUser = new Map<number, Set<LiveSocket>>();
+  private readonly pending = new Set<Promise<void>>();
   private total = 0;
   private server: Server | null = null;
   private wss: WebSocketServer | null = null;
@@ -118,6 +119,21 @@ export class RealtimeGateway implements OnApplicationBootstrap, BeforeApplicatio
     this.wss?.close();
     this.wss = null;
     await this.bridge.stop();
+    await this.whenIdle();
+  }
+
+  /** Waits until every in-flight audience lookup started by `dispatch` has settled. */
+  async whenIdle(): Promise<void> {
+    while (this.pending.size > 0) {
+      await Promise.all([...this.pending]);
+    }
+  }
+
+  private track(work: Promise<void>): void {
+    const tracked = work.finally(() => {
+      this.pending.delete(tracked);
+    });
+    this.pending.add(tracked);
   }
 
   /** How many sockets are open on this replica, for one writer or in all. */
@@ -244,25 +260,33 @@ export class RealtimeGateway implements OnApplicationBootstrap, BeforeApplicatio
         this.sendTo([event.userId], { type: 'activity' });
         return;
       case 'entry':
-        void this.sendToAudience(
-          (connected) => this.audience.entryAudience(event.entryId, connected),
-          { type: 'entry', entryId: event.entryId },
+        this.track(
+          this.sendToAudience(
+            (connected) => this.audience.entryAudience(event.entryId, connected),
+            { type: 'entry', entryId: event.entryId },
+          ),
         );
         return;
       case 'published':
-        void this.sendToAudience(
-          (connected) => this.audience.followersOf(event.authorId, event.entryIds, connected),
-          { type: 'feed' },
+        this.track(
+          this.sendToAudience(
+            (connected) => this.audience.followersOf(event.authorId, event.entryIds, connected),
+            { type: 'feed' },
+          ),
         );
         return;
       case 'diaryEntries':
-        void this.sendToDiary(event.diaryId, (connected) =>
-          this.audience.diaryEntriesAudience(event.diaryId, event.authorId, connected),
+        this.track(
+          this.sendToDiary(event.diaryId, (connected) =>
+            this.audience.diaryEntriesAudience(event.diaryId, event.authorId, connected),
+          ),
         );
         return;
       default:
-        void this.sendToDiary(event.diaryId, (connected) =>
-          this.audience.diaryMembersAudience(event.diaryId, event.userId, connected),
+        this.track(
+          this.sendToDiary(event.diaryId, (connected) =>
+            this.audience.diaryMembersAudience(event.diaryId, event.userId, connected),
+          ),
         );
     }
   }

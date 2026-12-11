@@ -1,3 +1,4 @@
+import { readableEntrySql } from '@/common/content-lock';
 import { entryInDiarySql } from '@/common/entry-diaries';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -28,7 +29,8 @@ export class StatsStreakService {
       const qb = this.entryRepository
         .createQueryBuilder('e')
         .where('e.user_id = :userId', { userId })
-        .andWhere('e.date <= :today', { today });
+        .andWhere('e.date <= :today', { today })
+        .andWhere(readableEntrySql(userId));
       return diaryId ? qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId }) : qb;
     };
 
@@ -38,6 +40,7 @@ export class StatsStreakService {
         .groupBy('e.date')
         .getRawMany<{ day: string }>(),
       scoped()
+        .andWhere('e.sealed_until IS NULL')
         .select(['e.id', 'e.date', 'e.title'])
         .addSelect('LEFT(e.content, :snippetSource)', 'content_start')
         .setParameter('snippetSource', SNIPPET_SOURCE_LENGTH)

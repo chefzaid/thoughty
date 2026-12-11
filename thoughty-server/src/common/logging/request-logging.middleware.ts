@@ -11,12 +11,13 @@ type RequestWithUser = Request & {
   };
 };
 
-function getRequestId(headerValue: Request['headers'][string]): string {
-  if (Array.isArray(headerValue)) {
-    return headerValue[0] || randomUUID();
-  }
+const VALID_REQUEST_ID = /^[A-Za-z0-9._-]{1,128}$/;
 
-  return headerValue || randomUUID();
+function getRequestId(headerValue: Request['headers'][string]): string {
+  const candidate = Array.isArray(headerValue) ? headerValue[0] : headerValue;
+  return typeof candidate === 'string' && VALID_REQUEST_ID.test(candidate)
+    ? candidate
+    : randomUUID();
 }
 
 /** A private share link's token is its secret: the log and the metrics name its route, never the token. */

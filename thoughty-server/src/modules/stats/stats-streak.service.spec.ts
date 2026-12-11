@@ -1,3 +1,4 @@
+import { readableEntrySql } from '@/common/content-lock';
 import { entryInDiarySql } from '@/common/entry-diaries';
 import { StatsStreakService } from './stats-streak.service';
 
@@ -51,8 +52,10 @@ describe('StatsStreakService', () => {
     for (const builder of builders) {
       expect(builder.where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 7 });
       expect(builder.andWhere).toHaveBeenCalledWith('e.date <= :today', { today: '2026-10-27' });
+      expect(builder.andWhere).toHaveBeenCalledWith(readableEntrySql(7));
       expect(builder.andWhere).toHaveBeenCalledWith(entryInDiarySql('e', ':diaryId'), { diaryId: 3 });
     }
+    expect(builders[1]!.andWhere).toHaveBeenCalledWith('e.sealed_until IS NULL');
     expect(builders[1]!.orderBy).toHaveBeenCalledWith('e.date', 'DESC');
     expect(builders[1]!.limit).toHaveBeenCalledWith(1);
   });

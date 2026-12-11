@@ -131,6 +131,7 @@ describe('UpdateConfigDto', () => {
     ['letterSpacing', '0.1em'],
     ['birthday', 'tomorrow'],
     ['avatarUrl', 'javascript:alert(1)'],
+    ['avatarUrl', 'data:image/svg+xml;base64,PHN2Zy8+'],
     ['name', 'x'.repeat(201)],
     ['tagMetadata', { work: { color: '#fff' } }],
     ['entryTemplates', ['a']],

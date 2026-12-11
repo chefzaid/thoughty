@@ -149,7 +149,8 @@ export class IoService {
 
     const qb = this.entryRepository
       .createQueryBuilder('e')
-      .where('e.user_id = :userId', { userId });
+      .where('e.user_id = :userId', { userId })
+      .andWhere(readableEntrySql(userId));
 
     if (diaryId) {
       qb.andWhere(entryInDiarySql('e', ':diaryId'), { diaryId });

@@ -25,7 +25,6 @@ export class EntryListCacheService {
   private readonly ttlMs: number;
   private readonly maxKeys: number;
   private readonly cache = new Map<string, CachedEntryList>();
-  private readonly keysByUser = new Map<number, Set<string>>();
 
   constructor(
     private readonly dataSource: DataSource,
@@ -52,11 +51,11 @@ export class EntryListCacheService {
       return structuredClone(cached.value);
     }
     if (cached) {
-      this.deleteKey(userId, key);
+      this.cache.delete(key);
     }
 
     const value = await load();
-    this.set(userId, key, version, value);
+    this.set(key, version, value);
     return value;
   }
 
@@ -69,7 +68,7 @@ export class EntryListCacheService {
     return String(rows[0]?.version ?? '0');
   }
 
-  private set(userId: number, key: string, version: string, value: EntriesListResponseDto): void {
+  private set(key: string, version: string, value: EntriesListResponseDto): void {
     if (this.ttlMs <= 0 || this.maxKeys <= 0) {
       return;
     }
@@ -80,9 +79,6 @@ export class EntryListCacheService {
       value: structuredClone(value),
     });
 
-    const userKeys = this.keysByUser.get(userId) ?? new Set<string>();
-    userKeys.add(key);
-    this.keysByUser.set(userId, userKeys);
     this.pruneOldestKeys();
   }
 
@@ -126,26 +122,7 @@ export class EntryListCacheService {
       if (!oldestKey) {
         return;
       }
-      this.deleteKeyByValue(oldestKey);
-    }
-  }
-
-  private deleteKey(userId: number, key: string): void {
-    this.cache.delete(key);
-    const userKeys = this.keysByUser.get(userId);
-    userKeys?.delete(key);
-    if (userKeys?.size === 0) {
-      this.keysByUser.delete(userId);
-    }
-  }
-
-  private deleteKeyByValue(key: string): void {
-    this.cache.delete(key);
-    for (const [userId, userKeys] of this.keysByUser.entries()) {
-      userKeys.delete(key);
-      if (userKeys.size === 0) {
-        this.keysByUser.delete(userId);
-      }
+      this.cache.delete(oldestKey);
     }
   }
 }

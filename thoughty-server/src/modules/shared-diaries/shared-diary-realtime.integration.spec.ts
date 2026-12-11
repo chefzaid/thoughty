@@ -37,8 +37,15 @@ describePostgres('Real-time shared diaries on PostgreSQL', () => {
   };
   const nextEvent = async (socket: OpenedSocket) => JSON.parse(await socket.next()) as unknown;
   const diaryChanged = () => ({ type: 'diary', diaryId: family });
-  /** A marker after a write: had the write told the writer, its push would have come first. */
+  /**
+   * A barrier after a write: the first marker proves PostgreSQL has delivered every earlier `NOTIFY` to
+   * `dispatch`, `whenIdle()` waits for any async audience lookup those events started, and the second marker
+   * proves no diary push was queued ahead of it.
+   */
   const expectNothingBefore = async (socket: OpenedSocket, userId: number) => {
+    await notifyRealtime(dataSource, activityFor(userId, 0));
+    expect(await nextEvent(socket)).toEqual({ type: 'activity' });
+    await realtime.gateway.whenIdle();
     await notifyRealtime(dataSource, activityFor(userId, 0));
     expect(await nextEvent(socket)).toEqual({ type: 'activity' });
   };
@@ -71,8 +78,14 @@ describePostgres('Real-time shared diaries on PostgreSQL', () => {
     realtime = await startRealtimeOnPostgres(database);
   }, POSTGRES_SETUP_TIMEOUT_MS);
 
-  afterEach(() => {
-    for (const socket of opened.splice(0)) socket.socket.close();
+  afterEach(async () => {
+    await Promise.all(
+      opened.splice(0).map((socket) => {
+        socket.socket.close();
+        return socket.closed;
+      }),
+    );
+    await realtime?.gateway.whenIdle();
   });
 
   afterAll(async () => {
@@ -104,8 +117,9 @@ describePostgres('Real-time shared diaries on PostgreSQL', () => {
   });
 
   it('tells the members when a file is added to or taken off an entry', async () => {
-    const entryId = await write(ids.ana, 'Sunday lunch');
     const ben = await socketOf(ids.ben);
+    const entryId = await write(ids.ana, 'Sunday lunch');
+    expect(await nextEvent(ben)).toEqual(diaryChanged());
 
     const [{ id }] = await query(
       `INSERT INTO attachments (user_id, entry_id, original_filename, stored_filename, mimetype, size)

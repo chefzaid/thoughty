@@ -18,7 +18,7 @@ kubectl get deployment,pod,cronjob,externalsecret -n apps | grep thoughty
 kubectl exec deployment/thoughty-server -n apps -- wget -qO- http://localhost:3001/api/health
 ```
 
-Healthy means: Argo CD `Synced` and `Healthy` at the expected revision, all three Deployments available, every External Secret `Ready=True`, and `/api/health` returning `"status":"ok"`. Check from inside the cluster; public `/api` calls without a session get a login redirect. `/api/health` does not check the database; use `thoughty_database_up`.
+Healthy means: Argo CD `Synced` and `Healthy` at the expected revision, all four Deployments available (`thoughty-server`, `thoughty-web`, `thoughty-cloud-sync-worker`, and `thoughty-unleash`), every External Secret `Ready=True`, and `/api/health` returning `"status":"ok"`. `/api/health` is public (only `/api/auth/sso` sits behind the OAuth2 Proxy middleware; other protected `/api` routes answer `401` JSON without a token) and does not check the database; use `thoughty_database_up`.
 
 Probes on API (`/api/health`) and web (`/`): liveness every 10s with a 5s timeout restarts a pod after 6 failures (about a minute); readiness every 5s with a 3s timeout. The worker has no probes.
 
@@ -28,7 +28,7 @@ Probes on API (`/api/health`) and web (`/`): liveness every 10s with a 5s timeou
 kubectl logs deployment/<thoughty-server|thoughty-web|thoughty-cloud-sync-worker> -n apps --tail=200
 ```
 
-API and worker logs are JSON lines. Request logs carry `requestId` (also the `x-request-id` response header), `method`, `path`, `statusCode`, `latencyMs`, and `userId`, for every request under `/api`, unknown routes included (`applyRequestLogging` registers the middleware with Nest 11's named wildcard `{*splat}`, so the API starts without an `Unsupported route path` warning). They never contain bodies, auth headers, journal content, AI text, or tokens: a private share link's path is logged (and counted in the metrics) as `/api/shared/:token…`, and the web NGINX leaves `/s/…` and `/api/shared/…` out of its access log. A proxy in front of the app that logs paths (Traefik access logs, Cloudflare) would record share link tokens, which are secrets: keep such logs off or redact those paths. The Kibana dashboard is imported by the `thoughty-kibana-bootstrap` hook.
+API and worker logs are JSON lines. Request logs carry `requestId` (also the `x-request-id` response header), `method`, `path`, `statusCode`, `latencyMs`, and `userId`, for every request under `/api`, unknown routes included (`applyRequestLogging` registers the middleware with Nest 11's named wildcard `{*splat}`, so the API starts without an `Unsupported route path` warning). They never contain bodies, auth headers, journal content, AI text, or tokens: a private share link's path is logged (and counted in the metrics) as `/api/shared/:token…`, and the web NGINX leaves `/s/…` and `/api/shared/…` out of its access log. A proxy in front of the app that logs paths (Traefik access logs, Cloudflare) would record share link tokens, which are secrets: keep such logs off or redact those paths. The Kibana dashboard is shipped as a ConfigMap labeled `swirl-cloud.io/kibana-saved-objects: "true"` (`infra/k8s/overlays/swirl-cloud/observability.yaml`) and imported automatically by platform discovery.
 
 `/api/metrics` exports request counts and latency, `thoughty_database_up`, `thoughty_cloud_sync_jobs{status}`, `thoughty_cloud_sync_stuck_jobs` (locked over 15 minutes), `thoughty_feature_usage_total` (no user data), the north-star metric and sign-up funnel (below), and process memory and uptime. Prometheus scrapes the API pods by annotation; the endpoint answers only private-network addresses, so it returns `404` through the public URL. The optional `infra/k8s/components/monitoring` component holds the `thoughty-alerts` PrometheusRule ([ADR 0015](./adr/0015-observability-baseline.md)). Its expressions match the Thoughty pods and Deployments by name, not by namespace, so they work in any namespace. No overlay includes it, because swirl-cloud runs a plain Prometheus without the Prometheus Operator and Argo CD would reject the unknown resource. To alert in production, add the same rules to the platform's Prometheus configuration; on a cluster with the Operator, add the component to the overlay and make sure the API pods are scraped.
 
@@ -52,10 +52,10 @@ Each API pod runs the two queries at most every 15 minutes and serves the cached
 
 Six flags switch a feature off for everyone without a new image: `ai`, `bookConverter`, `cloudSync`, `lifeErp`, `publicSharing` and `sharedDiaries` ([what each covers](./architecture.md#feature-flags)). While one is off, its routes answer `503 FEATURE_DISABLED` and the web hides it with a short note; nothing stored is changed or deleted, and turning it back on restores the feature as it was (queued cloud syncs run, private links open again, public entries reappear in the feed).
 
-Read the flags the API serves now (`COOKIE_JAR` holds a signed-in session; never commit it):
+Read the flags the API serves now (`TOKEN` holds a signed-in bearer access token; never commit it):
 
 ```bash
-curl --cookie "$COOKIE_JAR" https://thoughty.swirlit.dev/api/config/feature-flags
+curl -H "Authorization: Bearer $TOKEN" https://thoughty.swirlit.dev/api/config/feature-flags
 ```
 
 Switch one off:
@@ -74,7 +74,7 @@ First setup, on the control-plane host (the commit that adds Unleash fails the d
 
 1. Create `apps/thoughty/unleash`: re-run `infra/scripts/configure-gitlab.sh` (or onboarding), which generates the passwords when the path is missing and never overwrites it. Then sync; Unleash starts in waves 2 to 4, after the app.
 2. Open the UI: `kubectl port-forward -n apps svc/thoughty-unleash 4242:4242`, then `http://localhost:4242`, user `admin`, password `UNLEASH_DEFAULT_ADMIN_PASSWORD` from Vault (used only when Unleash creates its first user; change it in the UI afterwards, the Vault value then no longer applies).
-3. Create the toggles in the `default` project, one per flag, named exactly as the app's flags (case counts): `ai`, `bookConverter`, `cloudSync`, `lifeErp`, `publicSharing`, `sharedDiaries` (type *Kill switch* or *Release*). `lifeErp` (Life tracking, [ADR 0029](./adr/0029-life-erp-data-model.md)) is the exception while the epic's slices land: the overlay sets `FEATURE_FLAGS: "lifeErp=false"`, so leave its toggle out (or disabled in `production`) until the owner wants Life tracking on; an enabled `lifeErp` toggle wins over that value. In the `production` environment enable each one with the standard strategy, or a gradual rollout at 100% (Unleash's default when you enable it): that is the feature on. Disabling the toggle in `production` is the feature off. A toggle that does not exist leaves its flag to `FEATURE_FLAGS` and the defaults (on), so an unfinished setup switches nothing off.
+3. Create the toggles in the `default` project, one per flag, named exactly as the app's flags (case counts): `ai`, `bookConverter`, `cloudSync`, `lifeErp`, `publicSharing`, `sharedDiaries` (type *Kill switch* or *Release*). `lifeErp` (Life tracking, [ADR 0029](./adr/0029-life-erp-data-model.md)) is on by default in production (`FEATURE_FLAGS: ""` in the overlay, opt-in per writer in Profile), so enable its toggle or leave it unset to keep it on. In the `production` environment enable each one with the standard strategy, or a gradual rollout at 100% (Unleash's default when you enable it): that is the feature on. Disabling the toggle in `production` is the feature off. A toggle that does not exist leaves its flag to `FEATURE_FLAGS` and the defaults (on), so an unfinished setup switches nothing off.
 4. Create a backend token: **Admin settings › API access › New API token**, type *Backend* (shown as *Client* in older versions), project `default`, environment `production`. Put it in Vault with the CLI, signed in as for the other values: `vault kv patch secret/apps/thoughty/app FEATURE_FLAG_PROVIDER_TOKEN=-` reads it from stdin, so it stays out of the shell history (never commit it or paste it in a ticket).
 5. Let External Secrets refresh `thoughty-app` (hourly, or at once: `kubectl annotate externalsecret thoughty-app -n apps force-sync="$(date +%s)" --overwrite`), then `kubectl rollout restart deployment/thoughty-server deployment/thoughty-cloud-sync-worker -n apps`, since the token is read at start.
 6. Check: `kubectl logs deployment/thoughty-server -n apps | grep 'Feature flag provider unavailable'` shows nothing new after a minute; toggle `ai` off, wait a minute, and `GET /api/config/feature-flags` (above) answers `"ai": false`; turn it back on. In Unleash, the toggle's **Metrics** stay empty (the API sends no usage metrics).
@@ -202,10 +202,10 @@ Read the [canary limits](./deployment.md#canary-infrak8soverlaysswirl-cloud-cana
    kubectl rollout status deployment/thoughty-web-canary -n apps
    ```
 
-2. Smoke-test with the override header. `COOKIE_JAR` holds a signed-in session; never commit it.
+2. Smoke-test with the override header (`/api/health` is public):
 
    ```bash
-   curl --cookie "$COOKIE_JAR" -H 'X-Thoughty-Canary: always' https://thoughty.swirlit.dev/api/health
+   curl -H 'X-Thoughty-Canary: always' https://thoughty.swirlit.dev/api/health
    ```
 
 3. Shift traffic. Weights are stable/canary, total 100, per request. Reapplying the overlay resets them to 100/0.
@@ -254,7 +254,7 @@ What the logs say: `Real-time notifications connection lost` (warning, with the 
 | AI or cloud provider errors | `OPENROUTER_API_KEY`; OAuth client IDs, secrets, and redirect URIs. |
 | SSO fails ("SSO sign-in did not complete" on the sign-in page) | `oauth2-proxy`, the `thoughty-sso` Middleware on the `thoughty-sso-ingress` route, and the `KEYCLOAK_*` values. Local accounts keep working meanwhile. Never trust identity headers alone. |
 
-The worker runs seven loops, never in API pods:
+The worker runs twelve loops, never in API pods:
 
 | Loop | Interval | Error log |
 |---|---|---|
@@ -263,11 +263,13 @@ The worker runs seven loops, never in API pods:
 | "On this day" emails (at most one per writer and local day, only on days with past entries) | 60s | `On this day email for user <id> failed: <error name> <SMTP reply code>` (not retried that day); `Sent <n> On this day emails` after a run that sent some |
 | Monthly recap emails (on the 1st of each local month, at most one per writer and local month, skipped for a month with no entries and no past memory) | 60s | `Monthly recap email for user <id> failed: <error name> <SMTP reply code>` (not retried that month); `Sent <n> monthly recap emails` after a run that sent some |
 | Check-in reminders (Life tracking; every local day at the chosen hour, sent only when a tracked period ends that day without its value, by email and to the writer's devices) | 60s | `Check-in reminder email for user <id> failed: …`; `Sent <n> check-in reminder emails` after a run that sent some |
+| Life tracking repeating log items (`LifeLogRepeatsWorkerService`) | 60s | `Failed to process repeating life log items` |
 | Year in review emails (on January 1 of each local year, at most one per writer and local year, skipped for a year with no entries) | 60s | `Year in review email for user <id> failed: <error name> <SMTP reply code>` (not retried that year); `Sent <n> year in review emails` after a run that sent some |
 | Writing reminder emails (each local day at the writer's hour, at most one per writer and local day, skipped on a day that already has an entry) | 60s | `Writing reminder email for user <id> failed: <error name> <SMTP reply code>` (not retried that day); `Sent <n> writing reminder emails` after a run that sent some (the diaries' own reminders, rows of `diary_writing_reminders`, run in the same worker right after and are counted in it; their failures log `Diary writing reminder email for user <id> failed: …`). The same run sends the notification to each device that has the reminder ([Web push](#web-push)), counted once per reminder: `Push to a device of user <id> failed: <status or error name>` (not retried that day), `Removed a device of user <id> that its push service no longer knows (404 or 410)`; `Writing reminder for user <id> failed: …` when the writer's settings could not be read (nothing is sent) |
 | Time capsules (opened at their local day and hour, emailed once to a verified address; capsules in the recycle bin wait until restored) | 60s | `Time capsule email for user <id> failed: <error name> <SMTP reply code>` (the capsule is open; the email is not retried); `Sent <n> time capsule emails` after a run that sent some |
 | Recycle-bin purge (deleted over 30 days, with files) | hourly | `Failed to empty expired recycle bin entries` |
 | Account purge (accounts deleted over `ACCOUNT_PURGE_AFTER_DAYS`, default 30), after removing expired sign-up requests, expired sessions (`refresh_tokens` past `expires_at`) and account activity older than a year | hourly | `Failed to purge deleted account <id>` (retried next run); `Failed to remove expired sign-up requests` or `Failed to remove account activity events older than a year` (the account purge still runs); `Removed <n> expired sign-up requests`, `Removed <n> account activity events older than a year` |
+| Moderation pre-checks and overdue private deadlines (`ModerationWorkerService`) | 60s | `Moderation pre-check failed` / `Failed to settle overdue moderation deadlines` |
 
 A sync lease older than 15 minutes is requeued on the next scan, or failed after 3 attempts. Inspect before changing data:
 

@@ -8,12 +8,16 @@ describe('DiariesService with shared diaries', () => {
   let diaries: Record<'find' | 'findOne' | 'save' | 'update' | 'delete' | 'count' | 'query', jest.Mock> & {
     manager: { transaction: jest.Mock };
   };
-  let manager: { query: jest.Mock };
+  let manager: { query: jest.Mock; update: jest.Mock; save: jest.Mock };
   let transfer: { moveEntriesToDiary: jest.Mock };
   let service: DiariesService;
 
   beforeEach(() => {
-    manager = { query: jest.fn().mockResolvedValue([]) };
+    manager = {
+      query: jest.fn().mockResolvedValue([]),
+      update: jest.fn((_entity: unknown, criteria: unknown, partial: unknown) => diaries.update(criteria, partial)),
+      save: jest.fn((_entity: unknown, value: unknown) => diaries.save(value)),
+    };
     diaries = {
       find: jest.fn(async () => [diary({ id: 1, isDefault: true }), diary()]),
       findOne: jest.fn(async ({ where }: { where: { isDefault?: boolean } }) => (where.isDefault ? diary({ id: 1, isDefault: true }) : diary())),

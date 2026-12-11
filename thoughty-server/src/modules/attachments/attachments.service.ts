@@ -81,12 +81,22 @@ export class AttachmentsService implements OnModuleInit {
     @Optional() private readonly sharedDiaries?: SharedDiaryAccessService,
   ) {
     this.bucket = process.env.S3_BUCKET || 'thoughty-attachments';
+    const isProduction = process.env.NODE_ENV === 'production';
+    const accessKeyId = process.env.S3_ACCESS_KEY || (isProduction ? '' : 'minioadmin');
+    const secretAccessKey = process.env.S3_SECRET_KEY || (isProduction ? '' : 'minioadmin');
+    if (
+      !accessKeyId ||
+      !secretAccessKey ||
+      (isProduction && (accessKeyId === 'minioadmin' || secretAccessKey === 'minioadmin'))
+    ) {
+      throw new Error('S3_ACCESS_KEY and S3_SECRET_KEY must be set to non-default credentials in production');
+    }
     this.s3 = new S3Client({
       endpoint: process.env.S3_ENDPOINT || 'http://localhost:9000',
       region: process.env.S3_REGION || 'us-east-1',
       credentials: {
-        accessKeyId: process.env.S3_ACCESS_KEY || 'minioadmin',
-        secretAccessKey: process.env.S3_SECRET_KEY || 'minioadmin',
+        accessKeyId,
+        secretAccessKey,
       },
       forcePathStyle: true,
     });
@@ -191,10 +201,13 @@ export class AttachmentsService implements OnModuleInit {
       if (!entry) {
         throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
       }
+      assertEntryNotSealed(entry);
+      assertEntryUnlocked(entry);
       ownerId = entry.userId;
     }
 
-    const ext = extname(file.originalname).toLowerCase();
+    const rawExt = extname(file.originalname).toLowerCase();
+    const ext = /^\.[a-z0-9]{1,10}$/.test(rawExt) ? rawExt : '';
     const storedFilename = `${randomUUID()}${ext}`;
 
     await this.putObject(storedFilename, file, mimetype);
@@ -214,15 +227,22 @@ export class AttachmentsService implements OnModuleInit {
   async linkToEntry(userId: number, attachmentId: number, entryId: number): Promise<Attachment> {
     const attachment = await this.attachmentRepository.findOne({
       where: { id: attachmentId, userId },
+      relations: { entry: true },
     });
     if (!attachment) {
       throw apiError(NotFoundException, 'ATTACHMENT_NOT_FOUND');
+    }
+    if (attachment.entry) {
+      assertEntryNotSealed(attachment.entry);
+      assertEntryUnlocked(attachment.entry);
     }
 
     const entry = await this.findWorkableEntry(userId, entryId);
     if (!entry) {
       throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
     }
+    assertEntryNotSealed(entry);
+    assertEntryUnlocked(entry);
 
     // On another member's entry the file becomes that entry's writer's, as one uploaded there does
     attachment.entryId = entryId;
@@ -372,12 +392,7 @@ export class AttachmentsService implements OnModuleInit {
   }
 
   async delete(userId: number, attachmentId: number): Promise<{ success: boolean }> {
-    const attachment =
-      (await this.attachmentRepository.findOne({ where: { id: attachmentId, userId } })) ??
-      (await this.findMemberAttachment(userId, attachmentId));
-    if (!attachment) {
-      throw apiError(NotFoundException, 'ATTACHMENT_NOT_FOUND');
-    }
+    const attachment = await this.getWorkableAttachment(userId, attachmentId);
 
     await this.removeStoredFiles(storedKeysOf([attachment]));
     await this.attachmentRepository.remove(attachment);

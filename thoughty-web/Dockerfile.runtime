@@ -9,6 +9,4 @@ COPY nginx-security-headers.conf /etc/nginx/snippets/security-headers.conf
 
 EXPOSE 8080
 
-USER 101:101
-
 CMD ["nginx", "-g", "daemon off;"]

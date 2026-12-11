@@ -67,4 +67,26 @@ describe('AttachmentPreviewContent', () => {
     expect(createObjectURL).not.toHaveBeenCalled();
     expect(screen.getByText('none')).toBeInTheDocument();
   });
+
+  it('sandboxes text previews in an empty sandbox iframe while leaving PDFs unsandboxed', () => {
+    const { rerender } = render(
+      <AttachmentPreviewContent
+        name="notes.txt"
+        mimetype="text/plain"
+        sourceUrl="blob:text"
+        t={(key) => key}
+      />,
+    );
+    expect(screen.getByTitle('notes.txt')).toHaveAttribute('sandbox', '');
+
+    rerender(
+      <AttachmentPreviewContent
+        name="book.pdf"
+        mimetype="application/pdf"
+        sourceUrl="blob:pdf"
+        t={(key) => key}
+      />,
+    );
+    expect(screen.getByTitle('book.pdf')).not.toHaveAttribute('sandbox');
+  });
 });

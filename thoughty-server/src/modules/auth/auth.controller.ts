@@ -228,6 +228,7 @@ export class AuthController {
 
   @Public()
   @Get('sso')
+  @Throttle(throttleDefault(RATE_LIMITS.authAttempt))
   @ApiOperation({
     summary: 'Exchange the ingress-validated Keycloak identity for an app session',
     description: NEW_ACCOUNT_PREFERENCES_NOTE,
