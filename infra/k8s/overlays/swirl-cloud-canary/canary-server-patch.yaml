@@ -35,6 +35,8 @@ spec:
                 name: thoughty-database
             - secretRef:
                 name: thoughty-app
+            - secretRef:
+                name: thoughty-mail
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

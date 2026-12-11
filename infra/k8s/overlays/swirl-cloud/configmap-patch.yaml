@@ -25,6 +25,6 @@ data:
   # FEATURE_FLAGS turns off stays on.
   FEATURE_FLAG_PROVIDER: unleash
   FEATURE_FLAG_PROVIDER_URL: http://thoughty-unleash:4242/api
-  # Life tracking (ADR 0029) stays off while the Life ERP slices land; an enabled `lifeErp`
-  # toggle in Unleash wins over this once the owner wants it on.
-  FEATURE_FLAGS: "lifeErp=false"
+  # No feature is switched off here: Life tracking (ADR 0029) is on, each writer turning it on in Profile.
+  # A toggle in Unleash still wins over this.
+  FEATURE_FLAGS: ""
