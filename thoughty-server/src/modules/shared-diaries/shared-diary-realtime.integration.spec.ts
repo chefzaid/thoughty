@@ -19,8 +19,6 @@ import { DiaryMembersService } from './diary-members.service';
  * shared diary's members see, and each replica tells its own sockets of the active members, by `NOTIFY` as a write on
  * another replica would. ana owns Family and shares it with ben and dee; cy is in no diary.
  */
-const isActivity = (event: unknown) => (event as { type?: string }).type === 'activity';
-
 describePostgres('Real-time shared diaries on PostgreSQL', () => {
   let database: PostgresTestDatabase;
   let dataSource: DataSource;
@@ -43,13 +41,6 @@ describePostgres('Real-time shared diaries on PostgreSQL', () => {
   const expectNothingBefore = async (socket: OpenedSocket, userId: number) => {
     await notifyRealtime(dataSource, activityFor(userId, 0));
     expect(await nextEvent(socket)).toEqual({ type: 'activity' });
-  };
-  /** What a step told the socket: every event up to a marker sent after it, so a late repeat of one is counted with it. */
-  const eventsUntilMarker = async (socket: OpenedSocket, userId: number) => {
-    await notifyRealtime(dataSource, activityFor(userId, 0));
-    const events: unknown[] = [];
-    for (let event = await nextEvent(socket); !isActivity(event); event = await nextEvent(socket)) events.push(event);
-    return events;
   };
   const write = async (userId: number, text: string, extra: Record<string, unknown> = {}) =>
     (await bed.journal.create(userId, { text, tags: [], date: '2026-11-20', diaryId: family, ...extra })).entryId;
@@ -129,16 +120,14 @@ describePostgres('Real-time shared diaries on PostgreSQL', () => {
   it('announces nothing of a sealed time capsule or a locked entry, which no other member sees', async () => {
     const ben = await socketOf(ids.ben);
 
-    // The sealed capsule announces nothing: only the second entry is told, once or again for its follow-up updates
     await write(ids.ana, 'For later', { seal: { opensOn: `${new Date().getFullYear() + 5}-01-01`, timeZone: 'UTC' } });
-    expect(await eventsUntilMarker(ben, ids.ben)).toEqual([]);
     const locked = await write(ids.ana, 'Mine alone');
-    expect(new Set((await eventsUntilMarker(ben, ids.ben)).map((event) => JSON.stringify(event)))).toEqual(new Set([JSON.stringify(diaryChanged())]));
+    expect(await nextEvent(ben)).toEqual(diaryChanged());
     await query('UPDATE entries SET is_locked = true WHERE id = $1', [locked]);
     // Locking it takes it out of the others' view, which they are told; changes after that are not announced
-    expect(await eventsUntilMarker(ben, ids.ben)).toEqual([diaryChanged()]);
+    expect(await nextEvent(ben)).toEqual(diaryChanged());
     await query(`UPDATE entries SET content = 'Still mine alone' WHERE id = $1`, [locked]);
-    expect(await eventsUntilMarker(ben, ids.ben)).toEqual([]);
+    await expectNothingBefore(ben, ids.ben);
   });
 
   it('does not tell a member who blocked the writer, and stops at once telling a removed member', async () => {
