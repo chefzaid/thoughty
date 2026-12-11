@@ -2,7 +2,7 @@ import { appSettingsWith } from '@/common/app-settings/app-settings.test-helpers
 import { AppSettingsService } from '@/common/app-settings';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { NotFoundException, BadRequestException } from '@nestjs/common';
+import { NotFoundException, BadRequestException, ServiceUnavailableException } from '@nestjs/common';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { AttachmentsService } from './attachments.service';
 import { Attachment, Entry } from '@/database/entities';
@@ -465,6 +465,39 @@ describe('AttachmentsService', () => {
       expect(mockSend).toHaveBeenCalledTimes(2);
       expect(mockSend).toHaveBeenLastCalledWith(expect.objectContaining({ Key: 'second.m4a', _type: 'DeleteObject' }));
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('first.jpg'));
+    });
+  });
+
+  describe('production S3 credentials', () => {
+    const originalEnv = { ...process.env };
+
+    afterEach(() => {
+      process.env = { ...originalEnv };
+    });
+
+    it('rejects default minioadmin credentials in production', () => {
+      process.env.NODE_ENV = 'production';
+      process.env.S3_ACCESS_KEY = 'minioadmin';
+      process.env.S3_SECRET_KEY = 'secret';
+
+      expect(
+        () => new AttachmentsService(attachmentRepository, entryRepository, appSettingsWith() as unknown as AppSettingsService),
+      ).toThrow(/minioadmin/);
+    });
+
+    it('boots with attachment storage disabled when S3 credentials are empty in production', async () => {
+      process.env.NODE_ENV = 'production';
+      process.env.S3_ACCESS_KEY = '';
+      process.env.S3_SECRET_KEY = '';
+
+      const disabled = new AttachmentsService(
+        attachmentRepository,
+        entryRepository,
+        appSettingsWith() as unknown as AppSettingsService,
+      );
+      await disabled.onModuleInit();
+      expect(mockSend).not.toHaveBeenCalled();
+      await expect(disabled.openFile('missing.jpg')).rejects.toThrow(ServiceUnavailableException);
     });
   });
 });

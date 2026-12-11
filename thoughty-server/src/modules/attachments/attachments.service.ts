@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ServiceUnavailableException,
   Logger,
   OnModuleInit,
   Optional,
@@ -68,7 +69,7 @@ async function readHead(file: Express.Multer.File, bytes: number): Promise<Buffe
 @Injectable()
 export class AttachmentsService implements OnModuleInit {
   private readonly logger = new Logger(AttachmentsService.name);
-  private readonly s3: S3Client;
+  private readonly s3: S3Client | null;
   private readonly bucket: string;
 
   constructor(
@@ -84,12 +85,13 @@ export class AttachmentsService implements OnModuleInit {
     const isProduction = process.env.NODE_ENV === 'production';
     const accessKeyId = process.env.S3_ACCESS_KEY || (isProduction ? '' : 'minioadmin');
     const secretAccessKey = process.env.S3_SECRET_KEY || (isProduction ? '' : 'minioadmin');
-    if (
-      !accessKeyId ||
-      !secretAccessKey ||
-      (isProduction && (accessKeyId === 'minioadmin' || secretAccessKey === 'minioadmin'))
-    ) {
-      throw new Error('S3_ACCESS_KEY and S3_SECRET_KEY must be set to non-default credentials in production');
+    if (isProduction && (accessKeyId === 'minioadmin' || secretAccessKey === 'minioadmin')) {
+      throw new Error('S3_ACCESS_KEY and S3_SECRET_KEY must not use default minioadmin credentials in production');
+    }
+    if (!accessKeyId || !secretAccessKey) {
+      this.s3 = null;
+      this.logger.warn('S3_ACCESS_KEY and S3_SECRET_KEY are not configured; attachment storage is disabled');
+      return;
     }
     this.s3 = new S3Client({
       endpoint: process.env.S3_ENDPOINT || 'http://localhost:9000',
@@ -102,11 +104,21 @@ export class AttachmentsService implements OnModuleInit {
     });
   }
 
+  private requireS3(): S3Client {
+    if (!this.s3) {
+      throw new ServiceUnavailableException('Attachment storage is not configured');
+    }
+    return this.s3;
+  }
+
   async onModuleInit() {
     await this.ensureBucket();
   }
 
   private async ensureBucket(): Promise<void> {
+    if (!this.s3) {
+      return;
+    }
     try {
       await this.s3.send(new HeadBucketCommand({ Bucket: this.bucket }));
     } catch {
@@ -164,7 +176,7 @@ export class AttachmentsService implements OnModuleInit {
 
   /** Stores a file from memory, or streams it from the temporary file of a disk upload. */
   async putObject(key: string, file: Express.Multer.File, contentType: string): Promise<void> {
-    await this.s3.send(
+    await this.requireS3().send(
       new PutObjectCommand({
         Bucket: this.bucket,
         Key: key,
@@ -261,7 +273,7 @@ export class AttachmentsService implements OnModuleInit {
   }
 
   async getFileStream(storedFilename: string): Promise<{ stream: Readable; contentType: string }> {
-    const result = await this.s3.send(
+    const result = await this.requireS3().send(
       new GetObjectCommand({
         Bucket: this.bucket,
         Key: storedFilename,
@@ -320,7 +332,7 @@ export class AttachmentsService implements OnModuleInit {
 
   /** Opens a stored file, or only the bytes of `range`, as a video player asks for when it seeks. */
   async openFile(key: string, range?: ByteRange): Promise<OpenedAttachmentFile> {
-    const result = await this.s3.send(
+    const result = await this.requireS3().send(
       new GetObjectCommand({
         Bucket: this.bucket,
         Key: key,
@@ -414,6 +426,9 @@ export class AttachmentsService implements OnModuleInit {
    * that could not be deleted are returned.
    */
   async removeStoredFiles(storedFilenames: string[]): Promise<string[]> {
+    if (!this.s3) {
+      return [...storedFilenames];
+    }
     const failed: string[] = [];
     for (const storedFilename of storedFilenames) {
       try {
