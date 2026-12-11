@@ -33,7 +33,7 @@ const article: HelpArticle = {
     {
       heading: 'Google ou l’authentification unique',
       paragraphs: [
-        '« L’e-mail de votre compte Google est absent ou non vérifié. » et « Votre compte d’authentification unique est incomplet ou non vérifié. » veulent dire que votre fournisseur n’a pas confirmé votre adresse : vérifiez-la d’abord chez lui. « La connexion avec Google n’est pas disponible sur ce serveur. » veut dire que votre serveur n’est pas configuré pour elle. « La connexion SSO n\'a pas abouti. Réessayez, ou connectez-vous avec votre e-mail et votre mot de passe Thoughty. » veut dire que le passage par votre fournisseur a été interrompu.',
+        '« L’e-mail de votre compte Google est absent ou non vérifié. » et « Votre compte d’authentification unique est incomplet ou non vérifié. » veulent dire que votre fournisseur n’a pas confirmé votre adresse : vérifiez-la d’abord chez lui. « La connexion avec Google n’est pas disponible pour le moment. » veut dire qu’elle ne peut pas servir pour l’instant : connectez-vous plutôt avec votre e-mail et votre mot de passe. « La connexion SSO n\'a pas abouti. Réessayez, ou connectez-vous avec votre e-mail et votre mot de passe Thoughty. » veut dire que le passage par votre fournisseur a été interrompu.',
       ],
     },
     {

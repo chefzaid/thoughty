@@ -87,7 +87,7 @@ export const featureApiErrorsTranslations: Record<Language, Record<FeatureApiErr
     apiError_CLOUD_NOT_CONNECTED: 'This cloud service is not connected. Connect it first.',
     apiError_CLOUD_CONNECTION_EXPIRED: 'The connection to this cloud service has expired. Please reconnect.',
     apiError_CLOUD_UNKNOWN_PROVIDER: 'This cloud service is not supported.',
-    apiError_CLOUD_PROVIDER_NOT_CONFIGURED: 'This cloud service is not set up on this server.',
+    apiError_CLOUD_PROVIDER_NOT_CONFIGURED: 'This cloud service isn’t available yet.',
     apiError_CLOUD_AUTHORIZATION_REJECTED: 'The cloud service did not accept this sign-in. Please connect again.',
     apiError_CLOUD_PROVIDER_FAILED: 'The cloud service could not complete this request. Please try again later.',
     apiError_MEMOIR_UNKNOWN_QUESTION: 'This memoir question no longer exists.',
@@ -114,7 +114,7 @@ export const featureApiErrorsTranslations: Record<Language, Record<FeatureApiErr
     apiError_CONTACT_NOT_CONFIGURED:
       'Messages cannot be sent from this page right now. Share ideas on the community board instead.',
     apiError_CONTACT_NOT_SENT: 'Your message could not be sent. Try again in a few minutes.',
-    apiError_PUSH_NOT_CONFIGURED: 'Reminders on devices aren’t available on this server.',
+    apiError_PUSH_NOT_CONFIGURED: 'Reminders on your devices aren’t available yet.',
     apiError_PUSH_SERVICE_UNSUPPORTED:
       'This browser’s notification service isn’t supported. Try Chrome, Edge, Firefox or Safari.',
     apiError_PUSH_DEVICE_LIMIT_REACHED:
@@ -153,7 +153,7 @@ export const featureApiErrorsTranslations: Record<Language, Record<FeatureApiErr
     apiError_CLOUD_NOT_CONNECTED: 'Ce service cloud n’est pas connecté. Connectez-le d’abord.',
     apiError_CLOUD_CONNECTION_EXPIRED: 'La connexion à ce service cloud a expiré. Veuillez le reconnecter.',
     apiError_CLOUD_UNKNOWN_PROVIDER: 'Ce service cloud n’est pas pris en charge.',
-    apiError_CLOUD_PROVIDER_NOT_CONFIGURED: 'Ce service cloud n’est pas configuré sur ce serveur.',
+    apiError_CLOUD_PROVIDER_NOT_CONFIGURED: 'Ce service cloud n’est pas encore disponible.',
     apiError_CLOUD_AUTHORIZATION_REJECTED:
       'Le service cloud n’a pas accepté cette connexion. Veuillez vous reconnecter.',
     apiError_CLOUD_PROVIDER_FAILED: 'Le service cloud n’a pas pu traiter cette demande. Veuillez réessayer plus tard.',
@@ -183,7 +183,7 @@ export const featureApiErrorsTranslations: Record<Language, Record<FeatureApiErr
     apiError_CONTACT_NOT_CONFIGURED:
       'Les messages ne peuvent pas être envoyés depuis cette page pour le moment. Partagez plutôt vos idées sur le tableau de la communauté.',
     apiError_CONTACT_NOT_SENT: 'Votre message n’a pas pu être envoyé. Réessayez dans quelques minutes.',
-    apiError_PUSH_NOT_CONFIGURED: 'Les rappels sur les appareils ne sont pas disponibles sur ce serveur.',
+    apiError_PUSH_NOT_CONFIGURED: 'Les rappels sur vos appareils ne sont pas encore disponibles.',
     apiError_PUSH_SERVICE_UNSUPPORTED:
       'Le service de notifications de ce navigateur n’est pas pris en charge. Essayez Chrome, Edge, Firefox ou Safari.',
     apiError_PUSH_DEVICE_LIMIT_REACHED:
@@ -223,7 +223,7 @@ export const featureApiErrorsTranslations: Record<Language, Record<FeatureApiErr
     apiError_CLOUD_NOT_CONNECTED: 'Este servicio en la nube no está conectado. Conéctalo primero.',
     apiError_CLOUD_CONNECTION_EXPIRED: 'La conexión con este servicio en la nube caducó. Vuelve a conectarlo.',
     apiError_CLOUD_UNKNOWN_PROVIDER: 'Este servicio en la nube no es compatible.',
-    apiError_CLOUD_PROVIDER_NOT_CONFIGURED: 'Este servicio en la nube no está configurado en este servidor.',
+    apiError_CLOUD_PROVIDER_NOT_CONFIGURED: 'Este servicio en la nube aún no está disponible.',
     apiError_CLOUD_AUTHORIZATION_REJECTED:
       'El servicio en la nube no aceptó este inicio de sesión. Vuelve a conectarlo.',
     apiError_CLOUD_PROVIDER_FAILED:
@@ -253,7 +253,7 @@ export const featureApiErrorsTranslations: Record<Language, Record<FeatureApiErr
     apiError_CONTACT_NOT_CONFIGURED:
       'Ahora mismo no se pueden enviar mensajes desde esta página. Comparte tus ideas en el tablón de la comunidad.',
     apiError_CONTACT_NOT_SENT: 'No se pudo enviar tu mensaje. Vuelve a intentarlo en unos minutos.',
-    apiError_PUSH_NOT_CONFIGURED: 'Los recordatorios en los dispositivos no están disponibles en este servidor.',
+    apiError_PUSH_NOT_CONFIGURED: 'Los recordatorios en tus dispositivos aún no están disponibles.',
     apiError_PUSH_SERVICE_UNSUPPORTED:
       'El servicio de notificaciones de este navegador no es compatible. Prueba con Chrome, Edge, Firefox o Safari.',
     apiError_PUSH_DEVICE_LIMIT_REACHED:

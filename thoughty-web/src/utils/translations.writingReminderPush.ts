@@ -36,7 +36,7 @@ export const writingReminderPushTranslations: Record<Language, Record<WritingRem
       'Your browser asks for permission when you turn it on. A day that already has an entry sends nothing.',
     writingReminderPushPrivacy:
       'The notification says “Time to write” and, outside quiet mode, your streak: nothing from your journal. It travels encrypted for this device through your browser’s push service (Google, Mozilla, Microsoft or Apple).',
-    writingReminderPushUnavailable: 'Reminders on devices aren’t available on this server.',
+    writingReminderPushUnavailable: 'Reminders on your devices aren’t available yet.',
     writingReminderPushUnsupported:
       'This browser can’t show Thoughty’s notifications here. On iPhone and iPad, add Thoughty to the Home Screen and open it from there first.',
     writingReminderPushBlocked:
@@ -66,7 +66,7 @@ export const writingReminderPushTranslations: Record<Language, Record<WritingRem
       'Votre navigateur demande l’autorisation quand vous l’activez. Un jour qui a déjà une entrée n’envoie rien.',
     writingReminderPushPrivacy:
       'La notification dit « Un moment pour écrire » et, hors mode calme, votre série : rien de votre journal. Elle passe chiffrée pour cet appareil par le service de notifications de votre navigateur (Google, Mozilla, Microsoft ou Apple).',
-    writingReminderPushUnavailable: 'Les rappels sur les appareils ne sont pas disponibles sur ce serveur.',
+    writingReminderPushUnavailable: 'Les rappels sur vos appareils ne sont pas encore disponibles.',
     writingReminderPushUnsupported:
       'Ce navigateur ne peut pas afficher les notifications de Thoughty ici. Sur iPhone et iPad, ajoutez d’abord Thoughty à l’écran d’accueil et ouvrez-le depuis celui-ci.',
     writingReminderPushBlocked:
@@ -96,7 +96,7 @@ export const writingReminderPushTranslations: Record<Language, Record<WritingRem
       'Tu navegador pide permiso cuando lo activas. Un día que ya tiene una entrada no envía nada.',
     writingReminderPushPrivacy:
       'La notificación te invita a escribir y, fuera del modo tranquilo, muestra tu racha: nada de tu diario. Viaja cifrada para este dispositivo a través del servicio push de tu navegador (Google, Mozilla, Microsoft o Apple).',
-    writingReminderPushUnavailable: 'Los recordatorios en los dispositivos no están disponibles en este servidor.',
+    writingReminderPushUnavailable: 'Los recordatorios en tus dispositivos aún no están disponibles.',
     writingReminderPushUnsupported:
       'Este navegador no puede mostrar aquí las notificaciones de Thoughty. En iPhone y iPad, añade primero Thoughty a la pantalla de inicio y ábrelo desde allí.',
     writingReminderPushBlocked:

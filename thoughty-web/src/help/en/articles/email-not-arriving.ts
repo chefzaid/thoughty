@@ -24,7 +24,7 @@ const article: HelpArticle = {
     {
       heading: 'An email you turned on',
       paragraphs: [
-        '“On this day”, the monthly recap, the year in review, the writing reminder and the memoir question go only to a verified address. If the section in **Profile** says “We can’t email you yet: your email address must be verified and this server must be able to send email.”, verify your address first.',
+        '“On this day”, the monthly recap, the year in review, the writing reminder and the memoir question go only to a verified address. If the section in **Profile** says “Verify your email address to get these emails.”, verify your address first.',
         'Each one also says when it can come next. A day, month or year with nothing to tell sends nothing, and a writing reminder does not come on a day you already wrote. Check the **Delivery time**, and your time zone in **Profile** › **Time and calendar**.',
       ],
     },
@@ -34,7 +34,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'A reset link is sent only if an account has that address, but the page says the same either way, for privacy.',
-    '“Email delivery is not set up on this server.” Your server cannot send email at all: ask whoever runs it.',
+    '“We can’t send emails right now. Please try again later.” Emails can’t go out for the moment: try again a little later.',
     'Too many requests for an email say “Too many attempts. Wait a moment and try again.”',
   ],
 };

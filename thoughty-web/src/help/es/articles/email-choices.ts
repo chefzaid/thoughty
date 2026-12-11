@@ -46,7 +46,7 @@ const article: HelpArticle = {
     'Los cuatro correos de **Perfil** tienen cada uno un enlace para dejar de recibirlos con un clic. La pregunta de las memorias se detiene en **Ajustes de las memorias**.',
   ],
   limits: [
-    'Solo se envían a una dirección verificada. Hasta entonces, y en un servidor que no puede enviar correos, la sección dice «Todavía no podemos enviarte correos: tu dirección de correo debe estar verificada y este servidor debe poder enviar correos.»',
+    'Solo se envían a una dirección verificada. Hasta entonces, la sección dice «Verifica tu dirección de correo para recibir estos correos.»',
     'Un día, un mes o un año sin nada que contar no envía nada.',
   ],
 };

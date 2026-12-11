@@ -55,7 +55,7 @@ test.describe('A diary’s own writing reminder', () => {
     await work.getByTitle('Modifier').click();
     const editor = page.locator('.diary-card.editing');
     await editor.getByLabel('Rappel d’écriture').selectOption({ label: '21:00' });
-    await expect(editor.getByText(/Nous ne pouvons pas encore vous écrire/)).toBeVisible();
+    await expect(editor.getByText('Vérifiez votre adresse e-mail pour recevoir ces e-mails.')).toBeVisible();
     await editor.getByRole('button', { name: 'Enregistrer' }).click();
 
     await expect(work.getByText('Rappel d’écriture à 21:00')).toBeVisible();

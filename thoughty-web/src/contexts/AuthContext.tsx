@@ -163,6 +163,11 @@ export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 
+/** The signed-in writer when the app knows one; null outside the auth provider or signed out. */
+export function useOptionalAuthUser(): User | null {
+  return use(AuthContext)?.user ?? null;
+}
+
 export function useAuth(): AuthContextValue {
   const context = use(AuthContext);
   if (!context) {

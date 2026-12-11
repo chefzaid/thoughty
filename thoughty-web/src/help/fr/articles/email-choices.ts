@@ -46,7 +46,7 @@ const article: HelpArticle = {
     'Les quatre e-mails de **Profil** ont chacun un lien pour les arrêter en un clic. La question des mémoires s’arrête dans **Réglages des mémoires**.',
   ],
   limits: [
-    'Ils ne partent que vers une adresse vérifiée. D’ici là, et sur un serveur qui ne peut pas envoyer d’e-mails, la section dit « Nous ne pouvons pas encore vous écrire : votre adresse e-mail doit être vérifiée et ce serveur doit pouvoir envoyer des e-mails. »',
+    'Ils ne partent que vers une adresse vérifiée. D’ici là, la section dit « Vérifiez votre adresse e-mail pour recevoir ces e-mails. »',
     'Un jour, un mois ou une année sans rien à raconter n’envoie rien.',
   ],
 };

@@ -5,6 +5,7 @@ import type { Diary, TranslationFunction } from '../../types';
 import { DELIVERY_HOURS, formatDeliveryHour } from '../../utils/timeZone';
 import type { Language } from '../../utils/translations';
 import SettingSwitch from '../ProfilePage/SettingSwitch';
+import { useNeedsVerifiedEmail } from './useNeedsVerifiedEmail';
 import { useOptInEmail } from './useOptInEmail';
 import './OptInEmailSection.css';
 
@@ -82,6 +83,8 @@ function OptInEmailSection({ sectionId, switchName, queryKey, createService, cop
     }
   };
 
+  const needsVerifiedEmail = useNeedsVerifiedEmail();
+
   return (
     <section id={sectionId} className={`profile-section opt-in-email ${theme}`} aria-labelledby={`${sectionId}-title`}>
       <div className="section-header">
@@ -105,7 +108,7 @@ function OptInEmailSection({ sectionId, switchName, queryKey, createService, cop
               enabled={current.enabled}
               handleChange={({ target }) => { if (!saving) void apply({ enabled: target.value === 'true' }); }}
             />
-            {!setting.data.emailAvailable && (
+            {!setting.data.emailAvailable && needsVerifiedEmail && (
               <p className="opt-in-email-notice">{t('optInEmailUnavailable')}</p>
             )}
 

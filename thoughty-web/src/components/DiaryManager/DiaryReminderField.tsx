@@ -1,11 +1,12 @@
 import { useId } from 'react';
 import './DiaryGoalField.css';
 import { DELIVERY_HOURS, formatDeliveryHour } from '../../utils/timeZone';
+import { useNeedsVerifiedEmail } from '../OptInEmail/useNeedsVerifiedEmail';
 
 /**
  * A diary's own writing reminder hour: "As in Profile" (no hour of its own, so the Profile reminder
- * applies) or a local hour that replaces the Profile reminder for this diary. Says so when no email can
- * reach the writer yet.
+ * applies) or a local hour that replaces the Profile reminder for this diary. Says so when the writer's address
+ * must be verified first.
  */
 export default function DiaryReminderField({
     hour,
@@ -22,6 +23,7 @@ export default function DiaryReminderField({
     t: (key: string, params?: Record<string, string | number>) => string;
 }>) {
     const id = useId();
+    const needsVerifiedEmail = useNeedsVerifiedEmail();
 
     return (
         <div className="diary-goal-field">
@@ -38,7 +40,7 @@ export default function DiaryReminderField({
                     <option key={value} value={String(value)}>{formatDeliveryHour(value, language)}</option>
                 ))}
             </select>
-            {hour !== '' && !emailAvailable && <span className="diary-reminder-notice">{t('optInEmailUnavailable')}</span>}
+            {hour !== '' && !emailAvailable && needsVerifiedEmail && <span className="diary-reminder-notice">{t('optInEmailUnavailable')}</span>}
         </div>
     );
 }

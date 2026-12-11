@@ -33,7 +33,7 @@ const article: HelpArticle = {
     {
       heading: 'Google or single sign-on',
       paragraphs: [
-        '“Your Google account email is missing or not verified.” and “Your single sign-on account is incomplete or not verified.” mean your provider did not confirm your address: verify it there first. “Google sign-in is not available on this server.” means your server is not set up for it. “SSO sign-in did not complete. Try again, or sign in with your Thoughty email and password.” means the trip to your provider was interrupted.',
+        '“Your Google account email is missing or not verified.” and “Your single sign-on account is incomplete or not verified.” mean your provider did not confirm your address: verify it there first. “Google sign-in isn’t available right now.” means it can’t be used for now: sign in with your email and password instead. “SSO sign-in did not complete. Try again, or sign in with your Thoughty email and password.” means the trip to your provider was interrupted.',
       ],
     },
     {

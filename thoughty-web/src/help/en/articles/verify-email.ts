@@ -41,7 +41,7 @@ const article: HelpArticle = {
   limits: [
     'An address another account uses, or one no email can reach, is refused: “No email can reach this address. Enter an address you can read.”',
     'If the link is too old or already used, the page says “This verification link is invalid or has expired.” Ask for a new one.',
-    'If your server cannot send email, the page says “Email delivery is not set up on this server.”',
+    'If emails can’t be sent for a while, the page says “We can’t send emails right now. Please try again later.”',
   ],
 };
 

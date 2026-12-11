@@ -5,6 +5,7 @@ import type { TranslationFunction } from '../../types';
 import { DELIVERY_HOURS, formatDeliveryHour } from '../../utils/timeZone';
 import type { Language } from '../../utils/translations';
 import { useLifeCheckInReminder } from './useLifeLinks';
+import { useNeedsVerifiedEmail } from '../OptInEmail/useNeedsVerifiedEmail';
 
 /** The settings a save sends: what is stored. */
 const toChanges = (setting: LifeCheckInReminder): LifeCheckInReminderChanges => ({
@@ -48,6 +49,7 @@ function LifeCheckInReminderSection({ language, t }: LifeCheckInReminderSectionP
     ? new Intl.DateTimeFormat(language, { dateStyle: 'full', timeStyle: 'short', timeZone: setting.data.timeZone }).format(new Date(setting.data.nextSendAt))
     : null;
 
+  const needsVerifiedEmail = useNeedsVerifiedEmail();
   return (
     <section className="life-section" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className="life-section-title">{t('lifeCheckInReminder')}</h2>
@@ -58,10 +60,10 @@ function LifeCheckInReminderSection({ language, t }: LifeCheckInReminderSectionP
       {setting.data && current && (
         <div className="life-checkin-reminder">
           <label className="life-check">
-            <input type="checkbox" checked={current.enabled} disabled={saving || (!current.enabled && !setting.data.emailAvailable)} onChange={(event) => void apply({ enabled: event.target.checked })} />
+            <input type="checkbox" checked={current.enabled} disabled={saving || (!current.enabled && !setting.data.emailAvailable && needsVerifiedEmail)} onChange={(event) => void apply({ enabled: event.target.checked })} />
             <span>{t('lifeCheckInReminderEmail')}</span>
           </label>
-          {!setting.data.emailAvailable && <p className="life-muted">{t('optInEmailUnavailable')}</p>}
+          {!setting.data.emailAvailable && needsVerifiedEmail && <p className="life-muted">{t('optInEmailUnavailable')}</p>}
           <label className="life-check">
             <input type="checkbox" checked={current.push} disabled={saving || (!current.push && !setting.data.pushAvailable)} onChange={(event) => void apply({ push: event.target.checked })} />
             <span>{t('lifeCheckInReminderPush')}</span>

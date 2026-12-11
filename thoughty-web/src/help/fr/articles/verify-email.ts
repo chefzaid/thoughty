@@ -41,7 +41,7 @@ const article: HelpArticle = {
   limits: [
     'Une adresse utilisée par un autre compte, ou qu’aucun e-mail ne peut atteindre, est refusée : « Aucun e-mail ne peut arriver à cette adresse. Saisissez une adresse que vous pouvez lire. »',
     'Si le lien est trop ancien ou déjà utilisé, la page dit « Ce lien de vérification est invalide ou a expiré. » Demandez-en un nouveau.',
-    'Si votre serveur ne peut pas envoyer d’e-mails, la page dit « L’envoi d’e-mails n’est pas configuré sur ce serveur. »',
+    'Si les e-mails ne peuvent pas partir pendant un moment, la page dit « Nous ne pouvons pas envoyer d’e-mails pour le moment. Réessayez plus tard. »',
   ],
 };
 

@@ -102,7 +102,7 @@ test.describe('Writing reminder on your devices', () => {
 
     mockPushDevices(state).available = false;
     await page.reload();
-    await expect(section.getByText('Reminders on devices aren’t available on this server.')).toBeVisible();
+    await expect(section.getByText('Reminders on your devices aren’t available yet.')).toBeVisible();
     await expect(section.getByRole('switch')).toHaveCount(0);
   });
 });

@@ -24,7 +24,7 @@ const article: HelpArticle = {
     {
       heading: 'Un e-mail que vous avez activé',
       paragraphs: [
-        '« Ce jour-là », le bilan mensuel, le bilan de l’année, le rappel d’écriture et la question des mémoires ne partent que vers une adresse vérifiée. Si la section de **Profil** dit « Nous ne pouvons pas encore vous écrire : votre adresse e-mail doit être vérifiée et ce serveur doit pouvoir envoyer des e-mails. », vérifiez d’abord votre adresse.',
+        '« Ce jour-là », le bilan mensuel, le bilan de l’année, le rappel d’écriture et la question des mémoires ne partent que vers une adresse vérifiée. Si la section de **Profil** dit « Vérifiez votre adresse e-mail pour recevoir ces e-mails. », vérifiez d’abord votre adresse.',
         'Chacun indique aussi quand il peut arriver. Un jour, un mois ou une année sans rien à raconter n’envoie rien, et le rappel d’écriture n’arrive pas un jour où vous avez déjà écrit. Vérifiez l’**Heure d’envoi**, et votre fuseau horaire dans **Profil** › **Heure et calendrier**.',
       ],
     },
@@ -34,7 +34,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'Un lien de réinitialisation n’est envoyé que si un compte a cette adresse, mais la page dit la même chose dans les deux cas, par discrétion.',
-    '« L’envoi d’e-mails n’est pas configuré sur ce serveur. » Votre serveur ne peut envoyer aucun e-mail : demandez à la personne qui le gère.',
+    '« Nous ne pouvons pas envoyer d’e-mails pour le moment. Réessayez plus tard. » Les e-mails ne peuvent pas partir pour le moment : réessayez un peu plus tard.',
     'Trop de demandes d’e-mail disent « Trop de tentatives. Patientez un instant et réessayez. »',
   ],
 };

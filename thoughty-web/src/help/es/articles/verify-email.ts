@@ -41,7 +41,7 @@ const article: HelpArticle = {
   limits: [
     'Una dirección que usa otra cuenta, o una a la que no puede llegar ningún correo, se rechaza: «Ningún correo puede llegar a esta dirección. Escribe una dirección que puedas leer.»',
     'Si el enlace es demasiado antiguo o ya se usó, la página dice «Este enlace de verificación no es válido o caducó.» Pide uno nuevo.',
-    'Si tu servidor no puede enviar correos, la página dice «El envío de correos no está configurado en este servidor.»',
+    'Si los correos no pueden salir durante un rato, la página dice «No podemos enviar correos en este momento. Vuelve a intentarlo más tarde.»',
   ],
 };
 

@@ -33,7 +33,7 @@ const article: HelpArticle = {
     {
       heading: 'Google o el inicio de sesión único',
       paragraphs: [
-        '«El correo de tu cuenta de Google falta o no está verificado.» y «Tu cuenta de inicio de sesión único está incompleta o no está verificada.» significan que tu proveedor no confirmó tu dirección: verifícala primero allí. «El inicio de sesión con Google no está disponible en este servidor.» significa que tu servidor no está configurado para ello. «El inicio de sesión con SSO no se completó. Vuelve a intentarlo, o inicia sesión con tu correo y tu contraseña de Thoughty.» significa que se interrumpió el paso por tu proveedor.',
+        '«El correo de tu cuenta de Google falta o no está verificado.» y «Tu cuenta de inicio de sesión único está incompleta o no está verificada.» significan que tu proveedor no confirmó tu dirección: verifícala primero allí. «El inicio de sesión con Google no está disponible en este momento.» significa que no se puede usar por ahora: inicia sesión con tu correo y tu contraseña. «El inicio de sesión con SSO no se completó. Vuelve a intentarlo, o inicia sesión con tu correo y tu contraseña de Thoughty.» significa que se interrumpió el paso por tu proveedor.',
       ],
     },
     {

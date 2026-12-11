@@ -24,7 +24,7 @@ const article: HelpArticle = {
     {
       heading: 'Un correo que activaste',
       paragraphs: [
-        '«Un día como hoy», el resumen mensual, el resumen del año, el recordatorio de escritura y la pregunta de las memorias solo se envían a una dirección verificada. Si la sección de **Perfil** dice «Todavía no podemos enviarte correos: tu dirección de correo debe estar verificada y este servidor debe poder enviar correos.», verifica antes tu dirección.',
+        '«Un día como hoy», el resumen mensual, el resumen del año, el recordatorio de escritura y la pregunta de las memorias solo se envían a una dirección verificada. Si la sección de **Perfil** dice «Verifica tu dirección de correo para recibir estos correos.», verifica antes tu dirección.',
         'Cada uno también dice cuándo puede llegar el siguiente. Un día, un mes o un año sin nada que contar no envía nada, y un recordatorio de escritura no llega un día en que ya escribiste. Revisa la **Hora de envío**, y tu zona horaria en **Perfil** › **Hora y calendario**.',
       ],
     },
@@ -34,7 +34,7 @@ const article: HelpArticle = {
   ],
   limits: [
     'Un enlace para restablecer la contraseña solo se envía si una cuenta tiene esa dirección, pero la página dice lo mismo en ambos casos, por privacidad.',
-    '«El envío de correos no está configurado en este servidor.» Tu servidor no puede enviar ningún correo: pregunta a quien lo gestiona.',
+    '«No podemos enviar correos en este momento. Vuelve a intentarlo más tarde.» Los correos no pueden salir por el momento: vuelve a intentarlo un poco más tarde.',
     'Demasiadas peticiones de un correo dicen «Demasiados intentos. Espera un momento y vuelve a intentarlo.»',
   ],
 };

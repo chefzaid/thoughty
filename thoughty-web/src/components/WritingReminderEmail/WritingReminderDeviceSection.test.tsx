@@ -169,7 +169,7 @@ describe('WritingReminderDeviceSection', () => {
     fakeBrowser();
     service.list.mockResolvedValue({ data: await devices([], { available: false, publicKey: null }), error: null });
     renderSection('fr');
-    expect(await screen.findByText('Les rappels sur les appareils ne sont pas disponibles sur ce serveur.')).toBeInTheDocument();
+    expect(await screen.findByText('Les rappels sur vos appareils ne sont pas encore disponibles.')).toBeInTheDocument();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
   });
 

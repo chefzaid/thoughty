@@ -132,9 +132,9 @@ describe('DiaryManager writing reminders', () => {
         renderManager({ writingReminders: { hours: {}, emailAvailable: false } });
 
         await user.click(within(card('Personal')).getByTitle('Edit'));
-        expect(within(editor()).queryByText(/We can’t email you yet/)).not.toBeInTheDocument();
+        expect(within(editor()).queryByText('Verify your email address to get these emails.')).not.toBeInTheDocument();
         await user.selectOptions(within(editor()).getByLabelText('Writing reminder'), '9:00 AM');
-        expect(within(editor()).getByText(/We can’t email you yet/)).toBeInTheDocument();
+        expect(within(editor()).getByText('Verify your email address to get these emails.')).toBeInTheDocument();
     });
 
     it('leaves the field out until the reminders are known', async () => {

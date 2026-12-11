@@ -10,6 +10,8 @@ import OnThisDayEmailSection from './OnThisDayEmailSection';
 
 const service = vi.hoisted(() => ({ get: vi.fn(), save: vi.fn() }));
 vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService: () => service }));
+const writer = vi.hoisted(() => ({ current: null as { emailVerified: boolean } | null }));
+vi.mock('../../contexts/AuthContext', () => ({ useOptionalAuthUser: () => writer.current }));
 vi.mock('../../utils/timeZone', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../utils/timeZone')>()),
   writersTimeZone: () => 'Europe/Paris',
@@ -97,11 +99,21 @@ describe('OnThisDayEmailSection', () => {
     service.save.mockResolvedValueOnce({ data: null, error: 'apiError_DIARY_NOT_FOUND' }).mockResolvedValueOnce({ data: null, error: null });
     renderSection('en', false);
 
-    expect(await screen.findByText(/We can’t email you yet/)).toBeInTheDocument();
+    expect(await screen.findByText('Verify your email address to get these emails.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('switch', { name: 'Email me “On this day”' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('This diary could not be found.');
     fireEvent.click(screen.getByRole('switch', { name: 'Email me “On this day”' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('The “On this day” email setting could not be saved.'));
+  });
+
+  it('says nothing about it to a verified writer when emails cannot go out for a while', async () => {
+    writer.current = { emailVerified: true };
+    service.get.mockResolvedValue({ data: settings({ emailAvailable: false }), error: null });
+    renderSection();
+
+    expect(await screen.findByRole('switch', { name: 'Email me “On this day”' })).toBeInTheDocument();
+    expect(screen.queryByText('Verify your email address to get these emails.')).not.toBeInTheDocument();
+    writer.current = null;
   });
 
   it('says when the setting cannot be loaded', async () => {

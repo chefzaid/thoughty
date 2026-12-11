@@ -18,7 +18,7 @@ export const optInEmailTranslations: Record<Language, Record<OptInEmailTranslati
     optInEmailDiary: 'Diary',
     optInEmailAllDiaries: 'All diaries',
     optInEmailUnavailable:
-      'We can’t email you yet: your email address must be verified and this server must be able to send email.',
+      'Verify your email address to get these emails.',
     optInEmailLoading: 'Loading the email setting…',
     emailUnsubscribeTitle: 'Unsubscribe',
     emailUnsubscribing: 'Turning off these emails…',
@@ -30,7 +30,7 @@ export const optInEmailTranslations: Record<Language, Record<OptInEmailTranslati
     optInEmailDiary: 'Journal',
     optInEmailAllDiaries: 'Tous les journaux',
     optInEmailUnavailable:
-      'Nous ne pouvons pas encore vous écrire : votre adresse e-mail doit être vérifiée et ce serveur doit pouvoir envoyer des e-mails.',
+      'Vérifiez votre adresse e-mail pour recevoir ces e-mails.',
     optInEmailLoading: 'Chargement du réglage de l’e-mail…',
     emailUnsubscribeTitle: 'Désabonnement',
     emailUnsubscribing: 'Désactivation de ces e-mails…',
@@ -42,7 +42,7 @@ export const optInEmailTranslations: Record<Language, Record<OptInEmailTranslati
     optInEmailDiary: 'Diario',
     optInEmailAllDiaries: 'Todos los diarios',
     optInEmailUnavailable:
-      'Todavía no podemos enviarte correos: tu dirección de correo debe estar verificada y este servidor debe poder enviar correos.',
+      'Verifica tu dirección de correo para recibir estos correos.',
     optInEmailLoading: 'Cargando el ajuste del correo…',
     emailUnsubscribeTitle: 'Darse de baja',
     emailUnsubscribing: 'Desactivando estos correos…',

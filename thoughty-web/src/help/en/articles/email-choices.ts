@@ -46,7 +46,7 @@ const article: HelpArticle = {
     'The four emails of **Profile** each have a link to stop them in one click. The memoir’s question is stopped in **Memoir settings**.',
   ],
   limits: [
-    'They go only to a verified address. Until then, and on a server that cannot send email, the section says “We can’t email you yet: your email address must be verified and this server must be able to send email.”',
+    'They go only to a verified address. Until then, the section says “Verify your email address to get these emails.”',
     'A day, month or year with nothing to tell sends nothing.',
   ],
 };
