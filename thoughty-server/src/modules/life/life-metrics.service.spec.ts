@@ -94,7 +94,7 @@ describe('LifeMetricsService', () => {
 
     outside = 2;
     await expectApiError(service.update(7, 12, { maxValue: 3 }), ConflictException, 'LIFE_METRIC_VALUES_OUT_OF_RANGE');
-    expect(metrics.repository.query).toHaveBeenLastCalledWith(expect.stringContaining('number_value > $3::numeric'), [12, 1, 3, []]);
+    expect(metrics.repository.query).toHaveBeenLastCalledWith(expect.stringContaining('number_value > $3::numeric'), [12, 1, 3, [], 1]);
 
     outside = 0;
     await expect(service.update(7, 12, { maxValue: 10, labels: [{ value: 10, label: 'Best' }], archived: true }))
@@ -110,7 +110,7 @@ describe('LifeMetricsService', () => {
     metrics.queryBuilder.getOne.mockResolvedValue(happinessMetric({ type: 'choice', minValue: null, maxValue: null, labels: options }));
     outside = 1;
     await expectApiError(service.update(7, 12, { labels: options.slice(0, 2) }), ConflictException, 'LIFE_METRIC_VALUES_OUT_OF_RANGE');
-    expect(metrics.repository.query).toHaveBeenLastCalledWith(expect.stringContaining('NOT choice_value = ANY($4::int[])'), [12, null, null, [1, 2]]);
+    expect(metrics.repository.query).toHaveBeenLastCalledWith(expect.stringContaining('NOT choice_value = ANY($4::int[])'), [12, null, null, [1, 2], null]);
     outside = 0;
     await expect(service.update(7, 12, { labels: [{ value: 1, label: 'Push day' }, ...options.slice(1)] }))
       .resolves.toMatchObject({ type: 'choice', labels: [{ value: 1, label: 'Push day' }, { value: 2, label: 'Pull' }, { value: 3, label: 'Legs' }] });

@@ -146,7 +146,7 @@ describe('LifeDashboardPage', () => {
     const handle = screen.getByRole('button', { name: 'Move Happiness' });
     handle.focus();
     await user.keyboard('{ArrowDown}');
-    expect(life.reorderWidgets).toHaveBeenCalledWith(1, [2, 1, 3, 4, 5, 6, 7, 8, 9]);
+    expect(life.reorderWidgets).toHaveBeenCalledWith(1, [2, 1, 3, 4, 5, 6, 7, 8, 9, 11]);
     await waitFor(() => expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Happiness moved to place 2.'));
 
     await user.click(screen.getByRole('button', { name: 'Take Books off the dashboard' }));

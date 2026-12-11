@@ -19,8 +19,8 @@ describe('LifeLogTimelineView', () => {
     expect(screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)).toEqual(['2026', '2025']);
     const year2025 = screen.getByRole('region', { name: '2025' });
     expect(within(year2025).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
-      'Dune, March 10, 2025, Done',
-      'Lisbon, December 28, 2025 – January 3, 2026, Done',
+      'Dune, Mar 10, 2025, Done',
+      'Lisbon, Dec 28, 2025 – Jan 3, 2026, Done',
     ]);
     expect(within(screen.getByRole('region', { name: '2026' })).getByRole('button', { name: /^Lisbon/ })).toHaveClass('life-log-timeline-bar--before');
     expect(screen.getByText('1 item has no day, so it is not on the timeline.')).toBeInTheDocument();

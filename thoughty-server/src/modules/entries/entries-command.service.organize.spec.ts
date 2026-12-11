@@ -75,7 +75,8 @@ describe('EntriesCommandService', () => {
     const andWhere = jest.fn().mockReturnValue({ getMany });
     const where = jest.fn().mockReturnValue({ andWhere });
     entryRepository.createQueryBuilder.mockReturnValue({ withDeleted: jest.fn().mockReturnValue({ where }) });
-    entryRepository.query.mockResolvedValueOnce([{ id: 9 }]);
+    // As TypeORM answers an UPDATE on PostgreSQL: the rows, then how many
+    entryRepository.query.mockResolvedValueOnce([[{ id: 9 }], 1]);
 
     await expect(service.renameTag(1, 'trip', 'travel')).resolves.toEqual({ success: true, affectedCount: 0 });
     expect(entryRepository.query).toHaveBeenCalledWith(expect.stringContaining('array_replace(i.tags, $2, $3)'), [1, 'trip', 'travel']);

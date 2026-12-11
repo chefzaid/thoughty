@@ -7,14 +7,14 @@ import { calendarDouble } from '@/modules/writers-calendar/writers-calendar.test
 describe('LifeValuesService', () => {
   let values: ReturnType<typeof repositoryDouble>;
   let metrics: { findOwn: jest.Mock };
-  let counters: { counts: jest.Mock; isCounted: jest.Mock };
+  let counters: { counts: jest.Mock; isCounted: jest.Mock; moods: jest.Mock };
   let logFeeds: { sums: jest.Mock; isFed: jest.Mock };
   let service: LifeValuesService;
 
   beforeEach(() => {
     values = repositoryDouble();
     metrics = { findOwn: jest.fn().mockResolvedValue(happinessMetric()) };
-    counters = { counts: jest.fn().mockResolvedValue(new Map()), isCounted: jest.fn().mockResolvedValue(false) };
+    counters = { counts: jest.fn().mockResolvedValue(new Map()), isCounted: jest.fn().mockResolvedValue(false), moods: jest.fn().mockResolvedValue(new Map()) };
     logFeeds = { sums: jest.fn().mockResolvedValue(new Map()), isFed: jest.fn().mockResolvedValue(false) };
     const areas = { findOwn: jest.fn().mockResolvedValue(healthArea()) };
     service = new LifeValuesService(values.repository as never, areas as never, metrics as never, counters as never, calendarDouble() as never, logFeeds as never);

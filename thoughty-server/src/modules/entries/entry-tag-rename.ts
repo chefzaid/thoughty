@@ -24,7 +24,9 @@ async function retagLifeItems(entryRepository: Repository<Entry>, userId: number
       RETURNING i.id`,
     [userId, tag, to],
   )) as unknown[];
-  return changed.length;
+  // TypeORM answers an UPDATE on PostgreSQL as [rows, count]
+  const rows = changed.length === 2 && Array.isArray(changed[0]) && typeof changed[1] === 'number' ? (changed[0] as unknown[]) : changed;
+  return rows.length;
 }
 
 function countOutsideBin(entries: Entry[]): number {

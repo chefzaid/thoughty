@@ -6,7 +6,7 @@ import { happinessMetric, repositoryDouble } from './life.test-helpers';
 
 describe('LifeValueBatchService', () => {
   let metrics: ReturnType<typeof repositoryDouble>;
-  let counters: { counts: jest.Mock };
+  let counters: { counts: jest.Mock; moods: jest.Mock };
   let logFeeds: { sums: jest.Mock };
   let service: LifeValueBatchService;
   const getMany = jest.fn();
@@ -23,7 +23,7 @@ describe('LifeValueBatchService', () => {
       happinessMetric({ id: 17, name: 'Friends', type: 'counter', minValue: null, maxValue: null }),
       happinessMetric({ id: 18, name: 'Travels', type: 'log', frequency: 'year', minValue: null, maxValue: null }),
     ]);
-    counters = { counts: jest.fn().mockResolvedValue(new Map([[17, new Map([['2026-03-01', 2]])]])) };
+    counters = { counts: jest.fn().mockResolvedValue(new Map([[17, new Map([['2026-03-01', 2]])]])), moods: jest.fn().mockResolvedValue(new Map()) };
     logFeeds = { sums: jest.fn().mockResolvedValue(new Map([[18, new Map([['2025-01-01', 900]])]])) };
     metrics.manager.query.mockReset().mockResolvedValue([]);
     service = new LifeValueBatchService(metrics.repository as never, counters as never, logFeeds as never, calendarDouble() as never);

@@ -51,7 +51,7 @@ test.describe('Life tracking log views', () => {
 
     await logs.getByRole('button', { name: 'Timeline' }).click();
     const year = logs.getByRole('region', { name: '2026' });
-    await expect(year.getByRole('button', { name: /^Climbing, June 2, 2026 – June 3, 2026/ })).toBeVisible();
+    await expect(year.getByRole('button', { name: /^Climbing, Jun 2, 2026 – Jun 3, 2026/ })).toBeVisible();
     await expect(year.getByRole('button')).toHaveCount(3);
 
     await logs.getByRole('button', { name: 'Records' }).click();
