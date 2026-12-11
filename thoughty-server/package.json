@@ -1,6 +1,6 @@
 {
   "name": "thoughty-server",
-  "version": "1.26.70",
+  "version": "1.27.0",
   "description": "NestJS Backend for Thoughty Journal App",
   "author": "",
   "private": true,
