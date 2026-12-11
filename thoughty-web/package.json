@@ -1,7 +1,7 @@
 {
   "name": "thoughty-web",
   "private": true,
-  "version": "1.26.0",
+  "version": "1.26.70",
   "license": "MIT",
   "type": "module",
   "scripts": {
