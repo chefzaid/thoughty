@@ -85,6 +85,7 @@ describe('AuthController', () => {
       ['verifyTwoFactor', RATE_LIMITS.authAttempt],
       ['resendTwoFactor', RATE_LIMITS.authAttempt],
       ['oauth', RATE_LIMITS.authAttempt],
+      ['sso', RATE_LIMITS.tokenRefresh],
       // Per address, the ceiling; per account, RefreshThrottlerGuard
       ['refresh', RATE_LIMITS.tokenRefreshAddress],
       ['revokeOtherSessions', RATE_LIMITS.accountSecurity],

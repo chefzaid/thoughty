@@ -11,7 +11,7 @@ type RequestWithUser = Request & {
   };
 };
 
-const VALID_REQUEST_ID = /^[A-Za-z0-9._-]{1,128}$/;
+const VALID_REQUEST_ID = /^[A-Za-z0-9._:/-]{1,128}$/;
 
 function getRequestId(headerValue: Request['headers'][string]): string {
   const candidate = Array.isArray(headerValue) ? headerValue[0] : headerValue;
