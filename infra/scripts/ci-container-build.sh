@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-umask 077
 
 repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repository_root"
@@ -20,10 +19,13 @@ case "$mode" in
     check_onboarding_head "${CI_COMMIT_SHA:-}"
     : "${CI_REGISTRY_USER:?CI_REGISTRY_USER is required}"
     : "${CI_REGISTRY_PASSWORD:?CI_REGISTRY_PASSWORD is required}"
-    mkdir -p /kaniko/.docker
-    jq -n --arg registry "$REGISTRY_PUSH_HOST" \
-      '{auths:{($registry):{username:$ENV.CI_REGISTRY_USER,password:$ENV.CI_REGISTRY_PASSWORD}}}' \
-      > /kaniko/.docker/config.json
+    (
+      umask 077
+      mkdir -p /kaniko/.docker
+      jq -n --arg registry "$REGISTRY_PUSH_HOST" \
+        '{auths:{($registry):{username:$ENV.CI_REGISTRY_USER,password:$ENV.CI_REGISTRY_PASSWORD}}}' \
+        > /kaniko/.docker/config.json
+    )
     export DOCKER_CONFIG=/kaniko/.docker
     ;;
   *)
@@ -44,13 +46,16 @@ if [[ -n "${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX:-}" ]]; then
   proxy_auth='($ENV.CI_DEPENDENCY_PROXY_USER + ":" + $ENV.CI_DEPENDENCY_PROXY_PASSWORD | @base64) as $auth
     | $ENV.CI_DEPENDENCY_PROXY_SERVER as $server
     | .auths += {($server): {auth: $auth}, ($server | sub(":443$"; "")): {auth: $auth}}'
-  mkdir -p /kaniko/.docker
-  if [[ -s "$docker_config" ]]; then
-    jq "$proxy_auth" "$docker_config" > "$docker_config.next"
-  else
-    jq -n "$proxy_auth" > "$docker_config.next"
-  fi
-  mv "$docker_config.next" "$docker_config"
+  (
+    umask 077
+    mkdir -p /kaniko/.docker
+    if [[ -s "$docker_config" ]]; then
+      jq "$proxy_auth" "$docker_config" > "$docker_config.next"
+    else
+      jq -n "$proxy_auth" > "$docker_config.next"
+    fi
+    mv "$docker_config.next" "$docker_config"
+  )
   export DOCKER_CONFIG=/kaniko/.docker
   mirror_options=(--registry-mirror "$CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX")
 else
@@ -68,11 +73,11 @@ build_image() {
     "${mirror_options[@]}"
   )
   if [[ "$mode" == publish ]]; then
-    options+=(--cache=true --cache-repo "$repository/cache" --cache-ttl=720h)
+    options+=(--cache=false)
   else
     options+=(--no-push --cache=false)
   fi
-  "$KANIKO_EXECUTOR" "${options[@]}"
+  (umask 022 && exec "$KANIKO_EXECUTOR" "${options[@]}")
 }
 
 build_image thoughty-server "$repository_root/thoughty-server" "$repository_root/thoughty-server/Dockerfile.runtime"
