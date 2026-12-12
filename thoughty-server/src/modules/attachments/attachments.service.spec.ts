@@ -470,6 +470,8 @@ describe('AttachmentsService', () => {
 
   describe('production S3 credentials', () => {
     const originalEnv = { ...process.env };
+    const createService = () =>
+      new AttachmentsService(attachmentRepository, entryRepository, appSettingsWith() as unknown as AppSettingsService);
 
     afterEach(() => {
       process.env = { ...originalEnv };
@@ -479,22 +481,14 @@ describe('AttachmentsService', () => {
       process.env.NODE_ENV = 'production';
       process.env.S3_ACCESS_KEY = 'minioadmin';
       process.env.S3_SECRET_KEY = 'secret';
-
-      expect(
-        () => new AttachmentsService(attachmentRepository, entryRepository, appSettingsWith() as unknown as AppSettingsService),
-      ).toThrow(/minioadmin/);
+      expect(createService).toThrow(/minioadmin/);
     });
 
     it('boots with attachment storage disabled when S3 credentials are empty in production', async () => {
       process.env.NODE_ENV = 'production';
       process.env.S3_ACCESS_KEY = '';
       process.env.S3_SECRET_KEY = '';
-
-      const disabled = new AttachmentsService(
-        attachmentRepository,
-        entryRepository,
-        appSettingsWith() as unknown as AppSettingsService,
-      );
+      const disabled = createService();
       await disabled.onModuleInit();
       expect(mockSend).not.toHaveBeenCalled();
       await expect(disabled.openFile('missing.jpg')).rejects.toThrow(ServiceUnavailableException);
