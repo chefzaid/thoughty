@@ -1,5 +1,5 @@
 import type { components } from '../../generated/openapi';
-import { requestJson, type ServiceResult } from './base';
+import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import { writersToday } from '../../utils/entryDate';
 import { writersTimeZone } from '../../utils/timeZone';
 
@@ -23,8 +23,6 @@ export type SyncSchedules = Schemas['CloudSyncSchedulesResponseDto'];
 /** What a sync answers: whether anything changed and was uploaded. */
 export type DiffSyncResult = Schemas['DiffSyncResponseDto'];
 
-type CloudAuthFetch = (url: string, options?: RequestInit) => Promise<Response>;
-
 /** What a cloud action that returns no data answers once it is done. */
 export type CloudActionResult = Schemas['SuccessResponseDto'];
 
@@ -32,7 +30,7 @@ export type CloudActionResult = Schemas['SuccessResponseDto'];
  * The cloud sync endpoints. Each call resolves to its data, or to the error to show with `t`: the API's
  * coded reason (such as `CLOUD_CONNECTION_EXPIRED`) when it gives one, else the call's fallback key.
  */
-export const createCloudSyncService = (authFetch: CloudAuthFetch) => {
+export const createCloudSyncService = (authFetch: AuthFetchFunction) => {
   const getStatus = (): Promise<ServiceResult<CloudStatus>> =>
     requestJson(authFetch('/api/cloud-sync/status'), 'Failed to load cloud status');
 

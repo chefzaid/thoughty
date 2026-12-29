@@ -1,4 +1,4 @@
-import { requestJson, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 export type MemoirOverview = components['schemas']['MemoirOverviewDto'];
@@ -22,9 +22,7 @@ export type MemoirFollowUps = components['schemas']['MemoirFollowUpsResponseDto'
 export type MemoirQuestionBank = components['schemas']['MemoirQuestionBankDto'];
 export type MemoirBankChapter = components['schemas']['MemoirBankChapterDto'];
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
-
-export const createMemoirService = (authFetch: (url: string, options?: RequestInit) => Promise<Response>) => ({
+export const createMemoirService = (authFetch: AuthFetchFunction) => ({
   /** Every memoir question by chapter; public, so the question pages show it without an account. */
   fetchQuestionBank(): Promise<ServiceResult<MemoirQuestionBank>> {
     return requestJson(authFetch('/api/memoir/questions'), 'Failed to load the memoir questions');
@@ -36,14 +34,14 @@ export const createMemoirService = (authFetch: (url: string, options?: RequestIn
 
   start(request: StartMemoirRequest): Promise<ServiceResult<MemoirOverview>> {
     return requestJson(
-      authFetch('/api/memoir', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(request) }),
+      authFetch('/api/memoir', { method: 'POST', ...jsonBody(request) }),
       'Failed to start the memoir',
     );
   },
 
   update(request: UpdateMemoirRequest): Promise<ServiceResult<MemoirOverview>> {
     return requestJson(
-      authFetch('/api/memoir', { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify(request) }),
+      authFetch('/api/memoir', { method: 'PATCH', ...jsonBody(request) }),
       'Failed to save memoir settings',
     );
   },
@@ -63,7 +61,7 @@ export const createMemoirService = (authFetch: (url: string, options?: RequestIn
 
   answer(request: AnswerMemoirRequest): Promise<ServiceResult<MemoirAnswerResult>> {
     return requestJson(
-      authFetch('/api/memoir/answers', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(request) }),
+      authFetch('/api/memoir/answers', { method: 'POST', ...jsonBody(request) }),
       'Failed to save the answer',
     );
   },
@@ -71,7 +69,7 @@ export const createMemoirService = (authFetch: (url: string, options?: RequestIn
   /** A photo prompt answered: the uploaded photo and its story become a private entry in the memoir diary. */
   answerPhoto(request: AnswerMemoirPhotoRequest): Promise<ServiceResult<MemoirPhotoAnswerResult>> {
     return requestJson(
-      authFetch('/api/memoir/photo-answers', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(request) }),
+      authFetch('/api/memoir/photo-answers', { method: 'POST', ...jsonBody(request) }),
       'memoirPhotoSaveError',
     );
   },
@@ -79,7 +77,7 @@ export const createMemoirService = (authFetch: (url: string, options?: RequestIn
   /** Interview mode: AI follow-up questions grounded in the answer being written, none of those already offered. */
   followUps(request: MemoirFollowUpsRequest): Promise<ServiceResult<MemoirFollowUps>> {
     return requestJson(
-      authFetch('/api/memoir/follow-ups', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(request) }),
+      authFetch('/api/memoir/follow-ups', { method: 'POST', ...jsonBody(request) }),
       'memoirFollowUpsError',
     );
   },

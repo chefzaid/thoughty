@@ -1,5 +1,5 @@
 import type { components } from '../../generated/openapi';
-import { readApiErrorMessage, type AuthFetchFunction } from './base';
+import { jsonBody, readApiErrorMessage, type AuthFetchFunction } from './base';
 
 export type ContactMessage = components['schemas']['ContactMessageDto'];
 
@@ -11,11 +11,7 @@ export function createContactService(authFetch: AuthFetchFunction) {
   return {
     async send(message: ContactMessage, fallback: string): Promise<string | null> {
       try {
-        const response = await authFetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(message),
-        });
+        const response = await authFetch('/api/contact', { method: 'POST', ...jsonBody(message) });
         return response.ok ? null : await readApiErrorMessage(response, fallback);
       } catch (error) {
         console.error('Error sending contact message:', error);

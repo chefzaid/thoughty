@@ -1,5 +1,5 @@
 import type { components, paths } from '../../generated/openapi';
-import { readApiErrorMessage, safeJsonParse, type AuthFetchFunction } from './base';
+import { jsonBody, readApiErrorMessage, safeJsonParse, type AuthFetchFunction } from './base';
 
 export type FeatureRequest = components['schemas']['FeatureRequestDto'];
 type CreateFeatureRequest = components['schemas']['CreateFeatureRequestDto'];
@@ -46,11 +46,7 @@ export function createFeatureRequestsService(authFetch: AuthFetchFunction) {
     },
 
     async create(payload: CreateFeatureRequest): Promise<FeatureRequest> {
-      const response = await authFetch('/api/feature-requests', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const response = await authFetch('/api/feature-requests', { method: 'POST', ...jsonBody(payload) });
       return requireJson<FeatureRequest>(response, 'Failed to submit feature request');
     },
 

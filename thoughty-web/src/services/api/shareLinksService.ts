@@ -1,4 +1,4 @@
-import { requestJson, safeJsonParse, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, safeJsonParse, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 export type ShareLink = components['schemas']['ShareLinkResponseDto'];
@@ -17,8 +17,6 @@ export interface ShareLinkTarget {
   readonly id: number;
 }
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
-
 /** The writer's private share links. Errors are translation keys, or the API's coded reason. */
 export const createShareLinksService = (authFetch: AuthFetchFunction) => ({
   list(target: ShareLinkTarget): Promise<ServiceResult<ShareLinkList>> {
@@ -28,7 +26,7 @@ export const createShareLinksService = (authFetch: AuthFetchFunction) => ({
 
   create(draft: ShareLinkDraft): Promise<ServiceResult<CreatedShareLink>> {
     return requestJson(
-      authFetch('/api/share-links', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(draft) }),
+      authFetch('/api/share-links', { method: 'POST', ...jsonBody(draft) }),
       'shareLinkCreateFailed',
     );
   },

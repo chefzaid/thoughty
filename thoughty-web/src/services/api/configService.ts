@@ -1,4 +1,4 @@
-import { safeJsonParse } from './base';
+import { requestOk, requestOptionalJson, type AuthFetchFunction } from './base';
 import type { Config, ProfileStats } from '../../types';
 import type { components, paths } from '../../generated/openapi';
 import { downloadBlob } from '../../utils/downloadFile';
@@ -25,75 +25,47 @@ export function fromApiConfig({ readDates, highContrast, streakCard, quietMode, 
   };
 }
 
-export const createConfigService = (authFetch: (url: string, options?: RequestInit) => Promise<Response>) => {
+export const createConfigService = (authFetch: AuthFetchFunction) => {
   /**
    * Fetch user configuration
    */
   const fetchConfig = async (): Promise<Config | null> => {
-    try {
-      const response = await authFetch('/api/config');
-      if (!response) return null;
-      const data = await safeJsonParse<ApiConfig>(response);
-      if (response.ok && data) {
-        return fromApiConfig(data);
-      }
-      return null;
-    } catch (error) {
-      console.error('Error fetching config:', error);
-      return null;
-    }
+    const data = await requestOptionalJson<ApiConfig>(authFetch('/api/config'), 'Error fetching config');
+    return data ? fromApiConfig(data) : null;
   };
 
   /**
    * Update user configuration
    */
-  const updateConfig = async (newConfig: Config): Promise<boolean> => {
-    try {
-      const response = await authFetch('/api/config', {
+  const updateConfig = (newConfig: Config): Promise<boolean> =>
+    requestOk(
+      authFetch('/api/config', {
         method: 'POST',
-        body: JSON.stringify(newConfig)
-      });
-      return response?.ok ?? false;
-    } catch (error) {
-      console.error('Error updating config:', error);
-      return false;
-    }
-  };
+        body: JSON.stringify(newConfig),
+      }),
+      'Error updating config',
+    );
 
   /** The runtime feature flags, or null when they could not be read. */
-  const fetchFeatureFlags = async (): Promise<FeatureFlags | null> => {
-    try {
-      const response = await authFetch('/api/config/feature-flags');
-      if (!response?.ok) return null;
-      return await safeJsonParse<FeatureFlags>(response);
-    } catch (error) {
-      console.error('Error fetching feature flags:', error);
-      return null;
-    }
-  };
+  const fetchFeatureFlags = (): Promise<FeatureFlags | null> =>
+    requestOptionalJson<FeatureFlags>(authFetch('/api/config/feature-flags'), 'Error fetching feature flags');
 
   /**
    * Fetch profile stats
    */
   const fetchProfileStats = async (): Promise<ProfileStats | null> => {
-    try {
-      const response = await authFetch(`/api/stats?${new URLSearchParams({ today: writersToday() })}`);
-      if (!response) return null;
-      const data = await safeJsonParse<StatsApiResponse>(response);
-      if (response.ok && data) {
-        const years = Object.keys(data.thoughtsPerYear || {});
-        const firstYear = years.length > 0 ? Math.min(...years.map(Number)) : new Date().getFullYear();
-        return {
-          totalEntries: data.totalThoughts || 0,
-          uniqueTags: Object.keys(data.thoughtsPerTag || {}).length,
-          firstEntryYear: firstYear
-        };
-      }
-      return null;
-    } catch (error) {
-      console.error('Error fetching profile stats:', error);
-      return null;
-    }
+    const data = await requestOptionalJson<StatsApiResponse>(
+      authFetch(`/api/stats?${new URLSearchParams({ today: writersToday() })}`),
+      'Error fetching profile stats',
+    );
+    if (!data) return null;
+    const years = Object.keys(data.thoughtsPerYear || {});
+    const firstYear = years.length > 0 ? Math.min(...years.map(Number)) : new Date().getFullYear();
+    return {
+      totalEntries: data.totalThoughts || 0,
+      uniqueTags: Object.keys(data.thoughtsPerTag || {}).length,
+      firstEntryYear: firstYear,
+    };
   };
 
   /**
@@ -120,7 +92,7 @@ export const createConfigService = (authFetch: (url: string, options?: RequestIn
     updateConfig,
     fetchFeatureFlags,
     fetchProfileStats,
-    downloadUserData
+    downloadUserData,
   };
 };
 

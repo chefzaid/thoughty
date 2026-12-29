@@ -1,4 +1,4 @@
-import { readApiErrorMessage, safeJsonParse } from './base';
+import { jsonBody, readApiErrorMessage, safeJsonParse, type AuthFetchFunction } from './base';
 import type { components } from '../../generated/openapi';
 import { posterForm } from './attachmentsService';
 
@@ -35,14 +35,10 @@ async function requestImport<T>(request: Promise<Response>, fallbackError: strin
   return data ? { ok: true, data } : { ok: false, error: fallbackError, status: response.status };
 }
 
-export const createAppImportService = (authFetch: (url: string, options?: RequestInit) => Promise<Response>) => ({
+export const createAppImportService = (authFetch: AuthFetchFunction) => ({
   importEntries(request: AppImportRequest): Promise<ImportResult<AppImportResponse>> {
     return requestImport(
-      authFetch('/api/io/import/entries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(request),
-      }),
+      authFetch('/api/io/import/entries', { method: 'POST', ...jsonBody(request) }),
       'importError',
     );
   },

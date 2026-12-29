@@ -1,4 +1,4 @@
-import { requestJson, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 export type YearReview = components['schemas']['YearReviewDto'];
@@ -9,7 +9,7 @@ export type WeeklyReflectionState = components['schemas']['WeeklyReflectionState
 export type WeeklyReflection = components['schemas']['WeeklyReflectionDto'];
 export type WeeklyReflectionResponse = components['schemas']['WeeklyReflectionResponseDto'];
 
-export const createReviewService = (authFetch: (url: string, options?: RequestInit) => Promise<Response>) => ({
+export const createReviewService = (authFetch: AuthFetchFunction) => ({
   fetchReview(year: number, diaryId: number | null): Promise<ServiceResult<YearReview>> {
     const params = new URLSearchParams({ year: String(year) });
     if (diaryId) {
@@ -22,8 +22,7 @@ export const createReviewService = (authFetch: (url: string, options?: RequestIn
     return requestJson(
       authFetch('/api/review/mood', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(diaryId ? { year, diaryId } : { year }),
+        ...jsonBody(diaryId ? { year, diaryId } : { year }),
       }),
       'Failed to read the mood of the year',
     );
@@ -43,8 +42,7 @@ export const createReviewService = (authFetch: (url: string, options?: RequestIn
     return requestJson(
       authFetch('/api/review/week', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(diaryId ? { today, diaryId } : { today }),
+        ...jsonBody(diaryId ? { today, diaryId } : { today }),
       }),
       'weeklyReflectionError',
     );

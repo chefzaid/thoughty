@@ -252,7 +252,7 @@ export async function requestJson<T>(request: Promise<Response>, fallbackError: 
 export async function requestOk(request: Promise<Response>, logLabel: string): Promise<boolean> {
   try {
     const response = await request;
-    return response.ok;
+    return response?.ok ?? false;
   } catch (error) {
     console.error(`${logLabel}:`, error);
     return false;
@@ -263,7 +263,7 @@ export async function requestOk(request: Promise<Response>, logLabel: string): P
 export async function requestOptionalJson<T>(request: Promise<Response>, logLabel: string): Promise<T | null> {
   try {
     const response = await request;
-    if (!response.ok) return null;
+    if (!response?.ok) return null;
     return safeJsonParse<T>(response);
   } catch (error) {
     console.error(`${logLabel}:`, error);

@@ -1,7 +1,7 @@
 import type { components } from "../../generated/openapi";
 import type { Attachment } from "../../types";
 import { getAttachmentUrl, isVideoAttachment } from "../../utils/attachments";
-import { readApiErrorKey } from "./base";
+import { readApiErrorKey, requestOk, requestOptionalJson, type AuthFetchFunction } from "./base";
 import type { AiAnswer } from "./aiTypes";
 import { captureVideoPoster } from "../../utils/videoPoster";
 
@@ -17,25 +17,19 @@ export function posterForm(poster: Blob): FormData {
   return form;
 }
 
-export const createAttachmentsService = (
-  authFetch: (url: string, options?: RequestInit) => Promise<Response>,
-) => {
+export const createAttachmentsService = (authFetch: AuthFetchFunction) => {
   /** Stores a video's poster frame; answers the video's record with it, or null when it was not stored. */
-  const uploadPoster = async (
+  const uploadPoster = (
     attachmentId: number,
     poster: Blob,
-  ): Promise<Attachment | null> => {
-    try {
-      const response = await authFetch(`/api/attachments/${attachmentId}/poster`, {
+  ): Promise<Attachment | null> =>
+    requestOptionalJson<AttachmentRecord>(
+      authFetch(`/api/attachments/${attachmentId}/poster`, {
         method: "POST",
         body: posterForm(poster),
-      });
-      return response.ok ? ((await response.json()) as AttachmentRecord) : null;
-    } catch (error) {
-      console.error("Error uploading poster frame:", error);
-      return null;
-    }
-  };
+      }),
+      "Error uploading poster frame",
+    );
 
   /**
    * Gives a just-stored video the poster frame the browser draws from `file`. Without one (the
@@ -54,82 +48,55 @@ export const createAttachmentsService = (
     file: File,
     entryId?: number,
   ): Promise<Attachment | null> => {
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      if (entryId) {
-        formData.append("entryId", entryId.toString());
-      }
+    const formData = new FormData();
+    formData.append("file", file);
+    if (entryId) {
+      formData.append("entryId", entryId.toString());
+    }
 
-      const response = await authFetch("/api/attachments/upload", {
+    const uploaded = await requestOptionalJson<AttachmentRecord>(
+      authFetch("/api/attachments/upload", {
         method: "POST",
         body: formData,
-      });
-
-      if (response.ok) {
-        return attachPoster((await response.json()) as AttachmentRecord, file);
-      }
-      return null;
-    } catch (error) {
-      console.error("Error uploading attachment:", error);
-      return null;
-    }
+      }),
+      "Error uploading attachment",
+    );
+    return uploaded ? attachPoster(uploaded, file) : null;
   };
 
-  const linkAttachment = async (
-    attachmentId: number,
-    entryId: number,
-  ): Promise<boolean> => {
-    try {
-      const response = await authFetch(
-        `/api/attachments/${attachmentId}/link`,
-        {
-          method: "POST",
-          body: JSON.stringify({ entryId }),
-        },
-      );
-      return response.ok;
-    } catch (error) {
-      console.error("Error linking attachment:", error);
-      return false;
-    }
-  };
+  const linkAttachment = (attachmentId: number, entryId: number): Promise<boolean> =>
+    requestOk(
+      authFetch(`/api/attachments/${attachmentId}/link`, {
+        method: "POST",
+        body: JSON.stringify({ entryId }),
+      }),
+      "Error linking attachment",
+    );
 
-  const deleteAttachment = async (id: number): Promise<boolean> => {
-    try {
-      const response = await authFetch(`/api/attachments/${id}`, {
-        method: "DELETE",
-      });
-      return response.ok;
-    } catch (error) {
-      console.error("Error deleting attachment:", error);
-      return false;
-    }
-  };
+  const deleteAttachment = (id: number): Promise<boolean> =>
+    requestOk(
+      authFetch(`/api/attachments/${id}`, { method: "DELETE" }),
+      "Error deleting attachment",
+    );
 
   /**
    * `diaryId` names the diary a recording no entry holds yet is for (a memoir answer being written), which the
    * server checks for AI off; an entry's recording follows its entry's diary. `aiConsent` is the writer's yes for
    * a diary that asks before each AI request.
    */
-  const transcribeAttachment = async (
+  const transcribeAttachment = (
     id: number,
     diaryId?: number | null,
     aiConsent?: boolean,
   ): Promise<AudioTranscription | null> => {
     const body = { ...(diaryId == null ? {} : { diaryId }), ...(aiConsent ? { aiConsent: true } : {}) };
-    try {
-      const response = await authFetch(`/api/attachments/${id}/transcribe`, {
+    return requestOptionalJson<AudioTranscription>(
+      authFetch(`/api/attachments/${id}/transcribe`, {
         method: "POST",
         ...(Object.keys(body).length === 0 ? {} : { body: JSON.stringify(body) }),
-      });
-      return response.ok
-        ? ((await response.json()) as AudioTranscription)
-        : null;
-    } catch (error) {
-      console.error("Error transcribing attachment:", error);
-      return null;
-    }
+      }),
+      "Error transcribing attachment",
+    );
   };
 
   /** A stored file's bytes, read with the session from Thoughty's own address; null when it cannot be read. */

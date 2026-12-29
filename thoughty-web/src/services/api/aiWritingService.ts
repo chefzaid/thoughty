@@ -1,5 +1,5 @@
 import type { components } from "../../generated/openapi";
-import { readApiErrorKey, safeJsonParse } from "./base";
+import { readApiErrorKey, requestOptionalJson, safeJsonParse } from "./base";
 import type { AiAnswer, AiAuthFetch, RephraseMode, SummaryGuidance } from "./aiTypes";
 
 /** The diary a text is written in, which the server checks for AI off; none is left out of the request. */
@@ -82,22 +82,14 @@ export const createAiWritingService = (authFetch: AiAuthFetch) => {
     messages: Array<{ role: "user" | "assistant"; content: string }>,
     aiConsent?: boolean,
   ): Promise<string | null> => {
-    try {
-      const response = await authFetch("/api/ai/chat", {
+    const data = await requestOptionalJson<{ reply?: string }>(
+      authFetch("/api/ai/chat", {
         method: "POST",
         body: JSON.stringify({ entryId, entryContent, messages, ...withConsent(aiConsent) }),
-      });
-
-      const data = await safeJsonParse<{ reply?: string }>(response);
-      if (!response.ok || !data) {
-        return null;
-      }
-
-      return typeof data.reply === "string" ? data.reply : null;
-    } catch (error) {
-      console.error("Error in AI chat:", error);
-      return null;
-    }
+      }),
+      "Error in AI chat",
+    );
+    return typeof data?.reply === "string" ? data.reply : null;
   };
 
   const summarizeEntry = async (
@@ -105,69 +97,45 @@ export const createAiWritingService = (authFetch: AiAuthFetch) => {
     guidance: SummaryGuidance = {},
     aiConsent?: boolean,
   ): Promise<string | null> => {
-    try {
-      const response = await authFetch("/api/ai/summarize", {
+    const data = await requestOptionalJson<{ summary?: string }>(
+      authFetch("/api/ai/summarize", {
         method: "POST",
         body: JSON.stringify({ entryId, ...guidance, ...withConsent(aiConsent) }),
-      });
-
-      const data = await safeJsonParse<{ summary?: string }>(response);
-      if (!response.ok || !data) {
-        return null;
-      }
-
-      return typeof data.summary === "string" && data.summary.trim()
-        ? data.summary
-        : null;
-    } catch (error) {
-      console.error("Error summarizing entry:", error);
-      return null;
-    }
+      }),
+      "Error summarizing entry",
+    );
+    return typeof data?.summary === "string" && data.summary.trim() ? data.summary : null;
   };
 
   const getInspiration = async (diaryId?: number): Promise<string | null> => {
-    try {
-      const response = await authFetch("/api/ai/inspiration", {
+    const data = await requestOptionalJson<{ question?: unknown }>(
+      authFetch("/api/ai/inspiration", {
         method: "POST",
         body: JSON.stringify(diaryId == null ? {} : { diaryId }),
-      });
-
-      const data = await safeJsonParse<{ question?: unknown }>(response);
-      if (!response.ok || typeof data?.question !== "string") {
-        return null;
-      }
-
-      return data.question.trim() || null;
-    } catch (error) {
-      console.error("Error getting inspiration:", error);
-      return null;
-    }
+      }),
+      "Error getting inspiration",
+    );
+    return typeof data?.question === "string" ? data.question.trim() || null : null;
   };
 
   const getChatHistory = async (
     entryId: number,
   ): Promise<Array<{ role: "user" | "assistant"; content: string }>> => {
-    try {
-      const response = await authFetch(`/api/ai/history/${entryId}`);
-      const data = await safeJsonParse<{
-        messages?: Array<{ role?: string; content?: string }>;
-      }>(response);
+    const data = await requestOptionalJson<{
+      messages?: Array<{ role?: string; content?: string }>;
+    }>(authFetch(`/api/ai/history/${entryId}`), "Error loading AI chat history");
 
-      if (!response.ok || !data || !Array.isArray(data.messages)) {
-        return [];
-      }
-
-      return data.messages.filter(
-        (message): message is { role: "user" | "assistant"; content: string } =>
-          typeof message === "object" &&
-          message !== null &&
-          (message.role === "user" || message.role === "assistant") &&
-          typeof message.content === "string",
-      );
-    } catch (error) {
-      console.error("Error loading AI chat history:", error);
+    if (!data || !Array.isArray(data.messages)) {
       return [];
     }
+
+    return data.messages.filter(
+      (message): message is { role: "user" | "assistant"; content: string } =>
+        typeof message === "object" &&
+        message !== null &&
+        (message.role === "user" || message.role === "assistant") &&
+        typeof message.content === "string",
+    );
   };
 
   return {

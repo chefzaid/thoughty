@@ -1,4 +1,4 @@
-import { safeJsonParse, type AuthFetchFunction } from './base';
+import { jsonBody, safeJsonParse, type AuthFetchFunction } from './base';
 import type { components } from '../../generated/openapi';
 
 export type ComposerDraft = components['schemas']['ComposerDraftResponseDto'];
@@ -14,7 +14,6 @@ export type DraftOutcome<T> =
   | { status: 'offline' }
   | { status: 'failed' };
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
 async function draftRequest<T>(request: () => Promise<Response>): Promise<DraftOutcome<T>> {
   let response: Response;
   try {
@@ -44,8 +43,7 @@ export const createComposerDraftService = (authFetch: AuthFetchFunction) => ({
   save(fields: ComposerDraftFields, baseRevision: number | null): Promise<DraftOutcome<ComposerDraft>> {
     return draftRequest(() => authFetch('/api/composer-draft', {
       method: 'PUT',
-      headers: JSON_HEADERS,
-      body: JSON.stringify({ ...fields, baseRevision }),
+      ...jsonBody({ ...fields, baseRevision }),
     }));
   },
 

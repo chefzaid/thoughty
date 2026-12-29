@@ -1,4 +1,4 @@
-import { requestJson, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components, paths } from '../../generated/openapi';
 
 type PublicFeedQuery = NonNullable<paths['/api/entries/feed']['get']['parameters']['query']>;
@@ -38,7 +38,7 @@ export type WriterBlockState = components['schemas']['WriterBlockStateDto'];
 
 export type PublicFeedResult = ServiceResult<PublicFeedResponse>;
 
-export const createFeedService = (authFetch: (url: string, options?: RequestInit) => Promise<Response>) => ({
+export const createFeedService = (authFetch: AuthFetchFunction) => ({
   fetchPublicFeed(
     scope: PublicFeedScope,
     page: number,
@@ -86,22 +86,14 @@ export const createFeedService = (authFetch: (url: string, options?: RequestInit
 
   setFeedParticipation(enabled: boolean): Promise<ServiceResult<FeedParticipationState>> {
     return requestJson(
-      authFetch('/api/feed-participation', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enabled }),
-      }),
+      authFetch('/api/feed-participation', { method: 'PUT', ...jsonBody({ enabled }) }),
       'publicFeedSaveError',
     );
   },
 
   setFollowApproval(required: boolean): Promise<ServiceResult<FollowApprovalState>> {
     return requestJson(
-      authFetch('/api/follows/approval', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ required }),
-      }),
+      authFetch('/api/follows/approval', { method: 'PUT', ...jsonBody({ required }) }),
       'followApprovalSaveError',
     );
   },
@@ -142,11 +134,7 @@ export const createFeedService = (authFetch: (url: string, options?: RequestInit
 
   addComment(entryId: number, content: string): Promise<ServiceResult<EntryComment>> {
     return requestJson(
-      authFetch(`/api/entries/${entryId}/comments`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content }),
-      }),
+      authFetch(`/api/entries/${entryId}/comments`, { method: 'POST', ...jsonBody({ content }) }),
       'commentPostError',
     );
   },
@@ -161,11 +149,7 @@ export const createFeedService = (authFetch: (url: string, options?: RequestInit
   /** The entry's writer chooses who may comment on it. */
   setCommentPolicy(entryId: number, policy: CommentPolicy): Promise<ServiceResult<EntryCommentPolicyState>> {
     return requestJson(
-      authFetch(`/api/entries/${entryId}/comment-policy`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ policy }),
-      }),
+      authFetch(`/api/entries/${entryId}/comment-policy`, { method: 'PUT', ...jsonBody({ policy }) }),
       'commentPolicyUpdateError',
     );
   },
