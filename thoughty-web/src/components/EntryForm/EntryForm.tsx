@@ -13,30 +13,25 @@ import AiSparkleIcon from '../AiSparkleIcon/AiSparkleIcon';
 import GetInspiredMenu, { type GetInspiredMenuProps } from './GetInspiredMenu';
 import PromptCardsMenu from '../PromptCards/PromptCardsMenu';
 import { appendPrompt } from './appendPrompt';
-import { useAutoGrowTextarea } from '../../hooks/useAutoGrowTextarea';
 import { aiActionButtonClass } from './aiActionButton';
 import { tintedTextClass } from '../../utils/tintedText';
 import EntryTimeField from './EntryTimeField';
 import EntryMoodField from './EntryMoodField';
 import EntryLocationField from '../EntryLocation/EntryLocationField';
 import type { EntryLocationDraft } from '../../utils/entryLocation';
-import { MAX_ENTRY_TITLE_LENGTH } from '../../utils/entryTime';
-import LazyMarkdownField from '../MarkdownEditor/LazyMarkdownField';
 import FocusModeLauncher from '../FocusMode/FocusModeLauncher';
 import EntryTemplateBar from './EntryTemplateBar';
 import type { FontFamilyPreference } from '../../types';
-import MentionSuggestions from '../People/MentionSuggestions';
-import { useMentionAutocomplete } from '../People/useMentionAutocomplete';
 import { resolveLanguage } from '../../utils/language';
 import TimeCapsuleField from './TimeCapsuleField';
 import LifeEventComposerField, { type LifeEventDraft } from '../Life/LifeEventComposerField';
 import { defaultTimeCapsule, type TimeCapsuleDraft } from '../../utils/timeCapsule';
-import { useInlineImageInsert } from '../InlineImages/useInlineImageInsert';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 import { usePublicEntries } from '../FeedParticipation/feedParticipation';
-import { useDictationField } from '../Dictation/useDictationField';
 import type { ComposerDraftSync } from '../ComposerDraft/useComposerDraftSync';
 import { ComposerDraftOfferBar, ComposerDraftStatusText } from '../ComposerDraft/ComposerDraftBar';
+import { EntryBodyEditor } from './EntryBodyEditor';
+import { useEntryWritingSurface } from './useEntryWritingSurface';
 
 interface EntryFormProps {
     readonly newEntryText: string;
@@ -192,17 +187,22 @@ function EntryForm({
     dayEvents,
     alsoIn,
 }: EntryFormProps) {
-    const writingArea = useAutoGrowTextarea(newEntryText);
-    const inlineImages = useInlineImageInsert({
-        text: newEntryText, setText: setNewEntryText, pendingFiles: pendingFiles ?? [], attachments: uploadedAttachments ?? [], theme, t,
+    const surface = useEntryWritingSurface({
+        text: newEntryText,
+        setText: setNewEntryText,
+        pendingFiles,
+        attachments: uploadedAttachments,
+        language,
+        theme,
+        t,
     });
-    const mentions = useMentionAutocomplete(newEntryText, setNewEntryText);
-    const dictation = useDictationField({ fieldRef: inlineImages.fieldRef, text: newEntryText, setText: setNewEntryText, language, theme, t });
-    const mentionSuggestions = (
-        <MentionSuggestions suggestions={mentions.suggestions} theme={theme} language={resolveLanguage(language)} t={t} />
-    );
+    const { inlineImages, dictation } = surface;
     const writingTextStyle = entryTextStyle({ fontColor, lineSpacing, letterSpacing }, theme);
     const titleTextStyle = entryTextStyle({ fontColor, lineSpacing, letterSpacing }, theme, { title: true });
+    const textareaClassName = `privacy-text w-full border p-4 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors resize-y ${theme === 'light'
+        ? 'bg-gray-50 border-gray-300 text-gray-900'
+        : 'bg-gray-900 border-gray-700 text-gray-100'
+        }`;
 
     const { inputClass, containerClass, markdownToggleClass } = entryFormClasses({ theme, format, visibility });
     const publicSharing = useFeatureFlag('publicSharing');
@@ -257,79 +257,25 @@ function EntryForm({
                         {t('diaryTemplateStarted', { name: diaryTemplateName })}
                     </p>
                 )}
-                {setTitle && (
-                    <div>
-                        <label htmlFor="composer-title" className="sr-only">{t('entryTitleLabel')}</label>
-                        <input
-                            id="composer-title"
-                            type="text"
-                            value={title}
-                            onChange={(event) => setTitle(event.target.value)}
-                            maxLength={MAX_ENTRY_TITLE_LENGTH}
-                            placeholder={t('entryTitlePlaceholder')}
-                            className={`${inputClass} font-semibold`}
-                            style={titleTextStyle}
-                        />
-                    </div>
-                )}
-                <div ref={inlineImages.fieldRef} {...mentions.wrapperProps}>
-                    {format === 'markdown' ? (
-                        <LazyMarkdownField
-                            fallback={(
-                                <textarea
-                                    ref={writingArea.ref}
-                                    onPointerUp={writingArea.onPointerUp}
-                                    className={`privacy-text w-full border p-4 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors resize-y ${theme === 'light'
-                                        ? 'bg-gray-50 border-gray-300 text-gray-900'
-                                        : 'bg-gray-900 border-gray-700 text-gray-100'
-                                        }`}
-                                    style={writingTextStyle}
-                                    rows={3}
-                                    placeholder={t('whatsOnYourMind')}
-                                    title={t('entryReferenceHint')}
-                                    value={newEntryText}
-                                    onChange={(e) => setNewEntryText(e.target.value)}
-                                    {...mentions.fieldProps}
-                                />
-                            )}
-                            suggestions={mentionSuggestions}
-                            theme={theme}
-                            value={newEntryText}
-                            onChange={(val) => setNewEntryText(val ?? '')}
-                            preview="edit"
-                            height={200}
-                            textareaProps={{
-                                placeholder: t('whatsOnYourMind'),
-                                title: t('entryReferenceHint'),
-                                style: { color: writingTextStyle.color },
-                                ...mentions.fieldProps,
-                            }}
-                            spacing={{ lineSpacing, letterSpacing }}
-                            onInsertImage={inlineImages.open}
-                            t={t}
-                        />
-                    ) : (
-                        <div className="relative">
-                            <textarea
-                                ref={writingArea.ref}
-                                onPointerUp={writingArea.onPointerUp}
-                                className={`privacy-text w-full border p-4 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors resize-y ${theme === 'light'
-                                    ? 'bg-gray-50 border-gray-300 text-gray-900'
-                                    : 'bg-gray-900 border-gray-700 text-gray-100'
-                                    }`}
-                                style={writingTextStyle}
-                                rows={3}
-                                placeholder={t('whatsOnYourMind')}
-                                title={t('entryReferenceHint')}
-                                value={newEntryText}
-                                onChange={(e) => setNewEntryText(e.target.value)}
-                                {...mentions.fieldProps}
-                            />
-                            {mentionSuggestions}
-                        </div>
-                    )}
-                </div>
-                {dictation.preview}
+                <EntryBodyEditor
+                    surface={surface}
+                    text={newEntryText}
+                    setText={setNewEntryText}
+                    format={format}
+                    title={title}
+                    setTitle={setTitle}
+                    titleId="composer-title"
+                    titleClassName={`${inputClass} font-semibold`}
+                    titleStyle={titleTextStyle}
+                    textareaClassName={textareaClassName}
+                    writingStyle={writingTextStyle}
+                    spacing={{ lineSpacing, letterSpacing }}
+                    placeholder={t('whatsOnYourMind')}
+                    hintTitle={t('entryReferenceHint')}
+                    language={language}
+                    theme={theme}
+                    t={t}
+                />
                 {setMood && setFeelings && (
                     <EntryMoodField
                         id="composer-mood"

@@ -9,22 +9,17 @@ import { nextToggledVisibility, publicBlockedTitle } from '../../utils/entryVisi
 import type { TagMetadataMap } from '../../utils/tagMetadata';
 import { getEditFormatButtonClass } from './EntriesList.utils';
 import { entryTextStyle } from '../../types/config';
-import { useAutoGrowTextarea } from '../../hooks/useAutoGrowTextarea';
 import EntryTimeField from '../EntryForm/EntryTimeField';
 import EntryMoodField from '../EntryForm/EntryMoodField';
 import EntryLocationField from '../EntryLocation/EntryLocationField';
 import { isLocationSet, type EntryLocationDraft } from '../../utils/entryLocation';
-import { MAX_ENTRY_TITLE_LENGTH } from '../../utils/entryTime';
-import LazyMarkdownField from '../MarkdownEditor/LazyMarkdownField';
 import FocusModeLauncher from '../FocusMode/FocusModeLauncher';
-import MentionSuggestions from '../People/MentionSuggestions';
-import { useMentionAutocomplete } from '../People/useMentionAutocomplete';
 import { resolveLanguage } from '../../utils/language';
-import { useInlineImageInsert } from '../InlineImages/useInlineImageInsert';
-import { useDictationField } from '../Dictation/useDictationField';
 import EntryDiaryField from './EntryDiaryField';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 import { usePublicEntries } from '../FeedParticipation/feedParticipation';
+import { EntryBodyEditor } from '../EntryForm/EntryBodyEditor';
+import { useEntryWritingSurface } from '../EntryForm/useEntryWritingSurface';
 
 function getDragBadgeClass(isDark: boolean): string {
     return isDark ? 'bg-indigo-500/20 text-indigo-200' : 'bg-blue-100 text-blue-700';
@@ -232,22 +227,16 @@ export function EditForm({
         ? 'bg-gray-900 border-gray-700 text-gray-100'
         : 'bg-gray-50 border-gray-300 text-gray-900';
     const editFormatButtonClass = getEditFormatButtonClass(editFormat, config.theme);
-    const editArea = useAutoGrowTextarea(editText);
-    const mentions = useMentionAutocomplete(editText, setEditText);
-    const inlineImages = useInlineImageInsert({
+    const surface = useEntryWritingSurface({
         text: editText,
         setText: setEditText,
-        pendingFiles: editPendingFiles ?? [],
-        attachments: editExistingAttachments ?? [],
+        pendingFiles: editPendingFiles,
+        attachments: editExistingAttachments,
+        language: config.language,
         theme: config.theme,
         t,
     });
-    const dictation = useDictationField({
-        fieldRef: inlineImages.fieldRef, text: editText, setText: setEditText, language: config.language, theme: config.theme, t,
-    });
-    const mentionSuggestions = (
-        <MentionSuggestions suggestions={mentions.suggestions} theme={config.theme} language={resolveLanguage(config.language)} t={t} />
-    );
+    const { inlineImages, dictation } = surface;
 
     const fieldId = `edit-entry-${entryId ?? 'draft'}`;
     // Decided when the editor opens, so clearing the place of an imported entry keeps its field until saved
@@ -255,65 +244,24 @@ export function EditForm({
 
     return (
         <div className="space-y-4" data-focus-mode-scope="">
-            {setEditTitle && (
-                <div>
-                    <label htmlFor={`${fieldId}-title`} className="sr-only">{t('entryTitleLabel')}</label>
-                    <input
-                        id={`${fieldId}-title`}
-                        type="text"
-                        value={editTitle}
-                        onChange={(event) => setEditTitle(event.target.value)}
-                        maxLength={MAX_ENTRY_TITLE_LENGTH}
-                        placeholder={t('entryTitlePlaceholder')}
-                        className={`w-full border rounded-lg px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-blue-500 outline-none ${inputClass}`}
-                        style={titleTextStyle}
-                    />
-                </div>
-            )}
-            <div ref={inlineImages.fieldRef} {...mentions.wrapperProps}>
-                {editFormat === 'markdown' ? (
-                    <LazyMarkdownField
-                        fallback={(
-                            <textarea
-                                ref={editArea.ref}
-                                onPointerUp={editArea.onPointerUp}
-                                className={`privacy-text w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none resize-y ${inputClass}`}
-                                style={writingTextStyle}
-                                rows={3}
-                                value={editText}
-                                onChange={(e) => setEditText(e.target.value)}
-                                {...mentions.fieldProps}
-                            />
-                        )}
-                        suggestions={mentionSuggestions}
-                        theme={config.theme}
-                        value={editText}
-                        onChange={(val) => setEditText(val ?? '')}
-                        preview="edit"
-                        height={200}
-                        textareaProps={{ 'aria-label': t('entryTextLabel'), style: { color: writingTextStyle.color }, ...mentions.fieldProps }}
-                        spacing={config}
-                        onInsertImage={inlineImages.open}
-                        t={t}
-                    />
-                ) : (
-                    <div className="relative">
-                        <textarea
-                            ref={editArea.ref}
-                            onPointerUp={editArea.onPointerUp}
-                            className={`privacy-text w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none resize-y ${inputClass}`}
-                            style={writingTextStyle}
-                            rows={3}
-                            aria-label={t('entryTextLabel')}
-                            value={editText}
-                            onChange={(e) => setEditText(e.target.value)}
-                            {...mentions.fieldProps}
-                        />
-                        {mentionSuggestions}
-                    </div>
-                )}
-            </div>
-            {dictation.preview}
+            <EntryBodyEditor
+                surface={surface}
+                text={editText}
+                setText={setEditText}
+                format={editFormat}
+                title={editTitle}
+                setTitle={setEditTitle}
+                titleId={`${fieldId}-title`}
+                titleClassName={`w-full border rounded-lg px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-blue-500 outline-none ${inputClass}`}
+                titleStyle={titleTextStyle}
+                textareaClassName={`privacy-text w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none resize-y ${inputClass}`}
+                writingStyle={writingTextStyle}
+                spacing={config}
+                ariaLabel={t('entryTextLabel')}
+                language={config.language}
+                theme={config.theme}
+                t={t}
+            />
             {setEditMood && setEditFeelings && (
                 <EntryMoodField
                     id={`${fieldId}-mood`}
