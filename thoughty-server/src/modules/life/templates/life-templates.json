@@ -1,5 +1,5 @@
 {
-  "version": 12,
+  "version": 13,
   "scales": {
     "quality": {
       "name": { "en": "Quality", "fr": "Qualité", "es": "Calidad" },
@@ -153,6 +153,11 @@
       "en": ["Purchase", "Fuel", "Maintenance", "Insurance", "Repair", "Other"],
       "fr": ["Achat", "Carburant", "Entretien", "Assurance", "Réparation", "Autre"],
       "es": ["Compra", "Combustible", "Mantenimiento", "Seguro", "Reparación", "Otros"]
+    },
+    "subscription-category": {
+      "en": ["Streaming", "Software", "Utilities", "Insurance", "Membership", "News & media", "Other"],
+      "fr": ["Streaming", "Logiciels", "Services", "Assurance", "Abonnement", "Presse & médias", "Autre"],
+      "es": ["Streaming", "Software", "Suministros", "Seguro", "Membresía", "Prensa y medios", "Otros"]
     }
   },
   "areas": [
@@ -602,6 +607,16 @@
         { "key": "kind", "type": "choice", "options": "vehicle-expense", "name": { "en": "Kind", "fr": "Type", "es": "Tipo" } },
         { "key": "vehicle", "type": "text", "name": { "en": "Vehicle", "fr": "Véhicule", "es": "Vehículo" } },
         { "key": "cost", "type": "money", "min": 0, "unit": "money", "name": { "en": "Cost", "fr": "Coût", "es": "Coste" } }
+      ]
+    },
+    {
+      "key": "subscriptions", "icon": "💳",
+      "name": { "en": "Subscriptions", "fr": "Abonnements", "es": "Suscripciones" },
+      "fields": [
+        { "key": "category", "type": "choice", "options": "subscription-category", "name": { "en": "Category", "fr": "Catégorie", "es": "Categoría" } },
+        { "key": "cost", "type": "money", "min": 0, "unit": "money", "name": { "en": "Cost", "fr": "Coût", "es": "Coste" } },
+        { "key": "auto-renew", "type": "boolean", "name": { "en": "Auto-renew", "fr": "Renouvellement auto", "es": "Renovación automática" } },
+        { "key": "notes", "type": "text", "name": { "en": "Notes", "fr": "Notes", "es": "Notas" } }
       ]
     }
   ],

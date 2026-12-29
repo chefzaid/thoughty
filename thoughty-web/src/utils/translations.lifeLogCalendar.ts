@@ -57,7 +57,24 @@ export type LifeLogCalendarTranslationKey =
   | 'lifeLogSavedViewPlaceholder'
   | 'lifeLogSavedViewNameRequired'
   | 'lifeLogSavedViewLimit'
-  | 'lifeLogSavedViewRemove';
+  | 'lifeLogSavedViewRemove'
+  | 'lifeRecurringSummaryTitle'
+  | 'lifeRecurringActiveLabel'
+  | 'lifeRecurringActiveCount_one'
+  | 'lifeRecurringActiveCount_other'
+  | 'lifeRecurringMonthlyCost'
+  | 'lifeRecurringYearlyCost'
+  | 'lifeRecurringUpcomingTitle'
+  | 'lifeRecurringAllTitle'
+  | 'lifeRecurringDueToday'
+  | 'lifeRecurringDueTomorrow'
+  | 'lifeRecurringDueInDays'
+  | 'lifeRecurringEndsOn'
+  | 'lifeRecurringNextRenewal'
+  | 'lifeRecurringNoneSoon'
+  | 'lifeRecurringReviewAction'
+  | 'lifeRecurringShowAll'
+  | 'lifeRecurringHideAll';
 
 export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalendarTranslationKey, string>> = {
   en: {
@@ -117,6 +134,23 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogSavedViewNameRequired: 'Give this view a name.',
     lifeLogSavedViewLimit: 'At most {limit} saved views per log.',
     lifeLogSavedViewRemove: 'Remove saved view {name}',
+    lifeRecurringSummaryTitle: 'Recurring costs & renewals',
+    lifeRecurringActiveLabel: 'Active',
+    lifeRecurringActiveCount_one: '{count} active',
+    lifeRecurringActiveCount_other: '{count} active',
+    lifeRecurringMonthlyCost: 'Monthly',
+    lifeRecurringYearlyCost: 'Yearly',
+    lifeRecurringUpcomingTitle: 'Renewals & cancel checks in the next 30 days',
+    lifeRecurringAllTitle: 'All active recurring items',
+    lifeRecurringDueToday: 'Today',
+    lifeRecurringDueTomorrow: 'Tomorrow',
+    lifeRecurringDueInDays: 'In {days} days',
+    lifeRecurringEndsOn: 'Ends {date}',
+    lifeRecurringNextRenewal: 'No renewal in the next 30 days. Next: {title} on {date}.',
+    lifeRecurringNoneSoon: 'No renewal coming up in the next 30 days.',
+    lifeRecurringReviewAction: 'Review',
+    lifeRecurringShowAll: 'Show all ({count})',
+    lifeRecurringHideAll: 'Show upcoming only',
   },
   fr: {
     lifeLogViewCalendar: 'Calendrier',
@@ -175,6 +209,23 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogSavedViewNameRequired: 'Donnez un nom à cette vue.',
     lifeLogSavedViewLimit: 'Au plus {limit} vues enregistrées par carnet.',
     lifeLogSavedViewRemove: 'Supprimer la vue enregistrée {name}',
+    lifeRecurringSummaryTitle: 'Coûts récurrents et renouvellements',
+    lifeRecurringActiveLabel: 'Actifs',
+    lifeRecurringActiveCount_one: '{count} actif',
+    lifeRecurringActiveCount_other: '{count} actifs',
+    lifeRecurringMonthlyCost: 'Mensuel',
+    lifeRecurringYearlyCost: 'Annuel',
+    lifeRecurringUpcomingTitle: 'Renouvellements et résiliations dans les 30 prochains jours',
+    lifeRecurringAllTitle: 'Tous les éléments récurrents actifs',
+    lifeRecurringDueToday: 'Aujourd’hui',
+    lifeRecurringDueTomorrow: 'Demain',
+    lifeRecurringDueInDays: 'Dans {days} jours',
+    lifeRecurringEndsOn: 'Prend fin le {date}',
+    lifeRecurringNextRenewal: 'Aucun renouvellement dans les 30 prochains jours. Prochain : {title} le {date}.',
+    lifeRecurringNoneSoon: 'Aucun renouvellement prévu dans les 30 prochains jours.',
+    lifeRecurringReviewAction: 'Vérifier',
+    lifeRecurringShowAll: 'Tout afficher ({count})',
+    lifeRecurringHideAll: 'À venir seulement',
   },
   es: {
     lifeLogViewCalendar: 'Calendario',
@@ -233,5 +284,22 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogSavedViewNameRequired: 'Ponle un nombre a esta vista.',
     lifeLogSavedViewLimit: 'Como máximo {limit} vistas guardadas por registro.',
     lifeLogSavedViewRemove: 'Quitar la vista guardada {name}',
+    lifeRecurringSummaryTitle: 'Costes recurrentes y renovaciones',
+    lifeRecurringActiveLabel: 'Activos',
+    lifeRecurringActiveCount_one: '{count} activo',
+    lifeRecurringActiveCount_other: '{count} activos',
+    lifeRecurringMonthlyCost: 'Mensual',
+    lifeRecurringYearlyCost: 'Anual',
+    lifeRecurringUpcomingTitle: 'Renovaciones y revisiones en los próximos 30 días',
+    lifeRecurringAllTitle: 'Todos los elementos recurrentes activos',
+    lifeRecurringDueToday: 'Hoy',
+    lifeRecurringDueTomorrow: 'Mañana',
+    lifeRecurringDueInDays: 'En {days} días',
+    lifeRecurringEndsOn: 'Termina el {date}',
+    lifeRecurringNextRenewal: 'Sin renovaciones en los próximos 30 días. Próxima: {title} el {date}.',
+    lifeRecurringNoneSoon: 'No hay renovaciones en los próximos 30 días.',
+    lifeRecurringReviewAction: 'Revisar',
+    lifeRecurringShowAll: 'Mostrar todos ({count})',
+    lifeRecurringHideAll: 'Solo próximos',
   },
 };

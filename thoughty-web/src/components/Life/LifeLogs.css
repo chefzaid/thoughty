@@ -376,3 +376,123 @@ button.life-log-timeline-bar:focus-visible {
   padding: 0.2rem 0.5rem;
   font-size: 0.85rem;
 }
+
+/* Recurring bills & subscription summary panel */
+.life-recurring-summary {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.6rem;
+  background: var(--life-surface);
+}
+
+.life-recurring-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.life-recurring-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.life-recurring-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+}
+
+.life-recurring-totals > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.life-recurring-totals dt {
+  color: var(--life-muted);
+  font-size: 0.82rem;
+}
+
+.life-recurring-totals dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.life-recurring-upcoming {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.life-recurring-subhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.life-recurring-subhead p {
+  margin: 0;
+}
+
+.life-recurring-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life-recurring-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.45rem;
+  background: var(--life-input);
+}
+
+.life-recurring-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  min-width: 0;
+}
+
+.life-recurring-meta {
+  color: var(--life-muted);
+  font-size: 0.84rem;
+}
+
+.life-recurring-due {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.life-recurring-badge {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--life-border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.life-recurring-badge--soon {
+  border-color: var(--life-accent);
+  font-weight: 600;
+}

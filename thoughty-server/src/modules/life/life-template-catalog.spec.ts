@@ -275,7 +275,7 @@ describe('chooseLifeTemplateAreas', () => {
     const english = localizeLifeTemplates('en');
     expect(english.readyLogs.map((log) => log.key)).toEqual([
       ...english.areas.flatMap((area) => area.logs.map((log) => log.key)),
-      'films', 'workout-sessions', 'events', 'appointments', 'meals', 'lifts', 'symptoms', 'conditions', 'medications', 'gifts', 'clothes', 'vehicles',
+      'films', 'workout-sessions', 'events', 'appointments', 'meals', 'lifts', 'symptoms', 'conditions', 'medications', 'gifts', 'clothes', 'vehicles', 'subscriptions',
     ]);
     expect(new Set(english.readyLogs.map((log) => log.key)).size).toBe(english.readyLogs.length);
     const sessions = localizeLifeTemplates('fr').readyLogs.find((log) => log.key === 'workout-sessions')!;

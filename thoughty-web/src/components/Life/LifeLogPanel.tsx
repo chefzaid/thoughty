@@ -13,6 +13,7 @@ import { filterByField, filterFields, searchLogItems } from './lifeLogSearch';
 import { fieldSortWay, sortLogItems, type LifeLogSort } from './lifeLogSort';
 import LifeLogMatrixView from './LifeLogMatrixView';
 import LifeLogRecordsView from './LifeLogRecordsView';
+import LifeLogRecurringSummary from './LifeLogRecurringSummary';
 import LifeLogSavedViews from './LifeLogSavedViews';
 import LifeLogTimelineView from './LifeLogTimelineView';
 import { readLogView, saveLogView, type LogView, type SavedLogView } from './lifeLogViewSettings';
@@ -236,6 +237,7 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
 
       {items.isError && <p className="life-error" role="alert">{t('lifeLoadFailed')}</p>}
       {items.isPending && <p className="life-muted" role="status">{t('lifeLoading')}</p>}
+      {items.data && <LifeLogRecurringSummary log={log} items={items.data.items} language={language} onEdit={viewProps.onEdit} t={t} />}
       {items.data && view === 'matrix' && <LifeLogMatrixView log={log} items={items.data.items} language={language} t={t} />}
       {items.data && view !== 'matrix' && shown.length === 0 && (
         <p className="life-empty">{t(emptyKey(items.data.items.length, `${query}${only}`))}</p>
