@@ -133,13 +133,16 @@ function summarize(metric: LifeMetric, values: readonly LifeValue[], missing: nu
       if (!highest || value > highest.value || (value === highest.value && period > highest.period)) highest = { value, period };
     }
   }
-  const average = hasAverage(metric) && numbers.length > 0 ? numbers.reduce((sum, { value }) => sum + value, 0) / numbers.length : null;
+  const totalWeight = numbers.reduce((sum, { coverage }) => sum + (coverage ?? 1), 0);
+  const average = hasAverage(metric) && numbers.length > 0 && totalWeight > 0
+    ? numbers.reduce((sum, { value, coverage }) => sum + value * (coverage ?? 1), 0) / totalWeight
+    : null;
   const sorted = average === null ? [] : numbers.map(({ value }) => value).sort((left, right) => left - right);
   const middle = Math.floor(sorted.length / 2);
   let median: number | null = null;
   if (sorted.length > 0) median = sorted.length % 2 === 1 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2;
-  const deviation = average !== null && sorted.length >= 2
-    ? Math.sqrt(sorted.reduce((sum, value) => sum + (value - average) ** 2, 0) / sorted.length)
+  const deviation = average !== null && sorted.length >= 2 && totalWeight > 0
+    ? Math.sqrt(numbers.reduce((sum, { value, coverage }) => sum + (coverage ?? 1) * (value - average) ** 2, 0) / totalWeight)
     : null;
   return { count: numbers.length, notApplicable: values.length - numbers.length, missing, average, lowest, highest, median, deviation, shares };
 }

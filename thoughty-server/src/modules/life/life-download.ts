@@ -58,7 +58,7 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
                       'values', (SELECT COALESCE(json_agg(json_build_object(
                                           'periodStart', to_char(v.period_start, 'YYYY-MM-DD'),
                                           'value', COALESCE(v.number_value, v.choice_value), 'text', v.text_value,
-                                          'notApplicable', v.not_applicable, 'marker', v.marker, 'updatedAt', v.updated_at)
+                                          'notApplicable', v.not_applicable, 'marker', v.marker, 'coverage', v.coverage, 'updatedAt', v.updated_at)
                                         ORDER BY v.period_start), '[]'::json)
                                    FROM life_metric_values v WHERE v.metric_id = m.id))
                     ORDER BY m.position, m.id), '[]'::json)

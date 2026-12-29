@@ -10330,6 +10330,7 @@ export interface components {
          *       "text": null,
          *       "notApplicable": false,
          *       "marker": "breakup",
+         *       "coverage": 0.5,
          *       "counted": false
          *     }
          */
@@ -10360,6 +10361,12 @@ export interface components {
              */
             marker?: string;
             /**
+             * Format: double
+             * @description Share of the period covered when partial (0 < coverage < 1); left out for a full period
+             * @example 0.5
+             */
+            coverage?: number;
+            /**
              * @description A counter’s count of the period’s entries, worked out from them, not typed (read-only)
              * @example false
              */
@@ -10375,6 +10382,7 @@ export interface components {
          *           "text": null,
          *           "notApplicable": false,
          *           "marker": "breakup",
+         *           "coverage": 0.5,
          *           "counted": false
          *         }
          *       ]
@@ -10890,7 +10898,8 @@ export interface components {
          *       "value": 4,
          *       "text": null,
          *       "notApplicable": false,
-         *       "marker": "breakup"
+         *       "marker": "breakup",
+         *       "coverage": 0.5
          *     }
          */
         LifeValueCellDto: {
@@ -10922,6 +10931,12 @@ export interface components {
              * @example breakup
              */
             marker?: string | null;
+            /**
+             * Format: double
+             * @description Share of the period covered for a partial period (0.01 to 1; 1 or null means the full period). Only beside a recorded value, never with not applicable
+             * @example 0.5
+             */
+            coverage?: number | null;
         };
         /**
          * @example {
@@ -10932,7 +10947,8 @@ export interface components {
          *           "value": 4,
          *           "text": null,
          *           "notApplicable": false,
-         *           "marker": "breakup"
+         *           "marker": "breakup",
+         *           "coverage": 0.5
          *         }
          *       ]
          *     }
@@ -10946,7 +10962,8 @@ export interface components {
          *       "value": 4,
          *       "text": null,
          *       "notApplicable": false,
-         *       "marker": "breakup"
+         *       "marker": "breakup",
+         *       "coverage": 0.5
          *     }
          */
         LifeValueStateDto: {
@@ -10964,6 +10981,12 @@ export interface components {
              * @example breakup
              */
             marker?: string;
+            /**
+             * Format: double
+             * @description Share of the period covered when partial (0 < coverage < 1); left out for a full period
+             * @example 0.5
+             */
+            coverage?: number;
         };
         /**
          * @example {
@@ -10973,13 +10996,15 @@ export interface components {
          *         "value": 4,
          *         "text": null,
          *         "notApplicable": false,
-         *         "marker": "breakup"
+         *         "marker": "breakup",
+         *         "coverage": 0.5
          *       },
          *       "after": {
          *         "value": 4,
          *         "text": null,
          *         "notApplicable": false,
-         *         "marker": "breakup"
+         *         "marker": "breakup",
+         *         "coverage": 0.5
          *       }
          *     }
          */
@@ -11024,13 +11049,15 @@ export interface components {
          *             "value": 4,
          *             "text": null,
          *             "notApplicable": false,
-         *             "marker": "breakup"
+         *             "marker": "breakup",
+         *             "coverage": 0.5
          *           },
          *           "after": {
          *             "value": 4,
          *             "text": null,
          *             "notApplicable": false,
-         *             "marker": "breakup"
+         *             "marker": "breakup",
+         *             "coverage": 0.5
          *           }
          *         }
          *       ],
@@ -11054,7 +11081,8 @@ export interface components {
          *       "value": 4,
          *       "text": "Moved to Lisbon",
          *       "notApplicable": false,
-         *       "marker": "breakup"
+         *       "marker": "breakup",
+         *       "coverage": 0.5
          *     }
          */
         SetLifeValueDto: {
@@ -11079,6 +11107,12 @@ export interface components {
              * @example breakup
              */
             marker?: string | null;
+            /**
+             * Format: double
+             * @description Share of the period covered for a partial period (0.01 to 1; 1 or null means the full period). Only beside a recorded value, never with not applicable
+             * @example 0.5
+             */
+            coverage?: number | null;
         };
         /**
          * @example {
@@ -13136,6 +13170,7 @@ export interface components {
          *           "text": null,
          *           "notApplicable": false,
          *           "marker": "breakup",
+         *           "coverage": 0.5,
          *           "counted": false
          *         }
          *       ],
@@ -31272,6 +31307,7 @@ export interface operations {
                      *           "text": null,
                      *           "notApplicable": false,
                      *           "marker": "breakup",
+                     *           "coverage": 0.5,
                      *           "counted": false
                      *         }
                      *       ]
@@ -31831,7 +31867,8 @@ export interface operations {
                  *           "value": 4,
                  *           "text": null,
                  *           "notApplicable": false,
-                 *           "marker": "breakup"
+                 *           "marker": "breakup",
+                 *           "coverage": 0.5
                  *         }
                  *       ]
                  *     }
@@ -31856,13 +31893,15 @@ export interface operations {
                      *             "value": 4,
                      *             "text": null,
                      *             "notApplicable": false,
-                     *             "marker": "breakup"
+                     *             "marker": "breakup",
+                     *             "coverage": 0.5
                      *           },
                      *           "after": {
                      *             "value": 4,
                      *             "text": null,
                      *             "notApplicable": false,
-                     *             "marker": "breakup"
+                     *             "marker": "breakup",
+                     *             "coverage": 0.5
                      *           }
                      *         }
                      *       ],
@@ -31932,7 +31971,8 @@ export interface operations {
                  *       "value": 4,
                  *       "text": "Moved to Lisbon",
                  *       "notApplicable": false,
-                 *       "marker": "breakup"
+                 *       "marker": "breakup",
+                 *       "coverage": 0.5
                  *     }
                  */
                 "application/json": components["schemas"]["SetLifeValueDto"];
@@ -31953,6 +31993,7 @@ export interface operations {
                      *       "text": null,
                      *       "notApplicable": false,
                      *       "marker": "breakup",
+                     *       "coverage": 0.5,
                      *       "counted": false
                      *     }
                      */
@@ -35099,6 +35140,7 @@ export interface operations {
                      *           "text": null,
                      *           "notApplicable": false,
                      *           "marker": "breakup",
+                     *           "coverage": 0.5,
                      *           "counted": false
                      *         }
                      *       ],

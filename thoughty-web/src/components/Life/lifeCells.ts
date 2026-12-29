@@ -45,6 +45,8 @@ const YES = ['yes', 'y', 'oui', 'o', 'si', 's', '1', 'x', 'true'];
 const NO = ['no', 'n', 'non', '0', 'false'];
 const HOURS_AND_MINUTES = /^(\d+)\s*(?:h|:)\s*(\d{1,2})?\s*(?:m|min)?$/;
 const MINUTES_ONLY = /^(\d+)\s*(?:m|min)$/;
+/** A partial-period share typed after a value: `4 @50%` or `4 @33.3%` (decimals take `.` or `,`). */
+const COVERAGE_SUFFIX = /^([\s\S]*?)@\s*([+-]?\d+(?:[.,]\d+)?)\s*%$/;
 
 export function lifeWords(t: TranslationFunction): LifeWords {
   return {
@@ -102,15 +104,16 @@ function hoursAndMinutes(text: string, unit: string | null): number | null {
 const value = (number: number | null, text: string | null = null): ParsedLifeCell => ({ kind: 'value', value: { value: number, text, notApplicable: false } });
 
 /**
- * Reads a cell's text for its metric's type, in the reader's words: a value, then perhaps a marker after `|` (`2 | breakup`,
- * or `2 |` for one without words), which goes only beside a value, a text or not applicable.
+ * Reads a cell's text for its metric's type, in the reader's words: a value, an optional partial-period share after `@`
+ * (`4 @50%`), and perhaps a marker after `|` (`2 | breakup`, or `4 @50% | moved`). A marker goes only beside a value,
+ * a text or not applicable; partial-period coverage goes only beside a value or a text.
  */
 export function parseLifeCell(metric: LifeMetric, typed: string, words: LifeWords, format: (value: number) => string): ParsedLifeCell {
   const split = typed.indexOf(LIFE_MARKER_SEPARATOR);
-  if (split < 0) return parseValue(metric, typed, words, format);
+  if (split < 0) return parseValueWithCoverage(metric, typed, words, format);
   const marker = typed.slice(split + 1).trim();
   if (marker.length > LIFE_MARKER_MAX_LENGTH) return { kind: 'invalid', problem: { key: 'lifeValueMarkerTooLong', params: { count: LIFE_MARKER_MAX_LENGTH } } };
-  const parsed = parseValue(metric, typed.slice(0, split), words, format);
+  const parsed = parseValueWithCoverage(metric, typed.slice(0, split), words, format);
   switch (parsed.kind) {
     case 'empty':
       return { kind: 'invalid', problem: { key: 'lifeValueMarkerAlone' } };
@@ -121,6 +124,22 @@ export function parseLifeCell(metric: LifeMetric, typed: string, words: LifeWord
     default:
       return parsed;
   }
+}
+
+/** Reads a value plus an optional trailing `@NN%` partial-period share (1% to 100%; 100% is a full period). */
+function parseValueWithCoverage(metric: LifeMetric, typed: string, words: LifeWords, format: (value: number) => string): ParsedLifeCell {
+  const match = COVERAGE_SUFFIX.exec(typed.trim());
+  if (!match) return parseValue(metric, typed, words, format);
+  const percent = Number(match[2]!.replace(',', '.'));
+  if (!Number.isFinite(percent) || percent < 1 || percent > 100) {
+    return { kind: 'invalid', problem: { key: 'lifeValueCoverageRange' } };
+  }
+  const parsed = parseValue(metric, match[1]!, words, format);
+  if (parsed.kind === 'empty') return { kind: 'invalid', problem: { key: 'lifeValueCoverageAlone' } };
+  if (parsed.kind === 'notApplicable') return { kind: 'invalid', problem: { key: 'lifeValueCoverageNotApplicable' } };
+  if (parsed.kind !== 'value') return parsed;
+  const coverage = Math.round((percent / 100) * 10000) / 10000;
+  return coverage >= 1 ? parsed : { kind: 'value', value: { ...parsed.value, coverage } };
 }
 
 /** A text cell, up to the longest text kept. */
@@ -194,14 +213,23 @@ export function hoursText(hours: number, format: (value: number) => string): str
   return `${Math.trunc(minutes / 60)}:${String(Math.abs(minutes % 60)).padStart(2, '0')}`;
 }
 
+/** The partial-period coverage percentage (1..99.99) when a cell covers part of its period, or null for a full period. */
+export function lifeCoveragePercent(cell: Pick<LifeCellValue, 'coverage'> | undefined): number | null {
+  if (cell?.coverage === undefined || cell.coverage === null || cell.coverage <= 0 || cell.coverage >= 1) return null;
+  return Number((cell.coverage * 100).toFixed(2));
+}
+
 /**
- * A cell's text: empty for no data, the short word for not applicable, or the value in its metric's words, with its
- * marker after `|` as it is typed (`2 | breakup`).
+ * A cell's text: empty for no data, the short word for not applicable, or the value in its metric's words, with any
+ * partial-period share (`@50%`) and marker after `|` as typed (`2 @50% | breakup`).
  */
 export function lifeCellText(metric: LifeMetric, cell: LifeCellValue | undefined, words: LifeWords, format: (value: number) => string): string {
-  const text = valueText(metric, cell, words, format);
-  if (cell?.marker === undefined || cell.marker === null || text === '') return text;
-  return cell.marker === '' ? `${text} ${LIFE_MARKER_SEPARATOR}` : `${text} ${LIFE_MARKER_SEPARATOR} ${cell.marker}`;
+  const base = valueText(metric, cell, words, format);
+  if (base === '') return '';
+  const percent = lifeCoveragePercent(cell);
+  const withCoverage = percent === null ? base : `${base} @${format(percent)}%`;
+  if (cell?.marker === undefined || cell.marker === null) return withCoverage;
+  return cell.marker === '' ? `${withCoverage} ${LIFE_MARKER_SEPARATOR}` : `${withCoverage} ${LIFE_MARKER_SEPARATOR} ${cell.marker}`;
 }
 
 function valueText(metric: LifeMetric, cell: LifeCellValue | undefined, words: LifeWords, format: (value: number) => string): string {

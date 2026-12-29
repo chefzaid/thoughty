@@ -9133,6 +9133,7 @@
                       "text": null,
                       "notApplicable": false,
                       "marker": "breakup",
+                      "coverage": 0.5,
                       "counted": false
                     }
                   ]
@@ -9732,7 +9733,8 @@
                     "value": 4,
                     "text": null,
                     "notApplicable": false,
-                    "marker": "breakup"
+                    "marker": "breakup",
+                    "coverage": 0.5
                   }
                 ]
               }
@@ -9756,13 +9758,15 @@
                         "value": 4,
                         "text": null,
                         "notApplicable": false,
-                        "marker": "breakup"
+                        "marker": "breakup",
+                        "coverage": 0.5
                       },
                       "after": {
                         "value": 4,
                         "text": null,
                         "notApplicable": false,
-                        "marker": "breakup"
+                        "marker": "breakup",
+                        "coverage": 0.5
                       }
                     }
                   ],
@@ -9855,7 +9859,8 @@
                 "value": 4,
                 "text": "Moved to Lisbon",
                 "notApplicable": false,
-                "marker": "breakup"
+                "marker": "breakup",
+                "coverage": 0.5
               }
             }
           }
@@ -9875,6 +9880,7 @@
                   "text": null,
                   "notApplicable": false,
                   "marker": "breakup",
+                  "coverage": 0.5,
                   "counted": false
                 }
               }
@@ -13339,6 +13345,7 @@
                       "text": null,
                       "notApplicable": false,
                       "marker": "breakup",
+                      "coverage": 0.5,
                       "counted": false
                     }
                   ],
@@ -43602,6 +43609,12 @@
             "example": "breakup",
             "description": "The period’s marker, typed after `|` in its cell (empty for one without words); left out when it has none"
           },
+          "coverage": {
+            "type": "number",
+            "format": "double",
+            "example": 0.5,
+            "description": "Share of the period covered when partial (0 < coverage < 1); left out for a full period"
+          },
           "counted": {
             "type": "boolean",
             "example": false,
@@ -43623,6 +43636,7 @@
           "text": null,
           "notApplicable": false,
           "marker": "breakup",
+          "coverage": 0.5,
           "counted": false
         }
       },
@@ -43649,6 +43663,7 @@
               "text": null,
               "notApplicable": false,
               "marker": "breakup",
+              "coverage": 0.5,
               "counted": false
             }
           ]
@@ -44372,6 +44387,13 @@
             "example": "breakup",
             "maxLength": 100,
             "description": "A marker on the period, typed after `|` in its cell: its words, trimmed, or empty for a marker without words; only beside a value, a text or not applicable. Null or left out for none"
+          },
+          "coverage": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 0.5,
+            "description": "Share of the period covered for a partial period (0.01 to 1; 1 or null means the full period). Only beside a recorded value, never with not applicable"
           }
         },
         "required": [
@@ -44384,7 +44406,8 @@
           "value": 4,
           "text": null,
           "notApplicable": false,
-          "marker": "breakup"
+          "marker": "breakup",
+          "coverage": 0.5
         }
       },
       "SetLifeValuesDto": {
@@ -44411,7 +44434,8 @@
               "value": 4,
               "text": null,
               "notApplicable": false,
-              "marker": "breakup"
+              "marker": "breakup",
+              "coverage": 0.5
             }
           ]
         }
@@ -44438,6 +44462,12 @@
             "type": "string",
             "example": "breakup",
             "description": "Its marker; left out when it has none"
+          },
+          "coverage": {
+            "type": "number",
+            "format": "double",
+            "example": 0.5,
+            "description": "Share of the period covered when partial (0 < coverage < 1); left out for a full period"
           }
         },
         "required": [
@@ -44449,7 +44479,8 @@
           "value": 4,
           "text": null,
           "notApplicable": false,
-          "marker": "breakup"
+          "marker": "breakup",
+          "coverage": 0.5
         }
       },
       "LifeValueChangeDto": {
@@ -44498,13 +44529,15 @@
             "value": 4,
             "text": null,
             "notApplicable": false,
-            "marker": "breakup"
+            "marker": "breakup",
+            "coverage": 0.5
           },
           "after": {
             "value": 4,
             "text": null,
             "notApplicable": false,
-            "marker": "breakup"
+            "marker": "breakup",
+            "coverage": 0.5
           }
         }
       },
@@ -44577,13 +44610,15 @@
                 "value": 4,
                 "text": null,
                 "notApplicable": false,
-                "marker": "breakup"
+                "marker": "breakup",
+                "coverage": 0.5
               },
               "after": {
                 "value": 4,
                 "text": null,
                 "notApplicable": false,
-                "marker": "breakup"
+                "marker": "breakup",
+                "coverage": 0.5
               }
             }
           ],
@@ -44624,13 +44659,21 @@
             "example": "breakup",
             "maxLength": 100,
             "description": "A marker on the period, typed after `|` in its cell: its words, trimmed, or empty for a marker without words; only beside a value, a text or not applicable. Null or left out for none"
+          },
+          "coverage": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 0.5,
+            "description": "Share of the period covered for a partial period (0.01 to 1; 1 or null means the full period). Only beside a recorded value, never with not applicable"
           }
         },
         "example": {
           "value": 4,
           "text": "Moved to Lisbon",
           "notApplicable": false,
-          "marker": "breakup"
+          "marker": "breakup",
+          "coverage": 0.5
         }
       },
       "LifeScaleResponseDto": {
@@ -47643,6 +47686,7 @@
               "text": null,
               "notApplicable": false,
               "marker": "breakup",
+              "coverage": 0.5,
               "counted": false
             }
           ],

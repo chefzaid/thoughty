@@ -51,6 +51,18 @@ describe('lifeMetricStats', () => {
     expect(current.points.map((point) => point.value)).toEqual([4, 2, null, null, 5, 3]);
   });
 
+  it('weights averages and spread by partial-period coverage when periods are partial', () => {
+    const values = mapOf([
+      { ...value(1, '2026-01', 2), coverage: 0.5 },
+      value(1, '2026-02', 4),
+    ]);
+    const { current } = lifeMetricStats(area(), happiness, [happiness], values, today);
+    // (2 * 0.5 + 4 * 1) / (0.5 + 1) = 5 / 1.5 = 3.3333...
+    expect(current.allTime.average).toBeCloseTo(5 / 1.5, 6);
+    expect(current.allTime.count).toBe(2);
+    expect(current.allTime.deviation).toBeCloseTo(Math.sqrt((0.5 * (2 - 5 / 1.5) ** 2 + 1 * (4 - 5 / 1.5) ** 2) / 1.5), 6);
+  });
+
   it('does not count the periods outside the metric’s or its area’s dates as missing', () => {
     const dated = metric({ id: 1, startsOn: '2026-02-15', endsOn: null });
     const values = mapOf([value(1, '2026-03', 4)]);

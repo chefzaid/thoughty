@@ -16,7 +16,7 @@ import LifeValueGrid, { type GridCell } from './LifeValueGrid';
 import type { GridRead } from './lifeGridRange';
 import { useLifeValuesBatch, type LifeOutcome } from './useLife';
 import type { GridEditing } from './useLifeGridEditing';
-import { legendItems, lifeCellHint, lifeCellText, lifeWords, parseLifeCell, takesWords } from './lifeCells';
+import { legendItems, lifeCellHint, lifeCellText, lifeCoveragePercent, lifeWords, parseLifeCell, takesWords } from './lifeCells';
 import { datesText, formatLifeDay, periodBefore, periodInRange, rangeOf, rangeYears } from './lifeDates';
 import { heatOf, heatScaleOf } from './lifeHeat';
 import { lifeDefinitionSummary, metricCaption } from './lifeMetricSummary';
@@ -127,12 +127,15 @@ function LifeValuesSection({ area, metrics, values, sources = { metrics, logs: [
 
   const cellOf = (metric: LifeMetric, period: string, label: string): GridCell => {
     const saved = values.get(lifeCellKey(metric.id, period));
+    const coveragePercent = lifeCoveragePercent(saved);
+    const partialHint = coveragePercent === null ? null : t('lifeCellPartialHint', { percent: format(coveragePercent) });
     const base = {
       metric,
       period,
       label: `${metric.name}, ${label}`,
       saved: lifeCellText(metric, saved, words, format),
-      hint: lifeCellHint(metric, saved, words),
+      hint: [lifeCellHint(metric, saved, words), partialHint].filter(Boolean).join(' · ') || null,
+      partial: coveragePercent !== null,
       words: takesWords(metric),
       describedBy: hasLegend(metric) ? legendId(metric) : undefined,
       noteCount: notesByCell.get(lifeCellKey(metric.id, period))?.length ?? 0,

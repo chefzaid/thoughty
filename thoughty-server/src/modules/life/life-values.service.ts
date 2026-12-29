@@ -22,10 +22,11 @@ interface StoredValueRow {
   textValue: string | null;
   notApplicable: boolean;
   marker: string | null;
+  coverage: string | null;
 }
 
 const VALUE_COLUMNS = `v.number_value AS "numberValue", v.choice_value AS "choiceValue", v.text_value AS "textValue", v.not_applicable AS "notApplicable",
-  v.marker`;
+  v.marker, v.coverage`;
 
 /**
  * The values of the writer's metrics, one per metric and period (ADR 0029). A period without a row has no data; a row
@@ -137,13 +138,13 @@ export class LifeValuesService {
       throw apiError(BadRequestException, 'LIFE_VALUE_OUT_OF_RANGE');
     }
     const [row] = (await this.valueRepository.query(
-      `INSERT INTO life_metric_values AS v (metric_id, period_start, number_value, choice_value, text_value, not_applicable, marker)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO life_metric_values AS v (metric_id, period_start, number_value, choice_value, text_value, not_applicable, marker, coverage)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        ON CONFLICT (metric_id, period_start)
        DO UPDATE SET number_value = EXCLUDED.number_value, choice_value = EXCLUDED.choice_value, text_value = EXCLUDED.text_value,
-                     not_applicable = EXCLUDED.not_applicable, marker = EXCLUDED.marker, updated_at = CURRENT_TIMESTAMP
+                     not_applicable = EXCLUDED.not_applicable, marker = EXCLUDED.marker, coverage = EXCLUDED.coverage, updated_at = CURRENT_TIMESTAMP
        RETURNING v.metric_id AS "metricId", to_char(v.period_start, 'YYYY-MM-DD') AS "periodStart", ${VALUE_COLUMNS}`,
-      [metric.id, periodStart, columns.numberValue, columns.choiceValue, columns.textValue, columns.notApplicable, columns.marker],
+      [metric.id, periodStart, columns.numberValue, columns.choiceValue, columns.textValue, columns.notApplicable, columns.marker, columns.coverage],
     )) as Omit<StoredValueRow, 'frequency'>[];
     return toLifeValueResponse({ ...row, frequency: metric.frequency });
   }
@@ -171,6 +172,7 @@ function toLifeValueResponse(row: StoredValueRow): LifeValueResponseDto {
     text: row.textValue,
     notApplicable: row.notApplicable,
     ...(row.marker !== null && { marker: row.marker }),
+    ...(row.coverage !== null && row.coverage !== undefined && { coverage: Number(row.coverage) }),
     counted: false,
   };
 }

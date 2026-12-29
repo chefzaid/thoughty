@@ -77,6 +77,11 @@
   color: var(--life-muted);
 }
 
+/* Partial period: dashed top inset cue showing the value covers part of its period */
+.life-grid td.life-grid-partial {
+  box-shadow: inset 0 2px 0 0 var(--life-muted);
+}
+
 /* The metric it succeeds: its values in their own words, greyed and not typed in */
 .life-grid td.life-grid-earlier {
   padding: 0 0.4rem;

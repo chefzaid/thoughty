@@ -80,6 +80,21 @@ export class LifeValueCellDto {
   @IsString()
   @MaxLength(LIFE_MARKER_MAX_LENGTH)
   marker?: string | null;
+
+  @ApiProperty({
+    type: Number,
+    format: 'double',
+    nullable: true,
+    required: false,
+    example: 0.5,
+    description: 'Share of the period covered for a partial period (0.01 to 1; 1 or null means the full period). Only beside a recorded value, never with not applicable',
+  })
+  @IsOptional()
+  @ValidateIf((dto: { coverage?: unknown }) => isGiven(dto.coverage))
+  @StrictNumber()
+  @Min(0.01)
+  @Max(1)
+  coverage?: number | null;
 }
 
 export class SetLifeValuesDto {
@@ -110,6 +125,9 @@ export class LifeValueStateDto {
 
   @ApiProperty({ type: String, required: false, example: 'breakup', description: 'Its marker; left out when it has none' })
   marker?: string;
+
+  @ApiProperty({ type: Number, format: 'double', required: false, example: 0.5, description: 'Share of the period covered when partial (0 < coverage < 1); left out for a full period' })
+  coverage?: number;
 }
 
 /** A period recorded: what it held before and holds now (null for no data), so the change can be taken back. */

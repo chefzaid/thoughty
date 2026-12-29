@@ -119,7 +119,9 @@ export function lifeExportJson(data: LifeExportData, exportedAt: string): string
       helpText: metric.helpText,
       formula: metric.formula,
       archived: metric.archived,
-      values: typedValues(data, metric).map(({ period, value, text, notApplicable, marker }) => ({ period, value, text, notApplicable, marker: marker ?? null })),
+      values: typedValues(data, metric).map(({ period, value, text, notApplicable, marker, coverage }) => ({
+        period, value, text, notApplicable, marker: marker ?? null, ...(coverage !== undefined && { coverage }),
+      })),
     })),
     logs: logsOf(data, area).map((log) => ({
       name: log.name,

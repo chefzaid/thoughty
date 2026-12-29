@@ -37,6 +37,8 @@ export interface GridCell {
   readonly counted?: boolean;
   /** How many notes (entries) are written about the value; marked in the cell when there are some. */
   readonly noteCount?: number;
+  /** Covers only part of its period (e.g. `@50%` for a metric that started mid-month). */
+  readonly partial?: boolean;
 }
 
 export interface GridRow {
@@ -163,7 +165,7 @@ function LifeValueGrid({ caption, cornerLabel, columns, rows, onSave, disabled =
                     );
                   }
                   const invalid = problem?.row === rowIndex && problem.col === colIndex;
-                  const className = [cell.outside && 'life-grid-outside', cell.heat && heatClass(cell.heat), noted, selected].filter(Boolean).join(' ');
+                  const className = [cell.outside && 'life-grid-outside', cell.partial && 'life-grid-partial', cell.heat && heatClass(cell.heat), noted, selected].filter(Boolean).join(' ');
                   return (
                     <td key={cell.period + cell.metric.id} className={className || undefined}>
                       <LifeValueCell

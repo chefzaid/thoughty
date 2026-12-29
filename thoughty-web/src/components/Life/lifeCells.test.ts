@@ -115,6 +115,24 @@ describe('lifeCells', () => {
     expect(lifeCellText(mood, { value: 2, text: null, notApplicable: false }, english, format)).toBe('2');
   });
 
+  it('reads and shows partial-period coverage after @, alone or alongside a marker', () => {
+    const mood = metric({ name: 'Happiness' });
+    expect(parseLifeCell(mood, '4 @50%', english, format)).toEqual({ kind: 'value', value: { value: 4, text: null, notApplicable: false, coverage: 0.5 } });
+    expect(parseLifeCell(mood, '4 @33,3% | started mid-month', english, format)).toEqual({
+      kind: 'value', value: { value: 4, text: null, notApplicable: false, coverage: 0.333, marker: 'started mid-month' },
+    });
+    expect(parseLifeCell(mood, '4 @100%', english, format)).toEqual({ kind: 'value', value: { value: 4, text: null, notApplicable: false } });
+    expect(parseLifeCell(notes, 'alice@example.com', english, format)).toEqual(value(null, 'alice@example.com'));
+    expect(parseLifeCell(mood, '@50%', english, format)).toEqual({ kind: 'invalid', problem: { key: 'lifeValueCoverageAlone' } });
+    expect(parseLifeCell(mood, '4 @0%', english, format)).toEqual({ kind: 'invalid', problem: { key: 'lifeValueCoverageRange' } });
+    expect(parseLifeCell(mood, '4 @105%', english, format)).toEqual({ kind: 'invalid', problem: { key: 'lifeValueCoverageRange' } });
+    expect(parseLifeCell(mood, 'n/a @50%', english, format)).toEqual({ kind: 'invalid', problem: { key: 'lifeValueCoverageNotApplicable' } });
+
+    expect(lifeCellText(mood, { value: 4, text: null, notApplicable: false, coverage: 0.5 }, english, format)).toBe('4 @50%');
+    expect(lifeCellText(mood, { value: 4, text: null, notApplicable: false, coverage: 0.5, marker: 'moved' }, english, format)).toBe('4 @50% | moved');
+    expect(lifeCellText(mood, { value: 4, text: null, notApplicable: false, coverage: 1 }, english, format)).toBe('4');
+  });
+
   it('lists the words each type takes under its grid, and which cells take words', () => {
     expect(legendItems(program, english, format)).toEqual(['1 Push', '2 Pull', '3 Legs']);
     expect(legendItems(skin, english, format)[0]).toBe('-- Much worse');

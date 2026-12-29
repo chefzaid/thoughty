@@ -26,6 +26,7 @@ interface StoredState {
   textValue: string | null;
   notApplicable: boolean;
   marker: string | null;
+  coverage: string | null;
 }
 
 const keyOf = (metricId: number, periodStart: string) => `${metricId}:${periodStart}`;
@@ -37,6 +38,7 @@ function stateOf(columns: Omit<StoredState, 'metricId' | 'periodStart'> | null):
     text: columns.textValue,
     notApplicable: columns.notApplicable,
     ...(columns.marker !== null && { marker: columns.marker }),
+    ...(columns.coverage !== null && columns.coverage !== undefined && { coverage: Number(columns.coverage) }),
   };
 }
 
@@ -121,7 +123,7 @@ export class LifeValueBatchService {
   private async write(manager: EntityManager, accepted: readonly Accepted[]): Promise<LifeValueChangeDto[]> {
     const before = (await manager.query(
       `SELECT v.metric_id AS "metricId", to_char(v.period_start, 'YYYY-MM-DD') AS "periodStart", v.number_value AS "numberValue",
-              v.choice_value AS "choiceValue", v.text_value AS "textValue", v.not_applicable AS "notApplicable", v.marker
+              v.choice_value AS "choiceValue", v.text_value AS "textValue", v.not_applicable AS "notApplicable", v.marker, v.coverage
          FROM life_metric_values v
          JOIN unnest($1::int[], $2::date[]) AS cell(metric_id, period_start)
            ON cell.metric_id = v.metric_id AND cell.period_start = v.period_start
@@ -133,11 +135,11 @@ export class LifeValueBatchService {
     const cleared = accepted.filter((cell) => cell.columns === null);
     if (written.length > 0) {
       await manager.query(
-        `INSERT INTO life_metric_values AS v (metric_id, period_start, number_value, choice_value, text_value, not_applicable, marker)
-         SELECT * FROM unnest($1::int[], $2::date[], $3::numeric[], $4::int[], $5::text[], $6::boolean[], $7::text[])
+        `INSERT INTO life_metric_values AS v (metric_id, period_start, number_value, choice_value, text_value, not_applicable, marker, coverage)
+         SELECT * FROM unnest($1::int[], $2::date[], $3::numeric[], $4::int[], $5::text[], $6::boolean[], $7::text[], $8::numeric[])
          ON CONFLICT (metric_id, period_start)
          DO UPDATE SET number_value = EXCLUDED.number_value, choice_value = EXCLUDED.choice_value, text_value = EXCLUDED.text_value,
-                       not_applicable = EXCLUDED.not_applicable, marker = EXCLUDED.marker, updated_at = CURRENT_TIMESTAMP`,
+                       not_applicable = EXCLUDED.not_applicable, marker = EXCLUDED.marker, coverage = EXCLUDED.coverage, updated_at = CURRENT_TIMESTAMP`,
         [
           written.map((cell) => cell.metric.id),
           written.map((cell) => cell.periodStart),
@@ -146,6 +148,7 @@ export class LifeValueBatchService {
           written.map((cell) => cell.columns.textValue),
           written.map((cell) => cell.columns.notApplicable),
           written.map((cell) => cell.columns.marker),
+          written.map((cell) => cell.columns.coverage),
         ],
       );
     }

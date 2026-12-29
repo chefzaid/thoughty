@@ -64,6 +64,11 @@ describe('lifeExport', () => {
     expect(json.areas.map((each) => each.name)).toEqual(['Health', 'Été & voyages']);
     expect(json.areas[0]!.metrics.map((each) => [each.name, each.values.length])).toEqual([['Happiness', 3], ['Sleep', 1]]);
     expect(json.areas[0]!.metrics[0]!.values[1]).toEqual({ period: '2025-02', value: 3, text: null, notApplicable: false, marker: 'flu' });
+    const partialJson = JSON.parse(lifeExportJson({ ...data, values: [value(6, '2025-01', 4, { coverage: 0.5 })] }, '2026-12-10T10:00:00.000Z')) as {
+      areas: { metrics: { values: unknown[] }[] }[];
+    };
+    expect(partialJson.areas[0]!.metrics[0]!.values[0]).toEqual({ period: '2025-01', value: 4, text: null, notApplicable: false, marker: null, coverage: 0.5 });
+    expect(parseDelimited(lifeValuesCsv({ ...data, values: [value(6, '2025-01', 4, { coverage: 0.5 })] }, formatting), ',')[1]).toEqual(['Health', 'Happiness', '2025-01', '4 @50%']);
     expect(json.areas[1]!.logs[0]!.items[0]).toEqual({
       title: 'Lisbon', status: 'done', occurredOn: '2025-05-10', endedOn: '2025-05-14', values: [{ field: 'Country', value: null, text: 'Portugal', date: null }],
     });

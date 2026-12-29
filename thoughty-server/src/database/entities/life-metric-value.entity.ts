@@ -42,6 +42,10 @@ export class LifeMetricValue {
   @Column({ type: 'varchar', length: 100, nullable: true })
   marker: string | null;
 
+  /** Share of the period covered when partial (strictly between 0 and 1, e.g. 0.5 for half a month); null for a full period. */
+  @Column({ type: 'numeric', precision: 5, scale: 4, nullable: true })
+  coverage: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

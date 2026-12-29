@@ -182,7 +182,10 @@ describe('LifeAreaPage values', () => {
     life.area.mockResolvedValue(ok(detailOf([happiness])));
     life.values.mockResolvedValue(valuesOf(recorded.slice(0, 1)));
     life.setValue.mockImplementation(async (metricId, period, value) => ok({
-      metricId, period, value: value.value ?? null, text: value.text ?? null, notApplicable: value.notApplicable ?? false, ...(typeof value.marker === 'string' && { marker: value.marker }), counted: false,
+      metricId, period, value: value.value ?? null, text: value.text ?? null, notApplicable: value.notApplicable ?? false,
+      ...(typeof value.marker === 'string' && { marker: value.marker }),
+      ...(typeof value.coverage === 'number' && value.coverage > 0 && value.coverage < 1 && { coverage: value.coverage }),
+      counted: false,
     }));
     life.clearValue.mockResolvedValue(ok({ success: true }));
   });
@@ -214,6 +217,13 @@ describe('LifeAreaPage values', () => {
     await user.clear(cell('Happiness, April 2026'));
     await user.type(cell('Happiness, April 2026'), '| moved{Enter}');
     expect(await screen.findByText(/Happiness, April 2026: A marker goes beside a value/)).toBeInTheDocument();
+
+    // Partial-period coverage typed after @ is saved, shown as typed, and hinted on hover
+    await user.clear(cell('Happiness, May 2026'));
+    await user.type(cell('Happiness, May 2026'), '5 @50% | started{Enter}');
+    expect(life.setValue).toHaveBeenLastCalledWith(6, '2026-05', { value: 5, coverage: 0.5, marker: 'started' });
+    await waitFor(() => expect(cell('Happiness, May 2026')).toHaveValue('5 @50% | started'));
+    expect(cell('Happiness, May 2026')).toHaveAttribute('title', 'Excellent · Partial period (50% covered)');
 
     await user.clear(cell('Happiness, March 2026'));
     await user.keyboard('{Enter}');
