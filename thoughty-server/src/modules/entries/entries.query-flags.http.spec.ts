@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { createValidatedControllerApp, HTTP_SPEC_USER } from '@/common/validation/validation-http.test-helpers';
 import { EntriesController } from './entries.controller';
+import { EntryDiscoveryController } from './entry-discovery.controller';
 import { EntriesService } from './entries.service';
 
 describe('EntriesController query flags over HTTP', () => {
@@ -13,7 +14,10 @@ describe('EntriesController query flags over HTTP', () => {
   };
 
   beforeAll(async () => {
-    app = await createValidatedControllerApp([EntriesController], [{ provide: EntriesService, useValue: entriesService }]);
+    app = await createValidatedControllerApp(
+      [EntryDiscoveryController, EntriesController],
+      [{ provide: EntriesService, useValue: entriesService }],
+    );
   });
 
   beforeEach(() => {

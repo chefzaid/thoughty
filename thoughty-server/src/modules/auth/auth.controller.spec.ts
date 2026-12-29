@@ -8,7 +8,6 @@ import { AuthSessionService } from './services/auth-session.service';
 import { PasswordService } from './services/password.service';
 import { AccountService } from './services/account.service';
 import { EmailVerificationService } from './services/email-verification.service';
-import { TwoFactorService } from './services/two-factor.service';
 import { RefreshThrottlerGuard } from './guards/refresh-throttler.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
@@ -38,7 +37,6 @@ describe('AuthController', () => {
   let passwordService: any;
   let accountService: any;
   let emailVerificationService: any;
-  let twoFactorService: any;
 
   const mockUser = { userId: 1, email: 'test@example.com' };
 
@@ -54,7 +52,6 @@ describe('AuthController', () => {
     passwordService = mockMethods('changePassword', 'forgotPassword', 'resetPassword');
     accountService = mockMethods('getMe', 'deleteAccount');
     emailVerificationService = mockMethods('sendVerificationEmail', 'verifyEmail', 'addEmail');
-    twoFactorService = mockMethods('resend', 'status', 'startSetup', 'enable', 'disable');
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
@@ -64,7 +61,6 @@ describe('AuthController', () => {
         { provide: PasswordService, useValue: passwordService },
         { provide: AccountService, useValue: accountService },
         { provide: EmailVerificationService, useValue: emailVerificationService },
-        { provide: TwoFactorService, useValue: twoFactorService },
       ],
     })
       // The per-account refresh limit has its own spec
@@ -82,16 +78,11 @@ describe('AuthController', () => {
   describe('rate limiting', () => {
     const cases = [
       ['login', RATE_LIMITS.authAttempt],
-      ['verifyTwoFactor', RATE_LIMITS.authAttempt],
-      ['resendTwoFactor', RATE_LIMITS.authAttempt],
       ['oauth', RATE_LIMITS.authAttempt],
       ['sso', RATE_LIMITS.tokenRefresh],
       // Per address, the ceiling; per account, RefreshThrottlerGuard
       ['refresh', RATE_LIMITS.tokenRefreshAddress],
       ['revokeOtherSessions', RATE_LIMITS.accountSecurity],
-      ['setupTwoFactor', RATE_LIMITS.accountSecurity],
-      ['enableTwoFactor', RATE_LIMITS.accountSecurity],
-      ['disableTwoFactor', RATE_LIMITS.accountSecurity],
       ['revokeSession', RATE_LIMITS.accountSecurity],
       ['changePassword', RATE_LIMITS.accountSecurity],
       ['forgotPassword', RATE_LIMITS.passwordRecovery],
@@ -170,68 +161,6 @@ describe('AuthController', () => {
         challenge,
       );
       expect(res.cookie).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('two-factor authentication', () => {
-    const challenge = {
-      twoFactorRequired: true,
-      challengeToken: 'challenge-token',
-      expiresInSeconds: 600,
-    };
-
-    it('verifies a login challenge through authService', async () => {
-      const dto = { challengeToken: 'challenge-token', code: '123456' };
-      authService.verifyTwoFactorLogin = jest
-        .fn()
-        .mockResolvedValue({ accessToken: 'token', refreshToken: 'refresh', user: { id: 1 } });
-      const res = mockResponse();
-
-      await expect(controller.verifyTwoFactor(dto, res)).resolves.toEqual({
-        accessToken: 'token',
-        user: { id: 1 },
-      });
-      expect(authService.verifyTwoFactorLogin).toHaveBeenCalledWith(dto);
-      expect(res.cookie).toHaveBeenCalledWith(COOKIE, 'refresh', expect.any(Object));
-    });
-
-    it('resends a public challenge', async () => {
-      twoFactorService.resend.mockResolvedValue(challenge);
-
-      await expect(controller.resendTwoFactor({ challengeToken: 'challenge-token' })).resolves.toBe(
-        challenge,
-      );
-      expect(twoFactorService.resend).toHaveBeenCalledWith('challenge-token');
-    });
-
-    it('returns status for the authenticated user', async () => {
-      const status = { enabled: false, available: true, emailVerified: true };
-      twoFactorService.status.mockResolvedValue(status);
-
-      await expect(controller.twoFactorStatus(mockUser as any)).resolves.toBe(status);
-      expect(twoFactorService.status).toHaveBeenCalledWith(1);
-    });
-
-    it('starts and confirms setup for the authenticated user', async () => {
-      const dto = { challengeToken: 'challenge-token', code: '123456' };
-      twoFactorService.startSetup.mockResolvedValue(challenge);
-      twoFactorService.enable.mockResolvedValue({ success: true });
-
-      await expect(controller.setupTwoFactor(mockUser as any)).resolves.toBe(challenge);
-      await expect(controller.enableTwoFactor(mockUser as any, dto)).resolves.toEqual({
-        success: true,
-      });
-      expect(twoFactorService.startSetup).toHaveBeenCalledWith(1);
-      expect(twoFactorService.enable).toHaveBeenCalledWith(1, dto);
-    });
-
-    it('disables two-factor authentication with password confirmation', async () => {
-      twoFactorService.disable.mockResolvedValue({ success: true });
-
-      await expect(
-        controller.disableTwoFactor(mockUser as any, { password: 'Password123!' }),
-      ).resolves.toEqual({ success: true });
-      expect(twoFactorService.disable).toHaveBeenCalledWith(1, 'Password123!');
     });
   });
 

@@ -6,6 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { User, RefreshToken, Diary, SignUpRequest, AccountEvent, Setting, PersonalAccessToken } from '@/database/entities';
 import { AuthController } from './auth.controller';
 import { SignUpController } from './sign-up.controller';
+import { TwoFactorController } from './two-factor.controller';
 import {
   AccountService,
   AuthService,
@@ -45,7 +46,7 @@ import {
       }),
     }),
   ],
-  controllers: [AuthController, SignUpController, AccountActivityController],
+  controllers: [AuthController, TwoFactorController, SignUpController, AccountActivityController],
   providers: [
     AuthService,
     AuthSessionService,

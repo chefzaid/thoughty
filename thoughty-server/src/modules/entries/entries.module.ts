@@ -10,6 +10,7 @@ import { RereadRemindersModule } from '@/modules/reread-reminders/reread-reminde
 import { PersonDatesModule } from '@/modules/people/person-dates.module';
 import { AudiencesModule } from '@/modules/audiences/audiences.module';
 import { EntriesController } from './entries.controller';
+import { EntryDiscoveryController } from './entry-discovery.controller';
 import { EntriesService } from './entries.service';
 import { EntriesQueryService } from './entries-query.service';
 import { EntriesCommandService } from './entries-command.service';
@@ -31,7 +32,7 @@ import { EntryChatService } from './entry-chat.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Entry, EntryRevision, Diary, Attachment]), UserConfigModule, AiModule, TimeCapsulesModule, RereadRemindersModule, PersonDatesModule, AudiencesModule, SharedDiariesModule, EntryDiariesModule],
-  controllers: [EntriesController, EntryChatController],
+  controllers: [EntryDiscoveryController, EntriesController, EntryChatController],
   providers: [
     EntriesService,
     EntriesQueryService,
