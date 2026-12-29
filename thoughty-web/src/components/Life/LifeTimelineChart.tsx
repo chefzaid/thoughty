@@ -75,7 +75,12 @@ function LifeTimelineChart({ view, eras, events, items, scores, areas, today, se
             const box = boxOf(view, era.startDate, era.endDate, today);
             if (!box) return null;
             const lane = lanes.get(span) ?? 0;
-            const label = [era.emoji, era.name, era.state ? `· ${era.state}` : null].filter(Boolean).join(' ');
+            const label = [
+              era.emoji,
+              era.name,
+              era.state ? `· ${era.state}` : null,
+              era.rating != null ? `· ${t('lifeEraRatingOutOf', { rating: era.rating })}` : null,
+            ].filter(Boolean).join(' ');
             return (
               <span
                 key={era.id}

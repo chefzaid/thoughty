@@ -82,6 +82,10 @@ export type LifeTimelineTranslationKey =
   | 'lifeEraStatePlaceholder'
   | 'lifeEraStateHelp'
   | 'lifeEraStateInvalid'
+  | 'lifeEraRating'
+  | 'lifeEraNoRating'
+  | 'lifeEraRatingOutOf'
+  | 'lifeEraRatingHelp'
   | 'lifeChartStates'
   | 'lifeChartEvents'
   | 'lifeFormulaSyntax_share'
@@ -168,6 +172,10 @@ export const lifeTimelineTranslations: Record<Language, Record<LifeTimelineTrans
     lifeEraStatePlaceholder: 'In a relationship',
     lifeEraStateHelp: 'A state such as In a relationship or Employed: the area’s charts show it as a band, and formulas measure the share of a period in it with share("…").',
     lifeEraStateInvalid: 'A state has no quotes, brackets or braces.',
+    lifeEraRating: 'Quality rating',
+    lifeEraNoRating: 'No rating',
+    lifeEraRatingOutOf: '{rating}/5',
+    lifeEraRatingHelp: 'Optional 1–5 rating for how this era, relationship or living arrangement felt.',
     lifeChartStates: 'States: {list}.',
     lifeChartEvents: 'Life events: {list}.',
     lifeFormulaSyntax_share: 'share("state")',
@@ -253,6 +261,10 @@ export const lifeTimelineTranslations: Record<Language, Record<LifeTimelineTrans
     lifeEraStatePlaceholder: 'En couple',
     lifeEraStateHelp: 'Un état comme En couple ou En poste : les graphiques du domaine l’affichent en bande, et les formules mesurent la part d’une période passée dans cet état avec share("…").',
     lifeEraStateInvalid: 'Un état ne contient ni guillemets, ni crochets, ni accolades.',
+    lifeEraRating: 'Note de qualité',
+    lifeEraNoRating: 'Aucune note',
+    lifeEraRatingOutOf: '{rating}/5',
+    lifeEraRatingHelp: 'Note facultative de 1 à 5 pour qualifier cette période, cette relation ou ce lieu de vie.',
     lifeChartStates: 'États : {list}.',
     lifeChartEvents: 'Événements de vie : {list}.',
     lifeFormulaSyntax_share: 'share("état")',
@@ -338,6 +350,10 @@ export const lifeTimelineTranslations: Record<Language, Record<LifeTimelineTrans
     lifeEraStatePlaceholder: 'En pareja',
     lifeEraStateHelp: 'Un estado como En pareja o Con empleo: los gráficos del ámbito lo muestran como una franja, y las fórmulas miden la parte de un periodo pasada en él con share("…").',
     lifeEraStateInvalid: 'Un estado no lleva comillas, corchetes ni llaves.',
+    lifeEraRating: 'Valoración de calidad',
+    lifeEraNoRating: 'Sin valoración',
+    lifeEraRatingOutOf: '{rating}/5',
+    lifeEraRatingHelp: 'Valoración opcional de 1 a 5 para cómo viviste esta etapa, relación o convivencia.',
     lifeChartStates: 'Estados: {list}.',
     lifeChartEvents: 'Acontecimientos vitales: {list}.',
     lifeFormulaSyntax_share: 'share("estado")',

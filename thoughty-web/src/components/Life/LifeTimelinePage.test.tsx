@@ -12,7 +12,7 @@ vi.mock('../../hooks/useAuthenticatedService', () => ({ useAuthenticatedService:
 vi.mock('../../utils/timeZone', async (importOriginal) => ({ ...await importOriginal<typeof import('../../utils/timeZone')>(), writersTimeZone: () => 'Europe/Paris' }));
 
 const era = (overrides: Partial<LifeEra>): LifeEra => ({
-  id: 1, name: 'With Sam', startDate: '2018-05-01', endDate: null, color: null, emoji: '💞', note: null, areaId: 2, state: 'In a relationship',
+  id: 1, name: 'With Sam', startDate: '2018-05-01', endDate: null, color: null, emoji: '💞', note: null, areaId: 2, state: 'In a relationship', rating: 5,
   createdAt: '', updatedAt: '', ...overrides,
 });
 const event = (overrides: Partial<LifeEvent>): LifeEvent => ({
@@ -33,7 +33,7 @@ describe('LifeTimelinePage', () => {
       logs: [{ id: 5, areaId: 2, name: 'Trips', icon: '✈️', position: 0, archived: false, fields: [], itemCount: 2, createdAt: '', updatedAt: '' }],
     }));
     life.values.mockImplementation(async (areaId: number) => ok({ values: areaId === 1 ? [value(1, '2021-05', 4), value(1, '2021-06', 2)] : [value(2, '2021-06', 5)] }));
-    life.list.mockResolvedValue(ok({ lifeEras: [era({}), era({ id: 2, name: 'At Acme', startDate: '2020-01-01', endDate: '2022-12-31', areaId: 1, state: 'Employed', emoji: null })], limit: 100 }));
+    life.list.mockResolvedValue(ok({ lifeEras: [era({}), era({ id: 2, name: 'At Acme', startDate: '2020-01-01', endDate: '2022-12-31', areaId: 1, state: 'Employed', rating: null, emoji: null })], limit: 100 }));
     life.events.mockResolvedValue(ok({
       events: [
         event({ id: 1, entryId: 10, date: '2021-03-02', title: 'Breakup', impact: -1, photos: [{ id: 8, storedFilename: 'a.webp', originalFilename: 'Rain.webp' }] }),
@@ -96,7 +96,7 @@ describe('LifeTimelinePage', () => {
     await user.click(screen.getByRole('button', { name: 'Show as list' }));
     const table = screen.getByRole('table', { name: 'Life eras, life events and log items, in order' });
     const rows = within(table).getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0]!.textContent);
-    expect(rows).toEqual(['💞 With Sam · In a relationship', 'At Acme · Employed', 'Breakup', 'Wedding', 'Lisbon', 'Untitled entry']);
+    expect(rows).toEqual(['💞 With Sam · In a relationship · 5/5', 'At Acme · Employed', 'Breakup', 'Wedding', 'Lisbon', 'Untitled entry']);
     expect(within(table).getByRole('rowheader', { name: 'August 1, 2021 to August 9, 2021' })).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Scores of this period' })).toHaveTextContent('2021');
     await user.click(within(table).getByRole('button', { name: 'Wedding' }));

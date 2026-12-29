@@ -9,17 +9,17 @@ import type { LifeChartData } from './lifeCharts';
 import LifeTrendChart from './LifeTrendChart';
 
 const era = (overrides: Partial<LifeEra>): LifeEra => ({
-  id: 1, name: 'With Sam', startDate: '2026-02-01', endDate: null, color: null, emoji: null, note: null, areaId: 2, state: 'In a relationship', createdAt: '', updatedAt: '', ...overrides,
+  id: 1, name: 'With Sam', startDate: '2026-02-01', endDate: null, color: null, emoji: null, note: null, areaId: 2, state: 'In a relationship', rating: null, createdAt: '', updatedAt: '', ...overrides,
 });
 const event = (overrides: Partial<LifeEvent>): LifeEvent => ({ id: 1, entryId: 1, date: '2026-01-16', title: 'Breakup', excerpt: '', areaId: 2, impact: -1, photos: [], ...overrides });
 const bounds = [{ first: '2026-01-01', last: '2026-01-31' }, { first: '2026-02-01', last: '2026-02-28' }, { first: '2026-03-01', last: '2026-03-31' }];
 
 describe('state spans and life events on an area’s charts', () => {
   it('takes the area’s state spans, the eras of no area and the area’s life events', () => {
-    const eras = [era({}), era({ id: 2, state: null }), era({ id: 3, areaId: 4 }), era({ id: 4, areaId: null, state: null, name: 'University', startDate: '2025-09-01', endDate: '2026-06-30' })];
+    const eras = [era({ rating: 5 }), era({ id: 2, state: null }), era({ id: 3, areaId: 4 }), era({ id: 4, areaId: null, state: null, name: 'University', startDate: '2025-09-01', endDate: '2026-06-30' })];
     const context = areaChartContext(2, eras, [event({}), event({ id: 2, areaId: null }), event({ id: 3, title: null, impact: 2 })], '2026-03-10', t);
     expect(context.bands).toEqual([
-      { key: 'era-1', label: 'In a relationship · With Sam', start: '2026-02-01', end: null },
+      { key: 'era-1', label: 'In a relationship · With Sam · 5/5', start: '2026-02-01', end: null },
       { key: 'era-4', label: 'University', start: '2025-09-01', end: '2026-06-30' },
     ]);
     expect(context.marks).toEqual([

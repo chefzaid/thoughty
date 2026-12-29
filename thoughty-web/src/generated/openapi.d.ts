@@ -16992,6 +16992,7 @@ export interface components {
          *       "note": "Lyon, then a year in Montréal",
          *       "areaId": 4,
          *       "state": "In a relationship",
+         *       "rating": 4,
          *       "createdAt": "2026-10-27T09:30:00.000Z",
          *       "updatedAt": "2026-10-27T09:30:00.000Z"
          *     }
@@ -17029,6 +17030,11 @@ export interface components {
              */
             state: string | null;
             /**
+             * @description Optional quality rating (1 to 5); null for none
+             * @example 4
+             */
+            rating: number | null;
+            /**
              * Format: date-time
              * @example 2026-10-27T09:30:00.000Z
              */
@@ -17052,6 +17058,7 @@ export interface components {
          *           "note": "Lyon, then a year in Montréal",
          *           "areaId": 4,
          *           "state": "In a relationship",
+         *           "rating": 4,
          *           "createdAt": "2026-10-27T09:30:00.000Z",
          *           "updatedAt": "2026-10-27T09:30:00.000Z"
          *         }
@@ -17077,7 +17084,8 @@ export interface components {
          *       "emoji": "🎓",
          *       "note": "Lyon, then a year in Montréal",
          *       "areaId": 4,
-         *       "state": "In a relationship"
+         *       "state": "In a relationship",
+         *       "rating": 4
          *     }
          */
         CreateLifeEraDto: {
@@ -17114,6 +17122,11 @@ export interface components {
              * @example In a relationship
              */
             state?: string | null;
+            /**
+             * @description Optional quality rating for the era or state span (1 to 5); null for none
+             * @example 4
+             */
+            rating?: number | null;
         };
         /**
          * @example {
@@ -17124,7 +17137,8 @@ export interface components {
          *       "emoji": "🎓",
          *       "note": "Lyon, then a year in Montréal",
          *       "areaId": 4,
-         *       "state": "In a relationship"
+         *       "state": "In a relationship",
+         *       "rating": 4
          *     }
          */
         UpdateLifeEraDto: {
@@ -17161,6 +17175,11 @@ export interface components {
              * @example In a relationship
              */
             state?: string | null;
+            /**
+             * @description Optional quality rating for the era or state span (1 to 5); null for none
+             * @example 4
+             */
+            rating?: number | null;
         };
         /**
          * @example {
@@ -41090,6 +41109,7 @@ export interface operations {
                      *           "note": "Lyon, then a year in Montréal",
                      *           "areaId": 4,
                      *           "state": "In a relationship",
+                     *           "rating": 4,
                      *           "createdAt": "2026-10-27T09:30:00.000Z",
                      *           "updatedAt": "2026-10-27T09:30:00.000Z"
                      *         }
@@ -41120,7 +41140,8 @@ export interface operations {
                  *       "emoji": "🎓",
                  *       "note": "Lyon, then a year in Montréal",
                  *       "areaId": 4,
-                 *       "state": "In a relationship"
+                 *       "state": "In a relationship",
+                 *       "rating": 4
                  *     }
                  */
                 "application/json": components["schemas"]["CreateLifeEraDto"];
@@ -41144,6 +41165,7 @@ export interface operations {
                      *       "note": "Lyon, then a year in Montréal",
                      *       "areaId": 4,
                      *       "state": "In a relationship",
+                     *       "rating": 4,
                      *       "createdAt": "2026-10-27T09:30:00.000Z",
                      *       "updatedAt": "2026-10-27T09:30:00.000Z"
                      *     }
@@ -41268,7 +41290,8 @@ export interface operations {
                  *       "emoji": "🎓",
                  *       "note": "Lyon, then a year in Montréal",
                  *       "areaId": 4,
-                 *       "state": "In a relationship"
+                 *       "state": "In a relationship",
+                 *       "rating": 4
                  *     }
                  */
                 "application/json": components["schemas"]["UpdateLifeEraDto"];
@@ -41292,6 +41315,7 @@ export interface operations {
                      *       "note": "Lyon, then a year in Montréal",
                      *       "areaId": 4,
                      *       "state": "In a relationship",
+                     *       "rating": 4,
                      *       "createdAt": "2026-10-27T09:30:00.000Z",
                      *       "updatedAt": "2026-10-27T09:30:00.000Z"
                      *     }

@@ -18,15 +18,18 @@ export interface LifeChartContext {
   readonly today: string;
 }
 
-/** An era's band: its state and name for an area's state span, its name for an era of no area. */
-const eraLabel = (era: LifeEra) => (era.state ? `${era.state} · ${era.name}` : era.name);
+/** An era's band: its state and name for an area's state span, its name for an era of no area, with any quality rating. */
+const eraLabel = (era: LifeEra, t: TranslationFunction) => [
+  era.state ? `${era.state} · ${era.name}` : era.name,
+  era.rating != null ? t('lifeEraRatingOutOf', { rating: era.rating }) : null,
+].filter(Boolean).join(' · ');
 
 /** The area's state spans, the eras of no area (school years, a stay abroad) and the area's life events, for its charts. */
 export function areaChartContext(areaId: number, eras: readonly LifeEra[], events: readonly LifeEvent[], today: string, t: TranslationFunction): LifeChartContext {
   return {
     bands: eras
       .filter((era) => (era.areaId === areaId && era.state) || era.areaId === null)
-      .map((era) => ({ key: `era-${era.id}`, label: eraLabel(era), start: era.startDate, end: era.endDate })),
+      .map((era) => ({ key: `era-${era.id}`, label: eraLabel(era, t), start: era.startDate, end: era.endDate })),
     marks: events.filter((event) => event.areaId === areaId).map((event) => ({
       key: `event-${event.id}`, label: event.title?.trim() || t('lifeEventUntitled'), date: event.date, impact: event.impact,
     })),

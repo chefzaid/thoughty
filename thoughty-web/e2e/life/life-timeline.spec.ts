@@ -51,7 +51,7 @@ function life(language: Language, events: MockLifeOptions['events'] = []): MockL
 }
 
 const era = (overrides: Partial<MockLifeEra>): MockLifeEra => ({
-  id: 1, name: 'With Sam', startDate: '2021-01-01', endDate: '2021-03-01', color: null, emoji: '💞', note: null, areaId: 1, state: 'In a relationship', createdAt: at, updatedAt: at, ...overrides,
+  id: 1, name: 'With Sam', startDate: '2021-01-01', endDate: '2021-03-01', color: null, emoji: '💞', note: null, areaId: 1, state: 'In a relationship', rating: null, createdAt: at, updatedAt: at, ...overrides,
 });
 
 async function open(page: Page, language: Language, path: string, options: { events?: MockLifeOptions['events']; lifeEras?: MockLifeEra[]; quietMode?: boolean } = {}) {

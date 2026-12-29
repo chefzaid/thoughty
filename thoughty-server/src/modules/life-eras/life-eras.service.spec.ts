@@ -16,6 +16,7 @@ const university = {
   note: null,
   areaId: null,
   state: null,
+  rating: null,
   createdAt,
   updatedAt: createdAt,
 } as LifeEra;
@@ -63,7 +64,7 @@ describe('LifeErasService', () => {
     expect(manager.query).toHaveBeenCalledWith('SELECT pg_advisory_xact_lock(hashtext($1), $2)', ['life_eras', 7]);
     expect(repository.count).toHaveBeenCalledWith({ where: { userId: 7 } });
     expect(repository.save).toHaveBeenCalledWith({
-      userId: 7, name: 'Paris', startDate: '2015-01-01', endDate: null, color: null, emoji: null, note: null, areaId: null, state: null,
+      userId: 7, name: 'Paris', startDate: '2015-01-01', endDate: null, color: null, emoji: null, note: null, areaId: null, state: null, rating: null,
     });
     expect(result).toEqual(expect.objectContaining({ id: 3, name: 'Paris', endDate: null }));
     expect(result).not.toHaveProperty('userId');
@@ -71,8 +72,8 @@ describe('LifeErasService', () => {
 
   it('gives an era one of the writer’s areas and a state, and refuses another writer’s area', async () => {
     repository.query = jest.fn().mockResolvedValue([{ id: 4 }]);
-    await expect(service.create(7, { name: 'With Sam', startDate: '2018-05-01', areaId: 4, state: 'In a relationship' }))
-      .resolves.toMatchObject({ areaId: 4, state: 'In a relationship' });
+    await expect(service.create(7, { name: 'With Sam', startDate: '2018-05-01', areaId: 4, state: 'In a relationship', rating: 4 }))
+      .resolves.toMatchObject({ areaId: 4, state: 'In a relationship', rating: 4 });
     expect(repository.query).toHaveBeenCalledWith('SELECT id FROM life_areas WHERE id = $1 AND user_id = $2', [4, 7]);
 
     repository.query.mockResolvedValue([]);
@@ -80,13 +81,13 @@ describe('LifeErasService', () => {
     repository.findOne.mockResolvedValue({ ...university });
     await expectApiError(service.update(7, 3, { areaId: 9 }), NotFoundException, 'LIFE_AREA_NOT_FOUND');
 
-    // Letting the area and the state go needs no check
-    repository.findOne.mockResolvedValue({ ...university, areaId: 4, state: 'Studying' });
+    // Letting the area, state and rating go needs no check
+    repository.findOne.mockResolvedValue({ ...university, areaId: 4, state: 'Studying', rating: 5 });
     repository.query.mockClear();
-    await expect(service.update(7, 3, { areaId: null, state: null })).resolves.toMatchObject({ areaId: null, state: null });
+    await expect(service.update(7, 3, { areaId: null, state: null, rating: null })).resolves.toMatchObject({ areaId: null, state: null, rating: null });
     expect(repository.query).not.toHaveBeenCalled();
     repository.query.mockResolvedValue([{ id: 4 }]);
-    await expect(service.update(7, 3, { areaId: 4, state: 'Studying' })).resolves.toMatchObject({ areaId: 4, state: 'Studying' });
+    await expect(service.update(7, 3, { areaId: 4, state: 'Studying', rating: 3 })).resolves.toMatchObject({ areaId: 4, state: 'Studying', rating: 3 });
   });
 
   it('refuses an era that ends before it starts, or past the limit', async () => {

@@ -43,6 +43,7 @@ function LifeEraForm({ era, onSubmit, onCancel, disabled = false, areas, states 
   const [note, setNote] = useState(era?.note ?? '');
   const [areaId, setAreaId] = useState(era?.areaId ? String(era.areaId) : '');
   const [state, setState] = useState(era?.state ?? '');
+  const [rating, setRating] = useState(era?.rating ? String(era.rating) : '');
   const [problem, setProblem] = useState<Problem>(null);
   const [saving, setSaving] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -83,8 +84,8 @@ function LifeEraForm({ era, onSubmit, onCancel, disabled = false, areas, states 
       emoji: emoji.trim() || null,
       color: useColor ? color.toUpperCase() : null,
       note: note.trim() || null,
-      // Without Life tracking the form leaves the area and the state as they were
-      ...(areas ? { areaId: areaId ? Number(areaId) : null, state: state.trim() || null } : {}),
+      // Without Life tracking the form leaves the area, state and quality rating as they were
+      ...(areas ? { areaId: areaId ? Number(areaId) : null, state: state.trim() || null, rating: rating ? Number(rating) : null } : {}),
     });
     setSaving(false);
     if (error) {
@@ -100,6 +101,7 @@ function LifeEraForm({ era, onSubmit, onCancel, disabled = false, areas, states 
       setNote('');
       setAreaId('');
       setState('');
+      setRating('');
     }
   };
 
@@ -213,6 +215,22 @@ function LifeEraForm({ era, onSubmit, onCancel, disabled = false, areas, states 
                   {states.map((each) => <option key={each} value={each} />)}
                 </datalist>
                 <small id={field('state-help')} className="life-era-muted">{t('lifeEraStateHelp')}</small>
+              </div>
+              <div className="life-era-field">
+                <label htmlFor={field('rating')}>{t('lifeEraRating')}</label>
+                <select
+                  id={field('rating')}
+                  className={`setting-input ${theme}`}
+                  value={rating}
+                  onChange={(event) => setRating(event.target.value)}
+                  aria-describedby={field('rating-help')}
+                >
+                  <option value="">{t('lifeEraNoRating')}</option>
+                  {[1, 2, 3, 4, 5].map((value) => (
+                    <option key={value} value={value}>{t('lifeEraRatingOutOf', { rating: value })}</option>
+                  ))}
+                </select>
+                <small id={field('rating-help')} className="life-era-muted">{t('lifeEraRatingHelp')}</small>
               </div>
             </>
           )}

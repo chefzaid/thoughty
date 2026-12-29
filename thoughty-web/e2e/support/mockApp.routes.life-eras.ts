@@ -63,6 +63,7 @@ export async function handleLifeEraRoutes({ route, request, pathname, state }: R
       note: clean(draft.note),
       areaId: draft.areaId ?? null,
       state: clean(draft.state),
+      rating: draft.rating ?? null,
       createdAt: now,
       updatedAt: now,
     };
@@ -91,6 +92,7 @@ export async function handleLifeEraRoutes({ route, request, pathname, state }: R
       ...(changes.note === undefined ? {} : { note: clean(changes.note) }),
       ...(changes.areaId === undefined ? {} : { areaId: changes.areaId }),
       ...(changes.state === undefined ? {} : { state: clean(changes.state) }),
+      ...(changes.rating === undefined ? {} : { rating: changes.rating }),
       updatedAt: new Date().toISOString(),
     };
     if (next.endDate && next.endDate < next.startDate) {

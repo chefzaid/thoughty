@@ -98,8 +98,10 @@ function LifeErasSection({ lifeTracking = false, isDark, language, t }: LifeEras
                     <div className="life-era-text">
                       <p className="life-era-name">{eraLabel(era)}</p>
                       <p className="life-era-dates">{formatEraRange(era, language, t)}</p>
-                      {areas && (era.state || areaOf(era)) && (
-                        <p className="life-era-dates">{[areaOf(era)?.name, era.state].filter(Boolean).join(' · ')}</p>
+                      {areas && (era.state || areaOf(era) || era.rating != null) && (
+                        <p className="life-era-dates">
+                          {[areaOf(era)?.name, era.state, era.rating != null ? t('lifeEraRatingOutOf', { rating: era.rating }) : null].filter(Boolean).join(' · ')}
+                        </p>
                       )}
                       {era.note && <p className="life-era-note">{era.note}</p>}
                     </div>

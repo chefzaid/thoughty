@@ -28,7 +28,7 @@ function entries(language: DemoLanguage): MockEntry[] {
 function eras(language: DemoLanguage): MockLifeEra[] {
   const words = WORDS[language];
   const era = (id: number, name: string, startDate: string, areaId: number, state: string, color: string, emoji: string): MockLifeEra => ({
-    id, name, startDate, endDate: null, color, emoji, note: null, areaId, state, createdAt: at, updatedAt: at,
+    id, name, startDate, endDate: null, color, emoji, note: null, areaId, state, rating: null, createdAt: at, updatedAt: at,
   });
   return [era(1, words.job, '2025-02-03', 1, words.employed, '#264653', '💼'), era(2, words.partner, '2025-04-12', 2, words.together, '#E76F51', '💞')];
 }

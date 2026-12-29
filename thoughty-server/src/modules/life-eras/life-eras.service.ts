@@ -77,6 +77,7 @@ export class LifeErasService {
         note: dto.note ?? null,
         areaId,
         state: dto.state ?? null,
+        rating: dto.rating ?? null,
       }));
     }));
     return toLifeEraResponse(era);
@@ -95,6 +96,7 @@ export class LifeErasService {
       era.areaId = dto.areaId;
     }
     if (dto.state !== undefined) era.state = dto.state;
+    if (dto.rating !== undefined) era.rating = dto.rating;
     assertDateRange(era.startDate, era.endDate);
 
     // The Life tracking areas and metrics that follow the era take its new dates in the same write
@@ -160,6 +162,7 @@ export function toLifeEraResponse(era: LifeEra): LifeEraResponseDto {
     note: era.note,
     areaId: era.areaId ?? null,
     state: era.state ?? null,
+    rating: era.rating ?? null,
     createdAt: era.createdAt,
     updatedAt: era.updatedAt,
   };

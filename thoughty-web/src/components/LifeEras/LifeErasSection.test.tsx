@@ -23,6 +23,7 @@ const era = (overrides: Partial<LifeEra> = {}): LifeEra => ({
   note: 'Lyon',
   areaId: null,
   state: null,
+  rating: null,
   createdAt: '2026-10-27T09:00:00.000Z',
   updatedAt: '2026-10-27T09:00:00.000Z',
   ...overrides,
@@ -203,13 +204,13 @@ describe('LifeErasSection', () => {
     await screen.findAllByRole('listitem');
   });
 
-  it('gives an era an area and a state while Life tracking is on, offering the states already named', async () => {
+  it('gives an era an area, a state and an optional quality rating while Life tracking is on, offering the states already named', async () => {
     const areaOf = (id: number, name: string, archived = false) => ({ id, name, icon: null, archived });
     service.areas.mockResolvedValue({ data: { areas: [areaOf(2, 'Socials'), areaOf(3, 'Old', true)], limit: 50 }, error: null });
-    service.list.mockResolvedValue(listOf([era({ areaId: 2, state: 'In a relationship', name: 'With Sam' })]));
+    service.list.mockResolvedValue(listOf([era({ areaId: 2, state: 'In a relationship', rating: 4, name: 'With Sam' })]));
     renderSection(true, true);
 
-    expect(await screen.findByText('Socials · In a relationship')).toBeInTheDocument();
+    expect(await screen.findByText('Socials · In a relationship · 4/5')).toBeInTheDocument();
     const form = await screen.findByRole('group', { name: 'Add a life era' });
     expect(within(form).getAllByRole('option').map((option) => option.textContent)).toContain('Socials');
     expect(within(form).queryByRole('option', { name: 'Old' })).not.toBeInTheDocument();
@@ -222,8 +223,9 @@ describe('LifeErasSection', () => {
     expect(await within(form).findByRole('alert')).toHaveTextContent('A state has no quotes, brackets or braces.');
     expect(within(form).getByLabelText('State')).toHaveFocus();
     fireEvent.change(within(form).getByLabelText('State'), { target: { value: ' Employed ' } });
+    fireEvent.change(within(form).getByLabelText('Quality rating'), { target: { value: '5' } });
     fireEvent.click(within(form).getByRole('button', { name: 'Add era' }));
-    await waitFor(() => expect(service.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'At Acme', areaId: 2, state: 'Employed' })));
+    await waitFor(() => expect(service.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'At Acme', areaId: 2, state: 'Employed', rating: 5 })));
   });
 
   it('leaves the area and the state out of the form while Life tracking is off', async () => {

@@ -47,7 +47,12 @@ function LifeTimelineList({ view, eras, events, items, scores, areas, today, onS
       start: era.startDate,
       when: spanText(era.startDate, era.endDate),
       kind: t(era.state ? 'lifeTimelineKindState' : 'lifeTimelineKindEra'),
-      what: [era.emoji, era.name, era.state ? `· ${era.state}` : null].filter(Boolean).join(' '),
+      what: [
+        era.emoji,
+        era.name,
+        era.state ? `· ${era.state}` : null,
+        era.rating != null ? `· ${t('lifeEraRatingOutOf', { rating: era.rating })}` : null,
+      ].filter(Boolean).join(' '),
       area: areaName(era.areaId),
       impact: '',
     })),

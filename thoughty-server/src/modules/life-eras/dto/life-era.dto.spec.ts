@@ -17,8 +17,8 @@ describe('life era DTOs', () => {
     })).resolves.toEqual([]);
     await expect(invalidOnCreate({ name: 'Paris', startDate: '2015-01-01', endDate: null, color: null, emoji: null, note: null }))
       .resolves.toEqual([]);
-    await expect(invalidOnCreate({ name: 'With Sam', startDate: '2018-05-01', areaId: 4, state: 'In a relationship' })).resolves.toEqual([]);
-    await expect(invalidOnCreate({ name: 'Paris', startDate: '2015-01-01', areaId: null, state: null })).resolves.toEqual([]);
+    await expect(invalidOnCreate({ name: 'With Sam', startDate: '2018-05-01', areaId: 4, state: 'In a relationship', rating: 5 })).resolves.toEqual([]);
+    await expect(invalidOnCreate({ name: 'Paris', startDate: '2015-01-01', areaId: null, state: null, rating: null })).resolves.toEqual([]);
   });
 
   it('trims text, capitalizes the colour and reads empty optional text as none', async () => {
@@ -46,6 +46,10 @@ describe('life era DTOs', () => {
     ['state', 'Say "hi"'],
     ['state', 'A [state]'],
     ['state', '{1}'],
+    ['rating', 0],
+    ['rating', 6],
+    ['rating', 3.5],
+    ['rating', true],
   ])('refuses an invalid %s (%p)', async (property, value) => {
     await expect(invalidOnCreate({ name: 'Uni', startDate: '2010-09-01', [property]: value })).resolves.toEqual([property]);
   });

@@ -39,6 +39,10 @@ export class LifeEra {
   @Column({ type: 'varchar', length: 50, nullable: true })
   state: string | null;
 
+  /** Optional 1–5 quality rating for the era or state span (e.g. a relationship or living arrangement); null for none. */
+  @Column({ type: 'smallint', nullable: true })
+  rating: number | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

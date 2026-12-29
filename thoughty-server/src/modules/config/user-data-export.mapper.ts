@@ -213,9 +213,10 @@ export function buildUserDataDownload(data: UserDataDownloadInput): Record<strin
       color: era.color,
       emoji: era.emoji,
       note: era.note,
-      // The Life tracking area and the state of a state span (ADR 0029 › Life timeline, events and state spans)
+      // The Life tracking area, state and optional quality rating of a state span (ADR 0029 › Life timeline, events and state spans)
       areaId: era.areaId ?? null,
       state: era.state ?? null,
+      rating: era.rating ?? null,
       createdAt: era.createdAt,
       updatedAt: era.updatedAt,
     })),

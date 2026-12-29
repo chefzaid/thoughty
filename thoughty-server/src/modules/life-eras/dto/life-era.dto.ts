@@ -1,6 +1,6 @@
 import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsISO8601, IsOptional, IsString, Matches, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
+import { IsISO8601, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 import { isSet, optionalText, StrictInt, trimText as trim, upperColor } from '@/common/validation';
 
 /** How many life eras one writer can keep. */
@@ -9,6 +9,8 @@ export const LIFE_ERA_NAME_MAX_LENGTH = 50;
 export const LIFE_ERA_NOTE_MAX_LENGTH = 500;
 export const LIFE_ERA_EMOJI_MAX_LENGTH = 16;
 export const LIFE_ERA_STATE_MAX_LENGTH = 50;
+export const LIFE_ERA_RATING_MIN = 1;
+export const LIFE_ERA_RATING_MAX = 5;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const COLOR_PATTERN = /^#[0-9A-F]{6}$/;
@@ -96,6 +98,22 @@ export class CreateLifeEraDto {
   @MaxLength(LIFE_ERA_STATE_MAX_LENGTH)
   @Matches(STATE_PATTERN, { message: 'state holds no quotes, brackets or braces' })
   state?: string | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    required: false,
+    example: 4,
+    minimum: LIFE_ERA_RATING_MIN,
+    maximum: LIFE_ERA_RATING_MAX,
+    description: 'Optional quality rating for the era or state span (1 to 5); null for none',
+  })
+  @IsOptional()
+  @ValidateIf(isSet)
+  @StrictInt()
+  @Min(LIFE_ERA_RATING_MIN)
+  @Max(LIFE_ERA_RATING_MAX)
+  rating?: number | null;
 }
 
 /** The fields to change; the others stay as they are. */
@@ -128,6 +146,9 @@ export class LifeEraResponseDto {
 
   @ApiProperty({ type: String, nullable: true, example: 'In a relationship', description: 'The state the era is; null for none' })
   state!: string | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: 4, description: 'Optional quality rating (1 to 5); null for none' })
+  rating!: number | null;
 
   @ApiProperty({ example: '2026-10-27T09:30:00.000Z' })
   createdAt!: Date;
