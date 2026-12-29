@@ -338,3 +338,41 @@ button.life-log-timeline-bar:focus-visible {
   padding: 0.2rem 0.55rem;
   font-size: 0.82rem;
 }
+
+.life-log-saved-views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.life-log-saved-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.life-log-saved-chip .life-button[aria-pressed='true'] {
+  border-color: var(--life-focus);
+  box-shadow: inset 0 0 0 1px var(--life-focus);
+  font-weight: 600;
+}
+
+.life-log-saved-remove {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0.15rem;
+}
+
+.life-log-saved-form {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.life-log-saved-input {
+  width: 12rem;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.85rem;
+}

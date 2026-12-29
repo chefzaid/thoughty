@@ -245,4 +245,34 @@ describe('LifeLogsSection', () => {
     await user.click(await screen.findByRole('button', { name: 'Add an item' }));
     expect(screen.queryByRole('button', { name: 'Auto Tag' })).not.toBeInTheDocument();
   });
+
+  it('saves, restores and removes named views on a log', async () => {
+    localStorage.clear();
+    const user = userEvent.setup();
+    renderLogs();
+
+    await screen.findByRole('table');
+    await user.selectOptions(screen.getByLabelText('Show'), 'wishlist');
+    await user.click(screen.getByRole('button', { name: 'Cards', pressed: false }));
+    await user.click(screen.getByRole('button', { name: 'Save view' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Give this view a name.');
+
+    await user.type(screen.getByLabelText('View name'), 'Wishlist cards{Enter}');
+    const chip = screen.getByRole('button', { name: 'Wishlist cards', pressed: true });
+    expect(chip).toBeInTheDocument();
+
+    // Change back to table + all items, then click the saved view to restore wishlist cards
+    await user.click(screen.getByRole('button', { name: 'Table', pressed: false }));
+    await user.selectOptions(screen.getByLabelText('Show'), 'all');
+    expect(screen.getByRole('button', { name: 'Wishlist cards', pressed: false })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Wishlist cards' }));
+    expect(screen.getByRole('button', { name: 'Cards', pressed: true })).toBeInTheDocument();
+    expect(screen.getByLabelText('Show')).toHaveValue('wishlist');
+
+    // Remove the saved view
+    await user.click(screen.getByRole('button', { name: 'Remove saved view Wishlist cards' }));
+    expect(screen.queryByRole('button', { name: 'Wishlist cards' })).not.toBeInTheDocument();
+  });
 });

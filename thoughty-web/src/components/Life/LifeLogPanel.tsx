@@ -13,8 +13,9 @@ import { filterByField, filterFields, searchLogItems } from './lifeLogSearch';
 import { fieldSortWay, sortLogItems, type LifeLogSort } from './lifeLogSort';
 import LifeLogMatrixView from './LifeLogMatrixView';
 import LifeLogRecordsView from './LifeLogRecordsView';
+import LifeLogSavedViews from './LifeLogSavedViews';
 import LifeLogTimelineView from './LifeLogTimelineView';
-import { readLogView, saveLogView, type LogView } from './lifeLogViewSettings';
+import { readLogView, saveLogView, type LogView, type SavedLogView } from './lifeLogViewSettings';
 import LifeLogSettings from './LifeLogSettings';
 import LifeLogTable from './LifeLogTable';
 import { filterLogItems, groupLogItems, LIFE_LOG_STATUSES, LIFE_LOG_STATUS_KEYS, type LifeLogFilter } from './lifeLogs';
@@ -217,6 +218,21 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
           </>
         )}
       </div>
+
+      <LifeLogSavedViews
+        key={log.id}
+        logId={log.id}
+        current={{ view, sort, filter, groupBy, only, query }}
+        onApply={(saved: SavedLogView) => {
+          setView(saved.view);
+          setSort(saved.sort);
+          setFilter(saved.filter);
+          setGroupBy(saved.groupBy);
+          setOnly(saved.only);
+          setQuery(saved.query);
+        }}
+        t={t}
+      />
 
       {items.isError && <p className="life-error" role="alert">{t('lifeLoadFailed')}</p>}
       {items.isPending && <p className="life-muted" role="status">{t('lifeLoading')}</p>}

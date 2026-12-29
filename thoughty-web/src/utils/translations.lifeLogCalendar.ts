@@ -50,7 +50,14 @@ export type LifeLogCalendarTranslationKey =
   | 'lifeLogOnlyAll'
   | 'lifeLogViewTimeline'
   | 'lifeLogTimelineUndated_one'
-  | 'lifeLogTimelineUndated_other';
+  | 'lifeLogTimelineUndated_other'
+  | 'lifeLogSavedViews'
+  | 'lifeLogSavedViewSave'
+  | 'lifeLogSavedViewName'
+  | 'lifeLogSavedViewPlaceholder'
+  | 'lifeLogSavedViewNameRequired'
+  | 'lifeLogSavedViewLimit'
+  | 'lifeLogSavedViewRemove';
 
 export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalendarTranslationKey, string>> = {
   en: {
@@ -103,6 +110,13 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogViewTimeline: 'Timeline',
     lifeLogTimelineUndated_one: '{count} item has no day, so it is not on the timeline.',
     lifeLogTimelineUndated_other: '{count} items have no day, so they are not on the timeline.',
+    lifeLogSavedViews: 'Saved views',
+    lifeLogSavedViewSave: 'Save view',
+    lifeLogSavedViewName: 'View name',
+    lifeLogSavedViewPlaceholder: 'e.g. Asia wishlist',
+    lifeLogSavedViewNameRequired: 'Give this view a name.',
+    lifeLogSavedViewLimit: 'At most {limit} saved views per log.',
+    lifeLogSavedViewRemove: 'Remove saved view {name}',
   },
   fr: {
     lifeLogViewCalendar: 'Calendrier',
@@ -154,6 +168,13 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogViewTimeline: 'Frise',
     lifeLogTimelineUndated_one: '{count} élément n’a pas de jour : il n’est pas sur la frise.',
     lifeLogTimelineUndated_other: '{count} éléments n’ont pas de jour : ils ne sont pas sur la frise.',
+    lifeLogSavedViews: 'Vues enregistrées',
+    lifeLogSavedViewSave: 'Enregistrer la vue',
+    lifeLogSavedViewName: 'Nom de la vue',
+    lifeLogSavedViewPlaceholder: 'ex. Envies en Asie',
+    lifeLogSavedViewNameRequired: 'Donnez un nom à cette vue.',
+    lifeLogSavedViewLimit: 'Au plus {limit} vues enregistrées par carnet.',
+    lifeLogSavedViewRemove: 'Supprimer la vue enregistrée {name}',
   },
   es: {
     lifeLogViewCalendar: 'Calendario',
@@ -205,5 +226,12 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogViewTimeline: 'Línea de tiempo',
     lifeLogTimelineUndated_one: '{count} elemento no tiene día, así que no está en la línea de tiempo.',
     lifeLogTimelineUndated_other: '{count} elementos no tienen día, así que no están en la línea de tiempo.',
+    lifeLogSavedViews: 'Vistas guardadas',
+    lifeLogSavedViewSave: 'Guardar vista',
+    lifeLogSavedViewName: 'Nombre de la vista',
+    lifeLogSavedViewPlaceholder: 'p. ej. Deseos en Asia',
+    lifeLogSavedViewNameRequired: 'Ponle un nombre a esta vista.',
+    lifeLogSavedViewLimit: 'Como máximo {limit} vistas guardadas por registro.',
+    lifeLogSavedViewRemove: 'Quitar la vista guardada {name}',
   },
 };
