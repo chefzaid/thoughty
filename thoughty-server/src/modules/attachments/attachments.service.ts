@@ -2,7 +2,6 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
-  ServiceUnavailableException,
   Logger,
   OnModuleInit,
   Optional,
@@ -17,15 +16,6 @@ import { Attachment, Entry } from '@/database/entities';
 import { assertEntryNotSealed } from '@/modules/time-capsules/time-capsule.guard';
 import { randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
-import {
-  S3Client,
-  PutObjectCommand,
-  GetObjectCommand,
-  DeleteObjectCommand,
-  CreateBucketCommand,
-  HeadBucketCommand,
-} from '@aws-sdk/client-s3';
-import { createReadStream } from 'node:fs';
 import { open } from 'node:fs/promises';
 import type { Readable } from 'node:stream';
 import type { ByteRange } from '@/common/utils';
@@ -41,15 +31,11 @@ import {
 } from './attachment-media';
 import { assertEntryUnlocked } from '@/common/content-lock';
 import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
+import { AttachmentStorage, type OpenedAttachmentFile } from './attachment-storage';
 
 /** A stored file its owner may read: an attachment's file or a video's poster frame. */
 export type OwnedAttachmentFile = StoredAttachmentFile;
-
-/** A stored file opened for reading, whole or one byte range of it. */
-export interface OpenedAttachmentFile {
-  stream: Readable;
-  contentLength?: number;
-}
+export type { OpenedAttachmentFile };
 
 /** The first bytes of an upload, from memory or from the temporary file the upload route writes. */
 async function readHead(file: Express.Multer.File, bytes: number): Promise<Buffer> {
@@ -69,8 +55,7 @@ async function readHead(file: Express.Multer.File, bytes: number): Promise<Buffe
 @Injectable()
 export class AttachmentsService implements OnModuleInit {
   private readonly logger = new Logger(AttachmentsService.name);
-  private readonly s3: S3Client | null;
-  private readonly bucket: string;
+  private readonly storage: AttachmentStorage;
 
   constructor(
     @InjectRepository(Attachment)
@@ -81,54 +66,11 @@ export class AttachmentsService implements OnModuleInit {
     @Optional() private readonly featureFlags?: FeatureFlagsService,
     @Optional() private readonly sharedDiaries?: SharedDiaryAccessService,
   ) {
-    this.bucket = process.env.S3_BUCKET || 'thoughty-attachments';
-    const isProduction = process.env.NODE_ENV === 'production';
-    const accessKeyId = process.env.S3_ACCESS_KEY || (isProduction ? '' : 'minioadmin');
-    const secretAccessKey = process.env.S3_SECRET_KEY || (isProduction ? '' : 'minioadmin');
-    if (isProduction && (accessKeyId === 'minioadmin' || secretAccessKey === 'minioadmin')) {
-      throw new Error('S3_ACCESS_KEY and S3_SECRET_KEY must not use default minioadmin credentials in production');
-    }
-    if (!accessKeyId || !secretAccessKey) {
-      this.s3 = null;
-      this.logger.warn('S3_ACCESS_KEY and S3_SECRET_KEY are not configured; attachment storage is disabled');
-      return;
-    }
-    this.s3 = new S3Client({
-      endpoint: process.env.S3_ENDPOINT || 'http://localhost:9000',
-      region: process.env.S3_REGION || 'us-east-1',
-      credentials: {
-        accessKeyId,
-        secretAccessKey,
-      },
-      forcePathStyle: true,
-    });
-  }
-
-  private requireS3(): S3Client {
-    if (!this.s3) {
-      throw new ServiceUnavailableException('Attachment storage is not configured');
-    }
-    return this.s3;
+    this.storage = new AttachmentStorage(this.logger);
   }
 
   async onModuleInit() {
-    await this.ensureBucket();
-  }
-
-  private async ensureBucket(): Promise<void> {
-    if (!this.s3) {
-      return;
-    }
-    try {
-      await this.s3.send(new HeadBucketCommand({ Bucket: this.bucket }));
-    } catch {
-      try {
-        await this.s3.send(new CreateBucketCommand({ Bucket: this.bucket }));
-        this.logger.log(`Created S3 bucket: ${this.bucket}`);
-      } catch (createErr) {
-        this.logger.warn(`Could not create S3 bucket: ${(createErr as Error).message}`);
-      }
-    }
+    await this.storage.ensureBucket();
   }
 
   /**
@@ -175,16 +117,8 @@ export class AttachmentsService implements OnModuleInit {
   }
 
   /** Stores a file from memory, or streams it from the temporary file of a disk upload. */
-  async putObject(key: string, file: Express.Multer.File, contentType: string): Promise<void> {
-    await this.requireS3().send(
-      new PutObjectCommand({
-        Bucket: this.bucket,
-        Key: key,
-        Body: file.buffer ?? createReadStream(file.path),
-        ContentLength: file.size,
-        ContentType: contentType,
-      }),
-    );
+  putObject(key: string, file: Express.Multer.File, contentType: string): Promise<void> {
+    return this.storage.putObject(key, file, contentType);
   }
 
   /**
@@ -199,6 +133,17 @@ export class AttachmentsService implements OnModuleInit {
     );
   }
 
+  /** Resolves a target entry the writer may attach files to, ensuring it exists, is not sealed, and is unlocked. */
+  private async requireLinkableEntry(userId: number, entryId: number): Promise<Entry> {
+    const entry = await this.findWorkableEntry(userId, entryId);
+    if (!entry) {
+      throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
+    }
+    assertEntryNotSealed(entry);
+    assertEntryUnlocked(entry);
+    return entry;
+  }
+
   /**
    * Stores a file, on an entry when `entryId` is given. A file added to another member's entry is that entry's, as
    * its text is: it belongs to the entry's writer (`user_id`), counts as theirs, and goes wherever the entry goes.
@@ -207,16 +152,7 @@ export class AttachmentsService implements OnModuleInit {
     file = await this.assertUploadable(file);
     const mimetype = await this.storedTypeOf(file);
 
-    let ownerId = userId;
-    if (entryId) {
-      const entry = await this.findWorkableEntry(userId, entryId);
-      if (!entry) {
-        throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
-      }
-      assertEntryNotSealed(entry);
-      assertEntryUnlocked(entry);
-      ownerId = entry.userId;
-    }
+    const ownerId = entryId ? (await this.requireLinkableEntry(userId, entryId)).userId : userId;
 
     const rawExt = extname(file.originalname).toLowerCase();
     const ext = /^\.[a-z0-9]{1,10}$/.test(rawExt) ? rawExt : '';
@@ -249,13 +185,7 @@ export class AttachmentsService implements OnModuleInit {
       assertEntryUnlocked(attachment.entry);
     }
 
-    const entry = await this.findWorkableEntry(userId, entryId);
-    if (!entry) {
-      throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
-    }
-    assertEntryNotSealed(entry);
-    assertEntryUnlocked(entry);
-
+    const entry = await this.requireLinkableEntry(userId, entryId);
     // On another member's entry the file becomes that entry's writer's, as one uploaded there does
     attachment.entryId = entryId;
     attachment.userId = entry.userId;
@@ -284,13 +214,7 @@ export class AttachmentsService implements OnModuleInit {
       }
     }
 
-    const entry = await this.findWorkableEntry(userId, entryId);
-    if (!entry) {
-      throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
-    }
-    assertEntryNotSealed(entry);
-    assertEntryUnlocked(entry);
-
+    const entry = await this.requireLinkableEntry(userId, entryId);
     for (const attachment of attachments) {
       attachment.entryId = entryId;
       attachment.userId = entry.userId;
@@ -298,17 +222,8 @@ export class AttachmentsService implements OnModuleInit {
     await this.attachmentRepository.save(attachments);
   }
 
-  async getFileStream(storedFilename: string): Promise<{ stream: Readable; contentType: string }> {
-    const result = await this.requireS3().send(
-      new GetObjectCommand({
-        Bucket: this.bucket,
-        Key: storedFilename,
-      }),
-    );
-    return {
-      stream: result.Body as Readable,
-      contentType: result.ContentType || 'application/octet-stream',
-    };
+  getFileStream(storedFilename: string): Promise<{ stream: Readable; contentType: string }> {
+    return this.storage.getFileStream(storedFilename);
   }
 
   /**
@@ -357,15 +272,8 @@ export class AttachmentsService implements OnModuleInit {
   }
 
   /** Opens a stored file, or only the bytes of `range`, as a video player asks for when it seeks. */
-  async openFile(key: string, range?: ByteRange): Promise<OpenedAttachmentFile> {
-    const result = await this.requireS3().send(
-      new GetObjectCommand({
-        Bucket: this.bucket,
-        Key: key,
-        ...(range ? { Range: `bytes=${range.start}-${range.end}` } : {}),
-      }),
-    );
-    return { stream: result.Body as Readable, contentLength: result.ContentLength };
+  openFile(key: string, range?: ByteRange): Promise<OpenedAttachmentFile> {
+    return this.storage.openFile(key, range);
   }
 
   /** One of the writer's attachments, to work on; one of a sealed time capsule is refused until the capsule opens, one of a locked entry until the request is unlocked. */
@@ -389,22 +297,8 @@ export class AttachmentsService implements OnModuleInit {
     return this.attachmentRepository.save(attachment);
   }
 
-  async getFileBuffer(storedFilename: string, maxBytes: number): Promise<Buffer> {
-    const { stream } = await this.getFileStream(storedFilename);
-    const chunks: Buffer[] = [];
-    let totalBytes = 0;
-
-    for await (const chunk of stream) {
-      const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-      totalBytes += buffer.length;
-      if (totalBytes > maxBytes) {
-        stream.destroy();
-        throw apiError(BadRequestException, 'ATTACHMENT_EXPORT_TOO_LARGE');
-      }
-      chunks.push(buffer);
-    }
-
-    return Buffer.concat(chunks, totalBytes);
+  getFileBuffer(storedFilename: string, maxBytes: number): Promise<Buffer> {
+    return this.storage.getFileBuffer(storedFilename, maxBytes);
   }
 
   /**
@@ -451,24 +345,7 @@ export class AttachmentsService implements OnModuleInit {
    * from the recycle bin. A failed delete is logged and skipped so the others still go; the keys
    * that could not be deleted are returned.
    */
-  async removeStoredFiles(storedFilenames: string[]): Promise<string[]> {
-    if (!this.s3) {
-      return [...storedFilenames];
-    }
-    const failed: string[] = [];
-    for (const storedFilename of storedFilenames) {
-      try {
-        await this.s3.send(
-          new DeleteObjectCommand({
-            Bucket: this.bucket,
-            Key: storedFilename,
-          }),
-        );
-      } catch (err) {
-        this.logger.warn(`Could not delete S3 object ${storedFilename}: ${(err as Error).message}`);
-        failed.push(storedFilename);
-      }
-    }
-    return failed;
+  removeStoredFiles(storedFilenames: string[]): Promise<string[]> {
+    return this.storage.removeStoredFiles(storedFilenames);
   }
 }

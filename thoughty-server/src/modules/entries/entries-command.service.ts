@@ -1,9 +1,8 @@
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Entry, EntryRevision, Diary } from '@/database/entities';
-import { sanitizeString } from '@/common/utils';
 import { ConfigService } from '@/modules/config';
 import { CreateEntryDto, UpdateEntryDto, BulkOperationDto, UpdateVisibilityDto } from './dto';
 import { EntryAudienceService } from '@/modules/audiences/entry-audience.service';
@@ -19,14 +18,14 @@ import {
   announcePublished,
   assertMayPublish,
   assertStaysPrivateWhileLocked,
-  isShared,
   type PublishCheck,
 } from './entry-publishing';
-import { assertEntryUnlocked, isEntryLocked, isEntryWithheld } from '@/common/content-lock';
+import { assertEntryUnlocked } from '@/common/content-lock';
 import { SharedDiaryAccessService } from '@/modules/shared-diaries/shared-diary-access.service';
 import { EntryDiariesService } from '@/modules/entry-diaries/entry-diaries.service';
 import { entryRevisionSnapshot, resolveMaxPinnedEntries } from './entry-snapshots';
 import { sanitizeEntryTags } from './entry-tagging.service';
+import { executeBulkEntryOperation, renumberDays } from './entry-bulk-operations';
 
 export { entryRevisionSnapshot, resolveMaxPinnedEntries } from './entry-snapshots';
 
@@ -178,7 +177,7 @@ export class EntriesCommandService {
     }
 
     if (oldDate !== dto.date) {
-      await this.renumberDays(authorId, [oldDate]);
+      await renumberDays(this.entryRepository, authorId, [oldDate]);
     }
 
     return { success: true, entry: updated };
@@ -280,36 +279,21 @@ export class EntriesCommandService {
     const entry = await this.findWorkable(userId, id);
 
     await this.entryRepository.softDelete({ id, userId: entry.userId });
-    await this.renumberDays(entry.userId, [entry.date]);
+    await renumberDays(this.entryRepository, entry.userId, [entry.date]);
     return { success: true };
   }
 
-  async bulkOperation(userId: number, dto: BulkOperationDto): Promise<{ success: boolean; affectedCount: number }> {
-    const entries = await this.entryRepository.find({ where: { userId, id: In(dto.ids) } });
-
-    if (entries.length === 0) {
-      throw apiError(NotFoundException, 'ENTRIES_NOT_FOUND');
-    }
-
-    const validIds = entries.map((entry) => entry.id);
-    // Sealed time capsules, and locked entries the request may not read, keep their tags, diary and privacy
-    const openEntries = entries.filter((entry) => !entry.sealedUntil && !isEntryWithheld(entry));
-    const publishable = isShared(dto.visibility) ? openEntries.filter((entry) => !isEntryLocked(entry)) : openEntries;
-
-    switch (dto.action) {
-      case 'delete':
-        return this.bulkDelete(userId, entries, validIds);
-      case 'visibility':
-        return this.bulkUpdateVisibility(userId, publishable, dto);
-      case 'tags':
-        return this.bulkAddTags(openEntries, dto.tags);
-      case 'move':
-        return this.bulkMove(userId, openEntries.map((entry) => entry.id), dto.diaryId);
-      case 'archive':
-        return this.bulkUpdateArchived(userId, validIds, dto.isArchived);
-      default:
-        throw apiError(BadRequestException, 'VALIDATION_FAILED', 'Invalid action');
-    }
+  bulkOperation(userId: number, dto: BulkOperationDto): Promise<{ success: boolean; affectedCount: number }> {
+    return executeBulkEntryOperation(
+      {
+        entryRepository: this.entryRepository,
+        featureFlags: this.featureFlags,
+        audiences: this.audiences,
+        sharedDiaries: this.sharedDiaries,
+      },
+      userId,
+      dto,
+    );
   }
 
   renameTag(userId: number, oldTag: string, newTag: string): Promise<{ success: boolean; affectedCount: number }> {
@@ -368,115 +352,6 @@ export class EntriesCommandService {
 
     await this.revisionRepository.remove(revision);
     return { success: true };
-  }
-
-  private async bulkDelete(
-    userId: number,
-    entries: Entry[],
-    validIds: number[],
-  ): Promise<{ success: boolean; affectedCount: number }> {
-    const affectedDates = [...new Set(entries.map((entry) => entry.date))];
-
-    await this.entryRepository.softDelete({ id: In(validIds), userId });
-    await this.renumberDays(userId, affectedDates);
-
-    return { success: true, affectedCount: validIds.length };
-  }
-
-  /** Every entry takes the visibility, and with `selected` the same audience (required), saved after it. */
-  private async bulkUpdateVisibility(
-    userId: number,
-    entries: Entry[],
-    { visibility, audience }: BulkOperationDto,
-  ): Promise<{ success: boolean; affectedCount: number }> {
-    const validIds = entries.map((entry) => entry.id);
-    if (!visibility) {
-      throw apiError(BadRequestException, 'VALIDATION_FAILED', 'Visibility value is required');
-    }
-    await assertMayPublish(this.publishCheck(userId), visibility);
-    const anySelected = visibility !== 'selected' && entries.some((entry) => entry.visibility === 'selected');
-    const plan = await this.audiences.plan(userId, visibility, audience, anySelected ? 'selected' : undefined);
-
-    if (validIds.length > 0) {
-      await this.entryRepository.update({ id: In(validIds), userId }, { visibility });
-      await this.audiences.apply(validIds, plan);
-      const after = entries.map(({ id, isArchived }) => ({ id, visibility, isArchived }));
-      await announcePublished(this.entryRepository, userId, after, entries);
-    }
-    return { success: true, affectedCount: validIds.length };
-  }
-
-  private async bulkAddTags(entries: Entry[], tags?: string[]): Promise<{ success: boolean; affectedCount: number }> {
-    if (!tags) {
-      throw apiError(BadRequestException, 'VALIDATION_FAILED', 'Tags are required');
-    }
-
-    const sanitizedTags = tags.map((tag: string) => sanitizeString(tag.trim()).substring(0, 50));
-
-    for (const entry of entries) {
-      const mergedTags = [...new Set([...entry.tags, ...sanitizedTags])];
-      entry.tags = mergedTags.slice(0, 20);
-    }
-    if (entries.length > 0) {
-      await this.entryRepository.save(entries);
-    }
-
-    return { success: true, affectedCount: entries.length };
-  }
-
-  private async bulkMove(
-    userId: number,
-    validIds: number[],
-    diaryId?: number,
-  ): Promise<{ success: boolean; affectedCount: number }> {
-    if (diaryId === undefined || diaryId === null) {
-      throw apiError(BadRequestException, 'VALIDATION_FAILED', 'Diary ID is required');
-    }
-
-    if (!(await this.sharedDiaries.canWriteIn(userId, diaryId))) {
-      throw apiError(NotFoundException, 'DIARY_NOT_FOUND', 'Target diary not found');
-    }
-
-    if (validIds.length > 0) {
-      await this.entryRepository.update({ id: In(validIds), userId }, { diaryId });
-    }
-    return { success: true, affectedCount: validIds.length };
-  }
-
-  private async bulkUpdateArchived(
-    userId: number,
-    validIds: number[],
-    isArchived?: boolean,
-  ): Promise<{ success: boolean; affectedCount: number }> {
-    if (typeof isArchived !== 'boolean') {
-      throw apiError(BadRequestException, 'VALIDATION_FAILED', 'Archive value is required');
-    }
-
-    await this.entryRepository.update({ id: In(validIds), userId }, { isArchived });
-    return { success: true, affectedCount: validIds.length };
-  }
-
-  /** Re-numbers one or more days' entries 1, 2, 3… in one read and one batch write. */
-  private async renumberDays(userId: number, dates: string[]): Promise<void> {
-    if (dates.length === 0) return;
-    const singleDate = dates.length === 1;
-    const remaining = await this.entryRepository.find({
-      where: singleDate ? { userId, date: dates[0] } : { userId, date: In(dates) },
-      order: singleDate ? { index: 'ASC' } : { date: 'ASC', index: 'ASC' },
-    });
-    const nextByDate = new Map<string, number>();
-    const changed: Entry[] = [];
-    for (const entry of remaining) {
-      const nextIndex = (nextByDate.get(entry.date) ?? 0) + 1;
-      nextByDate.set(entry.date, nextIndex);
-      if (entry.index !== nextIndex) {
-        entry.index = nextIndex;
-        changed.push(entry);
-      }
-    }
-    if (changed.length > 0) {
-      await this.entryRepository.save(changed);
-    }
   }
 
   private publishCheck(userId: number): PublishCheck {
