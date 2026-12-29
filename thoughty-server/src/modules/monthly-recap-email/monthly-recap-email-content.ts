@@ -19,7 +19,7 @@ import {
   summaryTagAndMoodLines,
   yearReviewUrl,
 } from '@/modules/opt-in-email/writing-summary-lines';
-import type { LifeMonthLog } from '@/modules/life/life-month';
+import type { LifeMonthLog, LifeMonthScores } from '@/modules/life/life-month';
 import type { MonthlyRecap } from './monthly-recap.service';
 
 interface RecapCopy {
@@ -33,6 +33,10 @@ interface RecapCopy {
   review: (year: number) => string;
   /** The heading of the month's log items, while Life tracking is on. */
   lifeHeading: string;
+  /** The heading of the month's Life tracking area scores (outside quiet mode). */
+  lifeScoresHeading: string;
+  lifeScoreLine: (score: string) => string;
+  areaScoreLine: (name: string, score: string) => string;
   /** How many more items a log held than it names. */
   more: (count: number) => string;
   footer: string;
@@ -51,6 +55,9 @@ const COPY: Record<EmailLanguage, RecapCopy> = {
     memoryHeading: (monthOfYear) => `A memory from ${monthOfYear}`,
     review: (year) => `See your ${year} in review`,
     lifeHeading: 'In your logs',
+    lifeScoresHeading: 'Life tracking scores',
+    lifeScoreLine: (score) => `Life score: ${score} out of 10`,
+    areaScoreLine: (name, score) => `${name}: ${score} out of 10`,
     more: (count) => `and ${count} more`,
     footer:
       'You receive this email because you turned on the monthly recap email in your Thoughty profile. ' +
@@ -65,6 +72,9 @@ const COPY: Record<EmailLanguage, RecapCopy> = {
     memoryHeading: (monthOfYear) => `Un souvenir ${frenchOf(monthOfYear)}`,
     review: (year) => `Voir votre année ${year}`,
     lifeHeading: 'Dans vos carnets',
+    lifeScoresHeading: 'Scores du suivi de vie',
+    lifeScoreLine: (score) => `Score de vie : ${score} sur 10`,
+    areaScoreLine: (name, score) => `${name} : ${score} sur 10`,
     more: (count) => `et ${count} de plus`,
     footer:
       'Vous recevez cet e-mail car vous avez activé le bilan mensuel par e-mail dans votre profil Thoughty. ' +
@@ -79,6 +89,9 @@ const COPY: Record<EmailLanguage, RecapCopy> = {
     memoryHeading: (monthOfYear) => `Un recuerdo de ${monthOfYear}`,
     review: (year) => `Ver el resumen de tu año ${year}`,
     lifeHeading: 'En tus registros',
+    lifeScoresHeading: 'Puntuaciones del seguimiento vital',
+    lifeScoreLine: (score) => `Puntuación vital: ${score} sobre 10`,
+    areaScoreLine: (name, score) => `${name}: ${score} sobre 10`,
     more: (count) => `y ${count} más`,
     footer:
       'Recibes este correo porque activaste el correo de resumen mensual en tu perfil de Thoughty. ' +
@@ -109,6 +122,18 @@ function lifeLogLine(log: LifeMonthLog, copy: RecapCopy, quietMode: boolean): st
   return `${[log.logIcon, log.logName].filter(Boolean).join(' ')}: ${log.titles.join(', ')}${more}`;
 }
 
+/** The month's weighted life score and each non-sensitive area's score, left out in quiet mode. */
+function lifeScoreLines(scores: LifeMonthScores | null | undefined, language: EmailLanguage, copy: RecapCopy, quietMode: boolean): string[] {
+  if (quietMode || !scores || scores.areas.length === 0) return [];
+  const format = new Intl.NumberFormat(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const lines: string[] = [];
+  if (scores.life !== null) lines.push(copy.lifeScoreLine(format.format(scores.life)));
+  for (const area of scores.areas) {
+    lines.push(copy.areaScoreLine([area.areaIcon, area.areaName].filter(Boolean).join(' '), format.format(area.score)));
+  }
+  return lines;
+}
+
 /**
  * The monthly recap: how much the writer wrote in the month just ended (entries, words, writing days, top
  * tags, and the moods they recorded, without AI), one memory of that calendar month from an earlier year
@@ -128,6 +153,7 @@ export function buildMonthlyRecapEmail(input: MonthlyRecapEmailInput): RenderedE
   const memoryHeading = recap.memory
     ? copy.memoryHeading(formatMonth(Number(recap.memory.entry.date.slice(0, 4)), recap.month, language))
     : '';
+  const lifeScoreSummaryLines = lifeScoreLines(recap.lifeScores, language, copy, input.quietMode === true);
   const lifeLines = (recap.lifeLogs ?? []).map((log) => lifeLogLine(log, copy, input.quietMode === true));
   const reviewUrl = yearReviewUrl(input.frontendUrl, recap.year, recap.diaryId);
   const reviewLabel = copy.review(recap.year);
@@ -146,12 +172,14 @@ export function buildMonthlyRecapEmail(input: MonthlyRecapEmailInput): RenderedE
         ${emailHeading2Html(memoryHeading)}${renderEntryCardHtml(memory, 3)}
       </section>`
     : '';
+  const lifeScoresHtml = lifeScoreSummaryLines.length > 0 ? renderLinesSectionHtml(copy.lifeScoresHeading, lifeScoreSummaryLines) : '';
   const lifeHtml = lifeLines.length > 0 ? renderLinesSectionHtml(copy.lifeHeading, lifeLines) : '';
   const reviewHtml = renderLinkParagraphHtml(reviewLabel, reviewUrl);
 
   const sections = [
     ...linesSectionText(linesHeading, lines),
     ...(memory ? [`${memoryHeading}\n\n${entryCardText(memory)}`] : []),
+    ...(lifeScoreSummaryLines.length > 0 ? linesSectionText(copy.lifeScoresHeading, lifeScoreSummaryLines) : []),
     ...(lifeLines.length > 0 ? linesSectionText(copy.lifeHeading, lifeLines) : []),
     `${reviewLabel}: ${reviewUrl}`,
   ];
@@ -159,7 +187,7 @@ export function buildMonthlyRecapEmail(input: MonthlyRecapEmailInput): RenderedE
   const subject = copy.subject(month);
   return {
     subject,
-    html: renderEmailDocument({ ...frame, language, subject, bodyHtml: numbersHtml + memoryHtml + lifeHtml + reviewHtml }),
+    html: renderEmailDocument({ ...frame, language, subject, bodyHtml: numbersHtml + memoryHtml + lifeScoresHtml + lifeHtml + reviewHtml }),
     text: renderEmailText(frame, sections),
     headers: oneClickUnsubscribeHeaders(input.oneClickUnsubscribeUrl),
   };

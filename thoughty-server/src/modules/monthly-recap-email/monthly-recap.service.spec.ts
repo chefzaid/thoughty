@@ -64,8 +64,11 @@ describe('MonthlyRecapService', () => {
     await expect(service.build(3, { year: 2026, month: 10 }, null)).resolves.toBeNull();
   });
 
-  it('keeps a month with log items alone', async () => {
+  it('keeps a month with log items or area scores alone', async () => {
     const lifeLogs = [{ logId: 4, logName: 'Trips', logIcon: null, count: 1, titles: ['Lisbon'] }];
     await expect(service.build(3, { year: 2026, month: 10 }, null, lifeLogs)).resolves.toEqual(expect.objectContaining({ entries: 0, memory: null, lifeLogs }));
+
+    const lifeScores = { life: 7.5, areas: [{ areaId: 2, areaName: 'Work', areaIcon: '💼', score: 7.5 }] };
+    await expect(service.build(3, { year: 2026, month: 10 }, null, [], lifeScores)).resolves.toEqual(expect.objectContaining({ entries: 0, memory: null, lifeLogs: [], lifeScores }));
   });
 });

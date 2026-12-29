@@ -39,11 +39,17 @@ export class MonthlyRecapDeliveryService extends OptInEmailDeliveryService<Month
     super(dataSource, settings, emailService, nestConfigService);
   }
 
-  /** The month just ended: the writing, a memory, and the logs' items while Life tracking is on. */
+  /** The month just ended: the writing, a memory, and the logs' items and area scores while Life tracking is on. */
   protected async collect({ userId, localDate, diaryId }: DueOptInEmail): Promise<MonthlyRecap | null> {
     const month = monthBefore(localDate);
-    const lifeLogs = (await this.lifeTracking(userId)) ? await this.lifeMonth.logs(userId, month.year, month.month) : [];
-    return this.monthlyRecapService.build(userId, month, diaryId, lifeLogs);
+    if (!(await this.lifeTracking(userId))) {
+      return this.monthlyRecapService.build(userId, month, diaryId, [], null);
+    }
+    const [lifeLogs, lifeScores] = await Promise.all([
+      this.lifeMonth.logs(userId, month.year, month.month),
+      this.lifeMonth.scores(userId, month.year, month.month),
+    ]);
+    return this.monthlyRecapService.build(userId, month, diaryId, lifeLogs, lifeScores.areas.length > 0 ? lifeScores : null);
   }
 
   /** Life tracking is on: the `lifeErp` flag and the writer's own switch. */

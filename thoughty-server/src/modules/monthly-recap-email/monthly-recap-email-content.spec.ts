@@ -106,6 +106,27 @@ describe('monthly recap email content', () => {
     expect(quiet.text).toContain('- 🧳 Trips: Lisbon, Porto <b>, Rome\n');
   });
 
+  it.each([
+    ['en', 'Life tracking scores', 'Life score: 7.5 out of 10', '💼 Work: 8.0 out of 10', 'Health: 7.0 out of 10'],
+    ['fr', 'Scores du suivi de vie', 'Score de vie : 7,5 sur 10', '💼 Work : 8,0 sur 10', 'Health : 7,0 sur 10'],
+    ['es', 'Puntuaciones del seguimiento vital', 'Puntuación vital: 7,5 sobre 10', '💼 Work: 8,0 sobre 10', 'Health: 7,0 sobre 10'],
+  ] as const)('includes the month’s Life tracking area scores in %s and omits them in quiet mode', (language, heading, lifeLine, workLine, healthLine) => {
+    const lifeScores = {
+      life: 7.5,
+      areas: [
+        { areaId: 2, areaName: 'Work', areaIcon: '💼', score: 8 },
+        { areaId: 1, areaName: 'Health', areaIcon: null, score: 7 },
+      ],
+    };
+    const email = buildMonthlyRecapEmail({ ...links, language, recap: recap({ lifeScores }) });
+    expect(email.html).toContain(heading);
+    expect(email.text).toContain(`${heading}\n- ${lifeLine}\n- ${workLine}\n- ${healthLine}`);
+
+    const quiet = buildMonthlyRecapEmail({ ...links, language, quietMode: true, recap: recap({ lifeScores }) });
+    expect(quiet.text).not.toContain(heading);
+    expect(quiet.html).not.toContain(heading);
+  });
+
   it('tells the month without a number in quiet mode: top tags by name and the mood in words', () => {
     const email = buildMonthlyRecapEmail({ ...links, language: 'en', quietMode: true, recap: recap() });
 
