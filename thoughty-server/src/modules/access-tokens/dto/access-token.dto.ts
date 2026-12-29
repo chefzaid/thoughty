@@ -11,7 +11,7 @@ import {
   MinLength,
   ValidateIf,
 } from 'class-validator';
-import { StrictInt, WritersTimeZone } from '@/common/validation';
+import { StrictInt, trimText as trim, WritersTimeZone } from '@/common/validation';
 import { ACCESS_TOKEN_SCOPES, type AccessTokenScope } from '@/database/entities';
 
 /** How many tokens a writer can hold at once, expired ones aside. */
@@ -19,8 +19,6 @@ export const ACCESS_TOKEN_LIMIT = 10;
 export const ACCESS_TOKEN_NAME_MAX_LENGTH = 60;
 /** The lifetimes a token can be given, in days; null makes one that never expires. */
 export const ACCESS_TOKEN_EXPIRY_DAYS = [30, 90, 365] as const;
-
-const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
 export class CreatePersonalAccessTokenDto {
   @ApiProperty({ example: 'iPhone Shortcut', minLength: 1, maxLength: ACCESS_TOKEN_NAME_MAX_LENGTH, description: 'The writer’s own name for the token' })

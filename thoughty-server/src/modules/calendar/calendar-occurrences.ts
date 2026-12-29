@@ -1,3 +1,4 @@
+import { addIsoDays as addDays } from '@/common/utils/iso-date.util';
 import { localDateIn, zonedParts, zonedTimeToUtc } from '@/common/utils/time-zone.util';
 import type { CalendarEvent } from '@/database/entities';
 import { repeatDays, type EventRecurrence } from './calendar-recurrence';
@@ -7,7 +8,6 @@ export type Occurrence = { startDate: string; endDate: string } | { startsAt: Da
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const addDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 
 function startOfDay(date: string, timeZone: string): Date {

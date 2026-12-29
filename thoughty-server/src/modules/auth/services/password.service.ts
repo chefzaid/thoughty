@@ -9,6 +9,7 @@ import {
 import { apiError } from '@/common/errors';
 import { notifySessionsEnded } from '@/common/realtime/realtime-events';
 import { BackgroundTasks } from '@/common/utils/background-tasks.util';
+import { sha256Hex as hashResetToken } from '@/common/utils/hash.util';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -22,11 +23,6 @@ import { AccountActivityService } from '../account-activity/account-activity.ser
 
 const FORGOT_PASSWORD_MESSAGE = 'If an account exists with this email, a reset link will be sent.';
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
-
-/** Reset tokens are stored as the SHA-256 hex of the token; the token is only in the email. */
-function hashResetToken(token: string): string {
-  return crypto.createHash('sha256').update(token).digest('hex');
-}
 
 /**
  * Password changes for signed-in users and the emailed reset flow. Either one signs the account

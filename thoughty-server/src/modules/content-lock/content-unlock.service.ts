@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, LessThan, Repository } from 'typeorm';
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
+import { sha256Hex } from '@/common/utils/hash.util';
 import { ContentUnlock } from '@/database/entities';
 import { LOCKED_ACCESS, type ContentAccess } from '@/common/content-lock';
 
@@ -15,7 +16,7 @@ export const CONTENT_UNLOCK_IDLE_MS = 15 * 60 * 1000;
 const TOKEN_PATTERN = /^[0-9a-f]{64}$/;
 
 function hashToken(token: string): string {
-  return createHash('sha256').update(token).digest('hex');
+  return sha256Hex(token);
 }
 
 /**

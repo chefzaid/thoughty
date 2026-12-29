@@ -1,13 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsString, Matches, MaxLength } from 'class-validator';
+import { trimText as trim } from '@/common/validation';
 import { AI_MODEL_ID_MAX_LENGTH, AI_MODEL_ID_PATTERN, AI_TASKS, type AiTask } from '@/modules/ai/ai-tasks';
 
 /** Where the model in effect for a task comes from. */
 export const AI_MODEL_SOURCES = ['override', 'environment', 'default'] as const;
 export type AiModelSource = (typeof AI_MODEL_SOURCES)[number];
-
-const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
 /** An admin's override of a task's model. */
 export class AiModelOverrideDto {

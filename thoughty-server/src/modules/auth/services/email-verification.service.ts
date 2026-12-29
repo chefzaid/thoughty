@@ -7,6 +7,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { apiError } from '@/common/errors';
+import { sha256Hex as hashToken } from '@/common/utils/hash.util';
 import { isPlaceholderEmail } from '@/common/utils/placeholder-email.util';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -18,10 +19,6 @@ import { findAccountLanguage } from './account-language';
 import { uniqueViolationOf } from './free-username';
 
 const VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
-
-function hashToken(token: string): string {
-  return crypto.createHash('sha256').update(token).digest('hex');
-}
 
 @Injectable()
 export class EmailVerificationService {

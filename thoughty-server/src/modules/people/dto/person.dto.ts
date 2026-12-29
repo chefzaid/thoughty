@@ -15,7 +15,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { PEOPLE_LIMIT } from '@/modules/entries/entry-mentions.sync';
-import { StrictInt } from '@/common/validation';
+import { optionalText as trimOrNone, StrictInt, trimText as trim } from '@/common/validation';
 import { LOCAL_DAY_PATTERN } from '@/common/utils/writers-day.util';
 import { PERSON_DATE_KINDS, type PersonDateKind } from '@/database/entities/person.entity';
 import { PERSON_DATE_LABEL_MAX_LENGTH, PERSON_DATE_MIN_YEAR, PERSON_DATES_MAX } from '../person-dates';
@@ -26,9 +26,6 @@ export const PERSON_NAME_MAX_LENGTH = 80;
 /** The longest notes the writer can save on a person. */
 export const PERSON_NOTES_MAX_LENGTH = 2000;
 
-const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
-/** Trimmed text (notes, a date label), with blank text read as none. */
-const trimOrNone = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() || null : value);
 /** Each group name trimmed. */
 const trimEach = ({ value }: { value: unknown }) => (Array.isArray(value) ? value.map((item) => (typeof item === 'string' ? item.trim() : item)) : value);
 

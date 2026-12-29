@@ -1,14 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, MaxLength, Min } from 'class-validator';
-import { StrictInt } from '@/common/validation';
+import { StrictInt, trimText as trimmed } from '@/common/validation';
 import { MEMOIR_CHAPTERS } from '../memoir-questions';
 import { MEMOIR_ANSWER_MAX_LENGTH } from './memoir.dto';
 
 export const MEMOIR_PHOTO_CAPTION_MAX_LENGTH = 200;
 const MEMOIR_CHAPTER_IDS = MEMOIR_CHAPTERS.map((chapter) => chapter.id);
-
-const trimmed = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
 /** A photo prompt answered: an uploaded old photo and the story of what is happening in it. */
 export class AnswerMemoirPhotoDto {

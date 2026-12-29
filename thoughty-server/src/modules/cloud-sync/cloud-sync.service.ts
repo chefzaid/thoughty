@@ -5,7 +5,8 @@ import { isValidTimeZone, localDateIn } from '@/common/utils/time-zone.util';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Setting } from '@/database/entities';
-import { createCipheriv, createDecipheriv, createHash, randomBytes, scryptSync } from 'node:crypto';
+import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from 'node:crypto';
+import { sha256Hex } from '@/common/utils/hash.util';
 import { IoService, type TextExportFormat } from '@/modules/io/io.service';
 import { GoogleDriveProvider } from './providers/google-drive.provider';
 import { OneDriveProvider } from './providers/onedrive.provider';
@@ -372,7 +373,7 @@ export class CloudSyncService {
     const content = String(exported.content);
 
     // Compute content hash
-    const currentHash = createHash('sha256').update(content).digest('hex');
+    const currentHash = sha256Hex(content);
 
     // Compare with stored hash
     if (currentHash === lastHash) {

@@ -10,6 +10,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { MoreThan, Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'node:crypto';
+import { sha256Hex } from '@/common/utils/hash.util';
 import { Setting, User } from '@/database/entities';
 import {
   TwoFactorChallengeResponseDto,
@@ -48,7 +49,7 @@ export class TwoFactorService {
   }
 
   private tokenHash(token: string): string {
-    return crypto.createHash('sha256').update(token).digest('hex');
+    return sha256Hex(token);
   }
 
   private codeHash(code: string): string {

@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { trimText as trim } from '@/common/validation';
 import { REPORT_REASONS, type ReportReason } from '@/database/entities';
 
 /** How long an admin's note on a lift may be. */
@@ -9,8 +10,6 @@ export const LIFT_NOTE_MAX_LENGTH = 500;
 /** What a lift can clear. */
 export const LIFTED_RESTRICTIONS = ['suspension', 'ban'] as const;
 export type LiftedRestriction = (typeof LIFTED_RESTRICTIONS)[number];
-
-const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
 /** The decision a restriction came from: the reported entry (null once deleted), the reason and when. */
 export class RestrictionCaseDto {

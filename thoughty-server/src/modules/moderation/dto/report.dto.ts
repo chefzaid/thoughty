@@ -1,15 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { optionalText as trimToNull } from '@/common/validation';
 import { REPORT_REASONS, type ReportReason } from '@/database/entities';
 
 /** How long a reporter's note may be. */
 export const REPORT_NOTE_MAX_LENGTH = 500;
-
-const trimToNull = ({ value }: { value: unknown }) => {
-  if (typeof value !== 'string') return value;
-  return value.trim() || null;
-};
 
 /** A reader reporting an entry shared with them: why, and an optional note for the admin. */
 export class ReportEntryDto {

@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import { notifySessionsEnded } from '@/common/realtime/realtime-events';
+import { sha256Hex } from '@/common/utils/hash.util';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -31,7 +32,7 @@ export interface RotatedTokens {
 
 /** Refresh tokens are looked up by the SHA-256 hex of the token; the token is never stored. */
 export function hashRefreshToken(refreshToken: string): string {
-  return crypto.createHash('sha256').update(refreshToken).digest('hex');
+  return sha256Hex(refreshToken);
 }
 
 /**

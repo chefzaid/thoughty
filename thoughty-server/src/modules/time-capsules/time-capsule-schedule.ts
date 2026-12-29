@@ -1,3 +1,4 @@
+import { isoUtcDay as isoDay } from '@/common/utils/iso-date.util';
 import { isValidTimeZone, localDateIn, zonedTimeToUtc } from '@/common/utils/time-zone.util';
 
 /** The local hour a capsule opens at unless the writer picks another. */
@@ -32,10 +33,6 @@ function parseLocalDate(value: string): { year: number; month: number; day: numb
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
     ? { year, month, day }
     : null;
-}
-
-function isoDay(date: Date): string {
-  return date.toISOString().slice(0, 10);
 }
 
 /** The first day a capsule sealed on the local day `today` can open on: tomorrow. */

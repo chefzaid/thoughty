@@ -1,14 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
-import { StrictBoolean } from '@/common/validation';
+import { StrictBoolean, trimText as trim } from '@/common/validation';
 
 /** How long an admin's note on an AI access change may be. */
 export const AI_ACCESS_NOTE_MAX_LENGTH = 500;
 /** How many writers with AI off the admin's list holds at once. */
 export const AI_DISABLED_WRITERS_LIMIT = 100;
-
-const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
 /** Turning AI off or back on for a writer, always with a note. */
 export class SetAiAccessDto {

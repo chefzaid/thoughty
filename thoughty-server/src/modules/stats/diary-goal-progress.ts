@@ -1,3 +1,4 @@
+import { addIsoDays as addDays } from '@/common/utils/iso-date.util';
 import type { DiaryGoalType } from '@/database/entities';
 import { type WeekStart, weekStartOf } from '@/modules/writers-calendar/writers-calendar';
 
@@ -20,16 +21,6 @@ export interface DiaryGoalProgress {
   longestStreak: number;
   /** First day of every period that met the goal, oldest first. */
   metPeriods: string[];
-}
-
-const DAY_IN_MS = 24 * 60 * 60 * 1000;
-
-function toDay(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-function addDays(day: string, days: number): string {
-  return toDay(new Date(Date.parse(`${day}T00:00:00.000Z`) + days * DAY_IN_MS));
 }
 
 /** Sums the days into their goal periods, keyed by the period's first day. */

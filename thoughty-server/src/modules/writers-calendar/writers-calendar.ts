@@ -1,3 +1,5 @@
+import { addIsoDays } from '@/common/utils/iso-date.util';
+
 /**
  * The writer's calendar (ADR 0030): the time zone their day is read in and the day their weeks start on. Each is what
  * the writer chose in Profile, else what their browser last reported, else Europe/Paris and Monday.
@@ -36,14 +38,11 @@ export function effectiveCalendar(stored: StoredCalendar): WritersCalendar {
   return { timeZone: stored.timeZone ?? stored.deviceTimeZone ?? DEFAULT_TIME_ZONE, weekStart };
 }
 
-const DAY_MS = 86_400_000;
-const isoDay = (date: Date) => date.toISOString().slice(0, 10);
-
 /** The ISO day number (Monday 1 to Sunday 7) of a `YYYY-MM-DD` day. */
 export const isoDayOf = (day: string): number => new Date(`${day}T00:00:00Z`).getUTCDay() || 7;
 
 /** The day `days` after `day` (before it when negative), as `YYYY-MM-DD`. */
-export const addDays = (day: string, days: number): string => isoDay(new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS));
+export const addDays = addIsoDays;
 
 /** The first day of the week holding `day`, for weeks starting on `weekStart`. */
 export function weekStartOf(day: string, weekStart: WeekStart): string {

@@ -1,3 +1,4 @@
+import { isoUtcDay as isoDay } from '@/common/utils/iso-date.util';
 import type { LifeMetricFrequency } from '@/database/entities';
 import { addDays, type WeekStart, weekStartOf } from '@/modules/writers-calendar/writers-calendar';
 
@@ -14,7 +15,6 @@ export interface TrackedRange {
 }
 
 const pad = (value: number) => String(value).padStart(2, '0');
-const isoDay = (date: Date) => date.toISOString().slice(0, 10);
 
 /**
  * The period of a frequency that holds `day`, in the writer's own calendar: the day itself, its week (from the writer's

@@ -14,6 +14,7 @@ import * as crypto from 'node:crypto';
 import { DataSource, MoreThan, Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
 import { BackgroundTasks } from '@/common/utils/background-tasks.util';
+import { sha256Hex as hashToken } from '@/common/utils/hash.util';
 import { SignUpRequest, User } from '@/database/entities';
 import { APP_LANGUAGES, APP_THEMES, type AppLanguage, type AppTheme } from '@/modules/config/dto/config.dto';
 import { CompleteSignUpDto, RegisterDto, SignUpStartedResponseDto } from '../dto';
@@ -35,10 +36,6 @@ const SIGN_UP_STARTED: SignUpStartedResponseDto = {
   verificationRequired: true,
   message: 'Check your email to finish creating your account.',
 };
-
-function hashToken(token: string): string {
-  return crypto.createHash('sha256').update(token).digest('hex');
-}
 
 /** A stored preference the app still offers, else none (the account default). */
 function readLanguage(value: string | null): AppLanguage | undefined {

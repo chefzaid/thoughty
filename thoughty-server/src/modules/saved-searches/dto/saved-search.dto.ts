@@ -16,13 +16,11 @@ import {
   ValidateNested,
 } from 'class-validator';
 import type { SavedSearchFilters } from '@/database/entities';
-import { StrictBoolean, StrictInt } from '@/common/validation';
+import { StrictBoolean, StrictInt, trimText as trim } from '@/common/validation';
 
 /** How many saved searches one writer can keep. */
 export const SAVED_SEARCH_LIMIT = 50;
 export const SAVED_SEARCH_NAME_MAX_LENGTH = 80;
-
-const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
 /** The journal filters, as `GET /api/entries` takes them, plus the search mode. */
 export class SavedSearchFiltersDto implements SavedSearchFilters {

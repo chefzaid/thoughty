@@ -1,4 +1,5 @@
-import { createHash } from 'crypto';
+import { sha256Hex } from '@/common/utils/hash.util';
+import { addIsoDays as addDays, isoUtcDay } from '@/common/utils/iso-date.util';
 import { isValidTimeZone, localDateIn, zonedTimeToUtc } from '@/common/utils/time-zone.util';
 import { parseRrule, type EventRecurrence } from './calendar-recurrence';
 
@@ -221,7 +222,7 @@ function zoneOf(property: Property, timeZone: string): string {
 /** The event's own `UID`, or a stable one made from its title and start; a long one is hashed to fit. */
 function eventUid(uid: string | undefined, fallback: string): string {
   if (uid && uid.length <= UID_MAX_LENGTH) return uid;
-  return `sha256:${createHash('sha256').update(uid || fallback).digest('hex')}`;
+  return `sha256:${sha256Hex(uid || fallback)}`;
 }
 
 /** Unescapes RFC 5545 text, on one line, cut to the column's length; null when empty. */
@@ -257,11 +258,7 @@ function readDateValue(property: Property, timeZone: string): string | Date | nu
 function realDate(year: number, month: number, day: number): string | null {
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
-  return date.toISOString().slice(0, 10);
-}
-
-function addDays(date: string, days: number): string {
-  return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+  return isoUtcDay(date);
 }
 
 const DURATION_VALUE = /^\+?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/i;

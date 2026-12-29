@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsISO8601, IsOptional, IsString, Max, MaxLength, Min, ValidateIf } from 'class-validator';
-import { StrictBoolean, StrictInt } from '@/common/validation';
+import { optionalText as trimToNull, StrictBoolean, StrictInt } from '@/common/validation';
 
 /** How many links a writer can have that have not expired yet, over all their entries and books. */
 export const SHARE_LINK_LIMIT = 100;
@@ -14,12 +14,6 @@ export const SHARE_LINK_LABEL_MAX_LENGTH = 80;
 
 export const SHARE_LINK_KINDS = ['entry', 'bookVersion'] as const;
 export type ShareLinkKind = (typeof SHARE_LINK_KINDS)[number];
-
-const trimToNull = ({ value }: { value: unknown }) => {
-  if (typeof value !== 'string') return value;
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
-};
 
 export class CreateShareLinkDto {
   @ApiProperty({ enum: SHARE_LINK_KINDS, example: 'entry', description: 'What the link shares' })

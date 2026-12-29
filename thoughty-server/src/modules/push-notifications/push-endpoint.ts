@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '@/common/utils/hash.util';
 
 /**
  * The browser vendors' push services a subscription may point at, by host or parent domain: Chrome and the
@@ -34,5 +34,5 @@ export function pushServiceOrigin(endpoint: string): string {
 
 /** SHA-256 (hex) of an endpoint, which lets the browser holding it find its own device in the list. */
 export function hashEndpoint(endpoint: string): string {
-  return createHash('sha256').update(endpoint).digest('hex');
+  return sha256Hex(endpoint);
 }

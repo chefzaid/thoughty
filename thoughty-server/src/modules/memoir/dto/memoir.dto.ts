@@ -16,14 +16,13 @@ import {
   ValidateIf,
 } from 'class-validator';
 import type { MemoirProgramStatus } from '@/database/entities';
-import { StrictBoolean, StrictInt } from '@/common/validation';
+import { StrictBoolean, StrictInt, trimText as trimmed } from '@/common/validation';
 import { MEMOIR_THEME_IDS } from '../memoir-questions';
 
 export const MEMOIR_ANSWER_MAX_LENGTH = 45_000;
 export const MEMOIR_ANSWER_MAX_ATTACHMENTS = 5;
 const MEMOIR_PROGRAM_STATUSES: MemoirProgramStatus[] = ['active', 'paused'];
 
-const trimmed = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 const THEMES_DESCRIPTION = 'Themed chapters to add to the weekly questions, as listed in the overview\'s `themes`; an empty list keeps the year of questions alone';
 
 /** Validation shared by starting the memoir and changing its themes. */

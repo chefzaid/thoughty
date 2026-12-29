@@ -1,6 +1,7 @@
 import { Transform } from 'class-transformer';
 import { IsEmail, IsIn, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { trimText as trim } from '@/common/validation';
 
 export const CONTACT_NAME_MAX_LENGTH = 100;
 export const CONTACT_EMAIL_MAX_LENGTH = 254;
@@ -9,8 +10,6 @@ export const CONTACT_MESSAGE_MAX_LENGTH = 5000;
 /** What a message is about: a question (the default), or an appeal against a moderation decision. */
 export const CONTACT_TOPICS = ['question', 'appeal'] as const;
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
-
-const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
 /** A message from the public Contact page, emailed as plain text to the deployment's `CONTACT_EMAIL`. */
 export class ContactMessageDto {

@@ -1,7 +1,7 @@
 import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsISO8601, IsOptional, IsString, Matches, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
-import { StrictInt } from '@/common/validation';
+import { isSet, optionalText, StrictInt, trimText as trim, upperColor } from '@/common/validation';
 
 /** How many life eras one writer can keep. */
 export const LIFE_ERA_LIMIT = 100;
@@ -14,18 +14,6 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const COLOR_PATTERN = /^#[0-9A-F]{6}$/;
 /** A state is named in a formula between double quotes (`share("Employed")`), so it holds no quote, bracket or brace. */
 const STATE_PATTERN = /^[^"[\]{}]+$/;
-
-const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
-/** Trimmed text, with an empty value read as none. */
-const optionalText = ({ value }: { value: unknown }) => {
-  if (typeof value !== 'string') return value;
-  return value.trim() === '' ? null : value.trim();
-};
-const upperColor = ({ value }: { value: unknown }) => {
-  if (typeof value !== 'string') return value;
-  return value.trim() === '' ? null : value.trim().toUpperCase();
-};
-const isSet = (_dto: unknown, value: unknown) => value !== null && value !== undefined;
 
 export class CreateLifeEraDto {
   @ApiProperty({ example: 'University', minLength: 1, maxLength: LIFE_ERA_NAME_MAX_LENGTH })
