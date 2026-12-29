@@ -8,17 +8,15 @@ import type { TagMetadataMap } from '../../utils/tagMetadata';
 import { mutedTextClass } from '../../utils/tintedText';
 import VisibilityIcon from '../VisibilityIcon/VisibilityIcon';
 import { extractDate } from './EntriesList.utils';
-import { formatEntryDay } from '../ShareLinks/shareLinkText';
 import { IconActionButton } from './EntryActionPrimitives';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 import { usePublicEntries } from '../FeedParticipation/feedParticipation';
 import { publicBlockedTitle } from '../../utils/entryVisibility';
 import { diaryAiMode, diaryOffersAi } from '../../utils/diaryAi';
 import DiscussEntryButton from './DiscussEntryButton';
+import EntryCardDialogs from './EntryCardDialogs';
 import EntryRephraseButton from './EntryRephraseButton';
 import EntrySecondaryActionsMenu from './EntrySecondaryActionsMenu';
-import EntrySummaryDialog from './EntrySummaryDialog';
-import ShareImageDialog from '../ShareImageCard/ShareImageDialog';
 import { selectedExcerpt, toCardText } from '../ShareImageCard/shareCardLayout';
 import {
     BackToSourceButton,
@@ -29,16 +27,10 @@ import useEntryViewModeState from './useEntryViewModeState';
 import SealedEntryCard from './SealedEntryCard';
 import LockedEntryCard from '../ContentLock/LockedEntryCard';
 import { useEntryLockAction } from '../ContentLock/useEntryLockAction';
-import AuthenticatedShareLinkDialog from '../ShareLinks/AuthenticatedShareLinkDialog';
-import PrintEntriesDialog from '../PrintSheet/PrintEntriesDialog';
-import RereadReminderDialog from '../RereadReminder/RereadReminderDialog';
 import { useEntryLifeEventAction } from '../Life/useEntryLifeEventAction';
 import RereadReminderBadge from '../RereadReminder/RereadReminderBadge';
 import { canReplyToEntry, entryReference, replyLabel } from './entryReply';
-import MoveToDiaryDialog from './MoveToDiaryDialog';
 import AlsoInBadges from '../EntryDiaries/AlsoInBadges';
-import EntryAlsoInDialog from '../EntryDiaries/EntryAlsoInDialog';
-import EntryAudienceDialog from '../Audience/EntryAudienceDialog';
 import EntryAuthorChip from '../SharedDiaries/EntryAuthorChip';
 import { isOtherMembersEntry, isReadersOwnEntry } from '../SharedDiaries/sharedEntries';
 
@@ -208,8 +200,9 @@ function OpenEntryViewMode({
     const [moveOpen, setMoveOpen] = useLocalState(false);
     const [alsoInOpen, setAlsoInOpen] = useLocalState(false);
     const isDark = config.theme !== 'light';
+    const language = resolveLanguage(config.language);
     const lockAction = useEntryLockAction(entry, config.theme, t);
-    const lifeEvent = useEntryLifeEventAction(entry, own && !readOnly, isDark, resolveLanguage(config.language), t);
+    const lifeEvent = useEntryLifeEventAction(entry, own && !readOnly, isDark, language, t);
     const [audienceOpen, setAudienceOpen] = useLocalState(false);
     // A locked entry stays private, so it is shared with no one
     const mayShareWithSelected = publicSharing && !entry.is_locked && !entry.diary_locked;
@@ -412,72 +405,32 @@ function OpenEntryViewMode({
                 aiMode={aiMode}
                 t={t}
             />
-            <ShareImageDialog
-                isOpen={shareImage !== null}
+            <EntryCardDialogs
                 entry={entry}
-                initialExcerpt={shareImage?.excerpt}
-                checkPeople
+                config={config}
+                diaries={diaries}
                 isDark={isDark}
-                language={resolveLanguage(config.language)}
-                onClose={() => setShareImage(null)}
+                language={language}
+                shareImage={shareImage}
+                onCloseShareImage={() => setShareImage(null)}
+                audienceOpen={audienceOpen}
+                onCloseAudience={() => setAudienceOpen(false)}
+                sharePrivatelyOpen={sharePrivatelyOpen}
+                onCloseSharePrivately={() => setSharePrivatelyOpen(false)}
+                rereadOpen={rereadOpen}
+                onCloseReread={() => setRereadOpen(false)}
+                moveOpen={moveOpen}
+                onMoveToDiary={onMoveToDiary}
+                onCloseMove={() => setMoveOpen(false)}
+                alsoInOpen={alsoInOpen}
+                onCloseAlsoIn={() => setAlsoInOpen(false)}
+                printOpen={printOpen}
+                onClosePrint={() => setPrintOpen(false)}
+                summaryOpen={summaryOpen}
+                onSummarize={onSummarize}
+                onCloseSummary={() => setSummaryOpen(false)}
                 t={t}
             />
-            {audienceOpen && (
-                <EntryAudienceDialog
-                    entry={entry}
-                    theme={config.theme ?? 'dark'}
-                    language={resolveLanguage(config.language)}
-                    t={t}
-                    onClose={() => setAudienceOpen(false)}
-                />
-            )}
-            {sharePrivatelyOpen && (
-                <AuthenticatedShareLinkDialog
-                    target={{ kind: 'entry', id: entry.id }}
-                    entry={entry}
-                    subject={entry.title?.trim() || formatEntryDay(entry.date, resolveLanguage(config.language))}
-                    isDark={isDark}
-                    language={resolveLanguage(config.language)}
-                    onClose={() => setSharePrivatelyOpen(false)}
-                    t={t}
-                />
-            )}
-            {rereadOpen && (
-                <RereadReminderDialog
-                    entry={entry}
-                    isDark={isDark}
-                    language={resolveLanguage(config.language)}
-                    onClose={() => setRereadOpen(false)}
-                    t={t}
-                />
-            )}
-            {moveOpen && onMoveToDiary && (
-                <MoveToDiaryDialog
-                    entry={entry}
-                    diaries={diaries}
-                    isDark={isDark}
-                    language={resolveLanguage(config.language)}
-                    onMove={(diaryId) => onMoveToDiary(entry, diaryId, () => setMoveOpen(false))}
-                    onClose={() => setMoveOpen(false)}
-                    t={t}
-                />
-            )}
-            {alsoInOpen && (
-                <EntryAlsoInDialog entry={entry} diaries={diaries} isDark={isDark} language={resolveLanguage(config.language)} onClose={() => setAlsoInOpen(false)} t={t} />
-            )}
-            {printOpen && (
-                <PrintEntriesDialog what="entry" entries={[entry]} config={config} onClose={() => setPrintOpen(false)} t={t} />
-            )}
-            {onSummarize && (
-                <EntrySummaryDialog
-                    entryId={entry.id}
-                    isOpen={summaryOpen}
-                    isDark={isDark}
-                    onClose={() => setSummaryOpen(false)}
-                    onSummarize={(_entryId, guidance) => onSummarize(entry, guidance)}
-                    t={t}
-                />
-            )}
         </>
     );
 }
