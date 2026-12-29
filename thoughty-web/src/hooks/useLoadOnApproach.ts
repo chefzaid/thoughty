@@ -9,15 +9,20 @@ const APPROACH_MARGIN = '600px 0px';
  * turn), so a marker still on screen after a batch loads asks for the next one. Without
  * IntersectionObserver nothing loads by itself, and the list's own buttons do it.
  */
-export function useLoadOnApproach(marker: RefObject<HTMLElement | null>, enabled: boolean, load: () => void): void {
+export function useLoadOnApproach(
+  marker: RefObject<HTMLElement | null>,
+  enabled: boolean,
+  load: () => void,
+  rootMargin: string = APPROACH_MARGIN,
+): void {
   useEffect(() => {
     const element = marker.current;
     if (!element || !enabled || typeof IntersectionObserver === 'undefined') return undefined;
 
     const observer = new IntersectionObserver(([entry]) => {
       if (entry?.isIntersecting) load();
-    }, { rootMargin: APPROACH_MARGIN });
+    }, { rootMargin });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [enabled, load, marker]);
+  }, [enabled, load, marker, rootMargin]);
 }

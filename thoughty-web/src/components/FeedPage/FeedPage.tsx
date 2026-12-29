@@ -2,36 +2,29 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeedService } from '../../hooks/useFeedService';
+import { useLoadOnApproach } from '../../hooks/useLoadOnApproach';
 import type { PublicFeedEntry, PublicFeedFilters, PublicFeedScope } from '../../services/api';
 import { resolveLanguage } from '../../utils/language';
 import { pluralPhrase } from '../../utils/pluralPhrase';
-import EntryContentRenderer from '../EntryContentRenderer/EntryContentRenderer';
-import PageHeader from '../PageHeader/PageHeader';
-import ListenButton from '../ListenButton/ListenButton';
-import ShareImageDialog from '../ShareImageCard/ShareImageDialog';
-import { formatCardDate } from '../ShareImageCard/shareCardLayout';
-import EntryComments from './EntryComments';
-import LikeButton from './LikeButton';
-import SaveButton from './SaveButton';
-import FeedAuthor, { type FollowControl } from './FeedAuthor';
-import FeedTeaser from './FeedTeaser';
-import FollowingPanel from './FollowingPanel';
-import FeedTopicBar from './FeedTopicBar';
-import NewEntriesBanner from './NewEntriesBanner';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import FeatureOffNote from '../FeatureFlags/FeatureOffNote';
 import { useFeedParticipation } from '../FeedParticipation/feedParticipation';
 import WriteToWriterDialog from '../Messages/WriteToWriterDialog';
 import ReportEntryDialog from '../Moderation/ReportEntryDialog';
-import SharedAiChatButton from '../SharedAiChat/SharedAiChatButton';
+import PageHeader from '../PageHeader/PageHeader';
+import ShareImageDialog from '../ShareImageCard/ShareImageDialog';
+import type { FollowControl } from './FeedAuthor';
+import FeedEntryCard from './FeedEntryCard';
+import FeedTopicBar from './FeedTopicBar';
+import FollowingPanel from './FollowingPanel';
+import NewEntriesBanner from './NewEntriesBanner';
 import WriterMenu from './WriterMenu';
 import { useEntryLikesRefresh, useNewEntriesOffer } from './useFeedRealtime';
 import { useFeedSpeech } from './useFeedSpeech';
 import { useFollows } from './useFollows';
+import { usePublicFeedPages } from './usePublicFeedPages';
 import { useWriterControls } from './useWriterControls';
 import './FeedPage.css';
-
-const PAGE_SIZE = 10;
 
 const SCOPES: ReadonlyArray<{ scope: PublicFeedScope; icon: string; label: string; empty: string }> = [
   { scope: 'community', icon: 'globe', label: 'feedCommunity', empty: 'feedEmptyCommunity' },
@@ -78,56 +71,15 @@ function FeedPage({
   const inPublicFeed = useFeedParticipation().enabled;
   const follows = useFollows(feedService);
   const [scope, setScope] = useState<PublicFeedScope>('community');
-  const [entries, setEntries] = useState<PublicFeedEntry[]>([]);
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
-  const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [imageEntry, setImageEntry] = useState<PublicFeedEntry | null>(null);
   const [writingTo, setWritingTo] = useState<PublicFeedEntry['author'] | null>(null);
   const [reporting, setReporting] = useState<PublicFeedEntry | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const generationRef = useRef(0);
-  /** In-flight page requests, so the infinite scroll and reading aloud share one request per page. */
-  const pendingRequestsRef = useRef(new Map<string, Promise<PublicFeedEntry[]>>());
 
-  /** Loads a page and resolves to its entries, or to none when it fails or a newer request replaced it. */
-  const fetchPage = useCallback((
-    requestScope: PublicFeedScope,
-    requestedPage: number,
-    replace: boolean,
-    generation: number,
-  ): Promise<PublicFeedEntry[]> => {
-    const requestKey = `${generation}:${requestScope}:${requestedPage}`;
-    const pending = pendingRequestsRef.current.get(requestKey);
-    if (pending) return pending;
-
-    setLoading(true);
-    setError(null);
-    const request = feedService.fetchPublicFeed(requestScope, requestedPage, PAGE_SIZE, { tag, search, entry: entryId }).then((result) => {
-      pendingRequestsRef.current.delete(requestKey);
-      if (generation !== generationRef.current) return [];
-
-      if (!result.data) {
-        setError(result.error || 'feedLoadError');
-        setLoading(false);
-        return [];
-      }
-
-      const loaded = result.data.entries;
-      setEntries((current) => replace ? loaded : [...current, ...loaded]);
-      setPage(result.data.page);
-      setTotal(result.data.total);
-      setHasMore(result.data.hasMore);
-      setLoading(false);
-      return loaded;
-    });
-    pendingRequestsRef.current.set(requestKey, request);
-    return request;
-  }, [feedService, tag, search, entryId]);
+  const feed = usePublicFeedPages({ feedService, scope, filters });
+  const { entries, setEntries, total, hasMore, loading, error, reload, loadNextPage, fetchNextPage, retry, removeWriterEntries } = feed;
 
   // Entries by the writers the reader follows show in these tabs, unless a topic, a search or one entry narrows them
   const newEntries = useNewEntriesOffer(
@@ -139,43 +91,26 @@ function FeedPage({
   const clearNewEntries = newEntries.clear;
   const refreshEntryLikes = useEntryLikesRefresh(feedService, setEntries);
 
-  /** Loads the feed again from its first page. */
-  const reload = useCallback(() => {
-    const generation = generationRef.current + 1;
-    generationRef.current = generation;
-    clearNewEntries();
-    setEntries([]);
-    setPage(1);
-    setTotal(0);
-    setHasMore(false);
-    void fetchPage(scope, 1, true, generation);
-  }, [clearNewEntries, fetchPage, scope]);
-
-  useEffect(reload, [reload]);
+  const reloadFeed = useCallback(() => reload(clearNewEntries), [clearNewEntries, reload]);
+  useEffect(reloadFeed, [reloadFeed]);
 
   /** A muted or blocked writer's entries leave the page at once; the next pages come without them. */
   const dropWriter = useCallback((writer: { id: number }, blocked: boolean) => {
-    const gone = entries.filter((entry) => entry.author.id === writer.id).length;
-    setEntries((current) => current.filter((entry) => entry.author.id !== writer.id));
-    setTotal((current) => Math.max(0, current - gone));
+    removeWriterEntries(writer.id);
     if (blocked) follows.forgetWriter(writer.id);
-  }, [entries, follows]);
+  }, [follows, removeWriterEntries]);
   const writers = useWriterControls(feedService, dropWriter);
-
-  const loadNextPage = useCallback(() => {
-    if (!loading && hasMore) {
-      void fetchPage(scope, page + 1, false, generationRef.current);
-    }
-  }, [fetchPage, hasMore, loading, page, scope]);
 
   const speech = useFeedSpeech({
     entries,
     hasMore,
-    fetchNextPage: () => fetchPage(scope, page + 1, false, generationRef.current),
+    fetchNextPage,
     language: uiLanguage,
     readDates,
     voiceUri: ttsVoiceUri,
   });
+
+  useLoadOnApproach(sentinelRef, hasMore && !loading, loadNextPage, '240px 0px');
 
   const changeScope = (nextScope: PublicFeedScope) => {
     speech.stop();
@@ -185,7 +120,7 @@ function FeedPage({
   /** The new entries a push announced, from the top; focus goes to the feed's heading, as the banner goes. */
   const showNewEntries = () => {
     speech.stop();
-    reload();
+    reloadFeed();
     sectionRef.current?.scrollIntoView?.({ block: 'start' });
     headingRef.current?.focus();
   };
@@ -200,23 +135,6 @@ function FeedPage({
     changeScope('community');
     changeFilters({ tag: topic });
     sectionRef.current?.scrollIntoView?.({ block: 'start' });
-  };
-
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel || !hasMore || loading || typeof IntersectionObserver === 'undefined') return undefined;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) loadNextPage();
-    }, { rootMargin: '240px 0px' });
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasMore, loadNextPage, loading]);
-
-  const retry = () => {
-    const generation = generationRef.current + 1;
-    generationRef.current = generation;
-    void fetchPage(scope, entries.length === 0 ? 1 : page + 1, entries.length === 0, generation);
   };
 
   let emptyMessage = t(SCOPES.find((option) => option.scope === scope)!.empty);
@@ -322,122 +240,27 @@ function FeedPage({
               t={t}
             />
           );
-          if (entry.locked) return <FeedTeaser key={entry.id} entry={entry} follow={follow} menu={writerMenu} t={t} />;
           return (
-            <article className={`feed-entry${speech.activeEntryId === entry.id ? ' reading' : ''}`} key={entry.id}>
-              <FeedAuthor
-                author={entry.author}
-                date={entry.date}
-                time={entry.timeOfDay}
-                t={t}
-                follow={isOwn ? undefined : follow}
-                menu={writerMenu}
-                audience={entry.visibility === 'selected' ? (isOwn ? 'selectedPeople' : 'sharedWithYou') : undefined}
-              />
-              {entry.title && <h2 className="feed-entry-title">{entry.title}</h2>}
-              <div className="feed-content privacy-text">
-                <EntryContentRenderer content={entry.content} format={entry.format} />
-              </div>
-              {entry.tags.length > 0 && (
-                <ul className="feed-tags" aria-label={t('tags')}>
-                  {entry.tags.map((entryTag) => (
-                    <li key={entryTag}>
-                      {onFiltersChange ? (
-                        <button
-                          type="button"
-                          className="feed-tag"
-                          title={t('feedOpenTopic', { tag: entryTag })}
-                          onClick={() => openTopic(entryTag)}
-                        >
-                          #{entryTag}
-                        </button>
-                      ) : `#${entryTag}`}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <EntryComments
-                entryId={entry.id}
-                authorName={entry.author.username}
-                commentCount={entry.commentCount}
-                currentUserId={currentUserId}
-                feedService={feedService}
-                theme={theme}
-                hiddenAuthorIds={writers.hiddenIds}
-                initiallyOpen={entryId !== undefined}
-                onRemoteChange={() => refreshEntryLikes(entry.id)}
-                t={t}
-                actions={(
-                  <>
-                    <LikeButton
-                      liked={entry.liked}
-                      likeCount={entry.likeCount}
-                      canLike={!isOwn}
-                      label={t('likeEntryBy', { username: entry.author.username })}
-                      onChange={(like) => feedService.setEntryLike(entry.id, like)}
-                      t={t}
-                    />
-                    {entry.aiChatShared && (
-                      <SharedAiChatButton
-                        entryId={entry.id}
-                        username={entry.author.username}
-                        currentUserId={currentUserId}
-                        theme={theme}
-                        initiallyOpen={entryId !== undefined && filters.aiChat === true}
-                        t={t}
-                      />
-                    )}
-                    {speech.supported && (
-                      <ListenButton
-                        entryId={entry.id}
-                        speaking={speech.speaking}
-                        activeEntryId={speech.activeEntryId}
-                        onListenOne={() => speech.readEntry(entry)}
-                        onListenFrom={() => speech.readFromEntry(entry)}
-                        onStop={speech.stop}
-                        theme={theme}
-                        menuAlign="start"
-                        label={t('listenEntryBy', { username: entry.author.username })}
-                        t={t}
-                      />
-                    )}
-                    {!isOwn && (
-                      <>
-                        <SaveButton
-                          saved={entry.saved}
-                          label={t('saveEntryBy', { username: entry.author.username })}
-                          onChange={(save) => feedService.setEntrySaved(entry.id, save)}
-                          t={t}
-                        />
-                        {onWriteAbout && (
-                          <button
-                            type="button"
-                            className="feed-entry-action"
-                            aria-label={t('writeAboutEntryBy', { username: entry.author.username })}
-                            onClick={() => onWriteAbout(entry)}
-                          >
-                            <span className="codicon codicon-edit" aria-hidden="true" />
-                            {t('writeAboutThis')}
-                          </button>
-                        )}
-                      </>
-                    )}
-                    {isOwn && (
-                      <button
-                        type="button"
-                        className="feed-share-image"
-                        title={t('shareAsImage')}
-                        aria-label={t('shareAsImageBy', { date: formatCardDate(entry.date, uiLanguage) })}
-                        onClick={() => setImageEntry(entry)}
-                      >
-                        <span className="codicon codicon-file-media" aria-hidden="true" />
-                        {t('shareAsImage')}
-                      </button>
-                    )}
-                  </>
-                )}
-              />
-            </article>
+            <FeedEntryCard
+              key={entry.id}
+              entry={entry}
+              isOwn={isOwn}
+              follow={follow}
+              writerMenu={writerMenu}
+              speech={speech}
+              theme={theme}
+              uiLanguage={uiLanguage}
+              currentUserId={currentUserId}
+              feedService={feedService}
+              hiddenAuthorIds={writers.hiddenIds}
+              entryId={entryId}
+              openAiChat={filters.aiChat === true}
+              onOpenTopic={onFiltersChange ? openTopic : undefined}
+              onRefreshLikes={refreshEntryLikes}
+              onWriteAbout={onWriteAbout}
+              onShareImage={setImageEntry}
+              t={t}
+            />
           );
         })}
       </div>
