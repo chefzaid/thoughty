@@ -3,6 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import type { LifeValueCellInput } from '../../services/api';
 import { nodeBlobClass } from '../../test/nodeBlob';
+import * as downloadFile from '../../utils/downloadFile';
 import LifeImportPage from './LifeImportPage';
 import { area, lifeServiceMock, metric, ok, refused, renderLife, t, valuesOf } from './life.test-helpers';
 
@@ -107,5 +108,17 @@ describe('LifeImportPage', () => {
     renderLife(<LifeImportPage t={t} />, '/life/import');
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(life.inputs).toHaveBeenCalledTimes(2));
+  });
+
+  it('downloads starter CSV templates for finances, subscriptions, health and mood tracking', async () => {
+    const downloadSpy = vi.spyOn(downloadFile, 'downloadBlob').mockImplementation(() => undefined);
+    renderLife(<LifeImportPage t={t} />, '/life/import');
+    expect(await screen.findByRole('heading', { level: 2, name: 'CSV templates' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Finances (CSV)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mood tracking (CSV)' }));
+    expect(downloadSpy).toHaveBeenCalledTimes(2);
+    expect(downloadSpy.mock.calls[0]?.[1]).toBe('thoughty-import-finances.csv');
+    expect(downloadSpy.mock.calls[1]?.[1]).toBe('thoughty-import-mood.csv');
+    expect(screen.getByText('thoughty-import-mood.csv downloaded.')).toBeInTheDocument();
   });
 });

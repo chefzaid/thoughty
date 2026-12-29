@@ -96,7 +96,14 @@ export type LifeImportTranslationKey =
   | 'lifeImportWhenUnread'
   | 'lifeImportWhenCoarse'
   | 'lifeImportTwice'
-  | 'lifeImportOutside';
+  | 'lifeImportOutside'
+  | 'lifeImportTemplatesTitle'
+  | 'lifeImportTemplatesHelp'
+  | 'lifeImportTemplate_finances'
+  | 'lifeImportTemplate_subscriptions'
+  | 'lifeImportTemplate_health'
+  | 'lifeImportTemplate_mood'
+  | 'lifeImportTemplateDownloaded';
 
 export const lifeImportTranslations: Record<Language, Record<LifeImportTranslationKey, string>> = {
   en: {
@@ -192,6 +199,13 @@ export const lifeImportTranslations: Record<Language, Record<LifeImportTranslati
     lifeImportWhenCoarse: 'its date does not say which period it is for (a month for a daily metric, say).',
     lifeImportTwice: 'given again further on: the last one is imported.',
     lifeImportOutside: 'outside the dates the metric is tracked within.',
+    lifeImportTemplatesTitle: 'CSV templates',
+    lifeImportTemplatesHelp: 'Download a starter CSV with sample rows, fill in your own history, and import it above.',
+    lifeImportTemplate_finances: 'Finances (CSV)',
+    lifeImportTemplate_subscriptions: 'Subscriptions (CSV)',
+    lifeImportTemplate_health: 'Health logs (CSV)',
+    lifeImportTemplate_mood: 'Mood tracking (CSV)',
+    lifeImportTemplateDownloaded: '{name} downloaded.',
   },
   fr: {
     lifeGridKeysHelp: 'Pour travailler sur plusieurs cases, sélectionnez-les avec Maj et les flèches (ou Maj+clic). Ctrl+C les copie, et Ctrl+V colle des cases copiées d’un tableur. Ctrl+D et Ctrl+R recopient vers le bas et vers la droite, et Ctrl+Z reprend le dernier collage ou la dernière recopie (Cmd sur un Mac).',
@@ -286,6 +300,13 @@ export const lifeImportTranslations: Record<Language, Record<LifeImportTranslati
     lifeImportWhenCoarse: 'sa date ne dit pas de quelle période il s’agit (un mois pour un indicateur quotidien, par exemple).',
     lifeImportTwice: 'donnée à nouveau plus loin : la dernière est importée.',
     lifeImportOutside: 'en dehors des dates où l’indicateur est suivi.',
+    lifeImportTemplatesTitle: 'Modèles CSV',
+    lifeImportTemplatesHelp: 'Téléchargez un fichier CSV modèle avec quelques lignes d’exemple, remplissez votre historique, puis importez-le ci-dessus.',
+    lifeImportTemplate_finances: 'Finances (CSV)',
+    lifeImportTemplate_subscriptions: 'Abonnements (CSV)',
+    lifeImportTemplate_health: 'Suivi santé (CSV)',
+    lifeImportTemplate_mood: 'Suivi d’humeur (CSV)',
+    lifeImportTemplateDownloaded: '{name} téléchargé.',
   },
   es: {
     lifeGridKeysHelp: 'Para trabajar con varias celdas, selecciónalas con Mayús y las flechas (o Mayús+clic). Ctrl+C las copia y Ctrl+V pega celdas copiadas de una hoja de cálculo. Ctrl+D y Ctrl+R rellenan hacia abajo y hacia la derecha, y Ctrl+Z deshace el último pegado o relleno (Cmd en un Mac).',
@@ -380,5 +401,12 @@ export const lifeImportTranslations: Record<Language, Record<LifeImportTranslati
     lifeImportWhenCoarse: 'su fecha no dice a qué periodo corresponde (un mes para un indicador diario, por ejemplo).',
     lifeImportTwice: 'aparece de nuevo más adelante: se importa el último.',
     lifeImportOutside: 'fuera de las fechas en que se sigue el indicador.',
+    lifeImportTemplatesTitle: 'Plantillas CSV',
+    lifeImportTemplatesHelp: 'Descarga un archivo CSV de ejemplo, rellena tu historial e impórtalo arriba.',
+    lifeImportTemplate_finances: 'Finanzas (CSV)',
+    lifeImportTemplate_subscriptions: 'Suscripciones (CSV)',
+    lifeImportTemplate_health: 'Registro de salud (CSV)',
+    lifeImportTemplate_mood: 'Seguimiento de ánimo (CSV)',
+    lifeImportTemplateDownloaded: '{name} descargado.',
   },
 };

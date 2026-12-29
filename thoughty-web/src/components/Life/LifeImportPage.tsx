@@ -9,6 +9,7 @@ import LifeImportApply from './LifeImportApply';
 import { LIFE_IMPORT_MAX_MB } from './lifeImportFile';
 import LifeImportMapping from './LifeImportMapping';
 import LifeImportShape from './LifeImportShape';
+import LifeImportTemplatesSection from './LifeImportTemplatesSection';
 import type { LifePageProps } from './LifeOverviewPage';
 import { useLifeImport } from './useLifeImport';
 import './Life.css';
@@ -58,6 +59,7 @@ function LifeImportPage({ theme = 'dark', language: rawLanguage, t }: LifePagePr
             {state.problem && <p className="life-error" role="alert">{state.problem}</p>}
             <p className="life-muted" role="status">{state.file ? t('lifeImportFileRead', { name: state.file.name }) : ''}</p>
           </section>
+          <LifeImportTemplatesSection language={language} t={t} />
           {state.sheet && (
             <>
               <LifeImportShape state={state} t={t} />
