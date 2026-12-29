@@ -1,7 +1,6 @@
 import { extractJsonCandidate } from '@/common/utils/json-content.util';
-import { BadGatewayException } from '@nestjs/common';
-import { apiError } from '@/common/errors';
 import type { OpenRouterUsageReporter } from './ai-usage.service';
+import { requireOpenRouterCompletion } from './openrouter-chat';
 import { UNTRUSTED_CONTENT_INSTRUCTION } from './untrusted-content';
 
 interface DuplicateAnalysisEntry {
@@ -15,10 +14,6 @@ export interface ParsedDuplicateGroup {
   entryIds: number[];
   confidence: number;
   reason: string;
-}
-
-interface OpenRouterResponse {
-  choices?: Array<{ message?: { content?: string } }>;
 }
 
 const MIN_CONFIDENCE = 70;
@@ -88,14 +83,9 @@ export async function requestDuplicateGroups({
   entries: DuplicateAnalysisEntry[];
   onUsage?: OpenRouterUsageReporter;
 }): Promise<ParsedDuplicateGroup[]> {
-  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-      'X-Title': 'Thoughty',
-    },
-    body: JSON.stringify({
+  const { rawText } = await requireOpenRouterCompletion(
+    {
+      apiKey,
       model,
       temperature: 0.1,
       messages: [
@@ -118,15 +108,9 @@ export async function requestDuplicateGroups({
           }),
         },
       ],
-    }),
-  });
+    },
+    { onUsage },
+  );
 
-  if (!response.ok) {
-    throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED');
-  }
-
-  const data = (await response.json()) as OpenRouterResponse;
-  await onUsage?.(data, model);
-  const rawContent = data.choices?.[0]?.message?.content ?? '';
-  return parseDuplicateGroups(rawContent, new Set(entries.map((entry) => entry.id)));
+  return parseDuplicateGroups(rawText, new Set(entries.map((entry) => entry.id)));
 }

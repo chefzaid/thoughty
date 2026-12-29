@@ -1,7 +1,6 @@
 import { extractJsonCandidate } from '@/common/utils/json-content.util';
-import { BadGatewayException } from '@nestjs/common';
-import { apiError } from '@/common/errors';
 import type { OpenRouterUsageReporter } from './ai-usage.service';
+import { requireOpenRouterCompletion } from './openrouter-chat';
 import { TAG_SUGGESTIONS_INSTRUCTION } from './prompt-instructions';
 
 interface RequestTagSuggestionsOptions {
@@ -11,14 +10,6 @@ interface RequestTagSuggestionsOptions {
   existingTags: string[];
   maxTags: number;
   onUsage?: OpenRouterUsageReporter;
-}
-
-interface OpenRouterTagResponse {
-  choices?: Array<{
-    message?: {
-      content?: string;
-    };
-  }>;
 }
 
 function parseTags(rawContent: string): string[] {
@@ -51,21 +42,13 @@ export async function requestTagSuggestions({
   maxTags,
   onUsage,
 }: RequestTagSuggestionsOptions): Promise<string[]> {
-  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-      'X-Title': 'Thoughty',
-    },
-    body: JSON.stringify({
+  const { rawText } = await requireOpenRouterCompletion(
+    {
+      apiKey,
       model,
       temperature: 0.2,
       messages: [
-        {
-          role: 'system',
-          content: TAG_SUGGESTIONS_INSTRUCTION,
-        },
+        { role: 'system', content: TAG_SUGGESTIONS_INSTRUCTION },
         {
           role: 'user',
           content: JSON.stringify({
@@ -75,16 +58,11 @@ export async function requestTagSuggestions({
           }),
         },
       ],
-    }),
-  });
+    },
+    { onUsage },
+  );
 
-  if (!response.ok) {
-    throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED');
-  }
-
-  const data = (await response.json()) as OpenRouterTagResponse;
-  await onUsage?.(data, model);
-  return parseTags(data.choices?.[0]?.message?.content ?? '[]')
+  return parseTags(rawText || '[]')
     .filter((tag) => !existingTags.some((existing) => existing.toLowerCase() === tag))
     .slice(0, maxTags);
 }

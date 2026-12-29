@@ -1,7 +1,6 @@
 import { extractJsonCandidate, trimCharacters } from '@/common/utils/json-content.util';
-import { BadGatewayException } from '@nestjs/common';
-import { apiError } from '@/common/errors';
 import type { OpenRouterUsageReporter } from './ai-usage.service';
+import { requireOpenRouterCompletion } from './openrouter-chat';
 import { UNTRUSTED_CONTENT_INSTRUCTION } from './untrusted-content';
 
 export interface JournalRetagSourceEntry {
@@ -13,10 +12,6 @@ export interface JournalRetagSourceEntry {
 export interface ParsedJournalRetagPlan {
   themes: string[];
   assignments: Array<{ entryId: number; tags: string[] }>;
-}
-
-interface OpenRouterResponse {
-  choices?: Array<{ message?: { content?: string } }>;
 }
 
 const MAX_THEMES = 12;
@@ -94,14 +89,9 @@ export async function requestJournalRetagPlan({
   entries: JournalRetagSourceEntry[];
   onUsage?: OpenRouterUsageReporter;
 }): Promise<ParsedJournalRetagPlan> {
-  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-      'X-Title': 'Thoughty',
-    },
-    body: JSON.stringify({
+  const { rawText } = await requireOpenRouterCompletion(
+    {
+      apiKey,
       model,
       temperature: 0.1,
       messages: [
@@ -127,24 +117,9 @@ export async function requestJournalRetagPlan({
           }),
         },
       ],
-    }),
-  }).catch(() => {
-    throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED');
-  });
-
-  if (!response.ok) {
-    throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED');
-  }
-
-  let data: OpenRouterResponse;
-  try {
-    data = (await response.json()) as OpenRouterResponse;
-  } catch {
-    throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED', 'OpenRouter returned an invalid response');
-  }
-  await onUsage?.(data, model);
-  return parseJournalRetagPlan(
-    data.choices?.[0]?.message?.content ?? '',
-    new Set(entries.map((entry) => entry.id)),
+    },
+    { onUsage },
   );
+
+  return parseJournalRetagPlan(rawText, new Set(entries.map((entry) => entry.id)));
 }

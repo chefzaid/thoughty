@@ -1,6 +1,5 @@
 import { entryInDiaryWhere } from '@/common/entry-diaries';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
-import { apiError } from '@/common/errors';
+import { Injectable, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Entry } from '@/database/entities';
@@ -9,7 +8,7 @@ import { AiModelDefaultsService } from './ai-model-defaults.service';
 import { resolveAiModel } from './ai-model.util';
 import { requestDuplicateGroups } from './duplicate-analysis';
 import { AiUsageService } from './ai-usage.service';
-import { resolveOpenRouterCredential } from './openrouter-credential.util';
+import { requireOpenRouterCredential } from './openrouter-chat';
 import {
   DuplicateEntryScanResponseDto,
   FindDuplicateEntriesDto,
@@ -50,10 +49,7 @@ export class AiDuplicateService {
     if (entries.length < 2) {
       return { ...baseResponse, groups: [] };
     }
-    const credential = await resolveOpenRouterCredential(this.configService, userId);
-    if (!credential) {
-      throw apiError(BadRequestException, 'AI_KEY_NOT_CONFIGURED');
-    }
+    const credential = await requireOpenRouterCredential(this.configService, userId);
 
     const model = await resolveAiModel(
       { configService: this.configService, modelDefaults: this.modelDefaults },

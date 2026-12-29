@@ -1,6 +1,7 @@
 import { BadGatewayException } from '@nestjs/common';
 import { apiError } from '@/common/errors';
 import type { OpenRouterUsageReporter } from './ai-usage.service';
+import { requireOpenRouterCompletion } from './openrouter-chat';
 import { INSPIRATION_INSTRUCTION } from './prompt-instructions';
 
 export interface InspirationTheme {
@@ -14,14 +15,6 @@ interface RequestInspirationOptions {
   themes: InspirationTheme[];
   recentThemes: string[];
   onUsage?: OpenRouterUsageReporter;
-}
-
-interface OpenRouterInspirationResponse {
-  choices?: Array<{
-    message?: {
-      content?: string;
-    };
-  }>;
 }
 
 /** How many entries, newest first, Get Inspired reads the tags of, and how many themes it sends of them. */
@@ -77,36 +70,20 @@ export async function requestInspiration({
   recentThemes,
   onUsage,
 }: RequestInspirationOptions): Promise<string> {
-  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-      'X-Title': 'Thoughty',
-    },
-    body: JSON.stringify({
+  const { rawText } = await requireOpenRouterCompletion(
+    {
+      apiKey,
       model,
       temperature: 0.9,
       messages: [
-        {
-          role: 'system',
-          content: INSPIRATION_INSTRUCTION,
-        },
-        {
-          role: 'user',
-          content: JSON.stringify({ themes, recentThemes }),
-        },
+        { role: 'system', content: INSPIRATION_INSTRUCTION },
+        { role: 'user', content: JSON.stringify({ themes, recentThemes }) },
       ],
-    }),
-  });
+    },
+    { onUsage },
+  );
 
-  if (!response.ok) {
-    throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED');
-  }
-
-  const data = (await response.json()) as OpenRouterInspirationResponse;
-  await onUsage?.(data, model);
-  const question = parseQuestion(data.choices?.[0]?.message?.content ?? '');
+  const question = parseQuestion(rawText);
 
   if (!question) {
     throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED', 'No question received from OpenRouter');

@@ -7,7 +7,7 @@ import { ConfigService } from '@/modules/config';
 import { AiModelDefaultsService } from './ai-model-defaults.service';
 import { resolveAiModel } from './ai-model.util';
 import { AiUsageService } from './ai-usage.service';
-import { resolveOpenRouterCredential } from './openrouter-credential.util';
+import { requireOpenRouterCredential } from './openrouter-chat';
 import { normalizeJournalTheme, requestJournalRetagPlan } from './journal-retagging';
 import type {
   ApplyJournalRetagDto,
@@ -47,10 +47,7 @@ export class AiJournalRetagService {
       return { ...baseResponse, themes: [], entries: [] };
     }
 
-    const credential = await resolveOpenRouterCredential(this.configService, userId);
-    if (!credential) {
-      throw apiError(BadRequestException, 'AI_KEY_NOT_CONFIGURED');
-    }
+    const credential = await requireOpenRouterCredential(this.configService, userId);
     const model = await resolveAiModel(
       { configService: this.configService, modelDefaults: this.modelDefaults },
       userId,

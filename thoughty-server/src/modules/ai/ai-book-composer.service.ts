@@ -1,22 +1,16 @@
-import { BadGatewayException, BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { BadGatewayException, Injectable, Optional } from '@nestjs/common';
 import { apiError } from '@/common/errors';
+import { extractJsonCandidate } from '@/common/utils/json-content.util';
 import { ConfigService } from '@/modules/config';
 import { AiModelDefaultsService } from './ai-model-defaults.service';
 import { resolveAiModel } from './ai-model.util';
 import { AiUsageService } from './ai-usage.service';
+import { requireOpenRouterCompletion, requireOpenRouterCredential } from './openrouter-chat';
 import {
   resolveOpenRouterCredential,
   type ResolvedOpenRouterCredential,
 } from './openrouter-credential.util';
 import { UNTRUSTED_CONTENT_INSTRUCTION, untrustedBlock } from './untrusted-content';
-
-type OpenRouterResponse = {
-  choices?: Array<{
-    message?: {
-      content?: string;
-    };
-  }>;
-};
 
 export type BookWeavingMode = 'strict' | 'creative';
 export interface BookChapterFraming {
@@ -42,7 +36,6 @@ export class AiBookComposerService {
   private static readonly CHAPTER_INPUT_BUDGET = 20000;
   private static readonly FRAMING_INPUT_BUDGET = 20000;
 
-  private readonly openRouterUrl = 'https://openrouter.ai/api/v1/chat/completions';
   constructor(
     private readonly configService: ConfigService,
     private readonly modelDefaults: AiModelDefaultsService,
@@ -68,10 +61,7 @@ export class AiBookComposerService {
     }
 
     const model = await this.getModel(userId);
-    const credential = await resolveOpenRouterCredential(this.configService, userId);
-    if (!credential) {
-      throw apiError(BadRequestException, 'AI_KEY_NOT_CONFIGURED');
-    }
+    const credential = await requireOpenRouterCredential(this.configService, userId);
     const batches = this.batchEntriesByBudget(
       usableEntries,
       AiBookComposerService.CHAPTER_INPUT_BUDGET,
@@ -107,10 +97,7 @@ export class AiBookComposerService {
     }
 
     const model = await this.getModel(userId);
-    const credential = await resolveOpenRouterCredential(this.configService, userId);
-    if (!credential) {
-      throw apiError(BadRequestException, 'AI_KEY_NOT_CONFIGURED');
-    }
+    const credential = await requireOpenRouterCredential(this.configService, userId);
     const title = untrustedBlock('chapter_title', chapterTitle);
     const framing = AiBookComposerService.FRAMING_INPUT_BUDGET - `${title}\n\n${untrustedBlock('journal_entries', '')}`.length;
     const source = untrustedBlock('journal_entries', this.buildFramingSource(usableEntries, framing));
@@ -175,14 +162,13 @@ export class AiBookComposerService {
   }
 
   private parseChapterFraming(content: string): BookChapterFraming {
-    const normalized = content
-      .replace(/^```(?:json)?\s*/i, '')
-      .trimEnd()
-      .replace(/```$/, '')
-      .trim();
+    const candidate = extractJsonCandidate(content, '{');
 
     try {
-      const parsed = JSON.parse(normalized) as Record<string, unknown>;
+      if (!candidate) {
+        throw new Error('Missing chapter framing object');
+      }
+      const parsed = JSON.parse(candidate) as Record<string, unknown>;
       const introduction =
         typeof parsed.introduction === 'string' ? parsed.introduction.trim() : '';
       const summary = typeof parsed.summary === 'string' ? parsed.summary.trim() : '';
@@ -202,31 +188,21 @@ export class AiBookComposerService {
     temperature: number,
     messages: Array<{ role: 'system' | 'user'; content: string }>,
   ): Promise<string> {
-    const response = await fetch(this.openRouterUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${credential.apiKey}`,
-        'Content-Type': 'application/json',
-        'X-Title': 'Thoughty',
+    const { text } = await requireOpenRouterCompletion(
+      { apiKey: credential.apiKey, model, temperature, messages },
+      {
+        onUsage: this.usageService
+          ? (response, resolvedModel) =>
+              this.usageService!.recordResponse(
+                { userId, source: credential.source, task: 'book' },
+                resolvedModel,
+                response,
+              )
+          : undefined,
+        requireNonEmpty: 'No response received from OpenRouter',
       },
-      body: JSON.stringify({
-        model,
-        temperature,
-        messages,
-      }),
-    });
-
-    if (!response.ok) {
-      throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED');
-    }
-
-    const data = (await response.json()) as OpenRouterResponse;
-    await this.usageService?.recordResponse({ userId, source: credential.source, task: 'book' }, model, data);
-    const content = data.choices?.[0]?.message?.content?.trim();
-    if (!content) {
-      throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED', 'No response received from OpenRouter');
-    }
-    return content;
+    );
+    return text;
   }
 
   private async requestChapterComposition(

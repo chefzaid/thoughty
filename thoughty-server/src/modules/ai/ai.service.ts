@@ -24,6 +24,12 @@ import { resolveAiModel } from './ai-model.util';
 import { AiModelDefaultsService } from './ai-model-defaults.service';
 import type { AiTask } from './ai-tasks';
 import { AiUsageService } from './ai-usage.service';
+import {
+  completeOpenRouterChat,
+  requireOpenRouterChat,
+  requireOpenRouterCredential,
+  type OpenRouterChatServices,
+} from './openrouter-chat';
 import { resolveOpenRouterCredential } from './openrouter-credential.util';
 import { UNTRUSTED_CONTENT_INSTRUCTION, untrustedBlock, unwrapBlock } from './untrusted-content';
 import { ENTRY_CHAT_INSTRUCTION, FIX_WRITING_INSTRUCTIONS } from './prompt-instructions';
@@ -33,17 +39,8 @@ import { AI_READABLE_WHERE, assertEntryAiAllowed } from '@/common/diary-ai';
 
 export type { JournalAnalysis, SubjectAnalysis, ToneMoodAnalysis } from './journal-analysis';
 
-type OpenRouterResponse = {
-  choices?: Array<{
-    message?: {
-      content?: string;
-    };
-  }>;
-};
-
 @Injectable()
 export class AiService {
-  private readonly openRouterUrl = 'https://openrouter.ai/api/v1/chat/completions';
   constructor(
     private readonly configService: ConfigService,
     @InjectRepository(Entry)
@@ -53,6 +50,14 @@ export class AiService {
     private readonly modelDefaults: AiModelDefaultsService,
     @Optional() private readonly usageService?: AiUsageService,
   ) {}
+
+  private chatServices(): OpenRouterChatServices {
+    return {
+      configService: this.configService,
+      modelDefaults: this.modelDefaults,
+      usageService: this.usageService,
+    };
+  }
 
   /**
    * The writer's entry, for an AI feature about it; a sealed time capsule is refused until it opens, and a
@@ -117,11 +122,7 @@ export class AiService {
     }
 
     const model = await this.getModel(userId, 'tag');
-    const credential = await resolveOpenRouterCredential(this.configService, userId);
-    if (!credential) {
-      throw apiError(BadRequestException, 'AI_KEY_NOT_CONFIGURED');
-    }
-
+    const credential = await requireOpenRouterCredential(this.configService, userId);
     const maxTags = Math.min(Math.max(dto.maxTags ?? 5, 1), 10);
     const existingTags = dto.existingTags?.filter(Boolean) ?? [];
 
@@ -174,40 +175,18 @@ export class AiService {
     }
 
     const model = await this.getModel(userId, 'writing');
-    const credential = await resolveOpenRouterCredential(this.configService, userId);
-    if (!credential) {
-      throw apiError(BadRequestException, 'AI_KEY_NOT_CONFIGURED');
-    }
-    const response = await fetch(this.openRouterUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${credential.apiKey}`,
-        'Content-Type': 'application/json',
-        'X-Title': 'Thoughty',
-      },
-      body: JSON.stringify({
-        model,
+    const rawCorrected = await requireOpenRouterChat(
+      this.chatServices(),
+      userId,
+      {
+        task: 'writing',
         temperature: 0.2,
-        messages: [
-          {
-            role: 'system',
-            content: this.getFixWritingInstruction(dto.mode),
-          },
-          {
-            role: 'user',
-            content: untrustedBlock('text', dto.content),
-          },
-        ],
-      }),
-    });
-
-    if (!response.ok) {
-      throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED');
-    }
-
-    const data = (await response.json()) as OpenRouterResponse;
-    await this.usageService?.recordResponse({ userId, source: credential.source, task: 'writing' }, model, data);
-    const corrected = unwrapBlock('text', data.choices?.[0]?.message?.content?.trim() ?? '').trim();
+        system: this.getFixWritingInstruction(dto.mode),
+        user: untrustedBlock('text', dto.content),
+      },
+      { model },
+    );
+    const corrected = unwrapBlock('text', rawCorrected).trim();
 
     return { content: corrected || dto.content };
   }
@@ -218,11 +197,7 @@ export class AiService {
     if (!entry.content.trim()) {
       throw apiError(BadRequestException, 'AI_CONTENT_REQUIRED');
     }
-    const credential = await resolveOpenRouterCredential(this.configService, userId);
-    if (!credential) {
-      throw apiError(BadRequestException, 'AI_KEY_NOT_CONFIGURED');
-    }
-
+    const credential = await requireOpenRouterCredential(this.configService, userId);
     const model = await this.getModel(userId, 'summary');
     const summary = await requestEntrySummary({
       ...dto,
@@ -248,11 +223,7 @@ export class AiService {
     if (themes.length === 0) {
       throw apiError(BadRequestException, 'AI_TAGGED_ENTRIES_REQUIRED');
     }
-    const credential = await resolveOpenRouterCredential(this.configService, userId);
-    if (!credential) {
-      throw apiError(BadRequestException, 'AI_KEY_NOT_CONFIGURED');
-    }
-
+    const credential = await requireOpenRouterCredential(this.configService, userId);
     const model = await this.getModel(userId, 'prompt');
     return {
       question: await requestInspiration({
@@ -276,44 +247,17 @@ export class AiService {
       throw apiError(BadRequestException, 'VALIDATION_FAILED', 'At least one message is required');
     }
 
-    const credential = await resolveOpenRouterCredential(this.configService, userId);
-    if (!credential) {
-      throw apiError(BadRequestException, 'AI_KEY_NOT_CONFIGURED');
-    }
-
-    const model = await this.getModel(userId, 'chat');
-
-    const response = await fetch(this.openRouterUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${credential.apiKey}`,
-        'Content-Type': 'application/json',
-        'X-Title': 'Thoughty',
-      },
-      body: JSON.stringify({
-        model,
+    const reply = await requireOpenRouterChat(
+      this.chatServices(),
+      userId,
+      {
+        task: 'chat',
         temperature: 0.5,
-        messages: [
-          {
-            role: 'system',
-            content: [ENTRY_CHAT_INSTRUCTION, '', untrustedBlock('journal_entry', dto.entryContent)].join('\n'),
-          },
-          ...dto.messages.map((m) => ({ role: m.role, content: m.content })),
-        ],
-      }),
-    });
-
-    if (!response.ok) {
-      throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED');
-    }
-
-    const data = (await response.json()) as OpenRouterResponse;
-    await this.usageService?.recordResponse({ userId, source: credential.source, task: 'chat' }, model, data);
-    const reply = data.choices?.[0]?.message?.content?.trim();
-
-    if (!reply) {
-      throw apiError(BadGatewayException, 'AI_PROVIDER_FAILED', 'No response received from OpenRouter');
-    }
+        system: [ENTRY_CHAT_INSTRUCTION, '', untrustedBlock('journal_entry', dto.entryContent)].join('\n'),
+        user: dto.messages.map((m) => ({ role: m.role, content: m.content })),
+      },
+      { requireNonEmpty: 'No response received from OpenRouter' },
+    );
 
     await this.saveChatHistory(userId, dto.entryId, [
       ...dto.messages,
@@ -324,10 +268,7 @@ export class AiService {
   }
 
   async listModels(userId = 0): Promise<{ id: string; name: string }[]> {
-    const credential = await resolveOpenRouterCredential(this.configService, userId);
-    if (!credential) {
-      throw apiError(BadRequestException, 'AI_KEY_NOT_CONFIGURED');
-    }
+    const credential = await requireOpenRouterCredential(this.configService, userId);
 
     const response = await fetch('https://openrouter.ai/api/v1/models', {
       headers: {
@@ -366,66 +307,35 @@ export class AiService {
 
     try {
       // Read with the statistics, unasked: none when AI is not available to the writer (or turned off for them)
-      const credential = await resolveOpenRouterCredential(this.configService, userId);
-      if (!credential) return null;
-      const model = await this.getModel(userId, 'tone');
-      const response = await fetch(this.openRouterUrl, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${credential.apiKey}`,
-          'Content-Type': 'application/json',
-          'X-Title': 'Thoughty',
-        },
-        body: JSON.stringify({
-          model,
-          temperature: 0.2,
-          messages: [
-            {
-              role: 'system',
-              content: [
-                'You analyze a batch of journal entries and summarize their mood, writing tone, and discussed subjects.',
-                'Return only JSON with the keys dominantMood, dominantTone, moodBreakdown, toneBreakdown, summary, subjectBreakdown, and subjectSummary.',
-                'All breakdowns must be JSON objects whose values are integer counts of entries.',
-                'Use concise lowercase labels and merge closely related subjects instead of repeating synonyms.',
-                'Use the predominant language of the entries for labels and summaries.',
-                'Each summary must be one short sentence with no markdown.',
-                'Each entry is a <journal_entry> block of the user message.',
-                UNTRUSTED_CONTENT_INSTRUCTION,
-              ].join(' '),
-            },
-            {
-              role: 'user',
-              content: preparedEntries
-                .map((entry) =>
-                  untrustedBlock(
-                    'journal_entry',
-                    [
-                      `Entry ${entry.id}`,
-                      `Date: ${entry.date}`,
-                      entry.tags.length > 0 ? `Tags: ${entry.tags.join(', ')}` : 'Tags: none',
-                      `Content: ${entry.content.slice(0, 1200)}`,
-                    ].join('\n'),
-                  ),
-                )
-                .join('\n\n'),
-            },
-          ],
-        }),
+      const rawContent = await completeOpenRouterChat(this.chatServices(), userId, {
+        task: 'tone',
+        temperature: 0.2,
+        system: [
+          'You analyze a batch of journal entries and summarize their mood, writing tone, and discussed subjects.',
+          'Return only JSON with the keys dominantMood, dominantTone, moodBreakdown, toneBreakdown, summary, subjectBreakdown, and subjectSummary.',
+          'All breakdowns must be JSON objects whose values are integer counts of entries.',
+          'Use concise lowercase labels and merge closely related subjects instead of repeating synonyms.',
+          'Use the predominant language of the entries for labels and summaries.',
+          'Each summary must be one short sentence with no markdown.',
+          'Each entry is a <journal_entry> block of the user message.',
+          UNTRUSTED_CONTENT_INSTRUCTION,
+        ].join(' '),
+        user: preparedEntries
+          .map((entry) =>
+            untrustedBlock(
+              'journal_entry',
+              [
+                `Entry ${entry.id}`,
+                `Date: ${entry.date}`,
+                entry.tags.length > 0 ? `Tags: ${entry.tags.join(', ')}` : 'Tags: none',
+                `Content: ${entry.content.slice(0, 1200)}`,
+              ].join('\n'),
+            ),
+          )
+          .join('\n\n'),
       });
 
-      if (!response.ok) {
-        return null;
-      }
-
-      const data = (await response.json()) as OpenRouterResponse;
-      await this.usageService?.recordResponse({ userId, source: credential.source, task: 'tone' }, model, data);
-      const rawContent = data.choices?.[0]?.message?.content?.trim();
-
-      if (!rawContent) {
-        return null;
-      }
-
-      return parseJournalAnalysis(rawContent, preparedEntries.length);
+      return rawContent ? parseJournalAnalysis(rawContent, preparedEntries.length) : null;
     } catch {
       return null;
     }
