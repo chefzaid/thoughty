@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../contexts/AuthContext';
@@ -8,6 +8,7 @@ import { useAppQuickCapture } from './useAppQuickCapture';
 import { useAppRouteState } from './useAppRouteState';
 import { useAppShellEffects } from './useAppShellEffects';
 import { useAppShellRouting } from './useAppShellRouting';
+import { useAppTagActions } from './useAppTagActions';
 import { useDeleteUndo } from './useDeleteUndo';
 import { useEntryNavigation } from './useEntryNavigation';
 import { useTransientMessage } from './useTransientMessage';
@@ -25,7 +26,6 @@ import {
 import { useReportedConfigUpdate } from './useConfigState';
 import type { VisitorPreferences } from './useVisitorPreferences';
 import { buildBookConverterRoute } from '../utils/appRouting';
-import { parseTagMetadata, serializeTagMetadata } from '../utils/tagMetadata';
 import {
   buildAuthenticatedLayoutProps,
   buildAuthenticatedRoutesProps,
@@ -318,44 +318,21 @@ export function useAppShellModel(): AppShellModel {
     return aiService.findDuplicateEntries(diaryId);
   }, [aiService]);
 
-  const tagMetadata = useMemo(() => parseTagMetadata(config.tagMetadata), [config.tagMetadata]);
-  const serializedTagMetadata = useMemo(() => serializeTagMetadata(tagMetadata), [tagMetadata]);
-
-  const handleRenameTag = useCallback(async (currentTag: string, nextTag: string) => {
-    const result = await entriesState.entriesService.renameTag(currentTag, nextTag);
-    if (!result?.success) {
-      return false;
-    }
-
-    entryFormState.setTags((previousTags) => [...new Set(previousTags.map((tag) => (tag === currentTag ? nextTag : tag)))]);
-    entryEditState.setEditTags((previousTags) => [...new Set(previousTags.map((tag) => (tag === currentTag ? nextTag : tag)))]);
-    entriesState.setFilterTags((previousTags) => [...new Set(previousTags.map((tag) => (tag === currentTag ? nextTag : tag)))]);
-
-    entriesState.fetchEntries();
-    fetchProfileStats();
-    return true;
-  }, [entriesState, entryEditState, entryFormState, fetchProfileStats]);
-
-  const handleDeleteTag = useCallback(async (tag: string) => {
-    const result = await entriesState.entriesService.deleteTag(tag);
-    if (!result?.success) {
-      return false;
-    }
-
-    const withoutTag = (previousTags: string[]) => previousTags.filter((current) => current !== tag);
-    entryFormState.setTags(withoutTag);
-    entryEditState.setEditTags(withoutTag);
-    entriesState.setFilterTags(withoutTag);
-
-    entriesState.fetchEntries();
-    fetchProfileStats();
-    return true;
-  }, [entriesState, entryEditState, entryFormState, fetchProfileStats]);
-
-  const handleLoadTagUsage = useCallback(
-    () => entriesState.entriesService.fetchTagUsage(),
-    [entriesState.entriesService],
-  );
+  const {
+    tagMetadata,
+    serializedTagMetadata,
+    handleRenameTag,
+    handleDeleteTag,
+    handleLoadTagUsage,
+  } = useAppTagActions({
+    rawTagMetadata: config.tagMetadata,
+    entriesService: entriesState.entriesService,
+    setComposerTags: entryFormState.setTags,
+    setEditTags: entryEditState.setEditTags,
+    setFilterTags: entriesState.setFilterTags,
+    fetchEntries: entriesState.fetchEntries,
+    fetchProfileStats,
+  });
 
   useAppShellEffects({
     allTags: entriesState.allTags,

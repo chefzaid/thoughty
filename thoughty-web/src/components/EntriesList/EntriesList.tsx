@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState as useLocalState, type Dispatch, type KeyboardEvent, type PointerEvent, type ReactNode, type SetStateAction } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { isOtherMembersEntry } from '../SharedDiaries/sharedEntries';
 import 'react-datepicker/dist/react-datepicker.css';
 import { useSpeech, type SpeechEntry } from '../../hooks/useSpeech';
@@ -14,6 +14,7 @@ import type { BulkAction, BulkActionOptions } from './BulkActionBar';
 import EntriesListToolbar from './EntriesListToolbar';
 import { formatEntryDay } from '../ShareLinks/shareLinkText';
 import { EditForm, EntryReorderControls } from './EntriesList.helpers';
+import { useEntryListReorder } from './useEntryListReorder';
 import {
     extractDate,
     getEntryCardStyle,
@@ -167,74 +168,15 @@ function EntriesList({
     t,
     ...cardActions
 }: Readonly<EntriesListProps>) {
-    const [dragEntryId, setDragEntryId] = useLocalState<number | null>(null);
-    const [dragDate, setDragDate] = useLocalState<string | null>(null);
-    const [dragOverId, setDragOverId] = useLocalState<number | null>(null);
-
-    const handleDragStart = useCallback((event: PointerEvent, entryId: number, date: string) => {
-        if (event.pointerType === 'mouse' && event.button !== 0) {
-            return;
-        }
-
-        event.preventDefault();
-        setDragEntryId(entryId);
-        setDragDate(date);
-        setDragOverId(entryId);
-    }, [setDragDate, setDragEntryId, setDragOverId]);
-
-    const handleDragOver = useCallback((entryId: number) => {
-        setDragOverId(entryId);
-    }, [setDragOverId]);
-
-    const handleDragEnd = useCallback(() => {
-        setDragEntryId(null);
-        setDragDate(null);
-        setDragOverId(null);
-    }, [setDragDate, setDragEntryId, setDragOverId]);
-
-    const applyReorder = useCallback((date: string, targetEntryId: number) => {
-        const fromId = dragEntryId;
-        const toId = targetEntryId;
-        if (fromId == null || toId == null || fromId === toId || !onReorderEntries) {
-            handleDragEnd();
-            return;
-        }
-
-        // Entries with a time follow it, so only the others are reordered among themselves
-        const dayEntries = (groupedEntries[date] ?? []).filter(isManuallyOrdered);
-        const ids = dayEntries.map((entry) => entry.id);
-        const fromIdx = ids.indexOf(fromId);
-        const toIdx = ids.indexOf(toId);
-        if (fromIdx === -1 || toIdx === -1) {
-            handleDragEnd();
-            return;
-        }
-
-        ids.splice(fromIdx, 1);
-        ids.splice(toIdx, 0, fromId);
-        onReorderEntries(date, ids);
-        handleDragEnd();
-    }, [dragEntryId, groupedEntries, onReorderEntries, handleDragEnd]);
-
-    const handleDropKeyDown = useCallback((event: KeyboardEvent, date: string, targetEntryId: number) => {
-        if ((event.key === 'Enter' || event.key === ' ') && dragEntryId != null) {
-            event.preventDefault();
-            applyReorder(date, targetEntryId);
-        }
-    }, [applyReorder, dragEntryId]);
-
-    useEffect(() => {
-        if (dragEntryId == null) {
-            return undefined;
-        }
-
-        const handlePointerUp = (): void => {
-            handleDragEnd();
-        };
-
-        globalThis.addEventListener('pointerup', handlePointerUp);
-        return () => globalThis.removeEventListener('pointerup', handlePointerUp);
-    }, [dragEntryId, handleDragEnd]);
+    const {
+        dragEntryId,
+        dragDate,
+        dragOverId,
+        handleDragStart,
+        handleDragOver,
+        applyReorder,
+        handleDropKeyDown,
+    } = useEntryListReorder({ groupedEntries, onReorderEntries });
 
     const { speaking, activeEntryId, speakEntry, speakFromEntry, stop } = useSpeech({
         language: config.language || 'en',
