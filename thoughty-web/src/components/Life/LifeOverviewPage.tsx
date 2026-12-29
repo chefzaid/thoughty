@@ -16,6 +16,7 @@ import LifeScales from './LifeScales';
 import LifeExportSection from './LifeExportSection';
 import LifeSetup from './LifeSetup';
 import LifeSetupNotice from './LifeSetupNotice';
+import LifeUpcomingSection from './LifeUpcomingSection';
 import type { LifeSetupLocationState } from './LifeSetupPage';
 import { useDragOrder } from './useDragOrder';
 import { useLifeActions, useLifeAreas } from './useLife';
@@ -179,6 +180,8 @@ function LifeOverviewPage({ theme = 'dark', language: rawLanguage, t }: LifePage
         </>
       )}
       {areas.isSuccess && all.length > 0 && active.length === 0 && form !== 'add' && <p className="life-empty">{t('lifeAreasEmpty')}</p>}
+
+      {active.length > 0 && <LifeUpcomingSection language={language} onReport={report} t={t} />}
 
       {active.length > 0 && (
         <section aria-labelledby="life-areas-title">

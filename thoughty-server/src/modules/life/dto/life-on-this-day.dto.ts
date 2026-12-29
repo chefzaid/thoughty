@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional } from 'class-validator';
 import { WritersDay } from '@/common/validation';
-import { LIFE_ON_THIS_DAY_ITEMS, LIFE_ON_THIS_DAY_TYPES, LIFE_ON_THIS_DAY_VALUES, LIFE_ON_THIS_DAY_YEARS } from '../life-on-this-day';
+import { LIFE_ON_THIS_DAY_ITEMS, LIFE_ON_THIS_DAY_TYPES, LIFE_ON_THIS_DAY_VALUES, LIFE_ON_THIS_DAY_YEARS, LIFE_UPCOMING_DAYS, LIFE_UPCOMING_ITEMS } from '../life-on-this-day';
 import { LifeMetricLabelDto } from './life-metrics.dto';
 
 /** `GET /api/life/on-this-day`: the writer's day. */
@@ -91,6 +91,39 @@ export class LifeOnThisDayValueDto {
   value!: number;
 }
 
+/** A planned log item (such as an appointment or check-up) coming up within the next 30 days. */
+export class LifeUpcomingItemDto {
+  @ApiProperty({ example: 142 })
+  itemId!: number;
+
+  @ApiProperty({ example: 'Annual dental check-up' })
+  title!: string;
+
+  @ApiProperty({ example: 8 })
+  logId!: number;
+
+  @ApiProperty({ example: 'Appointments' })
+  logName!: string;
+
+  @ApiProperty({ type: String, nullable: true, example: '🩺' })
+  logIcon!: string | null;
+
+  @ApiProperty({ example: 2 })
+  areaId!: number;
+
+  @ApiProperty({ example: 'Health' })
+  areaName!: string;
+
+  @ApiProperty({ example: '2026-12-15', description: 'The scheduled day' })
+  occurredOn!: string;
+
+  @ApiProperty({ type: String, nullable: true, example: null, description: 'Its last day, for one that lasts' })
+  endedOn!: string | null;
+
+  @ApiProperty({ example: 5, minimum: 0, description: 'Whole calendar days from the writer’s day (0 for today)' })
+  daysUntil!: number;
+}
+
 export class LifeOnThisDayResponseDto {
   @ApiProperty({
     type: () => [LifeOnThisDayItemDto],
@@ -103,4 +136,10 @@ export class LifeOnThisDayResponseDto {
     description: `Values of daily ratings, numbers, durations, yes or no and choices, in metrics and areas still tracked, on the month and day up to ${LIFE_ON_THIS_DAY_YEARS} years back; the most recent first, ${LIFE_ON_THIS_DAY_VALUES} at most`,
   })
   values!: LifeOnThisDayValueDto[];
+
+  @ApiProperty({
+    type: () => [LifeUpcomingItemDto],
+    description: `Planned log items (appointments, check-ups and plans) scheduled within the next ${LIFE_UPCOMING_DAYS} days, soonest first, ${LIFE_UPCOMING_ITEMS} at most`,
+  })
+  upcoming!: LifeUpcomingItemDto[];
 }

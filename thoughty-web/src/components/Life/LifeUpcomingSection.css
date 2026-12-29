@@ -1,0 +1,78 @@
+.life-upcoming-section {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.75rem;
+  background: var(--life-surface);
+}
+
+.life-upcoming-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.life-upcoming-list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life-upcoming-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--life-border);
+  border-radius: 0.5rem;
+  background: var(--life-input);
+}
+
+.life-upcoming-main {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.life-upcoming-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.life-upcoming-link:hover,
+.life-upcoming-link:focus-visible {
+  text-decoration: underline;
+}
+
+.life-upcoming-meta {
+  color: var(--life-muted);
+  font-size: 0.84rem;
+}
+
+.life-upcoming-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.life-upcoming-badge {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--life-border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.life-upcoming-badge--today {
+  border-color: var(--life-accent);
+  font-weight: 600;
+}

@@ -9,6 +9,7 @@ import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { Language } from '../../utils/translations';
 import { lifeCellHint, lifeCellText, lifeWords } from '../Life/lifeCells';
 import { formatLifeDay } from '../Life/lifeDates';
+import { upcomingCountdownText } from '../Life/lifeUpcoming';
 import { unitText } from '../Life/lifeMetricSummary';
 import { lifeLoaded } from '../Life/lifeQueryUtils';
 import { lifeNumberFormat } from '../Life/lifeValues';
@@ -57,45 +58,70 @@ function LifeOnThisDaySection({ language, onOpenArea, t }: LifeOnThisDaySectionP
   });
   const items = found.data?.items ?? [];
   const values = found.data?.values ?? [];
-  if (items.length === 0 && values.length === 0) return null;
+  const upcoming = found.data?.upcoming ?? [];
+  if (items.length === 0 && values.length === 0 && upcoming.length === 0) return null;
   const years = [...new Set([...items, ...values].map((each) => each.yearsAgo))].sort((left, right) => left - right);
 
   return (
-    <div className="highlight-section on-this-day life-on-this-day">
-      <h3 className="section-title">
-        <span className="codicon codicon-history" aria-hidden="true" />
-        {t('lifeOnThisDayTitle')}
-      </h3>
-      <div className="on-this-day-entries">
-        {years.map((yearsAgo) => (
-          <div key={yearsAgo} className="year-group">
-            <div className="year-badge">{pluralPhrase(t, 'yearsAgo', yearsAgo, language)}</div>
-            <ul className="life-on-this-day-items">
-              {items.filter((item) => item.yearsAgo === yearsAgo).map((item) => (
-                <li key={item.itemId}>
-                  <Link to={getLifeAreaPath(item.areaId)} onClick={onOpenArea} className="life-on-this-day-item">
-                    <span className="life-on-this-day-title privacy-text">{item.title}</span>
-                    <span className="life-on-this-day-meta">
-                      {[item.logIcon, item.logName].filter(Boolean).join(' ')} · {daysText(item, language, t)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-              {values.filter((value) => value.yearsAgo === yearsAgo).map((value) => (
-                <li key={`value-${value.metricId}`}>
-                  <Link to={getLifeAreaPath(value.areaId)} onClick={onOpenArea} className="life-on-this-day-item">
-                    <span className="life-on-this-day-title">
-                      {value.metricName} <span className="privacy-text">{valueText(value, language, t)}</span>
-                    </span>
-                    <span className="life-on-this-day-meta">{[value.areaIcon, value.areaName].filter(Boolean).join(' ')} · {t('lifeOnThisDayValues')}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+    <>
+      {upcoming.length > 0 && (
+        <div className="highlight-section on-this-day life-on-this-day">
+          <h3 className="section-title">
+            <span className="codicon codicon-calendar" aria-hidden="true" />
+            {t('lifeUpcomingTitle')}
+          </h3>
+          <ul className="life-on-this-day-items">
+            {upcoming.map((item) => (
+              <li key={item.itemId}>
+                <Link to={getLifeAreaPath(item.areaId)} onClick={onOpenArea} className="life-on-this-day-item">
+                  <span className="life-on-this-day-title privacy-text">{item.title}</span>
+                  <span className="life-on-this-day-meta">
+                    {upcomingCountdownText(item.daysUntil, t)} · {[item.logIcon, item.logName].filter(Boolean).join(' ')} · {formatLifeDay(item.occurredOn, language)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {years.length > 0 && (
+        <div className="highlight-section on-this-day life-on-this-day">
+          <h3 className="section-title">
+            <span className="codicon codicon-history" aria-hidden="true" />
+            {t('lifeOnThisDayTitle')}
+          </h3>
+          <div className="on-this-day-entries">
+            {years.map((yearsAgo) => (
+              <div key={yearsAgo} className="year-group">
+                <div className="year-badge">{pluralPhrase(t, 'yearsAgo', yearsAgo, language)}</div>
+                <ul className="life-on-this-day-items">
+                  {items.filter((item) => item.yearsAgo === yearsAgo).map((item) => (
+                    <li key={item.itemId}>
+                      <Link to={getLifeAreaPath(item.areaId)} onClick={onOpenArea} className="life-on-this-day-item">
+                        <span className="life-on-this-day-title privacy-text">{item.title}</span>
+                        <span className="life-on-this-day-meta">
+                          {[item.logIcon, item.logName].filter(Boolean).join(' ')} · {daysText(item, language, t)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                  {values.filter((value) => value.yearsAgo === yearsAgo).map((value) => (
+                    <li key={`value-${value.metricId}`}>
+                      <Link to={getLifeAreaPath(value.areaId)} onClick={onOpenArea} className="life-on-this-day-item">
+                        <span className="life-on-this-day-title">
+                          {value.metricName} <span className="privacy-text">{valueText(value, language, t)}</span>
+                        </span>
+                        <span className="life-on-this-day-meta">{[value.areaIcon, value.areaName].filter(Boolean).join(' ')} · {t('lifeOnThisDayValues')}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 }
 

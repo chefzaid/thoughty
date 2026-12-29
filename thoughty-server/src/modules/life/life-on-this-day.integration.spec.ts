@@ -116,4 +116,19 @@ describePostgres('PostgreSQL Life ERP on this day', () => {
     expect(values[1]).toMatchObject({ type: 'duration', unit: 'hours', minValue: null });
     expect((await onThisDay.items(otherId, '2026-12-10')).values).toEqual([]);
   });
+
+  it('lists upcoming planned appointments and check-ups within 30 days, soonest first', async () => {
+    const appointments = await logIn(writerId, 'Appointments');
+    await item(appointments.logId, 'Dentist check-up', '2026-12-10', null, 'planned');
+    await item(appointments.logId, 'Eye exam', '2026-12-20', null, 'planned');
+    await item(appointments.logId, 'Too far away', '2027-02-01', null, 'planned');
+    await item(appointments.logId, 'Past appointment', '2026-12-09', null, 'planned');
+    await item(appointments.logId, 'Already done', '2026-12-12', null, 'done');
+
+    const { upcoming } = await onThisDay.items(writerId, '2026-12-10');
+    expect(upcoming.map(({ title, occurredOn, daysUntil }) => [title, occurredOn, daysUntil])).toEqual([
+      ['Dentist check-up', '2026-12-10', 0],
+      ['Eye exam', '2026-12-20', 10],
+    ]);
+  });
 });

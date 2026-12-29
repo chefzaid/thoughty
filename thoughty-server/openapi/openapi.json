@@ -15276,6 +15276,20 @@
                       ],
                       "value": 4
                     }
+                  ],
+                  "upcoming": [
+                    {
+                      "itemId": 142,
+                      "title": "Annual dental check-up",
+                      "logId": 8,
+                      "logName": "Appointments",
+                      "logIcon": "🩺",
+                      "areaId": 2,
+                      "areaName": "Health",
+                      "occurredOn": "2026-12-15",
+                      "endedOn": null,
+                      "daysUntil": 5
+                    }
                   ]
                 }
               }
@@ -48959,6 +48973,81 @@
           "value": 4
         }
       },
+      "LifeUpcomingItemDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "number",
+            "example": 142
+          },
+          "title": {
+            "type": "string",
+            "example": "Annual dental check-up"
+          },
+          "logId": {
+            "type": "number",
+            "example": 8
+          },
+          "logName": {
+            "type": "string",
+            "example": "Appointments"
+          },
+          "logIcon": {
+            "type": "string",
+            "nullable": true,
+            "example": "🩺"
+          },
+          "areaId": {
+            "type": "number",
+            "example": 2
+          },
+          "areaName": {
+            "type": "string",
+            "example": "Health"
+          },
+          "occurredOn": {
+            "type": "string",
+            "example": "2026-12-15",
+            "description": "The scheduled day"
+          },
+          "endedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Its last day, for one that lasts"
+          },
+          "daysUntil": {
+            "type": "number",
+            "example": 5,
+            "minimum": 0,
+            "description": "Whole calendar days from the writer’s day (0 for today)"
+          }
+        },
+        "required": [
+          "itemId",
+          "title",
+          "logId",
+          "logName",
+          "logIcon",
+          "areaId",
+          "areaName",
+          "occurredOn",
+          "endedOn",
+          "daysUntil"
+        ],
+        "example": {
+          "itemId": 142,
+          "title": "Annual dental check-up",
+          "logId": 8,
+          "logName": "Appointments",
+          "logIcon": "🩺",
+          "areaId": 2,
+          "areaName": "Health",
+          "occurredOn": "2026-12-15",
+          "endedOn": null,
+          "daysUntil": 5
+        }
+      },
       "LifeOnThisDayResponseDto": {
         "type": "object",
         "properties": {
@@ -48975,11 +49064,19 @@
             "items": {
               "$ref": "#/components/schemas/LifeOnThisDayValueDto"
             }
+          },
+          "upcoming": {
+            "description": "Planned log items (appointments, check-ups and plans) scheduled within the next 30 days, soonest first, 10 at most",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifeUpcomingItemDto"
+            }
           }
         },
         "required": [
           "items",
-          "values"
+          "values",
+          "upcoming"
         ],
         "example": {
           "items": [
@@ -49016,6 +49113,20 @@
                 }
               ],
               "value": 4
+            }
+          ],
+          "upcoming": [
+            {
+              "itemId": 142,
+              "title": "Annual dental check-up",
+              "logId": 8,
+              "logName": "Appointments",
+              "logIcon": "🩺",
+              "areaId": 2,
+              "areaName": "Health",
+              "occurredOn": "2026-12-15",
+              "endedOn": null,
+              "daysUntil": 5
             }
           ]
         }

@@ -3,9 +3,12 @@ import type { MockLifeState } from './mockApp.routes.life';
 
 type LifeOnThisDayItem = components['schemas']['LifeOnThisDayItemDto'];
 type LifeOnThisDayValue = components['schemas']['LifeOnThisDayValueDto'];
+type LifeUpcomingItem = components['schemas']['LifeUpcomingItemDto'];
 
 const MOCK_ON_THIS_DAY_ITEMS = 10;
 const MOCK_ON_THIS_DAY_VALUES = 12;
+const MOCK_UPCOMING_ITEMS = 10;
+const MOCK_UPCOMING_DAYS = 30;
 const VALUE_TYPES = new Set(['rating', 'number', 'duration', 'boolean', 'choice']);
 
 /** A day moved on by whole years, 29 February on the 28th in a year without one, as PostgreSQL's date arithmetic does. */
@@ -18,9 +21,10 @@ function plusYears(day: string, years: number): string {
 
 /**
  * `GET /api/life/on-this-day` as the API answers it: the items done or under way, in logs and areas still tracked, whose
- * days moved on by the fewest whole years (from their last year, then their first) hold `today`, the most recent first.
+ * days moved on by the fewest whole years (from their last year, then their first) hold `today`, the most recent first,
+ * plus upcoming planned items (appointments, check-ups) within the next 30 days.
  */
-export function mockLifeOnThisDay(life: MockLifeState, today: string): { items: LifeOnThisDayItem[]; values: LifeOnThisDayValue[] } {
+export function mockLifeOnThisDay(life: MockLifeState, today: string): { items: LifeOnThisDayItem[]; values: LifeOnThisDayValue[]; upcoming: LifeUpcomingItem[] } {
   const year = Number(today.slice(0, 4));
   const items = life.logItems.flatMap((item) => {
     const log = life.logs.find((each) => each.id === item.logId);
@@ -36,7 +40,24 @@ export function mockLifeOnThisDay(life: MockLifeState, today: string): { items: 
     return [{ yearsAgo, day, itemId: item.id, title: item.title, logId: log.id, logName: log.name, logIcon: log.icon ?? null, areaId: area.id, occurredOn: first, endedOn: item.endedOn ?? null }];
   });
   items.sort((left, right) => left.yearsAgo - right.yearsAgo || right.occurredOn.localeCompare(left.occurredOn) || left.itemId - right.itemId);
-  return { items: items.slice(0, MOCK_ON_THIS_DAY_ITEMS), values: pastValues(life, today) };
+  return { items: items.slice(0, MOCK_ON_THIS_DAY_ITEMS), values: pastValues(life, today), upcoming: upcomingItems(life, today) };
+}
+
+function upcomingItems(life: MockLifeState, today: string): LifeUpcomingItem[] {
+  const todayMs = Date.parse(`${today}T00:00:00Z`);
+  const found = life.logItems.flatMap((item) => {
+    const log = life.logs.find((each) => each.id === item.logId);
+    const area = log && life.areas.find((each) => each.id === log.areaId);
+    if (!log || !area || log.archived || area.archived || item.status !== 'planned' || !item.occurredOn) return [];
+    const daysUntil = Math.round((Date.parse(`${item.occurredOn}T00:00:00Z`) - todayMs) / (24 * 60 * 60 * 1000));
+    if (daysUntil < 0 || daysUntil > MOCK_UPCOMING_DAYS) return [];
+    return [{
+      itemId: item.id, title: item.title, logId: log.id, logName: log.name, logIcon: log.icon ?? null,
+      areaId: area.id, areaName: area.name, occurredOn: item.occurredOn, endedOn: item.endedOn ?? null, daysUntil,
+    }];
+  });
+  found.sort((left, right) => left.occurredOn.localeCompare(right.occurredOn) || left.itemId - right.itemId);
+  return found.slice(0, MOCK_UPCOMING_ITEMS);
 }
 
 /** The daily values read as one number on `today`'s month and day up to 50 years back, the most recent first. */

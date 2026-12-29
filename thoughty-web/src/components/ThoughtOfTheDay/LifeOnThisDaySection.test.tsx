@@ -86,6 +86,24 @@ describe('LifeOnThisDaySection', () => {
     expect(await screen.findByRole('link', { name: /^Mood/ })).toHaveTextContent('Mood 3/5Life · What you recorded');
   });
 
+  it('shows upcoming planned appointments and check-ups with countdowns in Highlights', async () => {
+    service.items.mockResolvedValue({
+      data: {
+        items: [],
+        values: [],
+        upcoming: [
+          { itemId: 40, title: 'Dentist check-up', logId: 8, logName: 'Appointments', logIcon: '🩺', areaId: 2, areaName: 'Health', occurredOn: '2026-12-11', endedOn: null, daysUntil: 1 },
+        ],
+      },
+      error: null,
+    });
+    renderSection();
+    expect(await screen.findByRole('heading', { level: 3, name: 'Upcoming appointments & plans' })).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: /^Dentist check-up/ });
+    expect(link).toHaveAttribute('href', '/life/2');
+    expect(link).toHaveTextContent('Tomorrow · 🩺 Appointments · December 11, 2026');
+  });
+
   it('shows nothing without an item, or when they cannot be read', async () => {
     service.items.mockResolvedValue({ data: { items: [] }, error: null });
     const { container, unmount } = renderSection();

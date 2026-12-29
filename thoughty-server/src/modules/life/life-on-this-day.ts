@@ -117,3 +117,48 @@ const numberOrNull = (value: string | null) => (value === null ? null : Number(v
 /** The rows as the API answers them: the years, range and value as numbers. */
 export const toLifeOnThisDayValues = (rows: readonly LifeOnThisDayValueRow[]): LifeOnThisDayValue[] =>
   rows.map((row) => ({ ...row, yearsAgo: Number(row.yearsAgo), minValue: numberOrNull(row.minValue), maxValue: numberOrNull(row.maxValue), value: Number(row.value) }));
+
+/** The most upcoming planned items (appointments, check-ups, plans) shown as reminders. */
+export const LIFE_UPCOMING_ITEMS = 10;
+/** How many days ahead upcoming planned items are reminded of, inclusive of today. */
+export const LIFE_UPCOMING_DAYS = 30;
+
+export interface LifeUpcomingItemRow {
+  itemId: number;
+  title: string;
+  logId: number;
+  logName: string;
+  logIcon: string | null;
+  areaId: number;
+  areaName: string;
+  occurredOn: string;
+  endedOn: string | null;
+  daysUntil: number | string;
+}
+
+export interface LifeUpcomingItem extends Omit<LifeUpcomingItemRow, 'daysUntil'> {
+  daysUntil: number;
+}
+
+/**
+ * Planned log items (such as appointments and check-ups) scheduled between `$2` (today) and `$2 + $3` days ahead,
+ * in logs and areas still tracked, soonest first, at most `$4`.
+ */
+export const LIFE_UPCOMING_ITEMS_SQL = `
+  SELECT i.id AS "itemId", i.title, l.id AS "logId", l.name AS "logName", l.icon AS "logIcon",
+         a.id AS "areaId", a.name AS "areaName",
+         to_char(i.occurred_on, 'YYYY-MM-DD') AS "occurredOn",
+         to_char(i.ended_on, 'YYYY-MM-DD') AS "endedOn",
+         (i.occurred_on - $2::date)::int AS "daysUntil"
+    FROM life_log_items i
+    JOIN life_logs l ON l.id = i.log_id AND l.archived_at IS NULL
+    JOIN life_areas a ON a.id = l.area_id AND a.user_id = $1 AND a.archived_at IS NULL
+   WHERE i.status = 'planned'
+     AND i.occurred_on IS NOT NULL
+     AND i.occurred_on BETWEEN $2::date AND ($2::date + $3::int)
+   ORDER BY i.occurred_on ASC, i.id ASC
+   LIMIT $4`;
+
+/** The rows as the API answers them, with `daysUntil` normalized as a number. */
+export const toLifeUpcoming = (rows: readonly LifeUpcomingItemRow[]): LifeUpcomingItem[] =>
+  rows.map((row) => ({ ...row, daysUntil: Number(row.daysUntil) }));

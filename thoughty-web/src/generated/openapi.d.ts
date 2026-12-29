@@ -14009,6 +14009,51 @@ export interface components {
         };
         /**
          * @example {
+         *       "itemId": 142,
+         *       "title": "Annual dental check-up",
+         *       "logId": 8,
+         *       "logName": "Appointments",
+         *       "logIcon": "🩺",
+         *       "areaId": 2,
+         *       "areaName": "Health",
+         *       "occurredOn": "2026-12-15",
+         *       "endedOn": null,
+         *       "daysUntil": 5
+         *     }
+         */
+        LifeUpcomingItemDto: {
+            /** @example 142 */
+            itemId: number;
+            /** @example Annual dental check-up */
+            title: string;
+            /** @example 8 */
+            logId: number;
+            /** @example Appointments */
+            logName: string;
+            /** @example 🩺 */
+            logIcon: string | null;
+            /** @example 2 */
+            areaId: number;
+            /** @example Health */
+            areaName: string;
+            /**
+             * @description The scheduled day
+             * @example 2026-12-15
+             */
+            occurredOn: string;
+            /**
+             * @description Its last day, for one that lasts
+             * @example null
+             */
+            endedOn: string | null;
+            /**
+             * @description Whole calendar days from the writer’s day (0 for today)
+             * @example 5
+             */
+            daysUntil: number;
+        };
+        /**
+         * @example {
          *       "items": [
          *         {
          *           "yearsAgo": 1,
@@ -14044,6 +14089,20 @@ export interface components {
          *           ],
          *           "value": 4
          *         }
+         *       ],
+         *       "upcoming": [
+         *         {
+         *           "itemId": 142,
+         *           "title": "Annual dental check-up",
+         *           "logId": 8,
+         *           "logName": "Appointments",
+         *           "logIcon": "🩺",
+         *           "areaId": 2,
+         *           "areaName": "Health",
+         *           "occurredOn": "2026-12-15",
+         *           "endedOn": null,
+         *           "daysUntil": 5
+         *         }
          *       ]
          *     }
          */
@@ -14052,6 +14111,8 @@ export interface components {
             items: components["schemas"]["LifeOnThisDayItemDto"][];
             /** @description Values of daily ratings, numbers, durations, yes or no and choices, in metrics and areas still tracked, on the month and day up to 50 years back; the most recent first, 12 at most */
             values: components["schemas"]["LifeOnThisDayValueDto"][];
+            /** @description Planned log items (appointments, check-ups and plans) scheduled within the next 30 days, soonest first, 10 at most */
+            upcoming: components["schemas"]["LifeUpcomingItemDto"][];
         };
         /**
          * @example {
@@ -36885,6 +36946,20 @@ export interface operations {
                      *             }
                      *           ],
                      *           "value": 4
+                     *         }
+                     *       ],
+                     *       "upcoming": [
+                     *         {
+                     *           "itemId": 142,
+                     *           "title": "Annual dental check-up",
+                     *           "logId": 8,
+                     *           "logName": "Appointments",
+                     *           "logIcon": "🩺",
+                     *           "areaId": 2,
+                     *           "areaName": "Health",
+                     *           "occurredOn": "2026-12-15",
+                     *           "endedOn": null,
+                     *           "daysUntil": 5
                      *         }
                      *       ]
                      *     }
