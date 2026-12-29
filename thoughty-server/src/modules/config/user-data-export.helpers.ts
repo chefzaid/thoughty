@@ -67,7 +67,7 @@ export interface ConversationDownloadRow {
   created_at: Date | null;
 }
 
-interface ExportedConversation {
+export interface ExportedConversation {
   id: number;
   /** The other writer, one-to-one; null for a group. */
   with: { userId: number; username: string } | null;

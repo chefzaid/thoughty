@@ -40,12 +40,16 @@ export const mockDiary = {
  */
 export async function createIoServiceTestBed(flags: Parameters<typeof featureFlagsWith>[0] = {}) {
   const mockQueryBuilder = {
+    select: jest.fn().mockReturnThis(),
+    addSelect: jest.fn().mockReturnThis(),
     where: jest.fn().mockReturnThis(),
     andWhere: jest.fn().mockReturnThis(),
+    groupBy: jest.fn().mockReturnThis(),
     orderBy: jest.fn().mockReturnThis(),
     addOrderBy: jest.fn().mockReturnThis(),
     leftJoinAndSelect: jest.fn().mockReturnThis(),
     getMany: jest.fn().mockResolvedValue([mockEntry]),
+    getRawMany: jest.fn().mockResolvedValue([]),
   };
 
   const entryRepository = {

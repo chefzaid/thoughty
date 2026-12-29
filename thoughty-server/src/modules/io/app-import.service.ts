@@ -18,6 +18,7 @@ import {
   AppImportedEntryDto,
   ImportAttachmentsResponseDto,
 } from './dto';
+import { countEntriesByDate } from './io-import';
 
 function cleanTags(tags: string[]): string[] {
   return [...new Set(tags.map((tag) => sanitizeString(tag.trim()).substring(0, 50)).filter(Boolean))];
@@ -66,7 +67,7 @@ export class AppImportService {
       }
     }
 
-    const nextIndex = await this.countEntriesByDate(userId, [...pending.values()].map((entry) => entry.date));
+    const nextIndex = await countEntriesByDate(this.entryRepository, userId, [...pending.values()].map((entry) => entry.date));
     const pinSlots = await this.freePinSlots(userId, [...pending.values()].filter((entry) => entry.pinned === true).length);
     // Marks the batch as imported, so When you write reads only the times the source app gave
     const importedAt = new Date();
@@ -211,23 +212,5 @@ export class AppImportService {
       names.set(entryId, [...(names.get(entryId) ?? []), attachment.originalFilename]);
     }
     return names;
-  }
-
-  /** Entries already on each day, so imported ones are numbered after them. */
-  private async countEntriesByDate(userId: number, dates: string[]): Promise<Map<string, number>> {
-    const uniqueDates = [...new Set(dates)];
-    if (uniqueDates.length === 0) {
-      return new Map();
-    }
-
-    const rows: Array<{ date: string; count: string }> = await this.entryRepository
-      .createQueryBuilder('e')
-      .select(`to_char(e.date, 'YYYY-MM-DD')`, 'date')
-      .addSelect('COUNT(*)', 'count')
-      .where('e.user_id = :userId', { userId })
-      .andWhere('e.date IN (:...dates)', { dates: uniqueDates })
-      .groupBy('e.date')
-      .getRawMany();
-    return new Map(rows.map((row) => [row.date, Number(row.count)]));
   }
 }
