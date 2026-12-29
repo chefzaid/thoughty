@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { CloudSyncService } from './cloud-sync.service';
-import { createCloudSyncTestBed } from './cloud-sync.test-helpers';
+import { createCloudSyncTestBed, mockCloudSettings } from './cloud-sync.test-helpers';
 
 describe('CloudSyncService', () => {
   let service: CloudSyncService;
@@ -21,11 +21,10 @@ describe('CloudSyncService', () => {
     it('should list files when connected', async () => {
       // Mock stored tokens (access token not expired)
       const futureExpiry = String(Date.now() + 3600000);
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_access_token') return { value: service['encrypt']('access-token') };
-        if (where.key === 'cloud_google_drive_refresh_token') return { value: service['encrypt']('refresh-token') };
-        if (where.key === 'cloud_google_drive_expires_at') return { value: futureExpiry };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_access_token: service['encrypt']('access-token'),
+        cloud_google_drive_refresh_token: service['encrypt']('refresh-token'),
+        cloud_google_drive_expires_at: futureExpiry,
       });
 
       const mockFiles = [
@@ -40,7 +39,7 @@ describe('CloudSyncService', () => {
     });
 
     it('should throw when not connected', async () => {
-      settingRepository.findOne.mockResolvedValue(null);
+      mockCloudSettings(settingRepository, {});
 
       await expect(service.listFiles(1, 'google_drive')).rejects.toThrow(BadRequestException);
     });
@@ -49,11 +48,10 @@ describe('CloudSyncService', () => {
   describe('uploadExport', () => {
     it('should export and upload to cloud', async () => {
       const futureExpiry = String(Date.now() + 3600000);
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_access_token') return { value: service['encrypt']('access-token') };
-        if (where.key === 'cloud_google_drive_refresh_token') return { value: service['encrypt']('refresh-token') };
-        if (where.key === 'cloud_google_drive_expires_at') return { value: futureExpiry };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_access_token: service['encrypt']('access-token'),
+        cloud_google_drive_refresh_token: service['encrypt']('refresh-token'),
+        cloud_google_drive_expires_at: futureExpiry,
       });
 
       ioService.export.mockResolvedValue({
@@ -76,11 +74,10 @@ describe('CloudSyncService', () => {
   describe('uploadFile', () => {
     it('uploads generated binary content without converting it to text', async () => {
       const futureExpiry = String(Date.now() + 3600000);
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_access_token') return { value: service['encrypt']('access-token') };
-        if (where.key === 'cloud_google_drive_refresh_token') return { value: service['encrypt']('refresh-token') };
-        if (where.key === 'cloud_google_drive_expires_at') return { value: futureExpiry };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_access_token: service['encrypt']('access-token'),
+        cloud_google_drive_refresh_token: service['encrypt']('refresh-token'),
+        cloud_google_drive_expires_at: futureExpiry,
       });
       const content = Buffer.from([0, 255, 1, 2]);
       const file = { content, filename: 'book.pdf', contentType: 'application/pdf' };
@@ -100,11 +97,10 @@ describe('CloudSyncService', () => {
   describe('downloadFile', () => {
     it('should download file content from cloud', async () => {
       const futureExpiry = String(Date.now() + 3600000);
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_onedrive_access_token') return { value: service['encrypt']('access-token') };
-        if (where.key === 'cloud_onedrive_refresh_token') return { value: service['encrypt']('refresh-token') };
-        if (where.key === 'cloud_onedrive_expires_at') return { value: futureExpiry };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_onedrive_access_token: service['encrypt']('access-token'),
+        cloud_onedrive_refresh_token: service['encrypt']('refresh-token'),
+        cloud_onedrive_expires_at: futureExpiry,
       });
 
       oneDriveProvider.downloadFile.mockResolvedValue('file content');

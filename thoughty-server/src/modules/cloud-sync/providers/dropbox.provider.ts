@@ -1,6 +1,7 @@
 import { cloudFetch as fetch } from './cloud-operation';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { exchangeOAuthCode, refreshOAuthToken } from './oauth-tokens';
 import { providerFailure } from './provider-failure';
 import type { CloudProvider, CloudTokens, CloudFileInfo } from './cloud-provider.interface';
 
@@ -44,53 +45,27 @@ export class DropboxProvider implements CloudProvider {
     return `${DROPBOX_AUTH_URL}?${params.toString()}`;
   }
 
-  async exchangeCode(code: string, redirectUri: string): Promise<CloudTokens> {
-    const response = await fetch(DROPBOX_TOKEN_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        code,
-        client_id: this.clientId,
-        client_secret: this.clientSecret,
-        redirect_uri: redirectUri,
-        grant_type: 'authorization_code',
-      }),
+  exchangeCode(code: string, redirectUri: string): Promise<CloudTokens> {
+    return exchangeOAuthCode(this.logger, {
+      providerName: PROVIDER_NAME,
+      tokenUrl: DROPBOX_TOKEN_URL,
+      clientId: this.clientId,
+      clientSecret: this.clientSecret,
+      code,
+      redirectUri,
+      defaultExpiresInSeconds: 14400,
     });
-
-    if (!response.ok) {
-      throw await providerFailure(this.logger, PROVIDER_NAME, 'token exchange', response, 'code_exchange');
-    }
-
-    const data = await response.json();
-    return {
-      accessToken: data.access_token,
-      refreshToken: data.refresh_token,
-      expiresAt: Date.now() + (data.expires_in || 14400) * 1000,
-    };
   }
 
-  async refreshAccessToken(refreshToken: string): Promise<CloudTokens> {
-    const response = await fetch(DROPBOX_TOKEN_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        refresh_token: refreshToken,
-        client_id: this.clientId,
-        client_secret: this.clientSecret,
-        grant_type: 'refresh_token',
-      }),
+  refreshAccessToken(refreshToken: string): Promise<CloudTokens> {
+    return refreshOAuthToken(this.logger, {
+      providerName: PROVIDER_NAME,
+      tokenUrl: DROPBOX_TOKEN_URL,
+      clientId: this.clientId,
+      clientSecret: this.clientSecret,
+      refreshToken,
+      defaultExpiresInSeconds: 14400,
     });
-
-    if (!response.ok) {
-      throw await providerFailure(this.logger, PROVIDER_NAME, 'token refresh', response, 'token_refresh');
-    }
-
-    const data = await response.json();
-    return {
-      accessToken: data.access_token,
-      refreshToken: refreshToken, // Dropbox keeps original refresh token
-      expiresAt: Date.now() + (data.expires_in || 14400) * 1000,
-    };
   }
 
   private async ensureAppFolder(accessToken: string): Promise<void> {

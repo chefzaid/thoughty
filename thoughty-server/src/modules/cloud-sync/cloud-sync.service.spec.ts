@@ -2,7 +2,7 @@ import { BadGatewayException, BadRequestException, ServiceUnavailableException }
 import { apiError } from '@/common/errors';
 import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { CloudSyncService } from './cloud-sync.service';
-import { createCloudSyncTestBed } from './cloud-sync.test-helpers';
+import { createCloudSyncTestBed, mockCloudSettings } from './cloud-sync.test-helpers';
 
 describe('CloudSyncService', () => {
   let service: CloudSyncService;
@@ -54,7 +54,7 @@ describe('CloudSyncService', () => {
   });
 
   describe('connect', () => {
-    it('should exchange code and store tokens', async () => {
+    it('should exchange code and store tokens in one batch upsert', async () => {
       const mockTokens = {
         accessToken: 'access123',
         refreshToken: 'refresh123',
@@ -68,7 +68,15 @@ describe('CloudSyncService', () => {
       expect(result.success).toBe(true);
       expect(result.connectedAt).toBeDefined();
       expect(googleDriveProvider.exchangeCode).toHaveBeenCalledWith('auth-code', 'http://localhost/callback');
-      expect(settingRepository.upsert).toHaveBeenCalledTimes(4); // access_token, refresh_token, expires_at, connected_at
+      expect(settingRepository.upsert).toHaveBeenCalledTimes(1);
+      const [rows, conflictPaths] = settingRepository.upsert.mock.calls[0];
+      expect(conflictPaths).toEqual(['userId', 'key']);
+      expect(rows.map((row: { key: string }) => row.key)).toEqual([
+        'cloud_google_drive_access_token',
+        'cloud_google_drive_refresh_token',
+        'cloud_google_drive_expires_at',
+        'cloud_google_drive_connected_at',
+      ]);
     });
 
     it('should throw BadRequestException for unknown provider', async () => {
@@ -91,37 +99,41 @@ describe('CloudSyncService', () => {
   });
 
   describe('disconnect', () => {
-    it('should clear all stored tokens', async () => {
-      settingRepository.delete.mockResolvedValue({ affected: 1 });
+    it('should clear all stored tokens in one batch delete', async () => {
+      settingRepository.delete.mockResolvedValue({ affected: 4 });
 
       const result = await service.disconnect(1, 'google_drive');
 
       expect(result).toEqual({ success: true });
-      expect(settingRepository.delete).toHaveBeenCalledTimes(4);
-      expect(settingRepository.delete).toHaveBeenCalledWith({ userId: 1, key: 'cloud_google_drive_access_token' });
-      expect(settingRepository.delete).toHaveBeenCalledWith({ userId: 1, key: 'cloud_google_drive_refresh_token' });
-      expect(settingRepository.delete).toHaveBeenCalledWith({ userId: 1, key: 'cloud_google_drive_expires_at' });
-      expect(settingRepository.delete).toHaveBeenCalledWith({ userId: 1, key: 'cloud_google_drive_connected_at' });
+      expect(settingRepository.delete).toHaveBeenCalledTimes(1);
+      const [{ userId, key }] = settingRepository.delete.mock.calls[0];
+      expect(userId).toBe(1);
+      expect(key.value).toEqual([
+        'cloud_google_drive_access_token',
+        'cloud_google_drive_refresh_token',
+        'cloud_google_drive_expires_at',
+        'cloud_google_drive_connected_at',
+      ]);
     });
   });
 
   describe('getStatus', () => {
-    it('should return connected status for providers with tokens', async () => {
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_access_token') return { value: 'encrypted-token' };
-        if (where.key === 'cloud_google_drive_connected_at') return { value: '2024-01-01T00:00:00Z' };
-        return null;
+    it('should return connected status for providers with tokens in one query', async () => {
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_access_token: 'encrypted-token',
+        cloud_google_drive_connected_at: '2024-01-01T00:00:00Z',
       });
 
       const result = await service.getStatus(1);
 
+      expect(settingRepository.find).toHaveBeenCalledTimes(1);
       expect(result.google_drive).toEqual({ connected: true, connectedAt: '2024-01-01T00:00:00Z' });
       expect(result.onedrive).toEqual({ connected: false, connectedAt: undefined });
       expect(result.dropbox).toEqual({ connected: false, connectedAt: undefined });
     });
 
     it('should return disconnected for all providers when no tokens exist', async () => {
-      settingRepository.findOne.mockResolvedValue(null);
+      mockCloudSettings(settingRepository, {});
 
       const result = await service.getStatus(1);
 
@@ -134,11 +146,10 @@ describe('CloudSyncService', () => {
   describe('token refresh', () => {
     it('should refresh expired token and retry', async () => {
       const expiredTime = String(Date.now() - 120000); // expired 2 minutes ago
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_access_token') return { value: service['encrypt']('old-access') };
-        if (where.key === 'cloud_google_drive_refresh_token') return { value: service['encrypt']('refresh-token') };
-        if (where.key === 'cloud_google_drive_expires_at') return { value: expiredTime };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_access_token: service['encrypt']('old-access'),
+        cloud_google_drive_refresh_token: service['encrypt']('refresh-token'),
+        cloud_google_drive_expires_at: expiredTime,
       });
 
       googleDriveProvider.refreshAccessToken.mockResolvedValue({
@@ -159,11 +170,10 @@ describe('CloudSyncService', () => {
 
     function expiredTokens() {
       const expiredTime = String(Date.now() - 120000);
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_access_token') return { value: service['encrypt']('old-access') };
-        if (where.key === 'cloud_google_drive_refresh_token') return { value: service['encrypt']('refresh-token') };
-        if (where.key === 'cloud_google_drive_expires_at') return { value: expiredTime };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_access_token: service['encrypt']('old-access'),
+        cloud_google_drive_refresh_token: service['encrypt']('refresh-token'),
+        cloud_google_drive_expires_at: expiredTime,
       });
       settingRepository.delete.mockResolvedValue({});
     }
@@ -204,11 +214,10 @@ describe('CloudSyncService', () => {
     });
 
     it('passes a failed file list on as a 502', async () => {
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_access_token') return { value: service['encrypt']('access') };
-        if (where.key === 'cloud_google_drive_refresh_token') return { value: service['encrypt']('refresh') };
-        if (where.key === 'cloud_google_drive_expires_at') return { value: String(Date.now() + 3600000) };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_access_token: service['encrypt']('access'),
+        cloud_google_drive_refresh_token: service['encrypt']('refresh'),
+        cloud_google_drive_expires_at: String(Date.now() + 3600000),
       });
       googleDriveProvider.listFiles.mockRejectedValue(apiError(BadGatewayException, 'CLOUD_PROVIDER_FAILED'));
 

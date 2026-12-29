@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { CloudSyncService } from './cloud-sync.service';
-import { createCloudSyncTestBed } from './cloud-sync.test-helpers';
+import { createCloudSyncTestBed, mockCloudSettings } from './cloud-sync.test-helpers';
 
 describe('CloudSyncService', () => {
   let service: CloudSyncService;
@@ -17,21 +17,21 @@ describe('CloudSyncService', () => {
   });
 
   describe('getSyncSchedules', () => {
-    it('should return schedule config for all providers', async () => {
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_sync_enabled') return { value: 'true' };
-        if (where.key === 'cloud_google_drive_sync_frequency') return { value: 'daily' };
-        if (where.key === 'cloud_google_drive_sync_format') return { value: 'json' };
-        if (where.key === 'cloud_google_drive_sync_diary_id') return { value: '5' };
-        if (where.key === 'cloud_google_drive_sync_include_visibility') return { value: 'true' };
-        if (where.key === 'cloud_google_drive_sync_time_zone') return { value: 'Pacific/Kiritimati' };
-        if (where.key === 'cloud_google_drive_last_sync_at') return { value: '2024-06-01T00:00:00Z' };
-        if (where.key === 'cloud_google_drive_last_sync_hash') return { value: 'abc123' };
-        return null;
+    it('should return schedule config for all providers in a single query', async () => {
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_sync_enabled: 'true',
+        cloud_google_drive_sync_frequency: 'daily',
+        cloud_google_drive_sync_format: 'json',
+        cloud_google_drive_sync_diary_id: '5',
+        cloud_google_drive_sync_include_visibility: 'true',
+        cloud_google_drive_sync_time_zone: 'Pacific/Kiritimati',
+        cloud_google_drive_last_sync_at: '2024-06-01T00:00:00Z',
+        cloud_google_drive_last_sync_hash: 'abc123',
       });
 
       const result = await service.getSyncSchedules(1);
 
+      expect(settingRepository.find).toHaveBeenCalledTimes(1);
       expect(result.google_drive.enabled).toBe(true);
       expect(result.google_drive.frequency).toBe('daily');
       expect(result.google_drive.format).toBe('json');
@@ -47,7 +47,7 @@ describe('CloudSyncService', () => {
     });
 
     it('should return disabled schedule when no settings exist', async () => {
-      settingRepository.findOne.mockResolvedValue(null);
+      mockCloudSettings(settingRepository, {});
 
       const result = await service.getSyncSchedules(1);
 
@@ -58,11 +58,10 @@ describe('CloudSyncService', () => {
 
     it('should compute nextSyncAt from lastSyncAt and frequency', async () => {
       const lastSync = new Date('2024-06-01T12:00:00Z');
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_sync_enabled') return { value: 'true' };
-        if (where.key === 'cloud_google_drive_sync_frequency') return { value: 'every_6h' };
-        if (where.key === 'cloud_google_drive_last_sync_at') return { value: lastSync.toISOString() };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_sync_enabled: 'true',
+        cloud_google_drive_sync_frequency: 'every_6h',
+        cloud_google_drive_last_sync_at: lastSync.toISOString(),
       });
 
       const result = await service.getSyncSchedules(1);
@@ -72,24 +71,23 @@ describe('CloudSyncService', () => {
   });
 
   describe('setSyncSchedule', () => {
-    it('should save schedule settings when provider is connected', async () => {
+    it('should save schedule settings in one batch upsert when provider is connected', async () => {
       settingRepository.findOne.mockResolvedValue({ value: 'encrypted-token' });
       settingRepository.upsert.mockResolvedValue({});
 
       const result = await service.setSyncSchedule(1, 'google_drive', 'daily', 'Pacific/Pago_Pago', 'json', 5, true);
 
       expect(result).toEqual({ success: true });
-      expect(settingRepository.upsert).toHaveBeenCalledTimes(6);
+      expect(settingRepository.upsert).toHaveBeenCalledTimes(1);
       expect(settingRepository.upsert).toHaveBeenCalledWith(
-        { userId: 1, key: 'cloud_google_drive_sync_time_zone', value: 'Pacific/Pago_Pago' },
-        ['userId', 'key'],
-      );
-      expect(settingRepository.upsert).toHaveBeenCalledWith(
-        { userId: 1, key: 'cloud_google_drive_sync_enabled', value: 'true' },
-        ['userId', 'key'],
-      );
-      expect(settingRepository.upsert).toHaveBeenCalledWith(
-        { userId: 1, key: 'cloud_google_drive_sync_frequency', value: 'daily' },
+        expect.arrayContaining([
+          { userId: 1, key: 'cloud_google_drive_sync_time_zone', value: 'Pacific/Pago_Pago' },
+          { userId: 1, key: 'cloud_google_drive_sync_enabled', value: 'true' },
+          { userId: 1, key: 'cloud_google_drive_sync_frequency', value: 'daily' },
+          { userId: 1, key: 'cloud_google_drive_sync_format', value: 'json' },
+          { userId: 1, key: 'cloud_google_drive_sync_diary_id', value: '5' },
+          { userId: 1, key: 'cloud_google_drive_sync_include_visibility', value: 'true' },
+        ]),
         ['userId', 'key'],
       );
     });
@@ -114,31 +112,35 @@ describe('CloudSyncService', () => {
   });
 
   describe('deleteSyncSchedule', () => {
-    it('should delete all schedule settings', async () => {
-      settingRepository.delete.mockResolvedValue({ affected: 1 });
+    it('should delete all schedule settings in one batch delete', async () => {
+      settingRepository.delete.mockResolvedValue({ affected: 8 });
 
       const result = await service.deleteSyncSchedule(1, 'google_drive');
 
       expect(result).toEqual({ success: true });
-      expect(settingRepository.delete).toHaveBeenCalledTimes(8);
-      expect(settingRepository.delete).toHaveBeenCalledWith({ userId: 1, key: 'cloud_google_drive_sync_time_zone' });
-      expect(settingRepository.delete).toHaveBeenCalledWith({ userId: 1, key: 'cloud_google_drive_sync_enabled' });
-      expect(settingRepository.delete).toHaveBeenCalledWith({ userId: 1, key: 'cloud_google_drive_last_sync_hash' });
+      expect(settingRepository.delete).toHaveBeenCalledTimes(1);
+      const [{ userId, key }] = settingRepository.delete.mock.calls[0];
+      expect(userId).toBe(1);
+      expect(key.value).toEqual(
+        expect.arrayContaining([
+          'cloud_google_drive_sync_time_zone',
+          'cloud_google_drive_sync_enabled',
+          'cloud_google_drive_last_sync_hash',
+        ]),
+      );
+      expect(key.value).toHaveLength(8);
     });
   });
 
   describe('executeDiffSync', () => {
     it('should upload when content hash differs from stored hash', async () => {
       const futureExpiry = String(Date.now() + 3600000);
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_sync_format') return { value: 'txt' };
-        if (where.key === 'cloud_google_drive_sync_diary_id') return null;
-        if (where.key === 'cloud_google_drive_sync_include_visibility') return null;
-        if (where.key === 'cloud_google_drive_last_sync_hash') return { value: 'old-hash' };
-        if (where.key === 'cloud_google_drive_access_token') return { value: service['encrypt']('access-token') };
-        if (where.key === 'cloud_google_drive_refresh_token') return { value: service['encrypt']('refresh-token') };
-        if (where.key === 'cloud_google_drive_expires_at') return { value: futureExpiry };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_sync_format: 'txt',
+        cloud_google_drive_last_sync_hash: 'old-hash',
+        cloud_google_drive_access_token: service['encrypt']('access-token'),
+        cloud_google_drive_refresh_token: service['encrypt']('refresh-token'),
+        cloud_google_drive_expires_at: futureExpiry,
       });
 
       ioService.export.mockResolvedValue({
@@ -166,12 +168,9 @@ describe('CloudSyncService', () => {
       const content = 'same content';
       const contentHash = createHash('sha256').update(content).digest('hex');
 
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_sync_format') return { value: 'txt' };
-        if (where.key === 'cloud_google_drive_sync_diary_id') return null;
-        if (where.key === 'cloud_google_drive_sync_include_visibility') return null;
-        if (where.key === 'cloud_google_drive_last_sync_hash') return { value: contentHash };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_sync_format: 'txt',
+        cloud_google_drive_last_sync_hash: contentHash,
       });
 
       ioService.export.mockResolvedValue({
@@ -190,15 +189,10 @@ describe('CloudSyncService', () => {
 
     it('should upload when no previous hash exists', async () => {
       const futureExpiry = String(Date.now() + 3600000);
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_sync_format') return null;
-        if (where.key === 'cloud_google_drive_sync_diary_id') return null;
-        if (where.key === 'cloud_google_drive_sync_include_visibility') return null;
-        if (where.key === 'cloud_google_drive_last_sync_hash') return null;
-        if (where.key === 'cloud_google_drive_access_token') return { value: service['encrypt']('access-token') };
-        if (where.key === 'cloud_google_drive_refresh_token') return { value: service['encrypt']('refresh-token') };
-        if (where.key === 'cloud_google_drive_expires_at') return { value: futureExpiry };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_access_token: service['encrypt']('access-token'),
+        cloud_google_drive_refresh_token: service['encrypt']('refresh-token'),
+        cloud_google_drive_expires_at: futureExpiry,
       });
 
       ioService.export.mockResolvedValue({
@@ -226,13 +220,11 @@ describe('CloudSyncService', () => {
     const NOW = new Date('2026-10-31T10:30:00.000Z');
 
     function scheduleIn(timeZone: string | null) {
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_sync_time_zone') return timeZone === null ? null : { value: timeZone };
-        if (where.key === 'cloud_google_drive_last_sync_hash') return null;
-        if (where.key === 'cloud_google_drive_access_token') return { value: service['encrypt']('access-token') };
-        if (where.key === 'cloud_google_drive_refresh_token') return { value: service['encrypt']('refresh-token') };
-        if (where.key === 'cloud_google_drive_expires_at') return { value: String(NOW.getTime() + 3600000) };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_sync_time_zone: timeZone,
+        cloud_google_drive_access_token: service['encrypt']('access-token'),
+        cloud_google_drive_refresh_token: service['encrypt']('refresh-token'),
+        cloud_google_drive_expires_at: String(NOW.getTime() + 3600000),
       });
       ioService.export.mockResolvedValue({ content: 'entries', filename: 'thoughty_all_diaries.txt', contentType: 'text/plain' });
       googleDriveProvider.uploadFile.mockResolvedValue({ id: '1', name: 'thoughty_all_diaries.txt', size: 7, modifiedAt: NOW.toISOString() });
@@ -273,11 +265,10 @@ describe('CloudSyncService', () => {
   describe('checkSyncDue', () => {
     it('should return true when sync is overdue', async () => {
       const pastTime = new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(); // 25 hours ago
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_sync_enabled') return { value: 'true' };
-        if (where.key === 'cloud_google_drive_sync_frequency') return { value: 'daily' };
-        if (where.key === 'cloud_google_drive_last_sync_at') return { value: pastTime };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_sync_enabled: 'true',
+        cloud_google_drive_sync_frequency: 'daily',
+        cloud_google_drive_last_sync_at: pastTime,
       });
 
       const result = await service.checkSyncDue(1, 'google_drive');
@@ -286,11 +277,10 @@ describe('CloudSyncService', () => {
 
     it('should return false when sync is not yet due', async () => {
       const recentTime = new Date(Date.now() - 1000).toISOString(); // 1 second ago
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_sync_enabled') return { value: 'true' };
-        if (where.key === 'cloud_google_drive_sync_frequency') return { value: 'daily' };
-        if (where.key === 'cloud_google_drive_last_sync_at') return { value: recentTime };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_sync_enabled: 'true',
+        cloud_google_drive_sync_frequency: 'daily',
+        cloud_google_drive_last_sync_at: recentTime,
       });
 
       const result = await service.checkSyncDue(1, 'google_drive');
@@ -298,11 +288,9 @@ describe('CloudSyncService', () => {
     });
 
     it('should return true when never synced', async () => {
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_sync_enabled') return { value: 'true' };
-        if (where.key === 'cloud_google_drive_sync_frequency') return { value: 'daily' };
-        if (where.key === 'cloud_google_drive_last_sync_at') return null;
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_sync_enabled: 'true',
+        cloud_google_drive_sync_frequency: 'daily',
       });
 
       const result = await service.checkSyncDue(1, 'google_drive');
@@ -310,9 +298,8 @@ describe('CloudSyncService', () => {
     });
 
     it('should return false when schedule is disabled', async () => {
-      settingRepository.findOne.mockImplementation(({ where }: any) => {
-        if (where.key === 'cloud_google_drive_sync_enabled') return { value: 'false' };
-        return null;
+      mockCloudSettings(settingRepository, {
+        cloud_google_drive_sync_enabled: 'false',
       });
 
       const result = await service.checkSyncDue(1, 'google_drive');

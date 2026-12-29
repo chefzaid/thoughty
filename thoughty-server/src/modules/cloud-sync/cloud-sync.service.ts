@@ -3,7 +3,7 @@ import { apiError, apiErrorCodeOf } from '@/common/errors';
 import { writersDayOr } from '@/common/utils/writers-day.util';
 import { isValidTimeZone, localDateIn } from '@/common/utils/time-zone.util';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Setting } from '@/database/entities';
 import { createCipheriv, createDecipheriv, createHash, randomBytes, scryptSync } from 'node:crypto';
 import { IoService, type TextExportFormat } from '@/modules/io/io.service';
@@ -22,6 +22,8 @@ import { checkCloudCancellation, verifyCloudOwnership } from './providers/cloud-
 import { runWithoutUnlock } from '@/common/content-lock';
 
 const ENCRYPTION_ALGORITHM = 'aes-256-gcm';
+const CLOUD_PROVIDERS: readonly CloudProviderType[] = ['google_drive', 'onedrive', 'dropbox'];
+const TOKEN_FIELDS = ['access_token', 'refresh_token', 'expires_at', 'connected_at'] as const;
 
 /** The settings, per provider, that make up a sync schedule and its progress. */
 const SCHEDULE_FIELDS = [
@@ -84,48 +86,64 @@ export class CloudSyncService {
     return `cloud_${provider}_${field}`;
   }
 
+  private async readSettings(userId: number, keys: readonly string[]): Promise<Map<string, string>> {
+    const rows = await this.settingRepository.find({ where: { userId, key: In([...keys]) } });
+    return new Map(rows.map((row) => [row.key, row.value]));
+  }
+
+  private async upsertSettings(
+    userId: number,
+    provider: CloudProviderType,
+    fields: Record<string, string>,
+  ): Promise<void> {
+    const rows = Object.entries(fields).map(([field, value]) => ({
+      userId,
+      key: this.settingKey(provider, field),
+      value,
+    }));
+    await this.settingRepository.upsert(rows, ['userId', 'key']);
+  }
+
+  private async deleteSettings(
+    userId: number,
+    provider: CloudProviderType,
+    fields: readonly string[],
+  ): Promise<void> {
+    await this.settingRepository.delete({
+      userId,
+      key: In(fields.map((field) => this.settingKey(provider, field))),
+    });
+  }
+
   private async getStoredTokens(userId: number, provider: CloudProviderType): Promise<CloudTokens | null> {
-    const [accessSetting, refreshSetting, expiresSetting] = await Promise.all([
-      this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, 'access_token') } }),
-      this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, 'refresh_token') } }),
-      this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, 'expires_at') } }),
-    ]);
+    const accessKey = this.settingKey(provider, 'access_token');
+    const refreshKey = this.settingKey(provider, 'refresh_token');
+    const expiresKey = this.settingKey(provider, 'expires_at');
+    const settings = await this.readSettings(userId, [accessKey, refreshKey, expiresKey]);
+    const accessValue = settings.get(accessKey);
+    const refreshValue = settings.get(refreshKey);
 
-    if (!accessSetting || !refreshSetting) return null;
+    if (accessValue === undefined || refreshValue === undefined) return null;
 
+    const expiresValue = settings.get(expiresKey);
     return {
-      accessToken: this.decrypt(accessSetting.value),
-      refreshToken: this.decrypt(refreshSetting.value),
-      expiresAt: expiresSetting ? Number.parseInt(expiresSetting.value, 10) : undefined,
+      accessToken: this.decrypt(accessValue),
+      refreshToken: this.decrypt(refreshValue),
+      expiresAt: expiresValue !== undefined ? Number.parseInt(expiresValue, 10) : undefined,
     };
   }
 
   private async storeTokens(userId: number, provider: CloudProviderType, tokens: CloudTokens): Promise<void> {
-    await Promise.all([
-      this.settingRepository.upsert(
-        { userId, key: this.settingKey(provider, 'access_token'), value: this.encrypt(tokens.accessToken) },
-        ['userId', 'key'],
-      ),
-      this.settingRepository.upsert(
-        { userId, key: this.settingKey(provider, 'refresh_token'), value: this.encrypt(tokens.refreshToken) },
-        ['userId', 'key'],
-      ),
-      this.settingRepository.upsert(
-        { userId, key: this.settingKey(provider, 'expires_at'), value: String(tokens.expiresAt || 0) },
-        ['userId', 'key'],
-      ),
-      this.settingRepository.upsert(
-        { userId, key: this.settingKey(provider, 'connected_at'), value: new Date().toISOString() },
-        ['userId', 'key'],
-      ),
-    ]);
+    await this.upsertSettings(userId, provider, {
+      access_token: this.encrypt(tokens.accessToken),
+      refresh_token: this.encrypt(tokens.refreshToken),
+      expires_at: String(tokens.expiresAt || 0),
+      connected_at: new Date().toISOString(),
+    });
   }
 
   private async clearTokens(userId: number, provider: CloudProviderType): Promise<void> {
-    const keys = ['access_token', 'refresh_token', 'expires_at', 'connected_at'];
-    for (const field of keys) {
-      await this.settingRepository.delete({ userId, key: this.settingKey(provider, field) });
-    }
+    await this.deleteSettings(userId, provider, TOKEN_FIELDS);
   }
 
   private async getValidAccessToken(userId: number, provider: CloudProviderType): Promise<string> {
@@ -188,18 +206,17 @@ export class CloudSyncService {
   }
 
   async getStatus(userId: number): Promise<CloudStatusResponseDto> {
-    const providers: CloudProviderType[] = ['google_drive', 'onedrive', 'dropbox'];
+    const keys = CLOUD_PROVIDERS.flatMap((provider) => [
+      this.settingKey(provider, 'access_token'),
+      this.settingKey(provider, 'connected_at'),
+    ]);
+    const settings = await this.readSettings(userId, keys);
     const status = {} as CloudStatusResponseDto;
 
-    for (const provider of providers) {
-      const [tokenSetting, connectedAtSetting] = await Promise.all([
-        this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, 'access_token') } }),
-        this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, 'connected_at') } }),
-      ]);
-
+    for (const provider of CLOUD_PROVIDERS) {
       status[provider] = {
-        connected: !!tokenSetting,
-        connectedAt: connectedAtSetting?.value,
+        connected: settings.has(this.settingKey(provider, 'access_token')),
+        connectedAt: settings.get(this.settingKey(provider, 'connected_at')),
       };
     }
 
@@ -250,35 +267,38 @@ export class CloudSyncService {
   };
 
   async getSyncSchedules(userId: number): Promise<CloudSyncSchedulesResponseDto> {
-    const providers: CloudProviderType[] = ['google_drive', 'onedrive', 'dropbox'];
+    const keys = CLOUD_PROVIDERS.flatMap((provider) =>
+      SCHEDULE_FIELDS.map((field) => this.settingKey(provider, field)),
+    );
+    const settings = await this.readSettings(userId, keys);
     const result = {} as CloudSyncSchedulesResponseDto;
 
-    for (const provider of providers) {
-      const settings = await Promise.all(
-        SCHEDULE_FIELDS.map(field => this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, field) } })),
-      );
-
-      const [enabled, frequency, format, diaryId, includeVisibility, timeZone, lastSyncAt, lastSyncHash] = settings;
-      const isEnabled = enabled?.value === 'true';
+    for (const provider of CLOUD_PROVIDERS) {
+      const valueOf = (field: (typeof SCHEDULE_FIELDS)[number]) =>
+        settings.get(this.settingKey(provider, field));
+      const isEnabled = valueOf('sync_enabled') === 'true';
+      const frequency = valueOf('sync_frequency') as SyncFrequency | undefined;
+      const lastSyncAt = valueOf('last_sync_at');
+      const diaryId = valueOf('sync_diary_id');
 
       let nextSyncAt: string | undefined;
-      if (isEnabled && frequency?.value && lastSyncAt?.value) {
-        const intervalMs = this.frequencyMs[frequency.value as SyncFrequency];
+      if (isEnabled && frequency && lastSyncAt) {
+        const intervalMs = this.frequencyMs[frequency];
         if (intervalMs) {
-          const lastTime = new Date(lastSyncAt.value).getTime();
+          const lastTime = new Date(lastSyncAt).getTime();
           nextSyncAt = new Date(lastTime + intervalMs).toISOString();
         }
       }
 
       result[provider] = {
         enabled: isEnabled,
-        frequency: frequency?.value as SyncFrequency | undefined,
-        format: format?.value,
-        diaryId: diaryId?.value ? Number.parseInt(diaryId.value, 10) : undefined,
-        includeVisibility: includeVisibility?.value === 'true',
-        timeZone: timeZone?.value,
-        lastSyncAt: lastSyncAt?.value,
-        lastSyncHash: lastSyncHash?.value,
+        frequency,
+        format: valueOf('sync_format'),
+        diaryId: diaryId ? Number.parseInt(diaryId, 10) : undefined,
+        includeVisibility: valueOf('sync_include_visibility') === 'true',
+        timeZone: valueOf('sync_time_zone'),
+        lastSyncAt,
+        lastSyncHash: valueOf('last_sync_hash'),
         nextSyncAt,
       };
     }
@@ -306,40 +326,20 @@ export class CloudSyncService {
       throw apiError(BadRequestException, 'CLOUD_NOT_CONNECTED', `Not connected to ${provider.replace('_', ' ')}. Connect first before setting up a schedule.`);
     }
 
-    await Promise.all([
-      this.settingRepository.upsert(
-        { userId, key: this.settingKey(provider, 'sync_enabled'), value: 'true' },
-        ['userId', 'key'],
-      ),
-      this.settingRepository.upsert(
-        { userId, key: this.settingKey(provider, 'sync_frequency'), value: frequency },
-        ['userId', 'key'],
-      ),
-      this.settingRepository.upsert(
-        { userId, key: this.settingKey(provider, 'sync_format'), value: format },
-        ['userId', 'key'],
-      ),
-      this.settingRepository.upsert(
-        { userId, key: this.settingKey(provider, 'sync_diary_id'), value: diaryId ? String(diaryId) : '' },
-        ['userId', 'key'],
-      ),
-      this.settingRepository.upsert(
-        { userId, key: this.settingKey(provider, 'sync_include_visibility'), value: includeVisibility ? 'true' : 'false' },
-        ['userId', 'key'],
-      ),
-      this.settingRepository.upsert(
-        { userId, key: this.settingKey(provider, 'sync_time_zone'), value: timeZone },
-        ['userId', 'key'],
-      ),
-    ]);
+    await this.upsertSettings(userId, provider, {
+      sync_enabled: 'true',
+      sync_frequency: frequency,
+      sync_format: format,
+      sync_diary_id: diaryId ? String(diaryId) : '',
+      sync_include_visibility: includeVisibility ? 'true' : 'false',
+      sync_time_zone: timeZone,
+    });
 
     return { success: true };
   }
 
   async deleteSyncSchedule(userId: number, provider: CloudProviderType): Promise<{ success: boolean }> {
-    for (const field of SCHEDULE_FIELDS) {
-      await this.settingRepository.delete({ userId, key: this.settingKey(provider, field) });
-    }
+    await this.deleteSettings(userId, provider, SCHEDULE_FIELDS);
     return { success: true };
   }
 
@@ -350,23 +350,22 @@ export class CloudSyncService {
    */
   async executeDiffSync(userId: number, provider: CloudProviderType, today?: string): Promise<DiffSyncResponseDto> {
     await verifyCloudOwnership();
-    // Load schedule config
-    const [formatSetting, diaryIdSetting, includeVisibilitySetting, timeZoneSetting, lastHashSetting] = await Promise.all([
-      this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, 'sync_format') } }),
-      this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, 'sync_diary_id') } }),
-      this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, 'sync_include_visibility') } }),
-      this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, 'sync_time_zone') } }),
-      this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, 'last_sync_hash') } }),
-    ]);
+    const fields = ['sync_format', 'sync_diary_id', 'sync_include_visibility', 'sync_time_zone', 'last_sync_hash'] as const;
+    const settings = await this.readSettings(
+      userId,
+      fields.map((field) => this.settingKey(provider, field)),
+    );
+    const valueOf = (field: (typeof fields)[number]) => settings.get(this.settingKey(provider, field));
 
-    const format = (formatSetting?.value as TextExportFormat) || 'txt';
-    const diaryId = diaryIdSetting?.value ? Number.parseInt(diaryIdSetting.value, 10) : undefined;
-    const includeVisibility = includeVisibilitySetting?.value === 'true';
-    const lastHash = lastHashSetting?.value || '';
+    const format = (valueOf('sync_format') as TextExportFormat) || 'txt';
+    const rawDiaryId = valueOf('sync_diary_id');
+    const diaryId = rawDiaryId ? Number.parseInt(rawDiaryId, 10) : undefined;
+    const includeVisibility = valueOf('sync_include_visibility') === 'true';
+    const lastHash = valueOf('last_sync_hash') || '';
 
     // Generate export content (text formats only, per the schedule DTO)
     const exported = await runWithoutUnlock(() =>
-      this.ioService.export(userId, diaryId, includeVisibility, format, today ?? this.scheduledDay(timeZoneSetting?.value)),
+      this.ioService.export(userId, diaryId, includeVisibility, format, today ?? this.scheduledDay(valueOf('sync_time_zone'))),
     );
     await verifyCloudOwnership();
     const { filename, contentType } = exported;
@@ -378,10 +377,7 @@ export class CloudSyncService {
     // Compare with stored hash
     if (currentHash === lastHash) {
       // Update last_sync_at even when skipping to advance the schedule timer
-      await this.settingRepository.upsert(
-        { userId, key: this.settingKey(provider, 'last_sync_at'), value: new Date().toISOString() },
-        ['userId', 'key'],
-      );
+      await this.upsertSettings(userId, provider, { last_sync_at: new Date().toISOString() });
       return { synced: false, message: 'No changes detected since last sync' };
     }
 
@@ -391,16 +387,10 @@ export class CloudSyncService {
     await verifyCloudOwnership();
 
     // Store new hash and timestamp
-    await Promise.all([
-      this.settingRepository.upsert(
-        { userId, key: this.settingKey(provider, 'last_sync_at'), value: new Date().toISOString() },
-        ['userId', 'key'],
-      ),
-      this.settingRepository.upsert(
-        { userId, key: this.settingKey(provider, 'last_sync_hash'), value: currentHash },
-        ['userId', 'key'],
-      ),
-    ]);
+    await this.upsertSettings(userId, provider, {
+      last_sync_at: new Date().toISOString(),
+      last_sync_hash: currentHash,
+    });
 
     return { synced: true, message: 'Sync completed successfully', file };
   }
@@ -412,21 +402,24 @@ export class CloudSyncService {
   }
 
   async checkSyncDue(userId: number, provider: CloudProviderType): Promise<boolean> {
-    const [enabledSetting, frequencySetting, lastSyncAtSetting] = await Promise.all([
-      this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, 'sync_enabled') } }),
-      this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, 'sync_frequency') } }),
-      this.settingRepository.findOne({ where: { userId, key: this.settingKey(provider, 'last_sync_at') } }),
-    ]);
+    const fields = ['sync_enabled', 'sync_frequency', 'last_sync_at'] as const;
+    const settings = await this.readSettings(
+      userId,
+      fields.map((field) => this.settingKey(provider, field)),
+    );
+    const enabled = settings.get(this.settingKey(provider, 'sync_enabled'));
+    const frequency = settings.get(this.settingKey(provider, 'sync_frequency'));
+    const lastSyncAt = settings.get(this.settingKey(provider, 'last_sync_at'));
 
-    if (enabledSetting?.value !== 'true' || !frequencySetting?.value) return false;
+    if (enabled !== 'true' || !frequency) return false;
 
-    const intervalMs = this.frequencyMs[frequencySetting.value as SyncFrequency];
+    const intervalMs = this.frequencyMs[frequency as SyncFrequency];
     if (!intervalMs) return false;
 
     // If never synced, it's due
-    if (!lastSyncAtSetting?.value) return true;
+    if (!lastSyncAt) return true;
 
-    const lastSyncTime = new Date(lastSyncAtSetting.value).getTime();
+    const lastSyncTime = new Date(lastSyncAt).getTime();
     return Date.now() >= lastSyncTime + intervalMs;
   }
 }
