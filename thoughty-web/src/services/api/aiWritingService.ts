@@ -1,6 +1,6 @@
 import type { components } from "../../generated/openapi";
 import { readApiErrorKey, requestOptionalJson, safeJsonParse } from "./base";
-import type { AiAnswer, AiAuthFetch, RephraseMode, SummaryGuidance } from "./aiTypes";
+import type { AiAnswer, AiAuthFetch, RephraseMode, SuggestedLifeSetupArea, SummaryGuidance } from "./aiTypes";
 
 /** The diary a text is written in, which the server checks for AI off; none is left out of the request. */
 const inDiary = (diaryId: number | null | undefined) => (diaryId == null ? {} : { diaryId });
@@ -124,6 +124,31 @@ export const createAiWritingService = (authFetch: AiAuthFetch) => {
     return typeof data?.question === "string" ? data.question.trim() || null : null;
   };
 
+  const suggestLifeSetup = async (
+    description: string,
+    language: "en" | "fr" | "es" = "en",
+  ): Promise<AiAnswer<SuggestedLifeSetupArea[]>> => {
+    try {
+      const response = await authFetch("/api/ai/suggest-life-setup", {
+        method: "POST",
+        body: JSON.stringify({ description, language }),
+      });
+      if (!response.ok) {
+        return await refused(response);
+      }
+
+      const data = await safeJsonParse<components["schemas"]["SuggestLifeSetupResponseDto"]>(response);
+      if (!data || !Array.isArray(data.areas)) {
+        return NO_ANSWER;
+      }
+
+      return answer(data.areas);
+    } catch (error) {
+      console.error("Error suggesting Life tracking setup:", error);
+      return NO_ANSWER;
+    }
+  };
+
   const getChatHistory = async (
     entryId: number,
   ): Promise<Array<{ role: "user" | "assistant"; content: string }>> => {
@@ -149,6 +174,7 @@ export const createAiWritingService = (authFetch: AiAuthFetch) => {
     fixWriting,
     summarizeEntry,
     getInspiration,
+    suggestLifeSetup,
     chat,
     getChatHistory,
   };

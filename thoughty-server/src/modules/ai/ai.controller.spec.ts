@@ -6,6 +6,7 @@ import { AiSemanticSearchService } from './ai-semantic-search.service';
 import { AiCredentialsService } from './ai-credentials.service';
 import { AiJournalRetagService } from './ai-journal-retag.service';
 import { AiDiaryGateService } from './ai-diary-gate.service';
+import { AiLifeSetupService } from './ai-life-setup.service';
 
 describe('AiController', () => {
   let controller: AiController;
@@ -31,6 +32,7 @@ describe('AiController', () => {
     applyPlan: jest.Mock;
   };
   let aiDiaryGate: { assertTextAiAllowed: jest.Mock };
+  let aiLifeSetupService: { suggest: jest.Mock };
 
   beforeEach(async () => {
     aiService = {
@@ -55,6 +57,7 @@ describe('AiController', () => {
       applyPlan: jest.fn(),
     };
     aiDiaryGate = { assertTextAiAllowed: jest.fn().mockResolvedValue(undefined) };
+    aiLifeSetupService = { suggest: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AiController],
@@ -65,6 +68,7 @@ describe('AiController', () => {
         { provide: AiCredentialsService, useValue: aiCredentialsService },
         { provide: AiJournalRetagService, useValue: aiJournalRetagService },
         { provide: AiDiaryGateService, useValue: aiDiaryGate },
+        { provide: AiLifeSetupService, useValue: aiLifeSetupService },
       ],
     }).compile();
 
@@ -86,6 +90,22 @@ describe('AiController', () => {
       maxTags: 5,
     });
     expect(result).toEqual({ tags: ['focus', 'work'] });
+  });
+
+  it('delegates Life tracking setup suggestions to AiLifeSetupService', async () => {
+    const response = { areas: [{ key: 'life', metrics: ['happiness'], logs: [], newMetrics: [] }] };
+    aiLifeSetupService.suggest.mockResolvedValue(response);
+
+    const result = await controller.suggestLifeSetup({ userId: 1, email: 'test@example.com' } as any, {
+      description: 'Focus on daily happiness and sleep.',
+      language: 'en',
+    });
+
+    expect(aiLifeSetupService.suggest).toHaveBeenCalledWith(1, {
+      description: 'Focus on daily happiness and sleep.',
+      language: 'en',
+    });
+    expect(result).toEqual(response);
   });
 
   it('checks the diary a text is written in before rephrasing it or suggesting its tags', async () => {

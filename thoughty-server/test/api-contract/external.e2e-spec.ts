@@ -44,6 +44,11 @@ describeContract('external', (context) => {
       code: 'ENTRY_NOT_FOUND',
     });
     await call('POST /api/ai/inspiration', { as: alice, json: { diaryId }, ...noKey });
+    await call('POST /api/ai/suggest-life-setup', {
+      as: alice,
+      json: { description: 'Freelance developer training for a half marathon and saving.', language: 'en' },
+      ...noKey,
+    });
     // One entry has nothing to be a duplicate of, so the scan answers without asking the AI
     const scan = await call('POST /api/ai/duplicates', { as: alice, json: {}, status: 200 });
     expect(scan.body).toMatchObject({ analyzedEntries: 1, groups: [] });

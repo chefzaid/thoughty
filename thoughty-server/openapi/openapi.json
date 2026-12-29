@@ -6396,6 +6396,98 @@
         ]
       }
     },
+    "/api/ai/suggest-life-setup": {
+      "post": {
+        "operationId": "AiController_suggestLifeSetup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestLifeSetupDto"
+              },
+              "example": {
+                "description": "Freelance developer training for a half marathon, reading more books and saving for a home.",
+                "language": "en"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Suggested Life tracking areas and metrics returned successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestLifeSetupResponseDto"
+                },
+                "example": {
+                  "areas": [
+                    {
+                      "key": "workout",
+                      "metrics": [
+                        "training-days",
+                        "stamina"
+                      ],
+                      "logs": [],
+                      "newMetrics": [
+                        {
+                          "name": "Weekly running distance",
+                          "type": "number",
+                          "frequency": "week"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Description is too short or AI key is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Description is too short or AI key is not configured",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI or Life tracking is turned off (`FEATURE_DISABLED`)\n\nFEATURE_DISABLED: the `ai` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "AI or Life tracking is turned off (`FEATURE_DISABLED`)\n\nFEATURE_DISABLED: the `ai` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suggest Life tracking areas and metrics during onboarding from a short description",
+        "tags": [
+          "AI"
+        ]
+      }
+    },
     "/api/ai/duplicates": {
       "post": {
         "operationId": "AiController_findDuplicates",
@@ -40742,6 +40834,163 @@
         ],
         "example": {
           "question": "example"
+        }
+      },
+      "SuggestLifeSetupDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Short description of the writer’s life, routines and goals to suggest matching Life tracking areas and metrics",
+            "minLength": 10,
+            "maxLength": 1000,
+            "example": "Freelance developer training for a half marathon, reading more books and saving for a home."
+          },
+          "language": {
+            "type": "string",
+            "description": "Language for suggested custom metric names",
+            "enum": [
+              "en",
+              "fr",
+              "es"
+            ],
+            "example": "en"
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "example": {
+          "description": "Freelance developer training for a half marathon, reading more books and saving for a home.",
+          "language": "en"
+        }
+      },
+      "SuggestedLifeSetupMetricDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Weekly running distance"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "rating",
+              "number"
+            ],
+            "example": "number"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "day",
+              "week",
+              "month",
+              "quarter",
+              "year"
+            ],
+            "example": "week"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "frequency"
+        ],
+        "example": {
+          "name": "Weekly running distance",
+          "type": "number",
+          "frequency": "week"
+        }
+      },
+      "SuggestedLifeSetupAreaDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Key of an area from the Life tracking template catalogue",
+            "example": "workout"
+          },
+          "metrics": {
+            "description": "Keys of catalogue metrics in this area",
+            "example": [
+              "training-days",
+              "stamina"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "logs": {
+            "description": "Keys of catalogue logs in this area",
+            "example": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "newMetrics": {
+            "description": "Additional custom metrics tailored to the writer’s goals",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedLifeSetupMetricDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "metrics",
+          "logs",
+          "newMetrics"
+        ],
+        "example": {
+          "key": "workout",
+          "metrics": [
+            "training-days",
+            "stamina"
+          ],
+          "logs": [],
+          "newMetrics": [
+            {
+              "name": "Weekly running distance",
+              "type": "number",
+              "frequency": "week"
+            }
+          ]
+        }
+      },
+      "SuggestLifeSetupResponseDto": {
+        "type": "object",
+        "properties": {
+          "areas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedLifeSetupAreaDto"
+            }
+          }
+        },
+        "required": [
+          "areas"
+        ],
+        "example": {
+          "areas": [
+            {
+              "key": "workout",
+              "metrics": [
+                "training-days",
+                "stamina"
+              ],
+              "logs": [],
+              "newMetrics": [
+                {
+                  "name": "Weekly running distance",
+                  "type": "number",
+                  "frequency": "week"
+                }
+              ]
+            }
+          ]
         }
       },
       "FindDuplicateEntriesDto": {

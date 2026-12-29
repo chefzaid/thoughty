@@ -36,6 +36,11 @@ import {
 } from './dto/openrouter-credentials.dto';
 import { AiJournalRetagService } from './ai-journal-retag.service';
 import { AiDiaryGateService } from './ai-diary-gate.service';
+import { AiLifeSetupService } from './ai-life-setup.service';
+import {
+  SuggestLifeSetupDto,
+  SuggestLifeSetupResponseDto,
+} from './dto/suggest-life-setup.dto';
 import {
   ApplyJournalRetagDto,
   ApplyJournalRetagResponseDto,
@@ -55,6 +60,7 @@ export class AiController {
     private readonly aiCredentialsService: AiCredentialsService,
     private readonly aiJournalRetagService: AiJournalRetagService,
     private readonly aiDiaryGate: AiDiaryGateService,
+    private readonly aiLifeSetupService: AiLifeSetupService,
   ) {}
 
   @Get('models')
@@ -194,6 +200,24 @@ export class AiController {
     @Body() dto: GenerateInspirationDto,
   ): Promise<InspirationResponseDto> {
     return this.aiService.generateInspiration(user.userId, dto);
+  }
+
+  @Post('suggest-life-setup')
+  @RequireFeature('ai')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Suggest Life tracking areas and metrics during onboarding from a short description' })
+  @ApiResponse({
+    status: 200,
+    description: 'Suggested Life tracking areas and metrics returned successfully',
+    type: SuggestLifeSetupResponseDto,
+  })
+  @ApiResponse({ status: 400, description: 'Description is too short or AI key is not configured' })
+  @ApiResponse({ status: 503, description: 'AI or Life tracking is turned off (`FEATURE_DISABLED`)' })
+  async suggestLifeSetup(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: SuggestLifeSetupDto,
+  ): Promise<SuggestLifeSetupResponseDto> {
+    return this.aiLifeSetupService.suggest(user.userId, dto);
   }
 
   @Post('duplicates')

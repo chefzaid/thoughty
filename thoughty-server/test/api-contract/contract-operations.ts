@@ -101,6 +101,7 @@ export const CONTRACT_SUITES = {
     'POST /api/ai/fix-writing',
     'POST /api/ai/summarize',
     'POST /api/ai/inspiration',
+    'POST /api/ai/suggest-life-setup',
     'POST /api/ai/duplicates',
     'POST /api/ai/semantic-search',
     'POST /api/ai/journal-retag/preview',

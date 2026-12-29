@@ -180,6 +180,7 @@ describe("useAppState Hooks", () => {
         fixWriting: vi.fn(),
         summarizeEntry: vi.fn(),
         getInspiration: vi.fn(),
+        suggestLifeSetup: vi.fn(),
         findDuplicateEntries: vi.fn(),
         semanticSearch,
         chat: vi.fn(),

@@ -15,6 +15,7 @@ export const createAiService = (authFetch: AiAuthFetch) => {
     fixWriting: writing.fixWriting,
     summarizeEntry: writing.summarizeEntry,
     getInspiration: writing.getInspiration,
+    suggestLifeSetup: writing.suggestLifeSetup,
     findDuplicateEntries: journal.findDuplicateEntries,
     semanticSearch: journal.semanticSearch,
     chat: writing.chat,

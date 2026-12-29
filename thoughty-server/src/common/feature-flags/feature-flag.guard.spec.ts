@@ -45,6 +45,7 @@ const GUARDED_ROUTES: Record<FeatureFlag, Array<[Controller, string]>> = {
     [AiController, 'fixWriting'],
     [AiController, 'summarizeEntry'],
     [AiController, 'generateInspiration'],
+    [AiController, 'suggestLifeSetup'],
     [AiController, 'findDuplicates'],
     [AiController, 'semanticSearch'],
     [AiController, 'previewJournalRetag'],

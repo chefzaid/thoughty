@@ -4,6 +4,7 @@ import type {
   LifeTemplateArea,
   LifeTemplateCatalog,
   LifeTemplateNewMetric,
+  SuggestedLifeSetupArea,
 } from '../../services/api';
 
 /**
@@ -30,6 +31,47 @@ export function selectionOfTemplate(template: LifeTemplate): LifeSetupSelection 
     logs: Object.fromEntries(template.areas.map((area) => [area.key, area.logs ?? []])),
     added: {},
   };
+}
+
+/** Converts AI-suggested catalogue areas, metrics, logs and custom metrics into a reviewable setup selection. */
+export function selectionOfSuggestion(
+  catalog: LifeTemplateCatalog,
+  suggested: readonly SuggestedLifeSetupArea[],
+): LifeSetupSelection {
+  let selection: LifeSetupSelection = EMPTY_LIFE_SETUP;
+  const byKey = new Map(catalog.areas.map((area) => [area.key, area]));
+
+  for (const item of suggested) {
+    const area = byKey.get(item.key);
+    if (!area) continue;
+    selection = {
+      ...selection,
+      metrics: { ...selection.metrics, [area.key]: [] },
+      logs: { ...selection.logs, [area.key]: [] },
+    };
+    for (const metricKey of item.metrics) {
+      if (area.metrics.some((metric) => metric.key === metricKey)) {
+        selection = chooseMetric(selection, area, metricKey, true);
+      }
+    }
+    for (const logKey of item.logs) {
+      if (area.logs.some((log) => log.key === logKey)) {
+        selection = chooseLog(selection, area, logKey, true);
+      }
+    }
+    for (const custom of item.newMetrics) {
+      const next = addOwnMetric(selection, area, {
+        name: custom.name,
+        type: custom.type,
+        frequency: custom.frequency,
+      });
+      if (typeof next !== 'string') {
+        selection = next;
+      }
+    }
+  }
+
+  return selection;
 }
 
 /** Chooses an area with every metric and log it offers, or leaves it out with the metrics added to it. */

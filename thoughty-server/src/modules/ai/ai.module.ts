@@ -18,6 +18,7 @@ import { AiWeeklyReflectionService } from './ai-weekly-reflection.service';
 import { AiEntriesChatService } from './ai-entries-chat.service';
 import { AiMemoirFollowUpsService } from './ai-memoir-follow-ups.service';
 import { AiDiaryGateService } from './ai-diary-gate.service';
+import { AiLifeSetupService } from './ai-life-setup.service';
 import { AiModelDefaultsService } from './ai-model-defaults.service';
 
 @Module({
@@ -37,8 +38,9 @@ import { AiModelDefaultsService } from './ai-model-defaults.service';
     AiEntriesChatService,
     AiMemoirFollowUpsService,
     AiDiaryGateService,
+    AiLifeSetupService,
     AiModelDefaultsService,
   ],
-  exports: [AiService, AiBookComposerService, AiPersonalityService, AiUsageService, AiCredentialsService, AiYearMoodService, AiWeeklyReflectionService, AiEntriesChatService, AiMemoirFollowUpsService, AiDiaryGateService, AiModelDefaultsService],
+  exports: [AiService, AiBookComposerService, AiPersonalityService, AiUsageService, AiCredentialsService, AiYearMoodService, AiWeeklyReflectionService, AiEntriesChatService, AiMemoirFollowUpsService, AiDiaryGateService, AiLifeSetupService, AiModelDefaultsService],
 })
 export class AiModule {}

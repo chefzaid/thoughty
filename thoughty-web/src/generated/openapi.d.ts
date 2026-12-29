@@ -1143,6 +1143,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/suggest-life-setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suggest Life tracking areas and metrics during onboarding from a short description */
+        post: operations["AiController_suggestLifeSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/duplicates": {
         parameters: {
             query?: never;
@@ -8617,6 +8634,109 @@ export interface components {
         InspirationResponseDto: {
             /** @description A reflective journal question based on the user tags */
             question: string;
+        };
+        /**
+         * @example {
+         *       "description": "Freelance developer training for a half marathon, reading more books and saving for a home.",
+         *       "language": "en"
+         *     }
+         */
+        SuggestLifeSetupDto: {
+            /**
+             * @description Short description of the writer’s life, routines and goals to suggest matching Life tracking areas and metrics
+             * @example Freelance developer training for a half marathon, reading more books and saving for a home.
+             */
+            description: string;
+            /**
+             * @description Language for suggested custom metric names
+             * @example en
+             * @enum {string}
+             */
+            language?: "en" | "fr" | "es";
+        };
+        /**
+         * @example {
+         *       "name": "Weekly running distance",
+         *       "type": "number",
+         *       "frequency": "week"
+         *     }
+         */
+        SuggestedLifeSetupMetricDto: {
+            /** @example Weekly running distance */
+            name: string;
+            /**
+             * @example number
+             * @enum {string}
+             */
+            type: "rating" | "number";
+            /**
+             * @example week
+             * @enum {string}
+             */
+            frequency: "day" | "week" | "month" | "quarter" | "year";
+        };
+        /**
+         * @example {
+         *       "key": "workout",
+         *       "metrics": [
+         *         "training-days",
+         *         "stamina"
+         *       ],
+         *       "logs": [],
+         *       "newMetrics": [
+         *         {
+         *           "name": "Weekly running distance",
+         *           "type": "number",
+         *           "frequency": "week"
+         *         }
+         *       ]
+         *     }
+         */
+        SuggestedLifeSetupAreaDto: {
+            /**
+             * @description Key of an area from the Life tracking template catalogue
+             * @example workout
+             */
+            key: string;
+            /**
+             * @description Keys of catalogue metrics in this area
+             * @example [
+             *       "training-days",
+             *       "stamina"
+             *     ]
+             */
+            metrics: string[];
+            /**
+             * @description Keys of catalogue logs in this area
+             * @example []
+             */
+            logs: string[];
+            /** @description Additional custom metrics tailored to the writer’s goals */
+            newMetrics: components["schemas"]["SuggestedLifeSetupMetricDto"][];
+        };
+        /**
+         * @example {
+         *       "areas": [
+         *         {
+         *           "key": "workout",
+         *           "metrics": [
+         *             "training-days",
+         *             "stamina"
+         *           ],
+         *           "logs": [],
+         *           "newMetrics": [
+         *             {
+         *               "name": "Weekly running distance",
+         *               "type": "number",
+         *               "frequency": "week"
+         *             }
+         *           ]
+         *         }
+         *       ]
+         *     }
+         */
+        SuggestLifeSetupResponseDto: {
+            areas: components["schemas"]["SuggestedLifeSetupAreaDto"][];
         };
         /**
          * @example {
@@ -28509,6 +28629,95 @@ export interface operations {
                      * @example {
                      *       "statusCode": 503,
                      *       "message": "FEATURE_DISABLED: the `ai` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AiController_suggestLifeSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "description": "Freelance developer training for a half marathon, reading more books and saving for a home.",
+                 *       "language": "en"
+                 *     }
+                 */
+                "application/json": components["schemas"]["SuggestLifeSetupDto"];
+            };
+        };
+        responses: {
+            /** @description Suggested Life tracking areas and metrics returned successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "areas": [
+                     *         {
+                     *           "key": "workout",
+                     *           "metrics": [
+                     *             "training-days",
+                     *             "stamina"
+                     *           ],
+                     *           "logs": [],
+                     *           "newMetrics": [
+                     *             {
+                     *               "name": "Weekly running distance",
+                     *               "type": "number",
+                     *               "frequency": "week"
+                     *             }
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuggestLifeSetupResponseDto"];
+                };
+            };
+            /** @description Description is too short or AI key is not configured */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "Description is too short or AI key is not configured",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /**
+             * @description AI or Life tracking is turned off (`FEATURE_DISABLED`)
+             *
+             *     FEATURE_DISABLED: the `ai` feature is turned off on this server
+             */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "AI or Life tracking is turned off (`FEATURE_DISABLED`)\n\nFEATURE_DISABLED: the `ai` feature is turned off on this server",
                      *       "error": "Service Unavailable",
                      *       "code": "SERVICE_UNAVAILABLE"
                      *     }

@@ -28,6 +28,9 @@ export type JournalRetagEntry = Schemas["JournalRetagEntryDto"];
 export type JournalRetagPlan = Schemas["JournalRetagPlanResponseDto"];
 export type OpenRouterCredentialStatus = Schemas["OpenRouterCredentialStatusDto"];
 export type OpenRouterUsageDashboard = Schemas["OpenRouterUsageDashboardDto"];
+export type SuggestedLifeSetupMetric = Schemas["SuggestedLifeSetupMetricDto"];
+export type SuggestedLifeSetupArea = Schemas["SuggestedLifeSetupAreaDto"];
+export type SuggestLifeSetupResponse = Schemas["SuggestLifeSetupResponseDto"];
 
 export type AiApiResult<T> = ServiceResult<T>;
 

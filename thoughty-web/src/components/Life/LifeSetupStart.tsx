@@ -1,10 +1,11 @@
 import type { RefObject } from 'react';
 
-import type { LifeTemplateArea, LifeTemplateCatalog } from '../../services/api';
+import type { LifeTemplateArea, LifeTemplateCatalog, SuggestedLifeSetupArea } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import type { Language } from '../../utils/translations';
 import type { LifeSetupSelection } from './lifeSetupSelection';
+import LifeSetupAiSuggester from './LifeSetupAiSuggester';
 
 /** Where the setup starts: one of the templates, or the writer's own choice of areas. */
 export type LifeSetupStartChoice = { template: string } | 'own' | null;
@@ -19,6 +20,7 @@ interface LifeSetupStartProps {
   readonly titleRef: RefObject<HTMLHeadingElement | null>;
   readonly onChoose: (choice: Exclude<LifeSetupStartChoice, null>) => void;
   readonly onChooseArea: (area: LifeTemplateArea, chosen: boolean) => void;
+  readonly onSuggested?: (areas: readonly SuggestedLifeSetupArea[]) => void;
   readonly onNext: () => void;
   readonly onCancel?: () => void;
   readonly language: Language;
@@ -26,7 +28,7 @@ interface LifeSetupStartProps {
 }
 
 /** The setup's first step: a template, or the areas picked one by one, each saying whether the writer already has it. */
-function LifeSetupStart({ catalog, choice, selection, owned, error, titleRef, onChoose, onChooseArea, onNext, onCancel, language, t }: LifeSetupStartProps) {
+function LifeSetupStart({ catalog, choice, selection, owned, error, titleRef, onChoose, onChooseArea, onSuggested, onNext, onCancel, language, t }: LifeSetupStartProps) {
   const areaName = (key: string) => catalog.areas.find((area) => area.key === key);
   const errorId = 'life-setup-start-error';
 
@@ -34,6 +36,7 @@ function LifeSetupStart({ catalog, choice, selection, owned, error, titleRef, on
     <section className="life-setup" aria-labelledby="life-setup-start-title">
       <p className="life-muted">{t('lifeSetupStep', { step: 1 })}</p>
       <h2 id="life-setup-start-title" className="life-section-title" ref={titleRef} tabIndex={-1}>{t('lifeSetupStartTitle')}</h2>
+      {onSuggested && <LifeSetupAiSuggester language={language} onSuggested={onSuggested} t={t} />}
       <fieldset className="life-setup-group" aria-describedby={error ? errorId : undefined}>
         <legend className="life-setup-legend">{t('lifeSetupStartLegend')}</legend>
         <ul className="life-setup-options">

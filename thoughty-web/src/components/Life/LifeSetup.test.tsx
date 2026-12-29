@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { FeatureFlagsContext } from '../FeatureFlags/featureFlags';
 import LifeOverviewPage from './LifeOverviewPage';
 import LifeSetupPage from './LifeSetupPage';
 import { area, lifeServiceMock, ok, refused, renderLife, t, templateCatalog } from './life.test-helpers';
@@ -186,5 +187,54 @@ describe('Life tracking setup', () => {
     await user.click(screen.getByRole('button', { name: 'Start tracking' }));
     expect(await screen.findByText('Added: 0 areas, 0 metrics.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+  });
+
+  it('suggests areas and metrics from a short description with AI, lets the writer review them, and hides the helper when AI is off', async () => {
+    const user = userEvent.setup();
+    life.suggestLifeSetup.mockResolvedValueOnce({
+      data: [{
+        key: 'life',
+        metrics: ['happiness'],
+        logs: [],
+        newMetrics: [{ name: 'Gratitude', type: 'rating', frequency: 'day' }],
+      }],
+      refusal: null,
+    });
+    renderLife(<LifeOverviewPage t={t} />);
+
+    const description = await screen.findByLabelText('Or describe your life and goals (AI)');
+    await user.type(description, 'short');
+    await user.click(screen.getByRole('button', { name: 'Suggest areas & metrics' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Write a few more words about your life or goals');
+    expect(life.suggestLifeSetup).not.toHaveBeenCalled();
+
+    await user.clear(description);
+    await user.type(description, 'Focus on daily happiness and gratitude.');
+    await user.click(screen.getByRole('button', { name: 'Suggest areas & metrics' }));
+
+    expect(life.suggestLifeSetup).toHaveBeenCalledWith('Focus on daily happiness and gratitude.', 'en');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Choose the metrics' })).toBeInTheDocument();
+    const lifeArea = screen.getByRole('group', { name: /Life/ });
+    expect(within(lifeArea).getByRole('checkbox', { name: /Happiness/ })).toBeChecked();
+    expect(within(lifeArea).getByRole('checkbox', { name: /Gratitude/ })).toBeChecked();
+
+    await user.click(screen.getByRole('button', { name: 'Start tracking' }));
+    expect(life.applyTemplate).toHaveBeenCalledWith({
+      language: 'en',
+      areas: [{
+        key: 'life',
+        metrics: ['happiness'],
+        newMetrics: [{ name: 'Gratitude', type: 'rating', frequency: 'day' }],
+      }],
+    });
+
+    // Hidden when AI feature flag is off
+    renderLife(
+      <FeatureFlagsContext.Provider value={{ ai: false }}>
+        <LifeOverviewPage t={t} />
+      </FeatureFlagsContext.Provider>,
+    );
+    await screen.findAllByRole('heading', { level: 2, name: 'Choose where to start' });
+    expect(screen.queryAllByLabelText('Or describe your life and goals (AI)')).toHaveLength(0);
   });
 });

@@ -86,8 +86,9 @@ export function lifeServiceMock() {
   return {
     // The writer's tags a log item's picker suggests (the entries service's tag usage)
     fetchTagUsage: vi.fn().mockResolvedValue([]),
-    // AI tag suggestions on log items (createAiService)
+    // AI tag suggestions on log items and AI onboarding setup suggestions (createAiService)
     suggestTags: vi.fn().mockResolvedValue({ data: [], refusal: null }),
+    suggestLifeSetup: vi.fn().mockResolvedValue({ data: [], refusal: null }),
     areas: vi.fn(),
     createArea: vi.fn(),
     reorderAreas: vi.fn(),

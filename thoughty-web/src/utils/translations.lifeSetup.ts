@@ -40,7 +40,15 @@ export type LifeSetupTranslationKey =
   | 'lifeSetupUndoneKept_one'
   | 'lifeSetupUndoneKept_other'
   | 'lifeSetupUndoFailed'
-  | 'lifeSetupDismiss';
+  | 'lifeSetupDismiss'
+  | 'lifeSetupAiTitle'
+  | 'lifeSetupAiHint'
+  | 'lifeSetupAiPlaceholder'
+  | 'lifeSetupAiAction'
+  | 'lifeSetupAiSuggesting'
+  | 'lifeSetupAiTooShort'
+  | 'lifeSetupAiReady'
+  | 'lifeSetupAiFailed';
 
 export const lifeSetupTranslations: Record<Language, Record<LifeSetupTranslationKey, string>> = {
   en: {
@@ -83,6 +91,14 @@ export const lifeSetupTranslations: Record<Language, Record<LifeSetupTranslation
     lifeSetupUndoneKept_other: '{count} metrics with values recorded since were kept.',
     lifeSetupUndoFailed: 'This could not be undone. Try again.',
     lifeSetupDismiss: 'Close',
+    lifeSetupAiTitle: 'Or describe your life and goals (AI)',
+    lifeSetupAiHint: 'Tell AI in a sentence or two what you want to track. Only this description is sent to the AI provider, and you review every area and metric on the next step before anything is added.',
+    lifeSetupAiPlaceholder: 'e.g. Freelance developer training for a half marathon, reading more books and saving for a home.',
+    lifeSetupAiAction: 'Suggest areas & metrics',
+    lifeSetupAiSuggesting: 'Suggesting…',
+    lifeSetupAiTooShort: 'Write a few more words about your life or goals so AI has enough to go on.',
+    lifeSetupAiReady: 'Suggested areas and metrics are ready to review.',
+    lifeSetupAiFailed: 'Could not suggest areas and metrics right now. Check your AI settings or pick a template below.',
   },
   fr: {
     lifeSetupIntro: 'Commencez en quelques minutes : choisissez un modèle ou les domaines qui comptent pour vous, puis les indicateurs à suivre dans chacun. Tout peut être renommé, modifié ou supprimé ensuite, et vous pouvez aussi ajouter un domaine à vous.',
@@ -124,6 +140,14 @@ export const lifeSetupTranslations: Record<Language, Record<LifeSetupTranslation
     lifeSetupUndoneKept_other: '{count} indicateurs avec des valeurs saisies depuis ont été gardés.',
     lifeSetupUndoFailed: 'Ceci n’a pas pu être annulé. Réessayez.',
     lifeSetupDismiss: 'Fermer',
+    lifeSetupAiTitle: 'Ou décrivez votre vie et vos objectifs (IA)',
+    lifeSetupAiHint: 'Expliquez à l’IA en une phrase ou deux ce que vous souhaitez suivre. Seule cette description est envoyée au fournisseur d’IA, et vous validez chaque domaine et indicateur à l’étape suivante avant tout ajout.',
+    lifeSetupAiPlaceholder: 'ex. Développeur freelance préparant un semi-marathon, lisant davantage et épargnant pour un logement.',
+    lifeSetupAiAction: 'Suggérer des domaines et indicateurs',
+    lifeSetupAiSuggesting: 'Suggestion…',
+    lifeSetupAiTooShort: 'Écrivez quelques mots de plus sur votre vie ou vos objectifs pour guider l’IA.',
+    lifeSetupAiReady: 'Les domaines et indicateurs suggérés sont prêts à être vérifiés.',
+    lifeSetupAiFailed: 'Impossible de suggérer des domaines et indicateurs pour le moment. Vérifiez vos réglages IA ou choisissez un modèle ci-dessous.',
   },
   es: {
     lifeSetupIntro: 'Empieza en pocos minutos: elige una plantilla o los ámbitos que te importan, y luego los indicadores que seguir en cada uno. Todo se puede renombrar, cambiar o quitar después, y también puedes añadir un ámbito propio.',
@@ -165,5 +189,13 @@ export const lifeSetupTranslations: Record<Language, Record<LifeSetupTranslation
     lifeSetupUndoneKept_other: 'Se conservaron {count} indicadores con valores registrados desde entonces.',
     lifeSetupUndoFailed: 'No se pudo deshacer. Inténtalo de nuevo.',
     lifeSetupDismiss: 'Cerrar',
+    lifeSetupAiTitle: 'O describe tu vida y tus objetivos (IA)',
+    lifeSetupAiHint: 'Cuéntale a la IA en una o dos frases qué quieres seguir. Solo se envía esta descripción al proveedor de IA, y revisas cada ámbito e indicador en el paso siguiente antes de añadir nada.',
+    lifeSetupAiPlaceholder: 'p. ej. Desarrollador independiente entrenando para una media maratón, leyendo más libros y ahorrando para una vivienda.',
+    lifeSetupAiAction: 'Sugerir ámbitos e indicadores',
+    lifeSetupAiSuggesting: 'Sugiriendo…',
+    lifeSetupAiTooShort: 'Escribe unas palabras más sobre tu vida o tus objetivos para orientar a la IA.',
+    lifeSetupAiReady: 'Los ámbitos e indicadores sugeridos están listos para revisar.',
+    lifeSetupAiFailed: 'No se pudieron sugerir ámbitos e indicadores ahora. Revisa tus ajustes de IA o elige una plantilla abajo.',
   },
 };

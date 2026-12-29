@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import type { LifeTemplateApplied, LifeTemplateArea, LifeTemplateNewMetric } from '../../services/api';
+import type { LifeTemplateApplied, LifeTemplateArea, LifeTemplateNewMetric, SuggestedLifeSetupArea } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
 import {
@@ -11,6 +11,7 @@ import {
   chooseMetric,
   EMPTY_LIFE_SETUP,
   removeOwnMetric,
+  selectionOfSuggestion,
   selectionOfTemplate,
   type LifeSetupSelection,
 } from './lifeSetupSelection';
@@ -77,6 +78,18 @@ function LifeSetup({ language, ownedAreaNames, onApplied, onCancel, t }: LifeSet
     setSelection(template ? selectionOfTemplate(template) : EMPTY_LIFE_SETUP);
   };
 
+  const applySuggestion = (areas: readonly SuggestedLifeSetupArea[]) => {
+    const suggestedSelection = selectionOfSuggestion(catalog, areas);
+    if (Object.keys(suggestedSelection.metrics).length === 0) {
+      setError(t('lifeSetupAiFailed'));
+      return;
+    }
+    setChoice('own');
+    setSelection(suggestedSelection);
+    setStatus(t('lifeSetupAiReady'));
+    go('metrics');
+  };
+
   const next = () => {
     if (choice === null) setError(t('lifeSetupChooseStart'));
     else if (Object.keys(selection.metrics).length === 0) setError(t('lifeSetupChooseArea'));
@@ -118,6 +131,7 @@ function LifeSetup({ language, ownedAreaNames, onApplied, onCancel, t }: LifeSet
           titleRef={startRef}
           onChoose={choose}
           onChooseArea={(area, chosen) => setSelection(chooseArea(selection, area, chosen))}
+          onSuggested={applySuggestion}
           onNext={next}
           onCancel={onCancel}
           language={language}
