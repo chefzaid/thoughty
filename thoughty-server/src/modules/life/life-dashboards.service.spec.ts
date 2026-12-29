@@ -130,6 +130,9 @@ describe('LifeDashboardsService', () => {
     expect(widgets.manager.query).toHaveBeenCalledWith('SELECT pg_advisory_xact_lock(hashtext($1), $2)', ['life_dashboard_widgets', 2]);
     metrics.findOwn.mockResolvedValueOnce(happinessMetric({ frequency: 'year' }));
     await expectApiError(service.addWidget(7, 2, { kind: 'metric', metricId: 12, chart: 'heatmap' }), BadRequestException, 'LIFE_WIDGET_INVALID');
+    await expectApiError(service.addWidget(7, 2, { kind: 'metric', metricId: 12, chart: 'stacked' }), BadRequestException, 'LIFE_WIDGET_INVALID');
+    await expect(service.addWidget(7, 2, { kind: 'scores', chart: 'stacked', span: 'month' })).resolves.toMatchObject({ kind: 'scores', chart: 'stacked', span: 'month' });
+    await expect(service.addWidget(7, 2, { kind: 'metric', metricId: 12, chart: 'pie' })).resolves.toMatchObject({ kind: 'metric', metricId: 12, chart: 'pie' });
     widgets.repository.count.mockResolvedValue(LIFE_WIDGET_LIMIT);
     await expectApiError(service.addWidget(7, 2, { kind: 'goals' }), BadRequestException, 'LIFE_WIDGET_LIMIT_REACHED');
   });

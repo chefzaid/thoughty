@@ -10,8 +10,8 @@ import './LifeTimeline.css';
 
 interface LifeTrendChartProps {
   readonly data: LifeChartData;
-  /** Lines (the default) or bars side by side in each period. */
-  readonly kind?: 'line' | 'bar';
+  /** Lines (the default), bars side by side, or stacked bars per period. */
+  readonly kind?: 'line' | 'bar' | 'stacked';
   /** The id of a heading outside that names it (a dashboard widget's): it then has no heading of its own. */
   readonly labelledBy?: string;
   /** The area's state spans and life events, drawn behind the lines when the chart knows its periods' days. */
@@ -64,6 +64,19 @@ function LifeTrendChart({ data, kind = 'line', labelledBy, context, language = '
   const yOf = (value: number) => BOTTOM - ((value - scale.low) / (scale.high - scale.low)) * (BOTTOM - TOP);
   const percent = (value: number, total: number) => `${(value / total) * 100}%`;
   const barWidth = (step * 0.8) / Math.max(1, series.length);
+  const stackedWidth = step * 0.65;
+  const stackedOffsets = kind === 'stacked'
+    ? periods.map((_, at) => {
+      let running = 0;
+      return series.map((line) => {
+        const value = line.values[at];
+        if (value === null || value === undefined || !(value > 0)) return null;
+        const from = running;
+        running += value;
+        return { from, to: running };
+      });
+    })
+    : [];
   const baseline = yOf(baselineOf(scale.low, scale.high));
   const placed = context && data.bounds ? placeContext(data.bounds, context, language, t) : null;
 
@@ -173,6 +186,22 @@ function LifeTrendChart({ data, kind = 'line', labelledBy, context, language = '
                     />
                   );
                 }))}
+                {kind === 'stacked' && series.map((line, index) => periods.map((period, at) => {
+                  const segment = stackedOffsets[at]?.[index];
+                  if (!segment) return null;
+                  return (
+                    <rect
+                      key={`${line.key}-${period}`}
+                      x={xOf(at) - stackedWidth / 2}
+                      y={yOf(segment.to)}
+                      width={stackedWidth}
+                      height={Math.max(1, yOf(segment.from) - yOf(segment.to))}
+                      className={`life-chart-bar life-series-${styleOf(index)}`}
+                      strokeDasharray={DASHES[index % DASHES.length] || undefined}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  );
+                }))}
                 {kind === 'line' && series.map((line, index) => lineRuns(line.values.map((value, at) => (value === null ? null : { x: xOf(at), y: yOf(value) }))).map((run) => (
                   <polyline
                     key={`${line.key}-${run}`}
@@ -205,7 +234,7 @@ function LifeTrendChart({ data, kind = 'line', labelledBy, context, language = '
             {series.map((line, index) => (
               <li key={line.key}>
                 <svg className="life-chart-key" viewBox="0 0 28 10" aria-hidden="true">
-                  {kind === 'bar'
+                  {kind === 'bar' || kind === 'stacked'
                     ? <rect x={4} y={0} width={20} height={10} className={`life-chart-bar life-series-${styleOf(index)}`} strokeDasharray={DASHES[index % DASHES.length] || undefined} />
                     : <line x1={0} x2={28} y1={5} y2={5} className={`life-chart-line life-series-${styleOf(index)}`} strokeDasharray={DASHES[index % DASHES.length] || undefined} />}
                 </svg>

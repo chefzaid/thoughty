@@ -29,7 +29,7 @@ const DASHES: readonly (readonly number[])[] = [[], [7, 4], [2, 4], [10, 4, 2, 4
 
 export interface ChartImageContent {
   readonly data: LifeChartData;
-  readonly kind: 'line' | 'bar';
+  readonly kind: 'line' | 'bar' | 'stacked';
   readonly theme: CardThemeId;
   readonly showMark: boolean;
   readonly markLabel: string;
@@ -152,6 +152,23 @@ function drawBars(ctx: CanvasRenderingContext2D, content: ChartImageContent, { s
   });
 }
 
+/** Each series stacked vertically per period from baseline upward. */
+function drawStackedBars(ctx: CanvasRenderingContext2D, content: ChartImageContent, { step, xOf, yOf }: Placing) {
+  const { data } = content;
+  const barWidth = step * 0.65;
+  const totals = Array.from({ length: data.periods.length }, () => 0);
+  data.series.forEach((line, index) => {
+    ctx.fillStyle = colorOf(content.theme, index);
+    line.values.forEach((value, at) => {
+      if (value === null || !(value > 0)) return;
+      const start = totals[at] ?? 0;
+      const end = start + value;
+      totals[at] = end;
+      ctx.fillRect(xOf(at) - barWidth / 2, yOf(end), barWidth, Math.max(1, yOf(start) - yOf(end)));
+    });
+  });
+}
+
 /** Each series as a line with its own colour and dashes. */
 function drawLines(ctx: CanvasRenderingContext2D, content: ChartImageContent, { xOf, yOf }: Placing) {
   ctx.lineWidth = 2.5;
@@ -204,6 +221,7 @@ export function drawChartImage(canvas: HTMLCanvasElement, content: ChartImageCon
   const place = placing(ctx, content);
   drawLevels(ctx, content, place);
   if (content.kind === 'bar') drawBars(ctx, content, place);
+  else if (content.kind === 'stacked') drawStackedBars(ctx, content, place);
   else drawLines(ctx, content, place);
   drawTicks(ctx, content, place);
   drawLegend(ctx, content, place.box.bottom + LABEL_SIZE + 26);

@@ -6,7 +6,7 @@ import { lifeScoreBoard } from './lifeAreaScores';
 import { lifeWords } from './lifeCells';
 import { metricChart } from './lifeCharts';
 import { latestRecord, ordinalText, recordText } from './lifeRecords';
-import { canMoveAverage, metricHeat, scoresChart, scoresHeat, spanPeriodText, wheelData, withMovingAverage } from './lifeScoreCharts';
+import { canMoveAverage, metricHeat, metricPie, scoresChart, scoresHeat, scoresPie, scoresStackedChart, spanPeriodText, wheelData, withMovingAverage } from './lifeScoreCharts';
 import { lifeMetricStats } from './lifeStats';
 import { lifeCellKey } from './lifeValues';
 import { getTranslation } from '../../utils/translations';
@@ -54,6 +54,32 @@ describe('score charts', () => {
     expect(wheel.rings[0]!.values).toEqual([10, 7.5, null]);
     expect(wheel.short(2.5)).toBe('2.5');
     expect(wheelData(board, '2026-01', null, 'en', t).rings).toHaveLength(1);
+  });
+
+  it('builds stacked bar data per area and pie data for scores and metrics', () => {
+    const stacked = scoresStackedChart(board, board.periods, 'Scores month by month', 'en', t);
+    expect(stacked.series.map((line) => line.name)).toEqual(['Work', 'Health', 'Friends']);
+    expect(stacked.scale).toEqual({ low: 0, high: 20 });
+
+    const pie = scoresPie(board, '2026-01', 'Scores month by month', 'en', t)!;
+    expect(pie.subtitle).toBe('January 2026');
+    expect(pie.slices.map((slice) => [slice.name, slice.value])).toEqual([['Work', 10], ['Health', 7.5]]);
+    expect(pie.total).toBe(17.5);
+    expect(pie.formatShare(10 / 17.5)).toBe('57%');
+
+    const happiness = metric({ id: 1, labels: [] });
+    const series = lifeMetricStats(work, happiness, [happiness], mapOf([
+      value(1, '2025-11', 5), value(1, '2025-12', 5), value(1, '2026-01', 4),
+    ]), '2026-02-01').current;
+    const mPie = metricPie(series, words, 'en', t)!;
+    expect(mPie.slices.map((slice) => [slice.name, slice.value])).toEqual([['5', 2], ['4', 1]]);
+
+    const amount = metric({ id: 9, type: 'number', frequency: 'month', unit: '€', labels: [] });
+    const numSeries = lifeMetricStats(work, amount, [amount], mapOf([
+      value(9, '2025-12', 100), value(9, '2026-01', 300),
+    ]), '2026-02-01').current;
+    const nPie = metricPie(numSeries, words, 'en', t)!;
+    expect(nPie.slices.map((slice) => [slice.name, slice.value])).toEqual([['2025', 100], ['2026', 300]]);
   });
 });
 

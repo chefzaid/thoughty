@@ -267,4 +267,44 @@ describe('LifeDashboardPage', () => {
     await user.click(screen.getByRole('button', { name: 'Add a widget' }));
     expect(within(screen.getByLabelText('Metric')).queryByRole('option', { name: 'Happiness' })).not.toBeInTheDocument();
   });
+
+  it('renders stacked bar and pie charts with accessible table toggles, and offers stacked only for scores widgets', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    life.dashboards.mockResolvedValue(ok({
+      dashboards: [{
+        id: 1,
+        name: 'Charts',
+        position: 0,
+        widgets: [
+          widget(1, 'scores', { metricId: null, chart: 'stacked', span: 'month', position: 0 }),
+          widget(2, 'scores', { metricId: null, chart: 'pie', span: 'month', position: 1 }),
+          widget(3, 'metric', { metricId: 1, chart: 'pie', position: 2 }),
+        ],
+      }],
+      limit: 10,
+      widgetLimit: 20,
+    }));
+    renderLife(<LifeDashboardPage t={t} />, '/life/dashboard');
+
+    const regions = await screen.findAllByRole('region', { name: 'Scores month by month' });
+    expect(regions).toHaveLength(2);
+    // Stacked chart draws SVG rectangles and toggles to table
+    expect(await within(regions[0]!).findByRole('img', { name: 'Scores month by month' })).toBeInTheDocument();
+    // Pie chart renders slices, legend, and toggles to table with Share column
+    expect(await within(regions[1]!).findByRole('img', { name: 'Scores month by month' })).toBeInTheDocument();
+    await user.click(within(regions[1]!).getByRole('button', { name: 'Show as table' }));
+    expect(within(regions[1]!).getByRole('columnheader', { name: 'Share' })).toBeInTheDocument();
+
+    // Metric pie chart renders distribution and toggles to table
+    const metricRegion = screen.getByRole('region', { name: 'Happiness' });
+    expect(await within(metricRegion).findByRole('img', { name: 'Happiness' })).toBeInTheDocument();
+
+    // Stacked is not offered for single-metric widgets, but is offered for scores widgets
+    await user.click(screen.getByRole('button', { name: 'Arrange' }));
+    await user.click(screen.getByRole('button', { name: 'Add a widget' }));
+    expect(within(screen.getByLabelText('Chart')).queryByRole('option', { name: 'Stacked bars' })).not.toBeInTheDocument();
+    expect(within(screen.getByLabelText('Chart')).getByRole('option', { name: 'Pie' })).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('What it shows'), 'scores');
+    expect(within(screen.getByLabelText('Chart')).getByRole('option', { name: 'Stacked bars' })).toBeInTheDocument();
+  });
 });

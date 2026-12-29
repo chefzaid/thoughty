@@ -70,7 +70,7 @@ export class CreateLifeWidgetDto {
     nullable: true,
     required: false,
     example: 'line',
-    description: 'How a `metric` or `scores` widget draws: lines, bars, or a heatmap (a metric tracked quarterly or more often); null for the other kinds',
+    description: 'How a `metric` or `scores` widget draws: lines, bars, stacked bars (`scores` widget), pie chart, or a heatmap (a metric tracked quarterly or more often); null for the other kinds',
   })
   @IsOptional()
   @ValidateIf(isSet)

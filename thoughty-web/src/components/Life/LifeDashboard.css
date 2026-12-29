@@ -186,3 +186,67 @@ body.high-contrast-mode .life-widget {
   color: var(--life-muted);
   font-size: 0.8rem;
 }
+
+/* Pie / donut chart widget */
+.life-pie {
+  display: grid;
+  grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+.life-pie-graphic {
+  width: 100%;
+  max-width: 12rem;
+  justify-self: center;
+}
+
+.life-pie-graphic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.life-pie-slice {
+  fill: currentColor;
+  stroke: var(--life-surface);
+  stroke-width: 1.5;
+}
+
+.life-pie-ring {
+  stroke: currentColor;
+}
+
+.life-pie-legend {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.life-pie-legend > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.life-pie-swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  border-radius: 0.15rem;
+  background: currentColor;
+}
+
+.life-pie-name {
+  font-weight: 500;
+}
+
+@media (max-width: 32rem) {
+  .life-pie {
+    grid-template-columns: 1fr;
+  }
+}

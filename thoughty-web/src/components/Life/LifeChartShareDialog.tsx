@@ -12,7 +12,7 @@ import type { LifeChartData } from './lifeCharts';
 
 interface LifeChartShareDialogProps {
   readonly data: LifeChartData;
-  readonly kind: 'line' | 'bar';
+  readonly kind: 'line' | 'bar' | 'stacked';
   /** The page's theme, which the dialog and the picture start from. */
   readonly isDark: boolean;
   readonly onClose: () => void;

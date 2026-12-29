@@ -8,7 +8,7 @@ import { chartValueFormat, type LifeChartData } from './lifeCharts';
 import { heatOf, heatScaleOf, type LifeHeat } from './lifeHeat';
 import { monthOfPeriod } from './lifeSequence';
 import { hasAverage, type LifeSeries } from './lifeStats';
-import { averageText, lifePeriodText, shortMonthText } from './lifeStatsFormat';
+import { averageText, lifePeriodText, scoreText, shortMonthText } from './lifeStatsFormat';
 
 /**
  * What the area scores and the dashboards draw besides a metric's trend (ADR 0029 › Area scores and dashboards): the
@@ -50,6 +50,128 @@ export function scoresChart(board: LifeScoreBoard, periods: readonly string[], t
     levels: SCORE_LEVELS,
     format: (score) => t('lifeScoreOutOf', { score: format(score) }),
     formatLevel: format,
+  };
+}
+
+/** Each area's score stacked per period (leaving out the combined life line so the bar height reflects the sum of areas). */
+export function scoresStackedChart(board: LifeScoreBoard, periods: readonly string[], title: string, language: Language, t: TranslationFunction): LifeChartData {
+  const base = scoresChart(board, periods, title, language, t);
+  const series = board.areas.map(({ area, scores }) => ({
+    key: String(area.id),
+    name: area.name,
+    values: periods.map((period) => scores.get(period) ?? null),
+  }));
+  const maxSum = Math.max(
+    LIFE_SCORE_MAX,
+    ...periods.map((_, index) => series.reduce((sum, line) => sum + Math.max(0, line.values[index] ?? 0), 0)),
+  );
+  const ceiling = Math.ceil(maxSum / 5) * 5;
+  const step = ceiling / 4;
+  return {
+    ...base,
+    series,
+    scale: { low: 0, high: ceiling },
+    levels: [0, step, step * 2, step * 3, ceiling],
+  };
+}
+
+/** One slice of a pie chart: its label and positive numeric weight. */
+export interface LifePieSlice {
+  readonly key: string;
+  readonly name: string;
+  readonly value: number;
+}
+
+/** A pie/donut chart's slices, total, and value/share formatters. */
+export interface LifePieData {
+  readonly title: string;
+  readonly subtitle?: string;
+  readonly itemHeader: string;
+  readonly valueHeader: string;
+  readonly slices: readonly LifePieSlice[];
+  readonly total: number;
+  readonly formatValue: (value: number) => string;
+  readonly formatShare: (share: number) => string;
+}
+
+function percentFormat(language: Language): (share: number) => string {
+  const format = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 0 });
+  return (share) => format.format(share);
+}
+
+/** Each scored area's score for `period` as slices of a pie chart, highest first; null when none has a positive score. */
+export function scoresPie(board: LifeScoreBoard, period: string, title: string, language: Language, t: TranslationFunction): LifePieData | null {
+  const format = scoreFormat(language);
+  const slices: LifePieSlice[] = board.areas
+    .map(({ area, scores }) => ({ key: String(area.id), name: area.name, value: scores.get(period) ?? 0 }))
+    .filter((slice) => slice.value > 0)
+    .sort((left, right) => right.value - left.value || left.name.localeCompare(right.name));
+  const total = slices.reduce((sum, slice) => sum + slice.value, 0);
+  if (slices.length === 0 || !(total > 0)) return null;
+  return {
+    title,
+    subtitle: spanPeriodText(board.span, period, language, t),
+    itemHeader: t('lifeScoresArea'),
+    valueHeader: t('lifePieScore'),
+    slices,
+    total,
+    formatValue: (score) => t('lifeScoreOutOf', { score: format(score) }),
+    formatShare: percentFormat(language),
+  };
+}
+
+/**
+ * A metric as a pie chart: discrete scales (rating, yes/no, frequency, trend) show the share of periods at each value,
+ * while continuous numeric metrics show each year's share of positive values. Null when there are no positive slices.
+ */
+export function metricPie(series: LifeSeries, words: LifeWords, language: Language, t: TranslationFunction): LifePieData | null {
+  const { metric } = series;
+  if (!hasAverage(metric) || series.allTime.count === 0) return null;
+  const formatShare = percentFormat(language);
+  const discrete = ['rating', 'boolean', 'frequency', 'trend'].includes(metric.type);
+
+  if (discrete) {
+    const counts = new Map<number, number>();
+    for (const point of series.points) {
+      if (point.value === null) continue;
+      counts.set(point.value, (counts.get(point.value) ?? 0) + 1);
+    }
+    const slices: LifePieSlice[] = [...counts.entries()]
+      .sort(([left], [right]) => right - left)
+      .map(([value, count]) => ({ key: String(value), name: scoreText(metric, value, words, language, t), value: count }));
+    const total = slices.reduce((sum, slice) => sum + slice.value, 0);
+    if (slices.length === 0 || !(total > 0)) return null;
+    const countFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 0 });
+    return {
+      title: t('lifeChartMetricTitle', { name: metric.name }),
+      itemHeader: t('lifeExportValue'),
+      valueHeader: t('lifePiePeriods'),
+      slices,
+      total,
+      formatValue: (count) => countFormat.format(count),
+      formatShare,
+    };
+  }
+
+  const byYear = new Map<string, number>();
+  for (const point of series.points) {
+    if (point.value === null || !(point.value > 0)) continue;
+    const year = point.period.slice(0, 4);
+    byYear.set(year, (byYear.get(year) ?? 0) + point.value);
+  }
+  const slices: LifePieSlice[] = [...byYear.entries()]
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([year, sum]) => ({ key: year, name: year, value: sum }));
+  const total = slices.reduce((sum, slice) => sum + slice.value, 0);
+  if (slices.length === 0 || !(total > 0)) return null;
+  return {
+    title: t('lifeChartMetricTitle', { name: metric.name }),
+    itemHeader: t('lifeYear'),
+    valueHeader: t('lifeExportValue'),
+    slices,
+    total,
+    formatValue: (value) => averageText(metric, value, words, language, t),
+    formatShare,
   };
 }
 

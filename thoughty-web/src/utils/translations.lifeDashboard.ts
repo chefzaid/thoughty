@@ -59,7 +59,12 @@ export type LifeDashboardTranslationKey =
   | 'lifeWidgetChart'
   | 'lifeWidgetChart_line'
   | 'lifeWidgetChart_bar'
+  | 'lifeWidgetChart_stacked'
+  | 'lifeWidgetChart_pie'
   | 'lifeWidgetChart_heatmap'
+  | 'lifePieShare'
+  | 'lifePieScore'
+  | 'lifePiePeriods'
   | 'lifeWidgetMetricRequired'
   | 'lifeWidgetLogRequired'
   | 'lifeWidgetAdded'
@@ -157,7 +162,12 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetChart: 'Chart',
     lifeWidgetChart_line: 'Lines',
     lifeWidgetChart_bar: 'Bars',
+    lifeWidgetChart_stacked: 'Stacked bars',
+    lifeWidgetChart_pie: 'Pie',
     lifeWidgetChart_heatmap: 'Heatmap',
+    lifePieShare: 'Share',
+    lifePieScore: 'Score',
+    lifePiePeriods: 'Periods',
     lifeWidgetMetricRequired: 'Choose the metric this widget shows.',
     lifeWidgetLogRequired: 'Choose the log this widget shows.',
     lifeWidgetAdded: 'Widget added.',
@@ -254,7 +264,12 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetChart: 'Graphique',
     lifeWidgetChart_line: 'Lignes',
     lifeWidgetChart_bar: 'Barres',
+    lifeWidgetChart_stacked: 'Barres empilées',
+    lifeWidgetChart_pie: 'Camembert',
     lifeWidgetChart_heatmap: 'Carte de chaleur',
+    lifePieShare: 'Part',
+    lifePieScore: 'Score',
+    lifePiePeriods: 'Périodes',
     lifeWidgetMetricRequired: 'Choisissez l’indicateur que montre ce widget.',
     lifeWidgetLogRequired: 'Choisissez le carnet que montre ce widget.',
     lifeWidgetAdded: 'Widget ajouté.',
@@ -351,7 +366,12 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetChart: 'Gráfico',
     lifeWidgetChart_line: 'Líneas',
     lifeWidgetChart_bar: 'Barras',
+    lifeWidgetChart_stacked: 'Barras apiladas',
+    lifeWidgetChart_pie: 'Gráfico circular',
     lifeWidgetChart_heatmap: 'Mapa de calor',
+    lifePieShare: 'Proporción',
+    lifePieScore: 'Puntuación',
+    lifePiePeriods: 'Periodos',
     lifeWidgetMetricRequired: 'Elige el indicador que muestra este widget.',
     lifeWidgetLogRequired: 'Elige el registro que muestra este widget.',
     lifeWidgetAdded: 'Widget añadido.',

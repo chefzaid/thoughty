@@ -8,7 +8,7 @@ import { hasAverage } from './lifeStats';
  * a first dashboard starts with, and which areas' values a dashboard needs.
  */
 export const LIFE_WIDGET_KINDS: readonly LifeWidgetKind[] = ['scores', 'wheel', 'metric', 'latest', 'log', 'goals', 'habits', 'events', 'activity', 'moods', 'tags'];
-export const LIFE_WIDGET_CHARTS: readonly LifeWidgetChart[] = ['line', 'bar', 'heatmap'];
+export const LIFE_WIDGET_CHARTS: readonly LifeWidgetChart[] = ['line', 'bar', 'stacked', 'pie', 'heatmap'];
 export const LIFE_WIDGET_SPANS: readonly LifeWidgetSpan[] = ['month', 'quarter', 'year'];
 
 /** Kinds that show a metric, and those that show a log. */

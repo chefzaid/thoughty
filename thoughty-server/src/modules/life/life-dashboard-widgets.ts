@@ -58,6 +58,7 @@ export function resolveWidgetFields(changes: CreateLifeWidgetDto | UpdateLifeWid
   };
   if (needs.metric && fields.metricId === null) throw invalid(`A ${kind} widget shows a metric`);
   if (needs.log && fields.logId === null) throw invalid('A log widget shows a log');
+  if (kind === 'metric' && fields.chart === 'stacked') throw invalid('A stacked chart compares multiple areas on a scores widget');
   return fields;
 }
 

@@ -8,7 +8,8 @@ import { periodOfDay, shiftPeriod } from './lifeSequence';
 import { lifeMetricStats } from './lifeStats';
 import { averageText, lifePeriodText, scoreText } from './lifeStatsFormat';
 import LifeHeatTable from './LifeHeatTable';
-import { metricHeat, scoresChart, scoresHeat, wheelData } from './lifeScoreCharts';
+import LifePieChart from './LifePieChart';
+import { metricHeat, metricPie, scoresChart, scoresHeat, scoresPie, scoresStackedChart, wheelData } from './lifeScoreCharts';
 import { periodBefore } from './lifeAreaScores';
 import LifeTrendChart from './LifeTrendChart';
 import LifeWheel from './LifeWheel';
@@ -47,6 +48,10 @@ export function MetricWidget({ widget, titleId, context }: WidgetProps) {
   if (widget.chart === 'heatmap') {
     const heat = metricHeat(found.series, words, language, t);
     return heat ? <LifeHeatTable data={heat} labelledBy={titleId} t={t} /> : <Muted text={t('lifeScoresNoValues')} />;
+  }
+  if (widget.chart === 'pie') {
+    const pie = metricPie(found.series, words, language, t);
+    return pie ? <LifePieChart data={pie} labelledBy={titleId} t={t} /> : <Muted text={t('lifeScoresNoValues')} />;
   }
   const chart = metricChart(found.series, words, language, t);
   if (!chart) return <Muted text={t('lifeScoresNoValues')} />;
@@ -94,11 +99,17 @@ export function ScoresWidget({ widget, titleId, context }: WidgetProps) {
   const board = context.scores.boardOf(span);
   const periods = board.periods.slice(-Math.min(board.periods.length, SCORES_WIDGET_PERIODS[span]));
   const title = t(`lifeScoresBy_${span}`);
+  const latestPeriod = periods.at(-1) ?? null;
+  const pie = latestPeriod && widget.chart === 'pie' ? scoresPie(board, latestPeriod, title, language, t) : null;
   return (
     <>
       {periods.length === 0 && <Muted text={t('lifeScoresNoneYet')} />}
       {periods.length > 0 && widget.chart === 'heatmap' && <LifeHeatTable data={scoresHeat(board, periods, title, language, t)} labelledBy={titleId} t={t} />}
-      {periods.length > 0 && widget.chart !== 'heatmap' && (
+      {periods.length > 0 && widget.chart === 'pie' && (pie ? <LifePieChart data={pie} labelledBy={titleId} t={t} /> : <Muted text={t('lifeScoresNoValues')} />)}
+      {periods.length > 0 && widget.chart === 'stacked' && (
+        <LifeTrendChart data={scoresStackedChart(board, periods, title, language, t)} kind="stacked" labelledBy={titleId} t={t} />
+      )}
+      {periods.length > 0 && widget.chart !== 'heatmap' && widget.chart !== 'pie' && widget.chart !== 'stacked' && (
         <LifeTrendChart data={scoresChart(board, periods, title, language, t)} kind={widget.chart === 'bar' ? 'bar' : 'line'} labelledBy={titleId} t={t} />
       )}
       <Link className="life-link" to={getLifeScoresPath()}>{t('lifeAreaScoresOpen')}</Link>
