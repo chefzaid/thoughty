@@ -218,6 +218,20 @@ export interface ServiceResult<T> {
   error: string | null;
 }
 
+/** Request options carrying a JSON-serialized body with `application/json` content type. */
+export const jsonBody = (body: unknown): Pick<RequestInit, 'headers' | 'body'> => ({
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+});
+
+/** Unwraps a `ServiceResult` for React Query `queryFn`s, throwing its error key or `fallbackError` when missing. */
+export function unwrapServiceResult<T>(result: ServiceResult<T>, fallbackError: string): T {
+  if (!result.data) {
+    throw new Error(result.error ?? fallbackError);
+  }
+  return result.data;
+}
+
 /** Resolves a JSON request to its data or a readable error, never throwing. */
 export async function requestJson<T>(request: Promise<Response>, fallbackError: string): Promise<ServiceResult<T>> {
   try {
@@ -231,5 +245,47 @@ export async function requestJson<T>(request: Promise<Response>, fallbackError: 
   } catch (error) {
     console.error(`${fallbackError}:`, error);
     return { data: null, error: fallbackError };
+  }
+}
+
+/** Resolves a request to `response.ok`, logging and returning `false` on network failure. */
+export async function requestOk(request: Promise<Response>, logLabel: string): Promise<boolean> {
+  try {
+    const response = await request;
+    return response.ok;
+  } catch (error) {
+    console.error(`${logLabel}:`, error);
+    return false;
+  }
+}
+
+/** Resolves a JSON request to its parsed body when `response.ok`, otherwise `null` (never throwing). */
+export async function requestOptionalJson<T>(request: Promise<Response>, logLabel: string): Promise<T | null> {
+  try {
+    const response = await request;
+    if (!response.ok) return null;
+    return safeJsonParse<T>(response);
+  } catch (error) {
+    console.error(`${logLabel}:`, error);
+    return null;
+  }
+}
+
+/** Resolves a mutation request to `{ success: true }` or `{ success: false, error? }`, never throwing. */
+export async function requestAction(
+  request: Promise<Response>,
+  fallbackError: string,
+  logLabel: string,
+  { errorOnCatch = true }: { errorOnCatch?: boolean } = {},
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const response = await request;
+    if (response.ok) {
+      return { success: true };
+    }
+    return { success: false, error: await readApiErrorMessage(response, fallbackError) };
+  } catch (error) {
+    console.error(`${logLabel}:`, error);
+    return errorOnCatch ? { success: false, error: fallbackError } : { success: false };
   }
 }

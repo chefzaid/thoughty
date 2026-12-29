@@ -12,22 +12,17 @@ import {
   type LifeLogItemDraft,
   type ServiceResult,
 } from '../../services/api';
-import type { LifeOutcome } from './useLife';
+import { lifeLoaded, type LifeOutcome } from './lifeQueryUtils';
 
 const lifeLogsKey = (areaId: number) => ['life', 'logs', areaId] as const;
 const lifeLogItemsKey = (logId: number) => ['life', 'logItems', logId] as const;
 /** The areas' values and what formulas and log metrics read: a log's items feed log metrics in any area. */
 const FED_KEYS = [['life', 'values'], ['life', 'inputs']] as const;
 
-function loaded<T>(result: ServiceResult<T>): T {
-  if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
-  return result.data;
-}
-
 /** An area's logs in their order, archived ones included, with their fields and item counts. */
 export function useLifeLogs(areaId: number) {
   const service = useAuthenticatedService(createLifeLogService);
-  return useQuery({ queryKey: lifeLogsKey(areaId), queryFn: async () => loaded(await service.logs(areaId)) });
+  return useQuery({ queryKey: lifeLogsKey(areaId), queryFn: async () => lifeLoaded(await service.logs(areaId)) });
 }
 
 /** Every item of a log, the latest first; none is read until a log is chosen. */
@@ -35,7 +30,7 @@ export function useLifeLogItems(logId: number | null) {
   const service = useAuthenticatedService(createLifeLogService);
   return useQuery({
     queryKey: lifeLogItemsKey(logId ?? 0),
-    queryFn: async () => loaded(await service.items(logId!)),
+    queryFn: async () => lifeLoaded(await service.items(logId!)),
     enabled: logId !== null,
   });
 }

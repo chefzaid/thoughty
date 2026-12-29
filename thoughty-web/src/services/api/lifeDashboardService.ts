@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody as json, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 type Schemas = components['schemas'];
@@ -11,8 +11,6 @@ export type LifeWidgetKind = LifeWidget['kind'];
 export type LifeWidgetChart = NonNullable<LifeWidget['chart']>;
 export type LifeWidgetSpan = NonNullable<LifeWidget['span']>;
 type Success = Schemas['SuccessResponseDto'];
-
-const json = (body: unknown) => ({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 /**
  * Life tracking's dashboards and their widgets (`/api/life/dashboards`, `/api/life/widgets`, ADR 0029 › Area scores and

@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody as json, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 type Schemas = components['schemas'];
@@ -21,8 +21,6 @@ export type LifeLogItemStatus = LifeLogItem['status'];
 export type LifeLogRepeat = NonNullable<LifeLogItem['repeatEvery']>;
 export type LifeLogFieldType = LifeLogField['type'];
 type Success = Schemas['SuccessResponseDto'];
-
-const json = (body: unknown) => ({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 /**
  * Life tracking's logs (`/api/life`, ADR 0029 › Logs): an area's logs, the fields their items fill, and the items.

@@ -8,24 +8,18 @@ import {
   type LifeDashboardList,
   type LifeWidgetChanges,
   type LifeWidgetDraft,
-  type ServiceResult,
 } from '../../services/api';
 import { writersToday } from '../../utils/entryDate';
 import { writersTimeZone } from '../../utils/timeZone';
 import type { StatsData } from '../Stats/emptyStats';
-import type { LifeOutcome } from './useLife';
+import { lifeLoaded, useLifeActionRunner } from './lifeQueryUtils';
 
 const LIFE_DASHBOARDS_KEY = ['life', 'dashboards'] as const;
-
-function loaded<T>(result: ServiceResult<T>): T {
-  if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
-  return result.data;
-}
 
 /** The writer's dashboards in their order, each with its widgets in theirs. */
 export function useLifeDashboards() {
   const service = useAuthenticatedService(createLifeDashboardService);
-  return useQuery({ queryKey: LIFE_DASHBOARDS_KEY, queryFn: async () => loaded(await service.dashboards()) });
+  return useQuery({ queryKey: LIFE_DASHBOARDS_KEY, queryFn: async () => lifeLoaded(await service.dashboards()) });
 }
 
 /**
@@ -36,11 +30,7 @@ export function useLifeDashboards() {
 export function useLifeDashboardActions() {
   const service = useAuthenticatedService(createLifeDashboardService);
   const queryClient = useQueryClient();
-  const run = useCallback(async <T,>(request: Promise<ServiceResult<T>>, fallback: string): LifeOutcome => {
-    const result = await request;
-    await queryClient.invalidateQueries({ queryKey: LIFE_DASHBOARDS_KEY });
-    return result.data ? null : result.error ?? fallback;
-  }, [queryClient]);
+  const run = useLifeActionRunner(LIFE_DASHBOARDS_KEY);
   const reordered = useCallback((change: (list: LifeDashboardList) => LifeDashboardList) => {
     queryClient.setQueryData<LifeDashboardList>(LIFE_DASHBOARDS_KEY, (current) => (current ? change(current) : current));
   }, [queryClient]);

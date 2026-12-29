@@ -23,7 +23,9 @@ import {
   type ServiceResult,
 } from '../../services/api';
 import { lifeCellKey, type LifeCellValue } from './lifeValues';
+import { lifeLoaded, useLifeActionRunner, type LifeOutcome } from './lifeQueryUtils';
 
+export type { LifeOutcome };
 export const LIFE_QUERY_KEY = ['life'] as const;
 const LIFE_AREAS_KEY = ['life', 'areas'] as const;
 const LIFE_SCALES_KEY = ['life', 'scales'] as const;
@@ -31,18 +33,10 @@ const LIFE_INPUTS_KEY = ['life', 'inputs'] as const;
 const lifeAreaKey = (areaId: number) => ['life', 'area', areaId] as const;
 const lifeValuesKey = (areaId: number) => ['life', 'values', areaId] as const;
 
-/** Resolves to null once done, or to the translation key of why it was not. */
-export type LifeOutcome = Promise<string | null>;
-
-function loaded<T>(result: ServiceResult<T>): T {
-  if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
-  return result.data;
-}
-
 /** The setup templates in the writer's language; they change only with a release, so they are read once. */
 export function useLifeTemplates(language: string) {
   const service = useAuthenticatedService(createLifeService);
-  return useQuery({ queryKey: ['lifeTemplates', language], queryFn: async () => loaded(await service.templates(language)), staleTime: Infinity });
+  return useQuery({ queryKey: ['lifeTemplates', language], queryFn: async () => lifeLoaded(await service.templates(language)), staleTime: Infinity });
 }
 
 /**
@@ -67,25 +61,25 @@ export function useLifeTemplateActions() {
 /** The writer's areas, archived ones included, in their order; read only while `enabled`. */
 export function useLifeAreas(enabled = true) {
   const service = useAuthenticatedService(createLifeService);
-  return useQuery({ queryKey: LIFE_AREAS_KEY, queryFn: async () => loaded(await service.areas()), enabled });
+  return useQuery({ queryKey: LIFE_AREAS_KEY, queryFn: async () => lifeLoaded(await service.areas()), enabled });
 }
 
 /** The writer's scale presets, by name. */
 export function useLifeScales() {
   const service = useAuthenticatedService(createLifeService);
-  return useQuery({ queryKey: LIFE_SCALES_KEY, queryFn: async () => loaded(await service.scales()) });
+  return useQuery({ queryKey: LIFE_SCALES_KEY, queryFn: async () => lifeLoaded(await service.scales()) });
 }
 
 /** One area with its sub-areas and metrics. */
 export function useLifeArea(areaId: number) {
   const service = useAuthenticatedService(createLifeService);
-  return useQuery({ queryKey: lifeAreaKey(areaId), queryFn: async () => loaded(await service.area(areaId)) });
+  return useQuery({ queryKey: lifeAreaKey(areaId), queryFn: async () => lifeLoaded(await service.area(areaId)) });
 }
 
 /** Every metric and log of the writer's, read by formulas and log metrics across areas. */
 export function useLifeInputs() {
   const service = useAuthenticatedService(createLifeService);
-  return useQuery({ queryKey: LIFE_INPUTS_KEY, queryFn: async () => loaded(await service.inputs()) });
+  return useQuery({ queryKey: LIFE_INPUTS_KEY, queryFn: async () => lifeLoaded(await service.inputs()) });
 }
 
 /** Every value recorded for an area's metrics (and the other areas' metrics its formulas read), by metric and period. */
@@ -93,7 +87,7 @@ export function useLifeValues(areaId: number) {
   const service = useAuthenticatedService(createLifeService);
   return useQuery({
     queryKey: lifeValuesKey(areaId),
-    queryFn: async () => loaded(await service.values(areaId)),
+    queryFn: async () => lifeLoaded(await service.values(areaId)),
     select: (data: LifeValueList) => new Map(data.values.map((value) => [lifeCellKey(value.metricId, value.period), value])),
   });
 }
@@ -105,7 +99,7 @@ export function useLifeValues(areaId: number) {
 export function useLifeValuesOf(areaIds: readonly number[]): ReadonlyMap<string, LifeValue> {
   const service = useAuthenticatedService(createLifeService);
   return useQueries({
-    queries: areaIds.map((areaId) => ({ queryKey: lifeValuesKey(areaId), queryFn: async () => loaded(await service.values(areaId)) })),
+    queries: areaIds.map((areaId) => ({ queryKey: lifeValuesKey(areaId), queryFn: async () => lifeLoaded(await service.values(areaId)) })),
     combine: (results) => new Map(results.flatMap((result) => (result.data?.values ?? []).map((value) => [lifeCellKey(value.metricId, value.period), value] as const))),
   });
 }
@@ -116,13 +110,7 @@ export function useLifeValuesOf(areaIds: readonly number[]): ReadonlyMap<string,
  */
 export function useLifeActions() {
   const service = useAuthenticatedService(createLifeService);
-  const queryClient = useQueryClient();
-
-  const run = useCallback(async <T,>(request: Promise<ServiceResult<T>>, fallback: string): LifeOutcome => {
-    const result = await request;
-    await queryClient.invalidateQueries({ queryKey: LIFE_QUERY_KEY });
-    return result.data ? null : result.error ?? fallback;
-  }, [queryClient]);
+  const run = useLifeActionRunner(LIFE_QUERY_KEY);
 
   return {
     createArea: useCallback((draft: LifeAreaDraft) => run(service.createArea(draft), 'lifeSaveFailed'), [run, service]),

@@ -1,6 +1,7 @@
 import type { components } from "../../generated/openapi";
 import type { ApiErrorTranslationKey } from "../../utils/translations.apiErrors";
 import type { LocalModelProblem } from "../localModel/localModelClient";
+import type { AuthFetchFunction, ServiceResult } from "./base";
 
 export const rephraseModes = ["grammar", "polish", "rewrite"] as const;
 
@@ -27,10 +28,7 @@ export type JournalRetagPlan = Schemas["JournalRetagPlanResponseDto"];
 export type OpenRouterCredentialStatus = Schemas["OpenRouterCredentialStatusDto"];
 export type OpenRouterUsageDashboard = Schemas["OpenRouterUsageDashboardDto"];
 
-export interface AiApiResult<T> {
-  data: T | null;
-  error: string | null;
-}
+export type AiApiResult<T> = ServiceResult<T>;
 
 /**
  * An AI answer, or why there is none: `refusal` is the translation key of the API's error code
@@ -40,7 +38,7 @@ export interface AiApiResult<T> {
  */
 export type AiAnswer<T> = { data: T; refusal: null } | { data: null; refusal: ApiErrorTranslationKey | LocalModelProblem | null };
 
-export type AiAuthFetch = (url: string, options?: RequestInit) => Promise<Response>;
+export type AiAuthFetch = AuthFetchFunction;
 
 /**
  * Why an AI action gave no answer, when the screen should say it in place of its own message: the translation key

@@ -1,4 +1,11 @@
-import { readApiErrorMessage, safeJsonParse } from './base';
+import {
+  readApiErrorMessage,
+  requestAction,
+  requestOk,
+  requestOptionalJson,
+  safeJsonParse,
+  type AuthFetchFunction,
+} from './base';
 import type { Entry, EntryBacklink, EntriesBatch, EntryRevision } from '../../types';
 import { entryBatchParams, entryListParams, type EntryBatchPosition, type EntryListQuery } from './entryListQuery';
 import type { components, paths } from '../../generated/openapi';
@@ -40,7 +47,7 @@ interface CreateEntryInput {
   seal?: CreateEntryRequestDto['seal'] | null;
 }
 
-export const createEntriesService = (authFetch: (url: string, options?: RequestInit) => Promise<Response>) => {
+export const createEntriesService = (authFetch: AuthFetchFunction) => {
   /**
    * A batch of the journal list with its filters: from the start, after or before a cursor, or around an entry.
    * `notFound` when the filters leave out the entry to open around; null when the list could not be read.
@@ -74,26 +81,13 @@ export const createEntriesService = (authFetch: (url: string, options?: RequestI
     }
   };
 
-  /**
-   * Fetch all entry dates
-   */
+  /** Fetch all entry dates. */
   const fetchEntryDates = async (): Promise<string[]> => {
-    try {
-      const response = await authFetch('/api/entries/dates');
-      const data = await safeJsonParse<EntryDatesApiResponse>(response);
-      if (response.ok && data) {
-        return data.dates || [];
-      }
-      return [];
-    } catch (error) {
-      console.error('Error fetching entry dates:', error);
-      return [];
-    }
+    const data = await requestOptionalJson<EntryDatesApiResponse>(authFetch('/api/entries/dates'), 'Error fetching entry dates');
+    return data?.dates || [];
   };
 
-  /**
-   * Create a new entry
-   */
+  /** Create a new entry. */
   const createEntry = async (entry: CreateEntryInput): Promise<{ success: boolean; entryId?: number; error?: string }> => {
     try {
       const payload: CreateEntryRequestDto = {
@@ -115,7 +109,7 @@ export const createEntriesService = (authFetch: (url: string, options?: RequestI
 
       const response = await authFetch('/api/entries', {
         method: 'POST',
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
       });
       if (response.ok) {
         const data = await safeJsonParse<CreateEntryApiResponse>(response);
@@ -128,75 +122,32 @@ export const createEntriesService = (authFetch: (url: string, options?: RequestI
     }
   };
 
-  /**
-   * Delete an entry
-   */
-  const deleteEntry = async (id: number): Promise<boolean> => {
-    try {
-      const response = await authFetch(`/api/entries/${id}`, { method: 'DELETE' });
-      return response.ok;
-    } catch (error) {
-      console.error('Error deleting entry:', error);
-      return false;
-    }
-  };
+  /** Delete an entry. */
+  const deleteEntry = (id: number): Promise<boolean> =>
+    requestOk(authFetch(`/api/entries/${id}`, { method: 'DELETE' }), 'Error deleting entry');
 
-  /**
-   * Update an entry
-   */
-  const updateEntry = async (
-    id: number,
-    data: UpdateEntryRequestDto
-  ): Promise<boolean> => {
-    try {
-      const response = await authFetch(`/api/entries/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify(data)
-      });
-      return response.ok;
-    } catch (error) {
-      console.error('Error updating entry:', error);
-      return false;
-    }
-  };
+  /** Update an entry. */
+  const updateEntry = (id: number, data: UpdateEntryRequestDto): Promise<boolean> =>
+    requestOk(authFetch(`/api/entries/${id}`, { method: 'PUT', body: JSON.stringify(data) }), 'Error updating entry');
 
-  /**
-   * Toggle entry visibility
-   */
-  const toggleVisibility = async (id: number, visibility: 'public' | 'private'): Promise<boolean> => {
-    try {
-      const response = await authFetch(`/api/entries/${id}/visibility`, {
-        method: 'PATCH',
-        body: JSON.stringify({ visibility })
-      });
-      return response.ok;
-    } catch (error) {
-      console.error('Error toggling visibility:', error);
-      return false;
-    }
-  };
+  /** Toggle entry visibility. */
+  const toggleVisibility = (id: number, visibility: 'public' | 'private'): Promise<boolean> =>
+    requestOk(
+      authFetch(`/api/entries/${id}/visibility`, { method: 'PATCH', body: JSON.stringify({ visibility }) }),
+      'Error toggling visibility',
+    );
 
-  const bulkOperation = async (
+  const bulkOperation = (
     ids: number[],
     action: BulkOperationRequestDto['action'],
-    options?: Omit<BulkOperationRequestDto, 'ids' | 'action'>
-  ): Promise<BulkOperationResponse | null> => {
-    try {
-      const response = await authFetch('/api/entries/bulk', {
-        method: 'POST',
-        body: JSON.stringify({ ids, action, ...options })
-      });
-      if (!response.ok) return null;
-      return safeJsonParse<BulkOperationResponse>(response);
-    } catch (error) {
-      console.error('Error performing bulk operation:', error);
-      return null;
-    }
-  };
+    options?: Omit<BulkOperationRequestDto, 'ids' | 'action'>,
+  ): Promise<BulkOperationResponse | null> =>
+    requestOptionalJson<BulkOperationResponse>(
+      authFetch('/api/entries/bulk', { method: 'POST', body: JSON.stringify({ ids, action, ...options }) }),
+      'Error performing bulk operation',
+    );
 
-  /**
-   * The first entry of a year or month among the journal filters, to open the list around
-   */
+  /** The first entry of a year or month among the journal filters, to open the list around. */
   const navigateToFirst = async (
     year: number,
     month: number | null,
@@ -220,7 +171,7 @@ export const createEntriesService = (authFetch: (url: string, options?: RequestI
 
   /**
    * The entry a cross-reference names, by its date and same-day index, among the entries of `author` (another member
-   * of a diary shared with the writer, `[[date#n@username]]`) or the writer's own
+   * of a diary shared with the writer, `[[date#n@username]]`) or the writer's own.
    */
   const navigateByDate = async (
     date: string,
@@ -228,13 +179,8 @@ export const createEntriesService = (authFetch: (url: string, options?: RequestI
     author?: string | null,
   ): Promise<NavigateByDateResponse | null> => {
     try {
-      const params = new URLSearchParams({
-        date,
-        index: index.toString(),
-      });
-      if (author) {
-        params.set('author', author);
-      }
+      const params = new URLSearchParams({ date, index: index.toString() });
+      if (author) params.set('author', author);
 
       const response = await authFetch(`/api/entries/by-date?${params}`);
       return safeJsonParse<NavigateByDateResponse>(response);
@@ -255,214 +201,109 @@ export const createEntriesService = (authFetch: (url: string, options?: RequestI
     }
   };
 
-  /**
-   * Fetch available years and months
-   */
+  /** Fetch available years and months. */
   const fetchYearsMonths = async (): Promise<{ years: number[]; months: string[] }> => {
     try {
       const response = await authFetch('/api/entries/first');
       const data = await safeJsonParse<NavigateToFirstResponse>(response);
-      return {
-        years: data?.years || [],
-        months: data?.months || []
-      };
+      return { years: data?.years || [], months: data?.months || [] };
     } catch (error) {
       console.error('Error fetching years/months:', error);
       return { years: [], months: [] };
     }
   };
 
-  /**
-   * Toggle entry favorite status
-   */
-  const toggleFavorite = async (id: number, isFavorite: boolean): Promise<boolean> => {
-    try {
-      const response = await authFetch(`/api/entries/${id}/favorite`, {
-        method: 'PATCH',
-        body: JSON.stringify({ isFavorite })
-      });
-      return response.ok;
-    } catch (error) {
-      console.error('Error toggling favorite:', error);
-      return false;
-    }
-  };
+  /** Toggle entry favorite status. */
+  const toggleFavorite = (id: number, isFavorite: boolean): Promise<boolean> =>
+    requestOk(
+      authFetch(`/api/entries/${id}/favorite`, { method: 'PATCH', body: JSON.stringify({ isFavorite }) }),
+      'Error toggling favorite',
+    );
 
-  /**
-   * Toggle entry archive status
-   */
-  const toggleArchived = async (id: number, isArchived: boolean): Promise<boolean> => {
-    try {
-      const response = await authFetch(`/api/entries/${id}/archive`, {
-        method: 'PATCH',
-        body: JSON.stringify({ isArchived })
-      });
-      return response.ok;
-    } catch (error) {
-      console.error('Error toggling archive state:', error);
-      return false;
-    }
-  };
+  /** Toggle entry archive status. */
+  const toggleArchived = (id: number, isArchived: boolean): Promise<boolean> =>
+    requestOk(
+      authFetch(`/api/entries/${id}/archive`, { method: 'PATCH', body: JSON.stringify({ isArchived }) }),
+      'Error toggling archive state',
+    );
 
-  /**
-   * Toggle entry pinned status
-   */
-  const togglePinned = async (id: number, isPinned: boolean): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const response = await authFetch(`/api/entries/${id}/pinned`, {
-        method: 'PATCH',
-        body: JSON.stringify({ isPinned })
-      });
-
-      if (response.ok) {
-        return { success: true };
-      }
-
-      return { success: false, error: await readApiErrorMessage(response, 'pinUpdateFailed') };
-    } catch (error) {
-      console.error('Error toggling pinned state:', error);
-      return { success: false };
-    }
-  };
+  /** Toggle entry pinned status. */
+  const togglePinned = (id: number, isPinned: boolean): Promise<{ success: boolean; error?: string }> =>
+    requestAction(
+      authFetch(`/api/entries/${id}/pinned`, { method: 'PATCH', body: JSON.stringify({ isPinned }) }),
+      'pinUpdateFailed',
+      'Error toggling pinned state',
+      { errorOnCatch: false },
+    );
 
   /** Opens a sealed time capsule before its date. */
-  const unsealEntry = async (id: number): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const response = await authFetch(`/api/entries/${id}/unseal`, { method: 'POST' });
-      return response.ok
-        ? { success: true }
-        : { success: false, error: await readApiErrorMessage(response, 'timeCapsuleOpenFailed') };
-    } catch (error) {
-      console.error('Error opening time capsule:', error);
-      return { success: false, error: 'timeCapsuleOpenFailed' };
-    }
-  };
+  const unsealEntry = (id: number): Promise<{ success: boolean; error?: string }> =>
+    requestAction(
+      authFetch(`/api/entries/${id}/unseal`, { method: 'POST' }),
+      'timeCapsuleOpenFailed',
+      'Error opening time capsule',
+    );
 
   /**
    * Tick or untick the task list item on one line of a Markdown entry; with `text`, only while the task
-   * there still reads that way (the open tasks list names its tasks so)
+   * there still reads that way (the open tasks list names its tasks so).
    */
-  const setEntryTask = async (id: number, line: number, checked: boolean, text?: string): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const body: UpdateEntryTaskRequestDto = text === undefined ? { line, checked } : { line, checked, text };
-      const response = await authFetch(`/api/entries/${id}/tasks`, {
-        method: 'PATCH',
-        body: JSON.stringify(body)
-      });
-
-      if (response.ok) {
-        return { success: true };
-      }
-
-      return { success: false, error: await readApiErrorMessage(response, 'taskUpdateFailed') };
-    } catch (error) {
-      console.error('Error updating task:', error);
-      return { success: false };
-    }
+  const setEntryTask = (
+    id: number,
+    line: number,
+    checked: boolean,
+    text?: string,
+  ): Promise<{ success: boolean; error?: string }> => {
+    const body: UpdateEntryTaskRequestDto = text === undefined ? { line, checked } : { line, checked, text };
+    return requestAction(
+      authFetch(`/api/entries/${id}/tasks`, { method: 'PATCH', body: JSON.stringify(body) }),
+      'taskUpdateFailed',
+      'Error updating task',
+      { errorOnCatch: false },
+    );
   };
 
-  /**
-   * Fetch revision history for an entry
-   */
-  const fetchEntryHistory = async (id: number): Promise<EntryRevision[]> => {
-    try {
-      const response = await authFetch(`/api/entries/${id}/history`);
-      if (response.ok) {
-        return await response.json();
-      }
-      return [];
-    } catch (error) {
-      console.error('Error fetching entry history:', error);
-      return [];
-    }
-  };
+  /** Fetch revision history for an entry. */
+  const fetchEntryHistory = async (id: number): Promise<EntryRevision[]> =>
+    (await requestOptionalJson<EntryRevision[]>(authFetch(`/api/entries/${id}/history`), 'Error fetching entry history')) ?? [];
 
   const fetchEntryBacklinks = async (id: number): Promise<EntryBacklink[]> => {
-    try {
-      const response = await authFetch(`/api/entries/${id}/backlinks`);
-      const data = await safeJsonParse<{ backlinks?: EntryBacklink[] }>(response);
-      if (response.ok && data) {
-        return data.backlinks || [];
-      }
-      return [];
-    } catch (error) {
-      console.error('Error fetching entry backlinks:', error);
-      return [];
-    }
+    const data = await requestOptionalJson<{ backlinks?: EntryBacklink[] }>(
+      authFetch(`/api/entries/${id}/backlinks`),
+      'Error fetching entry backlinks',
+    );
+    return data?.backlinks || [];
   };
 
-  const deleteRevision = async (entryId: number, revisionId: number): Promise<boolean> => {
-    try {
-      const response = await authFetch(`/api/entries/${entryId}/history/${revisionId}`, {
-        method: 'DELETE',
-      });
-      return response.ok;
-    } catch (error) {
-      console.error('Error deleting revision:', error);
-      return false;
-    }
-  };
+  const deleteRevision = (entryId: number, revisionId: number): Promise<boolean> =>
+    requestOk(authFetch(`/api/entries/${entryId}/history/${revisionId}`, { method: 'DELETE' }), 'Error deleting revision');
 
-  /**
-   * Reorder entries within a single day
-   */
-  const reorderEntries = async (date: string, orderedIds: number[]): Promise<boolean> => {
-    try {
-      const response = await authFetch('/api/entries/reorder', {
-        method: 'PATCH',
-        body: JSON.stringify({ date, orderedIds })
-      });
-      return response.ok;
-    } catch (error) {
-      console.error('Error reordering entries:', error);
-      return false;
-    }
-  };
+  /** Reorder entries within a single day. */
+  const reorderEntries = (date: string, orderedIds: number[]): Promise<boolean> =>
+    requestOk(
+      authFetch('/api/entries/reorder', { method: 'PATCH', body: JSON.stringify({ date, orderedIds }) }),
+      'Error reordering entries',
+    );
 
-  const renameTag = async (oldTag: string, newTag: string): Promise<RenameTagResponse | null> => {
-    try {
-      const response = await authFetch('/api/entries/tags/rename', {
-        method: 'PATCH',
-        body: JSON.stringify({ oldTag, newTag })
-      });
-      if (!response.ok) {
-        return null;
-      }
-      return safeJsonParse<RenameTagResponse>(response);
-    } catch (error) {
-      console.error('Error renaming tag:', error);
-      return null;
-    }
-  };
+  const renameTag = (oldTag: string, newTag: string): Promise<RenameTagResponse | null> =>
+    requestOptionalJson<RenameTagResponse>(
+      authFetch('/api/entries/tags/rename', { method: 'PATCH', body: JSON.stringify({ oldTag, newTag }) }),
+      'Error renaming tag',
+    );
 
   const fetchTagUsage = async (): Promise<TagUsage[] | null> => {
-    try {
-      const response = await authFetch('/api/entries/tags');
-      const data = await safeJsonParse<{ tags?: TagUsage[] }>(response);
-      if (!response.ok || !Array.isArray(data?.tags)) {
-        return null;
-      }
-      return data.tags;
-    } catch (error) {
-      console.error('Error fetching tag usage:', error);
-      return null;
-    }
+    const data = await requestOptionalJson<{ tags?: TagUsage[] }>(
+      authFetch('/api/entries/tags'),
+      'Error fetching tag usage',
+    );
+    return Array.isArray(data?.tags) ? data.tags : null;
   };
 
-  const deleteTag = async (tag: string): Promise<DeleteTagResponse | null> => {
-    try {
-      const response = await authFetch(`/api/entries/tags?tag=${encodeURIComponent(tag)}`, {
-        method: 'DELETE',
-      });
-      if (!response.ok) {
-        return null;
-      }
-      return safeJsonParse<DeleteTagResponse>(response);
-    } catch (error) {
-      console.error('Error deleting tag:', error);
-      return null;
-    }
-  };
+  const deleteTag = (tag: string): Promise<DeleteTagResponse | null> =>
+    requestOptionalJson<DeleteTagResponse>(
+      authFetch(`/api/entries/tags?tag=${encodeURIComponent(tag)}`, { method: 'DELETE' }),
+      'Error deleting tag',
+    );
 
   return {
     fetchEntries,
@@ -487,7 +328,7 @@ export const createEntriesService = (authFetch: (url: string, options?: RequestI
     fetchEntryHistory,
     fetchEntryBacklinks,
     deleteRevision,
-    reorderEntries
+    reorderEntries,
   };
 };
 

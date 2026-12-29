@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody as json, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 type Schemas = components['schemas'];
@@ -47,9 +47,6 @@ export type LifeScaleDraft = Schemas['CreateLifeScaleDto'];
 export type LifeMetricSuccessorDraft = Schemas['SucceedLifeMetricDto'];
 export type LifeMetricSuccession = Schemas['LifeMetricSuccessionResponseDto'];
 type Success = Schemas['SuccessResponseDto'];
-
-/** A request's JSON body, with its header. */
-const json = (body: unknown) => ({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 /**
  * Life tracking (`/api/life`, ADR 0029): the writer's areas, their sub-areas and metrics, and the values recorded for

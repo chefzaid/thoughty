@@ -13,35 +13,25 @@ import {
   type LifeMetric,
   type LifeValue,
   type LifeValueList,
-  type ServiceResult,
 } from '../../services/api';
 import { habitsOf } from './lifeHabits';
+import { lifeLoaded, useLifeActionRunner, type LifeOutcome } from './lifeQueryUtils';
 import { plannedMetrics } from './lifeWeekPlan';
-import { useLifeInputs, type LifeOutcome } from './useLife';
+import { useLifeInputs } from './useLife';
 import { useLifeAreasValues } from './useLifeAreasValues';
 
 const LIFE_GOALS_KEY = ['life', 'goals'] as const;
 
-function loaded<T>(result: ServiceResult<T>): T {
-  if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
-  return result.data;
-}
-
 /** The writer's goals, in the order they were set. */
 export function useLifeGoals(enabled = true) {
   const service = useAuthenticatedService(createLifeGoalService);
-  return useQuery({ queryKey: LIFE_GOALS_KEY, queryFn: async () => loaded(await service.goals()), enabled });
+  return useQuery({ queryKey: LIFE_GOALS_KEY, queryFn: async () => lifeLoaded(await service.goals()), enabled });
 }
 
 /** Sets, changes and lets goals go; each resolves to null once done, or to the translation key of why it was not. */
 export function useLifeGoalActions() {
   const service = useAuthenticatedService(createLifeGoalService);
-  const queryClient = useQueryClient();
-  const run = useCallback(async <T,>(request: Promise<ServiceResult<T>>, fallback: string): LifeOutcome => {
-    const result = await request;
-    await queryClient.invalidateQueries({ queryKey: LIFE_GOALS_KEY });
-    return result.data ? null : result.error ?? fallback;
-  }, [queryClient]);
+  const run = useLifeActionRunner(LIFE_GOALS_KEY);
   return {
     create: useCallback((draft: LifeGoalDraft) => run(service.createGoal(draft), 'lifeSaveFailed'), [run, service]),
     update: useCallback((id: number, changes: LifeGoalChanges) => run(service.updateGoal(id, changes), 'lifeSaveFailed'), [run, service]),
@@ -80,7 +70,7 @@ export function useLifeGoalsData(goals: readonly LifeGoal[] | undefined, today: 
   const itemLists = useQueries({
     queries: logIds.map((logId) => ({
       queryKey: ['life', 'logItems', logId] as const,
-      queryFn: async () => loaded(await logService.items(logId)),
+      queryFn: async () => lifeLoaded(await logService.items(logId)),
       enabled,
     })),
     combine: (results) => ({ lists: results.map((result) => result.data?.items), failed: results.some((result) => result.isError) }),

@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody as json, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 type Schemas = components['schemas'];
@@ -11,8 +11,6 @@ export type LifeCheckInReminder = Schemas['LifeCheckInReminderDto'];
 export type LifeCheckInReminderChanges = Schemas['UpdateLifeCheckInReminderDto'];
 export type LifeCheckInReflection = Schemas['LifeCheckInReflectionResponseDto'];
 type Success = Schemas['SuccessResponseDto'];
-
-const json = (body: unknown) => ({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 /**
  * Life tracking's links to the journal and its check-in (ADR 0029 › Links and check-ins): entries written about a value

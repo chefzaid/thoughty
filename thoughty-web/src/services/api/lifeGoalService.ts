@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody as json, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 type Schemas = components['schemas'];
@@ -7,8 +7,6 @@ export type LifeGoalList = Schemas['LifeGoalListResponseDto'];
 export type LifeGoalDraft = Schemas['CreateLifeGoalDto'];
 export type LifeGoalChanges = Schemas['UpdateLifeGoalDto'];
 type Success = Schemas['SuccessResponseDto'];
-
-const json = (body: unknown) => ({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 /**
  * Life tracking's goals (`/api/life/goals`, ADR 0029 › Goals, targets and habits): an average, a total or a count of a

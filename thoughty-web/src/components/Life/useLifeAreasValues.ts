@@ -2,18 +2,14 @@ import { useMemo } from 'react';
 import { useQueries } from '@tanstack/react-query';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
-import { createLifeService, type LifeValue, type LifeValueList, type ServiceResult } from '../../services/api';
+import { createLifeService, type LifeValue, type LifeValueList } from '../../services/api';
 import { useLifeEraList } from '../LifeEras/useLifeEras';
 import { withCalculatedValues } from './lifeFormulaEval';
+import { lifeLoaded } from './lifeQueryUtils';
 import { lifeSources } from './lifeSources';
 import { stateSpansOf } from './lifeStateSpans';
 import { lifeCellKey } from './lifeValues';
 import { useLifeAreas, useLifeInputs } from './useLife';
-
-function loaded<T>(result: ServiceResult<T>): T {
-  if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
-  return result.data;
-}
 
 /** The values of some areas, as their pages read them, with whether they have all been read. */
 export interface LifeAreasValues {
@@ -37,7 +33,7 @@ export function useLifeAreasValues(areaIds: readonly number[], today: string, en
   const valueLists = useQueries({
     queries: areaIds.map((areaId) => ({
       queryKey: ['life', 'values', areaId] as const,
-      queryFn: async () => loaded(await life.values(areaId)),
+      queryFn: async () => lifeLoaded(await life.values(areaId)),
       enabled,
     })),
     combine: (results) => ({ lists: results.map((result) => result.data as LifeValueList | undefined), failed: results.some((result) => result.isError) }),

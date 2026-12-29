@@ -2,16 +2,12 @@ import { useMemo } from 'react';
 import { useQueries } from '@tanstack/react-query';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
-import { createLifeLogService, type LifeArea, type LifeEvent, type LifeLog, type LifeLogItem, type ServiceResult } from '../../services/api';
+import { createLifeLogService, type LifeArea, type LifeEvent, type LifeLog, type LifeLogItem } from '../../services/api';
 import { useLifeEraList } from '../LifeEras/useLifeEras';
+import { lifeLoaded } from './lifeQueryUtils';
 import { stateSpansOf, type LifeStateSpan } from './lifeStateSpans';
 import { useLifeAreas, useLifeInputs } from './useLife';
 import { useLifeEvents } from './useLifeEvents';
-
-function loaded<T>(result: ServiceResult<T>): T {
-  if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
-  return result.data;
-}
 
 /** A log item placed on the timeline: one done or under way, with a day, and the log and area it is in. */
 export interface TimelineItem {
@@ -49,7 +45,7 @@ export function useLifeTimeline(): LifeTimelineData {
   const itemLists = useQueries({
     queries: logs.map((log) => ({
       queryKey: ['life', 'logItems', log.id] as const,
-      queryFn: async () => loaded(await service.items(log.id)),
+      queryFn: async () => lifeLoaded(await service.items(log.id)),
     })),
     combine: (results) => ({ lists: results.map((result) => result.data?.items), failed: results.some((result) => result.isError) }),
   });

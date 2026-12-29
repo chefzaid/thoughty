@@ -1,4 +1,4 @@
-import { readApiErrorMessage, safeJsonParse } from './base';
+import { requestAction, requestOptionalJson, type AuthFetchFunction } from './base';
 import type { Diary, DiaryFormData, DiaryUpdateData } from '../../types';
 
 /** Whether the writer's entries only in a deleted diary move to their default diary (`move`) or go to the recycle bin (`bin`). */
@@ -11,116 +11,57 @@ export interface DiaryDeletionChoices {
   readonly alsoElsewhere?: DiaryDeletionChoice;
 }
 
-export const createDiariesService = (authFetch: (url: string, options?: RequestInit) => Promise<Response>) => {
-  /**
-   * Fetch all diaries
-   */
+export const createDiariesService = (authFetch: AuthFetchFunction) => {
+  /** Fetch all diaries. */
   const fetchDiaries = async (): Promise<Diary[]> => {
-    try {
-      const response = await authFetch('/api/diaries');
-      const data = await safeJsonParse<Diary[]>(response);
-      if (response.ok && Array.isArray(data)) {
-        return data;
-      }
-      return [];
-    } catch (error) {
-      console.error('Error fetching diaries:', error);
-      return [];
-    }
+    const data = await requestOptionalJson<Diary[]>(authFetch('/api/diaries'), 'Error fetching diaries');
+    return Array.isArray(data) ? data : [];
   };
 
-  /**
-   * Create a new diary
-   */
-  const createDiary = async (diaryData: DiaryFormData): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const response = await authFetch('/api/diaries', {
-        method: 'POST',
-        body: JSON.stringify(diaryData)
-      });
-      if (!response.ok) {
-        return { success: false, error: await readApiErrorMessage(response, 'diaryCreateFailed') };
-      }
-      return { success: true };
-    } catch (error) {
-      console.error('Error creating diary:', error);
-      return { success: false, error: 'diaryCreateFailed' };
-    }
+  /** Create a new diary. */
+  const createDiary = (diaryData: DiaryFormData): Promise<{ success: boolean; error?: string }> =>
+    requestAction(
+      authFetch('/api/diaries', { method: 'POST', body: JSON.stringify(diaryData) }),
+      'diaryCreateFailed',
+      'Error creating diary',
+    );
+
+  /** Update a diary. */
+  const updateDiary = (id: number, diaryData: DiaryUpdateData): Promise<{ success: boolean; error?: string }> =>
+    requestAction(
+      authFetch(`/api/diaries/${id}`, { method: 'PUT', body: JSON.stringify(diaryData) }),
+      'diaryUpdateFailed',
+      'Error updating diary',
+    );
+
+  /** Delete a diary; `choices` say what becomes of the writer's entries only in it and of those also in other diaries. */
+  const deleteDiary = (id: number, choices: DiaryDeletionChoices = {}): Promise<{ success: boolean; error?: string }> => {
+    const query = new URLSearchParams();
+    if (choices.onlyHere) query.set('onlyHere', choices.onlyHere);
+    if (choices.alsoElsewhere) query.set('alsoElsewhere', choices.alsoElsewhere);
+    const search = query.toString();
+    return requestAction(
+      authFetch(search ? `/api/diaries/${id}?${search}` : `/api/diaries/${id}`, { method: 'DELETE' }),
+      'diaryDeleteFailed',
+      'Error deleting diary',
+    );
   };
 
-  /**
-   * Update a diary
-   */
-  const updateDiary = async (id: number, diaryData: DiaryUpdateData): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const response = await authFetch(`/api/diaries/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify(diaryData)
-      });
-      if (!response.ok) {
-        return { success: false, error: await readApiErrorMessage(response, 'diaryUpdateFailed') };
-      }
-      return { success: true };
-    } catch (error) {
-      console.error('Error updating diary:', error);
-      return { success: false, error: 'diaryUpdateFailed' };
-    }
-  };
+  /** Set a diary as default. */
+  const setDefaultDiary = (id: number): Promise<{ success: boolean; error?: string }> =>
+    requestAction(
+      authFetch(`/api/diaries/${id}/default`, { method: 'PATCH' }),
+      'diarySetDefaultFailed',
+      'Error setting default diary',
+    );
 
-  /**
-   * Delete a diary; `choices` say what becomes of the writer's entries only in it and of those also in other diaries
-   */
-  const deleteDiary = async (id: number, choices: DiaryDeletionChoices = {}): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const query = new URLSearchParams();
-      if (choices.onlyHere) query.set('onlyHere', choices.onlyHere);
-      if (choices.alsoElsewhere) query.set('alsoElsewhere', choices.alsoElsewhere);
-      const search = query.toString();
-      const response = await authFetch(search ? `/api/diaries/${id}?${search}` : `/api/diaries/${id}`, { method: 'DELETE' });
-      if (!response.ok) {
-        return { success: false, error: await readApiErrorMessage(response, 'diaryDeleteFailed') };
-      }
-      return { success: true };
-    } catch (error) {
-      console.error('Error deleting diary:', error);
-      return { success: false, error: 'diaryDeleteFailed' };
-    }
-  };
-
-  /**
-   * Set a diary as default
-   */
-  const setDefaultDiary = async (id: number): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const response = await authFetch(`/api/diaries/${id}/default`, { method: 'PATCH' });
-      if (!response.ok) {
-        return { success: false, error: await readApiErrorMessage(response, 'diarySetDefaultFailed') };
-      }
-      return { success: true };
-    } catch (error) {
-      console.error('Error setting default diary:', error);
-      return { success: false, error: 'diarySetDefaultFailed' };
-    }
-  };
-
-  /**
-   * Reorder diaries
-   */
-  const reorderDiaries = async (orderedIds: number[]): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const response = await authFetch('/api/diaries/reorder', {
-        method: 'PATCH',
-        body: JSON.stringify({ orderedIds }),
-      });
-      if (!response.ok) {
-        return { success: false, error: await readApiErrorMessage(response, 'diaryReorderFailed') };
-      }
-      return { success: true };
-    } catch (error) {
-      console.error('Error reordering diaries:', error);
-      return { success: false, error: 'diaryReorderFailed' };
-    }
-  };
+  /** Reorder diaries. */
+  const reorderDiaries = (orderedIds: number[]): Promise<{ success: boolean; error?: string }> =>
+    requestAction(
+      authFetch('/api/diaries/reorder', { method: 'PATCH', body: JSON.stringify({ orderedIds }) }),
+      'diaryReorderFailed',
+      'Error reordering diaries',
+    );
 
   return {
     fetchDiaries,
@@ -128,7 +69,7 @@ export const createDiariesService = (authFetch: (url: string, options?: RequestI
     updateDiary,
     deleteDiary,
     setDefaultDiary,
-    reorderDiaries
+    reorderDiaries,
   };
 };
 

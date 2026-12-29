@@ -12,22 +12,17 @@ import {
   type LifeCheckInReminderChanges,
   type LifeLogItem,
   type LifeMetric,
-  type ServiceResult,
 } from '../../services/api';
 import { writersToday } from '../../utils/entryDate';
 import type { LifeCellValue } from './lifeValues';
-import { LIFE_QUERY_KEY, type LifeOutcome } from './useLife';
+import { lifeLoaded, type LifeOutcome } from './lifeQueryUtils';
+import { LIFE_QUERY_KEY } from './useLife';
 
 const ENTRY_LINKS_KEY = ['life', 'entry-links'] as const;
 const REMINDER_KEY = ['life', 'check-in-reminder'] as const;
 const checkInKey = (today: string) => ['life', 'check-in', today] as const;
 /** The journal's own key for the writer's diaries, so both read one list. */
 const DIARIES_KEY = ['app', 'diaries'] as const;
-
-function loaded<T>(result: ServiceResult<T>): T {
-  if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
-  return result.data;
-}
 
 /** The writer's own diaries, which an area can show the entries of. */
 export function useLifeDiaries() {
@@ -38,7 +33,7 @@ export function useLifeDiaries() {
 /** Every note on a value (an entry linked to a period of a metric), the latest period first. */
 export function useLifeEntryLinks(enabled = true) {
   const service = useAuthenticatedService(createLifeLinkService);
-  return useQuery({ queryKey: ENTRY_LINKS_KEY, queryFn: async () => loaded(await service.entryLinks()).links, enabled });
+  return useQuery({ queryKey: ENTRY_LINKS_KEY, queryFn: async () => lifeLoaded(await service.entryLinks()).links, enabled });
 }
 
 /** The latest entries of an area's diary and tags, `limit` of them. */
@@ -46,7 +41,7 @@ export function useLifeAreaEntries(areaId: number, limit: number, enabled: boole
   const service = useAuthenticatedService(createLifeLinkService);
   return useQuery({
     queryKey: ['life', 'area-entries', areaId, limit],
-    queryFn: async () => loaded(await service.areaEntries(areaId, limit)),
+    queryFn: async () => lifeLoaded(await service.areaEntries(areaId, limit)),
     enabled,
     placeholderData: (previous) => previous,
   });
@@ -55,7 +50,7 @@ export function useLifeAreaEntries(areaId: number, limit: number, enabled: boole
 /** What the check-in fills on the writer's day. */
 export function useLifeCheckIn(today: string) {
   const service = useAuthenticatedService(createLifeLinkService);
-  return useQuery({ queryKey: checkInKey(today), queryFn: async () => loaded(await service.checkIn(today)) });
+  return useQuery({ queryKey: checkInKey(today), queryFn: async () => lifeLoaded(await service.checkIn(today)) });
 }
 
 /**
@@ -166,7 +161,7 @@ export function useLifeCheckInSave(today: string) {
 export function useLifeCheckInReminder() {
   const service = useAuthenticatedService(createLifeLinkService);
   const queryClient = useQueryClient();
-  const setting = useQuery({ queryKey: REMINDER_KEY, queryFn: async () => loaded(await service.reminder()) });
+  const setting = useQuery({ queryKey: REMINDER_KEY, queryFn: async () => lifeLoaded(await service.reminder()) });
   const save = useCallback(async (changes: LifeCheckInReminderChanges) => {
     const result = await service.saveReminder(changes);
     if (result.data) queryClient.setQueryData(REMINDER_KEY, result.data);

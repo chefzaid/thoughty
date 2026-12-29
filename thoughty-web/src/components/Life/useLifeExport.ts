@@ -2,14 +2,10 @@ import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
-import { createLifeLogService, createLifeService, type LifeArea, type LifeLogItem, type LifeValue, type ServiceResult } from '../../services/api';
+import { createLifeLogService, createLifeService, type LifeArea, type LifeLogItem, type LifeValue } from '../../services/api';
 import type { LifeExportData } from './lifeExport';
+import { lifeLoaded } from './lifeQueryUtils';
 import { useLifeInputs } from './useLife';
-
-function loaded<T>(result: ServiceResult<T>): T {
-  if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
-  return result.data;
-}
 
 /** The export's data once read, or whether it is still being read or failed. */
 export interface LifeExportState {
@@ -28,11 +24,11 @@ export function useLifeExport(areas: readonly LifeArea[], enabled: boolean): Lif
   const areaIds = useMemo(() => new Set(areas.map((area) => area.id)), [areas]);
   const logs = useMemo(() => (inputs.data?.logs ?? []).filter((log) => areaIds.has(log.areaId)), [areaIds, inputs.data]);
   const values = useQueries({
-    queries: areas.map((area) => ({ queryKey: ['life', 'values', area.id] as const, queryFn: async () => loaded(await life.values(area.id)), enabled })),
+    queries: areas.map((area) => ({ queryKey: ['life', 'values', area.id] as const, queryFn: async () => lifeLoaded(await life.values(area.id)), enabled })),
     combine: (results) => ({ lists: results.map((result) => result.data?.values), failed: results.some((result) => result.isError) }),
   });
   const items = useQueries({
-    queries: logs.map((log) => ({ queryKey: ['life', 'logItems', log.id] as const, queryFn: async () => loaded(await logService.items(log.id)), enabled })),
+    queries: logs.map((log) => ({ queryKey: ['life', 'logItems', log.id] as const, queryFn: async () => lifeLoaded(await logService.items(log.id)), enabled })),
     combine: (results) => ({ lists: results.map((result) => result.data?.items), failed: results.some((result) => result.isError) }),
   });
   const data = useMemo((): LifeExportData | null => {
