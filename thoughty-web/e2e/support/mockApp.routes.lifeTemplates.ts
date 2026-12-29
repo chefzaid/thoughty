@@ -285,9 +285,10 @@ export async function handleLifeTemplateRoutes({ route, request, pathname, url, 
   if (pathname === '/api/life/templates/file') {
     if (method === 'GET') {
       const areaId = url.searchParams.get('areaId');
-      const file = mockTemplateFile(state.life, areaId === null ? null : Number(areaId));
+      const logId = url.searchParams.get('logId');
+      const file = mockTemplateFile(state.life, areaId === null ? null : Number(areaId), logId === null ? null : Number(logId));
       if (file) await fulfillJson(route, file);
-      else await fulfillApiError(route, 404, 'LIFE_AREA_NOT_FOUND', 'Life area not found');
+      else await fulfillApiError(route, 404, logId !== null ? 'LIFE_LOG_NOT_FOUND' : 'LIFE_AREA_NOT_FOUND', logId !== null ? 'Log not found' : 'Life area not found');
       return true;
     }
     const body = request.postDataJSON() as Schemas['LifeTemplateFileDto'];

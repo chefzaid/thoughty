@@ -30,8 +30,12 @@ describe('LifeTemplateFiles', () => {
     downloadBlob.mockReset();
   });
 
-  it('downloads an area or every tracked one as a template file', async () => {
+  it('downloads an area, a single log on its own, or every tracked area as a template file', async () => {
     const user = userEvent.setup();
+    life.inputs.mockResolvedValue(ok({
+      metrics: [],
+      logs: [{ id: 9, areaId: 2, name: 'Trips', icon: '🧳', position: 0, archived: false, itemCount: 0, fields: [] }],
+    }));
     renderLife(<LifeTemplateFiles areas={[area({ id: 1, name: 'Health' }), area({ id: 2, name: 'Work', icon: '💼' })]} onImported={vi.fn()} t={t} />);
 
     await user.click(screen.getByRole('button', { name: 'Download the template file' }));
@@ -43,6 +47,11 @@ describe('LifeTemplateFiles', () => {
     await user.click(screen.getByRole('button', { name: 'Download the template file' }));
     expect(life.templateFile).toHaveBeenLastCalledWith(2);
     expect(downloadBlob).toHaveBeenLastCalledWith(expect.any(Blob), 'thoughty-template-work.json');
+
+    await user.selectOptions(screen.getByLabelText('Save as a file'), 'Work › 🧳 Trips');
+    await user.click(screen.getByRole('button', { name: 'Download the template file' }));
+    expect(life.templateFile).toHaveBeenLastCalledWith(null, 9);
+    expect(downloadBlob).toHaveBeenLastCalledWith(expect.any(Blob), 'thoughty-template-trips.json');
   });
 
   it('adds a template file it is given and goes on with what it added, refusing what is not one', async () => {

@@ -6,7 +6,7 @@ import { LifeArea, LifeScale, LifeSubArea } from '@/database/entities';
 import type { LifeTemplateApplyResponseDto, LifeTemplateFileDto } from './dto';
 import { LifeLogsService } from './life-logs.service';
 import { LifeMetricsService } from './life-metrics.service';
-import { buildTemplateFile, templateFileAreas } from './life-template-file';
+import { buildLogTemplateFile, buildTemplateFile, templateFileAreas } from './life-template-file';
 import { LifeTemplatesService } from './life-templates.service';
 
 /**
@@ -27,9 +27,17 @@ export class LifeTemplateFileService {
     private readonly templates: LifeTemplatesService,
   ) {}
 
-  /** One area of the writer's (archived or not, `404 LIFE_AREA_NOT_FOUND` otherwise), or every tracked one. */
-  async exportFile(userId: number, areaId?: number): Promise<LifeTemplateFileDto> {
+  /** One log on its own (`404 LIFE_LOG_NOT_FOUND`), one area (`404 LIFE_AREA_NOT_FOUND`), or every tracked area. */
+  async exportFile(userId: number, areaId?: number, logId?: number): Promise<LifeTemplateFileDto> {
     const allAreas = await this.areaRepository.find({ where: { userId }, order: { position: 'ASC', id: 'ASC' } });
+    if (logId !== undefined) {
+      const allLogs = await this.logs.listAll(userId);
+      const log = allLogs.find((each) => each.id === logId);
+      if (!log) throw apiError(NotFoundException, 'LIFE_LOG_NOT_FOUND');
+      const area = allAreas.find((each) => each.id === log.areaId);
+      if (!area) throw apiError(NotFoundException, 'LIFE_AREA_NOT_FOUND');
+      return buildLogTemplateFile({ id: area.id, name: area.name, icon: area.icon, color: area.color, description: area.description }, log);
+    }
     const areas = areaId === undefined ? allAreas.filter((area) => area.archivedAt === null) : allAreas.filter((area) => area.id === areaId);
     if (areaId !== undefined && areas.length === 0) throw apiError(NotFoundException, 'LIFE_AREA_NOT_FOUND');
     const ids = areas.map((area) => area.id);

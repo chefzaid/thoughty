@@ -91,8 +91,10 @@ describe('Life ERP controllers', () => {
     expect(templates.apply).toHaveBeenCalledWith(7, { language: 'en', areas: [{ key: 'life', metrics: ['happiness'] }] });
     expect(templates.undo).toHaveBeenCalledWith(7, added);
     await expect(controller.exportFile(user, { areaId: 3 })).resolves.toBe('file');
+    await expect(controller.exportFile(user, { logId: 9 })).resolves.toBe('file');
     await expect(controller.importFile(user, file)).resolves.toBe('imported');
-    expect(files.exportFile).toHaveBeenCalledWith(7, 3);
+    expect(files.exportFile).toHaveBeenNthCalledWith(1, 7, 3, undefined);
+    expect(files.exportFile).toHaveBeenNthCalledWith(2, 7, undefined, 9);
     expect(files.importFile).toHaveBeenCalledWith(7, file);
     await expect(controller.addReadyLog(user, { areaId: 3, key: 'films', language: 'fr' })).resolves.toBe('added');
     expect(templates.addReadyLog).toHaveBeenCalledWith(7, { areaId: 3, key: 'films', language: 'fr' });

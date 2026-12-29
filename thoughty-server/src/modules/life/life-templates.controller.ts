@@ -51,11 +51,11 @@ export class LifeTemplatesController {
   }
 
   @Get('file')
-  @ApiOperation({ summary: 'One of the writer’s areas, or every tracked one, as a template file: its sub-areas, metrics and logs by name, without values or items' })
+  @ApiOperation({ summary: 'One of the writer’s logs, one area, or every tracked area, as a template file: by name, without values or items' })
   @ApiResponse({ status: 200, description: 'The template file', type: LifeTemplateFileDto })
-  @ApiResponse({ status: 404, description: 'The area is not the writer’s (`LIFE_AREA_NOT_FOUND`)' })
-  exportFile(@CurrentUser() user: AuthenticatedUser, @Query() { areaId }: LifeTemplateFileQueryDto): Promise<LifeTemplateFileDto> {
-    return this.files.exportFile(user.userId, areaId);
+  @ApiResponse({ status: 404, description: 'The area (`LIFE_AREA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`) is not the writer’s' })
+  exportFile(@CurrentUser() user: AuthenticatedUser, @Query() { areaId, logId }: LifeTemplateFileQueryDto): Promise<LifeTemplateFileDto> {
+    return this.files.exportFile(user.userId, areaId, logId);
   }
 
   @Post('file')

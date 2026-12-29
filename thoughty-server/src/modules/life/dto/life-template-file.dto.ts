@@ -140,11 +140,17 @@ export class LifeTemplateFileDto {
   areas!: LifeTemplateFileAreaDto[];
 }
 
-/** `GET /api/life/templates/file`: one area's setup, or every tracked area's. */
+/** `GET /api/life/templates/file`: one area's setup, one log on its own, or every tracked area's. */
 export class LifeTemplateFileQueryDto {
   @ApiPropertyOptional({ example: 3, minimum: 1, description: 'One of the writer’s areas; every tracked area when left out' })
   @IsOptional()
   @StrictInt()
   @Min(1)
   areaId?: number;
+
+  @ApiPropertyOptional({ example: 9, minimum: 1, description: 'One of the writer’s logs on its own (takes precedence over areaId)' })
+  @IsOptional()
+  @StrictInt()
+  @Min(1)
+  logId?: number;
 }

@@ -27194,6 +27194,17 @@
               "example": 3,
               "type": "number"
             }
+          },
+          {
+            "name": "logId",
+            "required": false,
+            "in": "query",
+            "description": "One of the writer’s logs on its own (takes precedence over areaId)",
+            "schema": {
+              "minimum": 1,
+              "example": 9,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -27275,7 +27286,7 @@
             }
           },
           "404": {
-            "description": "The area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
+            "description": "The area (`LIFE_AREA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`) is not the writer’s",
             "content": {
               "application/json": {
                 "schema": {
@@ -27283,7 +27294,7 @@
                 },
                 "example": {
                   "statusCode": 404,
-                  "message": "The area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
+                  "message": "The area (`LIFE_AREA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`) is not the writer’s",
                   "error": "Not Found",
                   "code": "NOT_FOUND"
                 }
@@ -27312,7 +27323,7 @@
             "bearer": []
           }
         ],
-        "summary": "One of the writer’s areas, or every tracked one, as a template file: its sub-areas, metrics and logs by name, without values or items",
+        "summary": "One of the writer’s logs, one area, or every tracked area, as a template file: by name, without values or items",
         "tags": [
           "Life ERP"
         ]

@@ -74,6 +74,31 @@ function fileMetric(metric: LifeMetricResponseDto, areaMetrics: readonly LifeMet
   };
 }
 
+function fileLog(log: LifeLogResponseDto) {
+  return {
+    name: log.name,
+    icon: log.icon,
+    fields: byPosition([...log.fields]).map(({ name, type, minValue, maxValue, unit, labels }) => ({ name, type, minValue, maxValue, unit, labels })),
+  };
+}
+
+/** A template file holding a single log (with its fields) inside its parent area, without metrics or items. */
+export function buildLogTemplateFile(area: TemplateFileArea, log: LifeLogResponseDto): LifeTemplateFileDto {
+  return {
+    format: LIFE_TEMPLATE_FILE_FORMAT,
+    version: LIFE_TEMPLATE_FILE_VERSION,
+    areas: [{
+      name: area.name,
+      icon: area.icon,
+      color: area.color,
+      description: area.description,
+      subAreas: [],
+      metrics: [],
+      logs: [fileLog(log)],
+    }],
+  };
+}
+
 /** The file of the areas chosen: their tracked sub-areas, metrics (counters left out) and logs, in their order. */
 export function buildTemplateFile(source: TemplateFileSource): LifeTemplateFileDto {
   return {
@@ -88,11 +113,7 @@ export function buildTemplateFile(source: TemplateFileSource): LifeTemplateFileD
         description: area.description,
         subAreas: source.subAreas.filter((subArea) => subArea.areaId === area.id).map((subArea) => subArea.name),
         metrics: areaMetrics.filter((metric) => metric.type !== 'counter').map((metric) => fileMetric(metric, areaMetrics, source)),
-        logs: byPosition(source.logs.filter((log) => log.areaId === area.id && !log.archived)).map((log) => ({
-          name: log.name,
-          icon: log.icon,
-          fields: byPosition([...log.fields]).map(({ name, type, minValue, maxValue, unit, labels }) => ({ name, type, minValue, maxValue, unit, labels })),
-        })),
+        logs: byPosition(source.logs.filter((log) => log.areaId === area.id && !log.archived)).map(fileLog),
       };
     }),
   };

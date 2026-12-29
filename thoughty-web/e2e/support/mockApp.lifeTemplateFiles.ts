@@ -11,7 +11,29 @@ const nextPosition = (items: readonly { position: number }[]) => Math.max(-1, ..
  * `GET /api/life/templates/file` as the API answers it over the mock writer's tracked areas (or one of them): sub-areas,
  * metrics but counters, and logs by name, without values. Formulas and log metrics are written as the mock keeps them.
  */
-export function mockTemplateFile(life: MockLifeState, areaId: number | null): Schemas['LifeTemplateFileDto'] | null {
+export function mockTemplateFile(life: MockLifeState, areaId: number | null, logId: number | null = null): Schemas['LifeTemplateFileDto'] | null {
+  if (logId !== null) {
+    const log = life.logs.find((each) => each.id === logId);
+    const area = log ? life.areas.find((each) => each.id === log.areaId) : undefined;
+    if (!log || !area) return null;
+    return {
+      format: 'thoughty-life-template',
+      version: 1,
+      areas: [{
+        name: area.name,
+        icon: area.icon,
+        color: area.color,
+        description: area.description,
+        subAreas: [],
+        metrics: [],
+        logs: [{
+          name: log.name,
+          icon: log.icon,
+          fields: life.logFields.filter((field) => field.logId === log.id).map(({ name, type, minValue, maxValue, unit, labels }) => ({ name, type, minValue, maxValue, unit, labels })),
+        }],
+      }],
+    };
+  }
   const areas = areaId === null ? life.areas.filter((area) => !area.archived) : life.areas.filter((area) => area.id === areaId);
   if (areaId !== null && areas.length === 0) return null;
   const byPosition = <T extends { position: number; id: number }>(list: T[]) => [...list].sort((left, right) => left.position - right.position || left.id - right.id);

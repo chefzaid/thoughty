@@ -1,7 +1,10 @@
+import { NotFoundException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
+import { expectApiError } from '@/common/errors/api-error.test-helpers';
 import { LifeTemplateFileDto, type LifeLogResponseDto, type LifeMetricResponseDto } from './dto';
-import { buildTemplateFile, templateFileAreas, type TemplateFileSource } from './life-template-file';
+import { buildLogTemplateFile, buildTemplateFile, templateFileAreas, type TemplateFileSource } from './life-template-file';
+import { LifeTemplateFileService } from './life-template-file.service';
 
 const metric = (fields: Partial<LifeMetricResponseDto>): LifeMetricResponseDto => ({
   id: 1, areaId: 1, subAreaId: null, name: 'Happiness', helpText: null, type: 'rating', frequency: 'month', direction: 'higher', minValue: 1, maxValue: 5,
@@ -62,5 +65,29 @@ describe('template files', () => {
     await expect(errors({ format: 'thoughty-life-template', version: 1, areas: [{ ...area, metrics: [{ name: 'Hikes', type: 'counter', frequency: 'month' }] }] })).resolves.toEqual(['areas']);
     await expect(errors({ format: 'thoughty-life-template', version: 1, areas: [{ ...area, name: 'x'.repeat(51) }] })).resolves.toEqual(['areas']);
     await expect(errors({ format: 'thoughty-life-template', version: 1, areas: 'all' })).resolves.toEqual(['areas']);
+  });
+
+  it('writes a single log on its own as a valid template file inside its parent area, and refuses another writer’s log', async () => {
+    const file = buildLogTemplateFile({ id: 2, name: 'Travels', icon: '✈️', color: '#3A86FF', description: null }, trips);
+    expect(file).toEqual({
+      format: 'thoughty-life-template',
+      version: 1,
+      areas: [{
+        name: 'Travels',
+        icon: '✈️',
+        color: '#3A86FF',
+        description: null,
+        subAreas: [],
+        metrics: [],
+        logs: [{ name: 'Trips', icon: '🧳', fields: [{ name: 'Cost', type: 'money', minValue: 0, maxValue: null, unit: '€', labels: [] }] }],
+      }],
+    });
+    expect((await validate(plainToInstance(LifeTemplateFileDto, file)))).toEqual([]);
+
+    const areaRepo = { find: jest.fn().mockResolvedValue([{ id: 2, name: 'Travels', icon: '✈️', color: '#3A86FF', description: null, archivedAt: null }]) };
+    const logsService = { listAll: jest.fn().mockResolvedValue([trips]) };
+    const service = new LifeTemplateFileService(areaRepo as never, {} as never, {} as never, {} as never, logsService as never, {} as never);
+    await expect(service.exportFile(7, undefined, 9)).resolves.toEqual(file);
+    await expectApiError(service.exportFile(7, undefined, 999), NotFoundException, 'LIFE_LOG_NOT_FOUND');
   });
 });

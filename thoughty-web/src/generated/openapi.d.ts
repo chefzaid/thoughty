@@ -4103,7 +4103,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One of the writer’s areas, or every tracked one, as a template file: its sub-areas, metrics and logs by name, without values or items */
+        /** One of the writer’s logs, one area, or every tracked area, as a template file: by name, without values or items */
         get: operations["LifeTemplatesController_exportFile"];
         put?: never;
         /** Add a template file’s areas, metrics and logs, merging by name as applying a template does */
@@ -45876,6 +45876,8 @@ export interface operations {
             query?: {
                 /** @description One of the writer’s areas; every tracked area when left out */
                 areaId?: number;
+                /** @description One of the writer’s logs on its own (takes precedence over areaId) */
+                logId?: number;
             };
             header?: never;
             path?: never;
@@ -45961,7 +45963,7 @@ export interface operations {
                     "application/json": components["schemas"]["LifeTemplateFileDto"];
                 };
             };
-            /** @description The area is not the writer’s (`LIFE_AREA_NOT_FOUND`) */
+            /** @description The area (`LIFE_AREA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`) is not the writer’s */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -45970,7 +45972,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 404,
-                     *       "message": "The area is not the writer’s (`LIFE_AREA_NOT_FOUND`)",
+                     *       "message": "The area (`LIFE_AREA_NOT_FOUND`) or log (`LIFE_LOG_NOT_FOUND`) is not the writer’s",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
                      *     }
