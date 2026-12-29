@@ -28704,11 +28704,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
-            /**
-             * @description AI or Life tracking is turned off (`FEATURE_DISABLED`)
-             *
-             *     FEATURE_DISABLED: the `ai` feature is turned off on this server
-             */
+            /** @description FEATURE_DISABLED: the `ai` feature is turned off on this server */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -28717,7 +28713,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "statusCode": 503,
-                     *       "message": "AI or Life tracking is turned off (`FEATURE_DISABLED`)\n\nFEATURE_DISABLED: the `ai` feature is turned off on this server",
+                     *       "message": "FEATURE_DISABLED: the `ai` feature is turned off on this server",
                      *       "error": "Service Unavailable",
                      *       "code": "SERVICE_UNAVAILABLE"
                      *     }

@@ -6461,7 +6461,7 @@
             }
           },
           "503": {
-            "description": "AI or Life tracking is turned off (`FEATURE_DISABLED`)\n\nFEATURE_DISABLED: the `ai` feature is turned off on this server",
+            "description": "FEATURE_DISABLED: the `ai` feature is turned off on this server",
             "content": {
               "application/json": {
                 "schema": {
@@ -6469,7 +6469,7 @@
                 },
                 "example": {
                   "statusCode": 503,
-                  "message": "AI or Life tracking is turned off (`FEATURE_DISABLED`)\n\nFEATURE_DISABLED: the `ai` feature is turned off on this server",
+                  "message": "FEATURE_DISABLED: the `ai` feature is turned off on this server",
                   "error": "Service Unavailable",
                   "code": "SERVICE_UNAVAILABLE"
                 }

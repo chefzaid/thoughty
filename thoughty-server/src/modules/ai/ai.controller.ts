@@ -212,7 +212,6 @@ export class AiController {
     type: SuggestLifeSetupResponseDto,
   })
   @ApiResponse({ status: 400, description: 'Description is too short or AI key is not configured' })
-  @ApiResponse({ status: 503, description: 'AI or Life tracking is turned off (`FEATURE_DISABLED`)' })
   async suggestLifeSetup(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: SuggestLifeSetupDto,
