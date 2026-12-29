@@ -10,6 +10,7 @@ export type RephraseMode = (typeof rephraseModes)[number];
 export interface SummaryGuidance {
   includeDetails?: string;
   excludeDetails?: string;
+  includeLife?: boolean;
 }
 
 type Schemas = components["schemas"];

@@ -28,6 +28,8 @@ describe('ReviewController', () => {
     await expect(controller.getWeek(user as never, { today: '2026-11-21', diaryId: 2 })).resolves.toEqual({ entries: 3 });
     expect(weeklyReflectionService.getWeek).toHaveBeenCalledWith(7, '2026-11-21', 2);
     await expect(controller.reflectOnWeek(user as never, { today: '2026-11-21' })).resolves.toEqual({ reflection: { question: 'What next?' } });
-    expect(weeklyReflectionService.generate).toHaveBeenCalledWith(7, '2026-11-21', undefined);
+    expect(weeklyReflectionService.generate).toHaveBeenCalledWith(7, '2026-11-21', undefined, undefined);
+    await expect(controller.reflectOnWeek(user as never, { today: '2026-11-21', diaryId: 2, includeLife: true })).resolves.toEqual({ reflection: { question: 'What next?' } });
+    expect(weeklyReflectionService.generate).toHaveBeenLastCalledWith(7, '2026-11-21', 2, true);
   });
 });

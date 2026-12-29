@@ -34,6 +34,12 @@ export interface LifeMonthScores {
   areas: LifeMonthAreaScore[];
 }
 
+/** Non-sensitive area scores and log highlights for a date window, offered as optional context to AI summaries and weekly reflections. */
+export interface LifeAiContext {
+  scores: LifeMonthScores;
+  logs: LifeMonthLog[];
+}
+
 /** One numeric value row read from PostgreSQL to compute a month's area scores. */
 export interface LifeMonthScoreRow {
   areaId: number;
@@ -90,6 +96,74 @@ export const LIFE_MONTH_SCORE_VALUES_SQL = `
        OR (m.frequency = 'day' AND v.period_start BETWEEN $2::date AND $3::date)
        OR (m.frequency = 'week' AND (v.period_start + INTERVAL '3 days')::date BETWEEN $2::date AND $3::date)
      )`;
+
+/**
+ * Diary AI-mode condition shared by AI-facing Life tracking queries: an area is readable when it is not linked to a
+ * diary, its diary has AI on, or the caller passed a `consentedDiaryId` whose `ask` mode was explicitly consented to
+ * on this request (`$scope` narrows to unlinked areas plus one diary when set).
+ */
+const aiAreaScopeSql = (scopeParam: string, consentedParam: string): string => `
+    LEFT JOIN diaries d ON d.id = a.diary_id
+   WHERE a.user_id = $1
+     AND a.archived_at IS NULL
+     AND a.sensitive = FALSE
+     AND (${scopeParam}::int IS NULL OR a.diary_id IS NULL OR a.diary_id = ${scopeParam}::int)
+     AND (
+       a.diary_id IS NULL
+       OR d.ai_mode = 'on'
+       OR (${consentedParam}::int IS NOT NULL AND a.diary_id = ${consentedParam}::int AND d.ai_mode = 'ask')
+     )`;
+
+/**
+ * Scored numeric values of the writer's (`$1`) non-archived, non-sensitive, AI-readable areas overlapping `$2..$3`
+ * (daily values in range, weekly values overlapping the range, and monthly values covering either end of the range).
+ * `$4` is an optional diary scope; `$5` is an optional consented `ask`-mode diary ID.
+ */
+export const LIFE_AI_SCORE_VALUES_SQL = `
+  SELECT a.id AS "areaId", a.name AS "areaName", a.icon AS "areaIcon", a.position AS "areaPosition",
+         a.score_weight AS "areaWeight", m.id AS "metricId", m.score_weight AS "metricWeight",
+         m.direction, m.min_value::double precision AS "minValue", m.max_value::double precision AS "maxValue",
+         v.number_value::double precision AS value
+    FROM life_metric_values v
+    JOIN life_metrics m ON m.id = v.metric_id
+    JOIN life_areas a ON a.id = m.area_id
+    ${aiAreaScopeSql('$4', '$5')}
+     AND v.not_applicable = FALSE
+     AND v.number_value IS NOT NULL
+     AND m.direction IN ('higher', 'lower')
+     AND m.score_weight > 0
+     AND m.type IN ('rating', 'boolean', 'frequency', 'trend', 'number', 'duration')
+     AND m.min_value IS NOT NULL
+     AND m.max_value IS NOT NULL
+     AND m.max_value > m.min_value
+     AND (
+       (m.frequency = 'day' AND v.period_start BETWEEN $2::date AND $3::date)
+       OR (m.frequency = 'week' AND v.period_start <= $3::date AND (v.period_start + INTERVAL '6 days')::date >= $2::date)
+       OR (m.frequency = 'month' AND v.period_start IN (date_trunc('month', $2::date)::date, date_trunc('month', $3::date)::date))
+     )`;
+
+/**
+ * Logs of the writer's (`$1`) non-archived, non-sensitive, AI-readable areas with items done or under way overlapping
+ * `$2..$3` (or directly linked to entry `$8` when provided): up to `$4` logs, `$5` titles each. `$6` is an optional
+ * diary scope; `$7` is an optional consented `ask`-mode diary ID.
+ */
+export const LIFE_AI_LOGS_SQL = `
+  SELECT l.id AS "logId", l.name AS "logName", l.icon AS "logIcon", COUNT(*)::int AS count,
+         (array_agg(i.title ORDER BY i.occurred_on, i.id))[1:$5] AS titles
+    FROM life_log_items i
+    JOIN life_logs l ON l.id = i.log_id AND l.archived_at IS NULL
+    JOIN life_areas a ON a.id = l.area_id
+    ${aiAreaScopeSql('$6', '$7')}
+     AND i.status IN ('done', 'in_progress')
+     AND (
+       (i.occurred_on <= $3::date AND COALESCE(i.ended_on, i.occurred_on) >= $2::date)
+       OR ($8::int IS NOT NULL AND EXISTS (
+         SELECT 1 FROM life_entry_links el WHERE el.log_item_id = i.id AND el.entry_id = $8::int
+       ))
+     )
+   GROUP BY l.id, l.name, l.icon, a.position, l.position
+   ORDER BY COUNT(*) DESC, a.position, l.position, l.id
+   LIMIT $4`;
 
 /**
  * Computes the month's area scores (0–10) and weighted life score from raw value rows, matching `lifeAreaScores.ts`:

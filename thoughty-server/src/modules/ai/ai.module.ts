@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AiChatHistory, AiUsageEvent, Diary, Entry } from '@/database/entities';
 import { UserConfigModule } from '@/modules/config';
+import { LifeModule } from '@/modules/life';
 import { AiController } from './ai.controller';
 import { AiBookComposerService } from './ai-book-composer.service';
 import { AiService } from './ai.service';
@@ -20,7 +21,7 @@ import { AiDiaryGateService } from './ai-diary-gate.service';
 import { AiModelDefaultsService } from './ai-model-defaults.service';
 
 @Module({
-  imports: [UserConfigModule, SharedDiariesModule, TypeOrmModule.forFeature([Entry, Diary, AiChatHistory, AiUsageEvent])],
+  imports: [UserConfigModule, SharedDiariesModule, LifeModule, TypeOrmModule.forFeature([Entry, Diary, AiChatHistory, AiUsageEvent])],
   controllers: [AiController],
   providers: [
     AiService,

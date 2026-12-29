@@ -97,10 +97,16 @@ export const createAiWritingService = (authFetch: AiAuthFetch) => {
     guidance: SummaryGuidance = {},
     aiConsent?: boolean,
   ): Promise<string | null> => {
+    const { includeLife, ...textGuidance } = guidance;
     const data = await requestOptionalJson<{ summary?: string }>(
       authFetch("/api/ai/summarize", {
         method: "POST",
-        body: JSON.stringify({ entryId, ...guidance, ...withConsent(aiConsent) }),
+        body: JSON.stringify({
+          entryId,
+          ...textGuidance,
+          ...(includeLife ? { includeLife: true } : {}),
+          ...withConsent(aiConsent),
+        }),
       }),
       "Error summarizing entry",
     );

@@ -8,6 +8,7 @@ import {
   parseWeeklyReflection,
   WEEKLY_REFLECTION_INSTRUCTIONS,
   type WeeklyReflectionEntry,
+  type WeeklyReflectionLifeContext,
   type WeeklyReflectionReading,
 } from './weekly-reflection';
 
@@ -25,6 +26,7 @@ export class AiWeeklyReflectionService {
     userId: number,
     week: { from: string; to: string },
     entries: WeeklyReflectionEntry[],
+    life?: WeeklyReflectionLifeContext | null,
   ): Promise<WeeklyReflectionReading | null> {
     if (entries.length === 0) {
       return null;
@@ -41,7 +43,7 @@ export class AiWeeklyReflectionService {
         task: 'summary',
         temperature: 0.4,
         system: WEEKLY_REFLECTION_INSTRUCTIONS,
-        user: buildWeeklyReflectionPrompt(week, entries),
+        user: buildWeeklyReflectionPrompt(week, entries, life),
       },
     );
     return rawContent ? parseWeeklyReflection(rawContent) : null;

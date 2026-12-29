@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FeatureFlagsContext } from '../FeatureFlags/featureFlags';
 import { t } from './EntriesList.test-utils';
 import EntrySummaryDialog from './EntrySummaryDialog';
 
@@ -139,5 +140,35 @@ describe('EntrySummaryDialog', () => {
         );
 
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('offers an opt-in Life tracking toggle when lifeErp and lifeTracking are enabled', async () => {
+        const onSummarize = vi.fn().mockResolvedValueOnce('Summary with life context.');
+        const user = userEvent.setup();
+        render(
+            <FeatureFlagsContext.Provider value={{ lifeErp: true }}>
+                <EntrySummaryDialog
+                    entryId={12}
+                    isOpen
+                    isDark={false}
+                    lifeTracking
+                    onClose={onClose}
+                    onSummarize={onSummarize}
+                    t={t}
+                />
+            </FeatureFlagsContext.Provider>,
+        );
+
+        const checkbox = screen.getByRole('checkbox', { name: /Include Life tracking context/ });
+        expect(checkbox).not.toBeChecked();
+        await user.click(checkbox);
+        await user.click(screen.getByRole('button', { name: 'Generate summary' }));
+
+        expect(await screen.findByText('Summary with life context.')).toBeInTheDocument();
+        expect(onSummarize).toHaveBeenCalledWith(12, {
+            includeDetails: undefined,
+            excludeDetails: undefined,
+            includeLife: true,
+        });
     });
 });

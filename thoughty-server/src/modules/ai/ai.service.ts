@@ -16,7 +16,10 @@ import { FixWritingDto, type FixWritingMode } from './dto/fix-writing.dto';
 import { ChatDto, ChatHistoryResponseDto, ChatMessageDto } from './dto/chat.dto';
 import { SummarizeEntryDto } from './dto/summarize-entry.dto';
 import { GenerateInspirationDto } from './dto/inspiration.dto';
-import { requestEntrySummary } from './entry-summary';
+import { FeatureFlagsService } from '@/common/feature-flags';
+import { shiftDay } from '@/common/utils/writers-day.util';
+import { LifeMonthService } from '@/modules/life/life-month.service';
+import { requestEntrySummary, type EntrySummaryLifeContext } from './entry-summary';
 import { requestTagSuggestions } from './tag-suggestions';
 import { parseJournalAnalysis, type JournalAnalysis } from './journal-analysis';
 import { INSPIRATION_ENTRY_WINDOW, requestInspiration, summarizeThemes } from './inspiration';
@@ -49,6 +52,8 @@ export class AiService {
     private readonly chatHistoryRepository: Repository<AiChatHistory>,
     private readonly modelDefaults: AiModelDefaultsService,
     @Optional() private readonly usageService?: AiUsageService,
+    @Optional() private readonly lifeMonthService?: LifeMonthService,
+    @Optional() private readonly featureFlags?: FeatureFlagsService,
   ) {}
 
   private chatServices(): OpenRouterChatServices {
@@ -191,6 +196,36 @@ export class AiService {
     return { content: corrected || dto.content };
   }
 
+  private async loadEntryLifeContext(
+    userId: number,
+    entry: Entry,
+    aiConsent: boolean | undefined,
+  ): Promise<EntrySummaryLifeContext | undefined> {
+    if (!this.lifeMonthService || !this.featureFlags) return undefined;
+    if (!(await this.featureFlags.isEnabled('lifeErp'))) return undefined;
+    if ((await this.configService.getConfig(userId)).lifeTracking !== 'true') return undefined;
+
+    const rawDate: unknown = entry.date;
+    const entryDate = typeof rawDate === 'string'
+      ? rawDate.slice(0, 10)
+      : rawDate instanceof Date
+        ? rawDate.toISOString().slice(0, 10)
+        : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(entryDate)) return undefined;
+
+    const context = await this.lifeMonthService.contextForAi(
+      userId,
+      { from: shiftDay(entryDate, -6), to: entryDate },
+      { consentedDiaryId: aiConsent ? (entry.diaryId ?? null) : null, entryId: entry.id },
+    );
+    if (!context) return undefined;
+    return {
+      lifeScore: context.scores.life === null ? null : Number(context.scores.life.toFixed(1)),
+      areaScores: context.scores.areas.map((area) => ({ area: area.areaName, score: Number(area.score.toFixed(1)) })),
+      logs: context.logs.map((log) => ({ log: log.logName, count: log.count, titles: log.titles })),
+    };
+  }
+
   async summarizeEntry(userId: number, dto: SummarizeEntryDto): Promise<{ summary: string }> {
     const entry = await this.assertEntryOwnership(userId, dto.entryId);
     assertEntryAiAllowed(entry, dto.aiConsent);
@@ -199,9 +234,11 @@ export class AiService {
     }
     const credential = await requireOpenRouterCredential(this.configService, userId);
     const model = await this.getModel(userId, 'summary');
+    const lifeTracking = dto.includeLife ? await this.loadEntryLifeContext(userId, entry, dto.aiConsent) : undefined;
     const summary = await requestEntrySummary({
       ...dto,
       content: entry.content,
+      lifeTracking,
       apiKey: credential.apiKey,
       model,
       onUsage: this.usageService?.reporter({ userId, source: credential.source, task: 'summary' }),

@@ -35,4 +35,40 @@ describe('LifeMonthService', () => {
     ]);
     expect(computeLifeMonthScores([])).toEqual({ life: null, areas: [] });
   });
+
+  it('loads non-sensitive AI context respecting diary AI modes, scope, consent and linked entries', async () => {
+    const repository = {
+      query: jest.fn()
+        .mockResolvedValueOnce([
+          { areaId: 1, areaName: 'Health', areaIcon: '🏃', areaPosition: 0, areaWeight: '1', metricId: 10, metricWeight: '1', direction: 'higher', minValue: '1', maxValue: '5', value: '4' },
+        ])
+        .mockResolvedValueOnce([
+          { logId: 5, logName: 'Books', logIcon: '📚', count: '2', titles: ['Dune', 'Earthsea'] },
+        ]),
+    };
+    const service = new LifeMonthService(repository as never);
+
+    const context = await service.contextForAi(
+      7,
+      { from: '2026-11-15', to: '2026-11-21' },
+      { scopeDiaryId: 3, consentedDiaryId: 3, entryId: 99 },
+    );
+    expect(context).toEqual({
+      scores: { life: 7.5, areas: [{ areaId: 1, areaName: 'Health', areaIcon: '🏃', score: 7.5 }] },
+      logs: [{ logId: 5, logName: 'Books', logIcon: '📚', count: 2, titles: ['Dune', 'Earthsea'] }],
+    });
+    expect(repository.query).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining("d.ai_mode = 'on'"),
+      [7, '2026-11-15', '2026-11-21', 3, 3],
+    );
+    expect(repository.query).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining('a.sensitive = FALSE'),
+      [7, '2026-11-15', '2026-11-21', LIFE_MONTH_LOGS, LIFE_MONTH_TITLES, 3, 3, 99],
+    );
+
+    repository.query.mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+    await expect(service.contextForAi(7, { from: '2026-11-15', to: '2026-11-21' })).resolves.toBeNull();
+  });
 });

@@ -38,11 +38,16 @@ export const createReviewService = (authFetch: AuthFetchFunction) => ({
   },
 
   /** Reflects on those seven days with AI; the answer replaces the saved reflection. */
-  reflectOnWeek(today: string, diaryId: number | null): Promise<ServiceResult<WeeklyReflectionResponse>> {
+  reflectOnWeek(today: string, diaryId: number | null, includeLife?: boolean): Promise<ServiceResult<WeeklyReflectionResponse>> {
+    const body = {
+      today,
+      ...(diaryId ? { diaryId } : {}),
+      ...(includeLife ? { includeLife: true } : {}),
+    };
     return requestJson(
       authFetch('/api/review/week', {
         method: 'POST',
-        ...jsonBody(diaryId ? { today, diaryId } : { today }),
+        ...jsonBody(body),
       }),
       'weeklyReflectionError',
     );

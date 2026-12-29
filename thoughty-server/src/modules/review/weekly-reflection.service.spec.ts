@@ -148,4 +148,51 @@ describe('WeeklyReflectionService', () => {
     await expect(service.generate(7, '2026-11-21', 99)).rejects.toBeInstanceOf(NotFoundException);
     await expect(service.getWeek(7, '2026-11-21', 99)).rejects.toBeInstanceOf(NotFoundException);
   });
+
+  it('includes non-sensitive Life tracking scores and log highlights only when requested and Life tracking is on', async () => {
+    const lifeMonthService = {
+      contextForAi: jest.fn().mockResolvedValue({
+        scores: { life: 7.5, areas: [{ areaId: 1, areaName: 'Health', areaIcon: '🏃', score: 7.5 }] },
+        logs: [{ logId: 2, logName: 'Trips', logIcon: '✈️', count: 1, titles: ['Lisbon'] }],
+      }),
+    };
+    const featureFlags = { isEnabled: jest.fn().mockResolvedValue(true) };
+    const configService = { getConfig: jest.fn().mockResolvedValue({ lifeTracking: 'true' }) };
+    const withLife = new WeeklyReflectionService(
+      dataSource as never,
+      reflectionRepository as never,
+      yearReviewService as never,
+      aiWeeklyReflectionService as never,
+      aiCredentialsService as never,
+      lifeMonthService as never,
+      featureFlags as never,
+      configService as never,
+    );
+    yearReviewService.loadEntries.mockResolvedValue([entry(1, '2026-11-21')]);
+    aiWeeklyReflectionService.reflect.mockResolvedValue(reading);
+
+    // Not requested -> Life tracking is never queried
+    await withLife.generate(7, '2026-11-21', 3);
+    expect(lifeMonthService.contextForAi).not.toHaveBeenCalled();
+
+    // Requested while Life tracking is on -> passes area scores and log highlights
+    await withLife.generate(7, '2026-11-21', 3, true);
+    expect(lifeMonthService.contextForAi).toHaveBeenCalledWith(7, { from: '2026-11-15', to: '2026-11-21' }, { scopeDiaryId: 3 });
+    expect(aiWeeklyReflectionService.reflect).toHaveBeenLastCalledWith(
+      7,
+      { from: '2026-11-15', to: '2026-11-21' },
+      [{ date: '2026-11-21', text: 'Entry 1 about the garden.' }],
+      {
+        lifeScore: 7.5,
+        areaScores: [{ areaName: 'Health', score: 7.5 }],
+        logs: [{ logName: 'Trips', count: 1, titles: ['Lisbon'] }],
+      },
+    );
+
+    // Life tracking switched off -> skipped silently
+    lifeMonthService.contextForAi.mockClear();
+    configService.getConfig.mockResolvedValueOnce({ lifeTracking: 'false' });
+    await withLife.generate(7, '2026-11-21', undefined, true);
+    expect(lifeMonthService.contextForAi).not.toHaveBeenCalled();
+  });
 });

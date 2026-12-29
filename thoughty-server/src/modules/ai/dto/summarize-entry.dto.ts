@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, MaxLength, Min } from 'class-validator';
-import { StrictInt } from '@/common/validation';
+import { StrictBoolean, StrictInt } from '@/common/validation';
 import { AiConsentProperty } from '@/common/diary-ai';
 
 export class SummarizeEntryDto {
@@ -26,6 +26,13 @@ export class SummarizeEntryDto {
   @IsString()
   @MaxLength(500)
   excludeDetails?: string;
+
+  @ApiPropertyOptional({
+    description: 'Include non-sensitive Life tracking area scores and log highlights around the entry date (or linked to the entry) when Life tracking is on',
+  })
+  @IsOptional()
+  @StrictBoolean()
+  includeLife?: boolean;
 
   @AiConsentProperty()
   aiConsent?: boolean;

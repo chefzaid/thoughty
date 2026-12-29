@@ -1,11 +1,14 @@
-import { BadRequestException, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional, ServiceUnavailableException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, IsNull, Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
+import { FeatureFlagsService } from '@/common/feature-flags';
 import { plainExcerpt } from '@/common/utils/plain-excerpt.util';
 import { shiftDay } from '@/common/utils/writers-day.util';
 import { WeeklyReflection } from '@/database/entities';
-import { AiCredentialsService, AiWeeklyReflectionService, type WeeklyReflectionEntry } from '@/modules/ai';
+import { AiCredentialsService, AiWeeklyReflectionService, type WeeklyReflectionEntry, type WeeklyReflectionLifeContext } from '@/modules/ai';
+import { ConfigService } from '@/modules/config';
+import { LifeMonthService } from '@/modules/life/life-month.service';
 import type { WeeklyReflectionDto, WeeklyReflectionStateDto } from './dto';
 import { YearReviewService } from './year-review.service';
 import { sampleEvenly } from './year-review-stats';
@@ -51,6 +54,9 @@ export class WeeklyReflectionService {
     private readonly yearReviewService: YearReviewService,
     private readonly aiWeeklyReflectionService: AiWeeklyReflectionService,
     private readonly aiCredentialsService: AiCredentialsService,
+    @Optional() private readonly lifeMonthService?: LifeMonthService,
+    @Optional() private readonly featureFlags?: FeatureFlagsService,
+    @Optional() private readonly configService?: ConfigService,
   ) {}
 
   /** The week's entries a reflection reads: with words, not archived, up to 21 spread across it, as plain text. */
@@ -80,7 +86,25 @@ export class WeeklyReflectionService {
     };
   }
 
-  async generate(userId: number, today: string, diaryId?: number): Promise<WeeklyReflectionDto> {
+  private async loadLifeContext(
+    userId: number,
+    week: ReflectionWeek,
+    diaryId?: number,
+  ): Promise<WeeklyReflectionLifeContext | undefined> {
+    if (!this.lifeMonthService || !this.featureFlags || !this.configService) return undefined;
+    if (!(await this.featureFlags.isEnabled('lifeErp'))) return undefined;
+    if ((await this.configService.getConfig(userId)).lifeTracking !== 'true') return undefined;
+
+    const context = await this.lifeMonthService.contextForAi(userId, week, { scopeDiaryId: diaryId ?? null });
+    if (!context) return undefined;
+    return {
+      lifeScore: context.scores.life,
+      areaScores: context.scores.areas.map((area) => ({ areaName: area.areaName, score: area.score })),
+      logs: context.logs.map((log) => ({ logName: log.logName, count: log.count, titles: log.titles })),
+    };
+  }
+
+  async generate(userId: number, today: string, diaryId?: number, includeLife?: boolean): Promise<WeeklyReflectionDto> {
     await this.yearReviewService.assertOwnedDiary(userId, diaryId);
     const week = weekEndingOn(today);
     const entries = sampleEvenly(await this.readableEntries(userId, week, diaryId), MAX_ENTRIES);
@@ -88,7 +112,10 @@ export class WeeklyReflectionService {
       throw apiError(BadRequestException, 'REVIEW_WEEK_EMPTY');
     }
 
-    const reading = await this.aiWeeklyReflectionService.reflect(userId, week, entries);
+    const life = includeLife ? await this.loadLifeContext(userId, week, diaryId) : undefined;
+    const reading = life
+      ? await this.aiWeeklyReflectionService.reflect(userId, week, entries, life)
+      : await this.aiWeeklyReflectionService.reflect(userId, week, entries);
     if (!reading) {
       throw apiError(ServiceUnavailableException, 'REVIEW_REFLECTION_UNAVAILABLE');
     }

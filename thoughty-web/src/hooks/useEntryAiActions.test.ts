@@ -85,6 +85,16 @@ describe('useEntryAiActions', () => {
     await expect(result.current.handleSummarize(entry(1), {})).resolves.toBe('A summary');
     expect(aiService.summarizeEntry).toHaveBeenLastCalledWith(44, {}, undefined);
     expect(requestConsent).toHaveBeenCalledTimes(2);
+
+    requestConsent.mockResolvedValueOnce(true);
+    const withLife = { includeLife: true };
+    await expect(result.current.handleSummarize(entry(2), withLife)).resolves.toBe('A summary');
+    expect(requestConsent).toHaveBeenLastCalledWith({
+      text: 'A dream about the sea',
+      details: [{ label: 'summaryIncludeLife', value: 'summaryIncludeLifeNote' }],
+      task: 'summary',
+    });
+    expect(aiService.summarizeEntry).toHaveBeenLastCalledWith(44, withLife, true);
   });
 
   it('shows the entry and the whole conversation before each chat message of a diary that asks each time', async () => {

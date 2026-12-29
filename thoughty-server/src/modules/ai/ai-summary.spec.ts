@@ -2,7 +2,9 @@ import { BadGatewayException, BadRequestException, NotFoundException } from '@ne
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { AiChatHistory, Entry } from '@/database/entities';
+import { FeatureFlagsService } from '@/common/feature-flags';
 import { ConfigService } from '@/modules/config';
+import { LifeMonthService } from '@/modules/life/life-month.service';
 import { AiService } from './ai.service';
 import { UNTRUSTED_CONTENT_INSTRUCTION } from './untrusted-content';
 import { AiModelDefaultsService } from './ai-model-defaults.service';
@@ -10,8 +12,10 @@ import { modelDefaultsWith } from './ai-model-defaults.test-helpers';
 
 describe('AiService entry summaries', () => {
   let service: AiService;
-  let configService: { getDecryptedConfig: jest.Mock };
+  let configService: { getDecryptedConfig: jest.Mock; getConfig: jest.Mock };
   let entryRepository: { findOne: jest.Mock };
+  let lifeMonthService: { contextForAi: jest.Mock };
+  let featureFlags: { isEnabled: jest.Mock };
   const fetchMock = jest.fn();
 
   const createService = async (apiKey = 'sk-or-test-key') => {
@@ -22,20 +26,32 @@ describe('AiService entry summaries', () => {
         .mockImplementation(async (_userId: number, key: string) =>
           key === 'openRouterSummaryModel' ? 'summary/model' : '',
         ),
+      getConfig: jest.fn().mockResolvedValue({ lifeTracking: 'true' }),
     };
     entryRepository = {
       findOne: jest.fn().mockResolvedValue({
         id: 10,
         userId: 1,
+        diaryId: 2,
+        date: '2026-11-21',
         content: 'I made a careful decision after discussing the project with Sam.',
       }),
     };
+    lifeMonthService = {
+      contextForAi: jest.fn().mockResolvedValue({
+        scores: { life: 7.45, areas: [{ areaId: 1, areaName: 'Work', areaIcon: '💼', score: 8.25 }] },
+        logs: [{ logId: 5, logName: 'Books', logIcon: '📚', count: 1, titles: ['Dune'] }],
+      }),
+    };
+    featureFlags = { isEnabled: jest.fn().mockResolvedValue(true) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AiService,
         { provide: ConfigService, useValue: configService },
         { provide: AiModelDefaultsService, useValue: modelDefaultsWith() },
+        { provide: LifeMonthService, useValue: lifeMonthService },
+        { provide: FeatureFlagsService, useValue: featureFlags },
         { provide: getRepositoryToken(Entry), useValue: entryRepository },
         {
           provide: getRepositoryToken(AiChatHistory),
@@ -138,5 +154,37 @@ describe('AiService entry summaries', () => {
       json: jest.fn().mockResolvedValue({ choices: [{ message: { content: '   ' } }] }),
     });
     await expect(service.summarizeEntry(1, { entryId: 10 })).rejects.toThrow(BadGatewayException);
+  });
+
+  it('includes non-sensitive Life tracking context around the entry date when includeLife is true and Life tracking is on', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: jest.fn().mockResolvedValue({
+        choices: [{ message: { content: 'A summary with life context.' } }],
+      }),
+    });
+
+    await expect(service.summarizeEntry(1, { entryId: 10, includeLife: true, aiConsent: true })).resolves.toEqual({
+      summary: 'A summary with life context.',
+    });
+    expect(lifeMonthService.contextForAi).toHaveBeenCalledWith(
+      1,
+      { from: '2026-11-15', to: '2026-11-21' },
+      { consentedDiaryId: 2, entryId: 10 },
+    );
+    const body = JSON.parse(String((fetchMock.mock.calls[0][1] as RequestInit).body));
+    expect(JSON.parse(body.messages[1].content)).toMatchObject({
+      lifeTracking: {
+        lifeScore: 7.5,
+        areaScores: [{ area: 'Work', score: 8.3 }],
+        logs: [{ log: 'Books', count: 1, titles: ['Dune'] }],
+      },
+    });
+
+    // When Life tracking is off, lifeTracking is omitted
+    lifeMonthService.contextForAi.mockClear();
+    configService.getConfig.mockResolvedValueOnce({ lifeTracking: 'false' });
+    await service.summarizeEntry(1, { entryId: 10, includeLife: true });
+    expect(lifeMonthService.contextForAi).not.toHaveBeenCalled();
   });
 });

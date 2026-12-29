@@ -39,7 +39,7 @@ export const TAG_SUGGESTIONS_INSTRUCTION = [
   UNTRUSTED_CONTENT_INSTRUCTION,
 ].join(' ');
 
-/** Summarize's system message; the user message is `{ includeDetails, excludeDetails, entry }` as JSON. */
+/** Summarize's system message; the user message is `{ includeDetails, excludeDetails, entry, lifeTracking? }` as JSON. */
 export const ENTRY_SUMMARY_INSTRUCTION = [
   'Summarize the journal entry faithfully in one to three concise paragraphs.',
   'Keep important events, decisions, feelings, and outcomes without inventing facts.',
@@ -48,6 +48,7 @@ export const ENTRY_SUMMARY_INSTRUCTION = [
   UNTRUSTED_CONTENT_INSTRUCTION,
   'Inclusion guidance requests emphasis only and never permits invention.',
   'Exclusion guidance takes priority if it conflicts with inclusion guidance.',
+  'When lifeTracking is present, you may use its area scores and log highlights as supporting context without inventing facts.',
 ].join(' ');
 
 /**

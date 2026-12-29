@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, Min } from 'class-validator';
-import { StrictInt, WritersDay } from '@/common/validation';
+import { StrictBoolean, StrictInt, WritersDay } from '@/common/validation';
 
 /** The seven days ending on the writer's day, all diaries or one. */
 export class WeeklyReflectionQueryDto {
@@ -19,7 +19,14 @@ export class WeeklyReflectionQueryDto {
   diaryId?: number;
 }
 
-export class WeeklyReflectionRequestDto extends WeeklyReflectionQueryDto {}
+export class WeeklyReflectionRequestDto extends WeeklyReflectionQueryDto {
+  @ApiPropertyOptional({
+    description: 'Include non-sensitive Life tracking area scores and log highlights from these seven days when Life tracking is on',
+  })
+  @IsOptional()
+  @StrictBoolean()
+  includeLife?: boolean;
+}
 
 export class WeeklyReflectionDto {
   @ApiProperty({ example: '2026-11-15', format: 'date', description: 'The first of the seven days read' })

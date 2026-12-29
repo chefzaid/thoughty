@@ -31,13 +31,15 @@ export function useWeeklyReflection(diaryId: number | null, enabled: boolean) {
     };
   }, [service, diaryId, enabled]);
 
-  const reflect = useCallback(async () => {
+  const reflect = useCallback(async (includeLife?: boolean) => {
     if (!week || reading) {
       return;
     }
     setReading(true);
     setError(null);
-    const result = await service.reflectOnWeek(week.weekEnd, diaryId);
+    const result = includeLife
+      ? await service.reflectOnWeek(week.weekEnd, diaryId, true)
+      : await service.reflectOnWeek(week.weekEnd, diaryId);
     setReading(false);
     const reflection = result.data?.reflection;
     if (reflection) {

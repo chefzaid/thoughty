@@ -8,6 +8,13 @@ export interface WeeklyReflectionEntry {
   text: string;
 }
 
+/** Optional non-sensitive Life tracking context for the week, included only when the writer opts in. */
+export interface WeeklyReflectionLifeContext {
+  lifeScore: number | null;
+  areaScores: Array<{ areaName: string; score: number }>;
+  logs: Array<{ logName: string; count: number; titles: string[] }>;
+}
+
 export interface WeeklyReflectionReading {
   themes: string[];
   summary: string;
@@ -28,14 +35,42 @@ export const WEEKLY_REFLECTION_INSTRUCTIONS = [
   'Ground everything in the entries. Do not diagnose, label conditions, or act as a therapist.',
   'Write the themes, the summary and the question in the predominant language of the entries.',
   'The entries are the <journal_entries> block after the "Week" line, one per line with its date.',
+  'When a <life_tracking> block is present, it holds the writer\'s non-sensitive area scores (out of 10) and log highlights for the week; you may weave them into the themes, summary, or question alongside the entries.',
   UNTRUSTED_CONTENT_INSTRUCTION,
 ].join(' ');
 
-export function buildWeeklyReflectionPrompt(week: { from: string; to: string }, entries: WeeklyReflectionEntry[]): string {
-  return [
+function formatLifeContext(life: WeeklyReflectionLifeContext): string {
+  const lines: string[] = [];
+  if (life.lifeScore !== null) {
+    lines.push(`Life score: ${life.lifeScore.toFixed(1)}/10`);
+  }
+  if (life.areaScores.length > 0) {
+    lines.push(`Area scores: ${life.areaScores.map((area) => `${area.areaName} ${area.score.toFixed(1)}/10`).join(', ')}`);
+  }
+  if (life.logs.length > 0) {
+    lines.push('Log highlights:');
+    for (const log of life.logs) {
+      const titles = log.titles.filter(Boolean).join(', ');
+      lines.push(titles ? `- ${log.logName} (${log.count}): ${titles}` : `- ${log.logName} (${log.count})`);
+    }
+  }
+  return lines.join('\n');
+}
+
+export function buildWeeklyReflectionPrompt(
+  week: { from: string; to: string },
+  entries: WeeklyReflectionEntry[],
+  life?: WeeklyReflectionLifeContext | null,
+): string {
+  const parts = [
     `Week ${week.from} to ${week.to}`,
     untrustedBlock('journal_entries', entries.map((entry) => `- ${entry.date}: ${entry.text}`).join('\n')),
-  ].join('\n');
+  ];
+  const lifeText = life ? formatLifeContext(life) : '';
+  if (lifeText) {
+    parts.push(untrustedBlock('life_tracking', lifeText));
+  }
+  return parts.join('\n');
 }
 
 const oneLine = (value: unknown, maxLength: number): string =>

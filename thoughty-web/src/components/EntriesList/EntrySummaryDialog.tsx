@@ -3,6 +3,7 @@ import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import type { SummaryGuidance } from '../../services/api/aiService';
 import type { TranslationFunction as TranslationFn } from '../../types';
 import { tintedTextClass } from '../../utils/tintedText';
+import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 import ModalDialog from '../ModalDialog/ModalDialog';
 import { modalDividerClass, modalSecondaryButtonClass } from '../ModalDialog/modalClasses';
 
@@ -10,6 +11,7 @@ interface EntrySummaryDialogProps {
     entryId: number;
     isOpen: boolean;
     isDark: boolean;
+    lifeTracking?: boolean;
     onClose: () => void;
     /** Resolves with the summary, null when it failed, or undefined when the writer did not send the request. */
     onSummarize: (entryId: number, guidance: SummaryGuidance) => Promise<string | null | undefined>;
@@ -24,12 +26,15 @@ export default function EntrySummaryDialog({
     entryId,
     isOpen,
     isDark,
+    lifeTracking = false,
     onClose,
     onSummarize,
     t,
 }: Readonly<EntrySummaryDialogProps>) {
+    const showLifeToggle = useFeatureFlag('lifeErp') && lifeTracking;
     const [includeDetails, setIncludeDetails] = useState('');
     const [excludeDetails, setExcludeDetails] = useState('');
+    const [includeLife, setIncludeLife] = useState(false);
     const [summary, setSummary] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -46,6 +51,7 @@ export default function EntrySummaryDialog({
 
         setIncludeDetails('');
         setExcludeDetails('');
+        setIncludeLife(false);
         setSummary('');
         setLoading(false);
         setError('');
@@ -68,6 +74,7 @@ export default function EntrySummaryDialog({
             result = await onSummarize(entryId, {
                 includeDetails: includeDetails.trim() || undefined,
                 excludeDetails: excludeDetails.trim() || undefined,
+                ...(showLifeToggle && includeLife ? { includeLife: true } : {}),
             });
         } catch {
             result = null;
@@ -87,7 +94,7 @@ export default function EntrySummaryDialog({
             return;
         }
         setSummary(result);
-    }, [entryId, excludeDetails, includeDetails, loading, onSummarize, resetCopy, t]);
+    }, [entryId, excludeDetails, includeDetails, includeLife, loading, onSummarize, resetCopy, showLifeToggle, t]);
 
     const handleCopy = useCallback(() => copy(summary), [copy, summary]);
 
@@ -147,6 +154,23 @@ export default function EntrySummaryDialog({
                         placeholder={t('summaryExcludeDetailsPlaceholder')}
                     />
                 </label>
+                {showLifeToggle && (
+                    <label className="flex items-start gap-2 text-sm">
+                        <input
+                            type="checkbox"
+                            checked={includeLife}
+                            onChange={(event) => setIncludeLife(event.target.checked)}
+                            disabled={loading}
+                            className="mt-1"
+                        />
+                        <span className="space-y-0.5">
+                            <span className="block font-medium">{t('summaryIncludeLife')}</span>
+                            <span className={`block text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                                {t('summaryIncludeLifeNote')}
+                            </span>
+                        </span>
+                    </label>
+                )}
                 {error && (
                     <p role="alert" className={`text-sm ${tintedTextClass('red', isDark ? 'dark' : 'light')}`}>{error}</p>
                 )}

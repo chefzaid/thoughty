@@ -90,6 +90,18 @@
     font-size: 0.875rem;
 }
 
+.thought-of-day-modal .weekly-reflection .weekly-reflection-life-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.thought-of-day-modal .weekly-reflection .weekly-reflection-life-toggle input {
+    margin-top: 0.2rem;
+}
+
 .thought-of-day-modal .weekly-reflection .weekly-reflection-action {
     align-self: flex-start;
     padding: 0.375rem 0.875rem;

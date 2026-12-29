@@ -65,6 +65,6 @@ export class ReviewController {
   @ApiResponse({ status: 503, description: 'AI is turned off (FEATURE_DISABLED), not available, or could not read the week' })
   @RequireFeature('ai')
   async reflectOnWeek(@CurrentUser() user: AuthenticatedUser, @Body() dto: WeeklyReflectionRequestDto): Promise<WeeklyReflectionResponseDto> {
-    return { reflection: await this.weeklyReflectionService.generate(user.userId, dto.today, dto.diaryId) };
+    return { reflection: await this.weeklyReflectionService.generate(user.userId, dto.today, dto.diaryId, dto.includeLife) };
   }
 }

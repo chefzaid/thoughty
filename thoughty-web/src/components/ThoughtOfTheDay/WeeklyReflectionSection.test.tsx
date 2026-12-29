@@ -30,12 +30,12 @@ const week = (overrides: object = {}) => ({
 
 const diaries = [{ id: 3, aiMode: 'on' as const }, { id: 4, aiMode: 'off' as const }];
 
-function renderSection({ diaryId = null, ai = true, language = 'en' }: { diaryId?: number | null; ai?: boolean; language?: 'en' | 'fr' } = {}) {
+function renderSection({ diaryId = null, ai = true, lifeErp = true, lifeTracking = false, language = 'en' }: { diaryId?: number | null; ai?: boolean; lifeErp?: boolean; lifeTracking?: boolean; language?: 'en' | 'fr' } = {}) {
     const translate = (key: string, params?: Record<string, string | number>) => getTranslation(language, key, params);
     return render(
-        <FeatureFlagsContext.Provider value={{ ai }}>
+        <FeatureFlagsContext.Provider value={{ ai, lifeErp }}>
             <DiaryAiContext.Provider value={diaries}>
-                <WeeklyReflectionSection diaryId={diaryId} language={language} theme="light" t={translate} />
+                <WeeklyReflectionSection diaryId={diaryId} language={language} theme="light" lifeTracking={lifeTracking} t={translate} />
             </DiaryAiContext.Provider>
         </FeatureFlagsContext.Provider>,
     );
@@ -174,5 +174,22 @@ describe('WeeklyReflectionSection', () => {
         renderSection({ diaryId: 3 });
         await screen.findByRole('button', { name: 'Reflect on my week' });
         expect(screen.queryByText(/Diaries with AI off are left out/)).not.toBeInTheDocument();
+    });
+
+    it('lets writers with Life tracking opt into sending non-sensitive area scores and log highlights', async () => {
+        service.fetchWeek.mockResolvedValue(week());
+        service.reflectOnWeek.mockResolvedValue({ data: { reflection }, error: null });
+        renderSection({ diaryId: 3, lifeTracking: true });
+
+        const region = await screen.findByRole('region', { name: 'Your week' });
+        const toggle = within(region).getByRole('checkbox', { name: 'Include Life tracking area scores and log highlights' });
+        expect(toggle).not.toBeChecked();
+        expect(within(region).queryByText(/Also sends non-sensitive area scores/)).not.toBeInTheDocument();
+
+        await userEvent.click(toggle);
+        expect(within(region).getByText(/Also sends non-sensitive area scores and log highlights/)).toBeInTheDocument();
+
+        await userEvent.click(within(region).getByRole('button', { name: 'Reflect on my week' }));
+        expect(service.reflectOnWeek).toHaveBeenCalledWith('2026-11-21', 3, true);
     });
 });

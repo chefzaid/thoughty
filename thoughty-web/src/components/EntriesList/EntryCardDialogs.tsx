@@ -1,6 +1,7 @@
 import type { SummaryGuidance } from '../../services/api/aiService';
 import type { Config, Diary, Entry, TranslationFunction as TranslationFn } from '../../types';
 import type { Language } from '../../utils/translations';
+import { diaryAiMode } from '../../utils/diaryAi';
 import EntryAudienceDialog from '../Audience/EntryAudienceDialog';
 import EntryAlsoInDialog from '../EntryDiaries/EntryAlsoInDialog';
 import PrintEntriesDialog from '../PrintSheet/PrintEntriesDialog';
@@ -138,6 +139,7 @@ export default function EntryCardDialogs({
                     entryId={entry.id}
                     isOpen={summaryOpen}
                     isDark={isDark}
+                    lifeTracking={config.lifeTracking === true && diaryAiMode(diaries, entry.diary_id) !== 'local'}
                     onClose={onCloseSummary}
                     onSummarize={(_entryId, guidance) => onSummarize(entry, guidance)}
                     t={t}

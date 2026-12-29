@@ -17,7 +17,7 @@ export type AiConsentModelConfig = Pick<Config, (typeof TASK_MODEL_SETTINGS)[AiC
 
 /** Something else a request sends beside the text, named by its translation key (the summary's as its dialog names them). */
 export interface AiConsentDetail {
-  readonly label: 'aiConsentTags' | 'aiConsentQuestion' | 'aiConsentAskedBefore' | 'summaryIncludeDetails' | 'summaryExcludeDetails';
+  readonly label: 'aiConsentTags' | 'aiConsentQuestion' | 'aiConsentAskedBefore' | 'summaryIncludeDetails' | 'summaryExcludeDetails' | 'summaryIncludeLife';
   readonly value: string;
 }
 

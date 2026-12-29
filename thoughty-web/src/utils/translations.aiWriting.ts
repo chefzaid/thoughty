@@ -19,6 +19,8 @@ export type AiWritingTranslationKey =
   | "summaryIncludeDetailsPlaceholder"
   | "summaryExcludeDetails"
   | "summaryExcludeDetailsPlaceholder"
+  | "summaryIncludeLife"
+  | "summaryIncludeLifeNote"
   | "generateSummary"
   | "regenerateSummary"
   | "generatingSummary"
@@ -70,6 +72,8 @@ export const aiWritingTranslations: Record<Language, Record<AiWritingTranslation
     summaryIncludeDetailsPlaceholder: "Optional details or topics to highlight",
     summaryExcludeDetails: "Leave out",
     summaryExcludeDetailsPlaceholder: "Optional details or topics to omit",
+    summaryIncludeLife: "Include Life tracking context",
+    summaryIncludeLifeNote: "Non-sensitive area scores and log highlights from the entry’s week and linked items only.",
     generateSummary: "Generate summary",
     regenerateSummary: "Regenerate",
     generatingSummary: "Generating...",
@@ -127,6 +131,8 @@ export const aiWritingTranslations: Record<Language, Record<AiWritingTranslation
       "Détails ou sujets facultatifs à souligner",
     summaryExcludeDetails: "Exclure",
     summaryExcludeDetailsPlaceholder: "Détails ou sujets facultatifs à omettre",
+    summaryIncludeLife: "Inclure le contexte du suivi de vie",
+    summaryIncludeLifeNote: "Scores des domaines non sensibles et éléments de journaux de la semaine de l’entrée ou liés uniquement.",
     generateSummary: "Générer le résumé",
     regenerateSummary: "Regénérer",
     generatingSummary: "Génération...",
@@ -183,6 +189,8 @@ export const aiWritingTranslations: Record<Language, Record<AiWritingTranslation
     summaryIncludeDetailsPlaceholder: "Detalles o temas que quieras destacar (opcional)",
     summaryExcludeDetails: "Omitir",
     summaryExcludeDetailsPlaceholder: "Detalles o temas que quieras omitir (opcional)",
+    summaryIncludeLife: "Incluir el contexto del seguimiento vital",
+    summaryIncludeLifeNote: "Solo puntuaciones de ámbitos no sensibles y elementos de registros de la semana de la entrada o vinculados.",
     generateSummary: "Generar el resumen",
     regenerateSummary: "Volver a generar",
     generatingSummary: "Generando...",

@@ -107,6 +107,8 @@ const translations: Record<string, string> = {
     summaryIncludeDetailsPlaceholder: 'Details to highlight',
     summaryExcludeDetails: 'Leave out',
     summaryExcludeDetailsPlaceholder: 'Details to omit',
+    summaryIncludeLife: 'Include Life tracking context',
+    summaryIncludeLifeNote: 'Non-sensitive area scores and log highlights from the entry’s week and linked items only.',
     generateSummary: 'Generate summary',
     regenerateSummary: 'Regenerate',
     generatingSummary: 'Generating...',

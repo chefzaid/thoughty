@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 import FeatureOffNote from '../FeatureFlags/FeatureOffNote';
 import { useDiaryAiScope } from '../DiaryAi/diaryAiScope';
@@ -11,6 +11,7 @@ interface WeeklyReflectionSectionProps {
     readonly diaryId: number | null;
     readonly language: Language;
     readonly theme?: 'light' | 'dark';
+    readonly lifeTracking?: boolean;
     readonly t: (key: string, params?: Record<string, string | number>) => string;
 }
 
@@ -20,9 +21,11 @@ interface WeeklyReflectionSectionProps {
  * available to the writer; the reflection stays until they ask again. For a diary with AI off it says so
  * instead, and for all diaries it says those with AI off are left out.
  */
-export default function WeeklyReflectionSection({ diaryId, language, theme, t }: WeeklyReflectionSectionProps) {
+export default function WeeklyReflectionSection({ diaryId, language, theme, lifeTracking = false, t }: WeeklyReflectionSectionProps) {
     const titleId = useId();
     const aiOn = useFeatureFlag('ai');
+    const lifeOn = useFeatureFlag('lifeErp') && lifeTracking;
+    const [includeLife, setIncludeLife] = useState(false);
     const { aiOff, aiOffLeftOut, notice } = useDiaryAiScope(diaryId);
     const { week, reading, error, reflect } = useWeeklyReflection(diaryId, aiOn);
 
@@ -77,14 +80,29 @@ export default function WeeklyReflectionSection({ diaryId, language, theme, t }:
                 )}
                 {week.entries > 0 && (
                     <>
+                        {lifeOn && (
+                            <label className="weekly-reflection-life-toggle">
+                                <input
+                                    type="checkbox"
+                                    checked={includeLife}
+                                    onChange={(event) => setIncludeLife(event.target.checked)}
+                                    disabled={reading}
+                                />
+                                <span>{t('weeklyReflectionIncludeLife')}</span>
+                            </label>
+                        )}
                         <p className="weekly-reflection-note">
-                            {aiOffLeftOut ? `${t('weeklyReflectionPrivacy')} ${t('diaryAiOffLeftOut')}` : t('weeklyReflectionPrivacy')}
+                            {[
+                                t('weeklyReflectionPrivacy'),
+                                lifeOn && includeLife ? t('weeklyReflectionLifePrivacy') : null,
+                                aiOffLeftOut ? t('diaryAiOffLeftOut') : null,
+                            ].filter(Boolean).join(' ')}
                         </p>
                         <button
                             type="button"
                             className="weekly-reflection-action"
                             aria-disabled={reading}
-                            onClick={() => void reflect()}
+                            onClick={() => void reflect(lifeOn && includeLife)}
                         >
                             {t(reading ? 'weeklyReflectionReading' : actionKey)}
                         </button>

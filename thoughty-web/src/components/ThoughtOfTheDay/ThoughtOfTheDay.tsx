@@ -156,7 +156,7 @@ function ThoughtOfTheDay({ isOpen, onClose, theme, t, diaryId, onNavigateToEntry
             );
         }
 
-        const weeklyReflection = <WeeklyReflectionSection diaryId={diaryId ?? null} language={language} theme={theme} t={t} />;
+        const weeklyReflection = <WeeklyReflectionSection diaryId={diaryId ?? null} language={language} theme={theme} lifeTracking={lifeOn} t={t} />;
         const lifeOnThisDay = lifeOn ? <LifeOnThisDaySection language={language} onOpenArea={onClose} t={t} /> : null;
         if (!hasRandomEntry && !hasOnThisDay && openedCapsules.length === 0 && dueRereads.length === 0 && personDates.length === 0 && reachOuts.length === 0) {
             return (

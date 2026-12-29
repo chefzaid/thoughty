@@ -58,6 +58,7 @@ export function useEntryAiActions({ aiService, localAiService, diaries, requestC
       details: consentDetails([
         guidance.includeDetails ? { label: 'summaryIncludeDetails', value: guidance.includeDetails } : null,
         guidance.excludeDetails ? { label: 'summaryExcludeDetails', value: guidance.excludeDetails } : null,
+        guidance.includeLife ? { label: 'summaryIncludeLife', value: t('summaryIncludeLifeNote') } : null,
       ]),
       task: 'summary',
     });
