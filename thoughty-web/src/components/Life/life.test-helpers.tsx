@@ -60,6 +60,8 @@ export const metric = (overrides: Partial<LifeMetric> = {}): LifeMetric => ({
   rollup: null,
   logId: null,
   logFieldId: null,
+  logFilterFieldId: null,
+  logFilterValue: null,
   target: null,
   habit: false,
   plannedDays: [],

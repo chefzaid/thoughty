@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 12,
   "scales": {
     "quality": {
       "name": { "en": "Quality", "fr": "Qualité", "es": "Calidad" },
@@ -138,6 +138,21 @@
       "en": ["Chest", "Back", "Legs", "Shoulders", "Arms", "Core", "Full body"],
       "fr": ["Pectoraux", "Dos", "Jambes", "Épaules", "Bras", "Gainage", "Corps entier"],
       "es": ["Pecho", "Espalda", "Piernas", "Hombros", "Brazos", "Core", "Cuerpo entero"]
+    },
+    "gift-occasion": {
+      "en": ["Birthday", "Holiday", "Celebration", "Just because"],
+      "fr": ["Anniversaire", "Fêtes", "Célébration", "Sans occasion"],
+      "es": ["Cumpleaños", "Fiestas", "Celebración", "Sin ocasión"]
+    },
+    "clothes-kind": {
+      "en": ["Tops", "Bottoms", "Outerwear", "Shoes", "Accessories"],
+      "fr": ["Hauts", "Bas", "Manteaux", "Chaussures", "Accessoires"],
+      "es": ["Partes de arriba", "Partes de abajo", "Abrigos", "Calzado", "Accesorios"]
+    },
+    "vehicle-expense": {
+      "en": ["Purchase", "Fuel", "Maintenance", "Insurance", "Repair", "Other"],
+      "fr": ["Achat", "Carburant", "Entretien", "Assurance", "Réparation", "Autre"],
+      "es": ["Compra", "Combustible", "Mantenimiento", "Seguro", "Reparación", "Otros"]
     }
   },
   "areas": [
@@ -560,6 +575,33 @@
         { "key": "dose", "type": "text", "name": { "en": "Dose", "fr": "Dose", "es": "Dosis" } },
         { "key": "reason", "type": "text", "name": { "en": "Reason", "fr": "Motif", "es": "Motivo" } },
         { "key": "prescribed-by", "type": "text", "name": { "en": "Prescribed by", "fr": "Prescrit par", "es": "Recetado por" } }
+      ]
+    },
+    {
+      "key": "gifts", "icon": "🎁",
+      "name": { "en": "Gifts", "fr": "Cadeaux", "es": "Regalos" },
+      "fields": [
+        { "key": "recipient", "type": "text", "name": { "en": "For whom", "fr": "Pour qui", "es": "Para quién" } },
+        { "key": "occasion", "type": "choice", "options": "gift-occasion", "name": { "en": "Occasion", "fr": "Occasion", "es": "Ocasión" } },
+        { "key": "cost", "type": "money", "min": 0, "unit": "money", "name": { "en": "Cost", "fr": "Coût", "es": "Coste" } }
+      ]
+    },
+    {
+      "key": "clothes", "icon": "🧥",
+      "name": { "en": "Clothes", "fr": "Vêtements", "es": "Ropa" },
+      "fields": [
+        { "key": "kind", "type": "choice", "options": "clothes-kind", "name": { "en": "Kind", "fr": "Type", "es": "Tipo" } },
+        { "key": "brand", "type": "text", "name": { "en": "Brand", "fr": "Marque", "es": "Marca" } },
+        { "key": "cost", "type": "money", "min": 0, "unit": "money", "name": { "en": "Cost", "fr": "Coût", "es": "Coste" } }
+      ]
+    },
+    {
+      "key": "vehicles", "icon": "🚗",
+      "name": { "en": "Vehicles", "fr": "Véhicules", "es": "Vehículos" },
+      "fields": [
+        { "key": "kind", "type": "choice", "options": "vehicle-expense", "name": { "en": "Kind", "fr": "Type", "es": "Tipo" } },
+        { "key": "vehicle", "type": "text", "name": { "en": "Vehicle", "fr": "Véhicule", "es": "Vehículo" } },
+        { "key": "cost", "type": "money", "min": 0, "unit": "money", "name": { "en": "Cost", "fr": "Coût", "es": "Coste" } }
       ]
     }
   ],

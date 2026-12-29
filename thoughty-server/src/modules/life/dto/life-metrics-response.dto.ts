@@ -102,6 +102,12 @@ export class LifeMetricResponseDto {
   @ApiProperty({ type: Number, nullable: true, example: null, description: 'The field a log metric sums; null when it counts the items, and for the other types' })
   logFieldId!: number | null;
 
+  @ApiProperty({ type: Number, nullable: true, example: null, description: 'Optional choice or yes/no field of the log used to filter fed items; null for all items' })
+  logFilterFieldId!: number | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: null, description: 'Option key (or 0/1) matched on logFilterFieldId; null for all items' })
+  logFilterValue!: number | null;
+
   @ApiProperty({ type: Number, format: 'double', nullable: true, example: null, description: 'The value each period aims for, read with its direction; null for none' })
   target!: number | null;
 

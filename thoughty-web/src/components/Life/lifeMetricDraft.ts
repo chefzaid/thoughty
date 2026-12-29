@@ -63,9 +63,11 @@ export interface MetricFields {
   formula: string;
   /** A daily or weekly metric's roll-up into months and years; empty for none. */
   rollup: string;
-  /** A log metric's log and the field it sums, by id; empty for none (a field left empty counts the items). */
+  /** A log metric's log, summed field and optional category filter, by id; empty for none. */
   logId: string;
   logFieldId: string;
+  logFilterFieldId: string;
+  logFilterValue: string;
   /** The value each period aims for, as typed (slice 12); empty for none. */
   target: string;
   /** Whether a daily or weekly yes or no is a habit. */
@@ -139,6 +141,8 @@ export function metricFields(metric: LifeMetric | undefined, subAreas: readonly 
     rollup: metric?.rollup ?? '',
     logId: metric?.logId ? String(metric.logId) : '',
     logFieldId: metric?.logFieldId ? String(metric.logFieldId) : '',
+    logFilterFieldId: metric?.logFilterFieldId ? String(metric.logFilterFieldId) : '',
+    logFilterValue: metric?.logFilterValue !== null && metric?.logFilterValue !== undefined ? String(metric.logFilterValue) : '',
     target: text(metric?.target ?? null),
     habit: metric?.habit ?? false,
     plannedDays: metric?.plannedDays ?? [],
@@ -268,7 +272,13 @@ export function metricDraft(
     case 'log': {
       // A log metric adds itself up: the check-in never asks for it
       if (!fields.logId) return { problem: { field: 'log', key: 'lifeLogFeedRequired' } };
-      const feed = { logId: Number(fields.logId), logFieldId: fields.logFieldId ? Number(fields.logFieldId) : null };
+      const hasFilter = fields.logFilterFieldId !== '' && fields.logFilterValue !== '';
+      const feed = {
+        logId: Number(fields.logId),
+        logFieldId: fields.logFieldId ? Number(fields.logFieldId) : null,
+        logFilterFieldId: hasFilter ? Number(fields.logFilterFieldId) : null,
+        logFilterValue: hasFilter ? Number(fields.logFilterValue) : null,
+      };
       return { draft: { ...common, ...none, unit: fields.unit.trim() || null, ...feed, checkIn: false } };
     }
     case 'formula': {

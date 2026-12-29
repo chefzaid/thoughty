@@ -215,7 +215,7 @@ function mockCheckIn({ state }: RouteContext, today: string): Schemas['LifeCheck
   const ids = new Set(metrics.map((metric) => metric.id));
   const detail = (metric: (typeof metrics)[number]) => ({
     startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null,
-    rollup: null, logId: null, logFieldId: null, target: null, habit: false, plannedDays: [], scoreWeight: 1, ...metric, step: metric.step ?? null,
+    rollup: null, logId: null, logFieldId: null, logFilterFieldId: null, logFilterValue: null, target: null, habit: false, plannedDays: [], scoreWeight: 1, ...metric, step: metric.step ?? null,
     valueCount: state.life.values.filter((value) => value.metricId === metric.id).length, replacedByMetricId: null,
   });
   return {

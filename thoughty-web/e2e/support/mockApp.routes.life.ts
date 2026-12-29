@@ -30,8 +30,8 @@ export type MockLifeArea = Omit<LifeArea, 'metricCount' | Dated | Linked | Weigh
 export type MockLifeSubArea = Schemas['LifeSubAreaResponseDto'];
 /** What a counter counts (slice 8): nothing unless given. */
 type Counted = 'counterTags' | 'counterPersonIds' | 'counterGroups';
-/** What slice 10 adds: a roll-up, and a log metric's log and field. */
-type Fed = 'rollup' | 'logId' | 'logFieldId';
+/** What slice 10 adds: a roll-up, and a log metric's log, field and optional category filter. */
+type Fed = 'rollup' | 'logId' | 'logFieldId' | 'logFilterFieldId' | 'logFilterValue';
 /** What slice 12 adds: a target, a habit and the days of the week planned. */
 type Planned = 'target' | 'habit' | 'plannedDays';
 /** A metric as kept; its dates, scale preset, the metric it succeeds, a counter's sources, a formula, a roll-up and a log are none unless given. */
@@ -80,7 +80,7 @@ export function createMockLifeState(options: MockLifeOptions = {}): MockLifeStat
     ...life,
     areas: life.areas.map((area) => ({ ...none, diaryId: null, tags: [], scoreWeight: 1, sensitive: false, ...area })),
     metrics: life.metrics.map((metric) => ({
-      ...none, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, rollup: null, logId: null, logFieldId: null,
+      ...none, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, rollup: null, logId: null, logFieldId: null, logFilterFieldId: null, logFilterValue: null,
       target: null, habit: false, plannedDays: [], scoreWeight: 1, ...metric,
     })),
     values: life.values.map((value) => ({ ...value, counted: false })),
@@ -101,7 +101,7 @@ function areaOf(life: MockLifeState, area: MockLifeArea): LifeArea {
 function metricOf(life: MockLifeState, metric: MockLifeMetric): LifeMetric {
   return {
     startsOn: null, endsOn: null, eraId: null, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null,
-    rollup: null, logId: null, logFieldId: null, target: null, habit: false, plannedDays: [], scoreWeight: 1,
+    rollup: null, logId: null, logFieldId: null, logFilterFieldId: null, logFilterValue: null, target: null, habit: false, plannedDays: [], scoreWeight: 1,
     ...metric,
     step: metric.step ?? null,
     valueCount: life.values.filter((value) => value.metricId === metric.id).length,
@@ -284,7 +284,9 @@ async function updateMetric({ route, request, state }: RouteContext, metric: Moc
   const sources = mockCounterSources(state, definition.type, changes, metric.type === 'counter' ? metric : null);
   if (refused(sources)) return fulfillApiError(route, sources.status, sources.code, 'A counter counts the entries of at least one tag, person or group');
   const frequency = changes.frequency ?? metric.frequency;
-  const feed = mockLogFeed(life, definition.type, changes, metric.type === 'log' ? { logId: metric.logId ?? null, logFieldId: metric.logFieldId ?? null } : null);
+  const feed = mockLogFeed(life, definition.type, changes, metric.type === 'log'
+    ? { logId: metric.logId ?? null, logFieldId: metric.logFieldId ?? null, logFilterFieldId: metric.logFilterFieldId ?? null, logFilterValue: metric.logFilterValue ?? null }
+    : null);
   if (refused(feed)) return fulfillApiError(route, feed.status, feed.code, 'A log metric reads one of your logs');
   const rollup = mockRollup(definition.type, frequency, changes.rollup, metric.rollup ?? null);
   if (refused(rollup)) return fulfillApiError(route, rollup.status, rollup.code, 'Only a daily or weekly metric holding numbers rolls up');

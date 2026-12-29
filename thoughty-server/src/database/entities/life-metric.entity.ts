@@ -141,6 +141,14 @@ export class LifeMetric {
   @Column({ name: 'log_field_id', type: 'integer', nullable: true })
   logFieldId: number | null;
 
+  /** Optional choice or yes/no field of `logId` used to narrow which items feed the metric; null for all items. */
+  @Column({ name: 'log_filter_field_id', type: 'integer', nullable: true })
+  logFilterFieldId: number | null;
+
+  /** Option key (or 0/1 for yes/no) matched against `logFilterFieldId`; set iff `logFilterFieldId` is set. */
+  @Column({ name: 'log_filter_value', type: 'integer', nullable: true })
+  logFilterValue: number | null;
+
   /**
    * The value each period aims for (ADR 0029 › Goals, targets and habits): at least it when higher is better, at most it
    * when lower is; null for none, and always for yes or no, a choice, a text and a metric where neither way is better.

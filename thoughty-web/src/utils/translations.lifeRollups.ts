@@ -26,6 +26,9 @@ export type LifeRollupsTranslationKey =
   | 'lifeLogFeedMeasure'
   | 'lifeLogFeedCount'
   | 'lifeLogFeedSum'
+  | 'lifeLogFeedFilter'
+  | 'lifeLogFeedFilterAll'
+  | 'lifeLogFeedFilterValue'
   | 'lifeLogFeedChoose'
   | 'lifeLogFeedNone'
   | 'lifeLogFeedRequired'
@@ -33,6 +36,7 @@ export type LifeRollupsTranslationKey =
   | 'lifeLogFeedNoCheckIn'
   | 'lifeLogFeedShownCount'
   | 'lifeLogFeedShownSum'
+  | 'lifeLogFeedShownFilter'
   | 'lifeLogFeedByHand'
   | 'lifeCellFed'
   | 'lifeCellFedRead';
@@ -60,6 +64,9 @@ export const lifeRollupsTranslations: Record<Language, Record<LifeRollupsTransla
     lifeLogFeedMeasure: 'In each period',
     lifeLogFeedCount: 'Count the items',
     lifeLogFeedSum: 'Add up {field}',
+    lifeLogFeedFilter: 'Only items where',
+    lifeLogFeedFilterAll: 'All items',
+    lifeLogFeedFilterValue: 'Matches',
     lifeLogFeedChoose: 'Choose a log',
     lifeLogFeedNone: 'Add a log to one of your areas first: its items will feed this metric.',
     lifeLogFeedRequired: 'Choose the log that feeds this metric.',
@@ -67,6 +74,7 @@ export const lifeRollupsTranslations: Record<Language, Record<LifeRollupsTransla
     lifeLogFeedNoCheckIn: 'A metric fed by a log adds itself up: the check-in does not ask for it.',
     lifeLogFeedShownCount: 'From {log}: its items counted',
     lifeLogFeedShownSum: 'From {log}: sum of {field}',
+    lifeLogFeedShownFilter: '{summary} ({field}: {value})',
     lifeLogFeedByHand: 'A period without items in the log takes a value you type.',
     lifeCellFed: 'Added up from the log',
     lifeCellFedRead: '{cell}: {value}, added up from the log.',
@@ -93,6 +101,9 @@ export const lifeRollupsTranslations: Record<Language, Record<LifeRollupsTransla
     lifeLogFeedMeasure: 'Pour chaque période',
     lifeLogFeedCount: 'Compter les éléments',
     lifeLogFeedSum: 'Additionner {field}',
+    lifeLogFeedFilter: 'Uniquement quand',
+    lifeLogFeedFilterAll: 'Tous les éléments',
+    lifeLogFeedFilterValue: 'Correspond à',
     lifeLogFeedChoose: 'Choisissez un carnet',
     lifeLogFeedNone: 'Ajoutez d’abord un carnet à l’un de vos domaines : ses éléments alimenteront cet indicateur.',
     lifeLogFeedRequired: 'Choisissez le carnet qui alimente cet indicateur.',
@@ -100,6 +111,7 @@ export const lifeRollupsTranslations: Record<Language, Record<LifeRollupsTransla
     lifeLogFeedNoCheckIn: 'Un indicateur alimenté par un carnet s’additionne lui-même : le point ne le demande pas.',
     lifeLogFeedShownCount: 'Depuis {log} : ses éléments comptés',
     lifeLogFeedShownSum: 'Depuis {log} : somme de {field}',
+    lifeLogFeedShownFilter: '{summary} ({field} : {value})',
     lifeLogFeedByHand: 'Une période sans élément dans le carnet prend une valeur que vous saisissez.',
     lifeCellFed: 'Additionné depuis le carnet',
     lifeCellFedRead: '{cell} : {value}, additionné depuis le carnet.',
@@ -126,6 +138,9 @@ export const lifeRollupsTranslations: Record<Language, Record<LifeRollupsTransla
     lifeLogFeedMeasure: 'En cada periodo',
     lifeLogFeedCount: 'Contar los elementos',
     lifeLogFeedSum: 'Sumar {field}',
+    lifeLogFeedFilter: 'Solo cuando',
+    lifeLogFeedFilterAll: 'Todos los elementos',
+    lifeLogFeedFilterValue: 'Coincide con',
     lifeLogFeedChoose: 'Elige un registro',
     lifeLogFeedNone: 'Añade primero un registro a uno de tus ámbitos: sus elementos alimentarán este indicador.',
     lifeLogFeedRequired: 'Elige el registro que alimenta este indicador.',
@@ -133,6 +148,7 @@ export const lifeRollupsTranslations: Record<Language, Record<LifeRollupsTransla
     lifeLogFeedNoCheckIn: 'Un indicador alimentado por un registro se suma solo: el repaso no lo pide.',
     lifeLogFeedShownCount: 'Desde {log}: sus elementos contados',
     lifeLogFeedShownSum: 'Desde {log}: suma de {field}',
+    lifeLogFeedShownFilter: '{summary} ({field}: {value})',
     lifeLogFeedByHand: 'Un periodo sin elementos en el registro toma un valor que escribes tú.',
     lifeCellFed: 'Sumado desde el registro',
     lifeCellFedRead: '{cell}: {value}, sumado desde el registro.',

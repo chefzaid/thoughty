@@ -9539,6 +9539,8 @@ export interface components {
          *       "rollup": null,
          *       "logId": null,
          *       "logFieldId": null,
+         *       "logFilterFieldId": null,
+         *       "logFilterValue": null,
          *       "target": null,
          *       "habit": false,
          *       "plannedDays": [],
@@ -9672,6 +9674,16 @@ export interface components {
              */
             logFieldId: number | null;
             /**
+             * @description Optional choice or yes/no field of the log used to filter fed items; null for all items
+             * @example null
+             */
+            logFilterFieldId: number | null;
+            /**
+             * @description Option key (or 0/1) matched on logFilterFieldId; null for all items
+             * @example null
+             */
+            logFilterValue: number | null;
+            /**
              * Format: double
              * @description The value each period aims for, read with its direction; null for none
              * @example null
@@ -9778,6 +9790,8 @@ export interface components {
          *           "rollup": null,
          *           "logId": null,
          *           "logFieldId": null,
+         *           "logFilterFieldId": null,
+         *           "logFilterValue": null,
          *           "target": null,
          *           "habit": false,
          *           "plannedDays": [],
@@ -10038,6 +10052,8 @@ export interface components {
          *           "rollup": null,
          *           "logId": null,
          *           "logFieldId": null,
+         *           "logFilterFieldId": null,
+         *           "logFilterValue": null,
          *           "target": null,
          *           "habit": false,
          *           "plannedDays": [],
@@ -10119,6 +10135,8 @@ export interface components {
          *       "rollup": "average",
          *       "logId": 4,
          *       "logFieldId": 9,
+         *       "logFilterFieldId": 11,
+         *       "logFilterValue": 2,
          *       "target": 4,
          *       "habit": false,
          *       "plannedDays": [
@@ -10244,10 +10262,20 @@ export interface components {
              */
             logId?: number | null;
             /**
-             * @description A log metric only: the number or amount field of its log summed in each period; null to count the items
+             * @description A log metric only: the number, duration or amount field of its log summed in each period; null to count the items
              * @example 9
              */
             logFieldId?: number | null;
+            /**
+             * @description A log metric only: optional choice or yes/no field of its log to filter which items feed the metric; must be paired with logFilterValue
+             * @example 11
+             */
+            logFilterFieldId?: number | null;
+            /**
+             * @description A log metric only: option key (or 0/1 for yes/no) matched against logFilterFieldId; must be paired with logFilterFieldId
+             * @example 2
+             */
+            logFilterValue?: number | null;
             /**
              * Format: double
              * @description The value each period aims for: at least it when higher is better, at most it when lower is; one the metric takes. Not for yes or no, a choice, a text, or a metric where neither way is better; null for none
@@ -10372,6 +10400,8 @@ export interface components {
          *       "rollup": "average",
          *       "logId": 4,
          *       "logFieldId": 9,
+         *       "logFilterFieldId": 11,
+         *       "logFilterValue": 2,
          *       "target": 4,
          *       "habit": false,
          *       "plannedDays": [
@@ -10498,10 +10528,20 @@ export interface components {
              */
             logId?: number | null;
             /**
-             * @description A log metric only: the number or amount field of its log summed in each period; null to count the items
+             * @description A log metric only: the number, duration or amount field of its log summed in each period; null to count the items
              * @example 9
              */
             logFieldId?: number | null;
+            /**
+             * @description A log metric only: optional choice or yes/no field of its log to filter which items feed the metric; must be paired with logFilterValue
+             * @example 11
+             */
+            logFilterFieldId?: number | null;
+            /**
+             * @description A log metric only: option key (or 0/1 for yes/no) matched against logFilterFieldId; must be paired with logFilterFieldId
+             * @example 2
+             */
+            logFilterValue?: number | null;
             /**
              * Format: double
              * @description The value each period aims for: at least it when higher is better, at most it when lower is; one the metric takes. Not for yes or no, a choice, a text, or a metric where neither way is better; null for none
@@ -10564,6 +10604,8 @@ export interface components {
          *       "rollup": "average",
          *       "logId": 4,
          *       "logFieldId": 9,
+         *       "logFilterFieldId": 11,
+         *       "logFilterValue": 2,
          *       "target": 4,
          *       "habit": false,
          *       "plannedDays": [
@@ -10679,10 +10721,20 @@ export interface components {
              */
             logId?: number | null;
             /**
-             * @description A log metric only: the number or amount field of its log summed in each period; null to count the items
+             * @description A log metric only: the number, duration or amount field of its log summed in each period; null to count the items
              * @example 9
              */
             logFieldId?: number | null;
+            /**
+             * @description A log metric only: optional choice or yes/no field of its log to filter which items feed the metric; must be paired with logFilterValue
+             * @example 11
+             */
+            logFilterFieldId?: number | null;
+            /**
+             * @description A log metric only: option key (or 0/1 for yes/no) matched against logFilterFieldId; must be paired with logFilterFieldId
+             * @example 2
+             */
+            logFilterValue?: number | null;
             /**
              * Format: double
              * @description The value each period aims for: at least it when higher is better, at most it when lower is; one the metric takes. Not for yes or no, a choice, a text, or a metric where neither way is better; null for none
@@ -10751,6 +10803,8 @@ export interface components {
          *         "rollup": null,
          *         "logId": null,
          *         "logFieldId": null,
+         *         "logFilterFieldId": null,
+         *         "logFilterValue": null,
          *         "target": null,
          *         "habit": false,
          *         "plannedDays": [],
@@ -10792,6 +10846,8 @@ export interface components {
          *         "rollup": null,
          *         "logId": null,
          *         "logFieldId": null,
+         *         "logFilterFieldId": null,
+         *         "logFilterValue": null,
          *         "target": null,
          *         "habit": false,
          *         "plannedDays": [],
@@ -13017,6 +13073,8 @@ export interface components {
          *           "rollup": null,
          *           "logId": null,
          *           "logFieldId": null,
+         *           "logFilterFieldId": null,
+         *           "logFilterValue": null,
          *           "target": null,
          *           "habit": false,
          *           "plannedDays": [],
@@ -30145,6 +30203,8 @@ export interface operations {
                      *           "rollup": null,
                      *           "logId": null,
                      *           "logFieldId": null,
+                     *           "logFilterFieldId": null,
+                     *           "logFilterValue": null,
                      *           "target": null,
                      *           "habit": false,
                      *           "plannedDays": [],
@@ -30722,6 +30782,8 @@ export interface operations {
                      *           "rollup": null,
                      *           "logId": null,
                      *           "logFieldId": null,
+                     *           "logFilterFieldId": null,
+                     *           "logFilterValue": null,
                      *           "target": null,
                      *           "habit": false,
                      *           "plannedDays": [],
@@ -30830,6 +30892,8 @@ export interface operations {
                  *       "rollup": "average",
                  *       "logId": 4,
                  *       "logFieldId": 9,
+                 *       "logFilterFieldId": 11,
+                 *       "logFilterValue": 2,
                  *       "target": 4,
                  *       "habit": false,
                  *       "plannedDays": [
@@ -30885,6 +30949,8 @@ export interface operations {
                      *       "rollup": null,
                      *       "logId": null,
                      *       "logFieldId": null,
+                     *       "logFilterFieldId": null,
+                     *       "logFilterValue": null,
                      *       "target": null,
                      *       "habit": false,
                      *       "plannedDays": [],
@@ -31062,6 +31128,8 @@ export interface operations {
                      *           "rollup": null,
                      *           "logId": null,
                      *           "logFieldId": null,
+                     *           "logFilterFieldId": null,
+                     *           "logFilterValue": null,
                      *           "target": null,
                      *           "habit": false,
                      *           "plannedDays": [],
@@ -31328,6 +31396,8 @@ export interface operations {
                  *       "rollup": "average",
                  *       "logId": 4,
                  *       "logFieldId": 9,
+                 *       "logFilterFieldId": 11,
+                 *       "logFilterValue": 2,
                  *       "target": 4,
                  *       "habit": false,
                  *       "plannedDays": [
@@ -31384,6 +31454,8 @@ export interface operations {
                      *       "rollup": null,
                      *       "logId": null,
                      *       "logFieldId": null,
+                     *       "logFilterFieldId": null,
+                     *       "logFilterValue": null,
                      *       "target": null,
                      *       "habit": false,
                      *       "plannedDays": [],
@@ -31510,6 +31582,8 @@ export interface operations {
                  *       "rollup": "average",
                  *       "logId": 4,
                  *       "logFieldId": 9,
+                 *       "logFilterFieldId": 11,
+                 *       "logFilterValue": 2,
                  *       "target": 4,
                  *       "habit": false,
                  *       "plannedDays": [
@@ -31567,6 +31641,8 @@ export interface operations {
                      *         "rollup": null,
                      *         "logId": null,
                      *         "logFieldId": null,
+                     *         "logFilterFieldId": null,
+                     *         "logFilterValue": null,
                      *         "target": null,
                      *         "habit": false,
                      *         "plannedDays": [],
@@ -31608,6 +31684,8 @@ export interface operations {
                      *         "rollup": null,
                      *         "logId": null,
                      *         "logFieldId": null,
+                     *         "logFilterFieldId": null,
+                     *         "logFilterValue": null,
                      *         "target": null,
                      *         "habit": false,
                      *         "plannedDays": [],
@@ -34855,6 +34933,8 @@ export interface operations {
                      *           "rollup": null,
                      *           "logId": null,
                      *           "logFieldId": null,
+                     *           "logFilterFieldId": null,
+                     *           "logFilterValue": null,
                      *           "target": null,
                      *           "habit": false,
                      *           "plannedDays": [],

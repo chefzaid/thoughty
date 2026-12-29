@@ -293,12 +293,36 @@ export class CreateLifeMetricDto {
     nullable: true,
     required: false,
     example: 9,
-    description: 'A log metric only: the number or amount field of its log summed in each period; null to count the items',
+    description: 'A log metric only: the number, duration or amount field of its log summed in each period; null to count the items',
   })
   @IsOptional()
   @ValidateIf(isSet)
   @StrictInt()
   logFieldId?: number | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    required: false,
+    example: 11,
+    description: 'A log metric only: optional choice or yes/no field of its log to filter which items feed the metric; must be paired with logFilterValue',
+  })
+  @IsOptional()
+  @ValidateIf(isSet)
+  @StrictInt()
+  logFilterFieldId?: number | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    required: false,
+    example: 2,
+    description: 'A log metric only: option key (or 0/1 for yes/no) matched against logFilterFieldId; must be paired with logFilterFieldId',
+  })
+  @IsOptional()
+  @ValidateIf(isSet)
+  @StrictInt()
+  logFilterValue?: number | null;
 
   @ApiProperty({
     type: Number,

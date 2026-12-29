@@ -8,39 +8,58 @@ describe('resolveLogFeed', () => {
   const runner = {
     query: jest.fn(async (sql: string, parameters: unknown[] = []) => {
       if (sql.includes('FROM life_logs')) return parameters[0] === 4 || parameters[0] === 5 ? [{ id: parameters[0] }] : [];
-      const fields: Record<number, string> = { 9: 'money', 10: 'number', 11: 'text' };
-      return parameters[1] === 4 && fields[parameters[0] as number] ? [{ type: fields[parameters[0] as number] }] : [];
+      const fields: Record<number, { type: string; labels?: Array<{ value: number }> }> = {
+        9: { type: 'money' },
+        10: { type: 'number' },
+        11: { type: 'text' },
+        12: { type: 'choice', labels: [{ value: 1 }, { value: 2 }] },
+        13: { type: 'boolean' },
+      };
+      const found = parameters[1] === 4 ? fields[parameters[0] as number] : undefined;
+      return found ? [found] : [];
     }),
   };
 
   beforeEach(() => jest.clearAllMocks());
 
-  it('reads one of the writer’s logs, counting its items or summing a number or amount field of it', async () => {
-    await expect(resolveLogFeed(runner, 7, 'log', null, { logId: 4 } as never)).resolves.toEqual({ logId: 4, logFieldId: null });
-    await expect(resolveLogFeed(runner, 7, 'log', null, { logId: 4, logFieldId: 9 } as never)).resolves.toEqual({ logId: 4, logFieldId: 9 });
-    await expect(resolveLogFeed(runner, 7, 'log', null, { logId: 4, logFieldId: 10 } as never)).resolves.toEqual({ logId: 4, logFieldId: 10 });
+  it('reads one of the writer’s logs, counting its items or summing a number or amount field of it, with optional filter', async () => {
+    await expect(resolveLogFeed(runner, 7, 'log', null, { logId: 4 } as never)).resolves.toEqual({ logId: 4, logFieldId: null, logFilterFieldId: null, logFilterValue: null });
+    await expect(resolveLogFeed(runner, 7, 'log', null, { logId: 4, logFieldId: 9 } as never)).resolves.toEqual({ logId: 4, logFieldId: 9, logFilterFieldId: null, logFilterValue: null });
+    await expect(resolveLogFeed(runner, 7, 'log', null, { logId: 4, logFieldId: 10 } as never)).resolves.toEqual({ logId: 4, logFieldId: 10, logFilterFieldId: null, logFilterValue: null });
+    await expect(resolveLogFeed(runner, 7, 'log', null, { logId: 4, logFieldId: 9, logFilterFieldId: 12, logFilterValue: 2 } as never))
+      .resolves.toEqual({ logId: 4, logFieldId: 9, logFilterFieldId: 12, logFilterValue: 2 });
+    await expect(resolveLogFeed(runner, 7, 'log', null, { logId: 4, logFilterFieldId: 13, logFilterValue: 1 } as never))
+      .resolves.toEqual({ logId: 4, logFieldId: null, logFilterFieldId: 13, logFilterValue: 1 });
     expect(runner.query).toHaveBeenCalledWith(expect.stringContaining('a.user_id = $2'), [4, 7]);
   });
 
-  it('keeps what a log metric reads unless changed, and counts a new log’s items unless told a field', async () => {
-    const current = { logId: 4, logFieldId: 9 };
+  it('keeps what a log metric reads unless changed, and clears field and filter on a new log', async () => {
+    const current = { logId: 4, logFieldId: 9, logFilterFieldId: 12, logFilterValue: 2 };
     await expect(resolveLogFeed(runner, 7, 'log', current, {})).resolves.toEqual(current);
-    await expect(resolveLogFeed(runner, 7, 'log', current, { logFieldId: null } as never)).resolves.toEqual({ logId: 4, logFieldId: null });
-    await expect(resolveLogFeed(runner, 7, 'log', current, { logId: 5 } as never)).resolves.toEqual({ logId: 5, logFieldId: null });
+    await expect(resolveLogFeed(runner, 7, 'log', current, { logFieldId: null, logFilterFieldId: null } as never))
+      .resolves.toEqual({ logId: 4, logFieldId: null, logFilterFieldId: null, logFilterValue: null });
+    await expect(resolveLogFeed(runner, 7, 'log', current, { logId: 5 } as never))
+      .resolves.toEqual({ logId: 5, logFieldId: null, logFilterFieldId: null, logFilterValue: null });
   });
 
-  it('refuses a log metric without a log, another writer’s log, and a field of another log or type', async () => {
+  it('refuses a log metric without a log, another writer’s log, an invalid sum field, or a half/invalid category filter', async () => {
     await expectApiError(resolveLogFeed(runner, 7, 'log', null, {} as never), BadRequestException, 'LIFE_LOG_FEED_INVALID');
     await expectApiError(resolveLogFeed(runner, 7, 'log', null, { logId: 8 } as never), NotFoundException, 'LIFE_LOG_NOT_FOUND');
     await expectApiError(resolveLogFeed(runner, 7, 'log', null, { logId: 4, logFieldId: 11 } as never), BadRequestException, 'LIFE_LOG_FEED_INVALID');
     await expectApiError(resolveLogFeed(runner, 7, 'log', null, { logId: 5, logFieldId: 9 } as never), BadRequestException, 'LIFE_LOG_FEED_INVALID');
+    await expectApiError(resolveLogFeed(runner, 7, 'log', null, { logId: 4, logFilterFieldId: 12 } as never), BadRequestException, 'LIFE_LOG_FEED_INVALID');
+    await expectApiError(resolveLogFeed(runner, 7, 'log', null, { logId: 4, logFilterValue: 1 } as never), BadRequestException, 'LIFE_LOG_FEED_INVALID');
+    await expectApiError(resolveLogFeed(runner, 7, 'log', null, { logId: 4, logFilterFieldId: 11, logFilterValue: 1 } as never), BadRequestException, 'LIFE_LOG_FEED_INVALID');
+    await expectApiError(resolveLogFeed(runner, 7, 'log', null, { logId: 4, logFilterFieldId: 12, logFilterValue: 9 } as never), BadRequestException, 'LIFE_LOG_FEED_INVALID');
+    await expectApiError(resolveLogFeed(runner, 7, 'log', null, { logId: 4, logFilterFieldId: 13, logFilterValue: 2 } as never), BadRequestException, 'LIFE_LOG_FEED_INVALID');
   });
 
   it('gives another type no log, refusing one given, and lets go of a log metric’s', async () => {
-    await expect(resolveLogFeed(runner, 7, 'number', { logId: 4, logFieldId: 9 }, {})).resolves.toEqual(NO_LOG_FEED);
-    await expect(resolveLogFeed(runner, 7, 'number', null, { logId: null, logFieldId: null } as never)).resolves.toEqual(NO_LOG_FEED);
+    await expect(resolveLogFeed(runner, 7, 'number', { logId: 4, logFieldId: 9, logFilterFieldId: 12, logFilterValue: 1 }, {})).resolves.toEqual(NO_LOG_FEED);
+    await expect(resolveLogFeed(runner, 7, 'number', null, { logId: null, logFieldId: null, logFilterFieldId: null, logFilterValue: null } as never)).resolves.toEqual(NO_LOG_FEED);
     await expectApiError(resolveLogFeed(runner, 7, 'number', null, { logId: 4 } as never), BadRequestException, 'LIFE_LOG_FEED_INVALID');
     await expectApiError(resolveLogFeed(runner, 7, 'formula', null, { logFieldId: 9 } as never), BadRequestException, 'LIFE_LOG_FEED_INVALID');
+    await expectApiError(resolveLogFeed(runner, 7, 'number', null, { logFilterFieldId: 12 } as never), BadRequestException, 'LIFE_LOG_FEED_INVALID');
     expect(runner.query).not.toHaveBeenCalled();
   });
 });
@@ -49,7 +68,7 @@ describe('assertNotFeedingMetric', () => {
   it('lets a log or a field go when no metric reads it, and names the metrics that do', async () => {
     const runner = { query: jest.fn().mockResolvedValueOnce([]).mockResolvedValueOnce([{ name: 'Travels' }, { name: 'Trips' }]) };
     await expect(assertNotFeedingMetric(runner, [4], [])).resolves.toBeUndefined();
-    expect(runner.query).toHaveBeenCalledWith(expect.stringContaining('log_id = ANY($1::int[]) OR log_field_id = ANY($2::int[])'), [[4], []]);
+    expect(runner.query).toHaveBeenCalledWith(expect.stringContaining('log_id = ANY($1::int[]) OR log_field_id = ANY($2::int[]) OR log_filter_field_id = ANY($2::int[])'), [[4], []]);
     const refused = assertNotFeedingMetric(runner, [], [9]);
     await expectApiError(refused, ConflictException, 'LIFE_LOG_FEEDS_METRIC');
     await expect(refused).rejects.toThrow('Fed to Travels, Trips');
@@ -77,6 +96,7 @@ describe('LifeLogFeedsService', () => {
     ]));
     const [sql, parameters] = repository.query.mock.calls[0] as [string, unknown[]];
     expect(sql).toContain("i.status IN ('done', 'in_progress') AND i.occurred_on IS NOT NULL");
+    expect(sql).toContain('m.log_filter_field_id IS NULL OR COALESCE(fv.choice_value::numeric, fv.number_value) = m.log_filter_value');
     expect(sql).toContain('HAVING m.log_field_id IS NULL OR COUNT(v.number_value) > 0');
     expect(parameters).toEqual([[30, 31], 1]);
   });

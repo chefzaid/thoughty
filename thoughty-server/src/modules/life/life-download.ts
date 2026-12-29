@@ -43,6 +43,7 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
                       'replacesMetricId', m.replaces_metric_id, 'checkIn', m.check_in,
                       'counterTags', m.counter_tags, 'counterPersonIds', m.counter_person_ids, 'counterGroups', m.counter_groups,
                       'formula', m.formula, 'rollup', m.rollup, 'logId', m.log_id, 'logFieldId', m.log_field_id,
+                      'logFilterFieldId', m.log_filter_field_id, 'logFilterValue', m.log_filter_value,
                       'target', m.target, 'habit', m.habit, 'plannedDays', m.planned_days, 'scoreWeight', m.score_weight,
                       'createdAt', m.created_at, 'updatedAt', m.updated_at,
                       'notes', (SELECT COALESCE(json_agg(json_build_object(

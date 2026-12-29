@@ -16,7 +16,7 @@ import {
   UpdateLifeLogFieldDto,
 } from './dto';
 import { LifeAreasService } from './life-areas.service';
-import { assertNotFeedingMetric, SUMMED_FIELD_TYPES } from './life-log-feeds';
+import { assertFieldStillFeedsMetrics, assertNotFeedingMetric } from './life-log-feeds';
 import { fieldDefinitionOf, resolveFieldDefinition, type LifeLogFieldDefinition } from './life-log-fields';
 import { numberOf } from './life-metric-definition';
 import { lockList, nextPosition, withNameCheck } from './life-writes';
@@ -159,8 +159,8 @@ export class LifeLogsService {
       if (definition.type !== current.type) throw apiError(ConflictException, 'LIFE_LOG_FIELD_HAS_VALUES');
       await this.assertValuesFit(field.id, definition);
     }
-    // A metric sums this field: it stays a number or an amount
-    if (!SUMMED_FIELD_TYPES.includes(definition.type)) await assertNotFeedingMetric(this.fieldRepository, [], [field.id]);
+    // Keep any log metric that sums or filters by this field valid
+    await assertFieldStillFeedsMetrics(this.fieldRepository, field.id, current, definition);
     if (dto.name !== undefined) field.name = dto.name;
     Object.assign(field, storedFieldDefinition(definition));
     return toLifeLogFieldResponse(await withNameCheck('LIFE_LOG_FIELD_NAME_TAKEN', () => this.fieldRepository.save(field)));

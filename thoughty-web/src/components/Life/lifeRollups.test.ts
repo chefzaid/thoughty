@@ -6,9 +6,9 @@ import { parseFormula } from './lifeFormula';
 import { readFormula } from './lifeFormulaCheck';
 import { metricDraft, metricFields } from './lifeMetricDraft';
 import { canRollUp, rolledUp, rollupMetrics, rollupValues } from './lifeRollups';
-import { lifeSources, logSourceOf } from './lifeSources';
+import { lifeSources, logFeedSummary, logSourceOf } from './lifeSources';
 import { lifeCellKey } from './lifeValues';
-import { area, metric } from './life.test-helpers';
+import { area, metric, t } from './life.test-helpers';
 
 const value = (metricId: number, period: string, amount: number | null, notApplicable = false): LifeValue =>
   ({ metricId, period, value: amount, text: null, notApplicable, counted: false });
@@ -91,7 +91,10 @@ describe('what an area reads in other areas', () => {
   const unrelated = metric({ id: 22, areaId: 2, name: 'Other', type: 'formula', minValue: null, maxValue: null, labels: [], formula: '{20} + 1' });
   const log = {
     id: 40, areaId: 2, name: 'Trips', icon: null, position: 0, archived: false, itemCount: 0,
-    fields: [{ id: 41, logId: 40, name: 'Cost', type: 'money' as const, minValue: null, maxValue: null, unit: '€', labels: [], position: 0 }],
+    fields: [
+      { id: 41, logId: 40, name: 'Cost', type: 'money' as const, minValue: null, maxValue: null, unit: '€', labels: [], position: 0 },
+      { id: 42, logId: 40, name: 'Category', type: 'choice' as const, minValue: null, maxValue: null, unit: null, labels: [{ value: 1, label: 'Leisure' }, { value: 2, label: 'Work' }], position: 1 },
+    ],
   };
 
   it('names other areas’ metrics and logs after their area, the area’s own first', () => {
@@ -103,6 +106,9 @@ describe('what an area reads in other areas', () => {
 
     expect(logSourceOf(metric({ type: 'log', logId: 40, logFieldId: 41 }), sources)).toEqual({ log: 'Finances › Trips', field: 'Cost' });
     expect(logSourceOf(metric({ type: 'log', logId: 40, logFieldId: null }), sources)).toEqual({ log: 'Finances › Trips', field: null });
+    const filtered = logSourceOf(metric({ type: 'log', logId: 40, logFieldId: 41, logFilterFieldId: 42, logFilterValue: 2 }), sources);
+    expect(filtered).toEqual({ log: 'Finances › Trips', field: 'Cost', filter: { field: 'Category', value: 'Work' } });
+    expect(logFeedSummary(filtered!, t)).toBe('From Finances › Trips: sum of Cost (Category: Work)');
     expect(logSourceOf(metric({ type: 'log', logId: 99 }), sources)).toBeNull();
     expect(logSourceOf(metric(), sources)).toBeNull();
   });

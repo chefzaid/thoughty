@@ -39,6 +39,7 @@ describe('collectLifeErpForDownload', () => {
     expect(runner.query.mock.calls[0][0]).toContain("'counterTags', m.counter_tags, 'counterPersonIds', m.counter_person_ids, 'counterGroups', m.counter_groups");
     expect(runner.query.mock.calls[0][0]).toContain("'formula', m.formula");
     expect(runner.query.mock.calls[0][0]).toContain("'rollup', m.rollup, 'logId', m.log_id, 'logFieldId', m.log_field_id");
+    expect(runner.query.mock.calls[0][0]).toContain("'logFilterFieldId', m.log_filter_field_id, 'logFilterValue', m.log_filter_value");
     expect(runner.query.mock.calls[0][0]).toContain("'target', m.target, 'habit', m.habit, 'plannedDays', m.planned_days, 'scoreWeight', m.score_weight");
     expect(runner.query.mock.calls[0][0]).toContain('a.score_weight AS "scoreWeight", a.sensitive');
 

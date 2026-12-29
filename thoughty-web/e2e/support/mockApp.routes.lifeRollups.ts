@@ -9,9 +9,10 @@ type Schemas = components['schemas'];
 type LifeMetric = Schemas['LifeMetricResponseDto'];
 type Value = Schemas['LifeValueResponseDto'];
 type Refusal = { status: number; code: 'LIFE_METRIC_SCALE_INVALID' | 'LIFE_LOG_FEED_INVALID' | 'LIFE_LOG_NOT_FOUND' };
-type MetricChanges = Partial<Pick<Schemas['CreateLifeMetricDto'], 'rollup' | 'logId' | 'logFieldId'>>;
+type MetricChanges = Partial<Pick<Schemas['CreateLifeMetricDto'], 'rollup' | 'logId' | 'logFieldId' | 'logFilterFieldId' | 'logFilterValue'>>;
 
-const SUMMED = ['number', 'money'];
+const SUMMED = ['number', 'money', 'duration'];
+const FILTERED = ['choice', 'boolean'];
 
 /**
  * The roll-up a metric gets, as the API settles it (slice 10): only a daily or weekly metric holding numbers rolls up
@@ -27,16 +28,33 @@ export function mockRollup(type: LifeMetric['type'], frequency: LifeMetric['freq
  * The log a metric reads, as the API settles it: a log metric reads one of the writer's logs in any area, and sums a
  * number or money field of it or counts its items; another type reads none.
  */
-export function mockLogFeed(life: MockLifeState, type: LifeMetric['type'], changes: MetricChanges, current: Pick<LifeMetric, 'logId' | 'logFieldId'> | null)
-  : { logId: number | null; logFieldId: number | null } | Refusal {
-  if (type !== 'log') return (changes.logId ?? changes.logFieldId ?? null) === null ? { logId: null, logFieldId: null } : { status: 400, code: 'LIFE_LOG_FEED_INVALID' };
+export function mockLogFeed(
+  life: MockLifeState,
+  type: LifeMetric['type'],
+  changes: MetricChanges,
+  current: Pick<LifeMetric, 'logId' | 'logFieldId' | 'logFilterFieldId' | 'logFilterValue'> | null,
+): { logId: number | null; logFieldId: number | null; logFilterFieldId: number | null; logFilterValue: number | null } | Refusal {
+  if (type !== 'log') {
+    return (changes.logId ?? changes.logFieldId ?? changes.logFilterFieldId ?? changes.logFilterValue ?? null) === null
+      ? { logId: null, logFieldId: null, logFilterFieldId: null, logFilterValue: null }
+      : { status: 400, code: 'LIFE_LOG_FEED_INVALID' };
+  }
   const logId = changes.logId !== undefined ? changes.logId : current?.logId ?? null;
   if (logId === null) return { status: 400, code: 'LIFE_LOG_FEED_INVALID' };
   if (!life.logs.some((log) => log.id === logId)) return { status: 404, code: 'LIFE_LOG_NOT_FOUND' };
-  const logFieldId = changes.logFieldId !== undefined ? changes.logFieldId : (current?.logId === logId ? current.logFieldId : null);
+  const sameLog = current?.logId === logId;
+  const logFieldId = changes.logFieldId !== undefined ? changes.logFieldId : (sameLog ? current.logFieldId : null);
+  const logFilterFieldId = changes.logFilterFieldId !== undefined ? changes.logFilterFieldId : (sameLog ? current.logFilterFieldId : null);
+  const sameFilterField = sameLog && logFilterFieldId !== null && logFilterFieldId === current.logFilterFieldId;
+  const logFilterValue = changes.logFilterValue !== undefined ? changes.logFilterValue : (sameFilterField ? current.logFilterValue : null);
+  if ((logFilterFieldId === null) !== (logFilterValue === null)) return { status: 400, code: 'LIFE_LOG_FEED_INVALID' };
   const field = life.logFields.find((each) => each.id === logFieldId && each.logId === logId);
   if (logFieldId !== null && (!field || !SUMMED.includes(field.type))) return { status: 400, code: 'LIFE_LOG_FEED_INVALID' };
-  return { logId, logFieldId };
+  if (logFilterFieldId !== null && logFilterValue !== null) {
+    const filterField = life.logFields.find((each) => each.id === logFilterFieldId && each.logId === logId);
+    if (!filterField || !FILTERED.includes(filterField.type)) return { status: 400, code: 'LIFE_LOG_FEED_INVALID' };
+  }
+  return { logId, logFieldId, logFilterFieldId, logFilterValue };
 }
 
 /** A log metric's fed periods: its log's items done or under way by the day each began, counted or summed by its field. */
@@ -45,6 +63,10 @@ function mockFedValues(life: MockLifeState, metric: MockLifeMetric): Value[] {
   const totals = new Map<string, number>();
   for (const item of life.logItems) {
     if (item.logId !== metric.logId || !item.occurredOn || !['done', 'in_progress'].includes(item.status)) continue;
+    if (metric.logFilterFieldId !== null && metric.logFilterFieldId !== undefined) {
+      const matched = item.values.find((value) => value.fieldId === metric.logFilterFieldId)?.value ?? null;
+      if (matched !== metric.logFilterValue) continue;
+    }
     const amount = metric.logFieldId ? item.values.find((value) => value.fieldId === metric.logFieldId)?.value ?? null : 1;
     if (amount === null) continue;
     const period = periodOfDay(metric.frequency, item.occurredOn);
@@ -84,7 +106,8 @@ export function mockReadElsewhere(life: MockLifeState, areaId: number): MockLife
 /** The metrics a log or a field feeds, which keep it (`409 LIFE_LOG_FEEDS_METRIC`). */
 export const mockFedMetrics = (life: MockLifeState, logIds: readonly number[], fieldIds: readonly number[] = []): MockLifeMetric[] =>
   life.metrics.filter((metric) => (metric.logId !== null && metric.logId !== undefined && logIds.includes(metric.logId))
-    || (metric.logFieldId !== null && metric.logFieldId !== undefined && fieldIds.includes(metric.logFieldId)));
+    || (metric.logFieldId !== null && metric.logFieldId !== undefined && fieldIds.includes(metric.logFieldId))
+    || (metric.logFilterFieldId !== null && metric.logFilterFieldId !== undefined && fieldIds.includes(metric.logFilterFieldId)));
 
 /** What keeps an area from going: another area's formula reading its metrics, or another area's metric fed by its logs. */
 export function mockAreaReadElsewhere(life: MockLifeState, areaId: number): 'LIFE_METRIC_USED_IN_FORMULA' | 'LIFE_LOG_FEEDS_METRIC' | null {

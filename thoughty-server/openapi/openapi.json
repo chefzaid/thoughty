@@ -8020,6 +8020,8 @@
                       "rollup": null,
                       "logId": null,
                       "logFieldId": null,
+                      "logFilterFieldId": null,
+                      "logFilterValue": null,
                       "target": null,
                       "habit": false,
                       "plannedDays": [],
@@ -8650,6 +8652,8 @@
                       "rollup": null,
                       "logId": null,
                       "logFieldId": null,
+                      "logFilterFieldId": null,
+                      "logFilterValue": null,
                       "target": null,
                       "habit": false,
                       "plannedDays": [],
@@ -8774,6 +8778,8 @@
                 "rollup": "average",
                 "logId": 4,
                 "logFieldId": 9,
+                "logFilterFieldId": 11,
+                "logFilterValue": 2,
                 "target": 4,
                 "habit": false,
                 "plannedDays": [
@@ -8828,6 +8834,8 @@
                   "rollup": null,
                   "logId": null,
                   "logFieldId": null,
+                  "logFilterFieldId": null,
+                  "logFilterValue": null,
                   "target": null,
                   "habit": false,
                   "plannedDays": [],
@@ -9017,6 +9025,8 @@
                       "rollup": null,
                       "logId": null,
                       "logFieldId": null,
+                      "logFilterFieldId": null,
+                      "logFilterValue": null,
                       "target": null,
                       "habit": false,
                       "plannedDays": [],
@@ -9229,6 +9239,8 @@
                 "rollup": "average",
                 "logId": 4,
                 "logFieldId": 9,
+                "logFilterFieldId": 11,
+                "logFilterValue": 2,
                 "target": 4,
                 "habit": false,
                 "plannedDays": [
@@ -9284,6 +9296,8 @@
                   "rollup": null,
                   "logId": null,
                   "logFieldId": null,
+                  "logFilterFieldId": null,
+                  "logFilterValue": null,
                   "target": null,
                   "habit": false,
                   "plannedDays": [],
@@ -9508,6 +9522,8 @@
                 "rollup": "average",
                 "logId": 4,
                 "logFieldId": 9,
+                "logFilterFieldId": 11,
+                "logFilterValue": 2,
                 "target": 4,
                 "habit": false,
                 "plannedDays": [
@@ -9564,6 +9580,8 @@
                     "rollup": null,
                     "logId": null,
                     "logFieldId": null,
+                    "logFilterFieldId": null,
+                    "logFilterValue": null,
                     "target": null,
                     "habit": false,
                     "plannedDays": [],
@@ -9605,6 +9623,8 @@
                     "rollup": null,
                     "logId": null,
                     "logFieldId": null,
+                    "logFilterFieldId": null,
+                    "logFilterValue": null,
                     "target": null,
                     "habit": false,
                     "plannedDays": [],
@@ -13184,6 +13204,8 @@
                       "rollup": null,
                       "logId": null,
                       "logFieldId": null,
+                      "logFilterFieldId": null,
+                      "logFilterValue": null,
                       "target": null,
                       "habit": false,
                       "plannedDays": [],
@@ -42474,6 +42496,18 @@
             "example": null,
             "description": "The field a log metric sums; null when it counts the items, and for the other types"
           },
+          "logFilterFieldId": {
+            "type": "number",
+            "nullable": true,
+            "example": null,
+            "description": "Optional choice or yes/no field of the log used to filter fed items; null for all items"
+          },
+          "logFilterValue": {
+            "type": "number",
+            "nullable": true,
+            "example": null,
+            "description": "Option key (or 0/1) matched on logFilterFieldId; null for all items"
+          },
           "target": {
             "type": "number",
             "format": "double",
@@ -42540,6 +42574,8 @@
           "rollup",
           "logId",
           "logFieldId",
+          "logFilterFieldId",
+          "logFilterValue",
           "target",
           "habit",
           "plannedDays",
@@ -42581,6 +42617,8 @@
           "rollup": null,
           "logId": null,
           "logFieldId": null,
+          "logFilterFieldId": null,
+          "logFilterValue": null,
           "target": null,
           "habit": false,
           "plannedDays": [],
@@ -42705,6 +42743,8 @@
               "rollup": null,
               "logId": null,
               "logFieldId": null,
+              "logFilterFieldId": null,
+              "logFilterValue": null,
               "target": null,
               "habit": false,
               "plannedDays": [],
@@ -43083,6 +43123,8 @@
               "rollup": null,
               "logId": null,
               "logFieldId": null,
+              "logFilterFieldId": null,
+              "logFilterValue": null,
               "target": null,
               "habit": false,
               "plannedDays": [],
@@ -43311,7 +43353,19 @@
             "type": "number",
             "nullable": true,
             "example": 9,
-            "description": "A log metric only: the number or amount field of its log summed in each period; null to count the items"
+            "description": "A log metric only: the number, duration or amount field of its log summed in each period; null to count the items"
+          },
+          "logFilterFieldId": {
+            "type": "number",
+            "nullable": true,
+            "example": 11,
+            "description": "A log metric only: optional choice or yes/no field of its log to filter which items feed the metric; must be paired with logFilterValue"
+          },
+          "logFilterValue": {
+            "type": "number",
+            "nullable": true,
+            "example": 2,
+            "description": "A log metric only: option key (or 0/1 for yes/no) matched against logFilterFieldId; must be paired with logFilterFieldId"
           },
           "target": {
             "type": "number",
@@ -43385,6 +43439,8 @@
           "rollup": "average",
           "logId": 4,
           "logFieldId": 9,
+          "logFilterFieldId": 11,
+          "logFilterValue": 2,
           "target": 4,
           "habit": false,
           "plannedDays": [
@@ -43670,7 +43726,19 @@
             "type": "number",
             "nullable": true,
             "example": 9,
-            "description": "A log metric only: the number or amount field of its log summed in each period; null to count the items"
+            "description": "A log metric only: the number, duration or amount field of its log summed in each period; null to count the items"
+          },
+          "logFilterFieldId": {
+            "type": "number",
+            "nullable": true,
+            "example": 11,
+            "description": "A log metric only: optional choice or yes/no field of its log to filter which items feed the metric; must be paired with logFilterValue"
+          },
+          "logFilterValue": {
+            "type": "number",
+            "nullable": true,
+            "example": 2,
+            "description": "A log metric only: option key (or 0/1 for yes/no) matched against logFilterFieldId; must be paired with logFilterFieldId"
           },
           "target": {
             "type": "number",
@@ -43743,6 +43811,8 @@
           "rollup": "average",
           "logId": 4,
           "logFieldId": 9,
+          "logFilterFieldId": 11,
+          "logFilterValue": 2,
           "target": 4,
           "habit": false,
           "plannedDays": [
@@ -43930,7 +44000,19 @@
             "type": "number",
             "nullable": true,
             "example": 9,
-            "description": "A log metric only: the number or amount field of its log summed in each period; null to count the items"
+            "description": "A log metric only: the number, duration or amount field of its log summed in each period; null to count the items"
+          },
+          "logFilterFieldId": {
+            "type": "number",
+            "nullable": true,
+            "example": 11,
+            "description": "A log metric only: optional choice or yes/no field of its log to filter which items feed the metric; must be paired with logFilterValue"
+          },
+          "logFilterValue": {
+            "type": "number",
+            "nullable": true,
+            "example": 2,
+            "description": "A log metric only: option key (or 0/1 for yes/no) matched against logFilterFieldId; must be paired with logFilterFieldId"
           },
           "target": {
             "type": "number",
@@ -44010,6 +44092,8 @@
           "rollup": "average",
           "logId": 4,
           "logFieldId": 9,
+          "logFilterFieldId": 11,
+          "logFilterValue": 2,
           "target": 4,
           "habit": false,
           "plannedDays": [
@@ -44080,6 +44164,8 @@
             "rollup": null,
             "logId": null,
             "logFieldId": null,
+            "logFilterFieldId": null,
+            "logFilterValue": null,
             "target": null,
             "habit": false,
             "plannedDays": [],
@@ -44121,6 +44207,8 @@
             "rollup": null,
             "logId": null,
             "logFieldId": null,
+            "logFilterFieldId": null,
+            "logFilterValue": null,
             "target": null,
             "habit": false,
             "plannedDays": [],
@@ -47383,6 +47471,8 @@
               "rollup": null,
               "logId": null,
               "logFieldId": null,
+              "logFilterFieldId": null,
+              "logFilterValue": null,
               "target": null,
               "habit": false,
               "plannedDays": [],

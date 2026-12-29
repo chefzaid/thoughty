@@ -21,6 +21,7 @@ const trips: LifeLog = {
   fields: [
     { id: 41, logId: 40, name: 'Expenses', type: 'money', minValue: 0, maxValue: null, unit: '€', labels: [], position: 0 },
     { id: 42, logId: 40, name: 'Country', type: 'text', minValue: null, maxValue: null, unit: null, labels: [], position: 1 },
+    { id: 43, logId: 40, name: 'Category', type: 'choice', minValue: null, maxValue: null, unit: null, labels: [{ value: 1, label: 'Leisure' }, { value: 2, label: 'Work' }], position: 2 },
   ],
 };
 let life: ReturnType<typeof lifeServiceMock>;
@@ -102,9 +103,13 @@ describe('the metric form', () => {
     const measure = screen.getByRole('combobox', { name: 'In each period' });
     expect(within(measure).getAllByRole('option').map((option) => option.textContent)).toEqual(['Count the items', 'Add up Expenses']);
     await user.selectOptions(measure, 'Add up Expenses');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Only items where' }), 'Category');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Matches' }), 'Work');
     await user.type(screen.getByRole('textbox', { name: 'Unit' }), '€');
     await user.click(screen.getByRole('button', { name: 'Add metric' }));
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ type: 'log', frequency: 'year', unit: '€', logId: 40, logFieldId: 41, checkIn: false }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'log', frequency: 'year', unit: '€', logId: 40, logFieldId: 41, logFilterFieldId: 43, logFilterValue: 2, checkIn: false,
+    }));
     expect(onSubmit.mock.calls[0]?.[0]).not.toHaveProperty('rollup');
   });
 

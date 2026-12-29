@@ -384,6 +384,8 @@ export function toLifeMetricResponse(metric: LifeMetric, valueCount: number, rep
     rollup: metric.rollup ?? null,
     logId: metric.logId ?? null,
     logFieldId: metric.logFieldId ?? null,
+    logFilterFieldId: metric.logFilterFieldId ?? null,
+    logFilterValue: metric.logFilterValue ?? null,
     ...planOf(metric),
     scoreWeight: metric.scoreWeight ?? 1,
     archived: metric.archivedAt !== null,

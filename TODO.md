@@ -671,7 +671,7 @@ After slice 16 the plan is revisited; the logs' remaining views and fields, fina
 - [ ] **Budget periods** with start and end dates; the months in each period are calculated.
 - [ ] Income per month and per period, from any number of sources.
 - [ ] **Monthly expenses** by categories the writer defines (e.g. Home, Food, Transport, Utilities, Subscriptions, Leisure, Pension, Others), each with detail lines (rent, groceries, gym…).
-- [ ] **Yearly expenses** by category, filled automatically from logs (Trips, Purchases, Gifts…). Done (slice 10): any metric can be fed by a log's amounts (**From a log**), and the full example's Travels and Goods are. Remaining: logs for gifts, clothes and vehicles in the templates, and expenses by a log's category (a choice field) rather than one metric per log.
+- [x] **Yearly expenses** by category, filled automatically from logs (Trips, Purchases, Gifts…). Done (slice 10): any metric can be fed by a log's amounts (**From a log**), and the full example's Travels and Goods are. Done: ready-made **Gifts**, **Clothes**, and **Vehicles** logs added to the templates catalogue (version 12, EN/FR/ES, currency-aware), and optional category/yes-no filtering (`log_filter_field_id` + `log_filter_value`, migration `1794528000000-life-erp-log-feed-filter`, `LifeLogFeedsService`, `LifeLogFeedFields`) so a single log such as Purchases can feed category-specific yearly expense metrics.
 - [ ] Savings amount and **savings rate** (% of income), with totals, averages, savings goals and a chart.
 - [ ] Recurring bills and a subscription inventory with renewal dates, yearly cost and renewal or cancel reminders.
 - [ ] Multi-currency amounts converted to the main currency at the date of the entry.

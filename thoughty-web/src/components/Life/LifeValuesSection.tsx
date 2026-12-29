@@ -8,7 +8,7 @@ import type { Language } from '../../utils/translations';
 import LifeCellNotes from './LifeCellNotes';
 import { counterSourcesText } from './lifeCounters';
 import { formulaForDisplay } from './lifeFormula';
-import { logSourceOf, type LifeSources } from './lifeSources';
+import { logFeedSummary, logSourceOf, type LifeSources } from './lifeSources';
 import LifeDailyGrid from './LifeDailyGrid';
 import LifeLegend from './LifeLegend';
 import LifeHeatKey from './LifeHeatKey';
@@ -104,7 +104,7 @@ function LifeValuesSection({ area, metrics, values, sources = { metrics, logs: [
     const counts = metric.type === 'counter' ? [counterSourcesText(metric, people, t), t('lifeCounterByHand')] : [];
     const formula = metric.type === 'formula' && metric.formula ? [t('lifeFormulaReads', { formula: formulaForDisplay(metric.formula, sources.metrics) })] : [];
     const log = logSourceOf(metric, sources);
-    const fed = log ? [t(log.field ? 'lifeLogFeedShownSum' : 'lifeLogFeedShownCount', { log: log.log, field: log.field ?? '' }), t('lifeLogFeedByHand')] : [];
+    const fed = log ? [logFeedSummary(log, t), t('lifeLogFeedByHand')] : [];
     return [...counts, ...formula, ...fed, dates, shown].filter((note): note is string => note !== null);
   };
   const notesByCell = useMemo(() => {

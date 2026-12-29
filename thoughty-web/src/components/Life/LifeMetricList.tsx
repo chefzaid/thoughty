@@ -12,7 +12,7 @@ import LifeMetricForm from './LifeMetricForm';
 import { reorderWithin } from './lifeOrder';
 import LifeReorderHandle, { LifeReorderHelp } from './LifeReorder';
 import { lifeMetricSummary, lifePlanSummary } from './lifeMetricSummary';
-import { logSourceOf, type LifeSources } from './lifeSources';
+import { logFeedSummary, logSourceOf, type LifeSources } from './lifeSources';
 import { successionNote } from './lifeSuccession';
 import { useDragOrder } from './useDragOrder';
 import type { LifeOutcome } from './useLife';
@@ -99,7 +99,7 @@ function LifeMetricList({
         {dates && <p className="life-muted">{dates}</p>}
         {succession && <p className="life-muted">{succession}</p>}
         {metric.type === 'formula' && metric.formula && <p className="life-muted life-formula-text">{t('lifeFormulaShown', { formula: formulaForDisplay(metric.formula, sources.metrics) })}</p>}
-        {fed && <p className="life-muted">{t(fed.field ? 'lifeLogFeedShownSum' : 'lifeLogFeedShownCount', { log: fed.log, field: fed.field ?? '' })}</p>}
+        {fed && <p className="life-muted">{logFeedSummary(fed, t)}</p>}
         {plan && <p className="life-muted privacy-text">{plan}</p>}
         {metric.rollup && <p className="life-muted">{t('lifeRollupSummary', { rollup: t(`lifeRollup_${metric.rollup}`).toLocaleLowerCase() })}</p>}
         {metric.helpText && <p className="life-muted privacy-text">{metric.helpText}</p>}

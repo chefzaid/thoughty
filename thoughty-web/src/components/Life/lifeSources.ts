@@ -1,4 +1,5 @@
 import type { LifeArea, LifeInputs, LifeLog, LifeMetric } from '../../services/api';
+import type { TranslationFunction } from '../../types';
 
 /** Between an area's name and a metric's or a log's, when it is another area's: `[Finances › Savings]`. */
 export const AREA_SEPARATOR = ' › ';
@@ -38,10 +39,40 @@ export function lifeSources(areaId: number, metrics: readonly LifeMetric[], inpu
   };
 }
 
-/** The log a log metric reads and the field it sums, as the page names them; null for another metric or one not listed. */
-export function logSourceOf(metric: Pick<LifeMetric, 'type' | 'logId' | 'logFieldId'>, sources: Pick<LifeSources, 'logs'>): { log: string; field: string | null } | null {
+/** The log a log metric reads, the field it sums and any category filter, as the page names them; null for another metric or one not listed. */
+export function logSourceOf(
+  metric: Pick<LifeMetric, 'type' | 'logId' | 'logFieldId'> & Partial<Pick<LifeMetric, 'logFilterFieldId' | 'logFilterValue'>>,
+  sources: Pick<LifeSources, 'logs'>,
+): { log: string; field: string | null; filter?: { field: string; value: string | null; booleanValue?: boolean } } | null {
   if (metric.type !== 'log') return null;
   const found = sources.logs.find((each) => each.log.id === metric.logId);
   if (!found) return null;
-  return { log: found.label, field: metric.logFieldId === null ? null : found.log.fields.find((field) => field.id === metric.logFieldId)?.name ?? null };
+  const field = metric.logFieldId === null ? null : found.log.fields.find((each) => each.id === metric.logFieldId)?.name ?? null;
+  const filterField = metric.logFilterFieldId !== null && metric.logFilterFieldId !== undefined
+    ? found.log.fields.find((each) => each.id === metric.logFilterFieldId)
+    : undefined;
+  if (!filterField || metric.logFilterValue === null || metric.logFilterValue === undefined) {
+    return { log: found.label, field };
+  }
+  const value = filterField.type === 'boolean'
+    ? null
+    : filterField.labels.find((label) => label.value === metric.logFilterValue)?.label ?? String(metric.logFilterValue);
+  return {
+    log: found.label,
+    field,
+    filter: filterField.type === 'boolean'
+      ? { field: filterField.name, value: null, booleanValue: metric.logFilterValue === 1 }
+      : { field: filterField.name, value },
+  };
+}
+
+/** Human-readable summary of what feeds a log metric, including any category filter. */
+export function logFeedSummary(
+  source: NonNullable<ReturnType<typeof logSourceOf>>,
+  t: TranslationFunction,
+): string {
+  const summary = t(source.field ? 'lifeLogFeedShownSum' : 'lifeLogFeedShownCount', { log: source.log, field: source.field ?? '' });
+  if (!source.filter) return summary;
+  const value = source.filter.value ?? t(source.filter.booleanValue ? 'lifeYes' : 'lifeNo');
+  return t('lifeLogFeedShownFilter', { summary, field: source.filter.field, value });
 }
