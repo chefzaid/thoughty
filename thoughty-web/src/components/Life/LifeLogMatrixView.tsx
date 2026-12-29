@@ -21,7 +21,7 @@ interface LifeLogMatrixViewProps {
 function LifeLogMatrixView({ log, items, language, t }: LifeLogMatrixViewProps) {
   const id = useId();
   const [measureKey, setMeasureKey] = useState('count');
-  const summable = log.fields.filter((field) => field.type === 'number' || field.type === 'money');
+  const summable = log.fields.filter((field) => field.type === 'number' || field.type === 'money' || field.type === 'duration');
   const field = summable.find((candidate) => String(candidate.id) === measureKey) ?? null;
   const measure: LifeLogMeasure = field ? { kind: 'sum', fieldId: field.id } : { kind: 'count' };
   const matrix = logMatrix(items, measure, Number(writersToday().slice(0, 4)));

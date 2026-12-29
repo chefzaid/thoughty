@@ -8,7 +8,7 @@ import { valueOf } from './lifeLogs';
  */
 
 /** The fields a record can be the best of: those holding numbers. */
-export const recordFields = (fields: readonly LifeLogField[]) => fields.filter((field) => ['number', 'money', 'rating'].includes(field.type));
+export const recordFields = (fields: readonly LifeLogField[]) => fields.filter((field) => ['number', 'money', 'rating', 'duration'].includes(field.type));
 /** The number fields a volume multiplies (sets × reps × load), when a log has two or more of them. */
 export const volumeFields = (fields: readonly LifeLogField[]) => {
   const numbers = fields.filter((field) => field.type === 'number');

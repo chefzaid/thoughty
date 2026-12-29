@@ -7,10 +7,11 @@ import { pluralPhrase } from '../../utils/pluralPhrase';
 import { resolveLanguage } from '../../utils/language';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 import TagPicker from '../TagPicker/TagPicker';
-import { lifeWords, LIFE_TEXT_MAX_LENGTH } from './lifeCells';
+import { lifeOptions, lifeWords, LIFE_TEXT_MAX_LENGTH, TREND_MARKS } from './lifeCells';
 import { logItemAutoTagText, mergeSuggestedLogTags } from './lifeLogAutoTag';
 import { LOG_ITEM_TITLE_MAX_LENGTH } from './lifeLogFieldDraft';
-import { fieldInputText, LIFE_LOG_REPEAT_KEYS, LIFE_LOG_STATUSES, LIFE_LOG_STATUS_KEYS, parseFieldInput, valueOf } from './lifeLogs';
+import { fieldAsMetric, fieldInputText, LIFE_LOG_REPEAT_KEYS, LIFE_LOG_STATUSES, LIFE_LOG_STATUS_KEYS, parseFieldInput, valueOf } from './lifeLogs';
+import { DURATION_UNIT_KEYS } from './lifeMetricSummary';
 import { lifeNumberFormat } from './lifeValues';
 import { useWriterTags } from './useWriterTags';
 
@@ -121,8 +122,12 @@ function LifeLogItemForm({ log, diaryId = null, item, initialStatus = 'done', la
       onChange: (event: { target: { value: string } }) => setInputs((current) => ({ ...current, [field.id]: event.target.value })),
       ...invalid(field.id),
     };
-    if (field.type === 'choice' || field.type === 'boolean') {
-      const options = field.type === 'choice' ? field.labels : [{ value: 1, label: words.yes }, { value: 0, label: words.no }];
+    if (field.type === 'choice' || field.type === 'boolean' || field.type === 'frequency' || field.type === 'trend') {
+      const options = lifeOptions(fieldAsMetric(field), words).map((option) => (
+        field.type === 'trend'
+          ? { value: option.value, label: `${TREND_MARKS[option.value + 2]} · ${option.label}` }
+          : option
+      ));
       return (
         <select {...common}>
           <option value="">{t('lifeLogNoValue')}</option>
@@ -133,12 +138,16 @@ function LifeLogItemForm({ log, diaryId = null, item, initialStatus = 'done', la
     if (field.type === 'text') return <textarea {...common} rows={2} maxLength={LIFE_TEXT_MAX_LENGTH} />;
     if (field.type === 'date') return <input {...common} type="date" min="1900-01-01" max="2100-12-31" />;
     if (field.type === 'link') return <input {...common} type="url" inputMode="url" placeholder="https://" />;
+    if (field.type === 'duration') return <input {...common} inputMode={field.unit === 'hours' ? 'text' : 'decimal'} placeholder={field.unit === 'hours' ? '1:30' : undefined} />;
     return <input {...common} inputMode="decimal" />;
   };
 
   const fieldLabel = (field: LifeLogField) => {
     if (field.type === 'money' && field.unit) return `${field.name} (${field.unit})`;
     if (field.type === 'rating') return `${field.name} (${format(field.minValue ?? 1)}–${format(field.maxValue ?? 5)})`;
+    if (field.type === 'duration' && field.unit && field.unit in DURATION_UNIT_KEYS) {
+      return `${field.name} (${t(DURATION_UNIT_KEYS[field.unit as keyof typeof DURATION_UNIT_KEYS])})`;
+    }
     return field.type === 'number' && field.unit ? `${field.name} (${field.unit})` : field.name;
   };
 

@@ -12,7 +12,7 @@ export function logItemAutoTagText(
   log: Pick<LifeLog, 'name' | 'fields'>,
   title: string,
   inputs: Readonly<Record<number, string>>,
-  words: Pick<LifeWords, 'yes' | 'no'>,
+  words: Pick<LifeWords, 'yes' | 'no'> & Partial<Pick<LifeWords, 'frequency' | 'trend'>>,
 ): string {
   const cleanTitle = title.trim();
   if (!cleanTitle) return '';
@@ -26,6 +26,10 @@ export function logItemAutoTagText(
       formatted = field.labels.find((option) => String(option.value) === raw)?.label ?? raw;
     } else if (field.type === 'boolean') {
       formatted = raw === '1' ? words.yes : words.no;
+    } else if (field.type === 'frequency') {
+      formatted = words.frequency?.[Number(raw)] ?? raw;
+    } else if (field.type === 'trend') {
+      formatted = words.trend?.[Number(raw) + 2] ?? raw;
     } else if (field.unit) {
       formatted = `${raw} ${field.unit}`;
     }

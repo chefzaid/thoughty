@@ -19,6 +19,8 @@ export interface LogFieldFields {
   maxValue: string;
   /** A number's unit, or an amount's currency. */
   unit: string;
+  /** A duration's unit of time (`minutes`, `hours`, `days`, `weeks`, `months`, `years`). */
+  durationUnit: string;
   options: OptionField[];
 }
 
@@ -41,7 +43,8 @@ export function logFieldFields(field: LifeLogField | undefined, language: string
     scaleMax: rating ? text(field.maxValue) : '5',
     minValue: rating ? '' : text(field?.minValue ?? null),
     maxValue: rating ? '' : text(field?.maxValue ?? null),
-    unit: field?.unit ?? (field ? '' : lifeCurrency(language)),
+    unit: field?.type === 'duration' ? '' : (field?.unit ?? (field ? '' : lifeCurrency(language))),
+    durationUnit: field?.type === 'duration' && field.unit ? field.unit : 'hours',
     options: field?.type === 'choice'
       ? field.labels.map((option) => ({ key: option.value, label: option.label }))
       : [{ key: null, label: '' }, { key: null, label: '' }],
@@ -75,6 +78,19 @@ export function logFieldDraft(fields: LogFieldFields, known: readonly number[] =
         return { problem: { field: 'range', key: 'lifeMetricRangeInvalid' } };
       }
       return { draft: { ...base, minValue, maxValue, unit: fields.unit.trim().slice(0, UNIT_MAX_LENGTH) || null, labels: [] } };
+    }
+    case 'duration': {
+      const [minValue, maxValue] = [numberOf(fields.minValue), numberOf(fields.maxValue)];
+      if (
+        Number.isNaN(minValue)
+        || Number.isNaN(maxValue)
+        || (minValue !== null && minValue < 0)
+        || (maxValue !== null && maxValue < 0)
+        || (minValue !== null && maxValue !== null && minValue > maxValue)
+      ) {
+        return { problem: { field: 'range', key: 'lifeMetricRangeInvalid' } };
+      }
+      return { draft: { ...base, minValue: minValue ?? 0, maxValue, unit: fields.durationUnit || 'hours', labels: [] } };
     }
     case 'choice': {
       const labels = choiceOptions(fields.options, known);

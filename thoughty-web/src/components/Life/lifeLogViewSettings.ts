@@ -67,7 +67,7 @@ function sanitizeSettings(raw: Record<string, unknown>): LogViewSettings {
     sort: typeof sort === 'string' && SORTS.test(sort) ? (sort as LifeLogSort) : DEFAULT_LOG_VIEW.sort,
     filter: typeof filter === 'string' && FILTERS.includes(filter) ? (filter as LifeLogFilter) : DEFAULT_LOG_VIEW.filter,
     groupBy: typeof groupBy === 'string' && /^\d{0,9}$/.test(groupBy) ? groupBy : DEFAULT_LOG_VIEW.groupBy,
-    only: typeof only === 'string' && /^(?:\d{1,9}:\d{1,9})?$/.test(only) ? only : DEFAULT_LOG_VIEW.only,
+    only: typeof only === 'string' && /^(?:\d{1,9}:-?\d{1,9})?$/.test(only) ? only : DEFAULT_LOG_VIEW.only,
   };
 }
 

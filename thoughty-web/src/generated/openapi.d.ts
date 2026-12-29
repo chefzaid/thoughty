@@ -9912,7 +9912,7 @@ export interface components {
              * @example text
              * @enum {string}
              */
-            type: "rating" | "number" | "boolean" | "choice" | "text" | "date" | "money" | "link";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "date" | "money" | "link";
             /**
              * Format: double
              * @example null
@@ -11279,7 +11279,7 @@ export interface components {
              * @example text
              * @enum {string}
              */
-            type: "rating" | "number" | "boolean" | "choice" | "text" | "date" | "money" | "link";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "date" | "money" | "link";
             /**
              * Format: double
              * @example null
@@ -12022,7 +12022,7 @@ export interface components {
              * @example text
              * @enum {string}
              */
-            type: "rating" | "number" | "boolean" | "choice" | "text" | "date" | "money" | "link";
+            type: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "date" | "money" | "link";
             /**
              * Format: double
              * @description A rating’s lowest value (1 when left out), whole; a number’s or an amount’s is optional; the other types have none
@@ -12036,7 +12036,7 @@ export interface components {
              */
             maxValue?: number | null;
             /**
-             * @description A number’s unit, or an amount’s currency; the other types have none
+             * @description A number’s unit, a duration’s unit of time (`minutes`, `hours`, `days`, `weeks`, `months`, `years`), or an amount’s currency; the other types have none
              * @example €
              */
             unit?: string | null;
@@ -12399,7 +12399,7 @@ export interface components {
              * @example text
              * @enum {string}
              */
-            type?: "rating" | "number" | "boolean" | "choice" | "text" | "date" | "money" | "link";
+            type?: "rating" | "number" | "duration" | "boolean" | "choice" | "frequency" | "trend" | "text" | "date" | "money" | "link";
             /**
              * Format: double
              * @description A rating’s lowest value (1 when left out), whole; a number’s or an amount’s is optional; the other types have none
@@ -12413,7 +12413,7 @@ export interface components {
              */
             maxValue?: number | null;
             /**
-             * @description A number’s unit, or an amount’s currency; the other types have none
+             * @description A number’s unit, a duration’s unit of time (`minutes`, `hours`, `days`, `weeks`, `months`, `years`), or an amount’s currency; the other types have none
              * @example €
              */
             unit?: string | null;

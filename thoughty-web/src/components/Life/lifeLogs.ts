@@ -1,6 +1,6 @@
 import type { LifeLogField, LifeLogItem, LifeLogItemStatus, LifeLogItemValue, LifeLogRepeat, LifeMetric } from '../../services/api';
 import type { TranslationFunction } from '../../types';
-import { LIFE_TEXT_MAX_LENGTH, type LifeWords } from './lifeCells';
+import { hoursText, LIFE_TEXT_MAX_LENGTH, parseLifeCell, TREND_MARKS, type LifeWords } from './lifeCells';
 import { checkLifeValue, parseLifeValue, type LifeValueProblem } from './lifeValues';
 
 /** Where an item stands, in the order a wish becomes done. */
@@ -13,14 +13,29 @@ export const LIFE_LOG_STATUS_KEYS: Record<LifeLogItemStatus, string> = {
   abandoned: 'lifeLogStatusAbandoned',
 };
 /** The field types the logs offer, in the order the form lists them. */
-export const LIFE_LOG_FIELD_TYPES = ['text', 'number', 'money', 'rating', 'boolean', 'choice', 'date', 'link'] as const satisfies readonly LifeLogField['type'][];
+export const LIFE_LOG_FIELD_TYPES = [
+  'text',
+  'number',
+  'duration',
+  'money',
+  'rating',
+  'boolean',
+  'choice',
+  'frequency',
+  'trend',
+  'date',
+  'link',
+] as const satisfies readonly LifeLogField['type'][];
 export const LIFE_LOG_FIELD_TYPE_KEYS: Record<LifeLogField['type'], string> = {
   text: 'lifeLogFieldText',
   number: 'lifeLogFieldNumber',
+  duration: 'lifeLogFieldDuration',
   money: 'lifeLogFieldMoney',
   rating: 'lifeLogFieldRating',
   boolean: 'lifeLogFieldBoolean',
   choice: 'lifeLogFieldChoice',
+  frequency: 'lifeLogFieldFrequency',
+  trend: 'lifeLogFieldTrend',
   date: 'lifeLogFieldDate',
   link: 'lifeLogFieldLink',
 };
@@ -72,12 +87,26 @@ export function fieldValueText(field: LifeLogField, value: LifeLogItemValue | un
   if (value.text !== null) return value.text;
   if (value.date !== null) return dayText(value.date, language);
   if (value.value === null) return '';
-  const number = new Intl.NumberFormat(language, { maximumFractionDigits: 6 }).format(value.value);
+  const formatter = new Intl.NumberFormat(language, { maximumFractionDigits: 6 });
+  const number = formatter.format(value.value);
   switch (field.type) {
     case 'choice':
       return field.labels.find((option) => option.value === value.value)?.label ?? number;
     case 'boolean':
       return value.value === 1 ? words.yes : words.no;
+    case 'frequency':
+      return words.frequency[value.value] ?? number;
+    case 'trend': {
+      const mark = TREND_MARKS[value.value + 2];
+      const label = words.trend[value.value + 2];
+      return mark && label ? `${mark} · ${label}` : number;
+    }
+    case 'duration':
+      if (field.unit === 'hours') {
+        const formatted = hoursText(value.value, (n) => formatter.format(n));
+        return formatted.includes(':') ? formatted : `${formatted} ${field.unit}`;
+      }
+      return field.unit ? `${number} ${field.unit}` : number;
     case 'rating': {
       const label = field.labels.find((option) => option.value === value.value)?.label;
       return label ? `${number} · ${label}` : number;
@@ -119,7 +148,14 @@ export function parseFieldInput(field: LifeLogField, raw: string, words: LifeWor
       return /^\d{4}-\d{2}-\d{2}$/.test(text) ? { input: { date: text } } : { problem: { key: 'lifeLogDateInvalid' } };
     case 'choice':
     case 'boolean':
+    case 'frequency':
+    case 'trend':
       return { input: { value: Number(text) } };
+    case 'duration': {
+      const parsed = parseLifeCell(fieldAsMetric(field), text, words, format);
+      if (parsed.kind === 'value' && parsed.value.value !== null) return { input: { value: parsed.value.value } };
+      return { problem: parsed.kind === 'invalid' ? parsed.problem : { key: 'lifeValueNotANumber' } };
+    }
     default: {
       const parsed = parseLifeValue(text, words.notApplicable);
       if (parsed.kind !== 'number') return { problem: { key: 'lifeValueNotANumber' } };

@@ -4,7 +4,7 @@ import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import type { LifeLog, LifeLogItem, LifeLogItemDraft } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import type { Language } from '../../utils/translations';
-import { lifeWords } from './lifeCells';
+import { lifeOptions, lifeWords } from './lifeCells';
 import LifeLogCards from './LifeLogCards';
 import LifeLogItemForm from './LifeLogItemForm';
 import LifeLogItemNotes from './LifeLogItemNotes';
@@ -18,7 +18,7 @@ import LifeLogTimelineView from './LifeLogTimelineView';
 import { readLogView, saveLogView, type LogView, type SavedLogView } from './lifeLogViewSettings';
 import LifeLogSettings from './LifeLogSettings';
 import LifeLogTable from './LifeLogTable';
-import { filterLogItems, groupLogItems, LIFE_LOG_STATUSES, LIFE_LOG_STATUS_KEYS, type LifeLogFilter } from './lifeLogs';
+import { fieldAsMetric, filterLogItems, groupLogItems, LIFE_LOG_STATUSES, LIFE_LOG_STATUS_KEYS, type LifeLogFilter } from './lifeLogs';
 import { useLifeEntryLinks } from './useLifeLinks';
 import { useLifeLogItems, type LifeLogActions } from './useLifeLogs';
 
@@ -186,7 +186,7 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
                   <option value="">{t('lifeLogOnlyAll')}</option>
                   {filterable.map((field) => (
                     <optgroup key={field.id} label={field.name}>
-                      {(field.type === 'boolean' ? [{ value: 1, label: words.yes }, { value: 0, label: words.no }] : field.labels).map((option) => (
+                      {lifeOptions(fieldAsMetric(field), words).map((option) => (
                         <option key={option.value} value={`${field.id}:${option.value}`}>{option.label}</option>
                       ))}
                     </optgroup>

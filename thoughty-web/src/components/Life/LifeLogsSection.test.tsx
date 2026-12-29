@@ -275,4 +275,76 @@ describe('LifeLogsSection', () => {
     await user.click(screen.getByRole('button', { name: 'Remove saved view Wishlist cards' }));
     expect(screen.queryByRole('button', { name: 'Wishlist cards' })).not.toBeInTheDocument();
   });
+
+  it('supports duration, frequency and trend fields in logs (defining, entering, displaying and filtering)', async () => {
+    localStorage.clear();
+    const user = userEvent.setup();
+    const sessions = trips({
+      id: 10,
+      name: 'Sessions',
+      itemCount: 1,
+      fields: [
+        { id: 41, logId: 10, name: 'Length', type: 'duration', minValue: 0, maxValue: null, unit: 'hours', labels: [], position: 0 },
+        { id: 42, logId: 10, name: 'Pace', type: 'frequency', minValue: 0, maxValue: 4, unit: null, labels: [], position: 1 },
+        { id: 43, logId: 10, name: 'Feeling', type: 'trend', minValue: -2, maxValue: 2, unit: null, labels: [], position: 2 },
+      ],
+    });
+    life.logs.mockResolvedValue(ok({ logs: [sessions], limits }));
+    life.items.mockResolvedValue(ok({
+      items: [
+        item({
+          id: 201,
+          logId: 10,
+          title: 'Morning run',
+          values: [
+            { fieldId: 41, value: 1.5, text: null, date: null },
+            { fieldId: 42, value: 3, text: null, date: null },
+            { fieldId: 43, value: 1, text: null, date: null },
+          ],
+        }),
+      ],
+    }));
+    life.createItem.mockResolvedValue(ok(item({ id: 202, logId: 10, title: 'Tempo run' })));
+    life.createField.mockResolvedValue(ok(sessions.fields[0]));
+    renderLogs();
+
+    const row = await screen.findByRole('row', { name: /Morning run/ });
+    expect(row).toHaveTextContent('1:30');
+    expect(row).toHaveTextContent('Often');
+    expect(row).toHaveTextContent('+ · Better');
+
+    // Add a new item using 1:15 duration, frequency and trend selects
+    await user.click(screen.getByRole('button', { name: 'Add an item' }));
+    const form = screen.getByRole('group', { name: 'Add to Sessions' });
+    await user.type(within(form).getByLabelText('Title'), 'Tempo run');
+    await user.type(within(form).getByLabelText('Length (Hours)'), '1:15');
+    await user.selectOptions(within(form).getByLabelText('Pace'), '4');
+    await user.selectOptions(within(form).getByLabelText('Feeling'), '-1');
+    await user.click(within(form).getByRole('button', { name: 'Add the item' }));
+    await waitFor(() => expect(life.createItem).toHaveBeenCalledWith(10, expect.objectContaining({
+      title: 'Tempo run',
+      values: [
+        { fieldId: 41, value: 1.25 },
+        { fieldId: 42, value: 4 },
+        { fieldId: 43, value: -1 },
+      ],
+    })));
+
+    // Define a new duration field in Settings
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'Add a field' }));
+    const fieldForm = screen.getByRole('group', { name: 'Add a field' });
+    await user.type(within(fieldForm).getByLabelText('Field name'), 'Warm-up');
+    await user.selectOptions(within(fieldForm).getByLabelText('Type'), 'duration');
+    await user.selectOptions(within(fieldForm).getByLabelText('Counted in'), 'minutes');
+    await user.click(within(fieldForm).getByRole('button', { name: 'Add the field' }));
+    await waitFor(() => expect(life.createField).toHaveBeenCalledWith(10, {
+      name: 'Warm-up',
+      type: 'duration',
+      minValue: 0,
+      maxValue: null,
+      unit: 'minutes',
+      labels: [],
+    }));
+  });
 });

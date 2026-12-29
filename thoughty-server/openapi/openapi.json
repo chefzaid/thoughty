@@ -42829,8 +42829,11 @@
             "enum": [
               "rating",
               "number",
+              "duration",
               "boolean",
               "choice",
+              "frequency",
+              "trend",
               "text",
               "date",
               "money",
@@ -44804,8 +44807,11 @@
             "enum": [
               "rating",
               "number",
+              "duration",
               "boolean",
               "choice",
+              "frequency",
+              "trend",
               "text",
               "date",
               "money",
@@ -45873,8 +45879,11 @@
             "enum": [
               "rating",
               "number",
+              "duration",
               "boolean",
               "choice",
+              "frequency",
+              "trend",
               "text",
               "date",
               "money",
@@ -45901,7 +45910,7 @@
             "nullable": true,
             "example": "€",
             "maxLength": 20,
-            "description": "A number’s unit, or an amount’s currency; the other types have none"
+            "description": "A number’s unit, a duration’s unit of time (`minutes`, `hours`, `days`, `weeks`, `months`, `years`), or an amount’s currency; the other types have none"
           },
           "labels": {
             "description": "A rating’s words for some values of its scale, one each; a choice’s options (2 to 20), each with its own key; the other types have none",
@@ -46404,8 +46413,11 @@
             "enum": [
               "rating",
               "number",
+              "duration",
               "boolean",
               "choice",
+              "frequency",
+              "trend",
               "text",
               "date",
               "money",
@@ -46432,7 +46444,7 @@
             "nullable": true,
             "example": "€",
             "maxLength": 20,
-            "description": "A number’s unit, or an amount’s currency; the other types have none"
+            "description": "A number’s unit, a duration’s unit of time (`minutes`, `hours`, `days`, `weeks`, `months`, `years`), or an amount’s currency; the other types have none"
           },
           "labels": {
             "description": "A rating’s words for some values of its scale, one each; a choice’s options (2 to 20), each with its own key; the other types have none",

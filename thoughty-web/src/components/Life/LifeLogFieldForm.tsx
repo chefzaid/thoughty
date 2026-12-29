@@ -4,7 +4,8 @@ import type { LifeLogField, LifeLogFieldDraft } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { LIFE_LOG_FIELD_TYPE_KEYS, LIFE_LOG_FIELD_TYPES } from './lifeLogs';
 import { LOG_NAME_MAX_LENGTH, logFieldDraft, logFieldFields, type LogFieldFields, type LogFieldProblem } from './lifeLogFieldDraft';
-import { CHOICE_OPTIONS, METRIC_LABEL_MAX_LENGTH, METRIC_UNIT_MAX_LENGTH } from './lifeMetricDraft';
+import { CHOICE_OPTIONS, DURATION_UNITS, METRIC_LABEL_MAX_LENGTH, METRIC_UNIT_MAX_LENGTH } from './lifeMetricDraft';
+import { DURATION_UNIT_KEYS } from './lifeMetricSummary';
 
 interface LifeLogFieldFormProps {
   /** The field being edited; undefined to add one. */
@@ -87,6 +88,18 @@ function LifeLogFieldForm({ field, typeFixed, language, onSubmit, onCancel, t }:
               <label className="life-field" htmlFor={`${id}-unit`}>
                 <span>{t(fields.type === 'money' ? 'lifeLogFieldCurrency' : 'lifeMetricUnit')}</span>
                 <input id={`${id}-unit`} className="life-input" value={fields.unit} maxLength={METRIC_UNIT_MAX_LENGTH} onChange={(event) => set('unit', event.target.value)} />
+              </label>
+              {numberField('minValue', t('lifeMetricMin'), 'range')}
+              {numberField('maxValue', t('lifeMetricMax'), 'range')}
+            </>
+          )}
+          {fields.type === 'duration' && (
+            <>
+              <label className="life-field" htmlFor={`${id}-duration-unit`}>
+                <span>{t('lifeMetricDurationUnit')}</span>
+                <select id={`${id}-duration-unit`} className="life-input" value={fields.durationUnit} disabled={typeFixed} onChange={(event) => set('durationUnit', event.target.value)}>
+                  {DURATION_UNITS.map((unit) => <option key={unit} value={unit}>{t(DURATION_UNIT_KEYS[unit])}</option>)}
+                </select>
               </label>
               {numberField('minValue', t('lifeMetricMin'), 'range')}
               {numberField('maxValue', t('lifeMetricMax'), 'range')}

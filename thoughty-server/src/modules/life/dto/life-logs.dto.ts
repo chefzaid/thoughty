@@ -15,11 +15,23 @@ import {
 import { isSet, optionalText, trim } from './life-text';
 
 /**
- * The field types built so far (ADR 0029 › Logs): a rating, a number, yes or no, a choice and a text as metrics have
- * them, and a day, an amount of money (in the field's currency) and a link. The database already takes the others the
- * epic plans (a span of days, a place, people).
+ * The field types built so far (ADR 0029 › Logs): a rating, a number, a duration, yes or no, a choice, how often
+ * (frequency), a trend and a text as metrics have them, and a day, an amount of money (in the field's currency) and a
+ * link. The database already takes the others the epic plans (a span of days, a place, people).
  */
-export const LIFE_LOG_FIELD_API_TYPES = ['rating', 'number', 'boolean', 'choice', 'text', 'date', 'money', 'link'] as const satisfies readonly LifeLogFieldType[];
+export const LIFE_LOG_FIELD_API_TYPES = [
+  'rating',
+  'number',
+  'duration',
+  'boolean',
+  'choice',
+  'frequency',
+  'trend',
+  'text',
+  'date',
+  'money',
+  'link',
+] as const satisfies readonly LifeLogFieldType[];
 export type LifeLogFieldApiType = (typeof LIFE_LOG_FIELD_API_TYPES)[number];
 /** How many logs one area holds, archived ones included. */
 export const LIFE_LOG_LIMIT = 20;
@@ -68,7 +80,7 @@ export class CreateLifeLogFieldDto {
     required: false,
     example: '€',
     maxLength: LIFE_METRIC_UNIT_MAX_LENGTH,
-    description: 'A number’s unit, or an amount’s currency; the other types have none',
+    description: 'A number’s unit, a duration’s unit of time (`minutes`, `hours`, `days`, `weeks`, `months`, `years`), or an amount’s currency; the other types have none',
   })
   @IsOptional()
   @Transform(optionalText)

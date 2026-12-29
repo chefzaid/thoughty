@@ -15,6 +15,9 @@ describe('resolveFieldDefinition', () => {
     expect(resolveFieldDefinition(null, { name: 'Rating', type: 'rating' })).toEqual({ type: 'rating', minValue: 1, maxValue: 5, unit: null, labels: [] });
     expect(resolveFieldDefinition(null, { name: 'Pages', type: 'number', minValue: 0, unit: 'pages' })).toEqual({ type: 'number', minValue: 0, maxValue: null, unit: 'pages', labels: [] });
     expect(resolveFieldDefinition(null, { name: 'Read again', type: 'boolean' })).toMatchObject({ type: 'boolean', minValue: 0, maxValue: 1 });
+    expect(resolveFieldDefinition(null, { name: 'Length', type: 'duration', unit: 'hours', minValue: 0 })).toEqual({ type: 'duration', minValue: 0, maxValue: null, unit: 'hours', labels: [] });
+    expect(resolveFieldDefinition(null, { name: 'How often', type: 'frequency' })).toMatchObject({ type: 'frequency', minValue: 0, maxValue: 4 });
+    expect(resolveFieldDefinition(null, { name: 'Direction', type: 'trend' })).toMatchObject({ type: 'trend', minValue: -2, maxValue: 2 });
     expect(resolveFieldDefinition(null, { name: 'Note' })).toMatchObject({ type: 'text' });
     await expectApiErrorSync(() => resolveFieldDefinition(null, { name: 'With', type: 'choice', labels: [{ value: 1, label: 'Solo' }] }), BadRequestException, 'LIFE_METRIC_SCALE_INVALID');
   });
@@ -46,6 +49,9 @@ describe('storedLogValue', () => {
     expect(storedLogValue(choice, { fieldId: 1, value: 2 })).toEqual({ numberValue: null, choiceValue: 2, textValue: null, dateValue: null });
     expect(storedLogValue(definition({ type: 'money', minValue: 0 }), { fieldId: 1, value: 12.5 })).toMatchObject({ numberValue: '12.5' });
     expect(storedLogValue(definition({ type: 'rating', minValue: 1, maxValue: 5 }), { fieldId: 1, value: 4 })).toMatchObject({ numberValue: '4' });
+    expect(storedLogValue(definition({ type: 'duration', unit: 'hours', minValue: 0 }), { fieldId: 1, value: 1.5 })).toMatchObject({ numberValue: '1.5' });
+    expect(storedLogValue(definition({ type: 'frequency', minValue: 0, maxValue: 4 }), { fieldId: 1, value: 3 })).toMatchObject({ numberValue: '3' });
+    expect(storedLogValue(definition({ type: 'trend', minValue: -2, maxValue: 2 }), { fieldId: 1, value: -1 })).toMatchObject({ numberValue: '-1' });
     expect(storedLogValue(definition({ type: 'date' }), { fieldId: 1, date: '2024-02-01' })).toMatchObject({ dateValue: '2024-02-01' });
     expect(storedLogValue(definition({ type: 'link' }), { fieldId: 1, text: 'https://example.com/a' })).toMatchObject({ textValue: 'https://example.com/a' });
     expect(storedLogValue(definition({}), { fieldId: 1, text: null, value: null })).toBeNull();
@@ -62,6 +68,9 @@ describe('storedLogValue', () => {
     await refuse(definition({ type: 'date' }), { fieldId: 1, text: 'yesterday' });
     await refuse(definition({ type: 'date' }), { fieldId: 1, date: '2101-01-01' });
     await refuse(definition({ type: 'money', minValue: 0 }), { fieldId: 1, value: -2 });
+    await refuse(definition({ type: 'duration', unit: 'minutes', minValue: 0 }), { fieldId: 1, value: -5 });
+    await refuse(definition({ type: 'frequency', minValue: 0, maxValue: 4 }), { fieldId: 1, value: 5 });
+    await refuse(definition({ type: 'trend', minValue: -2, maxValue: 2 }), { fieldId: 1, value: 3 });
     await refuse(definition({ type: 'number' }), { fieldId: 1, text: 'twelve' });
     await refuse(definition({}), { fieldId: 1, text: 'two', date: '2024-01-01' });
   });

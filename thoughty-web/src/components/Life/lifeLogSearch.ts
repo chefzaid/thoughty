@@ -29,8 +29,9 @@ export function searchLogItems(items: readonly LifeLogItem[], query: string, fie
   });
 }
 
-/** The fields an item can be filtered by: a choice, or yes or no. */
-export const filterFields = (fields: readonly LifeLogField[]) => fields.filter((field) => field.type === 'choice' || field.type === 'boolean');
+/** The fields an item can be filtered by: a choice, yes or no, how often, or a trend. */
+export const filterFields = (fields: readonly LifeLogField[]) =>
+  fields.filter((field) => field.type === 'choice' || field.type === 'boolean' || field.type === 'frequency' || field.type === 'trend');
 
 /**
  * The items holding a field's value, `fieldId:value` (`32:1`, Europe in a Region field); all of them for an empty filter

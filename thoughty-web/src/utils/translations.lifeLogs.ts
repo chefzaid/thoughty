@@ -42,10 +42,13 @@ export type LifeLogsTranslationKey =
   | 'lifeLogFieldCurrency'
   | 'lifeLogFieldText'
   | 'lifeLogFieldNumber'
+  | 'lifeLogFieldDuration'
   | 'lifeLogFieldMoney'
   | 'lifeLogFieldRating'
   | 'lifeLogFieldBoolean'
   | 'lifeLogFieldChoice'
+  | 'lifeLogFieldFrequency'
+  | 'lifeLogFieldTrend'
   | 'lifeLogFieldDate'
   | 'lifeLogFieldLink'
   | 'lifeLogFieldAdded'
@@ -151,10 +154,13 @@ export const lifeLogsTranslations: Record<Language, Record<LifeLogsTranslationKe
     lifeLogFieldCurrency: 'Currency',
     lifeLogFieldText: 'Text',
     lifeLogFieldNumber: 'Number',
+    lifeLogFieldDuration: 'Duration',
     lifeLogFieldMoney: 'Amount of money',
     lifeLogFieldRating: 'Rating',
     lifeLogFieldBoolean: 'Yes or no',
     lifeLogFieldChoice: 'Choice',
+    lifeLogFieldFrequency: 'How often',
+    lifeLogFieldTrend: 'Trend',
     lifeLogFieldDate: 'Date',
     lifeLogFieldLink: 'Link',
     lifeLogFieldAdded: 'Field {name} added.',
@@ -259,10 +265,13 @@ export const lifeLogsTranslations: Record<Language, Record<LifeLogsTranslationKe
     lifeLogFieldCurrency: 'Devise',
     lifeLogFieldText: 'Texte',
     lifeLogFieldNumber: 'Nombre',
+    lifeLogFieldDuration: 'Durée',
     lifeLogFieldMoney: 'Montant',
     lifeLogFieldRating: 'Note',
     lifeLogFieldBoolean: 'Oui ou non',
     lifeLogFieldChoice: 'Choix',
+    lifeLogFieldFrequency: 'Fréquence',
+    lifeLogFieldTrend: 'Tendance',
     lifeLogFieldDate: 'Date',
     lifeLogFieldLink: 'Lien',
     lifeLogFieldAdded: 'Champ {name} ajouté.',
@@ -367,10 +376,13 @@ export const lifeLogsTranslations: Record<Language, Record<LifeLogsTranslationKe
     lifeLogFieldCurrency: 'Moneda',
     lifeLogFieldText: 'Texto',
     lifeLogFieldNumber: 'Número',
+    lifeLogFieldDuration: 'Duración',
     lifeLogFieldMoney: 'Importe',
     lifeLogFieldRating: 'Valoración',
     lifeLogFieldBoolean: 'Sí o no',
     lifeLogFieldChoice: 'Opción',
+    lifeLogFieldFrequency: 'Frecuencia',
+    lifeLogFieldTrend: 'Tendencia',
     lifeLogFieldDate: 'Fecha',
     lifeLogFieldLink: 'Enlace',
     lifeLogFieldAdded: 'Campo {name} añadido.',

@@ -54,8 +54,8 @@ export function resolveFieldDefinition(current: LifeLogFieldDefinition | null, c
   return { ...resolveDefinition(base, { ...changes, type: metricType }), type };
 }
 
-/** Whether the field keeps its values in `number_value`: a rating, a number, yes or no, or an amount. */
-const holdsNumbers = (type: LifeLogFieldApiType): boolean => ['rating', 'number', 'boolean', 'money'].includes(type);
+/** Whether the field keeps its values in `number_value`: a rating, a number, a duration, yes or no, frequency, trend, or an amount. */
+const holdsNumbers = (type: LifeLogFieldApiType): boolean => ['rating', 'number', 'duration', 'boolean', 'frequency', 'trend', 'money'].includes(type);
 
 const invalid = (message?: string) => apiError(BadRequestException, 'LIFE_LOG_VALUE_INVALID', message);
 

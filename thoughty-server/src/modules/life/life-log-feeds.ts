@@ -19,7 +19,7 @@ interface SqlRunner {
 }
 
 /** The field types a log metric sums. */
-export const SUMMED_FIELD_TYPES: readonly string[] = ['number', 'money'];
+export const SUMMED_FIELD_TYPES: readonly string[] = ['number', 'money', 'duration'];
 
 /**
  * The items of the log `m` feeds from, joined as `i`: those done or under way, by the day each began (as the log's
