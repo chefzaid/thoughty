@@ -131,6 +131,7 @@ function LifeLogPanel({ log, diaryId, fieldLimit, actions, language, onReport, o
         <LifeLogItemForm
           key={form === 'add' ? 'add' : form.id}
           log={log}
+          diaryId={diaryId}
           item={form === 'add' ? undefined : form}
           initialStatus={filter === 'all' || filter === 'logged' ? 'done' : filter}
           language={language}

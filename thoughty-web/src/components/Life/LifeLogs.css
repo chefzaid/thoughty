@@ -325,3 +325,16 @@ button.life-log-timeline-bar:focus-visible {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
+
+.life-log-tags-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.life-button--compact {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.82rem;
+}

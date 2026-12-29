@@ -43,6 +43,9 @@ export type LifeLogCalendarTranslationKey =
   | 'lifeLogRecordsVolume'
   | 'lifeLogItemTags'
   | 'lifeLogItemTagsPlaceholder'
+  | 'lifeLogAutoTagAdded_one'
+  | 'lifeLogAutoTagAdded_other'
+  | 'lifeLogAutoTagNone'
   | 'lifeLogOnly'
   | 'lifeLogOnlyAll'
   | 'lifeLogViewTimeline'
@@ -92,6 +95,9 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogRecordsVolume: 'Volume ({fields})',
     lifeLogItemTags: 'Tags',
     lifeLogItemTagsPlaceholder: 'Add a tag',
+    lifeLogAutoTagAdded_one: '{count} suggested tag added.',
+    lifeLogAutoTagAdded_other: '{count} suggested tags added.',
+    lifeLogAutoTagNone: 'No new tag suggested.',
     lifeLogOnly: 'Only',
     lifeLogOnlyAll: 'Every value',
     lifeLogViewTimeline: 'Timeline',
@@ -140,6 +146,9 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogRecordsVolume: 'Volume ({fields})',
     lifeLogItemTags: 'Tags',
     lifeLogItemTagsPlaceholder: 'Ajouter un tag',
+    lifeLogAutoTagAdded_one: '{count} tag suggéré ajouté.',
+    lifeLogAutoTagAdded_other: '{count} tags suggérés ajoutés.',
+    lifeLogAutoTagNone: 'Aucun nouveau tag suggéré.',
     lifeLogOnly: 'Seulement',
     lifeLogOnlyAll: 'Toutes les valeurs',
     lifeLogViewTimeline: 'Frise',
@@ -188,6 +197,9 @@ export const lifeLogCalendarTranslations: Record<Language, Record<LifeLogCalenda
     lifeLogRecordsVolume: 'Volumen ({fields})',
     lifeLogItemTags: 'Etiquetas',
     lifeLogItemTagsPlaceholder: 'Añadir una etiqueta',
+    lifeLogAutoTagAdded_one: '{count} etiqueta sugerida añadida.',
+    lifeLogAutoTagAdded_other: '{count} etiquetas sugeridas añadidas.',
+    lifeLogAutoTagNone: 'No se ha sugerido ninguna etiqueta nueva.',
     lifeLogOnly: 'Solo',
     lifeLogOnlyAll: 'Todos los valores',
     lifeLogViewTimeline: 'Línea de tiempo',

@@ -709,7 +709,7 @@ After slice 16 the plan is revisited; the logs' remaining views and fields, fina
 
 - [ ] Suggest the period's metric values and log items from what the writer journaled, dictated or recorded (live dictation and audio transcription), for the writer to confirm in the check-in; never filled in silently.
 - [ ] Ask questions about life data and entries together ("When was I happiest, and what was different then?"), building on the planned chat across entries (see Feature Roadmap › AI), with citations to the entries and values used.
-- [ ] Auto Tag applied to log items.
+- [x] Auto Tag applied to log items. Done: **Auto Tag** button beside Tags in `LifeLogItemForm` (hidden when the `ai` feature flag is off) builds a plain-text description from the log name, item title and filled non-link fields (`lifeLogAutoTag.ts`), calls `POST /api/ai/suggest-tags` with the writer's existing tags and the area's linked diary (respecting its AI privacy setting), and merges suggestions without case-insensitive duplicates up to the 20-tag item limit (EN/FR/ES).
 - [ ] Suggest areas and metrics during onboarding from a short description of the writer's life and goals.
 - [ ] AI summaries and the planned weekly reflection (see Feature Roadmap › AI) can include area scores and log highlights, under the same consent rules.
 

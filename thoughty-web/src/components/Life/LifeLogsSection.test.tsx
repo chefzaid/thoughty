@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LifeLog, LifeLogItem } from '../../services/api';
+import { FeatureFlagsContext } from '../FeatureFlags/featureFlags';
 import { QuietModeOn } from '../../test/quietMode';
 import LifeLogsSection from './LifeLogsSection';
 import { lifeServiceMock, ok, refused, renderLife, t } from './life.test-helpers';
@@ -193,5 +194,55 @@ describe('LifeLogsSection', () => {
     expect(screen.getByRole('alertdialog')).toHaveTextContent('The log is deleted for good.');
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(life.deleteLog).toHaveBeenCalledWith(5));
+  });
+
+  it('suggests tags for a log item with Auto Tag, shows refusals, and hides Auto Tag when AI is off', async () => {
+    const user = userEvent.setup();
+    life.fetchTagUsage.mockResolvedValue([{ tag: 'travel', count: 3 }, { tag: 'food', count: 1 }]);
+    life.suggestTags
+      .mockResolvedValueOnce({ data: ['travel', 'portugal'], refusal: null })
+      .mockResolvedValueOnce({ data: null, refusal: 'apiError_DIARY_AI_OFF' });
+    life.createItem.mockResolvedValue(ok(item({ id: 123, title: 'Faro', tags: ['travel', 'portugal'] })));
+    const { unmount } = renderLife(<LifeLogsSection diaryId={7} areaId={1} language="en" onReport={vi.fn()} theme="dark" t={t} />, '/life/1');
+
+    await user.click(await screen.findByRole('button', { name: 'Add an item' }));
+    const form = screen.getByRole('group', { name: 'Add to Trips' });
+    const autoTag = within(form).getByRole('button', { name: 'Auto Tag' });
+    expect(autoTag).toBeDisabled();
+    await user.type(within(form).getByLabelText('Title'), 'Faro');
+    await user.type(within(form).getByLabelText('Country'), 'Portugal');
+    expect(autoTag).toBeEnabled();
+    await user.click(autoTag);
+
+    await waitFor(() => expect(life.suggestTags).toHaveBeenCalledWith(
+      'Trips: Faro\nCountry: Portugal',
+      ['travel', 'food'],
+      5,
+      7,
+    ));
+    expect(await within(form).findByText('2 suggested tags added.')).toBeInTheDocument();
+    await user.click(within(form).getByRole('button', { name: 'Add the item' }));
+    await waitFor(() => expect(life.createItem).toHaveBeenCalledWith(4, expect.objectContaining({
+      title: 'Faro',
+      tags: ['travel', 'portugal'],
+    })));
+
+    // Refusals show in the form's alert
+    await user.click(screen.getByRole('button', { name: 'Add an item' }));
+    const secondForm = screen.getByRole('group', { name: 'Add to Trips' });
+    await user.type(within(secondForm).getByLabelText('Title'), 'Coimbra');
+    await user.click(within(secondForm).getByRole('button', { name: 'Auto Tag' }));
+    expect(await within(secondForm).findByRole('alert')).toHaveTextContent(t('apiError_DIARY_AI_OFF'));
+    unmount();
+
+    // Hidden when the AI feature flag is off
+    renderLife(
+      <FeatureFlagsContext.Provider value={{ ai: false }}>
+        <LifeLogsSection diaryId={null} areaId={1} language="en" onReport={vi.fn()} theme="dark" t={t} />
+      </FeatureFlagsContext.Provider>,
+      '/life/1',
+    );
+    await user.click(await screen.findByRole('button', { name: 'Add an item' }));
+    expect(screen.queryByRole('button', { name: 'Auto Tag' })).not.toBeInTheDocument();
   });
 });

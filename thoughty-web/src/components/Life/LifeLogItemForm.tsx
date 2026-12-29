@@ -1,9 +1,14 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 
-import type { LifeLog, LifeLogField, LifeLogItem, LifeLogItemDraft, LifeLogItemStatus, LifeLogRepeat } from '../../services/api';
+import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
+import { createAiService, type LifeLog, type LifeLogField, type LifeLogItem, type LifeLogItemDraft, type LifeLogItemStatus, type LifeLogRepeat } from '../../services/api';
 import type { TranslationFunction } from '../../types';
+import { pluralPhrase } from '../../utils/pluralPhrase';
+import { resolveLanguage } from '../../utils/language';
+import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 import TagPicker from '../TagPicker/TagPicker';
 import { lifeWords, LIFE_TEXT_MAX_LENGTH } from './lifeCells';
+import { logItemAutoTagText, mergeSuggestedLogTags } from './lifeLogAutoTag';
 import { LOG_ITEM_TITLE_MAX_LENGTH } from './lifeLogFieldDraft';
 import { fieldInputText, LIFE_LOG_REPEAT_KEYS, LIFE_LOG_STATUSES, LIFE_LOG_STATUS_KEYS, parseFieldInput, valueOf } from './lifeLogs';
 import { lifeNumberFormat } from './lifeValues';
@@ -11,6 +16,8 @@ import { useWriterTags } from './useWriterTags';
 
 interface LifeLogItemFormProps {
   readonly log: LifeLog;
+  /** The area's linked diary, if any, so AI tagging respects that diary's AI privacy setting. */
+  readonly diaryId?: number | null;
   /** The item being edited; undefined to add one. */
   readonly item?: LifeLogItem;
   /** The status a new item starts with: a wish when the list shows the wishlist. */
@@ -32,9 +39,12 @@ type ProblemAt = 'title' | 'dates' | 'repeat' | number;
  * field for each of the log's fields, typed as the field asks (a list for a choice or yes or no, a day, a link, words or
  * a number), checked before it is sent. A repeating item gets a copy on each day it falls on, added by the server.
  */
-function LifeLogItemForm({ log, item, initialStatus = 'done', language, onSubmit, onCancel, theme = 'dark', t }: LifeLogItemFormProps) {
+function LifeLogItemForm({ log, diaryId = null, item, initialStatus = 'done', language, onSubmit, onCancel, theme = 'dark', t }: LifeLogItemFormProps) {
   const format = lifeNumberFormat(language);
+  const resolvedLanguage = resolveLanguage(language);
   const words = lifeWords(t);
+  const aiEnabled = useFeatureFlag('ai');
+  const aiService = useAuthenticatedService(createAiService);
   const [title, setTitle] = useState(item?.title ?? '');
   const [status, setStatus] = useState<LifeLogItemStatus>(item?.status ?? initialStatus);
   const [days, setDays] = useState({ occurredOn: item?.occurredOn ?? '', endedOn: item?.endedOn ?? '' });
@@ -45,6 +55,8 @@ function LifeLogItemForm({ log, item, initialStatus = 'done', language, onSubmit
     Object.fromEntries(log.fields.map((field) => [field.id, item ? fieldInputText(valueOf(item, field.id), format) : ''])));
   const [problem, setProblem] = useState<{ at: ProblemAt | null; message: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [suggestingTags, setSuggestingTags] = useState(false);
+  const [tagStatus, setTagStatus] = useState('');
   const elements = useRef(new Map<ProblemAt, HTMLElement | null>());
   const id = useId();
   const errorId = `${id}-error`;
@@ -77,6 +89,27 @@ function LifeLogItemForm({ log, item, initialStatus = 'done', language, onSubmit
     const error = await onSubmit({ title: title.trim(), status, occurredOn: days.occurredOn || null, endedOn: days.endedOn || null, repeatEvery, repeatUntil, tags, values });
     setSaving(false);
     if (error) setProblem({ at: null, message: error });
+  };
+
+  const suggestItemTags = async () => {
+    const content = logItemAutoTagText(log, title, inputs, words);
+    if (!content) return;
+    setSuggestingTags(true);
+    setProblem(null);
+    setTagStatus('');
+    const answer = await aiService.suggestTags(content, writerTags, 5, diaryId);
+    setSuggestingTags(false);
+    if (!answer.data) {
+      setProblem({ at: null, message: t(answer.refusal ?? 'suggestTagsFailed') });
+      return;
+    }
+    const merged = mergeSuggestedLogTags(tags, answer.data);
+    if (merged.added > 0) {
+      setTags(merged.tags);
+      setTagStatus(pluralPhrase(t, 'lifeLogAutoTagAdded', merged.added, resolvedLanguage));
+    } else {
+      setTagStatus(t('lifeLogAutoTagNone'));
+    }
   };
 
   const input = (field: LifeLogField) => {
@@ -146,8 +179,23 @@ function LifeLogItemForm({ log, item, initialStatus = 'done', language, onSubmit
             </label>
           )}
           <div className="life-field life-field--wide">
-            <span>{t('lifeLogItemTags')}</span>
+            <div className="life-log-tags-header">
+              <span>{t('lifeLogItemTags')}</span>
+              {aiEnabled && (
+                <button
+                  type="button"
+                  className="life-button life-button--compact"
+                  disabled={suggestingTags || !title.trim()}
+                  title={t('autoTagDescription')}
+                  onClick={() => void suggestItemTags()}
+                >
+                  <span className="codicon codicon-sparkle" aria-hidden="true" />{' '}
+                  {suggestingTags ? t('suggestingTags') : t('suggestTags')}
+                </button>
+              )}
+            </div>
             <TagPicker availableTags={writerTags} selectedTags={tags} onChange={setTags} allowNew placeholder={t('lifeLogItemTagsPlaceholder')} theme={theme} t={t} />
+            {tagStatus && <p className="life-muted" role="status" aria-live="polite">{tagStatus}</p>}
           </div>
           {log.fields.map((field) => (
             <label key={field.id} className={`life-field${field.type === 'text' ? ' life-field--wide' : ''}`} htmlFor={`${id}-field-${field.id}`}>
