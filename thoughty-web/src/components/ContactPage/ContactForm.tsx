@@ -65,7 +65,7 @@ function ContactForm({ t }: Readonly<ContactFormProps>) {
   }
 
   return (
-    <form className="contact-panel contact-form" aria-labelledby="contact-form-title" aria-busy={sending} onSubmit={handleSubmit}>
+    <form className="public-panel public-form contact-panel contact-form" aria-labelledby="contact-form-title" aria-busy={sending} onSubmit={handleSubmit}>
       <h2 id="contact-form-title">{t('contactFormTitle')}</h2>
       <p>{t('contactFormIntro')}</p>
       {appeal && <p className="contact-appeal-note">{t('contactAppealNote')}</p>}
@@ -104,12 +104,12 @@ function ContactForm({ t }: Readonly<ContactFormProps>) {
         {sending ? t('contactSending') : t('contactSubmit')}
       </button>
       {error ? (
-        <p className="contact-error" role="alert">
+        <p className="public-alert-error contact-error" role="alert">
           {error}
         </p>
       ) : null}
       <output className="contact-status" aria-live="polite">
-        {sent ? <span className="contact-success">{t('contactSuccess')}</span> : null}
+        {sent ? <span className="public-alert-success contact-success">{t('contactSuccess')}</span> : null}
       </output>
     </form>
   );

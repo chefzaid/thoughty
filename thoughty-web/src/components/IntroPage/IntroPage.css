@@ -146,12 +146,12 @@
     line-height: 1.65;
 }
 
-.about-page {
+.public-page {
     min-height: 100vh;
     padding-bottom: 2rem;
 }
 
-.about-hero {
+.public-hero {
     min-height: 72vh;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(18rem, 30rem);
@@ -162,11 +162,11 @@
     padding: 5rem 0 3rem;
 }
 
-.about-copy {
+.public-copy {
     max-width: 46rem;
 }
 
-.about-copy h1 {
+.public-copy h1 {
     margin: 0;
     font-family: var(--pub-serif);
     font-size: clamp(3.8rem, 9vw, 6.7rem);
@@ -174,13 +174,110 @@
     letter-spacing: 0;
 }
 
-.about-copy p:not(.intro-eyebrow),
+.public-copy p:not(.intro-eyebrow),
 .about-story > p,
 .about-team > p {
     margin: 1.35rem 0 0;
     color: var(--pub-text);
     font-size: 1.08rem;
     line-height: 1.75;
+}
+
+.public-copy > .intro-btn {
+    margin-top: 2rem;
+}
+
+.public-panel {
+    display: grid;
+    gap: 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--pub-border);
+    background: var(--pub-surface);
+    padding: 1.4rem;
+    box-shadow: var(--pub-shadow);
+}
+
+.public-panel h2 {
+    margin: 0;
+    font-size: 1.45rem;
+    letter-spacing: 0;
+}
+
+.public-panel p {
+    margin: 0;
+    color: var(--pub-text);
+    line-height: 1.6;
+}
+
+.public-form {
+    justify-items: stretch;
+}
+
+.public-form label {
+    display: grid;
+    gap: 0.35rem;
+    color: var(--pub-text);
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+.public-form input,
+.public-form textarea {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid rgba(23, 33, 43, 0.16);
+    background: #ffffff;
+    color: #17212b;
+    padding: 0.75rem 0.85rem;
+    font: inherit;
+}
+
+.intro-page.dark .public-form input,
+.intro-page.dark .public-form textarea {
+    border-color: rgba(247, 245, 237, 0.18);
+    background: var(--pub-bg);
+    color: #f7f5ed;
+}
+
+.public-form textarea {
+    resize: vertical;
+}
+
+.public-form button:disabled {
+    cursor: default;
+    opacity: 0.75;
+}
+
+.public-alert-success,
+.public-alert-error {
+    display: block;
+    margin: 0;
+    border-radius: 8px;
+    padding: 0.85rem;
+    line-height: 1.45;
+    font-weight: 800;
+}
+
+.public-alert-success {
+    background: #d9e8da;
+    color: #1f4f3f;
+}
+
+.public-panel .public-alert-error,
+.public-alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.intro-page.dark .public-alert-success {
+    background: #214b3e;
+    color: #d9f7e8;
+}
+
+.intro-page.dark .public-panel .public-alert-error,
+.intro-page.dark .public-alert-error {
+    background: #492424;
+    color: #fecaca;
 }
 
 .about-note {
@@ -290,7 +387,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .about-hero {
+    .public-hero {
         grid-template-columns: 1fr;
         min-height: auto;
     }

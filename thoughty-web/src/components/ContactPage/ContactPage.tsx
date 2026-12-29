@@ -31,9 +31,9 @@ function ContactPage({ theme, t, onBackHome, onOpenFeedback }: Readonly<ContactP
 
   return (
     <div className={`intro-page ${isLight ? 'light' : 'dark'}`}>
-      <main className="contact-page">
-        <section className="contact-hero">
-          <div className="contact-copy">
+      <main className="public-page contact-page">
+        <section className="public-hero contact-hero">
+          <div className="public-copy contact-copy">
             <p className="intro-eyebrow">{t('contactEyebrow')}</p>
             <h1>{t('contactTitle')}</h1>
             <p>{t('contactSubtitle')}</p>
@@ -44,7 +44,7 @@ function ContactPage({ theme, t, onBackHome, onOpenFeedback }: Readonly<ContactP
 
           <div className="contact-side">
             <ContactForm t={t} />
-            <section className="contact-panel contact-ideas" aria-labelledby="contact-ideas-title">
+            <section className="public-panel contact-panel contact-ideas" aria-labelledby="contact-ideas-title">
               <p id="contact-ideas-title">{t('contactIdeasBody')}</p>
               <button type="button" className="intro-btn secondary" onClick={onOpenFeedback}>
                 {t('contactOpenFeedback')}

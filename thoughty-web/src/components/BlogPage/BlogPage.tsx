@@ -49,9 +49,9 @@ function BlogPage({ theme, t, onBackHome }: Readonly<BlogPageProps>) {
 
   return (
     <div className={`intro-page ${isLight ? 'light' : 'dark'}`}>
-      <main className="blog-page">
-        <section className="blog-hero">
-          <div className="blog-copy">
+      <main className="public-page blog-page">
+        <section className="public-hero blog-hero">
+          <div className="public-copy blog-copy">
             <p className="intro-eyebrow">{t('blogEyebrow')}</p>
             <h1>{t('blogTitle')}</h1>
             <p>{t('blogSubtitle')}</p>

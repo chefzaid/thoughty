@@ -155,9 +155,9 @@ function FeedbackPage({
 
   return (
     <div className={`intro-page ${isLight ? 'light' : 'dark'}`}>
-      <main className="feedback-page">
-        <section className="feedback-hero">
-          <div className="feedback-copy">
+      <main className="public-page feedback-page">
+        <section className="public-hero feedback-hero">
+          <div className="public-copy feedback-copy">
             <p className="intro-eyebrow">{t('feedbackEyebrow')}</p>
             <h1>{t('feedbackTitle')}</h1>
             <p>{t('feedbackSubtitle')}</p>
@@ -166,7 +166,7 @@ function FeedbackPage({
             </button>
           </div>
 
-          <form className="feedback-form" onSubmit={handleSubmit}>
+          <form className="public-panel public-form feedback-form" onSubmit={handleSubmit}>
             <h2>{t('feedbackFormTitle')}</h2>
             <label>
               <span>{t('feedbackTitleLabel')}</span>
@@ -185,12 +185,12 @@ function FeedbackPage({
               {isAuthenticated ? t('feedbackSubmit') : t('feedbackSignInToSubmit')}
             </button>
             {submitted ? (
-              <output className="feedback-success">
+              <output className="public-alert-success feedback-success">
                 {t('feedbackSuccess')}
               </output>
             ) : null}
             {actionError ? (
-              <p className="feedback-error" role="alert">
+              <p className="public-alert-error feedback-error" role="alert">
                 {actionError}
               </p>
             ) : null}

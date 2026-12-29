@@ -19,9 +19,9 @@ function AboutPage({ theme, t, onBackHome, onSignUp }: Readonly<AboutPageProps>)
 
   return (
     <div className={`intro-page ${isLight ? 'light' : 'dark'}`}>
-      <main className="about-page">
-        <section className="about-hero">
-          <div className="about-copy">
+      <main className="public-page about-page">
+        <section className="public-hero about-hero">
+          <div className="public-copy about-copy">
             <p className="intro-eyebrow">{t('aboutEyebrow')}</p>
             <h1>{t('aboutTitle')}</h1>
             <p>{t('aboutSubtitle')}</p>
