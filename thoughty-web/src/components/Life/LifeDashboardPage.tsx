@@ -195,11 +195,12 @@ function LifeDashboardPage({ theme = 'dark', language: rawLanguage, t }: LifePag
                 <LifeDashboardOrder dashboards={list} onReorder={(ids) => void actions.reorder(ids).then((outcome) => report(outcome, t('lifeDashboardsReordered')))} t={t} />
               </div>
             )}
-            {widgets.length === 0
+            {(editing ? widgets : widgets.filter((widget) => !context.hiddenWidgetIds.has(widget.id))).length === 0
               ? <p className="life-muted">{t('lifeDashboardNoWidgets')}</p>
               : (
                 <div className="life-dashboard-grid">
                   {widgets.map((widget, index) => {
+                    if (!editing && context.hiddenWidgetIds.has(widget.id)) return null;
                     const title = widgetTitle(widget, context.metrics, context.logs, t);
                     const changing = typeof form === 'object' && form !== null && form.widget === widget.id;
                     return (

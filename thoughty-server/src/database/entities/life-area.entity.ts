@@ -60,6 +60,10 @@ export class LifeArea {
   @Column({ name: 'score_weight', type: 'smallint', default: 1 })
   scoreWeight: number;
 
+  /** When true, the area is left off dashboards and the year in review; its values still follow the privacy blur. */
+  @Column({ type: 'boolean', default: false })
+  sensitive: boolean;
+
   /** When the writer archived it; null while it is tracked. */
   @Column({ name: 'archived_at', type: 'timestamptz', nullable: true })
   archivedAt: Date | null;

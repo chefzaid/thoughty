@@ -25,7 +25,8 @@ type Dated = 'startsOn' | 'endsOn' | 'eraId';
 type Linked = 'diaryId' | 'tags';
 /** How much an area or a metric counts in the scores (slice 13): 1 unless given. */
 type Weighted = 'scoreWeight';
-export type MockLifeArea = Omit<LifeArea, 'metricCount' | Dated | Linked | Weighted> & Partial<Pick<LifeArea, Dated | Linked | Weighted>>;
+type Sensitive = 'sensitive';
+export type MockLifeArea = Omit<LifeArea, 'metricCount' | Dated | Linked | Weighted | Sensitive> & Partial<Pick<LifeArea, Dated | Linked | Weighted | Sensitive>>;
 export type MockLifeSubArea = Schemas['LifeSubAreaResponseDto'];
 /** What a counter counts (slice 8): nothing unless given. */
 type Counted = 'counterTags' | 'counterPersonIds' | 'counterGroups';
@@ -77,7 +78,7 @@ export function createMockLifeState(options: MockLifeOptions = {}): MockLifeStat
   const none = { startsOn: null, endsOn: null, eraId: null };
   return {
     ...life,
-    areas: life.areas.map((area) => ({ ...none, diaryId: null, tags: [], scoreWeight: 1, ...area })),
+    areas: life.areas.map((area) => ({ ...none, diaryId: null, tags: [], scoreWeight: 1, sensitive: false, ...area })),
     metrics: life.metrics.map((metric) => ({
       ...none, scaleId: null, replacesMetricId: null, checkIn: true, counterTags: [], counterPersonIds: [], counterGroups: [], formula: null, rollup: null, logId: null, logFieldId: null,
       target: null, habit: false, plannedDays: [], scoreWeight: 1, ...metric,
@@ -94,7 +95,7 @@ const byPosition = <T extends { position: number; id: number }>(items: readonly 
 const sameName = (left: string, right: string) => left.toLowerCase() === right.toLowerCase();
 
 function areaOf(life: MockLifeState, area: MockLifeArea): LifeArea {
-  return { startsOn: null, endsOn: null, eraId: null, diaryId: null, tags: [], scoreWeight: 1, ...area, metricCount: life.metrics.filter((metric) => metric.areaId === area.id && !metric.archived).length };
+  return { startsOn: null, endsOn: null, eraId: null, diaryId: null, tags: [], scoreWeight: 1, sensitive: false, ...area, metricCount: life.metrics.filter((metric) => metric.areaId === area.id && !metric.archived).length };
 }
 
 function metricOf(life: MockLifeState, metric: MockLifeMetric): LifeMetric {
@@ -142,7 +143,7 @@ const areaRoutes: [string, RegExp, Handler][] = [
     const area: MockLifeArea = {
       id: nextId(life.areas), name: draft.name.trim(), icon: clean(draft.icon), color: clean(draft.color)?.toUpperCase() ?? null,
       description: clean(draft.description), position: Math.max(-1, ...life.areas.map((item) => item.position)) + 1, ...dates,
-      diaryId: draft.diaryId ?? null, tags: mockAreaTags(draft.tags), scoreWeight: draft.scoreWeight ?? 1, archived: false, createdAt: now, updatedAt: now,
+      diaryId: draft.diaryId ?? null, tags: mockAreaTags(draft.tags), scoreWeight: draft.scoreWeight ?? 1, sensitive: draft.sensitive ?? false, archived: false, createdAt: now, updatedAt: now,
     };
     life.areas.push(area);
     await fulfillJson(route, areaOf(life, area), { status: 201 });
@@ -174,6 +175,7 @@ const areaItemRoutes: [string, RegExp, (context: RouteContext, area: MockLifeAre
       ...(changes.diaryId === undefined ? {} : { diaryId: changes.diaryId }),
       ...(changes.tags === undefined ? {} : { tags: mockAreaTags(changes.tags) }),
       ...(changes.scoreWeight === undefined ? {} : { scoreWeight: changes.scoreWeight }),
+      ...(changes.sensitive === undefined ? {} : { sensitive: changes.sensitive }),
       updatedAt: new Date().toISOString(),
     });
     await fulfillJson(route, areaOf(state.life, area));

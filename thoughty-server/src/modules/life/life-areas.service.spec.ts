@@ -77,8 +77,13 @@ describe('LifeAreasService', () => {
   it('adds an area last, under the writer’s lock, up to the limit', async () => {
     const created = await service.create(7, { name: 'Health' });
 
-    expect(created).toMatchObject({ name: 'Health', icon: null, position: 2, archived: false, metricCount: 0 });
+    expect(created).toMatchObject({ name: 'Health', icon: null, position: 2, sensitive: false, archived: false, metricCount: 0 });
     expect(areas.manager.query).toHaveBeenCalledWith('SELECT pg_advisory_xact_lock(hashtext($1), $2)', ['life_areas', 7]);
+
+    const sensitive = await service.create(7, { name: 'Finances', sensitive: true });
+    expect(sensitive).toMatchObject({ name: 'Finances', sensitive: true });
+    areas.repository.findOne.mockResolvedValueOnce(healthArea({ sensitive: true }));
+    await expect(service.update(7, 3, { sensitive: false })).resolves.toMatchObject({ sensitive: false });
 
     areas.repository.count.mockResolvedValue(LIFE_AREA_LIMIT);
     await expectApiError(service.create(7, { name: 'More' }), BadRequestException, 'LIFE_AREA_LIMIT_REACHED');

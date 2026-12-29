@@ -193,7 +193,7 @@ function mockCheckIn({ state }: RouteContext, today: string): Schemas['LifeCheck
     valueCount: state.life.values.filter((value) => value.metricId === metric.id).length, replacedByMetricId: null,
   });
   return {
-    areas: areas.map((area) => ({ startsOn: null, endsOn: null, eraId: null, diaryId: null, tags: [], scoreWeight: 1, ...area, metricCount: 0 })),
+    areas: areas.map((area) => ({ startsOn: null, endsOn: null, eraId: null, diaryId: null, tags: [], scoreWeight: 1, sensitive: false, ...area, metricCount: 0 })),
     metrics: metrics.map(detail),
     values: state.life.values.filter((value) => ids.has(value.metricId) && value.period.slice(0, 4) >= since).map((value) => ({ ...value, counted: false })),
     links: linksOf(state, ids).filter((link) => (link.period ?? '').slice(0, 4) >= since),

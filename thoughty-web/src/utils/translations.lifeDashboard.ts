@@ -73,6 +73,7 @@ export type LifeDashboardTranslationKey =
   | 'lifeWidgetRemoveNamed'
   | 'lifeWidgetLimit'
   | 'lifeWidgetGone'
+  | 'lifeWidgetSensitiveHidden'
   | 'lifeWidget_wheel'
   | 'lifeWidget_goals'
   | 'lifeWidget_habits'
@@ -170,6 +171,7 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetRemoveNamed: 'Take {name} off the dashboard',
     lifeWidgetLimit: 'A dashboard holds {limit} widgets. Take one off to add another.',
     lifeWidgetGone: 'What this widget showed is no longer there.',
+    lifeWidgetSensitiveHidden: 'Hidden on dashboards because its area is marked sensitive.',
     lifeWidget_wheel: 'Wheel of life',
     lifeWidget_goals: 'Goals',
     lifeWidget_habits: 'Habits',
@@ -266,6 +268,7 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetRemoveNamed: 'Retirer {name} du tableau de bord',
     lifeWidgetLimit: 'Un tableau de bord contient {limit} widgets. Retirez-en un pour en ajouter un autre.',
     lifeWidgetGone: 'Ce que montrait ce widget n’existe plus.',
+    lifeWidgetSensitiveHidden: 'Masqué sur les tableaux de bord car son domaine est marqué comme sensible.',
     lifeWidget_wheel: 'Roue de la vie',
     lifeWidget_goals: 'Objectifs',
     lifeWidget_habits: 'Habitudes',
@@ -362,6 +365,7 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetRemoveNamed: 'Quitar {name} del panel',
     lifeWidgetLimit: 'Un panel tiene {limit} widgets. Quita uno para añadir otro.',
     lifeWidgetGone: 'Lo que mostraba este widget ya no existe.',
+    lifeWidgetSensitiveHidden: 'Oculto en los paneles porque su ámbito está marcado como sensible.',
     lifeWidget_wheel: 'Rueda de la vida',
     lifeWidget_goals: 'Objetivos',
     lifeWidget_habits: 'Hábitos',

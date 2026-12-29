@@ -10,7 +10,7 @@ import { useQuietMode } from '../QuietMode/quietMode';
 import { lifeWords } from './lifeCells';
 import { lifeLoaded } from './lifeQueryUtils';
 import type { LifeWidgetContext } from './lifeWidgetContext';
-import { widgetAreaIds } from './lifeWidgets';
+import { widgetAreaIds, showsMetric } from './lifeWidgets';
 import { useLifeAreas, useLifeInputs } from './useLife';
 import { useLifeAreasValues } from './useLifeAreasValues';
 import { useJournalStats } from './useLifeDashboards';
@@ -35,17 +35,56 @@ export function useLifeWidgetContext(
   const logService = useAuthenticatedService(createLifeLogService);
   const areas = useLifeAreas();
   const inputs = useLifeInputs();
-  const metrics = useMemo<readonly LifeMetric[]>(() => inputs.data?.metrics ?? [], [inputs.data]);
-  const kinds = new Set(widgets.map((widget) => widget.kind));
-  const areaIds = useMemo(() => widgetAreaIds(widgets, metrics), [metrics, widgets]);
-  const values = useLifeAreasValues(areaIds, today);
-  const scores = useLifeScoreData(kinds.has('scores') || kinds.has('wheel'));
+  const areasReady = areas.isSuccess;
+  const allAreas = useMemo(() => areas.data?.areas ?? [], [areas.data]);
+  const sensitiveAreaIds = useMemo(() => new Set(allAreas.filter((area) => area.sensitive).map((area) => area.id)), [allAreas]);
+  const visibleAreas = useMemo(() => allAreas.filter((area) => !area.sensitive), [allAreas]);
+  const allMetrics = useMemo<readonly LifeMetric[]>(() => inputs.data?.metrics ?? [], [inputs.data]);
+  const metrics = useMemo<readonly LifeMetric[]>(() => allMetrics.filter((metric) => !sensitiveAreaIds.has(metric.areaId)), [allMetrics, sensitiveAreaIds]);
+  const allLogs = useMemo(() => inputs.data?.logs ?? [], [inputs.data]);
+  const logs = useMemo(() => allLogs.filter((log) => !sensitiveAreaIds.has(log.areaId)), [allLogs, sensitiveAreaIds]);
+  const hiddenWidgetIds = useMemo(() => {
+    const hidden = new Set<number>();
+    for (const widget of widgets) {
+      if (showsMetric(widget.kind) && widget.metricId !== null) {
+        const metric = allMetrics.find((each) => each.id === widget.metricId);
+        if (metric && sensitiveAreaIds.has(metric.areaId)) hidden.add(widget.id);
+      } else if (widget.kind === 'log' && widget.logId !== null) {
+        const log = allLogs.find((each) => each.id === widget.logId);
+        if (log && sensitiveAreaIds.has(log.areaId)) hidden.add(widget.id);
+      }
+    }
+    return hidden;
+  }, [allLogs, allMetrics, sensitiveAreaIds, widgets]);
+  const visibleWidgets = useMemo(() => widgets.filter((widget) => !hiddenWidgetIds.has(widget.id)), [hiddenWidgetIds, widgets]);
+  const kinds = new Set(visibleWidgets.map((widget) => widget.kind));
+  const areaIds = useMemo(() => widgetAreaIds(visibleWidgets, metrics), [metrics, visibleWidgets]);
+  const values = useLifeAreasValues(areaIds, today, areasReady);
+  const scores = useLifeScoreData(areasReady && (kinds.has('scores') || kinds.has('wheel')), { excludeSensitive: true });
   const goals = useLifeGoals(kinds.has('goals'));
-  const goalsData = useLifeGoalsData(goals.data?.goals, today, kinds.has('goals'));
+  const visibleGoals = useMemo(() => goals.data?.goals.filter((goal) => {
+    if (goal.metricId !== null) {
+      const metric = allMetrics.find((each) => each.id === goal.metricId);
+      if (metric && sensitiveAreaIds.has(metric.areaId)) return false;
+    }
+    if (goal.logId !== null) {
+      const log = allLogs.find((each) => each.id === goal.logId);
+      if (log && sensitiveAreaIds.has(log.areaId)) return false;
+    }
+    return true;
+  }), [allLogs, allMetrics, goals.data, sensitiveAreaIds]);
+  const goalsData = useLifeGoalsData(visibleGoals, today, areasReady && kinds.has('goals'), sensitiveAreaIds);
   const stats = useJournalStats(kinds.has('activity') || kinds.has('moods') || kinds.has('tags'));
   const events = useLifeEvents(kinds.has('events') || kinds.has('metric'));
+  const visibleEvents = useMemo(
+    () => events.data?.events.filter((event) => event.areaId === null || !sensitiveAreaIds.has(event.areaId)),
+    [events.data, sensitiveAreaIds],
+  );
   const { eras } = useLifeEraList(kinds.has('metric'));
-  const logIds = useMemo(() => [...new Set(widgets.flatMap((widget) => (widget.kind === 'log' && widget.logId !== null ? [widget.logId] : [])))], [widgets]);
+  const logIds = useMemo(
+    () => (areasReady ? [...new Set(visibleWidgets.flatMap((widget) => (widget.kind === 'log' && widget.logId !== null ? [widget.logId] : [])))] : []),
+    [areasReady, visibleWidgets],
+  );
   const itemLists = useQueries({
     queries: logIds.map((logId) => ({
       queryKey: ['life', 'logItems', logId] as const,
@@ -60,16 +99,17 @@ export function useLifeWidgetContext(
   const words = useMemo(() => lifeWords(t), [t]);
 
   return {
-    areas: areas.data?.areas ?? [],
+    areas: visibleAreas,
     metrics,
-    logs: inputs.data?.logs ?? [],
+    logs,
+    hiddenWidgetIds,
     values: values.values,
     valuesReady: values.ready,
     scores,
     items,
-    goals: goals.data?.goals,
+    goals: visibleGoals,
     goalsData,
-    events: events.data?.events,
+    events: visibleEvents,
     eras,
     stats: stats.data,
     statsFailed: stats.isError,

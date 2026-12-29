@@ -40,7 +40,7 @@ describe('collectLifeErpForDownload', () => {
     expect(runner.query.mock.calls[0][0]).toContain("'formula', m.formula");
     expect(runner.query.mock.calls[0][0]).toContain("'rollup', m.rollup, 'logId', m.log_id, 'logFieldId', m.log_field_id");
     expect(runner.query.mock.calls[0][0]).toContain("'target', m.target, 'habit', m.habit, 'plannedDays', m.planned_days, 'scoreWeight', m.score_weight");
-    expect(runner.query.mock.calls[0][0]).toContain('a.score_weight AS "scoreWeight"');
+    expect(runner.query.mock.calls[0][0]).toContain('a.score_weight AS "scoreWeight", a.sensitive');
 
     await expect(collectLifeCheckInReflectionsForDownload(runner, 7)).resolves.toEqual([]);
     const [sql, parameters] = runner.query.mock.calls[1] as [string, unknown[]];

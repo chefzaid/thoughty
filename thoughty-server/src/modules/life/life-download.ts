@@ -24,13 +24,14 @@ interface DownloadQueryRunner {
  * a log and a field of this download) and only the values typed by hand in its `values` (the fed ones come from the log).
  * Since slice 12, a metric carries its `target`, whether it is a `habit`, and the days of the week its typical week plans
  * it on (`plannedDays`, 1 for Monday to 7 for Sunday). Since slice 13, areas and metrics carry how much they count in
- * the life score and their area's score (`scoreWeight`, 0 to 10).
+ * the life score and their area's score (`scoreWeight`, 0 to 10), and an area whether it is marked `sensitive`
+ * (left off dashboards and the year in review).
  */
 export async function collectLifeErpForDownload(runner: DownloadQueryRunner, userId: number) {
   return (await runner.query(
     `SELECT a.id, a.name, a.icon, a.color, a.description, a.position, a.archived_at AS "archivedAt",
             to_char(a.starts_on, 'YYYY-MM-DD') AS "startsOn", to_char(a.ends_on, 'YYYY-MM-DD') AS "endsOn", a.era_id AS "eraId",
-            a.diary_id AS "diaryId", a.tags, a.score_weight AS "scoreWeight", a.created_at AS "createdAt", a.updated_at AS "updatedAt",
+            a.diary_id AS "diaryId", a.tags, a.score_weight AS "scoreWeight", a.sensitive, a.created_at AS "createdAt", a.updated_at AS "updatedAt",
             (SELECT COALESCE(json_agg(json_build_object('id', s.id, 'name', s.name, 'position', s.position, 'createdAt', s.created_at)
                                       ORDER BY s.position, s.id), '[]'::json)
                FROM life_sub_areas s WHERE s.area_id = a.id) AS "subAreas",

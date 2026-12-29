@@ -30,7 +30,10 @@ function LifeAreaCard({ area, language, handle, onEdit, onArchive, onDelete, t }
       <div className="life-card-text">
         <Link className="life-card-name" to={getLifeAreaPath(area.id)}>{area.name}</Link>
         {area.description && <p className="life-card-description privacy-text">{area.description}</p>}
-        <p className="life-muted">{pluralPhrase(t, 'lifeMetricCount', area.metricCount, language)}</p>
+        <p className="life-muted">
+          {pluralPhrase(t, 'lifeMetricCount', area.metricCount, language)}
+          {area.sensitive ? ` · ${t('lifeAreaSensitiveBadge')}` : ''}
+        </p>
         {dates && <p className="life-muted">{dates}</p>}
       </div>
       <div className="life-card-actions">

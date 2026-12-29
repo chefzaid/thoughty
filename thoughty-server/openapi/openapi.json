@@ -107,279 +107,6 @@
         ]
       }
     },
-    "/api/auth/two-factor/verify": {
-      "post": {
-        "operationId": "AuthController_verifyTwoFactor",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TwoFactorCodeDto"
-              },
-              "example": {
-                "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
-                "code": "123456"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Login completed. Sets the httpOnly `thoughty_refresh_token` refresh token cookie (path /api/auth).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthResponseDto"
-                },
-                "example": {
-                  "user": {
-                    "id": 1,
-                    "email": "writer@example.com",
-                    "username": "writer",
-                    "authProvider": "local",
-                    "emailVerified": true,
-                    "emailMissing": true,
-                    "pendingEmail": "writer@example.com",
-                    "twoFactorEnabled": true,
-                    "isNewUser": true
-                  },
-                  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Invalid, expired, or already-used challenge",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 401,
-                  "message": "Invalid, expired, or already-used challenge",
-                  "error": "Unauthorized",
-                  "code": "UNAUTHORIZED"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Verify an email code and finish password login",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/auth/two-factor/resend": {
-      "post": {
-        "operationId": "AuthController_resendTwoFactor",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TwoFactorResendDto"
-              },
-              "example": {
-                "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Replacement single-use challenge",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TwoFactorChallengeResponseDto"
-                },
-                "example": {
-                  "twoFactorRequired": true,
-                  "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
-                  "expiresInSeconds": 600
-                }
-              }
-            }
-          }
-        },
-        "summary": "Replace an active challenge and send a new email code",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/auth/two-factor/status": {
-      "get": {
-        "operationId": "AuthController_twoFactorStatus",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Current two-factor status",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TwoFactorStatusResponseDto"
-                },
-                "example": {
-                  "enabled": true,
-                  "available": true,
-                  "emailVerified": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Get two-factor availability and current status",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/auth/two-factor/setup": {
-      "post": {
-        "operationId": "AuthController_setupTwoFactor",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": "Single-use setup challenge",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TwoFactorChallengeResponseDto"
-                },
-                "example": {
-                  "twoFactorRequired": true,
-                  "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
-                  "expiresInSeconds": 600
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Email a code to start enabling two-factor authentication",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/auth/two-factor/enable": {
-      "post": {
-        "operationId": "AuthController_enableTwoFactor",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TwoFactorCodeDto"
-              },
-              "example": {
-                "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
-                "code": "123456"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Two-factor authentication enabled",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto"
-                },
-                "example": {
-                  "success": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Confirm the setup code and enable two-factor authentication",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/auth/two-factor/disable": {
-      "post": {
-        "operationId": "AuthController_disableTwoFactor",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DisableTwoFactorDto"
-              },
-              "example": {
-                "password": "Password123!"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Two-factor authentication disabled",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto"
-                },
-                "example": {
-                  "success": true
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Invalid password",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 401,
-                  "message": "Invalid password",
-                  "error": "Unauthorized",
-                  "code": "UNAUTHORIZED"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Disable two-factor authentication after password confirmation",
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
     "/api/auth/oauth": {
       "post": {
         "description": "The optional `language` and `theme` are the visitor’s, for an account this sign-in creates; an existing account keeps its own.",
@@ -1465,6 +1192,279 @@
         ]
       }
     },
+    "/api/auth/two-factor/verify": {
+      "post": {
+        "operationId": "AuthController_verifyTwoFactor",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoFactorCodeDto"
+              },
+              "example": {
+                "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+                "code": "123456"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login completed. Sets the httpOnly `thoughty_refresh_token` refresh token cookie (path /api/auth).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                },
+                "example": {
+                  "user": {
+                    "id": 1,
+                    "email": "writer@example.com",
+                    "username": "writer",
+                    "authProvider": "local",
+                    "emailVerified": true,
+                    "emailMissing": true,
+                    "pendingEmail": "writer@example.com",
+                    "twoFactorEnabled": true,
+                    "isNewUser": true
+                  },
+                  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid, expired, or already-used challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 401,
+                  "message": "Invalid, expired, or already-used challenge",
+                  "error": "Unauthorized",
+                  "code": "UNAUTHORIZED"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Verify an email code and finish password login",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/auth/two-factor/resend": {
+      "post": {
+        "operationId": "AuthController_resendTwoFactor",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoFactorResendDto"
+              },
+              "example": {
+                "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Replacement single-use challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorChallengeResponseDto"
+                },
+                "example": {
+                  "twoFactorRequired": true,
+                  "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+                  "expiresInSeconds": 600
+                }
+              }
+            }
+          }
+        },
+        "summary": "Replace an active challenge and send a new email code",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/auth/two-factor/status": {
+      "get": {
+        "operationId": "AuthController_twoFactorStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current two-factor status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorStatusResponseDto"
+                },
+                "example": {
+                  "enabled": true,
+                  "available": true,
+                  "emailVerified": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get two-factor availability and current status",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/auth/two-factor/setup": {
+      "post": {
+        "operationId": "AuthController_setupTwoFactor",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Single-use setup challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorChallengeResponseDto"
+                },
+                "example": {
+                  "twoFactorRequired": true,
+                  "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+                  "expiresInSeconds": 600
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Email a code to start enabling two-factor authentication",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/auth/two-factor/enable": {
+      "post": {
+        "operationId": "AuthController_enableTwoFactor",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoFactorCodeDto"
+              },
+              "example": {
+                "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+                "code": "123456"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Two-factor authentication enabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirm the setup code and enable two-factor authentication",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/auth/two-factor/disable": {
+      "post": {
+        "operationId": "AuthController_disableTwoFactor",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisableTwoFactorDto"
+              },
+              "example": {
+                "password": "Password123!"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Two-factor authentication disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 401,
+                  "message": "Invalid password",
+                  "error": "Unauthorized",
+                  "code": "UNAUTHORIZED"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Disable two-factor authentication after password confirmation",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
     "/api/auth/register": {
       "post": {
         "description": "Where the server can send email, no account is created yet: every address gets the same `202` answer, a new one an email with a single-use link to `POST /api/auth/register/complete` and one that already has an account a notice to sign in instead. Only outside production and without a mail server is the account created and signed in at once (`201`). The optional `language` and `theme` are those the visitor reads the pages in: the email is written in that language, and the account starts with both (English and dark without them).",
@@ -1777,432 +1777,6 @@
         ]
       }
     },
-    "/api/entries": {
-      "get": {
-        "description": "Reads the list a batch at a time for infinite scroll: from the start, `after` the `nextCursor` of the batch before, `before` the `prevCursor` of the batch after, or `around` an entry, to open the list at it.",
-        "operationId": "EntriesController_getEntries",
-        "parameters": [
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "description": "Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
-            "schema": {
-              "maxLength": 500,
-              "example": "\"morning run\" -rain OR swim",
-              "type": "string"
-            }
-          },
-          {
-            "name": "ids",
-            "required": false,
-            "in": "query",
-            "description": "Comma-separated entry IDs to include, in relevance order",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "tags",
-            "required": false,
-            "in": "query",
-            "description": "Comma-separated list of tags to filter by",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "visibility",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "public",
-                "private",
-                "selected"
-              ]
-            }
-          },
-          {
-            "name": "favorites",
-            "required": false,
-            "in": "query",
-            "description": "Filter by favorites only",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "archiveStatus",
-            "required": false,
-            "in": "query",
-            "description": "Filter by archive state",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "all",
-                "active",
-                "archived"
-              ]
-            }
-          },
-          {
-            "name": "mood",
-            "required": false,
-            "in": "query",
-            "description": "Filter by recorded mood: one or more levels from 1 (very low) to 5 (very good), comma-separated; \"any\" for entries with a mood, or \"none\" for entries without one",
-            "schema": {
-              "example": "4,5",
-              "type": "string"
-            }
-          },
-          {
-            "name": "diaryId",
-            "required": false,
-            "in": "query",
-            "description": "Diary ID",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "eraId",
-            "required": false,
-            "in": "query",
-            "description": "Life era ID: only entries dated within the era (from its start to its end, with no end while it is ongoing)",
-            "schema": {
-              "example": 3,
-              "type": "number"
-            }
-          },
-          {
-            "name": "personId",
-            "required": false,
-            "in": "query",
-            "description": "Person ID: only entries that mention the person",
-            "schema": {
-              "example": 12,
-              "type": "number"
-            }
-          },
-          {
-            "name": "sort",
-            "required": false,
-            "in": "query",
-            "description": "Order of search results: best match first, or by date as without a search",
-            "schema": {
-              "default": "relevance",
-              "type": "string",
-              "enum": [
-                "relevance",
-                "date"
-              ]
-            }
-          },
-          {
-            "name": "date",
-            "required": false,
-            "in": "query",
-            "description": "Filter by date (YYYY-MM-DD)",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "Entries in the batch",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 10,
-              "type": "number"
-            }
-          },
-          {
-            "name": "after",
-            "required": false,
-            "in": "query",
-            "description": "The `nextCursor` of the batch before: this batch starts right after its last entry, even when entries were written or deleted meanwhile. Only one of `after`, `from`, `before` and `around`",
-            "schema": {
-              "example": "1_2026-10-21__1_42",
-              "type": "string"
-            }
-          },
-          {
-            "name": "from",
-            "required": false,
-            "in": "query",
-            "description": "The `prevCursor` of a batch: the batch starts at its first entry, included, to read that batch again (one opened `around` an entry, say) with the entries it holds now",
-            "schema": {
-              "example": "1_2026-10-25_08:30_2_57",
-              "type": "string"
-            }
-          },
-          {
-            "name": "before",
-            "required": false,
-            "in": "query",
-            "description": "The `prevCursor` of the batch after: this batch holds the entries right before its first entry, in list order",
-            "schema": {
-              "example": "1_2026-10-25_08:30_2_57",
-              "type": "string"
-            }
-          },
-          {
-            "name": "around",
-            "required": false,
-            "in": "query",
-            "description": "An entry ID: the batch holds that entry with the entries listed just before and after it (half the batch each way, more of one when the other ends sooner), to open the list at an entry. 404 `ENTRY_NOT_FOUND` when the filters leave it out",
-            "schema": {
-              "example": 42,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A batch of entries",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EntriesListResponseDto"
-                },
-                "example": {
-                  "entries": [
-                    {
-                      "id": 1,
-                      "user_id": 1,
-                      "diary_id": 1,
-                      "date": "2026-06-24",
-                      "index": 1,
-                      "title": "Morning walk by the river",
-                      "time_of_day": "08:30",
-                      "mood": 4,
-                      "feelings": [
-                        "calm",
-                        "grateful"
-                      ],
-                      "location": {
-                        "name": "Jardin du Luxembourg, Paris",
-                        "latitude": 48.8462,
-                        "longitude": 2.3372
-                      },
-                      "tags": [
-                        "reflection"
-                      ],
-                      "content": "Today I wrote a thoughtful journal entry about focus and calm.",
-                      "format": "plain",
-                      "visibility": "private",
-                      "is_favorite": true,
-                      "is_archived": true,
-                      "is_pinned": true,
-                      "diary_name": "Daily Journal",
-                      "diary_icon": "journal",
-                      "diary_color": "#2A9D8F",
-                      "attachments": [
-                        {
-                          "id": 1,
-                          "original_filename": "Daily Journal",
-                          "stored_filename": "Daily Journal",
-                          "mimetype": "example",
-                          "size": 1,
-                          "poster_filename": "Daily Journal",
-                          "transcript": "example",
-                          "transcribed_at": "2026-06-24T10:00:00.000Z"
-                        }
-                      ],
-                      "created_at": "2026-06-24T10:00:00.000Z",
-                      "sealed_until": null,
-                      "reread_on": null,
-                      "is_locked": false,
-                      "diary_locked": false,
-                      "withheld": false,
-                      "search_matches": [
-                        "morning run",
-                        "swimming"
-                      ],
-                      "author": {
-                        "id": 2,
-                        "username": "maya",
-                        "avatarUrl": null,
-                        "you": false,
-                        "formerMember": false
-                      },
-                      "also_in": [
-                        4,
-                        7
-                      ],
-                      "linked": true
-                    }
-                  ],
-                  "total": 340,
-                  "offset": 40,
-                  "nextCursor": "1_2026-10-21__1_42",
-                  "prevCursor": "1_2026-10-25_08:30_2_57",
-                  "allTags": [
-                    "reflection"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "A filter or cursor is invalid, or `after`, `before` and `around` are combined",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 400,
-                  "message": "A filter or cursor is invalid, or `after`, `before` and `around` are combined",
-                  "error": "Bad Request",
-                  "code": "VALIDATION_FAILED"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "ENTRY_NOT_FOUND: the filters leave out the entry `around` names",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "ENTRY_NOT_FOUND: the filters leave out the entry `around` names",
-                  "error": "Not Found",
-                  "code": "NOT_FOUND"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "A batch of the journal list, with its filters",
-        "tags": [
-          "Entries"
-        ]
-      },
-      "post": {
-        "operationId": "EntriesController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateEntryDto"
-              },
-              "example": {
-                "title": "Morning walk by the river",
-                "timeOfDay": "08:30",
-                "mood": 4,
-                "feelings": [
-                  "calm",
-                  "grateful"
-                ],
-                "location": {
-                  "name": "Jardin du Luxembourg, Paris",
-                  "latitude": 48.8462,
-                  "longitude": 2.3372
-                },
-                "text": "example",
-                "tags": [
-                  "reflection"
-                ],
-                "date": "2026-06-24",
-                "visibility": "private",
-                "audience": {
-                  "readerIds": [
-                    7,
-                    12
-                  ],
-                  "listIds": [
-                    3
-                  ]
-                },
-                "diaryId": 1,
-                "alsoInDiaryIds": [
-                  4
-                ],
-                "format": "plain",
-                "seal": {
-                  "opensOn": "2031-10-27",
-                  "openHour": 9,
-                  "timeZone": "Europe/Paris"
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Entry created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreateEntryResponseDto"
-                },
-                "example": {
-                  "success": true,
-                  "entryId": 1
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "PUBLIC_FEED_OFF: a public entry while Share in the public feed is off",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 403,
-                  "message": "PUBLIC_FEED_OFF: a public entry while Share in the public feed is off",
-                  "error": "Forbidden",
-                  "code": "FORBIDDEN"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "FEATURE_DISABLED: a public entry while public sharing is off",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                },
-                "example": {
-                  "statusCode": 503,
-                  "message": "FEATURE_DISABLED: a public entry while public sharing is off",
-                  "error": "Service Unavailable",
-                  "code": "SERVICE_UNAVAILABLE"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Create a new entry",
-        "tags": [
-          "Entries"
-        ]
-      }
-    },
     "/api/entries/dates": {
       "get": {
         "operationId": "EntriesController_getDates",
@@ -2266,6 +1840,7 @@
             "in": "query",
             "description": "Comma-separated list of tags to filter by",
             "schema": {
+              "maxLength": 1000,
               "type": "string"
             }
           },
@@ -2550,6 +2125,7 @@
             "in": "query",
             "description": "Comma-separated list of tags to filter by",
             "schema": {
+              "maxLength": 1000,
               "type": "string"
             }
           },
@@ -2826,6 +2402,7 @@
             "in": "query",
             "description": "Comma-separated list of tags to filter by",
             "schema": {
+              "maxLength": 1000,
               "type": "string"
             }
           },
@@ -3092,6 +2669,7 @@
             "in": "query",
             "description": "Comma-separated list of tags to filter by",
             "schema": {
+              "maxLength": 1000,
               "type": "string"
             }
           },
@@ -3707,6 +3285,433 @@
           }
         ],
         "summary": "Get random thought and entries from this day in previous years",
+        "tags": [
+          "Entries"
+        ]
+      }
+    },
+    "/api/entries": {
+      "get": {
+        "description": "Reads the list a batch at a time for infinite scroll: from the start, `after` the `nextCursor` of the batch before, `before` the `prevCursor` of the batch after, or `around` an entry, to open the list at it.",
+        "operationId": "EntriesController_getEntries",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports \"exact phrases\" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts.",
+            "schema": {
+              "maxLength": 500,
+              "example": "\"morning run\" -rain OR swim",
+              "type": "string"
+            }
+          },
+          {
+            "name": "ids",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated entry IDs to include, in relevance order",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tags",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated list of tags to filter by",
+            "schema": {
+              "maxLength": 1000,
+              "type": "string"
+            }
+          },
+          {
+            "name": "visibility",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "public",
+                "private",
+                "selected"
+              ]
+            }
+          },
+          {
+            "name": "favorites",
+            "required": false,
+            "in": "query",
+            "description": "Filter by favorites only",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "archiveStatus",
+            "required": false,
+            "in": "query",
+            "description": "Filter by archive state",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "active",
+                "archived"
+              ]
+            }
+          },
+          {
+            "name": "mood",
+            "required": false,
+            "in": "query",
+            "description": "Filter by recorded mood: one or more levels from 1 (very low) to 5 (very good), comma-separated; \"any\" for entries with a mood, or \"none\" for entries without one",
+            "schema": {
+              "example": "4,5",
+              "type": "string"
+            }
+          },
+          {
+            "name": "diaryId",
+            "required": false,
+            "in": "query",
+            "description": "Diary ID",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "eraId",
+            "required": false,
+            "in": "query",
+            "description": "Life era ID: only entries dated within the era (from its start to its end, with no end while it is ongoing)",
+            "schema": {
+              "example": 3,
+              "type": "number"
+            }
+          },
+          {
+            "name": "personId",
+            "required": false,
+            "in": "query",
+            "description": "Person ID: only entries that mention the person",
+            "schema": {
+              "example": 12,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Order of search results: best match first, or by date as without a search",
+            "schema": {
+              "default": "relevance",
+              "type": "string",
+              "enum": [
+                "relevance",
+                "date"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "Filter by date (YYYY-MM-DD)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Entries in the batch",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "after",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the batch before: this batch starts right after its last entry, even when entries were written or deleted meanwhile. Only one of `after`, `from`, `before` and `around`",
+            "schema": {
+              "example": "1_2026-10-21__1_42",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "The `prevCursor` of a batch: the batch starts at its first entry, included, to read that batch again (one opened `around` an entry, say) with the entries it holds now",
+            "schema": {
+              "example": "1_2026-10-25_08:30_2_57",
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "The `prevCursor` of the batch after: this batch holds the entries right before its first entry, in list order",
+            "schema": {
+              "example": "1_2026-10-25_08:30_2_57",
+              "type": "string"
+            }
+          },
+          {
+            "name": "around",
+            "required": false,
+            "in": "query",
+            "description": "An entry ID: the batch holds that entry with the entries listed just before and after it (half the batch each way, more of one when the other ends sooner), to open the list at an entry. 404 `ENTRY_NOT_FOUND` when the filters leave it out",
+            "schema": {
+              "example": 42,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A batch of entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntriesListResponseDto"
+                },
+                "example": {
+                  "entries": [
+                    {
+                      "id": 1,
+                      "user_id": 1,
+                      "diary_id": 1,
+                      "date": "2026-06-24",
+                      "index": 1,
+                      "title": "Morning walk by the river",
+                      "time_of_day": "08:30",
+                      "mood": 4,
+                      "feelings": [
+                        "calm",
+                        "grateful"
+                      ],
+                      "location": {
+                        "name": "Jardin du Luxembourg, Paris",
+                        "latitude": 48.8462,
+                        "longitude": 2.3372
+                      },
+                      "tags": [
+                        "reflection"
+                      ],
+                      "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+                      "format": "plain",
+                      "visibility": "private",
+                      "is_favorite": true,
+                      "is_archived": true,
+                      "is_pinned": true,
+                      "diary_name": "Daily Journal",
+                      "diary_icon": "journal",
+                      "diary_color": "#2A9D8F",
+                      "attachments": [
+                        {
+                          "id": 1,
+                          "original_filename": "Daily Journal",
+                          "stored_filename": "Daily Journal",
+                          "mimetype": "example",
+                          "size": 1,
+                          "poster_filename": "Daily Journal",
+                          "transcript": "example",
+                          "transcribed_at": "2026-06-24T10:00:00.000Z"
+                        }
+                      ],
+                      "created_at": "2026-06-24T10:00:00.000Z",
+                      "sealed_until": null,
+                      "reread_on": null,
+                      "is_locked": false,
+                      "diary_locked": false,
+                      "withheld": false,
+                      "search_matches": [
+                        "morning run",
+                        "swimming"
+                      ],
+                      "author": {
+                        "id": 2,
+                        "username": "maya",
+                        "avatarUrl": null,
+                        "you": false,
+                        "formerMember": false
+                      },
+                      "also_in": [
+                        4,
+                        7
+                      ],
+                      "linked": true
+                    }
+                  ],
+                  "total": 340,
+                  "offset": 40,
+                  "nextCursor": "1_2026-10-21__1_42",
+                  "prevCursor": "1_2026-10-25_08:30_2_57",
+                  "allTags": [
+                    "reflection"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A filter or cursor is invalid, or `after`, `before` and `around` are combined",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A filter or cursor is invalid, or `after`, `before` and `around` are combined",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ENTRY_NOT_FOUND: the filters leave out the entry `around` names",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "ENTRY_NOT_FOUND: the filters leave out the entry `around` names",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A batch of the journal list, with its filters",
+        "tags": [
+          "Entries"
+        ]
+      },
+      "post": {
+        "operationId": "EntriesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEntryDto"
+              },
+              "example": {
+                "title": "Morning walk by the river",
+                "timeOfDay": "08:30",
+                "mood": 4,
+                "feelings": [
+                  "calm",
+                  "grateful"
+                ],
+                "location": {
+                  "name": "Jardin du Luxembourg, Paris",
+                  "latitude": 48.8462,
+                  "longitude": 2.3372
+                },
+                "text": "example",
+                "tags": [
+                  "reflection"
+                ],
+                "date": "2026-06-24",
+                "visibility": "private",
+                "audience": {
+                  "readerIds": [
+                    7,
+                    12
+                  ],
+                  "listIds": [
+                    3
+                  ]
+                },
+                "diaryId": 1,
+                "alsoInDiaryIds": [
+                  4
+                ],
+                "format": "plain",
+                "seal": {
+                  "opensOn": "2031-10-27",
+                  "openHour": 9,
+                  "timeZone": "Europe/Paris"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Entry created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateEntryResponseDto"
+                },
+                "example": {
+                  "success": true,
+                  "entryId": 1
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PUBLIC_FEED_OFF: a public entry while Share in the public feed is off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "PUBLIC_FEED_OFF: a public entry while Share in the public feed is off",
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: a public entry while public sharing is off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: a public entry while public sharing is off",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new entry",
         "tags": [
           "Entries"
         ]
@@ -5316,6 +5321,7 @@
             "in": "query",
             "description": "Comma-separated list of tags to filter by",
             "schema": {
+              "maxLength": 1000,
               "type": "string"
             }
           },
@@ -24046,6 +24052,7 @@
                         "sport"
                       ],
                       "scoreWeight": 1,
+                      "sensitive": false,
                       "archived": false,
                       "metricCount": 4,
                       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24107,7 +24114,8 @@
                   "sport",
                   "sleep"
                 ],
-                "scoreWeight": 1
+                "scoreWeight": 1,
+                "sensitive": false
               }
             }
           }
@@ -24135,6 +24143,7 @@
                     "sport"
                   ],
                   "scoreWeight": 1,
+                  "sensitive": false,
                   "archived": false,
                   "metricCount": 4,
                   "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24265,6 +24274,7 @@
                         "sport"
                       ],
                       "scoreWeight": 1,
+                      "sensitive": false,
                       "archived": false,
                       "metricCount": 4,
                       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24357,6 +24367,7 @@
                       "sport"
                     ],
                     "scoreWeight": 1,
+                    "sensitive": false,
                     "archived": false,
                     "metricCount": 4,
                     "createdAt": "2026-12-03T09:30:00.000Z",
@@ -24497,6 +24508,7 @@
                   "sleep"
                 ],
                 "scoreWeight": 1,
+                "sensitive": false,
                 "archived": true
               }
             }
@@ -24525,6 +24537,7 @@
                     "sport"
                   ],
                   "scoreWeight": 1,
+                  "sensitive": false,
                   "archived": false,
                   "metricCount": 4,
                   "createdAt": "2026-12-03T09:30:00.000Z",
@@ -25351,6 +25364,7 @@
                       "sport"
                     ],
                     "scoreWeight": 1,
+                    "sensitive": false,
                     "archived": false,
                     "metricCount": 4,
                     "createdAt": "2026-12-03T09:30:00.000Z",
@@ -29418,6 +29432,7 @@
                         "sport"
                       ],
                       "scoreWeight": 1,
+                      "sensitive": false,
                       "archived": false,
                       "metricCount": 4,
                       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -35669,95 +35684,6 @@
           "website": "example"
         }
       },
-      "TwoFactorCodeDto": {
-        "type": "object",
-        "properties": {
-          "challengeToken": {
-            "type": "string",
-            "description": "Opaque challenge token returned when the code was requested"
-          },
-          "code": {
-            "type": "string",
-            "example": "123456"
-          }
-        },
-        "required": [
-          "challengeToken",
-          "code"
-        ],
-        "example": {
-          "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
-          "code": "123456"
-        }
-      },
-      "TwoFactorResendDto": {
-        "type": "object",
-        "properties": {
-          "challengeToken": {
-            "type": "string",
-            "description": "Current opaque challenge token"
-          }
-        },
-        "required": [
-          "challengeToken"
-        ],
-        "example": {
-          "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
-        }
-      },
-      "TwoFactorStatusResponseDto": {
-        "type": "object",
-        "properties": {
-          "enabled": {
-            "type": "boolean"
-          },
-          "available": {
-            "type": "boolean",
-            "description": "Whether email delivery is configured on this server"
-          },
-          "emailVerified": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "enabled",
-          "available",
-          "emailVerified"
-        ],
-        "example": {
-          "enabled": true,
-          "available": true,
-          "emailVerified": true
-        }
-      },
-      "SuccessResponseDto": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "success"
-        ],
-        "example": {
-          "success": true
-        }
-      },
-      "DisableTwoFactorDto": {
-        "type": "object",
-        "properties": {
-          "password": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "password"
-        ],
-        "example": {
-          "password": "Password123!"
-        }
-      },
       "OAuthDto": {
         "type": "object",
         "properties": {
@@ -35814,6 +35740,20 @@
         ],
         "example": {
           "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+        }
+      },
+      "SuccessResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "example": {
+          "success": true
         }
       },
       "SessionResponseDto": {
@@ -36036,6 +35976,81 @@
             "description": "Password required for local accounts"
           }
         },
+        "example": {
+          "password": "Password123!"
+        }
+      },
+      "TwoFactorCodeDto": {
+        "type": "object",
+        "properties": {
+          "challengeToken": {
+            "type": "string",
+            "description": "Opaque challenge token returned when the code was requested"
+          },
+          "code": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "challengeToken",
+          "code"
+        ],
+        "example": {
+          "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+          "code": "123456"
+        }
+      },
+      "TwoFactorResendDto": {
+        "type": "object",
+        "properties": {
+          "challengeToken": {
+            "type": "string",
+            "description": "Current opaque challenge token"
+          }
+        },
+        "required": [
+          "challengeToken"
+        ],
+        "example": {
+          "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+        }
+      },
+      "TwoFactorStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Whether email delivery is configured on this server"
+          },
+          "emailVerified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "available",
+          "emailVerified"
+        ],
+        "example": {
+          "enabled": true,
+          "available": true,
+          "emailVerified": true
+        }
+      },
+      "DisableTwoFactorDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
         "example": {
           "password": "Password123!"
         }
@@ -36276,6 +36291,428 @@
           "newBrowserEmail": false
         }
       },
+      "EntryDatesResponseDto": {
+        "type": "object",
+        "properties": {
+          "dates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "dates"
+        ],
+        "example": {
+          "dates": [
+            "2026-06-24"
+          ]
+        }
+      },
+      "EntryCalendarItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "diary_id": {
+            "type": "number",
+            "nullable": true
+          },
+          "date": {
+            "type": "string",
+            "description": "Entry date (YYYY-MM-DD)",
+            "example": "2026-10-21"
+          },
+          "index": {
+            "type": "number",
+            "description": "Same-day index, as cross-references use it",
+            "example": 1
+          },
+          "time_of_day": {
+            "type": "string",
+            "nullable": true,
+            "description": "Time of day (HH:MM), or null",
+            "example": "08:30"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "example": "Morning walk by the river"
+          },
+          "snippet": {
+            "type": "string",
+            "description": "The start of the text as plain words, cut at a word boundary",
+            "example": "A slow walk along the river before work…"
+          },
+          "mood": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Recorded mood from 1 (very low) to 5 (very good), or null",
+            "example": 4
+          },
+          "sealed": {
+            "type": "boolean",
+            "description": "Whether the entry is a sealed time capsule, which shows no title, text or mood",
+            "example": false
+          },
+          "withheld": {
+            "type": "boolean",
+            "description": "Whether the entry is locked behind the PIN and this request is not unlocked: no snippet or mood then",
+            "example": false
+          }
+        },
+        "required": [
+          "id",
+          "diary_id",
+          "date",
+          "index",
+          "time_of_day",
+          "title",
+          "snippet",
+          "mood",
+          "sealed",
+          "withheld"
+        ],
+        "example": {
+          "id": 1,
+          "diary_id": 1,
+          "date": "2026-10-21",
+          "index": 1,
+          "time_of_day": "08:30",
+          "title": "Morning walk by the river",
+          "snippet": "A slow walk along the river before work…",
+          "mood": 4,
+          "sealed": false,
+          "withheld": false
+        }
+      },
+      "EntryCalendarResponseDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-10"
+          },
+          "entries": {
+            "description": "The month's entries that match the filters, by day and then in each day's order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntryCalendarItemDto"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "entries"
+        ],
+        "example": {
+          "month": "2026-10",
+          "entries": [
+            {
+              "id": 1,
+              "diary_id": 1,
+              "date": "2026-10-21",
+              "index": 1,
+              "time_of_day": "08:30",
+              "title": "Morning walk by the river",
+              "snippet": "A slow walk along the river before work…",
+              "mood": 4,
+              "sealed": false,
+              "withheld": false
+            }
+          ]
+        }
+      },
+      "EntryAuthorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "nullable": true,
+            "example": 2,
+            "description": "Null for a member who left and whose account is gone"
+          },
+          "username": {
+            "type": "string",
+            "nullable": true,
+            "example": "maya"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "you": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether you wrote it"
+          },
+          "formerMember": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether a co-writer who has since left the diary wrote it; the entry is then its owner’s"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "avatarUrl",
+          "you",
+          "formerMember"
+        ],
+        "example": {
+          "id": 2,
+          "username": "maya",
+          "avatarUrl": null,
+          "you": false,
+          "formerMember": false
+        }
+      },
+      "OpenTaskDto": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "number",
+            "description": "The entry holding the task",
+            "example": 42
+          },
+          "date": {
+            "type": "string",
+            "description": "Entry date (YYYY-MM-DD)",
+            "example": "2026-10-21"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "example": "Errands"
+          },
+          "line": {
+            "type": "number",
+            "description": "Line of the entry text holding the task, counted from 0: send it, with `text`, to tick the task",
+            "example": 2
+          },
+          "text": {
+            "type": "string",
+            "description": "What follows the box on that line, as written (Markdown)",
+            "example": "Call the bank"
+          },
+          "author": {
+            "description": "Who wrote the entry, for one of a diary shared with you (or one a co-writer left behind); absent otherwise",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryAuthorDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "entryId",
+          "date",
+          "title",
+          "line",
+          "text"
+        ],
+        "example": {
+          "entryId": 42,
+          "date": "2026-10-21",
+          "title": "Errands",
+          "line": 2,
+          "text": "Call the bank",
+          "author": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null,
+            "you": false,
+            "formerMember": false
+          }
+        }
+      },
+      "OpenTasksResponseDto": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "description": "The page of unticked tasks: newest entries first, and in each entry from top to bottom",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenTaskDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Unticked tasks in all, across the pages",
+            "example": 3
+          },
+          "page": {
+            "type": "number",
+            "description": "This page, counted from the tasks before it when read with `after`",
+            "example": 1
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 1
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Send it as `after` to read the next page; null when no task follows this page",
+            "example": "2026-10-21__1_42_3"
+          }
+        },
+        "required": [
+          "tasks",
+          "total",
+          "page",
+          "totalPages",
+          "nextCursor"
+        ],
+        "example": {
+          "tasks": [
+            {
+              "entryId": 42,
+              "date": "2026-10-21",
+              "title": "Errands",
+              "line": 2,
+              "text": "Call the bank",
+              "author": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null,
+                "you": false,
+                "formerMember": false
+              }
+            }
+          ],
+          "total": 3,
+          "page": 1,
+          "totalPages": 1,
+          "nextCursor": "2026-10-21__1_42_3"
+        }
+      },
+      "RandomEntryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 42
+          },
+          "date": {
+            "type": "string",
+            "description": "Entry date (YYYY-MM-DD)",
+            "example": "2024-03-10"
+          },
+          "index": {
+            "type": "number",
+            "description": "Same-day index, as cross-references use it",
+            "example": 1
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "index"
+        ],
+        "example": {
+          "id": 42,
+          "date": "2024-03-10",
+          "index": 1
+        }
+      },
+      "ComfortReadDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 12
+          },
+          "date": {
+            "type": "string",
+            "description": "Entry date (YYYY-MM-DD)",
+            "example": "2025-06-14"
+          },
+          "index": {
+            "type": "number",
+            "description": "Same-day index, as cross-references use it",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "description": "Its title, if it has one",
+            "example": "The lake at dawn"
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "The start of its text as plain words, cut at a word",
+            "example": "We swam before anyone else was up…"
+          },
+          "author": {
+            "description": "Who wrote it, for an entry of a diary shared with you (or one a co-writer left behind); absent otherwise",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryAuthorDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "index",
+          "title",
+          "excerpt"
+        ],
+        "example": {
+          "id": 12,
+          "date": "2025-06-14",
+          "index": 1,
+          "title": "The lake at dawn",
+          "excerpt": "We swam before anyone else was up…",
+          "author": {
+            "id": 2,
+            "username": "maya",
+            "avatarUrl": null,
+            "you": false,
+            "formerMember": false
+          }
+        }
+      },
+      "ComfortReadsResponseDto": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "description": "Up to three entries, in a random order; empty when the writer has none to offer",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComfortReadDto"
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "example": {
+          "entries": [
+            {
+              "id": 12,
+              "date": "2025-06-14",
+              "index": 1,
+              "title": "The lake at dawn",
+              "excerpt": "We swam before anyone else was up…",
+              "author": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null,
+                "you": false,
+                "formerMember": false
+              }
+            }
+          ]
+        }
+      },
       "EntryLocationResponseDto": {
         "type": "object",
         "properties": {
@@ -36359,51 +36796,6 @@
           "poster_filename": "Daily Journal",
           "transcript": "example",
           "transcribed_at": "2026-06-24T10:00:00.000Z"
-        }
-      },
-      "EntryAuthorDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "nullable": true,
-            "example": 2,
-            "description": "Null for a member who left and whose account is gone"
-          },
-          "username": {
-            "type": "string",
-            "nullable": true,
-            "example": "maya"
-          },
-          "avatarUrl": {
-            "type": "string",
-            "nullable": true,
-            "example": null
-          },
-          "you": {
-            "type": "boolean",
-            "example": false,
-            "description": "Whether you wrote it"
-          },
-          "formerMember": {
-            "type": "boolean",
-            "example": false,
-            "description": "Whether a co-writer who has since left the diary wrote it; the entry is then its owner’s"
-          }
-        },
-        "required": [
-          "id",
-          "username",
-          "avatarUrl",
-          "you",
-          "formerMember"
-        ],
-        "example": {
-          "id": 2,
-          "username": "maya",
-          "avatarUrl": null,
-          "you": false,
-          "formerMember": false
         }
       },
       "EntryResponseDto": {
@@ -36670,506 +37062,6 @@
             7
           ],
           "linked": true
-        }
-      },
-      "EntriesListResponseDto": {
-        "type": "object",
-        "properties": {
-          "entries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EntryResponseDto"
-            }
-          },
-          "total": {
-            "type": "number",
-            "description": "Entries the filters match, in every batch",
-            "example": 340
-          },
-          "offset": {
-            "type": "number",
-            "description": "Entries listed before this batch, so its first entry is number `offset + 1`",
-            "example": 40
-          },
-          "nextCursor": {
-            "type": "string",
-            "nullable": true,
-            "description": "Pass as `after` for the batch that follows; null when this batch ends the list",
-            "example": "1_2026-10-21__1_42"
-          },
-          "prevCursor": {
-            "type": "string",
-            "nullable": true,
-            "description": "Pass as `before` for the batch that comes before; null when this batch starts the list",
-            "example": "1_2026-10-25_08:30_2_57"
-          },
-          "allTags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "entries",
-          "total",
-          "offset",
-          "nextCursor",
-          "prevCursor",
-          "allTags"
-        ],
-        "example": {
-          "entries": [
-            {
-              "id": 1,
-              "user_id": 1,
-              "diary_id": 1,
-              "date": "2026-06-24",
-              "index": 1,
-              "title": "Morning walk by the river",
-              "time_of_day": "08:30",
-              "mood": 4,
-              "feelings": [
-                "calm",
-                "grateful"
-              ],
-              "location": {
-                "name": "Jardin du Luxembourg, Paris",
-                "latitude": 48.8462,
-                "longitude": 2.3372
-              },
-              "tags": [
-                "reflection"
-              ],
-              "content": "Today I wrote a thoughtful journal entry about focus and calm.",
-              "format": "plain",
-              "visibility": "private",
-              "is_favorite": true,
-              "is_archived": true,
-              "is_pinned": true,
-              "diary_name": "Daily Journal",
-              "diary_icon": "journal",
-              "diary_color": "#2A9D8F",
-              "attachments": [
-                {
-                  "id": 1,
-                  "original_filename": "Daily Journal",
-                  "stored_filename": "Daily Journal",
-                  "mimetype": "example",
-                  "size": 1,
-                  "poster_filename": "Daily Journal",
-                  "transcript": "example",
-                  "transcribed_at": "2026-06-24T10:00:00.000Z"
-                }
-              ],
-              "created_at": "2026-06-24T10:00:00.000Z",
-              "sealed_until": null,
-              "reread_on": null,
-              "is_locked": false,
-              "diary_locked": false,
-              "withheld": false,
-              "search_matches": [
-                "morning run",
-                "swimming"
-              ],
-              "author": {
-                "id": 2,
-                "username": "maya",
-                "avatarUrl": null,
-                "you": false,
-                "formerMember": false
-              },
-              "also_in": [
-                4,
-                7
-              ],
-              "linked": true
-            }
-          ],
-          "total": 340,
-          "offset": 40,
-          "nextCursor": "1_2026-10-21__1_42",
-          "prevCursor": "1_2026-10-25_08:30_2_57",
-          "allTags": [
-            "reflection"
-          ]
-        }
-      },
-      "EntryDatesResponseDto": {
-        "type": "object",
-        "properties": {
-          "dates": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "dates"
-        ],
-        "example": {
-          "dates": [
-            "2026-06-24"
-          ]
-        }
-      },
-      "EntryCalendarItemDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number"
-          },
-          "diary_id": {
-            "type": "number",
-            "nullable": true
-          },
-          "date": {
-            "type": "string",
-            "description": "Entry date (YYYY-MM-DD)",
-            "example": "2026-10-21"
-          },
-          "index": {
-            "type": "number",
-            "description": "Same-day index, as cross-references use it",
-            "example": 1
-          },
-          "time_of_day": {
-            "type": "string",
-            "nullable": true,
-            "description": "Time of day (HH:MM), or null",
-            "example": "08:30"
-          },
-          "title": {
-            "type": "string",
-            "nullable": true,
-            "example": "Morning walk by the river"
-          },
-          "snippet": {
-            "type": "string",
-            "description": "The start of the text as plain words, cut at a word boundary",
-            "example": "A slow walk along the river before work…"
-          },
-          "mood": {
-            "type": "number",
-            "nullable": true,
-            "minimum": 1,
-            "maximum": 5,
-            "description": "Recorded mood from 1 (very low) to 5 (very good), or null",
-            "example": 4
-          },
-          "sealed": {
-            "type": "boolean",
-            "description": "Whether the entry is a sealed time capsule, which shows no title, text or mood",
-            "example": false
-          },
-          "withheld": {
-            "type": "boolean",
-            "description": "Whether the entry is locked behind the PIN and this request is not unlocked: no snippet or mood then",
-            "example": false
-          }
-        },
-        "required": [
-          "id",
-          "diary_id",
-          "date",
-          "index",
-          "time_of_day",
-          "title",
-          "snippet",
-          "mood",
-          "sealed",
-          "withheld"
-        ],
-        "example": {
-          "id": 1,
-          "diary_id": 1,
-          "date": "2026-10-21",
-          "index": 1,
-          "time_of_day": "08:30",
-          "title": "Morning walk by the river",
-          "snippet": "A slow walk along the river before work…",
-          "mood": 4,
-          "sealed": false,
-          "withheld": false
-        }
-      },
-      "EntryCalendarResponseDto": {
-        "type": "object",
-        "properties": {
-          "month": {
-            "type": "string",
-            "example": "2026-10"
-          },
-          "entries": {
-            "description": "The month's entries that match the filters, by day and then in each day's order",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EntryCalendarItemDto"
-            }
-          }
-        },
-        "required": [
-          "month",
-          "entries"
-        ],
-        "example": {
-          "month": "2026-10",
-          "entries": [
-            {
-              "id": 1,
-              "diary_id": 1,
-              "date": "2026-10-21",
-              "index": 1,
-              "time_of_day": "08:30",
-              "title": "Morning walk by the river",
-              "snippet": "A slow walk along the river before work…",
-              "mood": 4,
-              "sealed": false,
-              "withheld": false
-            }
-          ]
-        }
-      },
-      "OpenTaskDto": {
-        "type": "object",
-        "properties": {
-          "entryId": {
-            "type": "number",
-            "description": "The entry holding the task",
-            "example": 42
-          },
-          "date": {
-            "type": "string",
-            "description": "Entry date (YYYY-MM-DD)",
-            "example": "2026-10-21"
-          },
-          "title": {
-            "type": "string",
-            "nullable": true,
-            "example": "Errands"
-          },
-          "line": {
-            "type": "number",
-            "description": "Line of the entry text holding the task, counted from 0: send it, with `text`, to tick the task",
-            "example": 2
-          },
-          "text": {
-            "type": "string",
-            "description": "What follows the box on that line, as written (Markdown)",
-            "example": "Call the bank"
-          },
-          "author": {
-            "description": "Who wrote the entry, for one of a diary shared with you (or one a co-writer left behind); absent otherwise",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EntryAuthorDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "entryId",
-          "date",
-          "title",
-          "line",
-          "text"
-        ],
-        "example": {
-          "entryId": 42,
-          "date": "2026-10-21",
-          "title": "Errands",
-          "line": 2,
-          "text": "Call the bank",
-          "author": {
-            "id": 2,
-            "username": "maya",
-            "avatarUrl": null,
-            "you": false,
-            "formerMember": false
-          }
-        }
-      },
-      "OpenTasksResponseDto": {
-        "type": "object",
-        "properties": {
-          "tasks": {
-            "description": "The page of unticked tasks: newest entries first, and in each entry from top to bottom",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OpenTaskDto"
-            }
-          },
-          "total": {
-            "type": "number",
-            "description": "Unticked tasks in all, across the pages",
-            "example": 3
-          },
-          "page": {
-            "type": "number",
-            "description": "This page, counted from the tasks before it when read with `after`",
-            "example": 1
-          },
-          "totalPages": {
-            "type": "number",
-            "example": 1
-          },
-          "nextCursor": {
-            "type": "string",
-            "nullable": true,
-            "description": "Send it as `after` to read the next page; null when no task follows this page",
-            "example": "2026-10-21__1_42_3"
-          }
-        },
-        "required": [
-          "tasks",
-          "total",
-          "page",
-          "totalPages",
-          "nextCursor"
-        ],
-        "example": {
-          "tasks": [
-            {
-              "entryId": 42,
-              "date": "2026-10-21",
-              "title": "Errands",
-              "line": 2,
-              "text": "Call the bank",
-              "author": {
-                "id": 2,
-                "username": "maya",
-                "avatarUrl": null,
-                "you": false,
-                "formerMember": false
-              }
-            }
-          ],
-          "total": 3,
-          "page": 1,
-          "totalPages": 1,
-          "nextCursor": "2026-10-21__1_42_3"
-        }
-      },
-      "RandomEntryResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "example": 42
-          },
-          "date": {
-            "type": "string",
-            "description": "Entry date (YYYY-MM-DD)",
-            "example": "2024-03-10"
-          },
-          "index": {
-            "type": "number",
-            "description": "Same-day index, as cross-references use it",
-            "example": 1
-          }
-        },
-        "required": [
-          "id",
-          "date",
-          "index"
-        ],
-        "example": {
-          "id": 42,
-          "date": "2024-03-10",
-          "index": 1
-        }
-      },
-      "ComfortReadDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "example": 12
-          },
-          "date": {
-            "type": "string",
-            "description": "Entry date (YYYY-MM-DD)",
-            "example": "2025-06-14"
-          },
-          "index": {
-            "type": "number",
-            "description": "Same-day index, as cross-references use it",
-            "example": 1
-          },
-          "title": {
-            "type": "string",
-            "nullable": true,
-            "description": "Its title, if it has one",
-            "example": "The lake at dawn"
-          },
-          "excerpt": {
-            "type": "string",
-            "description": "The start of its text as plain words, cut at a word",
-            "example": "We swam before anyone else was up…"
-          },
-          "author": {
-            "description": "Who wrote it, for an entry of a diary shared with you (or one a co-writer left behind); absent otherwise",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EntryAuthorDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "date",
-          "index",
-          "title",
-          "excerpt"
-        ],
-        "example": {
-          "id": 12,
-          "date": "2025-06-14",
-          "index": 1,
-          "title": "The lake at dawn",
-          "excerpt": "We swam before anyone else was up…",
-          "author": {
-            "id": 2,
-            "username": "maya",
-            "avatarUrl": null,
-            "you": false,
-            "formerMember": false
-          }
-        }
-      },
-      "ComfortReadsResponseDto": {
-        "type": "object",
-        "properties": {
-          "entries": {
-            "description": "Up to three entries, in a random order; empty when the writer has none to offer",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ComfortReadDto"
-            }
-          }
-        },
-        "required": [
-          "entries"
-        ],
-        "example": {
-          "entries": [
-            {
-              "id": 12,
-              "date": "2025-06-14",
-              "index": 1,
-              "title": "The lake at dawn",
-              "excerpt": "We swam before anyone else was up…",
-              "author": {
-                "id": 2,
-                "username": "maya",
-                "avatarUrl": null,
-                "you": false,
-                "formerMember": false
-              }
-            }
-          ]
         }
       },
       "EntryReaderResponseDto": {
@@ -38155,6 +38047,129 @@
               "lastMentionedOn": "2026-10-01",
               "daysSince": 52
             }
+          ]
+        }
+      },
+      "EntriesListResponseDto": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntryResponseDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Entries the filters match, in every batch",
+            "example": 340
+          },
+          "offset": {
+            "type": "number",
+            "description": "Entries listed before this batch, so its first entry is number `offset + 1`",
+            "example": 40
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `after` for the batch that follows; null when this batch ends the list",
+            "example": "1_2026-10-21__1_42"
+          },
+          "prevCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `before` for the batch that comes before; null when this batch starts the list",
+            "example": "1_2026-10-25_08:30_2_57"
+          },
+          "allTags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "entries",
+          "total",
+          "offset",
+          "nextCursor",
+          "prevCursor",
+          "allTags"
+        ],
+        "example": {
+          "entries": [
+            {
+              "id": 1,
+              "user_id": 1,
+              "diary_id": 1,
+              "date": "2026-06-24",
+              "index": 1,
+              "title": "Morning walk by the river",
+              "time_of_day": "08:30",
+              "mood": 4,
+              "feelings": [
+                "calm",
+                "grateful"
+              ],
+              "location": {
+                "name": "Jardin du Luxembourg, Paris",
+                "latitude": 48.8462,
+                "longitude": 2.3372
+              },
+              "tags": [
+                "reflection"
+              ],
+              "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+              "format": "plain",
+              "visibility": "private",
+              "is_favorite": true,
+              "is_archived": true,
+              "is_pinned": true,
+              "diary_name": "Daily Journal",
+              "diary_icon": "journal",
+              "diary_color": "#2A9D8F",
+              "attachments": [
+                {
+                  "id": 1,
+                  "original_filename": "Daily Journal",
+                  "stored_filename": "Daily Journal",
+                  "mimetype": "example",
+                  "size": 1,
+                  "poster_filename": "Daily Journal",
+                  "transcript": "example",
+                  "transcribed_at": "2026-06-24T10:00:00.000Z"
+                }
+              ],
+              "created_at": "2026-06-24T10:00:00.000Z",
+              "sealed_until": null,
+              "reread_on": null,
+              "is_locked": false,
+              "diary_locked": false,
+              "withheld": false,
+              "search_matches": [
+                "morning run",
+                "swimming"
+              ],
+              "author": {
+                "id": 2,
+                "username": "maya",
+                "avatarUrl": null,
+                "you": false,
+                "formerMember": false
+              },
+              "also_in": [
+                4,
+                7
+              ],
+              "linked": true
+            }
+          ],
+          "total": 340,
+          "offset": 40,
+          "nextCursor": "1_2026-10-21__1_42",
+          "prevCursor": "1_2026-10-25_08:30_2_57",
+          "allTags": [
+            "reflection"
           ]
         }
       },
@@ -39460,7 +39475,7 @@
             "type": "string",
             "maxLength": 1000000,
             "description": "Profile picture as a base64 image data URL or an http(s) URL, or empty",
-            "pattern": "^(data:image\\/[\\w.+-]+;base64,[\\w+/=]*|https?:\\/\\/\\S+)?$"
+            "pattern": "^(data:image\\/(?:jpeg|png|gif|webp);base64,[\\w+/=]*|https?:\\/\\/\\S+)?$"
           },
           "fontFamily": {
             "type": "string",
@@ -39768,7 +39783,7 @@
             "type": "string",
             "maxLength": 1000000,
             "description": "Profile picture as a base64 image data URL or an http(s) URL, or empty",
-            "pattern": "^(data:image\\/[\\w.+-]+;base64,[\\w+/=]*|https?:\\/\\/\\S+)?$"
+            "pattern": "^(data:image\\/(?:jpeg|png|gif|webp);base64,[\\w+/=]*|https?:\\/\\/\\S+)?$"
           },
           "fontFamily": {
             "type": "string",
@@ -53436,6 +53451,11 @@
             "example": 1,
             "description": "How much the area counts in the life score, from 0 (left out) to 10"
           },
+          "sensitive": {
+            "type": "boolean",
+            "example": false,
+            "description": "True when the area is marked sensitive and left off dashboards and the year in review"
+          },
           "archived": {
             "type": "boolean",
             "example": false
@@ -53469,6 +53489,7 @@
           "diaryId",
           "tags",
           "scoreWeight",
+          "sensitive",
           "archived",
           "metricCount",
           "createdAt",
@@ -53489,6 +53510,7 @@
             "sport"
           ],
           "scoreWeight": 1,
+          "sensitive": false,
           "archived": false,
           "metricCount": 4,
           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -53532,6 +53554,7 @@
                 "sport"
               ],
               "scoreWeight": 1,
+              "sensitive": false,
               "archived": false,
               "metricCount": 4,
               "createdAt": "2026-12-03T09:30:00.000Z",
@@ -53613,6 +53636,11 @@
             "maximum": 10,
             "example": 1,
             "description": "How much the area counts in the life score, from 0 (left out) to 10; 1 unless you say otherwise"
+          },
+          "sensitive": {
+            "type": "boolean",
+            "example": false,
+            "description": "True marks the area as sensitive: left off dashboards and the year in review"
           }
         },
         "required": [
@@ -53631,7 +53659,8 @@
             "sport",
             "sleep"
           ],
-          "scoreWeight": 1
+          "scoreWeight": 1,
+          "sensitive": false
         }
       },
       "ReorderLifeItemsDto": {
@@ -54098,6 +54127,7 @@
               "sport"
             ],
             "scoreWeight": 1,
+            "sensitive": false,
             "archived": false,
             "metricCount": 4,
             "createdAt": "2026-12-03T09:30:00.000Z",
@@ -54233,6 +54263,11 @@
             "example": 1,
             "description": "How much the area counts in the life score, from 0 (left out) to 10; 1 unless you say otherwise"
           },
+          "sensitive": {
+            "type": "boolean",
+            "example": false,
+            "description": "True marks the area as sensitive: left off dashboards and the year in review"
+          },
           "archived": {
             "type": "boolean",
             "description": "True archives the area (its metrics and values are kept), false brings it back"
@@ -54252,6 +54287,7 @@
             "sleep"
           ],
           "scoreWeight": 1,
+          "sensitive": false,
           "archived": true
         }
       },
@@ -58764,6 +58800,7 @@
                 "sport"
               ],
               "scoreWeight": 1,
+              "sensitive": false,
               "archived": false,
               "metricCount": 4,
               "createdAt": "2026-12-03T09:30:00.000Z",

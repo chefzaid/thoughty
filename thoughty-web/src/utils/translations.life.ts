@@ -40,6 +40,10 @@ export type LifeTranslationKey =
   | 'lifeAreaColor'
   | 'lifeAreaDescription'
   | 'lifeAreaDescriptionPlaceholder'
+  | 'lifeAreaSensitive'
+  | 'lifeAreaSensitiveHelp'
+  | 'lifeAreaSensitiveBadge'
+  | 'lifeAreaSensitiveNote'
   | 'lifeAreaAdd'
   | 'lifeAreaAdded'
   | 'lifeAreaSaved'
@@ -105,6 +109,10 @@ export const lifeTranslations: Record<Language, Record<LifeTranslationKey, strin
     lifeAreaColor: 'Colour',
     lifeAreaDescription: 'Description',
     lifeAreaDescriptionPlaceholder: 'What this area covers',
+    lifeAreaSensitive: 'Sensitive area',
+    lifeAreaSensitiveHelp: 'Left off dashboards and the year in review; its values still blur with the privacy blur.',
+    lifeAreaSensitiveBadge: 'Sensitive',
+    lifeAreaSensitiveNote: 'Sensitive area: left off dashboards and the year in review.',
     lifeAreaAdd: 'Add area',
     lifeAreaAdded: '{name} added.',
     lifeAreaSaved: '{name} saved.',
@@ -169,6 +177,10 @@ export const lifeTranslations: Record<Language, Record<LifeTranslationKey, strin
     lifeAreaColor: 'Couleur',
     lifeAreaDescription: 'Description',
     lifeAreaDescriptionPlaceholder: 'Ce que couvre ce domaine',
+    lifeAreaSensitive: 'Domaine sensible',
+    lifeAreaSensitiveHelp: 'Laissé hors des tableaux de bord et de l’année en revue ; ses valeurs restent floutées par le flou de confidentialité.',
+    lifeAreaSensitiveBadge: 'Sensible',
+    lifeAreaSensitiveNote: 'Domaine sensible : laissé hors des tableaux de bord et de l’année en revue.',
     lifeAreaAdd: 'Ajouter le domaine',
     lifeAreaAdded: '{name} ajouté.',
     lifeAreaSaved: '{name} enregistré.',
@@ -233,6 +245,10 @@ export const lifeTranslations: Record<Language, Record<LifeTranslationKey, strin
     lifeAreaColor: 'Color',
     lifeAreaDescription: 'Descripción',
     lifeAreaDescriptionPlaceholder: 'Lo que abarca este ámbito',
+    lifeAreaSensitive: 'Ámbito sensible',
+    lifeAreaSensitiveHelp: 'Queda fuera de los paneles y del resumen del año; sus valores siguen difuminándose con el modo privado.',
+    lifeAreaSensitiveBadge: 'Sensible',
+    lifeAreaSensitiveNote: 'Ámbito sensible: queda fuera de los paneles y del resumen del año.',
     lifeAreaAdd: 'Añadir ámbito',
     lifeAreaAdded: '{name} añadido.',
     lifeAreaSaved: '{name} guardado.',

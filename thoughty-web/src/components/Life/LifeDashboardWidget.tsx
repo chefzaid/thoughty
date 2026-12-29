@@ -83,7 +83,9 @@ function LifeDashboardWidget({ widget, context, editing, replacement }: LifeDash
           </div>
         )}
       </div>
-      {replacement ?? <WidgetBody widget={widget} titleId={titleId} context={context} />}
+      {replacement ?? (context.hiddenWidgetIds.has(widget.id)
+        ? <p className="life-muted">{t('lifeWidgetSensitiveHidden')}</p>
+        : <WidgetBody widget={widget} titleId={titleId} context={context} />)}
     </section>
   );
 }

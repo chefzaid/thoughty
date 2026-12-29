@@ -234,4 +234,37 @@ describe('LifeDashboardPage', () => {
     expect(await within(quiet).findByRole('link', { name: 'Promoted' })).toBeInTheDocument();
     expect(within(quiet).queryByText(/so far/)).not.toBeInTheDocument();
   });
+
+  it('leaves sensitive areas off dashboards (scores, wheel, habits, events, and metric/log widgets), while letting writers remove hidden widgets in Arrange mode', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    life.areas.mockResolvedValue(ok({
+      areas: [
+        area({ id: 1, name: 'Life', sensitive: true }),
+        area({ id: 2, name: 'Assets' }),
+        area({ id: 3, name: 'Work' }),
+        area({ id: 5, name: 'Health' }),
+      ],
+      limit: 50,
+    }));
+    renderLife(<LifeDashboardPage t={t} />, '/life/dashboard');
+
+    expect(await screen.findByRole('region', { name: 'Net worth' })).toBeInTheDocument();
+    // Metric, log and habit widgets from the sensitive Life area are hidden, and Life is left off scores and wheel
+    expect(screen.queryByRole('img', { name: 'Happiness' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Books' })).not.toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Habits' })).queryByRole('button', { name: /Stretched/ })).not.toBeInTheDocument();
+    const scoresTable = await screen.findByRole('table', { name: 'Scores month by month' });
+    expect(within(scoresTable).getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual(['Life score', 'Work', 'Health']);
+    const wheel = screen.getByRole('region', { name: 'Wheel of life' });
+    expect(within(wheel).getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual(['Work', 'Health']);
+    // Values and log items of the sensitive area were never fetched for the dashboard
+    expect(life.values).not.toHaveBeenCalledWith(1);
+    expect(life.items).not.toHaveBeenCalledWith(4);
+
+    // Arranging reveals hidden sensitive widgets with a note so they can still be removed, and keeps sensitive metrics out of the picker
+    await user.click(screen.getByRole('button', { name: 'Arrange' }));
+    expect(screen.getAllByText('Hidden on dashboards because its area is marked sensitive.')).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Add a widget' }));
+    expect(within(screen.getByLabelText('Metric')).queryByRole('option', { name: 'Happiness' })).not.toBeInTheDocument();
+  });
 });

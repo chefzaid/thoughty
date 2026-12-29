@@ -38,108 +38,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/auth/two-factor/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Verify an email code and finish password login */
-        post: operations["AuthController_verifyTwoFactor"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/two-factor/resend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Replace an active challenge and send a new email code */
-        post: operations["AuthController_resendTwoFactor"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/two-factor/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get two-factor availability and current status */
-        get: operations["AuthController_twoFactorStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/two-factor/setup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Email a code to start enabling two-factor authentication */
-        post: operations["AuthController_setupTwoFactor"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/two-factor/enable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Confirm the setup code and enable two-factor authentication */
-        post: operations["AuthController_enableTwoFactor"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/two-factor/disable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Disable two-factor authentication after password confirmation */
-        post: operations["AuthController_disableTwoFactor"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/auth/oauth": {
         parameters: {
             query?: never;
@@ -403,6 +301,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/two-factor/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify an email code and finish password login */
+        post: operations["AuthController_verifyTwoFactor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/two-factor/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace an active challenge and send a new email code */
+        post: operations["AuthController_resendTwoFactor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/two-factor/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get two-factor availability and current status */
+        get: operations["AuthController_twoFactorStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/two-factor/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a code to start enabling two-factor authentication */
+        post: operations["AuthController_setupTwoFactor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/two-factor/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the setup code and enable two-factor authentication */
+        post: operations["AuthController_enableTwoFactor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/two-factor/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Disable two-factor authentication after password confirmation */
+        post: operations["AuthController_disableTwoFactor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/register": {
         parameters: {
             query?: never;
@@ -474,27 +474,6 @@ export interface paths {
         /** Turn the email about a sign-in from a new browser on or off */
         put: operations["AccountActivityController_setNewBrowserEmail"];
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/entries": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * A batch of the journal list, with its filters
-         * @description Reads the list a batch at a time for infinite scroll: from the start, `after` the `nextCursor` of the batch before, `before` the `prevCursor` of the batch after, or `around` an entry, to open the list at it.
-         */
-        get: operations["EntriesController_getEntries"];
-        put?: never;
-        /** Create a new entry */
-        post: operations["EntriesController_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -666,6 +645,27 @@ export interface paths {
         get: operations["EntriesController_getHighlights"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A batch of the journal list, with its filters
+         * @description Reads the list a batch at a time for infinite scroll: from the start, `after` the `nextCursor` of the batch before, `before` the `prevCursor` of the batch after, or `around` an entry, to open the list at it.
+         */
+        get: operations["EntriesController_getEntries"];
+        put?: never;
+        /** Create a new entry */
+        post: operations["EntriesController_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5450,56 +5450,6 @@ export interface components {
         };
         /**
          * @example {
-         *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
-         *       "code": "123456"
-         *     }
-         */
-        TwoFactorCodeDto: {
-            /** @description Opaque challenge token returned when the code was requested */
-            challengeToken: string;
-            /** @example 123456 */
-            code: string;
-        };
-        /**
-         * @example {
-         *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
-         *     }
-         */
-        TwoFactorResendDto: {
-            /** @description Current opaque challenge token */
-            challengeToken: string;
-        };
-        /**
-         * @example {
-         *       "enabled": true,
-         *       "available": true,
-         *       "emailVerified": true
-         *     }
-         */
-        TwoFactorStatusResponseDto: {
-            enabled: boolean;
-            /** @description Whether email delivery is configured on this server */
-            available: boolean;
-            emailVerified: boolean;
-        };
-        /**
-         * @example {
-         *       "success": true
-         *     }
-         */
-        SuccessResponseDto: {
-            success: boolean;
-        };
-        /**
-         * @example {
-         *       "password": "Password123!"
-         *     }
-         */
-        DisableTwoFactorDto: {
-            password: string;
-        };
-        /**
-         * @example {
          *       "language": "en",
          *       "theme": "light",
          *       "provider": "google",
@@ -5533,6 +5483,14 @@ export interface components {
         AccessTokenResponseDto: {
             /** @description Short-lived access token; keep it in memory only */
             accessToken: string;
+        };
+        /**
+         * @example {
+         *       "success": true
+         *     }
+         */
+        SuccessResponseDto: {
+            success: boolean;
         };
         /**
          * @example {
@@ -5664,6 +5622,48 @@ export interface components {
         DeleteAccountDto: {
             /** @description Password required for local accounts */
             password?: string;
+        };
+        /**
+         * @example {
+         *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+         *       "code": "123456"
+         *     }
+         */
+        TwoFactorCodeDto: {
+            /** @description Opaque challenge token returned when the code was requested */
+            challengeToken: string;
+            /** @example 123456 */
+            code: string;
+        };
+        /**
+         * @example {
+         *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+         *     }
+         */
+        TwoFactorResendDto: {
+            /** @description Current opaque challenge token */
+            challengeToken: string;
+        };
+        /**
+         * @example {
+         *       "enabled": true,
+         *       "available": true,
+         *       "emailVerified": true
+         *     }
+         */
+        TwoFactorStatusResponseDto: {
+            enabled: boolean;
+            /** @description Whether email delivery is configured on this server */
+            available: boolean;
+            emailVerified: boolean;
+        };
+        /**
+         * @example {
+         *       "password": "Password123!"
+         *     }
+         */
+        DisableTwoFactorDto: {
+            password: string;
         };
         /**
          * @example {
@@ -5814,346 +5814,6 @@ export interface components {
         };
         /**
          * @example {
-         *       "name": "Jardin du Luxembourg, Paris",
-         *       "latitude": 48.8462,
-         *       "longitude": 2.3372
-         *     }
-         */
-        EntryLocationResponseDto: {
-            /** @example Jardin du Luxembourg, Paris */
-            name: string | null;
-            /**
-             * Format: double
-             * @description Latitude in degrees, or null without coordinates
-             * @example 48.8462
-             */
-            latitude: number | null;
-            /**
-             * Format: double
-             * @description Longitude in degrees, or null without coordinates
-             * @example 2.3372
-             */
-            longitude: number | null;
-        };
-        /**
-         * @example {
-         *       "id": 1,
-         *       "original_filename": "Daily Journal",
-         *       "stored_filename": "Daily Journal",
-         *       "mimetype": "example",
-         *       "size": 1,
-         *       "poster_filename": "Daily Journal",
-         *       "transcript": "example",
-         *       "transcribed_at": "2026-06-24T10:00:00.000Z"
-         *     }
-         */
-        AttachmentResponseDto: {
-            id: number;
-            original_filename: string;
-            stored_filename: string;
-            mimetype: string;
-            size: number;
-            /** @description A video's poster frame, served by `GET /api/attachments/file/{filename}` like the video */
-            poster_filename?: string | null;
-            transcript?: string | null;
-            /** Format: date-time */
-            transcribed_at?: string | null;
-        };
-        /**
-         * @example {
-         *       "id": 2,
-         *       "username": "maya",
-         *       "avatarUrl": null,
-         *       "you": false,
-         *       "formerMember": false
-         *     }
-         */
-        EntryAuthorDto: {
-            /**
-             * @description Null for a member who left and whose account is gone
-             * @example 2
-             */
-            id: number | null;
-            /** @example maya */
-            username: string | null;
-            /** @example null */
-            avatarUrl: string | null;
-            /**
-             * @description Whether you wrote it
-             * @example false
-             */
-            you: boolean;
-            /**
-             * @description Whether a co-writer who has since left the diary wrote it; the entry is then its owner’s
-             * @example false
-             */
-            formerMember: boolean;
-        };
-        /**
-         * @example {
-         *       "id": 1,
-         *       "user_id": 1,
-         *       "diary_id": 1,
-         *       "date": "2026-06-24",
-         *       "index": 1,
-         *       "title": "Morning walk by the river",
-         *       "time_of_day": "08:30",
-         *       "mood": 4,
-         *       "feelings": [
-         *         "calm",
-         *         "grateful"
-         *       ],
-         *       "location": {
-         *         "name": "Jardin du Luxembourg, Paris",
-         *         "latitude": 48.8462,
-         *         "longitude": 2.3372
-         *       },
-         *       "tags": [
-         *         "reflection"
-         *       ],
-         *       "content": "Today I wrote a thoughtful journal entry about focus and calm.",
-         *       "format": "plain",
-         *       "visibility": "private",
-         *       "is_favorite": true,
-         *       "is_archived": true,
-         *       "is_pinned": true,
-         *       "diary_name": "Daily Journal",
-         *       "diary_icon": "journal",
-         *       "diary_color": "#2A9D8F",
-         *       "attachments": [
-         *         {
-         *           "id": 1,
-         *           "original_filename": "Daily Journal",
-         *           "stored_filename": "Daily Journal",
-         *           "mimetype": "example",
-         *           "size": 1,
-         *           "poster_filename": "Daily Journal",
-         *           "transcript": "example",
-         *           "transcribed_at": "2026-06-24T10:00:00.000Z"
-         *         }
-         *       ],
-         *       "created_at": "2026-06-24T10:00:00.000Z",
-         *       "sealed_until": null,
-         *       "reread_on": null,
-         *       "is_locked": false,
-         *       "diary_locked": false,
-         *       "withheld": false,
-         *       "search_matches": [
-         *         "morning run",
-         *         "swimming"
-         *       ],
-         *       "author": {
-         *         "id": 2,
-         *         "username": "maya",
-         *         "avatarUrl": null,
-         *         "you": false,
-         *         "formerMember": false
-         *       },
-         *       "also_in": [
-         *         4,
-         *         7
-         *       ],
-         *       "linked": true
-         *     }
-         */
-        EntryResponseDto: {
-            id: number;
-            user_id: number;
-            diary_id?: number | null;
-            date: string;
-            index: number;
-            /** @example Morning walk by the river */
-            title: string | null;
-            /**
-             * @description Time of day (HH:MM), or null
-             * @example 08:30
-             */
-            time_of_day: string | null;
-            /**
-             * @description Recorded mood from 1 (very low) to 5 (very good), or null
-             * @example 4
-             */
-            mood: number | null;
-            /**
-             * @description Feeling words recorded with the mood
-             * @example [
-             *       "calm",
-             *       "grateful"
-             *     ]
-             */
-            feelings: string[];
-            /** @description The place the entry was written, or null. Only the writer sees it; a sealed or withheld entry leaves it out. */
-            location: components["schemas"]["EntryLocationResponseDto"] | null;
-            tags: string[];
-            content: string;
-            /** @enum {string} */
-            format: "plain" | "markdown";
-            /** @enum {string} */
-            visibility: "private" | "public" | "selected";
-            is_favorite: boolean;
-            is_archived: boolean;
-            is_pinned: boolean;
-            diary_name?: string;
-            diary_icon?: string;
-            diary_color?: string;
-            attachments?: components["schemas"]["AttachmentResponseDto"][];
-            /** Format: date-time */
-            created_at: string;
-            /**
-             * Format: date-time
-             * @description While the entry is a sealed time capsule, when it opens; null otherwise. A sealed entry comes with an empty text and no title, tags, mood, feelings or attachments.
-             * @example null
-             */
-            sealed_until: string | null;
-            /**
-             * Format: date
-             * @description The writer's own day (YYYY-MM-DD) on which they asked to reread the entry; null without a reminder. From that day Highlights shows it until they mark it done.
-             * @example null
-             */
-            reread_on: string | null;
-            /**
-             * @description Whether the writer locked this entry behind their PIN
-             * @example false
-             */
-            is_locked: boolean;
-            /**
-             * @description Whether the entry's diary is locked behind the writer's PIN, which locks the entry too
-             * @example false
-             */
-            diary_locked: boolean;
-            /**
-             * @description Whether the entry is locked and this request carries no unlock: its text is then empty and its tags, mood, feelings and attachments are left out; its date, title, diary and flags stay.
-             * @example false
-             */
-            withheld: boolean;
-            /**
-             * @description With a search: the words and phrases of this entry's title and text that match it, as written, longest first, for highlighting. Empty when only a tag matched.
-             * @example [
-             *       "morning run",
-             *       "swimming"
-             *     ]
-             */
-            search_matches?: string[];
-            /** @description In a shared diary's list, and for an entry a co-writer left behind: who wrote it. Another member's entry leaves out its place and reread day, which are its writer's own. */
-            author?: components["schemas"]["EntryAuthorDto"];
-            /**
-             * @description On the reader's own entry, where the list reads it: the other diaries it is shown in besides its home `diary_id` (ADR 0027). Never on another member's entry.
-             * @example [
-             *       4,
-             *       7
-             *     ]
-             */
-            also_in?: number[];
-            /**
-             * @description Another member's entry the reader reaches only because its writer shows it in a diary shared with them (ADR 0027): `diary_id` names that shared diary, never the entry's home, and the reader only reads it.
-             * @example true
-             */
-            linked?: boolean;
-        };
-        /**
-         * @example {
-         *       "entries": [
-         *         {
-         *           "id": 1,
-         *           "user_id": 1,
-         *           "diary_id": 1,
-         *           "date": "2026-06-24",
-         *           "index": 1,
-         *           "title": "Morning walk by the river",
-         *           "time_of_day": "08:30",
-         *           "mood": 4,
-         *           "feelings": [
-         *             "calm",
-         *             "grateful"
-         *           ],
-         *           "location": {
-         *             "name": "Jardin du Luxembourg, Paris",
-         *             "latitude": 48.8462,
-         *             "longitude": 2.3372
-         *           },
-         *           "tags": [
-         *             "reflection"
-         *           ],
-         *           "content": "Today I wrote a thoughtful journal entry about focus and calm.",
-         *           "format": "plain",
-         *           "visibility": "private",
-         *           "is_favorite": true,
-         *           "is_archived": true,
-         *           "is_pinned": true,
-         *           "diary_name": "Daily Journal",
-         *           "diary_icon": "journal",
-         *           "diary_color": "#2A9D8F",
-         *           "attachments": [
-         *             {
-         *               "id": 1,
-         *               "original_filename": "Daily Journal",
-         *               "stored_filename": "Daily Journal",
-         *               "mimetype": "example",
-         *               "size": 1,
-         *               "poster_filename": "Daily Journal",
-         *               "transcript": "example",
-         *               "transcribed_at": "2026-06-24T10:00:00.000Z"
-         *             }
-         *           ],
-         *           "created_at": "2026-06-24T10:00:00.000Z",
-         *           "sealed_until": null,
-         *           "reread_on": null,
-         *           "is_locked": false,
-         *           "diary_locked": false,
-         *           "withheld": false,
-         *           "search_matches": [
-         *             "morning run",
-         *             "swimming"
-         *           ],
-         *           "author": {
-         *             "id": 2,
-         *             "username": "maya",
-         *             "avatarUrl": null,
-         *             "you": false,
-         *             "formerMember": false
-         *           },
-         *           "also_in": [
-         *             4,
-         *             7
-         *           ],
-         *           "linked": true
-         *         }
-         *       ],
-         *       "total": 340,
-         *       "offset": 40,
-         *       "nextCursor": "1_2026-10-21__1_42",
-         *       "prevCursor": "1_2026-10-25_08:30_2_57",
-         *       "allTags": [
-         *         "reflection"
-         *       ]
-         *     }
-         */
-        EntriesListResponseDto: {
-            entries: components["schemas"]["EntryResponseDto"][];
-            /**
-             * @description Entries the filters match, in every batch
-             * @example 340
-             */
-            total: number;
-            /**
-             * @description Entries listed before this batch, so its first entry is number `offset + 1`
-             * @example 40
-             */
-            offset: number;
-            /**
-             * @description Pass as `after` for the batch that follows; null when this batch ends the list
-             * @example 1_2026-10-21__1_42
-             */
-            nextCursor: string | null;
-            /**
-             * @description Pass as `before` for the batch that comes before; null when this batch starts the list
-             * @example 1_2026-10-25_08:30_2_57
-             */
-            prevCursor: string | null;
-            allTags: string[];
-        };
-        /**
-         * @example {
          *       "dates": [
          *         "2026-06-24"
          *       ]
@@ -6241,6 +5901,36 @@ export interface components {
             month: string;
             /** @description The month's entries that match the filters, by day and then in each day's order */
             entries: components["schemas"]["EntryCalendarItemDto"][];
+        };
+        /**
+         * @example {
+         *       "id": 2,
+         *       "username": "maya",
+         *       "avatarUrl": null,
+         *       "you": false,
+         *       "formerMember": false
+         *     }
+         */
+        EntryAuthorDto: {
+            /**
+             * @description Null for a member who left and whose account is gone
+             * @example 2
+             */
+            id: number | null;
+            /** @example maya */
+            username: string | null;
+            /** @example null */
+            avatarUrl: string | null;
+            /**
+             * @description Whether you wrote it
+             * @example false
+             */
+            you: boolean;
+            /**
+             * @description Whether a co-writer who has since left the diary wrote it; the entry is then its owner’s
+             * @example false
+             */
+            formerMember: boolean;
         };
         /**
          * @example {
@@ -6415,6 +6105,214 @@ export interface components {
         ComfortReadsResponseDto: {
             /** @description Up to three entries, in a random order; empty when the writer has none to offer */
             entries: components["schemas"]["ComfortReadDto"][];
+        };
+        /**
+         * @example {
+         *       "name": "Jardin du Luxembourg, Paris",
+         *       "latitude": 48.8462,
+         *       "longitude": 2.3372
+         *     }
+         */
+        EntryLocationResponseDto: {
+            /** @example Jardin du Luxembourg, Paris */
+            name: string | null;
+            /**
+             * Format: double
+             * @description Latitude in degrees, or null without coordinates
+             * @example 48.8462
+             */
+            latitude: number | null;
+            /**
+             * Format: double
+             * @description Longitude in degrees, or null without coordinates
+             * @example 2.3372
+             */
+            longitude: number | null;
+        };
+        /**
+         * @example {
+         *       "id": 1,
+         *       "original_filename": "Daily Journal",
+         *       "stored_filename": "Daily Journal",
+         *       "mimetype": "example",
+         *       "size": 1,
+         *       "poster_filename": "Daily Journal",
+         *       "transcript": "example",
+         *       "transcribed_at": "2026-06-24T10:00:00.000Z"
+         *     }
+         */
+        AttachmentResponseDto: {
+            id: number;
+            original_filename: string;
+            stored_filename: string;
+            mimetype: string;
+            size: number;
+            /** @description A video's poster frame, served by `GET /api/attachments/file/{filename}` like the video */
+            poster_filename?: string | null;
+            transcript?: string | null;
+            /** Format: date-time */
+            transcribed_at?: string | null;
+        };
+        /**
+         * @example {
+         *       "id": 1,
+         *       "user_id": 1,
+         *       "diary_id": 1,
+         *       "date": "2026-06-24",
+         *       "index": 1,
+         *       "title": "Morning walk by the river",
+         *       "time_of_day": "08:30",
+         *       "mood": 4,
+         *       "feelings": [
+         *         "calm",
+         *         "grateful"
+         *       ],
+         *       "location": {
+         *         "name": "Jardin du Luxembourg, Paris",
+         *         "latitude": 48.8462,
+         *         "longitude": 2.3372
+         *       },
+         *       "tags": [
+         *         "reflection"
+         *       ],
+         *       "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+         *       "format": "plain",
+         *       "visibility": "private",
+         *       "is_favorite": true,
+         *       "is_archived": true,
+         *       "is_pinned": true,
+         *       "diary_name": "Daily Journal",
+         *       "diary_icon": "journal",
+         *       "diary_color": "#2A9D8F",
+         *       "attachments": [
+         *         {
+         *           "id": 1,
+         *           "original_filename": "Daily Journal",
+         *           "stored_filename": "Daily Journal",
+         *           "mimetype": "example",
+         *           "size": 1,
+         *           "poster_filename": "Daily Journal",
+         *           "transcript": "example",
+         *           "transcribed_at": "2026-06-24T10:00:00.000Z"
+         *         }
+         *       ],
+         *       "created_at": "2026-06-24T10:00:00.000Z",
+         *       "sealed_until": null,
+         *       "reread_on": null,
+         *       "is_locked": false,
+         *       "diary_locked": false,
+         *       "withheld": false,
+         *       "search_matches": [
+         *         "morning run",
+         *         "swimming"
+         *       ],
+         *       "author": {
+         *         "id": 2,
+         *         "username": "maya",
+         *         "avatarUrl": null,
+         *         "you": false,
+         *         "formerMember": false
+         *       },
+         *       "also_in": [
+         *         4,
+         *         7
+         *       ],
+         *       "linked": true
+         *     }
+         */
+        EntryResponseDto: {
+            id: number;
+            user_id: number;
+            diary_id?: number | null;
+            date: string;
+            index: number;
+            /** @example Morning walk by the river */
+            title: string | null;
+            /**
+             * @description Time of day (HH:MM), or null
+             * @example 08:30
+             */
+            time_of_day: string | null;
+            /**
+             * @description Recorded mood from 1 (very low) to 5 (very good), or null
+             * @example 4
+             */
+            mood: number | null;
+            /**
+             * @description Feeling words recorded with the mood
+             * @example [
+             *       "calm",
+             *       "grateful"
+             *     ]
+             */
+            feelings: string[];
+            /** @description The place the entry was written, or null. Only the writer sees it; a sealed or withheld entry leaves it out. */
+            location: components["schemas"]["EntryLocationResponseDto"] | null;
+            tags: string[];
+            content: string;
+            /** @enum {string} */
+            format: "plain" | "markdown";
+            /** @enum {string} */
+            visibility: "private" | "public" | "selected";
+            is_favorite: boolean;
+            is_archived: boolean;
+            is_pinned: boolean;
+            diary_name?: string;
+            diary_icon?: string;
+            diary_color?: string;
+            attachments?: components["schemas"]["AttachmentResponseDto"][];
+            /** Format: date-time */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description While the entry is a sealed time capsule, when it opens; null otherwise. A sealed entry comes with an empty text and no title, tags, mood, feelings or attachments.
+             * @example null
+             */
+            sealed_until: string | null;
+            /**
+             * Format: date
+             * @description The writer's own day (YYYY-MM-DD) on which they asked to reread the entry; null without a reminder. From that day Highlights shows it until they mark it done.
+             * @example null
+             */
+            reread_on: string | null;
+            /**
+             * @description Whether the writer locked this entry behind their PIN
+             * @example false
+             */
+            is_locked: boolean;
+            /**
+             * @description Whether the entry's diary is locked behind the writer's PIN, which locks the entry too
+             * @example false
+             */
+            diary_locked: boolean;
+            /**
+             * @description Whether the entry is locked and this request carries no unlock: its text is then empty and its tags, mood, feelings and attachments are left out; its date, title, diary and flags stay.
+             * @example false
+             */
+            withheld: boolean;
+            /**
+             * @description With a search: the words and phrases of this entry's title and text that match it, as written, longest first, for highlighting. Empty when only a tag matched.
+             * @example [
+             *       "morning run",
+             *       "swimming"
+             *     ]
+             */
+            search_matches?: string[];
+            /** @description In a shared diary's list, and for an entry a co-writer left behind: who wrote it. Another member's entry leaves out its place and reread day, which are its writer's own. */
+            author?: components["schemas"]["EntryAuthorDto"];
+            /**
+             * @description On the reader's own entry, where the list reads it: the other diaries it is shown in besides its home `diary_id` (ADR 0027). Never on another member's entry.
+             * @example [
+             *       4,
+             *       7
+             *     ]
+             */
+            also_in?: number[];
+            /**
+             * @description Another member's entry the reader reaches only because its writer shows it in a diary shared with them (ADR 0027): `diary_id` names that shared diary, never the entry's home, and the reader only reads it.
+             * @example true
+             */
+            linked?: boolean;
         };
         /**
          * @example {
@@ -7215,6 +7113,108 @@ export interface components {
             personDates: components["schemas"]["PersonDateHighlightDto"][];
             /** @description People with a reach-out reminder that is due on the writer’s day (`today`): at least as many days as it asks since the later of their last contact and the newest entry that mentions them, or neither on record; the longest out of touch first, up to 10. Each stays until the writer records a contact or writes an entry that mentions them. */
             reachOuts: components["schemas"]["PersonReachOutHighlightDto"][];
+        };
+        /**
+         * @example {
+         *       "entries": [
+         *         {
+         *           "id": 1,
+         *           "user_id": 1,
+         *           "diary_id": 1,
+         *           "date": "2026-06-24",
+         *           "index": 1,
+         *           "title": "Morning walk by the river",
+         *           "time_of_day": "08:30",
+         *           "mood": 4,
+         *           "feelings": [
+         *             "calm",
+         *             "grateful"
+         *           ],
+         *           "location": {
+         *             "name": "Jardin du Luxembourg, Paris",
+         *             "latitude": 48.8462,
+         *             "longitude": 2.3372
+         *           },
+         *           "tags": [
+         *             "reflection"
+         *           ],
+         *           "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+         *           "format": "plain",
+         *           "visibility": "private",
+         *           "is_favorite": true,
+         *           "is_archived": true,
+         *           "is_pinned": true,
+         *           "diary_name": "Daily Journal",
+         *           "diary_icon": "journal",
+         *           "diary_color": "#2A9D8F",
+         *           "attachments": [
+         *             {
+         *               "id": 1,
+         *               "original_filename": "Daily Journal",
+         *               "stored_filename": "Daily Journal",
+         *               "mimetype": "example",
+         *               "size": 1,
+         *               "poster_filename": "Daily Journal",
+         *               "transcript": "example",
+         *               "transcribed_at": "2026-06-24T10:00:00.000Z"
+         *             }
+         *           ],
+         *           "created_at": "2026-06-24T10:00:00.000Z",
+         *           "sealed_until": null,
+         *           "reread_on": null,
+         *           "is_locked": false,
+         *           "diary_locked": false,
+         *           "withheld": false,
+         *           "search_matches": [
+         *             "morning run",
+         *             "swimming"
+         *           ],
+         *           "author": {
+         *             "id": 2,
+         *             "username": "maya",
+         *             "avatarUrl": null,
+         *             "you": false,
+         *             "formerMember": false
+         *           },
+         *           "also_in": [
+         *             4,
+         *             7
+         *           ],
+         *           "linked": true
+         *         }
+         *       ],
+         *       "total": 340,
+         *       "offset": 40,
+         *       "nextCursor": "1_2026-10-21__1_42",
+         *       "prevCursor": "1_2026-10-25_08:30_2_57",
+         *       "allTags": [
+         *         "reflection"
+         *       ]
+         *     }
+         */
+        EntriesListResponseDto: {
+            entries: components["schemas"]["EntryResponseDto"][];
+            /**
+             * @description Entries the filters match, in every batch
+             * @example 340
+             */
+            total: number;
+            /**
+             * @description Entries listed before this batch, so its first entry is number `offset + 1`
+             * @example 40
+             */
+            offset: number;
+            /**
+             * @description Pass as `after` for the batch that follows; null when this batch ends the list
+             * @example 1_2026-10-21__1_42
+             */
+            nextCursor: string | null;
+            /**
+             * @description Pass as `before` for the batch that comes before; null when this batch starts the list
+             * @example 1_2026-10-25_08:30_2_57
+             */
+            prevCursor: string | null;
+            allTags: string[];
         };
         /**
          * @example {
@@ -16738,6 +16738,7 @@ export interface components {
          *         "sport"
          *       ],
          *       "scoreWeight": 1,
+         *       "sensitive": false,
          *       "archived": false,
          *       "metricCount": 4,
          *       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -16794,6 +16795,11 @@ export interface components {
              * @example 1
              */
             scoreWeight: number;
+            /**
+             * @description True when the area is marked sensitive and left off dashboards and the year in review
+             * @example false
+             */
+            sensitive: boolean;
             /** @example false */
             archived: boolean;
             /**
@@ -16830,6 +16836,7 @@ export interface components {
          *             "sport"
          *           ],
          *           "scoreWeight": 1,
+         *           "sensitive": false,
          *           "archived": false,
          *           "metricCount": 4,
          *           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -16862,7 +16869,8 @@ export interface components {
          *         "sport",
          *         "sleep"
          *       ],
-         *       "scoreWeight": 1
+         *       "scoreWeight": 1,
+         *       "sensitive": false
          *     }
          */
         CreateLifeAreaDto: {
@@ -16915,6 +16923,11 @@ export interface components {
              * @example 1
              */
             scoreWeight?: number;
+            /**
+             * @description True marks the area as sensitive: left off dashboards and the year in review
+             * @example false
+             */
+            sensitive?: boolean;
         };
         /**
          * @example {
@@ -17194,6 +17207,7 @@ export interface components {
          *           "sport"
          *         ],
          *         "scoreWeight": 1,
+         *         "sensitive": false,
          *         "archived": false,
          *         "metricCount": 4,
          *         "createdAt": "2026-12-03T09:30:00.000Z",
@@ -17279,6 +17293,7 @@ export interface components {
          *         "sleep"
          *       ],
          *       "scoreWeight": 1,
+         *       "sensitive": false,
          *       "archived": true
          *     }
          */
@@ -17332,6 +17347,11 @@ export interface components {
              * @example 1
              */
             scoreWeight?: number;
+            /**
+             * @description True marks the area as sensitive: left off dashboards and the year in review
+             * @example false
+             */
+            sensitive?: boolean;
             /** @description True archives the area (its metrics and values are kept), false brings it back */
             archived?: boolean;
         };
@@ -20433,6 +20453,7 @@ export interface components {
          *             "sport"
          *           ],
          *           "scoreWeight": 1,
+         *           "sensitive": false,
          *           "archived": false,
          *           "metricCount": 4,
          *           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -23483,245 +23504,6 @@ export interface operations {
             };
         };
     };
-    AuthController_verifyTwoFactor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
-                 *       "code": "123456"
-                 *     }
-                 */
-                "application/json": components["schemas"]["TwoFactorCodeDto"];
-            };
-        };
-        responses: {
-            /** @description Login completed. Sets the httpOnly `thoughty_refresh_token` refresh token cookie (path /api/auth). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "user": {
-                     *         "id": 1,
-                     *         "email": "writer@example.com",
-                     *         "username": "writer",
-                     *         "authProvider": "local",
-                     *         "emailVerified": true,
-                     *         "emailMissing": true,
-                     *         "pendingEmail": "writer@example.com",
-                     *         "twoFactorEnabled": true,
-                     *         "isNewUser": true
-                     *       },
-                     *       "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["AuthResponseDto"];
-                };
-            };
-            /** @description Invalid, expired, or already-used challenge */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 401,
-                     *       "message": "Invalid, expired, or already-used challenge",
-                     *       "error": "Unauthorized",
-                     *       "code": "UNAUTHORIZED"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    AuthController_resendTwoFactor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
-                 *     }
-                 */
-                "application/json": components["schemas"]["TwoFactorResendDto"];
-            };
-        };
-        responses: {
-            /** @description Replacement single-use challenge */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "twoFactorRequired": true,
-                     *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
-                     *       "expiresInSeconds": 600
-                     *     }
-                     */
-                    "application/json": components["schemas"]["TwoFactorChallengeResponseDto"];
-                };
-            };
-        };
-    };
-    AuthController_twoFactorStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Current two-factor status */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "enabled": true,
-                     *       "available": true,
-                     *       "emailVerified": true
-                     *     }
-                     */
-                    "application/json": components["schemas"]["TwoFactorStatusResponseDto"];
-                };
-            };
-        };
-    };
-    AuthController_setupTwoFactor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Single-use setup challenge */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "twoFactorRequired": true,
-                     *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
-                     *       "expiresInSeconds": 600
-                     *     }
-                     */
-                    "application/json": components["schemas"]["TwoFactorChallengeResponseDto"];
-                };
-            };
-        };
-    };
-    AuthController_enableTwoFactor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
-                 *       "code": "123456"
-                 *     }
-                 */
-                "application/json": components["schemas"]["TwoFactorCodeDto"];
-            };
-        };
-        responses: {
-            /** @description Two-factor authentication enabled */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": true
-                     *     }
-                     */
-                    "application/json": components["schemas"]["SuccessResponseDto"];
-                };
-            };
-        };
-    };
-    AuthController_disableTwoFactor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "password": "Password123!"
-                 *     }
-                 */
-                "application/json": components["schemas"]["DisableTwoFactorDto"];
-            };
-        };
-        responses: {
-            /** @description Two-factor authentication disabled */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": true
-                     *     }
-                     */
-                    "application/json": components["schemas"]["SuccessResponseDto"];
-                };
-            };
-            /** @description Invalid password */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 401,
-                     *       "message": "Invalid password",
-                     *       "error": "Unauthorized",
-                     *       "code": "UNAUTHORIZED"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
     AuthController_oauth: {
         parameters: {
             query?: never;
@@ -24690,6 +24472,245 @@ export interface operations {
             };
         };
     };
+    AuthController_verifyTwoFactor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+                 *       "code": "123456"
+                 *     }
+                 */
+                "application/json": components["schemas"]["TwoFactorCodeDto"];
+            };
+        };
+        responses: {
+            /** @description Login completed. Sets the httpOnly `thoughty_refresh_token` refresh token cookie (path /api/auth). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "user": {
+                     *         "id": 1,
+                     *         "email": "writer@example.com",
+                     *         "username": "writer",
+                     *         "authProvider": "local",
+                     *         "emailVerified": true,
+                     *         "emailMissing": true,
+                     *         "pendingEmail": "writer@example.com",
+                     *         "twoFactorEnabled": true,
+                     *         "isNewUser": true
+                     *       },
+                     *       "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AuthResponseDto"];
+                };
+            };
+            /** @description Invalid, expired, or already-used challenge */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 401,
+                     *       "message": "Invalid, expired, or already-used challenge",
+                     *       "error": "Unauthorized",
+                     *       "code": "UNAUTHORIZED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    AuthController_resendTwoFactor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+                 *     }
+                 */
+                "application/json": components["schemas"]["TwoFactorResendDto"];
+            };
+        };
+        responses: {
+            /** @description Replacement single-use challenge */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "twoFactorRequired": true,
+                     *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+                     *       "expiresInSeconds": 600
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TwoFactorChallengeResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_twoFactorStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current two-factor status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "enabled": true,
+                     *       "available": true,
+                     *       "emailVerified": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TwoFactorStatusResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_setupTwoFactor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Single-use setup challenge */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "twoFactorRequired": true,
+                     *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+                     *       "expiresInSeconds": 600
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TwoFactorChallengeResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_enableTwoFactor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "challengeToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+                 *       "code": "123456"
+                 *     }
+                 */
+                "application/json": components["schemas"]["TwoFactorCodeDto"];
+            };
+        };
+        responses: {
+            /** @description Two-factor authentication enabled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_disableTwoFactor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "password": "Password123!"
+                 *     }
+                 */
+                "application/json": components["schemas"]["DisableTwoFactorDto"];
+            };
+        };
+        responses: {
+            /** @description Two-factor authentication disabled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponseDto"];
+                };
+            };
+            /** @description Invalid password */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 401,
+                     *       "message": "Invalid password",
+                     *       "error": "Unauthorized",
+                     *       "code": "UNAUTHORIZED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     SignUpController_register: {
         parameters: {
             query?: never;
@@ -24972,277 +24993,6 @@ export interface operations {
                      *     }
                      */
                     "application/json": components["schemas"]["NewBrowserEmailResponseDto"];
-                };
-            };
-        };
-    };
-    EntriesController_getEntries: {
-        parameters: {
-            query?: {
-                /** @description Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
-                search?: string;
-                /** @description Comma-separated entry IDs to include, in relevance order */
-                ids?: string;
-                /** @description Comma-separated list of tags to filter by */
-                tags?: string;
-                visibility?: "public" | "private" | "selected";
-                /** @description Filter by favorites only */
-                favorites?: boolean;
-                /** @description Filter by archive state */
-                archiveStatus?: "all" | "active" | "archived";
-                /** @description Filter by recorded mood: one or more levels from 1 (very low) to 5 (very good), comma-separated; "any" for entries with a mood, or "none" for entries without one */
-                mood?: string;
-                /** @description Diary ID */
-                diaryId?: number;
-                /** @description Life era ID: only entries dated within the era (from its start to its end, with no end while it is ongoing) */
-                eraId?: number;
-                /** @description Person ID: only entries that mention the person */
-                personId?: number;
-                /** @description Order of search results: best match first, or by date as without a search */
-                sort?: "relevance" | "date";
-                /** @description Filter by date (YYYY-MM-DD) */
-                date?: string;
-                /** @description Entries in the batch */
-                limit?: number;
-                /** @description The `nextCursor` of the batch before: this batch starts right after its last entry, even when entries were written or deleted meanwhile. Only one of `after`, `from`, `before` and `around` */
-                after?: string;
-                /** @description The `prevCursor` of a batch: the batch starts at its first entry, included, to read that batch again (one opened `around` an entry, say) with the entries it holds now */
-                from?: string;
-                /** @description The `prevCursor` of the batch after: this batch holds the entries right before its first entry, in list order */
-                before?: string;
-                /** @description An entry ID: the batch holds that entry with the entries listed just before and after it (half the batch each way, more of one when the other ends sooner), to open the list at an entry. 404 `ENTRY_NOT_FOUND` when the filters leave it out */
-                around?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description A batch of entries */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "entries": [
-                     *         {
-                     *           "id": 1,
-                     *           "user_id": 1,
-                     *           "diary_id": 1,
-                     *           "date": "2026-06-24",
-                     *           "index": 1,
-                     *           "title": "Morning walk by the river",
-                     *           "time_of_day": "08:30",
-                     *           "mood": 4,
-                     *           "feelings": [
-                     *             "calm",
-                     *             "grateful"
-                     *           ],
-                     *           "location": {
-                     *             "name": "Jardin du Luxembourg, Paris",
-                     *             "latitude": 48.8462,
-                     *             "longitude": 2.3372
-                     *           },
-                     *           "tags": [
-                     *             "reflection"
-                     *           ],
-                     *           "content": "Today I wrote a thoughtful journal entry about focus and calm.",
-                     *           "format": "plain",
-                     *           "visibility": "private",
-                     *           "is_favorite": true,
-                     *           "is_archived": true,
-                     *           "is_pinned": true,
-                     *           "diary_name": "Daily Journal",
-                     *           "diary_icon": "journal",
-                     *           "diary_color": "#2A9D8F",
-                     *           "attachments": [
-                     *             {
-                     *               "id": 1,
-                     *               "original_filename": "Daily Journal",
-                     *               "stored_filename": "Daily Journal",
-                     *               "mimetype": "example",
-                     *               "size": 1,
-                     *               "poster_filename": "Daily Journal",
-                     *               "transcript": "example",
-                     *               "transcribed_at": "2026-06-24T10:00:00.000Z"
-                     *             }
-                     *           ],
-                     *           "created_at": "2026-06-24T10:00:00.000Z",
-                     *           "sealed_until": null,
-                     *           "reread_on": null,
-                     *           "is_locked": false,
-                     *           "diary_locked": false,
-                     *           "withheld": false,
-                     *           "search_matches": [
-                     *             "morning run",
-                     *             "swimming"
-                     *           ],
-                     *           "author": {
-                     *             "id": 2,
-                     *             "username": "maya",
-                     *             "avatarUrl": null,
-                     *             "you": false,
-                     *             "formerMember": false
-                     *           },
-                     *           "also_in": [
-                     *             4,
-                     *             7
-                     *           ],
-                     *           "linked": true
-                     *         }
-                     *       ],
-                     *       "total": 340,
-                     *       "offset": 40,
-                     *       "nextCursor": "1_2026-10-21__1_42",
-                     *       "prevCursor": "1_2026-10-25_08:30_2_57",
-                     *       "allTags": [
-                     *         "reflection"
-                     *       ]
-                     *     }
-                     */
-                    "application/json": components["schemas"]["EntriesListResponseDto"];
-                };
-            };
-            /** @description A filter or cursor is invalid, or `after`, `before` and `around` are combined */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 400,
-                     *       "message": "A filter or cursor is invalid, or `after`, `before` and `around` are combined",
-                     *       "error": "Bad Request",
-                     *       "code": "VALIDATION_FAILED"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description ENTRY_NOT_FOUND: the filters leave out the entry `around` names */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 404,
-                     *       "message": "ENTRY_NOT_FOUND: the filters leave out the entry `around` names",
-                     *       "error": "Not Found",
-                     *       "code": "NOT_FOUND"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    EntriesController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "title": "Morning walk by the river",
-                 *       "timeOfDay": "08:30",
-                 *       "mood": 4,
-                 *       "feelings": [
-                 *         "calm",
-                 *         "grateful"
-                 *       ],
-                 *       "location": {
-                 *         "name": "Jardin du Luxembourg, Paris",
-                 *         "latitude": 48.8462,
-                 *         "longitude": 2.3372
-                 *       },
-                 *       "text": "example",
-                 *       "tags": [
-                 *         "reflection"
-                 *       ],
-                 *       "date": "2026-06-24",
-                 *       "visibility": "private",
-                 *       "audience": {
-                 *         "readerIds": [
-                 *           7,
-                 *           12
-                 *         ],
-                 *         "listIds": [
-                 *           3
-                 *         ]
-                 *       },
-                 *       "diaryId": 1,
-                 *       "alsoInDiaryIds": [
-                 *         4
-                 *       ],
-                 *       "format": "plain",
-                 *       "seal": {
-                 *         "opensOn": "2031-10-27",
-                 *         "openHour": 9,
-                 *         "timeZone": "Europe/Paris"
-                 *       }
-                 *     }
-                 */
-                "application/json": components["schemas"]["CreateEntryDto"];
-            };
-        };
-        responses: {
-            /** @description Entry created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": true,
-                     *       "entryId": 1
-                     *     }
-                     */
-                    "application/json": components["schemas"]["CreateEntryResponseDto"];
-                };
-            };
-            /** @description PUBLIC_FEED_OFF: a public entry while Share in the public feed is off */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 403,
-                     *       "message": "PUBLIC_FEED_OFF: a public entry while Share in the public feed is off",
-                     *       "error": "Forbidden",
-                     *       "code": "FORBIDDEN"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description FEATURE_DISABLED: a public entry while public sharing is off */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 503,
-                     *       "message": "FEATURE_DISABLED: a public entry while public sharing is off",
-                     *       "error": "Service Unavailable",
-                     *       "code": "SERVICE_UNAVAILABLE"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
@@ -26204,6 +25954,277 @@ export interface operations {
                      *     }
                      */
                     "application/json": components["schemas"]["EntryHighlightsResponseDto"];
+                };
+            };
+        };
+    };
+    EntriesController_getEntries: {
+        parameters: {
+            query?: {
+                /** @description Full-text search over content and tags, with English, French and Spanish word forms and accents ignored. Supports "exact phrases" in quotes, a leading minus to exclude a word or phrase, and OR between alternatives; the last word also matches the longer words it starts. */
+                search?: string;
+                /** @description Comma-separated entry IDs to include, in relevance order */
+                ids?: string;
+                /** @description Comma-separated list of tags to filter by */
+                tags?: string;
+                visibility?: "public" | "private" | "selected";
+                /** @description Filter by favorites only */
+                favorites?: boolean;
+                /** @description Filter by archive state */
+                archiveStatus?: "all" | "active" | "archived";
+                /** @description Filter by recorded mood: one or more levels from 1 (very low) to 5 (very good), comma-separated; "any" for entries with a mood, or "none" for entries without one */
+                mood?: string;
+                /** @description Diary ID */
+                diaryId?: number;
+                /** @description Life era ID: only entries dated within the era (from its start to its end, with no end while it is ongoing) */
+                eraId?: number;
+                /** @description Person ID: only entries that mention the person */
+                personId?: number;
+                /** @description Order of search results: best match first, or by date as without a search */
+                sort?: "relevance" | "date";
+                /** @description Filter by date (YYYY-MM-DD) */
+                date?: string;
+                /** @description Entries in the batch */
+                limit?: number;
+                /** @description The `nextCursor` of the batch before: this batch starts right after its last entry, even when entries were written or deleted meanwhile. Only one of `after`, `from`, `before` and `around` */
+                after?: string;
+                /** @description The `prevCursor` of a batch: the batch starts at its first entry, included, to read that batch again (one opened `around` an entry, say) with the entries it holds now */
+                from?: string;
+                /** @description The `prevCursor` of the batch after: this batch holds the entries right before its first entry, in list order */
+                before?: string;
+                /** @description An entry ID: the batch holds that entry with the entries listed just before and after it (half the batch each way, more of one when the other ends sooner), to open the list at an entry. 404 `ENTRY_NOT_FOUND` when the filters leave it out */
+                around?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A batch of entries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "entries": [
+                     *         {
+                     *           "id": 1,
+                     *           "user_id": 1,
+                     *           "diary_id": 1,
+                     *           "date": "2026-06-24",
+                     *           "index": 1,
+                     *           "title": "Morning walk by the river",
+                     *           "time_of_day": "08:30",
+                     *           "mood": 4,
+                     *           "feelings": [
+                     *             "calm",
+                     *             "grateful"
+                     *           ],
+                     *           "location": {
+                     *             "name": "Jardin du Luxembourg, Paris",
+                     *             "latitude": 48.8462,
+                     *             "longitude": 2.3372
+                     *           },
+                     *           "tags": [
+                     *             "reflection"
+                     *           ],
+                     *           "content": "Today I wrote a thoughtful journal entry about focus and calm.",
+                     *           "format": "plain",
+                     *           "visibility": "private",
+                     *           "is_favorite": true,
+                     *           "is_archived": true,
+                     *           "is_pinned": true,
+                     *           "diary_name": "Daily Journal",
+                     *           "diary_icon": "journal",
+                     *           "diary_color": "#2A9D8F",
+                     *           "attachments": [
+                     *             {
+                     *               "id": 1,
+                     *               "original_filename": "Daily Journal",
+                     *               "stored_filename": "Daily Journal",
+                     *               "mimetype": "example",
+                     *               "size": 1,
+                     *               "poster_filename": "Daily Journal",
+                     *               "transcript": "example",
+                     *               "transcribed_at": "2026-06-24T10:00:00.000Z"
+                     *             }
+                     *           ],
+                     *           "created_at": "2026-06-24T10:00:00.000Z",
+                     *           "sealed_until": null,
+                     *           "reread_on": null,
+                     *           "is_locked": false,
+                     *           "diary_locked": false,
+                     *           "withheld": false,
+                     *           "search_matches": [
+                     *             "morning run",
+                     *             "swimming"
+                     *           ],
+                     *           "author": {
+                     *             "id": 2,
+                     *             "username": "maya",
+                     *             "avatarUrl": null,
+                     *             "you": false,
+                     *             "formerMember": false
+                     *           },
+                     *           "also_in": [
+                     *             4,
+                     *             7
+                     *           ],
+                     *           "linked": true
+                     *         }
+                     *       ],
+                     *       "total": 340,
+                     *       "offset": 40,
+                     *       "nextCursor": "1_2026-10-21__1_42",
+                     *       "prevCursor": "1_2026-10-25_08:30_2_57",
+                     *       "allTags": [
+                     *         "reflection"
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["EntriesListResponseDto"];
+                };
+            };
+            /** @description A filter or cursor is invalid, or `after`, `before` and `around` are combined */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A filter or cursor is invalid, or `after`, `before` and `around` are combined",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description ENTRY_NOT_FOUND: the filters leave out the entry `around` names */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "ENTRY_NOT_FOUND: the filters leave out the entry `around` names",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    EntriesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "title": "Morning walk by the river",
+                 *       "timeOfDay": "08:30",
+                 *       "mood": 4,
+                 *       "feelings": [
+                 *         "calm",
+                 *         "grateful"
+                 *       ],
+                 *       "location": {
+                 *         "name": "Jardin du Luxembourg, Paris",
+                 *         "latitude": 48.8462,
+                 *         "longitude": 2.3372
+                 *       },
+                 *       "text": "example",
+                 *       "tags": [
+                 *         "reflection"
+                 *       ],
+                 *       "date": "2026-06-24",
+                 *       "visibility": "private",
+                 *       "audience": {
+                 *         "readerIds": [
+                 *           7,
+                 *           12
+                 *         ],
+                 *         "listIds": [
+                 *           3
+                 *         ]
+                 *       },
+                 *       "diaryId": 1,
+                 *       "alsoInDiaryIds": [
+                 *         4
+                 *       ],
+                 *       "format": "plain",
+                 *       "seal": {
+                 *         "opensOn": "2031-10-27",
+                 *         "openHour": 9,
+                 *         "timeZone": "Europe/Paris"
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateEntryDto"];
+            };
+        };
+        responses: {
+            /** @description Entry created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "entryId": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CreateEntryResponseDto"];
+                };
+            };
+            /** @description PUBLIC_FEED_OFF: a public entry while Share in the public feed is off */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 403,
+                     *       "message": "PUBLIC_FEED_OFF: a public entry while Share in the public feed is off",
+                     *       "error": "Forbidden",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: a public entry while public sharing is off */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: a public entry while public sharing is off",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
@@ -42955,6 +42976,7 @@ export interface operations {
                      *             "sport"
                      *           ],
                      *           "scoreWeight": 1,
+                     *           "sensitive": false,
                      *           "archived": false,
                      *           "metricCount": 4,
                      *           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -43009,7 +43031,8 @@ export interface operations {
                  *         "sport",
                  *         "sleep"
                  *       ],
-                 *       "scoreWeight": 1
+                 *       "scoreWeight": 1,
+                 *       "sensitive": false
                  *     }
                  */
                 "application/json": components["schemas"]["CreateLifeAreaDto"];
@@ -43038,6 +43061,7 @@ export interface operations {
                      *         "sport"
                      *       ],
                      *       "scoreWeight": 1,
+                     *       "sensitive": false,
                      *       "archived": false,
                      *       "metricCount": 4,
                      *       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -43163,6 +43187,7 @@ export interface operations {
                      *             "sport"
                      *           ],
                      *           "scoreWeight": 1,
+                     *           "sensitive": false,
                      *           "archived": false,
                      *           "metricCount": 4,
                      *           "createdAt": "2026-12-03T09:30:00.000Z",
@@ -43245,6 +43270,7 @@ export interface operations {
                      *           "sport"
                      *         ],
                      *         "scoreWeight": 1,
+                     *         "sensitive": false,
                      *         "archived": false,
                      *         "metricCount": 4,
                      *         "createdAt": "2026-12-03T09:30:00.000Z",
@@ -43450,6 +43476,7 @@ export interface operations {
                  *         "sleep"
                  *       ],
                  *       "scoreWeight": 1,
+                 *       "sensitive": false,
                  *       "archived": true
                  *     }
                  */
@@ -43479,6 +43506,7 @@ export interface operations {
                      *         "sport"
                      *       ],
                      *       "scoreWeight": 1,
+                     *       "sensitive": false,
                      *       "archived": false,
                      *       "metricCount": 4,
                      *       "createdAt": "2026-12-03T09:30:00.000Z",
@@ -44159,6 +44187,7 @@ export interface operations {
                      *           "sport"
                      *         ],
                      *         "scoreWeight": 1,
+                     *         "sensitive": false,
                      *         "archived": false,
                      *         "metricCount": 4,
                      *         "createdAt": "2026-12-03T09:30:00.000Z",
@@ -47880,6 +47909,7 @@ export interface operations {
                      *             "sport"
                      *           ],
                      *           "scoreWeight": 1,
+                     *           "sensitive": false,
                      *           "archived": false,
                      *           "metricCount": 4,
                      *           "createdAt": "2026-12-03T09:30:00.000Z",

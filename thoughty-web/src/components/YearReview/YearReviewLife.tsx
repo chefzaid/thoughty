@@ -24,8 +24,8 @@ interface YearReviewLifeProps {
  * first. Worked out from what the Life tracking pages read; the scores and titles follow the privacy blur.
  */
 function YearReviewLife({ year, language, quiet, t }: YearReviewLifeProps) {
-  const scores = useLifeScoreData();
-  const timeline = useLifeTimeline();
+  const scores = useLifeScoreData(true, { excludeSensitive: true });
+  const timeline = useLifeTimeline({ excludeSensitive: true });
   const ready = scores.ready && timeline.ready;
   const failed = scores.failed || timeline.failed;
   const summary = ready ? yearLifeSummary(year, scores.boardOf('year'), scores.boardOf('month'), timeline.items) : null;

@@ -56,10 +56,18 @@ export interface LifeGoalsData {
  * areas holding a goal's metric, a habit or a planned metric, read as their pages read them (formulas worked out on the
  * writer's day `today`), and the items of the logs goals count.
  */
-export function useLifeGoalsData(goals: readonly LifeGoal[] | undefined, today: string, enabled = true): LifeGoalsData {
+export function useLifeGoalsData(
+  goals: readonly LifeGoal[] | undefined,
+  today: string,
+  enabled = true,
+  excludeAreaIds?: ReadonlySet<number>,
+): LifeGoalsData {
   const logService = useAuthenticatedService(createLifeLogService);
   const inputs = useLifeInputs();
-  const metrics = useMemo(() => inputs.data?.metrics ?? [], [inputs.data]);
+  const metrics = useMemo(
+    () => (inputs.data?.metrics ?? []).filter((metric) => !excludeAreaIds?.has(metric.areaId)),
+    [excludeAreaIds, inputs.data],
+  );
   const areaIds = useMemo(() => {
     const goalMetrics = new Set((goals ?? []).map((goal) => goal.metricId));
     const needed = [...metrics.filter((metric) => goalMetrics.has(metric.id)), ...habitsOf(metrics), ...plannedMetrics(metrics)];

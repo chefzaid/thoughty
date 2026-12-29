@@ -53,9 +53,10 @@ describe('LifeOverviewPage', () => {
     await user.type(screen.getByLabelText('Emoji'), '🫂');
     await user.click(screen.getByRole('checkbox', { name: 'Accent colour' }));
     await user.type(screen.getByLabelText('Description'), 'People I love');
+    await user.click(screen.getByRole('checkbox', { name: 'Sensitive area' }));
     await user.click(screen.getByRole('button', { name: 'Add area' }));
 
-    expect(life.createArea).toHaveBeenCalledWith({ name: 'Friends', icon: '🫂', color: '#2A9D8F', description: 'People I love', startsOn: null, endsOn: null, eraId: null, scoreWeight: 1 });
+    expect(life.createArea).toHaveBeenCalledWith({ name: 'Friends', icon: '🫂', color: '#2A9D8F', description: 'People I love', startsOn: null, endsOn: null, eraId: null, scoreWeight: 1, sensitive: true });
     expect(await screen.findByText('Friends added.')).toHaveAttribute('role', 'status');
     expect(screen.queryByRole('button', { name: 'Add area' })).not.toBeInTheDocument();
   });
@@ -82,7 +83,7 @@ describe('LifeOverviewPage', () => {
     await user.type(name, 'Career');
     await user.selectOptions(screen.getByLabelText('Weight in the life score'), '3');
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    expect(life.updateArea).toHaveBeenCalledWith(2, { name: 'Career', icon: null, color: null, description: null, startsOn: null, endsOn: null, eraId: null, scoreWeight: 3 });
+    expect(life.updateArea).toHaveBeenCalledWith(2, { name: 'Career', icon: null, color: null, description: null, startsOn: null, endsOn: null, eraId: null, scoreWeight: 3, sensitive: false });
 
     await user.click(screen.getByRole('button', { name: 'Archive Health' }));
     expect(life.updateArea).toHaveBeenLastCalledWith(1, { archived: true });

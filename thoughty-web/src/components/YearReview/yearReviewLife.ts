@@ -39,6 +39,7 @@ export function yearLifeSummary(year: number, byYear: LifeScoreBoard, byMonth: L
   const key = String(year);
   const areas = byYear.areas
     .flatMap(({ area, scores }) => {
+      if (area.sensitive) return [];
       const score = scores.get(key);
       return score === undefined ? [] : [{ area, score }];
     })

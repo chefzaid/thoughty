@@ -49,4 +49,11 @@ describe('yearLifeSummary', () => {
       life: null, areas: [], best: null, worst: null, logs: [],
     });
   });
+
+  it('leaves sensitive areas out of the year in review summary', () => {
+    const secret = area({ id: 9, name: 'Health', sensitive: true });
+    const byYear = board('year', [['2025', 8]], [[secret, [['2025', 4]]], [work, [['2025', 8]]]]);
+    const summary = yearLifeSummary(2025, byYear, board('month', []), []);
+    expect(summary.areas.map(({ area: each }) => each.name)).toEqual(['Work']);
+  });
 });

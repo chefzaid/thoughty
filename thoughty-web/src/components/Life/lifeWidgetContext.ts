@@ -9,9 +9,11 @@ import type { LifeScoreData } from './useLifeScores';
 /** What a dashboard's widgets read, gathered once for the whole dashboard. */
 export interface LifeWidgetContext {
   readonly areas: readonly LifeArea[];
-  /** Every metric of the writer's, archived ones included. */
+  /** Every metric of the writer's non-sensitive areas, archived ones included. */
   readonly metrics: readonly LifeMetric[];
   readonly logs: readonly LifeLog[];
+  /** Widgets pointing at a metric or log in a sensitive area: left off dashboards while viewing, removable while arranging. */
+  readonly hiddenWidgetIds: ReadonlySet<number>;
   /** The values of the areas the metric charts and the habits read, their formulas worked out. */
   readonly values: ReadonlyMap<string, LifeValue>;
   readonly valuesReady: boolean;

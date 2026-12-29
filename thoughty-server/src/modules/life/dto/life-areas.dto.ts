@@ -90,6 +90,11 @@ export class CreateLifeAreaDto {
 
   @ScoreWeightProperty('How much the area counts in the life score, from 0 (left out) to 10; 1 unless you say otherwise')
   scoreWeight?: number;
+
+  @ApiProperty({ required: false, example: false, description: 'True marks the area as sensitive: left off dashboards and the year in review' })
+  @IsOptional()
+  @StrictBoolean()
+  sensitive?: boolean;
 }
 
 /** The fields to change, and whether the area is archived; the others stay as they are. */
@@ -155,6 +160,9 @@ export class LifeAreaResponseDto {
 
   @ScoreWeightResponse('How much the area counts in the life score, from 0 (left out) to 10')
   scoreWeight!: number;
+
+  @ApiProperty({ example: false, description: 'True when the area is marked sensitive and left off dashboards and the year in review' })
+  sensitive!: boolean;
 
   @ApiProperty({ example: false })
   archived!: boolean;

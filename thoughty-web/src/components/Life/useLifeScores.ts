@@ -21,12 +21,16 @@ export interface LifeScoreData {
  * tracked area with a metric that has a score, read as the areas' pages read them, and each span's board worked out the
  * first time it is asked for.
  */
-export function useLifeScoreData(enabled = true): LifeScoreData {
+export function useLifeScoreData(enabled = true, options?: { readonly excludeSensitive?: boolean }): LifeScoreData {
+  const excludeSensitive = options?.excludeSensitive ?? false;
   const today = writersToday();
   const areas = useLifeAreas();
   const inputs = useLifeInputs();
   const metrics = useMemo<readonly LifeMetric[]>(() => inputs.data?.metrics ?? [], [inputs.data]);
-  const tracked = useMemo(() => (areas.data?.areas ?? []).filter((area) => !area.archived), [areas.data]);
+  const tracked = useMemo(
+    () => (areas.data?.areas ?? []).filter((area) => !area.archived && (!excludeSensitive || !area.sensitive)),
+    [areas.data, excludeSensitive],
+  );
   const areaIds = useMemo(
     () => tracked.filter((area) => metrics.some((metric) => metric.areaId === area.id && isScored(metric))).map((area) => area.id),
     [metrics, tracked],

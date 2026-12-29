@@ -32,6 +32,7 @@ function LifeAreaForm({ area, eras = [], onSubmit, onCancel, t }: LifeAreaFormPr
   const [description, setDescription] = useState(area?.description ?? '');
   const [dates, setDates] = useState(() => datesFields(area));
   const [scoreWeight, setScoreWeight] = useState(area?.scoreWeight ?? 1);
+  const [sensitive, setSensitive] = useState(area?.sensitive ?? false);
   const [problem, setProblem] = useState<{ on: 'name' | 'dates' | null; message: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -60,6 +61,7 @@ function LifeAreaForm({ area, eras = [], onSubmit, onCancel, t }: LifeAreaFormPr
       description: description.trim() || null,
       ...checked.dates,
       scoreWeight,
+      sensitive,
     });
     setSaving(false);
     if (error) setProblem({ on: null, message: error });
@@ -125,6 +127,13 @@ function LifeAreaForm({ area, eras = [], onSubmit, onCancel, t }: LifeAreaFormPr
             />
           </label>
           <LifeScoreWeightField id={id} of="area" value={scoreWeight} onChange={setScoreWeight} t={t} />
+          <div className="life-field life-field--full">
+            <label className="life-check">
+              <input type="checkbox" checked={sensitive} onChange={(event) => setSensitive(event.target.checked)} aria-describedby={`${id}-sensitive-help`} />
+              <span>{t('lifeAreaSensitive')}</span>
+            </label>
+            <p id={`${id}-sensitive-help`} className="life-muted">{t('lifeAreaSensitiveHelp')}</p>
+          </div>
         </div>
         <LifeDatesFields id={`${id}-dates`} fields={dates} onChange={setDates} eras={eras} errorId={problem?.on === 'dates' ? errorId : undefined} t={t} />
         {problem && <p id={errorId} className="life-error" role="alert">{problem.message}</p>}

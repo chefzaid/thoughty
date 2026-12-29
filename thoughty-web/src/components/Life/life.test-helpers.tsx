@@ -23,6 +23,7 @@ export const area = (overrides: Partial<LifeArea> = {}): LifeArea => ({
   diaryId: null,
   tags: [],
   scoreWeight: 1,
+  sensitive: false,
   archived: false,
   metricCount: 2,
   createdAt: '2026-12-01T09:00:00.000Z',

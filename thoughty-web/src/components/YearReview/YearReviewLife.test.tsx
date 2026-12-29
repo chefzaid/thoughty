@@ -10,8 +10,10 @@ import YearReviewLife from './YearReviewLife';
 
 const scores = vi.hoisted(() => ({ current: null as unknown }));
 const timeline = vi.hoisted(() => ({ current: null as unknown }));
-vi.mock('../Life/useLifeScores', () => ({ useLifeScoreData: () => scores.current }));
-vi.mock('../Life/useLifeTimeline', () => ({ useLifeTimeline: () => timeline.current }));
+const useLifeScoreDataMock = vi.hoisted(() => vi.fn(() => scores.current));
+const useLifeTimelineMock = vi.hoisted(() => vi.fn(() => timeline.current));
+vi.mock('../Life/useLifeScores', () => ({ useLifeScoreData: useLifeScoreDataMock }));
+vi.mock('../Life/useLifeTimeline', () => ({ useLifeTimeline: useLifeTimelineMock }));
 
 const t = (key: string, params?: Record<string, string | number>) => getTranslation('en', key, params);
 const board = (span: LifeScoreBoard['span'], life: [string, number][], areas: LifeScoreBoard['areas'] = []): LifeScoreBoard => ({ span, periods: [], areas, life: new Map(life) });
@@ -35,6 +37,8 @@ describe('YearReviewLife', () => {
 
   it('shows the year’s life score, each area’s, the best and hardest months, and what each log did', () => {
     const section = renderLife();
+    expect(useLifeScoreDataMock).toHaveBeenCalledWith(true, { excludeSensitive: true });
+    expect(useLifeTimelineMock).toHaveBeenCalledWith({ excludeSensitive: true });
     expect(within(section).getByText('Your life score: 7.3 out of 10')).toHaveClass('privacy-text');
     expect(section).toHaveTextContent('💼 Work8.0 out of 10');
     expect(within(section).getByText('Your best month was February 2025 (8.5), your hardest March 2025 (5.5).')).toBeInTheDocument();

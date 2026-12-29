@@ -4,7 +4,7 @@ const at = new Date('2026-12-03T09:00:00Z');
 
 export const healthArea = (changes: Partial<LifeArea> = {}): LifeArea => ({
   id: 3, userId: 7, name: 'Health', icon: '🏃', color: '#2A9D8F', description: null, position: 0, archivedAt: null,
-  startsOn: null, endsOn: null, eraId: null, diaryId: null, tags: [], createdAt: at, updatedAt: at, ...changes,
+  startsOn: null, endsOn: null, eraId: null, diaryId: null, tags: [], sensitive: false, createdAt: at, updatedAt: at, ...changes,
 }) as LifeArea;
 
 export const happinessMetric = (changes: Partial<LifeMetric> = {}): LifeMetric => ({

@@ -81,6 +81,7 @@ function LifeAreaPage({ areaId, theme = 'dark', language: rawLanguage, t }: Life
         theme={theme}
       />
       {area.archived && <p className="life-muted">{t('lifeAreaArchivedNote')}</p>}
+      {area.sensitive && <p className="life-muted">{t('lifeAreaSensitiveNote')}</p>}
       {areaDates && <p className="life-muted">{areaDates}</p>}
       <p className="sr-only" role="status" aria-live="polite">{status}</p>
       {error && <p className="life-error" role="alert">{error}</p>}
