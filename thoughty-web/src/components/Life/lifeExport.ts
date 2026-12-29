@@ -1,6 +1,7 @@
 import type { LifeArea, LifeLog, LifeLogItem, LifeMetric, LifeValue } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { toDelimited } from '../../utils/delimitedText';
+import { buildXlsxWorkbook } from '../../utils/xlsxWriter';
 import { lifeCellText, type LifeWords } from './lifeCells';
 import { fieldValueText, LIFE_LOG_STATUS_KEYS, valueOf } from './lifeLogs';
 
@@ -41,19 +42,24 @@ function typedValues(data: LifeExportData, metric: LifeMetric): LifeValue[] {
   return data.values.filter((value) => value.metricId === metric.id && !value.counted).sort((left, right) => left.period.localeCompare(right.period));
 }
 
-/** The values as a CSV the import reads as a value per row: area, metric, period, value. */
-export function lifeValuesCsv(data: LifeExportData, { words, format, t }: Formatting): string {
+/** The values rows: area, metric, period, value as the grids write it. */
+export function lifeValuesRows(data: LifeExportData, { words, format, t }: Formatting): string[][] {
   const rows: string[][] = [[t('lifeExportArea'), t('lifeExportMetric'), t('lifeExportPeriod'), t('lifeExportValue')]];
   for (const area of data.areas) {
     for (const metric of metricsOf(data, area)) {
       for (const value of typedValues(data, metric)) rows.push([area.name, metric.name, value.period, lifeCellText(metric, value, words, format)]);
     }
   }
-  return toDelimited(rows, ',');
+  return rows;
 }
 
-/** The log items as a CSV: area, log, title, status, days, and each field's value as `Field: value`. */
-export function lifeItemsCsv(data: LifeExportData, { words, language, t }: Formatting): string {
+/** The values as a CSV the import reads as a value per row: area, metric, period, value. */
+export function lifeValuesCsv(data: LifeExportData, formatting: Formatting): string {
+  return toDelimited(lifeValuesRows(data, formatting), ',');
+}
+
+/** The log items rows: area, log, title, status, days, and each field's value as `Field: value`. */
+export function lifeItemsRows(data: LifeExportData, { words, language, t }: Formatting): string[][] {
   const rows: string[][] = [[t('lifeExportArea'), t('lifeExportLog'), t('lifeExportItemTitle'), t('lifeExportStatus'), t('lifeExportDate'), t('lifeExportLastDay'), t('lifeExportFields')]];
   for (const area of data.areas) {
     for (const log of logsOf(data, area)) {
@@ -66,7 +72,20 @@ export function lifeItemsCsv(data: LifeExportData, { words, language, t }: Forma
       }
     }
   }
-  return toDelimited(rows, ',');
+  return rows;
+}
+
+/** The log items as a CSV: area, log, title, status, days, and each field's value as `Field: value`. */
+export function lifeItemsCsv(data: LifeExportData, formatting: Formatting): string {
+  return toDelimited(lifeItemsRows(data, formatting), ',');
+}
+
+/** An Excel workbook (`.xlsx`) with two sheets: Values (readable back by `/life/import`) and Log items. */
+export function lifeExportXlsx(data: LifeExportData, formatting: Formatting): Uint8Array {
+  return buildXlsxWorkbook([
+    { name: formatting.t('lifeExportSheetValues'), rows: lifeValuesRows(data, formatting) },
+    { name: formatting.t('lifeExportSheetItems'), rows: lifeItemsRows(data, formatting) },
+  ]);
 }
 
 /** An item as the JSON export writes it: each value under its field's name. */
@@ -114,7 +133,7 @@ export function lifeExportJson(data: LifeExportData, exportedAt: string): string
 }
 
 /** A file name for the export: the app, the area's name in plain letters or "life-tracking", the day and the extension. */
-export function lifeExportFilename(area: LifeArea | null, today: string, extension: 'csv' | 'json', part: 'values' | 'items' | null): string {
+export function lifeExportFilename(area: LifeArea | null, today: string, extension: 'csv' | 'json' | 'xlsx', part: 'values' | 'items' | null): string {
   const name = area
     ? area.name.normalize('NFKD').replaceAll(/[̀-ͯ]/g, '').toLowerCase().replaceAll(/[^a-z0-9]+/g, ' ').trim().replaceAll(' ', '-') || 'area'
     : 'life-tracking';

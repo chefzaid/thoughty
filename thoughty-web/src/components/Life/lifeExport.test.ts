@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import type { LifeLog, LifeLogItem, LifeValue } from '../../services/api';
+import { nodeBlobClass } from '../../test/nodeBlob';
 import { parseDelimited } from '../../utils/delimitedText';
+import { readXlsx } from '../../utils/xlsxReader';
 import { area, metric, t } from './life.test-helpers';
 import { lifeWords } from './lifeCells';
-import { lifeExportFilename, lifeExportJson, lifeItemsCsv, lifeValuesCsv, type LifeExportData } from './lifeExport';
+import { lifeExportFilename, lifeExportJson, lifeExportXlsx, lifeItemsCsv, lifeValuesCsv, type LifeExportData } from './lifeExport';
 import { lifeNumberFormat } from './lifeValues';
 
 const value = (metricId: number, period: string, number: number | null, extra: Partial<LifeValue> = {}): LifeValue =>
@@ -67,6 +69,17 @@ describe('lifeExport', () => {
     });
     expect(lifeExportFilename(travels, '2026-12-10', 'csv', 'items')).toBe('thoughty-ete-voyages-items-2026-12-10.csv');
     expect(lifeExportFilename(null, '2026-12-10', 'json', null)).toBe('thoughty-life-tracking-2026-12-10.json');
+    expect(lifeExportFilename(null, '2026-12-10', 'xlsx', null)).toBe('thoughty-life-tracking-2026-12-10.xlsx');
     expect(lifeExportFilename(area({ name: '😊' }), '2026-12-10', 'csv', 'values')).toBe('thoughty-area-values-2026-12-10.csv');
+  });
+
+  it('writes an Excel workbook with Values and Log items sheets that readXlsx reads back cleanly', async () => {
+    const NodeBlob = await nodeBlobClass();
+    const workbook = lifeExportXlsx(data, formatting);
+    const parsed = await readXlsx(new NodeBlob([workbook as BlobPart]));
+    expect(parsed.sheets).toEqual([
+      { name: 'Values', rows: parseDelimited(lifeValuesCsv(data, formatting), ',') },
+      { name: 'Log items', rows: parseDelimited(lifeItemsCsv(data, formatting), ',') },
+    ]);
   });
 });

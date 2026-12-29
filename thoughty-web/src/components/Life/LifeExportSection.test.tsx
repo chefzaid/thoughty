@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LifeArea } from '../../services/api';
+import { XLSX_MIME_TYPE } from '../../utils/xlsxWriter';
 import { area, metric, t } from './life.test-helpers';
 import LifeExportSection from './LifeExportSection';
 import type { LifeExportData } from './lifeExport';
@@ -55,6 +56,10 @@ describe('LifeExportSection', () => {
     expect(exported.requested.at(-1)?.areas).toEqual([2]);
     await user.click(screen.getByRole('button', { name: 'Log items (CSV)' }));
     expect(downloadBlob).toHaveBeenLastCalledWith(expect.any(Blob), 'thoughty-work-items-2026-12-10.csv');
+    await user.click(screen.getByRole('button', { name: 'Spreadsheet (Excel)' }));
+    expect(downloadBlob).toHaveBeenLastCalledWith(expect.any(Blob), 'thoughty-work-2026-12-10.xlsx');
+    const xlsx = downloadBlob.mock.calls.at(-1)?.[0] as Blob;
+    expect(xlsx.type).toBe(XLSX_MIME_TYPE);
   });
 
   it('says when the file cannot be made', async () => {

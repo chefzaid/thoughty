@@ -5,13 +5,14 @@ import type { TranslationFunction } from '../../types';
 import { downloadBlob } from '../../utils/downloadFile';
 import { writersToday } from '../../utils/entryDate';
 import type { Language } from '../../utils/translations';
+import { XLSX_MIME_TYPE } from '../../utils/xlsxWriter';
 import { lifeWords } from './lifeCells';
-import { lifeExportFilename, lifeExportJson, lifeItemsCsv, lifeValuesCsv } from './lifeExport';
+import { lifeExportFilename, lifeExportJson, lifeExportXlsx, lifeItemsCsv, lifeValuesCsv } from './lifeExport';
 import { lifeNumberFormat } from './lifeValues';
 import { useLifeExport } from './useLifeExport';
 
-type ExportKind = 'values' | 'items' | 'json';
-const EXPORT_KINDS: readonly ExportKind[] = ['values', 'items', 'json'];
+type ExportKind = 'values' | 'items' | 'xlsx' | 'json';
+const EXPORT_KINDS: readonly ExportKind[] = ['values', 'items', 'xlsx', 'json'];
 const EVERYTHING = 'all';
 
 interface LifeExportSectionProps {
@@ -47,6 +48,9 @@ function LifeExportSection({ areas, language, t }: LifeExportSectionProps) {
     const formatting = { words: lifeWords(t), format: lifeNumberFormat(language), language, t };
     if (request === 'json') {
       downloadBlob(new Blob([lifeExportJson(exported.data, new Date().toISOString())], { type: 'application/json' }), lifeExportFilename(area, today, 'json', null));
+    } else if (request === 'xlsx') {
+      const workbook = lifeExportXlsx(exported.data, formatting);
+      downloadBlob(new Blob([workbook as BlobPart], { type: XLSX_MIME_TYPE }), lifeExportFilename(area, today, 'xlsx', null));
     } else {
       const csv = request === 'values' ? lifeValuesCsv(exported.data, formatting) : lifeItemsCsv(exported.data, formatting);
       // A byte order mark, so spreadsheets read the accents right
