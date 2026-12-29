@@ -147,12 +147,42 @@ describe('the setup templates document', () => {
     expect(localizeLifeTemplates('en').areas.flatMap((area) => area.metrics).filter((metric) => metric.plannedDays.length > 0)).toHaveLength(3);
   });
 
-  it('chooses only areas and metrics of the catalogue in every template', () => {
-    const localized = localizeLifeTemplates('en');
-    for (const template of localized.templates) {
-      expect(() => chooseLifeTemplateAreas(localized, template.areas)).not.toThrow();
-      expect(template.areas.every((choice) => choice.metrics.length + (choice.logs ?? []).length > 0)).toBe(true);
+  it('chooses only areas and metrics of the catalogue in every template, with every formula input included explicitly', () => {
+    for (const language of LIFE_TEMPLATE_LANGUAGES) {
+      const localized = localizeLifeTemplates(language);
+      expect(unique(localized.templates.map((template) => template.name))).toBe(true);
+      for (const template of localized.templates) {
+        expect(template.name.length).toBeGreaterThan(0);
+        expect(template.description.length).toBeGreaterThan(0);
+        const chosen = chooseLifeTemplateAreas(localized, template.areas);
+        expect(template.areas.every((choice) => choice.metrics.length + (choice.logs ?? []).length > 0)).toBe(true);
+        // Every formula input is already listed in the template so the setup preview counts match what is created
+        for (const area of chosen) {
+          const listed = new Set(template.areas.find((choice) => choice.key === area.key)?.metrics ?? []);
+          for (const metric of area.metrics) {
+            expect(metric.inputs.every((input) => listed.has(input))).toBe(true);
+          }
+        }
+      }
     }
+  });
+
+  it('includes the starter templates for common life setups alongside the basics and full example', () => {
+    const english = localizeLifeTemplates('en');
+    const keys = english.templates.map((template) => template.key);
+    for (const key of ['minimal', 'student', 'athlete', 'freelancer', 'parent', 'mental-health', 'personal-finance']) {
+      expect(keys).toContain(key);
+    }
+    expect(lifeTemplateChoices(english, 'minimal')).toEqual([
+      { key: 'life', metrics: ['happiness'], logs: [] },
+      { key: 'health', metrics: ['overall'], logs: [] },
+      { key: 'work', metrics: ['satisfaction'], logs: [] },
+      { key: 'socials', metrics: ['friendships'], logs: [] },
+    ]);
+    const finance = lifeTemplateChoices(english, 'personal-finance');
+    expect(finance.map((choice) => choice.key)).toEqual(['finances', 'assets', 'goods']);
+    expect(finance.find((choice) => choice.key === 'assets')?.metrics).toContain('net-worth');
+    expect(finance.find((choice) => choice.key === 'goods')?.logs).toEqual(['purchases']);
   });
 });
 

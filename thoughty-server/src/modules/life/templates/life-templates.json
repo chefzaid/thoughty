@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "scales": {
     "quality": {
       "name": { "en": "Quality", "fr": "Qualité", "es": "Calidad" },
@@ -565,6 +565,17 @@
   ],
   "templates": [
     {
+      "key": "minimal", "icon": "✨",
+      "name": { "en": "Minimal", "fr": "Minimal", "es": "Mínimo" },
+      "description": { "en": "Four areas, one score each: happiness, overall health, work satisfaction and friendships.", "fr": "Quatre domaines, une note chacun : bonheur, santé globale, satisfaction au travail et amitiés.", "es": "Cuatro ámbitos, una nota en cada uno: felicidad, salud general, satisfacción laboral y amistades." },
+      "areas": [
+        { "area": "life", "metrics": ["happiness"] },
+        { "area": "health", "metrics": ["overall"] },
+        { "area": "work", "metrics": ["satisfaction"] },
+        { "area": "socials", "metrics": ["friendships"] }
+      ]
+    },
+    {
       "key": "life-basics", "icon": "🌱",
       "name": { "en": "Life basics", "fr": "Vie : l’essentiel", "es": "Vida: lo básico" },
       "description": { "en": "Happiness each month and your outlook each year.", "fr": "Le bonheur chaque mois et vos perspectives chaque année.", "es": "La felicidad cada mes y tus perspectivas cada año." },
@@ -599,6 +610,73 @@
       "name": { "en": "Finances basics", "fr": "Finances : l’essentiel", "es": "Finanzas: lo básico" },
       "description": { "en": "Income, expenses, savings and the savings rate each month.", "fr": "Revenus, dépenses, épargne et taux d’épargne chaque mois.", "es": "Ingresos, gastos, ahorro y tasa de ahorro cada mes." },
       "areas": [{ "area": "finances", "metrics": ["income", "expenses", "savings", "savings-rate"] }]
+    },
+    {
+      "key": "student", "icon": "🎓",
+      "name": { "en": "Student", "fr": "Étudiant", "es": "Estudiante" },
+      "description": { "en": "Learning, stress, sleep, friends, reading and a simple monthly budget.", "fr": "Apprentissage, stress, sommeil, amis, lectures et un budget mensuel simple.", "es": "Aprendizaje, estrés, sueño, amigos, lecturas y un presupuesto mensual sencillo." },
+      "areas": [
+        { "area": "life", "metrics": ["happiness", "outlook-general", "outlook-career"] },
+        { "area": "work", "metrics": ["productivity", "stress", "confidence", "learning"] },
+        { "area": "health", "metrics": ["sleep", "energy", "acute-stress"] },
+        { "area": "socials", "metrics": ["friendships", "friend-events"] },
+        { "area": "finances", "metrics": ["income", "expenses", "savings"] },
+        { "area": "activities", "metrics": [], "logs": ["books"] }
+      ]
+    },
+    {
+      "key": "athlete", "icon": "🏃",
+      "name": { "en": "Athlete", "fr": "Sportif", "es": "Deportista" },
+      "description": { "en": "Training program, strength, stamina, body composition, sleep and recovery.", "fr": "Programme d’entraînement, force, endurance, composition corporelle, sommeil et récupération.", "es": "Programa de entrenamiento, fuerza, resistencia, composición corporal, sueño y recuperación." },
+      "areas": [
+        { "area": "workout", "metrics": ["program", "lifting-days", "cardio-days", "days-off", "motivation", "strength", "stamina", "weight", "body-fat", "lean-mass", "fat-mass", "weight-change"] },
+        { "area": "health", "metrics": ["overall", "sleep", "energy", "time-ill"] },
+        { "area": "life", "metrics": ["happiness"] }
+      ]
+    },
+    {
+      "key": "freelancer", "icon": "💻",
+      "name": { "en": "Freelancer", "fr": "Indépendant", "es": "Autónomo" },
+      "description": { "en": "Work rhythm, income, savings rate, cash buffers and career outlook.", "fr": "Rythme de travail, revenus, taux d’épargne, réserves et perspectives de carrière.", "es": "Ritmo de trabajo, ingresos, tasa de ahorro, reservas y perspectivas profesionales." },
+      "areas": [
+        { "area": "work", "metrics": ["productivity", "stress", "satisfaction", "confidence", "learning"] },
+        { "area": "finances", "metrics": ["income", "expenses", "savings", "utilities", "subscriptions", "savings-rate", "yearly-savings"] },
+        { "area": "assets", "metrics": ["bank-accounts", "savings-accounts", "investments", "debts"] },
+        { "area": "life", "metrics": ["happiness", "outlook-career", "outlook-money"] }
+      ]
+    },
+    {
+      "key": "parent", "icon": "👨‍👩‍👧‍👦",
+      "name": { "en": "Parent", "fr": "Parent", "es": "Familia y crianza" },
+      "description": { "en": "Family life, sleep, energy, work stress and household finances.", "fr": "Vie de famille, sommeil, énergie, stress au travail et finances du foyer.", "es": "Vida familiar, sueño, energía, estrés laboral y finanzas del hogar." },
+      "areas": [
+        { "area": "life", "metrics": ["happiness", "outlook-general"] },
+        { "area": "socials", "metrics": ["family-life", "love-life", "friendships"] },
+        { "area": "health", "metrics": ["overall", "sleep", "energy", "acute-stress"] },
+        { "area": "work", "metrics": ["stress", "satisfaction"] },
+        { "area": "finances", "metrics": ["income", "expenses", "savings", "home", "food", "savings-rate"] }
+      ]
+    },
+    {
+      "key": "mental-health", "icon": "🧠",
+      "name": { "en": "Mental health", "fr": "Santé mentale", "es": "Salud mental" },
+      "description": { "en": "Mood, mind metrics, sleep, energy, social support and work stress.", "fr": "Humeur, indicateurs de l’esprit, sommeil, énergie, soutien social et stress au travail.", "es": "Ánimo, indicadores de la mente, sueño, energía, apoyo social y estrés laboral." },
+      "areas": [
+        { "area": "health", "metrics": ["overall", "depression", "acute-stress", "loneliness", "dysregulation", "cognition", "sleep", "energy", "alcohol", "health-notes"] },
+        { "area": "life", "metrics": ["happiness", "outlook-general"] },
+        { "area": "socials", "metrics": ["friendships", "friend-events", "family-life"] },
+        { "area": "work", "metrics": ["stress"] }
+      ]
+    },
+    {
+      "key": "personal-finance", "icon": "💰",
+      "name": { "en": "Personal finance", "fr": "Finances personnelles", "es": "Finanzas personales" },
+      "description": { "en": "Income, monthly and yearly expenses, savings rate, assets, net worth and purchases.", "fr": "Revenus, dépenses mensuelles et annuelles, taux d’épargne, patrimoine net et achats.", "es": "Ingresos, gastos mensuales y anuales, tasa de ahorro, patrimonio neto y compras." },
+      "areas": [
+        { "area": "finances", "metrics": ["income", "expenses", "savings", "home", "food", "car", "utilities", "subscriptions", "going-out", "pension", "other-expenses", "clothes", "goods", "vehicles", "gifts", "savings-rate", "yearly-savings"] },
+        { "area": "assets" },
+        { "area": "goods" }
+      ]
     },
     {
       "key": "travels-books", "icon": "🧳",
