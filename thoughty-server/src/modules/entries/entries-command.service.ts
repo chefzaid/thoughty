@@ -178,7 +178,7 @@ export class EntriesCommandService {
     }
 
     if (oldDate !== dto.date) {
-      await this.renumberDay(authorId, oldDate);
+      await this.renumberDays(authorId, [oldDate]);
     }
 
     return { success: true, entry: updated };
@@ -280,7 +280,7 @@ export class EntriesCommandService {
     const entry = await this.findWorkable(userId, id);
 
     await this.entryRepository.softDelete({ id, userId: entry.userId });
-    await this.renumberDay(entry.userId, entry.date);
+    await this.renumberDays(entry.userId, [entry.date]);
     return { success: true };
   }
 
@@ -343,11 +343,15 @@ export class EntriesCommandService {
     const reordered = uniqueIds.map((id) => entryMap.get(id) as Entry);
     const indexes = reordered.map((entry) => entry.index).sort((left, right) => left - right);
 
+    const changed: Entry[] = [];
     for (const [position, entry] of reordered.entries()) {
       if (entry.index !== indexes[position]) {
         entry.index = indexes[position];
-        await this.entryRepository.save(entry);
+        changed.push(entry);
       }
+    }
+    if (changed.length > 0) {
+      await this.entryRepository.save(changed);
     }
 
     return { success: true };
@@ -374,10 +378,7 @@ export class EntriesCommandService {
     const affectedDates = [...new Set(entries.map((entry) => entry.date))];
 
     await this.entryRepository.softDelete({ id: In(validIds), userId });
-
-    for (const date of affectedDates) {
-      await this.renumberDay(userId, date);
-    }
+    await this.renumberDays(userId, affectedDates);
 
     return { success: true, affectedCount: validIds.length };
   }
@@ -415,7 +416,9 @@ export class EntriesCommandService {
     for (const entry of entries) {
       const mergedTags = [...new Set([...entry.tags, ...sanitizedTags])];
       entry.tags = mergedTags.slice(0, 20);
-      await this.entryRepository.save(entry);
+    }
+    if (entries.length > 0) {
+      await this.entryRepository.save(entries);
     }
 
     return { success: true, affectedCount: entries.length };
@@ -453,12 +456,26 @@ export class EntriesCommandService {
     return { success: true, affectedCount: validIds.length };
   }
 
-  /** Numbers the day's entries 1, 2, 3… again, closing the gap a moved or deleted entry left. */
-  private async renumberDay(userId: number, date: string): Promise<void> {
-    const remaining = await this.entryRepository.find({ where: { userId, date }, order: { index: 'ASC' } });
-    for (let index = 0; index < remaining.length; index++) {
-      remaining[index].index = index + 1;
-      await this.entryRepository.save(remaining[index]);
+  /** Re-numbers one or more days' entries 1, 2, 3… in one read and one batch write. */
+  private async renumberDays(userId: number, dates: string[]): Promise<void> {
+    if (dates.length === 0) return;
+    const singleDate = dates.length === 1;
+    const remaining = await this.entryRepository.find({
+      where: singleDate ? { userId, date: dates[0] } : { userId, date: In(dates) },
+      order: singleDate ? { index: 'ASC' } : { date: 'ASC', index: 'ASC' },
+    });
+    const nextByDate = new Map<string, number>();
+    const changed: Entry[] = [];
+    for (const entry of remaining) {
+      const nextIndex = (nextByDate.get(entry.date) ?? 0) + 1;
+      nextByDate.set(entry.date, nextIndex);
+      if (entry.index !== nextIndex) {
+        entry.index = nextIndex;
+        changed.push(entry);
+      }
+    }
+    if (changed.length > 0) {
+      await this.entryRepository.save(changed);
     }
   }
 

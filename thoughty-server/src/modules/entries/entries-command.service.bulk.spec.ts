@@ -66,8 +66,11 @@ describe('EntriesCommandService', () => {
 
     expect(entryRepository.softDelete).toHaveBeenCalledWith({ id: 12, userId: 2 });
     expect(entryRepository.delete).not.toHaveBeenCalled();
-    expect(entryRepository.save).toHaveBeenNthCalledWith(1, expect.objectContaining({ id: 20, index: 1 }));
-    expect(entryRepository.save).toHaveBeenNthCalledWith(2, expect.objectContaining({ id: 21, index: 2 }));
+    expect(entryRepository.save).toHaveBeenCalledTimes(1);
+    expect(entryRepository.save).toHaveBeenCalledWith([
+      expect.objectContaining({ id: 20, index: 1 }),
+      expect.objectContaining({ id: 21, index: 2 }),
+    ]);
     expect(result).toEqual({ success: true });
   });
 
@@ -105,7 +108,10 @@ describe('EntriesCommandService', () => {
 
     await expect(service.bulkOperation(9, { ids: [1, 2], action: 'tags', tags: ['gamma', 'gamma'] }))
       .resolves.toEqual({ success: true, affectedCount: 2 });
-    expect(entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ tags: ['alpha', 'gamma'] }));
+    expect(entryRepository.save).toHaveBeenCalledWith([
+      expect.objectContaining({ id: 1, tags: ['alpha', 'gamma'] }),
+      expect.objectContaining({ id: 2, tags: ['beta', 'gamma'] }),
+    ]);
 
     await expect(service.bulkOperation(9, { ids: [1, 2], action: 'move', diaryId: 77 }))
       .resolves.toEqual({ success: true, affectedCount: 2 });

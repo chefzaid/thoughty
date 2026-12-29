@@ -33,9 +33,12 @@ describe('EntriesCommandService', () => {
 
     const result = await service.renameTag(1, 'old', 'new');
 
-    expect(entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 1, tags: ['new', 'keep'] }));
-    expect(entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 2, tags: ['keep', 'new'] }));
-    expect(entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 3, tags: ['new'] }));
+    expect(entryRepository.save).toHaveBeenCalledTimes(1);
+    expect(entryRepository.save).toHaveBeenCalledWith([
+      expect.objectContaining({ id: 1, tags: ['new', 'keep'] }),
+      expect.objectContaining({ id: 2, tags: ['keep', 'new'] }),
+      expect.objectContaining({ id: 3, tags: ['new'] }),
+    ]);
     expect(result).toEqual({ success: true, affectedCount: 2 });
   });
 
@@ -56,8 +59,11 @@ describe('EntriesCommandService', () => {
     const result = await service.deleteTag(1, 'old');
 
     expect(where).toHaveBeenCalledWith('e.user_id = :userId', { userId: 1 });
-    expect(entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 1, tags: ['keep'] }));
-    expect(entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 2, tags: [] }));
+    expect(entryRepository.save).toHaveBeenCalledTimes(1);
+    expect(entryRepository.save).toHaveBeenCalledWith([
+      expect.objectContaining({ id: 1, tags: ['keep'] }),
+      expect.objectContaining({ id: 2, tags: [] }),
+    ]);
     expect(result).toEqual({ success: true, affectedCount: 2 });
   });
 
@@ -95,8 +101,11 @@ describe('EntriesCommandService', () => {
 
     const result = await service.reorderEntries(7, '2024-01-15', [2, 1]);
 
-    expect(entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 2, index: 1 }));
-    expect(entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 1, index: 2 }));
+    expect(entryRepository.save).toHaveBeenCalledTimes(1);
+    expect(entryRepository.save).toHaveBeenCalledWith([
+      expect.objectContaining({ id: 2, index: 1 }),
+      expect.objectContaining({ id: 1, index: 2 }),
+    ]);
     expect(result).toEqual({ success: true });
   });
 
@@ -111,9 +120,11 @@ describe('EntriesCommandService', () => {
 
     await service.reorderEntries(7, '2024-01-15', [4, 2]);
 
-    expect(entryRepository.save).toHaveBeenCalledTimes(2);
-    expect(entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 4, index: 2 }));
-    expect(entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 2, index: 4 }));
+    expect(entryRepository.save).toHaveBeenCalledTimes(1);
+    expect(entryRepository.save).toHaveBeenCalledWith([
+      expect.objectContaining({ id: 4, index: 2 }),
+      expect.objectContaining({ id: 2, index: 4 }),
+    ]);
   });
 
   it('deletes a revision when it exists and throws when it does not', async () => {

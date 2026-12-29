@@ -12,7 +12,7 @@ import { apiError } from '@/common/errors';
 import { FeatureFlagsService } from '@/common/feature-flags';
 import { sharedEntrySql, sharedReadableEntrySql } from '@/common/shared-diaries';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Attachment, Entry } from '@/database/entities';
 import { assertEntryNotSealed } from '@/modules/time-capsules/time-capsule.guard';
 import { randomUUID } from 'node:crypto';
@@ -267,9 +267,35 @@ export class AttachmentsService implements OnModuleInit {
     attachmentIds: number[],
     entryId: number,
   ): Promise<void> {
-    for (const attachmentId of attachmentIds) {
-      await this.linkToEntry(userId, attachmentId, entryId);
+    const uniqueIds = [...new Set(attachmentIds)];
+    if (uniqueIds.length === 0) return;
+
+    const attachments = await this.attachmentRepository.find({
+      where: { id: In(uniqueIds), userId },
+      relations: { entry: true },
+    });
+    if (attachments.length !== uniqueIds.length) {
+      throw apiError(NotFoundException, 'ATTACHMENT_NOT_FOUND');
     }
+    for (const attachment of attachments) {
+      if (attachment.entry) {
+        assertEntryNotSealed(attachment.entry);
+        assertEntryUnlocked(attachment.entry);
+      }
+    }
+
+    const entry = await this.findWorkableEntry(userId, entryId);
+    if (!entry) {
+      throw apiError(NotFoundException, 'ENTRY_NOT_FOUND');
+    }
+    assertEntryNotSealed(entry);
+    assertEntryUnlocked(entry);
+
+    for (const attachment of attachments) {
+      attachment.entryId = entryId;
+      attachment.userId = entry.userId;
+    }
+    await this.attachmentRepository.save(attachments);
   }
 
   async getFileStream(storedFilename: string): Promise<{ stream: Readable; contentType: string }> {

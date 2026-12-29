@@ -76,7 +76,9 @@ export async function renameEntryTag(
 
   for (const entry of entries) {
     entry.tags = [...new Set(entry.tags.map((tag) => (tag === sourceTag ? targetTag : tag)))].slice(0, 20);
-    await entryRepository.save(entry);
+  }
+  if (entries.length > 0) {
+    await entryRepository.save(entries);
   }
 
   return { success: true, affectedCount: countOutsideBin(entries) };
@@ -93,7 +95,9 @@ export async function deleteEntryTag(entryRepository: Repository<Entry>, userId:
   await retagLifeItems(entryRepository, userId, targetTag, null);
   for (const entry of entries) {
     entry.tags = entry.tags.filter((current) => current !== targetTag);
-    await entryRepository.save(entry);
+  }
+  if (entries.length > 0) {
+    await entryRepository.save(entries);
   }
 
   return { success: true, affectedCount: countOutsideBin(entries) };

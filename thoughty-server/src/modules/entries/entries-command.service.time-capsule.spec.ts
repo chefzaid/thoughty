@@ -64,7 +64,7 @@ describe('EntriesCommandService time capsules', () => {
       affectedCount: 1,
     });
     expect(bed.entryRepository.save).toHaveBeenCalledTimes(1);
-    expect(bed.entryRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 1, tags: ['a', 'b'] }));
+    expect(bed.entryRepository.save).toHaveBeenCalledWith([expect.objectContaining({ id: 1, tags: ['a', 'b'] })]);
   });
 
   it('changes nothing when every entry of a bulk visibility change is sealed', async () => {

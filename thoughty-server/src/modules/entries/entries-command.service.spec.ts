@@ -134,8 +134,10 @@ describe('EntriesCommandService', () => {
       where: { userId: 8, date: '2024-01-10' },
       order: { index: 'ASC' },
     });
-    expect(entryRepository.save).toHaveBeenNthCalledWith(2, expect.objectContaining({ id: 10, index: 1 }));
-    expect(entryRepository.save).toHaveBeenNthCalledWith(3, expect.objectContaining({ id: 11, index: 2 }));
+    expect(entryRepository.save).toHaveBeenNthCalledWith(2, [
+      expect.objectContaining({ id: 10, index: 1 }),
+      expect.objectContaining({ id: 11, index: 2 }),
+    ]);
     expect(result).toEqual({ success: true, entry: expect.objectContaining({ content: 'New text', date: '2024-01-11', index: 2 }) });
   });
 

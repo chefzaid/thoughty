@@ -228,18 +228,19 @@ describe('AttachmentsService', () => {
   });
 
   describe('linkMultipleToEntry', () => {
-    it('links multiple attachments to an entry', async () => {
+    it('links multiple attachments to an entry in one batch read and save', async () => {
       const att1 = { ...mockAttachment, id: 1, entryId: null };
       const att2 = { ...mockAttachment, id: 2, entryId: null };
-
-      attachmentRepository.findOne.mockResolvedValueOnce(att1).mockResolvedValueOnce(att2);
-      entryRepository.findOne.mockResolvedValue({ id: 10, userId: 1 });
-      attachmentRepository.save.mockResolvedValue(mockAttachment);
-
+      attachmentRepository.find.mockResolvedValueOnce([att1, att2]);
+      entryRepository.findOne.mockResolvedValueOnce({ id: 10, userId: 1 });
+      attachmentRepository.save.mockResolvedValue([att1, att2]);
       await service.linkMultipleToEntry(1, [1, 2], 10);
-
-      expect(attachmentRepository.findOne).toHaveBeenCalledTimes(2);
-      expect(attachmentRepository.save).toHaveBeenCalledTimes(2);
+      expect(attachmentRepository.find).toHaveBeenCalledTimes(1);
+      expect(entryRepository.findOne).toHaveBeenCalledTimes(1);
+      expect(attachmentRepository.save).toHaveBeenCalledWith([
+        expect.objectContaining({ id: 1, entryId: 10, userId: 1 }),
+        expect.objectContaining({ id: 2, entryId: 10, userId: 1 }),
+      ]);
     });
   });
 
