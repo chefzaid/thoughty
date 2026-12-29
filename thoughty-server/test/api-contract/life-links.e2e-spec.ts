@@ -23,10 +23,14 @@ describeContract('life-links', (context) => {
     expect(sleep.checkIn).toBe(true);
     const link = (await call('POST /api/life/metrics/{id}/entry-links', { as: alice, params: { id: sleep.id }, json: { period: '2026-03', entryId: walk }, status: 201 })).body as Link;
     expect(link).toMatchObject({ entryId: walk, metricName: 'Sleep', period: '2026-03', areaName: 'Health' });
+    const areaLink = (await call('POST /api/life/areas/{id}/entry-links', { as: alice, params: { id: area.id }, json: { frequency: 'month', period: '2026-03', entryId: walk }, status: 201 })).body as Link;
+    expect(areaLink).toMatchObject({ entryId: walk, metricId: null, period: '2026-03', areaName: 'Health' });
+    await call('POST /api/life/areas/{id}/entry-links', { as: bob, params: { id: area.id }, json: { frequency: 'month', period: '2026-03', entryId: walk }, status: 404, code: 'LIFE_AREA_NOT_FOUND' });
     await call('POST /api/life/metrics/{id}/entry-links', { as: alice, params: { id: sleep.id }, json: { period: '2026-03-04', entryId: walk }, status: 400, code: 'LIFE_PERIOD_INVALID' });
     await call('POST /api/life/metrics/{id}/entry-links', { as: bob, params: { id: sleep.id }, json: { period: '2026-03', entryId: walk }, status: 404, code: 'LIFE_METRIC_NOT_FOUND' });
-    expect(((await call('GET /api/life/entry-links', { as: alice, status: 200 })).body as { links: Link[] }).links.map((item) => item.id)).toEqual([link.id]);
+    expect(((await call('GET /api/life/entry-links', { as: alice, status: 200 })).body as { links: Link[] }).links.map((item) => item.id).sort((a, b) => a - b)).toEqual([link.id, areaLink.id].sort((a, b) => a - b));
     expect(((await call('GET /api/life/entry-links', { as: bob, status: 200 })).body as { links: Link[] }).links).toEqual([]);
+    await call('DELETE /api/life/entry-links/{id}', { as: alice, params: { id: areaLink.id }, status: 200 });
 
     const checkIn = (await call('GET /api/life/check-in', { as: alice, query: { today: '2026-03-31' }, status: 200 })).body as { metrics: Metric[]; links: Link[] };
     expect(checkIn.metrics.map((metric) => metric.name)).toEqual(['Sleep']);

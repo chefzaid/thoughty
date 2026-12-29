@@ -55,6 +55,7 @@ describe('life check-in periods', () => {
 
 describe('LifeEntryLinksService', () => {
   let links: ReturnType<typeof repositoryDouble>;
+  let areas: { findOwn: jest.Mock };
   let metrics: { findOwn: jest.Mock };
   let items: { findOwn: jest.Mock };
   let logs: { findOwn: jest.Mock };
@@ -62,10 +63,11 @@ describe('LifeEntryLinksService', () => {
 
   beforeEach(() => {
     links = repositoryDouble();
+    areas = { findOwn: jest.fn().mockResolvedValue(healthArea()) };
     metrics = { findOwn: jest.fn().mockResolvedValue(happinessMetric()) };
     items = { findOwn: jest.fn().mockResolvedValue({ id: 120, logId: 4 }) };
     logs = { findOwn: jest.fn().mockResolvedValue({ id: 4, archivedAt: null }) };
-    service = new LifeEntryLinksService(links.repository as never, metrics as never, items as never, logs as never, calendarDouble() as never);
+    service = new LifeEntryLinksService(links.repository as never, areas as never, metrics as never, items as never, logs as never, calendarDouble() as never);
   });
 
   it('lists the writer’s links named by their metric’s period, and the check-in’s only from a day', async () => {
@@ -87,7 +89,7 @@ describe('LifeEntryLinksService', () => {
     links.manager.query.mockResolvedValueOnce(undefined).mockResolvedValueOnce([{ forTarget: 0, forEntry: 0 }]);
     links.repository.findOne.mockResolvedValue(null);
     await expect(service.link(7, 12, { period: '2026-03', entryId: 120 })).resolves.toMatchObject({ id: 31, period: '2026-03' });
-    expect(links.repository.save).toHaveBeenCalledWith({ entryId: 120, metricId: 12, periodStart: '2026-03-01', logItemId: null });
+    expect(links.repository.save).toHaveBeenCalledWith({ entryId: 120, metricId: 12, periodStart: '2026-03-01', logItemId: null, areaId: null, frequency: null });
 
     // Linked already: kept as it is
     links.repository.save.mockClear();
@@ -117,10 +119,24 @@ describe('LifeEntryLinksService', () => {
     await expect(service.linkItem(7, 120, 9)).resolves.toMatchObject({ id: 40, period: null, logItemId: 120, logItemTitle: 'Lisbon', logName: 'Trips' });
     expect(items.findOwn).toHaveBeenCalledWith(7, 120);
     expect(links.repository.findOne).toHaveBeenCalledWith({ where: { logItemId: 120, entryId: 9 } });
-    expect(links.repository.save).toHaveBeenCalledWith({ entryId: 9, metricId: null, periodStart: null, logItemId: 120 });
+    expect(links.repository.save).toHaveBeenCalledWith({ entryId: 9, metricId: null, periodStart: null, logItemId: 120, areaId: null, frequency: null });
 
     logs.findOwn.mockResolvedValue({ id: 4, archivedAt: new Date() });
     await expectApiError(service.linkItem(7, 120, 9), ConflictException, 'LIFE_LOG_ARCHIVED');
+  });
+
+  it('links an entry directly to a period of one of the writer’s areas without tying it to one metric', async () => {
+    const areaRow = linkRow({ id: 45, metricId: null, metricName: null, frequency: 'month', periodStart: '2026-03-01' });
+    links.repository.query.mockResolvedValueOnce([{ id: 120 }]).mockResolvedValueOnce([areaRow]);
+    links.manager.query.mockResolvedValueOnce(undefined).mockResolvedValueOnce([{ forTarget: 0, forEntry: 0 }]);
+    links.repository.findOne.mockResolvedValue(null);
+    links.repository.save.mockResolvedValueOnce({ id: 45, createdAt: new Date(), updatedAt: new Date() });
+    await expect(service.linkArea(7, 3, { frequency: 'month', period: '2026-03', entryId: 120 }))
+      .resolves.toMatchObject({ id: 45, metricId: null, metricName: null, frequency: 'month', period: '2026-03', areaId: 3 });
+    expect(areas.findOwn).toHaveBeenCalledWith(7, 3);
+    expect(links.repository.findOne).toHaveBeenCalledWith({ where: { areaId: 3, frequency: 'month', periodStart: '2026-03-01', entryId: 120 } });
+    expect(links.repository.save).toHaveBeenCalledWith({ entryId: 120, metricId: null, periodStart: '2026-03-01', logItemId: null, areaId: 3, frequency: 'month' });
+    await expectApiError(service.linkArea(7, 3, { frequency: 'month', period: '2026', entryId: 120 }), BadRequestException, 'LIFE_PERIOD_INVALID');
   });
 
   it('takes a link of the writer’s away, and says when there is none', async () => {

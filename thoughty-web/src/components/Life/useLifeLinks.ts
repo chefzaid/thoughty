@@ -83,6 +83,15 @@ export function useLifeNoteActions() {
     return linked.data ? null : linked.error ?? 'lifeNoteSaveFailed';
   }, [entries, links, settle]);
 
+  /** Writes a note on a period of an area as a whole (not tied to one metric). */
+  const writeForArea = useCallback(async (areaId: number, frequency: LifeMetric['frequency'], period: string, text: string, diaryId: number | null): LifeOutcome => {
+    const created = await entries.createEntry({ text, tags: [], date: writersToday(), visibility: 'private', format: 'plain', diaryId });
+    if (!created.success || !created.entryId) return created.error || 'lifeNoteSaveFailed';
+    const linked = await links.linkAreaEntry(areaId, frequency, period, created.entryId);
+    await settle();
+    return linked.data ? null : linked.error ?? 'lifeNoteSaveFailed';
+  }, [entries, links, settle]);
+
   const unlink = useCallback(async (id: number): LifeOutcome => {
     const result = await links.unlinkEntry(id);
     await settle();
@@ -98,7 +107,7 @@ export function useLifeNoteActions() {
     return linked.data ? null : linked.error ?? 'lifeNoteSaveFailed';
   }, [entries, links, settle]);
 
-  return { write, unlink, writeAboutItem };
+  return { write, writeForArea, unlink, writeAboutItem };
 }
 
 /**

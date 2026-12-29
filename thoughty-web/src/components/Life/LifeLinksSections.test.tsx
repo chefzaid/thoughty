@@ -64,10 +64,20 @@ describe('Life tracking’s links to the journal', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(t('entrySaveFailed'));
   });
 
-  it('says when the area has no notes yet', async () => {
-    renderLife(<LifeNotesSection area={area()} metrics={[]} language="en" onReport={onReport} t={t} />);
+  it('says when the area has no notes yet and still lets the writer note a period of the area as a whole', async () => {
+    const user = userEvent.setup();
+    life.createEntry.mockResolvedValue({ success: true, entryId: 125 });
+    life.linkAreaEntry.mockResolvedValue(ok(link({ id: 55, metricId: null, metricName: null, frequency: 'month', period: '2026-06' })));
+    renderLife(<LifeNotesSection area={area({ diaryId: null })} metrics={[]} language="en" onReport={onReport} t={t} />);
     expect(await screen.findByText('No notes on this area’s values yet.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Write a note' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Write a note' }));
+    expect(screen.queryByRole('combobox', { name: 'Metric' })).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Period kind' })).toHaveDisplayValue('Monthly');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Period kind' }), 'year');
+    await user.type(screen.getByRole('textbox', { name: 'Note' }), 'Overall a steadier year');
+    await user.click(screen.getByRole('button', { name: 'Save the note' }));
+    await waitFor(() => expect(life.linkAreaEntry).toHaveBeenCalledWith(1, 'year', '2026', 125));
+    expect(onReport).toHaveBeenCalledWith(null, 'Note saved on Health · 2026.');
   });
 
   it('links an area to a diary and tags, then shows their latest entries, more on request', async () => {
@@ -111,9 +121,10 @@ describe('Life tracking’s links to the journal', () => {
     expect(await screen.findByText('No entries in this diary or with these tags yet.')).toBeInTheDocument();
   });
 
-  it('links an entry back to the values and log items it is about, only while Life tracking is on', async () => {
+  it('links an entry back to the values, area periods and log items it is about, only while Life tracking is on', async () => {
     const story = link({ id: 41, entryId: 99, metricId: null, metricName: null, frequency: null, period: null, logItemId: 120, logItemTitle: 'Lisbon', logId: 4, logName: 'Trips', areaId: 2, areaName: 'Travels' });
-    life.entryLinks.mockResolvedValue(ok({ links: [link(), story] }));
+    const areaNote = link({ id: 42, entryId: 120, metricId: null, metricName: null, frequency: 'month', period: '2026-06', areaId: 1, areaName: 'Health' });
+    life.entryLinks.mockResolvedValue(ok({ links: [link(), areaNote, story] }));
     const renderBadge = (enabled: boolean, lifeErp = true) => render(
       <QueryClientProvider client={createTestQueryClient()}>
         <FeatureFlagsContext.Provider value={{ lifeErp }}>
@@ -129,10 +140,12 @@ describe('Life tracking’s links to the journal', () => {
     const { unmount } = renderBadge(true);
     const back = await screen.findByRole('link', { name: 'A note on Happiness · June 2026, in Life tracking’s Health' });
     expect(back).toHaveAttribute('href', '/life/1');
+    const areaBack = screen.getByRole('link', { name: 'A note on Health · June 2026, in Life tracking’s Health' });
+    expect(areaBack).toHaveAttribute('href', '/life/1');
     const about = screen.getByRole('link', { name: 'About Trips › Lisbon, in Life tracking’s Travels' });
     expect(about).toHaveAttribute('href', '/life/2');
     expect(within(about).getByText('Trips › Lisbon')).toHaveClass('privacy-text');
-    expect(screen.getAllByRole('link')).toHaveLength(2);
+    expect(screen.getAllByRole('link')).toHaveLength(3);
     unmount();
 
     life.entryLinks.mockClear();

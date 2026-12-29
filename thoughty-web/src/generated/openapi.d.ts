@@ -1878,6 +1878,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/life/areas/{id}/entry-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link one of your entries to a period of an area as a whole (not tied to one metric)
+         * @description Linking it again changes nothing. A period holds at most 20 entries, and an entry is about 20 values, periods and items at most.
+         */
+        post: operations["LifeLinksController_linkArea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/life/log-items/{id}/entry-links": {
         parameters: {
             query?: never;
@@ -12898,6 +12918,31 @@ export interface components {
          *     }
          */
         CreateLifeEntryLinkDto: {
+            /**
+             * @description The period, named as its metric’s values are: `YYYY-MM-DD` for a day or a week (its Monday), `YYYY-MM`, `YYYY-Qn` or `YYYY`
+             * @example 2026-03
+             */
+            period: string;
+            /**
+             * @description One of your entries, out of the recycle bin
+             * @example 120
+             */
+            entryId: number;
+        };
+        /**
+         * @example {
+         *       "frequency": "month",
+         *       "period": "2026-03",
+         *       "entryId": 120
+         *     }
+         */
+        CreateLifeAreaEntryLinkDto: {
+            /**
+             * @description The kind of period the note is about
+             * @example month
+             * @enum {string}
+             */
+            frequency: "day" | "week" | "month" | "quarter" | "year";
             /**
              * @description The period, named as its metric’s values are: `YYYY-MM-DD` for a day or a week (its Monday), `YYYY-MM`, `YYYY-Qn` or `YYYY`
              * @example 2026-03
@@ -34500,6 +34545,109 @@ export interface operations {
                      *       "message": "The metric is archived (`LIFE_METRIC_ARCHIVED`)",
                      *       "error": "Conflict",
                      *       "code": "CONFLICT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLinksController_linkArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "frequency": "month",
+                 *       "period": "2026-03",
+                 *       "entryId": 120
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateLifeAreaEntryLinkDto"];
+            };
+        };
+        responses: {
+            /** @description The link */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 31,
+                     *       "entryId": 120,
+                     *       "entryDate": "2026-03-04",
+                     *       "entryTitle": "A long walk",
+                     *       "metricId": 12,
+                     *       "metricName": "Happiness",
+                     *       "frequency": "month",
+                     *       "period": "2026-03",
+                     *       "logItemId": null,
+                     *       "logItemTitle": null,
+                     *       "logId": null,
+                     *       "logName": null,
+                     *       "areaId": 3,
+                     *       "areaName": "Health",
+                     *       "areaIcon": "🏃"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeEntryLinkResponseDto"];
+                };
+            };
+            /** @description A period of another shape (`LIFE_PERIOD_INVALID`), or the limit is reached (`LIFE_ENTRY_LINK_LIMIT_REACHED`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 400,
+                     *       "message": "A period of another shape (`LIFE_PERIOD_INVALID`), or the limit is reached (`LIFE_ENTRY_LINK_LIMIT_REACHED`)",
+                     *       "error": "Bad Request",
+                     *       "code": "VALIDATION_FAILED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Area not found (`LIFE_AREA_NOT_FOUND`), or the entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Area not found (`LIFE_AREA_NOT_FOUND`), or the entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
                      *     }
                      */
                     "application/json": components["schemas"]["ApiErrorResponse"];

@@ -158,6 +158,7 @@ export function lifeServiceMock() {
     /** Notes on values, an area's entries, the check-in and its reminder (slice 7). */
     entryLinks: vi.fn().mockResolvedValue(ok({ links: [] })),
     linkEntry: vi.fn(),
+    linkAreaEntry: vi.fn(),
     linkItemEntry: vi.fn(),
     unlinkEntry: vi.fn(),
     itemEntries: vi.fn().mockResolvedValue(ok({ entries: [], hasMore: false })),

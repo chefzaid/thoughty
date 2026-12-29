@@ -32,6 +32,11 @@ export async function collectLifeErpForDownload(runner: DownloadQueryRunner, use
     `SELECT a.id, a.name, a.icon, a.color, a.description, a.position, a.archived_at AS "archivedAt",
             to_char(a.starts_on, 'YYYY-MM-DD') AS "startsOn", to_char(a.ends_on, 'YYYY-MM-DD') AS "endsOn", a.era_id AS "eraId",
             a.diary_id AS "diaryId", a.tags, a.score_weight AS "scoreWeight", a.sensitive, a.created_at AS "createdAt", a.updated_at AS "updatedAt",
+            (SELECT COALESCE(json_agg(json_build_object(
+                      'frequency', n.frequency, 'periodStart', to_char(n.period_start, 'YYYY-MM-DD'),
+                      'entryId', n.entry_id, 'createdAt', n.created_at)
+                    ORDER BY n.period_start, n.entry_id), '[]'::json)
+               FROM life_entry_links n WHERE n.area_id = a.id) AS "notes",
             (SELECT COALESCE(json_agg(json_build_object('id', s.id, 'name', s.name, 'position', s.position, 'createdAt', s.created_at)
                                       ORDER BY s.position, s.id), '[]'::json)
                FROM life_sub_areas s WHERE s.area_id = a.id) AS "subAreas",

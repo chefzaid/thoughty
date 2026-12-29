@@ -147,7 +147,7 @@ describe('Life ERP controllers', () => {
 
   it('passes the writer and the request to the notes on values, an area’s entries and the check-in', async () => {
     const answer = (name: string) => jest.fn().mockResolvedValue(name);
-    const links = { list: answer('links'), link: answer('linked'), linkItem: answer('item linked'), unlink: answer('unlinked') };
+    const links = { list: answer('links'), link: answer('linked'), linkArea: answer('area linked'), linkItem: answer('item linked'), unlink: answer('unlinked') };
     const areaEntries = { list: answer('entries') };
     const checkIn = { describe: answer('check-in') };
     const reflections = { create: answer('reflection'), delete: answer('reflection removed') };
@@ -155,6 +155,8 @@ describe('Life ERP controllers', () => {
 
     await expect(controller.listLinks(user)).resolves.toBe('links');
     await expect(controller.link(user, 12, { period: '2026-03', entryId: 120 })).resolves.toBe('linked');
+    await expect(controller.linkArea(user, 3, { frequency: 'month', period: '2026-03', entryId: 120 })).resolves.toBe('area linked');
+    expect(links.linkArea).toHaveBeenCalledWith(7, 3, { frequency: 'month', period: '2026-03', entryId: 120 });
     await expect(controller.unlink(user, 31)).resolves.toBe('unlinked');
     await expect(controller.listAreaEntries(user, 3, { limit: 20 })).resolves.toBe('entries');
     await expect(controller.describeCheckIn(user, { today: '2026-12-05' })).resolves.toBe('check-in');

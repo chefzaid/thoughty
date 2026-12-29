@@ -44,7 +44,7 @@ describePostgres('PostgreSQL Life ERP counters, item links and reflections', () 
     values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric), calendar), calendar, new LifeLogFeedsService(dataSource.getRepository(LifeMetric), calendar));
     logs = new LifeLogsService(dataSource.getRepository(LifeLog), dataSource.getRepository(LifeLogField), areas);
     items = new LifeLogItemsService(dataSource.getRepository(LifeLogItem), logs);
-    links = new LifeEntryLinksService(dataSource.getRepository(LifeEntryLink), metrics, items, logs, calendar);
+    links = new LifeEntryLinksService(dataSource.getRepository(LifeEntryLink), areas, metrics, items, logs, calendar);
     reflections = new LifeCheckInReflectionsService(dataSource.getRepository(LifeCheckInReflection));
   }, POSTGRES_SETUP_TIMEOUT_MS);
   afterAll(async () => { await database?.drop(); });

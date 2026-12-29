@@ -26,6 +26,10 @@ export const createLifeLinkService = (authFetch: AuthFetchFunction) => ({
   linkEntry(metricId: number, period: string, entryId: number): Promise<ServiceResult<LifeEntryLink>> {
     return requestJson(authFetch(`/api/life/metrics/${metricId}/entry-links`, { method: 'POST', ...json({ period, entryId }) }), 'lifeNoteSaveFailed');
   },
+  /** Links one of the writer's entries to a period of an area as a whole (not tied to one metric). */
+  linkAreaEntry(areaId: number, frequency: Schemas['CreateLifeAreaEntryLinkDto']['frequency'], period: string, entryId: number): Promise<ServiceResult<LifeEntryLink>> {
+    return requestJson(authFetch(`/api/life/areas/${areaId}/entry-links`, { method: 'POST', ...json({ frequency, period, entryId }) }), 'lifeNoteSaveFailed');
+  },
   /** Links one of the writer's entries to a log item, as an entry about it. */
   linkItemEntry(itemId: number, entryId: number): Promise<ServiceResult<LifeEntryLink>> {
     return requestJson(authFetch(`/api/life/log-items/${itemId}/entry-links`, { method: 'POST', ...json({ entryId }) }), 'lifeNoteSaveFailed');

@@ -1,7 +1,7 @@
 import { invalidPropertiesLikeApi, parseLikeApi } from '@/common/validation/dto-validation.test-helpers';
 import { UpdateLifeCheckInReminderDto } from '@/modules/life-check-in-reminder/dto';
 import { CreateLifeAreaDto } from './life-areas.dto';
-import { CreateLifeEntryLinkDto, LifeAreaEntriesQueryDto, LifeCheckInQueryDto } from './life-links.dto';
+import { CreateLifeAreaEntryLinkDto, CreateLifeEntryLinkDto, LifeAreaEntriesQueryDto, LifeCheckInQueryDto } from './life-links.dto';
 import { UpdateLifeMetricDto } from './life-metrics.dto';
 
 describe('life links and check-in DTOs', () => {
@@ -23,6 +23,8 @@ describe('life links and check-in DTOs', () => {
   it('links an entry by its id to a period named as values are', async () => {
     await expect(invalidPropertiesLikeApi(CreateLifeEntryLinkDto, { period: '2026-03', entryId: 120 })).resolves.toEqual([]);
     await expect(invalidPropertiesLikeApi(CreateLifeEntryLinkDto, { period: 202603, entryId: 0 })).resolves.toEqual(['period', 'entryId']);
+    await expect(invalidPropertiesLikeApi(CreateLifeAreaEntryLinkDto, { frequency: 'month', period: '2026-03', entryId: 120 })).resolves.toEqual([]);
+    await expect(invalidPropertiesLikeApi(CreateLifeAreaEntryLinkDto, { frequency: 'decade', period: 2026, entryId: 0 })).resolves.toEqual(['frequency', 'period', 'entryId']);
   });
 
   it('reads an area’s entries up to fifty at a time, and the check-in from a day', async () => {

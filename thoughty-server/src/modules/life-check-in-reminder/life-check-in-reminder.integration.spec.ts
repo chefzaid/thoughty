@@ -58,7 +58,7 @@ describePostgres('PostgreSQL check-in reminder', () => {
     metrics = new LifeMetricsService(dataSource.getRepository(LifeMetric), areas);
     values = new LifeValuesService(dataSource.getRepository(LifeMetricValue), areas, metrics, new LifeCountersService(dataSource.getRepository(LifeMetric), calendar), calendar, new LifeLogFeedsService(dataSource.getRepository(LifeMetric), calendar));
     const logs = new LifeLogsService(dataSource.getRepository(LifeLog), dataSource.getRepository(LifeLogField), areas);
-    const links = new LifeEntryLinksService(dataSource.getRepository(LifeEntryLink), metrics, new LifeLogItemsService(dataSource.getRepository(LifeLogItem), logs), logs, calendar);
+    const links = new LifeEntryLinksService(dataSource.getRepository(LifeEntryLink), areas, metrics, new LifeLogItemsService(dataSource.getRepository(LifeLogItem), logs), logs, calendar);
     checkIn = new LifeCheckInService(
       dataSource.getRepository(LifeMetric), areas, metrics, values, links, new LifeCheckInReflectionsService(dataSource.getRepository(LifeCheckInReflection)), calendar,
     );

@@ -4,6 +4,7 @@ import { AuthenticatedUser, CurrentUser } from '@/common/decorators';
 import { SuccessResponseDto } from '@/common/dto';
 import { RequireFeature } from '@/common/feature-flags';
 import {
+  CreateLifeAreaEntryLinkDto,
   CreateLifeCheckInReflectionDto,
   CreateLifeEntryLinkDto,
   CreateLifeItemEntryLinkDto,
@@ -59,6 +60,23 @@ export class LifeLinksController {
     @Body() dto: CreateLifeEntryLinkDto,
   ): Promise<LifeEntryLinkResponseDto> {
     return this.links.link(user.userId, id, dto);
+  }
+
+  @Post('areas/:id/entry-links')
+  @ApiOperation({
+    summary: 'Link one of your entries to a period of an area as a whole (not tied to one metric)',
+    description: 'Linking it again changes nothing. A period holds at most 20 entries, and an entry is about 20 values, periods and items at most.',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiResponse({ status: 201, description: 'The link', type: LifeEntryLinkResponseDto })
+  @ApiResponse({ status: 400, description: 'A period of another shape (`LIFE_PERIOD_INVALID`), or the limit is reached (`LIFE_ENTRY_LINK_LIMIT_REACHED`)' })
+  @ApiResponse({ status: 404, description: 'Area not found (`LIFE_AREA_NOT_FOUND`), or the entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)' })
+  linkArea(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateLifeAreaEntryLinkDto,
+  ): Promise<LifeEntryLinkResponseDto> {
+    return this.links.linkArea(user.userId, id, dto);
   }
 
   @Post('log-items/:id/entry-links')

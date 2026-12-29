@@ -3,7 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { apiError } from '@/common/errors';
 import { LifeEntryLink, type LifeMetricFrequency } from '@/database/entities';
-import { CreateLifeEntryLinkDto, LIFE_ENTRY_LINK_LIMIT, LifeEntryLinkListResponseDto, LifeEntryLinkResponseDto } from './dto';
+import { CreateLifeAreaEntryLinkDto, CreateLifeEntryLinkDto, LIFE_ENTRY_LINK_LIMIT, LifeEntryLinkListResponseDto, LifeEntryLinkResponseDto } from './dto';
+import { LifeAreasService } from './life-areas.service';
 import { LifeLogItemsService } from './life-log-items.service';
 import { LifeLogsService } from './life-logs.service';
 import { LifeMetricsService } from './life-metrics.service';
@@ -37,14 +38,15 @@ interface LinkRow {
 const LINKS_SQL = `
   SELECT l.id, l.entry_id AS "entryId", to_char(e.date, 'YYYY-MM-DD') AS "entryDate",
          CASE WHEN e.sealed_until IS NULL THEN e.title END AS "entryTitle",
-         l.metric_id AS "metricId", m.name AS "metricName", m.frequency, to_char(l.period_start, 'YYYY-MM-DD') AS "periodStart",
+         l.metric_id AS "metricId", m.name AS "metricName", COALESCE(m.frequency, l.frequency) AS frequency,
+         to_char(l.period_start, 'YYYY-MM-DD') AS "periodStart",
          l.log_item_id AS "logItemId", i.title AS "logItemTitle", g.id AS "logId", g.name AS "logName",
          a.id AS "areaId", a.name AS "areaName", a.icon AS "areaIcon"
     FROM life_entry_links l
     LEFT JOIN life_metrics m ON m.id = l.metric_id
     LEFT JOIN life_log_items i ON i.id = l.log_item_id
     LEFT JOIN life_logs g ON g.id = i.log_id
-    JOIN life_areas a ON a.id = COALESCE(m.area_id, g.area_id)
+    JOIN life_areas a ON a.id = COALESCE(l.area_id, m.area_id, g.area_id)
     JOIN entries e ON e.id = l.entry_id
    WHERE a.user_id = $1 AND e.user_id = $1 AND e.deleted_at IS NULL`;
 const LINK_ORDER = 'ORDER BY l.period_start DESC NULLS LAST, e.date DESC, l.id DESC';
@@ -60,6 +62,7 @@ export class LifeEntryLinksService {
   constructor(
     @InjectRepository(LifeEntryLink)
     private readonly linkRepository: Repository<LifeEntryLink>,
+    private readonly areas: LifeAreasService,
     private readonly metrics: LifeMetricsService,
     private readonly items: LifeLogItemsService,
     private readonly logs: LifeLogsService,
@@ -90,7 +93,17 @@ export class LifeEntryLinksService {
     const metric = await this.metrics.findOwn(userId, metricId);
     const periodStart = periodStartOf(metric.frequency, dto.period, (await this.calendar.effective(userId)).weekStart);
     if (metric.archivedAt !== null) throw apiError(ConflictException, 'LIFE_METRIC_ARCHIVED');
-    return this.save(userId, dto.entryId, { metricId: metric.id, periodStart, logItemId: null });
+    return this.save(userId, dto.entryId, { metricId: metric.id, periodStart, logItemId: null, areaId: null, frequency: null });
+  }
+
+  /**
+   * Links one of the writer's entries to a period of one of their areas as a whole (not tied to one metric). Linking
+   * it again changes nothing; each area period holds at most `LIFE_ENTRY_LINK_LIMIT` entries.
+   */
+  async linkArea(userId: number, areaId: number, dto: CreateLifeAreaEntryLinkDto): Promise<LifeEntryLinkResponseDto> {
+    const area = await this.areas.findOwn(userId, areaId);
+    const periodStart = periodStartOf(dto.frequency, dto.period, (await this.calendar.effective(userId)).weekStart);
+    return this.save(userId, dto.entryId, { metricId: null, periodStart, logItemId: null, areaId: area.id, frequency: dto.frequency });
   }
 
   /**
@@ -102,14 +115,14 @@ export class LifeEntryLinksService {
     const item = await this.items.findOwn(userId, itemId);
     const log = await this.logs.findOwn(userId, item.logId);
     if (log.archivedAt !== null) throw apiError(ConflictException, 'LIFE_LOG_ARCHIVED');
-    return this.save(userId, entryId, { metricId: null, periodStart: null, logItemId: item.id });
+    return this.save(userId, entryId, { metricId: null, periodStart: null, logItemId: item.id, areaId: null, frequency: null });
   }
 
-  /** Saves a link of the entry to `target` (a metric's period or an item) once, under the writer's lock and both limits. */
+  /** Saves a link of the entry to `target` (a metric's period, an area's period, or an item) once, under lock & limits. */
   private async save(
     userId: number,
     entryId: number,
-    target: Pick<LifeEntryLink, 'metricId' | 'periodStart' | 'logItemId'>,
+    target: Pick<LifeEntryLink, 'metricId' | 'periodStart' | 'logItemId' | 'areaId' | 'frequency'>,
   ): Promise<LifeEntryLinkResponseDto> {
     const entry = (await this.linkRepository.query(
       'SELECT id FROM entries WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL',
@@ -121,20 +134,26 @@ export class LifeEntryLinksService {
       // One lock per writer: both limits are counted under it
       await lockList(manager, 'life_entry_links', userId);
       const repository = manager.getRepository(LifeEntryLink);
-      const existing = await repository.findOne({
-        where: target.logItemId === null
-          ? { metricId: target.metricId ?? undefined, periodStart: target.periodStart ?? undefined, entryId }
-          : { logItemId: target.logItemId, entryId },
-      });
+      let existingWhere: Record<string, unknown>;
+      if (target.logItemId !== null) {
+        existingWhere = { logItemId: target.logItemId, entryId };
+      } else if (target.areaId !== null) {
+        existingWhere = { areaId: target.areaId, frequency: target.frequency, periodStart: target.periodStart, entryId };
+      } else {
+        existingWhere = { metricId: target.metricId ?? undefined, periodStart: target.periodStart ?? undefined, entryId };
+      }
+      const existing = await repository.findOne({ where: existingWhere });
       if (existing) return existing.id;
       const [{ forTarget, forEntry }] = (await manager.query(
         `SELECT (SELECT COUNT(*) FROM life_entry_links
-                  WHERE ($1::int IS NOT NULL AND metric_id = $1 AND period_start = $2::date) OR log_item_id = $3)::int AS "forTarget",
-                (SELECT COUNT(*) FROM life_entry_links WHERE entry_id = $4)::int AS "forEntry"`,
-        [target.metricId, target.periodStart, target.logItemId, entryId],
+                  WHERE ($1::int IS NOT NULL AND metric_id = $1 AND period_start = $2::date)
+                     OR ($3::int IS NOT NULL AND log_item_id = $3)
+                     OR ($4::int IS NOT NULL AND area_id = $4 AND frequency = $5 AND period_start = $2::date))::int AS "forTarget",
+                (SELECT COUNT(*) FROM life_entry_links WHERE entry_id = $6)::int AS "forEntry"`,
+        [target.metricId, target.periodStart, target.logItemId, target.areaId, target.frequency, entryId],
       )) as { forTarget: number; forEntry: number }[];
       if (forTarget >= LIFE_ENTRY_LINK_LIMIT || forEntry >= LIFE_ENTRY_LINK_LIMIT) {
-        throw apiError(BadRequestException, 'LIFE_ENTRY_LINK_LIMIT_REACHED', `At most ${LIFE_ENTRY_LINK_LIMIT} notes per value or item, and links per entry`);
+        throw apiError(BadRequestException, 'LIFE_ENTRY_LINK_LIMIT_REACHED', `At most ${LIFE_ENTRY_LINK_LIMIT} notes per value, period or item, and links per entry`);
       }
       return (await repository.save(repository.create({ entryId, ...target }))).id;
     });
@@ -150,6 +169,7 @@ export class LifeEntryLinksService {
           WHERE l.id = $1 AND EXISTS (
             SELECT 1 FROM life_areas a
              WHERE a.user_id = $2 AND a.id IN (
+               l.area_id,
                (SELECT m.area_id FROM life_metrics m WHERE m.id = l.metric_id),
                (SELECT g.area_id FROM life_log_items i JOIN life_logs g ON g.id = i.log_id WHERE i.id = l.log_item_id)))
           RETURNING l.id

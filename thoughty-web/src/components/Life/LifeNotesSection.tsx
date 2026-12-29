@@ -12,10 +12,18 @@ import { useLifeEntryLinks, useLifeNoteActions } from './useLifeLinks';
 
 /** How many recent periods a note can be written about from here, by frequency: two weeks of days, a year of months… */
 const RECENT_PERIODS: Record<LifeMetric['frequency'], number> = { day: 14, week: 12, month: 12, quarter: 8, year: 5 };
+const PERIOD_FREQUENCIES: readonly { readonly value: LifeMetric['frequency']; readonly labelKey: string }[] = [
+  { value: 'day', labelKey: 'lifeFrequencyDay' },
+  { value: 'week', labelKey: 'lifeFrequencyWeek' },
+  { value: 'month', labelKey: 'lifeFrequencyMonth' },
+  { value: 'quarter', labelKey: 'lifeFrequencyQuarter' },
+  { value: 'year', labelKey: 'lifeFrequencyYear' },
+];
+const WHOLE_AREA_VALUE = '__area__';
 
 interface LifeNotesSectionProps {
   readonly area: LifeArea;
-  /** The area's metrics; notes are written about the tracked ones. */
+  /** The area's metrics; notes are written about the tracked ones, or about a period of the area as a whole. */
   readonly metrics: readonly LifeMetric[];
   readonly language: Language;
   readonly onReport: (outcome: string | null, done: string) => void;
@@ -23,30 +31,36 @@ interface LifeNotesSectionProps {
 }
 
 /**
- * The area's notes on values (ADR 0029 › Links and check-ins): journal entries written about one period of a metric,
- * each opening in the journal, and a form that writes a new one about a recent period of a tracked metric.
+ * The area's notes on values and periods (ADR 0029 › Links and check-ins): journal entries written about one period of
+ * a metric, or about a period of the area as a whole without tying it to one metric, each opening in the journal.
  */
 function LifeNotesSection({ area, metrics, language, onReport, t }: LifeNotesSectionProps) {
   const links = useLifeEntryLinks();
   const notes = useLifeNoteActions();
   const tracked = metrics.filter((metric) => !metric.archived);
   const [writing, setWriting] = useState(false);
-  const [metricId, setMetricId] = useState('');
+  const [target, setTarget] = useState('');
+  const [areaFrequency, setAreaFrequency] = useState<LifeMetric['frequency']>('month');
   const [period, setPeriod] = useState('');
   const id = useId();
-  const chosen = tracked.find((metric) => String(metric.id) === metricId) ?? tracked[0];
-  const periods = chosen
-    ? Array.from({ length: RECENT_PERIODS[chosen.frequency] }, (_, index) => shiftPeriod(chosen.frequency, periodOfDay(chosen.frequency, writersToday()), -index))
-    : [];
+  const wholeArea = tracked.length === 0 || target === WHOLE_AREA_VALUE;
+  const chosen = wholeArea ? undefined : (tracked.find((metric) => String(metric.id) === target) ?? tracked[0]);
+  const frequency = chosen ? chosen.frequency : areaFrequency;
+  const periods = Array.from(
+    { length: RECENT_PERIODS[frequency] },
+    (_, index) => shiftPeriod(frequency, periodOfDay(frequency, writersToday()), -index),
+  );
   const chosenPeriod = periods.includes(period) ? period : periods[0] ?? '';
   const own = (links.data ?? []).filter((link) => link.areaId === area.id);
 
   const write = async (text: string) => {
-    if (!chosen) return null;
-    const outcome = await notes.write(chosen, chosenPeriod, text, area.diaryId);
+    const outcome = chosen
+      ? await notes.write(chosen, chosenPeriod, text, area.diaryId)
+      : await notes.writeForArea(area.id, areaFrequency, chosenPeriod, text, area.diaryId);
     if (!outcome) {
       setWriting(false);
-      onReport(null, t('lifeNoteSaved', { value: `${chosen.name} · ${lifePeriodText(chosen.frequency, chosenPeriod, language, t)}` }));
+      const subject = chosen ? chosen.name : area.name;
+      onReport(null, t('lifeNoteSaved', { value: `${subject} · ${lifePeriodText(frequency, chosenPeriod, language, t)}` }));
     }
     return outcome;
   };
@@ -60,24 +74,45 @@ function LifeNotesSection({ area, metrics, language, onReport, t }: LifeNotesSec
     <section className="life-section" aria-labelledby={`${id}-title`}>
       <div className="life-section-header">
         <h2 id={`${id}-title`} className="life-section-title">{t('lifeNotes')}</h2>
-        {!writing && tracked.length > 0 && (
+        {!writing && (
           <button type="button" className="life-button" onClick={() => setWriting(true)}>{t('lifeNoteWrite')}</button>
         )}
       </div>
       <p className="life-muted">{t('lifeNotesHelp')}</p>
-      {writing && chosen && (
+      {writing && (
         <LifeNoteForm legend={t('lifeNoteWriteTitle')} onSave={write} onCancel={() => setWriting(false)} t={t}>
           <div className="life-form-grid">
-            <label className="life-field" htmlFor={`${id}-metric`}>
-              <span>{t('lifeMetric')}</span>
-              <select id={`${id}-metric`} className="life-input" value={chosen.id} onChange={(event) => setMetricId(event.target.value)}>
-                {tracked.map((metric) => <option key={metric.id} value={metric.id}>{metric.name}</option>)}
-              </select>
-            </label>
+            {tracked.length > 0 && (
+              <label className="life-field" htmlFor={`${id}-metric`}>
+                <span>{t('lifeMetric')}</span>
+                <select
+                  id={`${id}-metric`}
+                  className="life-input"
+                  value={chosen ? String(chosen.id) : WHOLE_AREA_VALUE}
+                  onChange={(event) => setTarget(event.target.value)}
+                >
+                  {tracked.map((metric) => <option key={metric.id} value={metric.id}>{metric.name}</option>)}
+                  <option value={WHOLE_AREA_VALUE}>{t('lifeNoteWholeArea')}</option>
+                </select>
+              </label>
+            )}
+            {!chosen && (
+              <label className="life-field" htmlFor={`${id}-frequency`}>
+                <span>{t('lifeNotePeriodKind')}</span>
+                <select
+                  id={`${id}-frequency`}
+                  className="life-input"
+                  value={areaFrequency}
+                  onChange={(event) => setAreaFrequency(event.target.value as LifeMetric['frequency'])}
+                >
+                  {PERIOD_FREQUENCIES.map((each) => <option key={each.value} value={each.value}>{t(each.labelKey)}</option>)}
+                </select>
+              </label>
+            )}
             <label className="life-field" htmlFor={`${id}-period`}>
               <span>{t('lifeNotePeriod')}</span>
               <select id={`${id}-period`} className="life-input" value={chosenPeriod} onChange={(event) => setPeriod(event.target.value)}>
-                {periods.map((item) => <option key={item} value={item}>{lifePeriodText(chosen.frequency, item, language, t)}</option>)}
+                {periods.map((item) => <option key={item} value={item}>{lifePeriodText(frequency, item, language, t)}</option>)}
               </select>
             </label>
           </div>

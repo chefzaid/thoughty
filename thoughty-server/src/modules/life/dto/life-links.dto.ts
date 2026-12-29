@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsDateString, IsIn, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { StrictInt } from '@/common/validation';
 import { LIFE_METRIC_FREQUENCIES, type LifeMetricFrequency } from '@/database/entities';
 import { LifeAreaResponseDto } from './life-areas.dto';
@@ -28,6 +28,23 @@ export class CreateLifeEntryLinkDto {
 
 /** A journal entry to link to a log item, as an entry about it (a trip, a book). */
 export class CreateLifeItemEntryLinkDto {
+  @ApiProperty({ example: 120, description: 'One of your entries, out of the recycle bin' })
+  @StrictInt()
+  @Min(1)
+  entryId!: number;
+}
+
+/** A journal entry to link to one period of an area as a whole (not tied to one metric). */
+export class CreateLifeAreaEntryLinkDto {
+  @ApiProperty({ enum: LIFE_METRIC_FREQUENCIES, example: 'month', description: 'The kind of period the note is about' })
+  @IsIn(LIFE_METRIC_FREQUENCIES)
+  frequency!: LifeMetricFrequency;
+
+  @ApiProperty({ example: '2026-03', description: PERIOD_DESCRIPTION })
+  @IsString()
+  @MaxLength(10)
+  period!: string;
+
   @ApiProperty({ example: 120, description: 'One of your entries, out of the recycle bin' })
   @StrictInt()
   @Min(1)

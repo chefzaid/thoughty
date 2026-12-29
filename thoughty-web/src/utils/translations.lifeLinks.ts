@@ -11,6 +11,8 @@ export type LifeLinksTranslationKey =
   | 'lifeNotesEmpty'
   | 'lifeNoteWrite'
   | 'lifeNoteWriteTitle'
+  | 'lifeNoteWholeArea'
+  | 'lifeNotePeriodKind'
   | 'lifeNotePeriod'
   | 'lifeNoteText'
   | 'lifeNoteTextPlaceholder'
@@ -75,7 +77,9 @@ export const lifeLinksTranslations: Record<Language, Record<LifeLinksTranslation
     lifeNotesHelp: 'A note is a journal entry about one value: what lay behind a score, or what happened that month. It stays in your journal, linked back to the value.',
     lifeNotesEmpty: 'No notes on this area’s values yet.',
     lifeNoteWrite: 'Write a note',
-    lifeNoteWriteTitle: 'A note on a value',
+    lifeNoteWriteTitle: 'A note on a value or period',
+    lifeNoteWholeArea: 'Whole area (not one metric)',
+    lifeNotePeriodKind: 'Period kind',
     lifeNotePeriod: 'Period',
     lifeNoteText: 'Note',
     lifeNoteTextPlaceholder: 'What lay behind this value?',
@@ -139,7 +143,9 @@ export const lifeLinksTranslations: Record<Language, Record<LifeLinksTranslation
     lifeNotesHelp: 'Une note est une entrée du journal sur une valeur : ce qui se cache derrière une note, ou ce qui s’est passé ce mois-là. Elle reste dans votre journal, liée à la valeur.',
     lifeNotesEmpty: 'Aucune note sur les valeurs de ce domaine pour l’instant.',
     lifeNoteWrite: 'Écrire une note',
-    lifeNoteWriteTitle: 'Une note sur une valeur',
+    lifeNoteWriteTitle: 'Une note sur une valeur ou une période',
+    lifeNoteWholeArea: 'Tout le domaine (sans indicateur)',
+    lifeNotePeriodKind: 'Type de période',
     lifeNotePeriod: 'Période',
     lifeNoteText: 'Note',
     lifeNoteTextPlaceholder: 'Qu’y avait-il derrière cette valeur ?',
@@ -203,7 +209,9 @@ export const lifeLinksTranslations: Record<Language, Record<LifeLinksTranslation
     lifeNotesHelp: 'Una nota es una entrada del diario sobre un valor: lo que hubo detrás de una puntuación, o lo que pasó ese mes. Se queda en tu diario, vinculada al valor.',
     lifeNotesEmpty: 'Todavía no hay notas sobre los valores de este ámbito.',
     lifeNoteWrite: 'Escribir una nota',
-    lifeNoteWriteTitle: 'Una nota sobre un valor',
+    lifeNoteWriteTitle: 'Una nota sobre un valor o periodo',
+    lifeNoteWholeArea: 'Todo el ámbito (sin indicador)',
+    lifeNotePeriodKind: 'Tipo de periodo',
     lifeNotePeriod: 'Periodo',
     lifeNoteText: 'Nota',
     lifeNoteTextPlaceholder: '¿Qué hubo detrás de este valor?',

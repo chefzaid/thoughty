@@ -12729,6 +12729,123 @@
         ]
       }
     },
+    "/api/life/areas/{id}/entry-links": {
+      "post": {
+        "description": "Linking it again changes nothing. A period holds at most 20 entries, and an entry is about 20 values, periods and items at most.",
+        "operationId": "LifeLinksController_linkArea",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLifeAreaEntryLinkDto"
+              },
+              "example": {
+                "frequency": "month",
+                "period": "2026-03",
+                "entryId": 120
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeEntryLinkResponseDto"
+                },
+                "example": {
+                  "id": 31,
+                  "entryId": 120,
+                  "entryDate": "2026-03-04",
+                  "entryTitle": "A long walk",
+                  "metricId": 12,
+                  "metricName": "Happiness",
+                  "frequency": "month",
+                  "period": "2026-03",
+                  "logItemId": null,
+                  "logItemTitle": null,
+                  "logId": null,
+                  "logName": null,
+                  "areaId": 3,
+                  "areaName": "Health",
+                  "areaIcon": "🏃"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A period of another shape (`LIFE_PERIOD_INVALID`), or the limit is reached (`LIFE_ENTRY_LINK_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "A period of another shape (`LIFE_PERIOD_INVALID`), or the limit is reached (`LIFE_ENTRY_LINK_LIMIT_REACHED`)",
+                  "error": "Bad Request",
+                  "code": "VALIDATION_FAILED"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Area not found (`LIFE_AREA_NOT_FOUND`), or the entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Area not found (`LIFE_AREA_NOT_FOUND`), or the entry is not one of yours out of the recycle bin (`ENTRY_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Link one of your entries to a period of an area as a whole (not tied to one metric)",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
     "/api/life/log-items/{id}/entry-links": {
       "post": {
         "description": "Linking it again changes nothing. An item holds at most 20 entries, and an entry is about 20 values and items at most.",
@@ -47211,6 +47328,43 @@
           "entryId"
         ],
         "example": {
+          "period": "2026-03",
+          "entryId": 120
+        }
+      },
+      "CreateLifeAreaEntryLinkDto": {
+        "type": "object",
+        "properties": {
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "day",
+              "week",
+              "month",
+              "quarter",
+              "year"
+            ],
+            "example": "month",
+            "description": "The kind of period the note is about"
+          },
+          "period": {
+            "type": "string",
+            "example": "2026-03",
+            "description": "The period, named as its metric’s values are: `YYYY-MM-DD` for a day or a week (its Monday), `YYYY-MM`, `YYYY-Qn` or `YYYY`"
+          },
+          "entryId": {
+            "type": "number",
+            "example": 120,
+            "description": "One of your entries, out of the recycle bin"
+          }
+        },
+        "required": [
+          "frequency",
+          "period",
+          "entryId"
+        ],
+        "example": {
+          "frequency": "month",
           "period": "2026-03",
           "entryId": 120
         }

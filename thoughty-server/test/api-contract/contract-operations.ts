@@ -376,6 +376,7 @@ export const CONTRACT_SUITES = {
   'life-links': [
     'GET /api/life/entry-links',
     'POST /api/life/metrics/{id}/entry-links',
+    'POST /api/life/areas/{id}/entry-links',
     'DELETE /api/life/entry-links/{id}',
     'GET /api/life/areas/{id}/entries',
     'GET /api/life/check-in',
