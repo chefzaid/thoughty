@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { LifeValue } from '../../services/api';
+import { setLifeYearStartMonth } from '../../utils/lifeYearStart';
 import { area, metric, t } from './life.test-helpers';
 import { lifeScoreBoard } from './lifeAreaScores';
 import { lifeWords } from './lifeCells';
@@ -103,6 +104,17 @@ describe('metric heatmaps, moving averages and records', () => {
       .toEqual(['Q1', 'Q2', 'Q3', 'Q4']);
     const yearly = metric({ id: 6, frequency: 'year' });
     expect(metricHeat(lifeMetricStats(work, yearly, [yearly], mapOf([value(6, '2025', 3)]), '2026-08-01').current, words, 'en', t)).toBeNull();
+
+    setLifeYearStartMonth(4);
+    try {
+      const fiscal = metricHeat(series, words, 'en', t)!;
+      expect(fiscal.columns[0]?.key).toBe('04');
+      expect(fiscal.columns[9]?.key).toBe('01');
+      expect(fiscal.rows.map((row) => row.name)).toEqual(['2025–2026']);
+      expect(fiscal.rows[0]!.cells[9]?.text).toBe('5');
+    } finally {
+      setLifeYearStartMonth(1);
+    }
   });
 
   it('adds a moving average over the last periods, none before the window is full', () => {

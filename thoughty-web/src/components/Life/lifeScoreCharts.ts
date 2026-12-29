@@ -1,6 +1,13 @@
 import type { LifeMetric } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { monthName } from '../../utils/calendarNames';
+import {
+  lifeCalendarYearForRowMonth,
+  lifeMonthOrder,
+  lifeRowYearForMonth,
+  lifeYearRowLabel,
+  lifeYearStartMonth,
+} from '../../utils/lifeYearStart';
 import type { Language } from '../../utils/translations';
 import { LIFE_SCORE_MAX, type LifeScoreBoard, type LifeScoreSpan } from './lifeAreaScores';
 import type { LifeWords } from './lifeCells';
@@ -225,21 +232,28 @@ export function metricHeat(series: LifeSeries, words: LifeWords, language: Langu
   }
   const cells = new Map([...grouped].map(([key, values]) => [key, average(values)] as const));
   const scale = heatScaleOf(metric, [...cells.values()]);
-  const years = [...new Set([...cells.keys()].map((key) => key.slice(0, 4)))].sort();
+  const startMonth = quarterly ? 1 : lifeYearStartMonth();
+  const months = lifeMonthOrder(startMonth);
+  const rowYears = quarterly
+    ? [...new Set([...cells.keys()].map((key) => Number(key.slice(0, 4))))].sort((left, right) => left - right)
+    : [...new Set([...cells.keys()].map((key) => lifeRowYearForMonth(Number(key.slice(0, 4)), Number(key.slice(5, 7)), startMonth)))].sort((left, right) => left - right);
   const columns = quarterly
     ? [1, 2, 3, 4].map((quarter) => ({ key: `Q${quarter}`, label: t('lifeQuarterShort', { quarter }), full: t('lifeQuarterFull', { quarter }) }))
-    : Array.from({ length: 12 }, (_, index) => ({ key: String(index + 1).padStart(2, '0'), label: monthName(index + 1, language, 'short'), full: monthName(index + 1, language) }));
+    : months.map((month) => ({ key: String(month).padStart(2, '0'), label: monthName(month, language, 'short'), full: monthName(month, language) }));
   const exact = chartValueFormat(metric, words, language, t);
   const text = (value: number) => (Number.isInteger(value) ? exact(value) : averageText(metric, value, words, language, t));
   return {
     title: t('lifeChartMetricTitle', { name: metric.name }),
     rowHeader: t('lifeYear'),
     columns,
-    rows: years.map((year) => ({
-      key: year,
-      name: year,
+    rows: rowYears.map((rowYear) => ({
+      key: String(rowYear),
+      name: quarterly ? String(rowYear) : lifeYearRowLabel(rowYear, startMonth),
       cells: columns.map((column) => {
-        const value = cells.get(`${year}-${column.key}`);
+        const key = quarterly
+          ? `${rowYear}-${column.key}`
+          : `${lifeCalendarYearForRowMonth(rowYear, Number(column.key), startMonth)}-${column.key}`;
+        const value = cells.get(key);
         return value === undefined ? { text: null, heat: null } : { text: text(value), heat: heatOf(metric, scale, value) };
       }),
     })),

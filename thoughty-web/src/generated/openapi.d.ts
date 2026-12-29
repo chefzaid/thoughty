@@ -8055,6 +8055,7 @@ export interface components {
          *       "language": "en",
          *       "defaultCommentPolicy": "everyone",
          *       "lifeCurrency": "example",
+         *       "lifeYearStartMonth": "1",
          *       "openRouterModel": "example",
          *       "openRouterTagModel": "reflection",
          *       "openRouterWritingModel": "example",
@@ -8131,6 +8132,11 @@ export interface components {
             defaultCommentPolicy?: "everyone" | "followers" | "closed";
             /** @description Life tracking: the currency amounts start with (`€`, `$`, `CHF`), for new amount fields and the templates; their language's money when empty */
             lifeCurrency?: string;
+            /**
+             * @description Life tracking: first month of the year (1 for January through 12 for December) for monthly grids, heatmaps and log matrices; January when left out
+             * @enum {string}
+             */
+            lifeYearStartMonth?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12";
             /** @description OpenRouter model id, or empty for the default */
             openRouterModel?: string;
             /** @description OpenRouter model id, or empty for the default */
@@ -8238,6 +8244,7 @@ export interface components {
          *       "entryLocation": "true",
          *       "lifeTracking": "true",
          *       "lifeCurrency": "example",
+         *       "lifeYearStartMonth": "1",
          *       "memoirSimpleMode": "true",
          *       "onboardingDone": "true",
          *       "openRouterModel": "example",
@@ -8323,6 +8330,11 @@ export interface components {
             lifeTracking?: ("true" | "false") | boolean;
             /** @description Life tracking: the currency amounts start with (`€`, `$`, `CHF`), for new amount fields and the templates; their language's money when empty */
             lifeCurrency?: string;
+            /**
+             * @description Life tracking: first month of the year (1 for January through 12 for December) for monthly grids, heatmaps and log matrices; January when left out
+             * @enum {string}
+             */
+            lifeYearStartMonth?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12";
             /** @description Simple memoir mode: signing in and the weekly question link open one large question with a record button; off unless true */
             memoirSimpleMode?: ("true" | "false") | boolean;
             /** @description First-run onboarding answered or skipped: until true, signing in opens the welcome page that asks what the writer is here for */
@@ -27915,6 +27927,7 @@ export interface operations {
                      *       "language": "en",
                      *       "defaultCommentPolicy": "everyone",
                      *       "lifeCurrency": "example",
+                     *       "lifeYearStartMonth": "1",
                      *       "openRouterModel": "example",
                      *       "openRouterTagModel": "reflection",
                      *       "openRouterWritingModel": "example",
@@ -27982,6 +27995,7 @@ export interface operations {
                  *       "entryLocation": "true",
                  *       "lifeTracking": "true",
                  *       "lifeCurrency": "example",
+                 *       "lifeYearStartMonth": "1",
                  *       "memoirSimpleMode": "true",
                  *       "onboardingDone": "true",
                  *       "openRouterModel": "example",

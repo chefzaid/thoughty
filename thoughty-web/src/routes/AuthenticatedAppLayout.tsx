@@ -23,6 +23,7 @@ import type { NoticeAction } from '../hooks/useAppNotice';
 import LifeEntryLinksProvider from '../components/Life/LifeEntryLinksProvider';
 import WritersCalendarProvider from '../components/WritersCalendar/WritersCalendarProvider';
 import { setLifeCurrency } from '../utils/lifeCurrency';
+import { setLifeYearStartMonth } from '../utils/lifeYearStart';
 
 interface AuthenticatedAppLayoutProps {
   readonly children: ReactNode;
@@ -121,8 +122,9 @@ function AuthenticatedAppLayout({
   const logOut = () => {
     void lockApi.lock().finally(onLogout);
   };
-  // Kept before the pages below render, so new amounts start with the writer's currency
+  // Kept before the pages below render, so new amounts and monthly grids follow the writer's Life tracking settings
   setLifeCurrency(config.lifeCurrency);
+  setLifeYearStartMonth(config.lifeYearStartMonth);
   const isLight = config.theme === 'light';
   // Simple memoir mode shows one question and nothing else of the app: no menu, quick capture or footer
   const chromeless = currentView === 'memoirSimple';

@@ -5580,6 +5580,7 @@
                   "language": "en",
                   "defaultCommentPolicy": "everyone",
                   "lifeCurrency": "example",
+                  "lifeYearStartMonth": "1",
                   "openRouterModel": "example",
                   "openRouterTagModel": "reflection",
                   "openRouterWritingModel": "example",
@@ -5656,6 +5657,7 @@
                 "entryLocation": "true",
                 "lifeTracking": "true",
                 "lifeCurrency": "example",
+                "lifeYearStartMonth": "1",
                 "memoirSimpleMode": "true",
                 "onboardingDone": "true",
                 "openRouterModel": "example",
@@ -39741,6 +39743,24 @@
             "description": "Life tracking: the currency amounts start with (`€`, `$`, `CHF`), for new amount fields and the templates; their language's money when empty",
             "pattern": "^\\S*$"
           },
+          "lifeYearStartMonth": {
+            "type": "string",
+            "enum": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12"
+            ],
+            "description": "Life tracking: first month of the year (1 for January through 12 for December) for monthly grids, heatmaps and log matrices; January when left out"
+          },
           "openRouterModel": {
             "type": "string",
             "maxLength": 300,
@@ -39915,6 +39935,7 @@
           "language": "en",
           "defaultCommentPolicy": "everyone",
           "lifeCurrency": "example",
+          "lifeYearStartMonth": "1",
           "openRouterModel": "example",
           "openRouterTagModel": "reflection",
           "openRouterWritingModel": "example",
@@ -40184,6 +40205,24 @@
             "description": "Life tracking: the currency amounts start with (`€`, `$`, `CHF`), for new amount fields and the templates; their language's money when empty",
             "pattern": "^\\S*$"
           },
+          "lifeYearStartMonth": {
+            "type": "string",
+            "enum": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12"
+            ],
+            "description": "Life tracking: first month of the year (1 for January through 12 for December) for monthly grids, heatmaps and log matrices; January when left out"
+          },
           "memoirSimpleMode": {
             "oneOf": [
               {
@@ -40325,6 +40364,7 @@
           "entryLocation": "true",
           "lifeTracking": "true",
           "lifeCurrency": "example",
+          "lifeYearStartMonth": "1",
           "memoirSimpleMode": "true",
           "onboardingDone": "true",
           "openRouterModel": "example",

@@ -31,6 +31,7 @@ export interface ProfileConfig {
   entryLocation?: boolean;
   lifeTracking?: boolean;
   lifeCurrency?: string;
+  lifeYearStartMonth?: string;
   openRouterModel?: string;
   openRouterTagModel?: string;
   openRouterWritingModel?: string;

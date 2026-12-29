@@ -77,6 +77,7 @@ describe('UpdateConfigDto', () => {
     ['fontFamily', ['system', 'serif', 'modern', 'mono', 'legible']],
     ['lineSpacing', ['normal', 'relaxed', 'loose']],
     ['letterSpacing', ['normal', 'wide', 'wider']],
+    ['lifeYearStartMonth', ['1', '4', '9', '12']],
   ])('accepts every %s step', async (key, values) => {
     for (const value of values) {
       await expect(validate({ [key]: value })).resolves.toMatchObject({ [key]: value });
@@ -120,6 +121,9 @@ describe('UpdateConfigDto', () => {
     ['entryLocation', 'gps'],
     ['memoirSimpleMode', 'yes'],
     ['lifeTracking', 'on'],
+    ['lifeYearStartMonth', '0'],
+    ['lifeYearStartMonth', '13'],
+    ['lifeYearStartMonth', 'April'],
     ['onboardingDone', 'done'],
     ['fontColor', 'red'],
     ['fontSize', '1e9'],

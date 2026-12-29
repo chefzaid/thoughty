@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import type { LifeLog, LifeLogItem } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { writersToday } from '../../utils/entryDate';
+import { lifeMonthOrder } from '../../utils/lifeYearStart';
 import { moneyText } from './lifeLogs';
 import { logMatrix, type LifeLogMeasure } from './lifeLogMatrix';
 
@@ -25,7 +26,8 @@ function LifeLogMatrixView({ log, items, language, t }: LifeLogMatrixViewProps) 
   const field = summable.find((candidate) => String(candidate.id) === measureKey) ?? null;
   const measure: LifeLogMeasure = field ? { kind: 'sum', fieldId: field.id } : { kind: 'count' };
   const matrix = logMatrix(items, measure, Number(writersToday().slice(0, 4)));
-  const months = Array.from({ length: 12 }, (_, month) => new Intl.DateTimeFormat(language, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, month, 1))));
+  const monthOrder = matrix?.monthOrder ?? lifeMonthOrder();
+  const months = monthOrder.map((month) => new Intl.DateTimeFormat(language, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, month - 1, 1))));
   const numbers = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
   const show = (value: number) => {
     if (value === 0) return <span aria-hidden="true" className="life-muted">·</span>;
@@ -64,7 +66,7 @@ function LifeLogMatrixView({ log, items, language, t }: LifeLogMatrixViewProps) 
             <tbody>
               {matrix.rows.map((row) => (
                 <tr key={row.year}>
-                  <th scope="row">{row.year}</th>
+                  <th scope="row">{row.label}</th>
                   {row.months.map((value, month) => <td key={months[month]}>{cell(value)}</td>)}
                   <td className="life-log-matrix-total">{cell(row.total)}</td>
                 </tr>

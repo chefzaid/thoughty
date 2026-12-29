@@ -13,6 +13,7 @@ import { getPreferredSpeechVoice, getSpeechLang, getSpeechVoicesForLanguage } fr
 import AppearanceAccessibilitySettings from './AppearanceAccessibilitySettings';
 import SettingSwitch from './SettingSwitch';
 import LifeCurrencySetting from './LifeCurrencySetting';
+import LifeYearStartSetting from './LifeYearStartSetting';
 import FontSettings from './FontSettings';
 import { MoonIcon, SunIcon } from '../ThemeIcons/ThemeIcons';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
@@ -375,7 +376,16 @@ function AppearanceSection({
         />
       )}
       {lifeErp && localConfig.lifeTracking === true && (
-        <LifeCurrencySetting value={localConfig.lifeCurrency} isDark={isDark} handleChange={handleChange} t={t} />
+        <>
+          <LifeCurrencySetting value={localConfig.lifeCurrency} isDark={isDark} handleChange={handleChange} t={t} />
+          <LifeYearStartSetting
+            value={localConfig.lifeYearStartMonth}
+            language={localConfig.language}
+            isDark={isDark}
+            handleChange={handleChange}
+            t={t}
+          />
+        </>
       )}
 
       <SpeechSettings

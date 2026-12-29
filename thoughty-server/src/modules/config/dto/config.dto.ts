@@ -16,6 +16,7 @@ const ToSettingText = () =>
   });
 
 export const BOOLEAN_TEXT = ['true', 'false'] as const;
+export const LIFE_YEAR_START_MONTHS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'] as const;
 /** The interface languages and color themes a writer may choose (`language`, `theme`). */
 export const APP_LANGUAGES = ['en', 'fr', 'es'] as const;
 export const APP_THEMES = ['light', 'dark'] as const;
@@ -146,6 +147,9 @@ export class UpdateConfigDto {
   @SettingText(8, 'Life tracking: the currency amounts start with (`€`, `$`, `CHF`), for new amount fields and the templates; their language\'s money when empty', /^\S*$/u)
   lifeCurrency?: string;
 
+  @SettingChoice(LIFE_YEAR_START_MONTHS, 'Life tracking: first month of the year (1 for January through 12 for December) for monthly grids, heatmaps and log matrices; January when left out')
+  lifeYearStartMonth?: string;
+
   @SettingChoice(BOOLEAN_TEXT, 'Simple memoir mode: signing in and the weekly question link open one large question with a record button; off unless true')
   memoirSimpleMode?: string;
 
@@ -230,6 +234,7 @@ export const USER_CONFIG_KEYS: ReadonlySet<string> = new Set<keyof UpdateConfigD
   'entryLocation',
   'lifeTracking',
   'lifeCurrency',
+  'lifeYearStartMonth',
   'memoirSimpleMode',
   'onboardingDone',
   'openRouterModel',

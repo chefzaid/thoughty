@@ -37,6 +37,8 @@ export interface Config {
   lifeTracking?: boolean;
   /** The currency Life tracking amounts start with (`€`, `CHF`); the language's money while empty. */
   lifeCurrency?: string;
+  /** First month of the year for Life tracking monthly grids, heatmaps and log matrices (`1`–`12`); January when unset. */
+  lifeYearStartMonth?: string;
   /** The first-run welcome page was answered or skipped; false for a new account, which then lands on it. */
   onboardingDone?: boolean;
   openRouterModel?: string;
