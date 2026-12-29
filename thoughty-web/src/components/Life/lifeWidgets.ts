@@ -8,7 +8,7 @@ import { hasAverage } from './lifeStats';
  * a first dashboard starts with, and which areas' values a dashboard needs.
  */
 export const LIFE_WIDGET_KINDS: readonly LifeWidgetKind[] = ['scores', 'wheel', 'metric', 'latest', 'log', 'goals', 'habits', 'events', 'activity', 'moods', 'tags'];
-export const LIFE_WIDGET_CHARTS: readonly LifeWidgetChart[] = ['line', 'bar', 'stacked', 'pie', 'heatmap'];
+export const LIFE_WIDGET_CHARTS: readonly LifeWidgetChart[] = ['line', 'bar', 'stacked', 'pie', 'heatmap', 'calendar'];
 export const LIFE_WIDGET_SPANS: readonly LifeWidgetSpan[] = ['month', 'quarter', 'year'];
 
 /** Kinds that show a metric, and those that show a log. */
@@ -17,9 +17,13 @@ export const showsMetric = (kind: LifeWidgetKind): boolean => kind === 'metric' 
 export const hasChart = (kind: LifeWidgetKind): boolean => kind === 'metric' || kind === 'scores';
 export const hasSpan = (kind: LifeWidgetKind): boolean => kind === 'scores' || kind === 'wheel';
 
-/** The metrics a widget can show: tracked ones holding numbers; a heatmap needs one tracked quarterly or more often. */
+/** The metrics a widget can show: tracked ones holding numbers; a heatmap needs quarterly or more often, a calendar daily. */
 export function widgetMetrics(metrics: readonly LifeMetric[], chart: LifeWidgetChart | null): LifeMetric[] {
-  return metrics.filter((metric) => !metric.archived && hasAverage(metric) && !(chart === 'heatmap' && metric.frequency === 'year'));
+  return metrics.filter((metric) =>
+    !metric.archived
+    && hasAverage(metric)
+    && !(chart === 'heatmap' && metric.frequency === 'year')
+    && !(chart === 'calendar' && metric.frequency !== 'day'));
 }
 
 /** The widgets a writer's first dashboard starts with: the scores, the wheel, the goals, the habits, and the journal's activity and moods. */

@@ -34,9 +34,10 @@ function LifeWidgetForm({ widget, areas, metrics, logs, onSubmit, onCancel, t }:
   const chosen = metrics.find((metric) => String(metric.id) === metricId);
   const offered = widgetMetrics(metrics, null).filter((metric) => areas.some((area) => area.id === metric.areaId && !area.archived));
   const heatmapFits = !chosen || chosen.frequency !== 'year';
+  const calendarFits = !chosen || chosen.frequency === 'day';
   const charts = kind === 'metric'
-    ? LIFE_WIDGET_CHARTS.filter((each) => each !== 'stacked' && (heatmapFits || each !== 'heatmap'))
-    : LIFE_WIDGET_CHARTS;
+    ? LIFE_WIDGET_CHARTS.filter((each) => each !== 'stacked' && (heatmapFits || each !== 'heatmap') && (calendarFits || each !== 'calendar'))
+    : LIFE_WIDGET_CHARTS.filter((each) => each !== 'calendar');
   const tracked = logs.filter((log) => !log.archived);
   const errorId = `${id}-error`;
 

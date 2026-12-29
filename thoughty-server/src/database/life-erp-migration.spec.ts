@@ -18,6 +18,7 @@ import { LifeErpRatingSteps1794096000000 } from './migrations/1794096000000-life
 import { LifeErpSensitiveAreas1794182400000 } from './migrations/1794182400000-life-erp-sensitive-areas';
 import { LifeErpChartTypes1794268800000 } from './migrations/1794268800000-life-erp-chart-types';
 import { LifeErpEraRating1794355200000 } from './migrations/1794355200000-life-erp-era-rating';
+import { LifeErpCalendarChart1794441600000 } from './migrations/1794441600000-life-erp-calendar-chart';
 import { LifeErpCountersItemLinks1792886400000 } from './migrations/1792886400000-life-erp-counters-item-links';
 import {
   createPostgresTestDatabase,
@@ -122,6 +123,7 @@ describePostgres('LifeErp1792454400000 on PostgreSQL', () => {
     const runner = database.dataSource.createQueryRunner();
     try {
       // The logs (slice 6), the entry links (slice 7), the item links (slice 8) and the formulas' inputs (slice 9) the log-fed metrics (slice 10), the goals (slice 12), the dashboards (slice 13) and the eras' areas and the life events (slice 14) and the events widgets and year outlooks (slice 14b) hang from the areas: they go first and come back last
+      await new LifeErpCalendarChart1794441600000().down(runner);
       await new LifeErpEraRating1794355200000().down(runner);
       await new LifeErpChartTypes1794268800000().down(runner);
       await new LifeErpSensitiveAreas1794182400000().down(runner);
@@ -163,6 +165,7 @@ describePostgres('LifeErp1792454400000 on PostgreSQL', () => {
       await new LifeErpSensitiveAreas1794182400000().up(runner);
       await new LifeErpChartTypes1794268800000().up(runner);
       await new LifeErpEraRating1794355200000().up(runner);
+      await new LifeErpCalendarChart1794441600000().up(runner);
       expect(await runner.hasTable('life_metric_values')).toBe(true);
     } finally {
       await runner.release();

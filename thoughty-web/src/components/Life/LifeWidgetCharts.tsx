@@ -2,7 +2,10 @@ import { Link } from 'react-router-dom';
 
 import type { LifeMetric, LifeWidget } from '../../services/api';
 import { getLifeAreaPath, getLifeScoresPath } from '../../types/navigation';
+import { useWritersCalendar } from '../WritersCalendar/writersCalendarContext';
 import { areaChartContext, withMarkers } from './lifeChartContext';
+import { metricCalendar } from './lifeCalendarChart';
+import LifeCalendarChart from './LifeCalendarChart';
 import { metricChart } from './lifeCharts';
 import { periodOfDay, shiftPeriod } from './lifeSequence';
 import { lifeMetricStats } from './lifeStats';
@@ -39,15 +42,20 @@ function metricSeries(widget: LifeWidget, context: LifeWidgetContext) {
   return { metric, area, series: lifeMetricStats(area, metric, own, context.values, context.today).current };
 }
 
-/** A metric's values as lines, bars or a heatmap, each with its table; lines and bars with the area's eras and events behind. */
+/** A metric's values as lines, bars, pie, heatmap or daily calendar, each with its table; lines and bars with eras and events behind. */
 export function MetricWidget({ widget, titleId, context }: WidgetProps) {
   const { words, language, t } = context;
+  const { weekStart } = useWritersCalendar().calendar;
   if (!context.valuesReady) return <Muted text={t('lifeLoading')} />;
   const found = metricSeries(widget, context);
   if (!found) return <Muted text={t('lifeWidgetGone')} />;
   if (widget.chart === 'heatmap') {
     const heat = metricHeat(found.series, words, language, t);
     return heat ? <LifeHeatTable data={heat} labelledBy={titleId} t={t} /> : <Muted text={t('lifeScoresNoValues')} />;
+  }
+  if (widget.chart === 'calendar') {
+    const calendar = metricCalendar(found.series, words, context.today, weekStart, language, t);
+    return calendar ? <LifeCalendarChart data={calendar} labelledBy={titleId} t={t} /> : <Muted text={t('lifeScoresNoValues')} />;
   }
   if (widget.chart === 'pie') {
     const pie = metricPie(found.series, words, language, t);

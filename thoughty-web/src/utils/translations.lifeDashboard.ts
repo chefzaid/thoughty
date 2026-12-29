@@ -62,6 +62,9 @@ export type LifeDashboardTranslationKey =
   | 'lifeWidgetChart_stacked'
   | 'lifeWidgetChart_pie'
   | 'lifeWidgetChart_heatmap'
+  | 'lifeWidgetChart_calendar'
+  | 'lifeCalendarSummary'
+  | 'lifeCalendarDay'
   | 'lifePieShare'
   | 'lifePieScore'
   | 'lifePiePeriods'
@@ -165,6 +168,9 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetChart_stacked: 'Stacked bars',
     lifeWidgetChart_pie: 'Pie',
     lifeWidgetChart_heatmap: 'Heatmap',
+    lifeWidgetChart_calendar: 'Calendar',
+    lifeCalendarSummary: '{name}: {count} recorded days from {from} to {to}.',
+    lifeCalendarDay: 'Day',
     lifePieShare: 'Share',
     lifePieScore: 'Score',
     lifePiePeriods: 'Periods',
@@ -267,6 +273,9 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetChart_stacked: 'Barres empilées',
     lifeWidgetChart_pie: 'Camembert',
     lifeWidgetChart_heatmap: 'Carte de chaleur',
+    lifeWidgetChart_calendar: 'Calendrier',
+    lifeCalendarSummary: '{name} : {count} jours renseignés du {from} au {to}.',
+    lifeCalendarDay: 'Jour',
     lifePieShare: 'Part',
     lifePieScore: 'Score',
     lifePiePeriods: 'Périodes',
@@ -369,6 +378,9 @@ export const lifeDashboardTranslations: Record<Language, Record<LifeDashboardTra
     lifeWidgetChart_stacked: 'Barras apiladas',
     lifeWidgetChart_pie: 'Gráfico circular',
     lifeWidgetChart_heatmap: 'Mapa de calor',
+    lifeWidgetChart_calendar: 'Calendario',
+    lifeCalendarSummary: '{name}: {count} días registrados del {from} al {to}.',
+    lifeCalendarDay: 'Día',
     lifePieShare: 'Proporción',
     lifePieScore: 'Puntuación',
     lifePiePeriods: 'Periodos',

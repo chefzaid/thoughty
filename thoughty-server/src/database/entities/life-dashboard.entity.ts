@@ -12,8 +12,8 @@ import { User } from './user.entity';
 export const LIFE_WIDGET_KINDS = ['metric', 'latest', 'scores', 'wheel', 'log', 'goals', 'habits', 'activity', 'moods', 'events', 'tags'] as const;
 export type LifeWidgetKind = (typeof LIFE_WIDGET_KINDS)[number];
 
-/** How a metric's widget or the scores' draw: lines, bars, stacked bars (scores), a pie chart, or a heatmap of coloured cells. */
-export const LIFE_WIDGET_CHARTS = ['line', 'bar', 'heatmap', 'stacked', 'pie'] as const;
+/** How a metric's widget or the scores' draw: lines, bars, stacked bars (scores), a pie chart, a heatmap of coloured cells, or a daily calendar (`metric` only). */
+export const LIFE_WIDGET_CHARTS = ['line', 'bar', 'heatmap', 'stacked', 'pie', 'calendar'] as const;
 export type LifeWidgetChart = (typeof LIFE_WIDGET_CHARTS)[number];
 
 /** The periods the scores and the wheel read: months, quarters or years. */

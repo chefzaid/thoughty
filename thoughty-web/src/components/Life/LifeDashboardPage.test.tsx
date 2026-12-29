@@ -304,7 +304,33 @@ describe('LifeDashboardPage', () => {
     await user.click(screen.getByRole('button', { name: 'Add a widget' }));
     expect(within(screen.getByLabelText('Chart')).queryByRole('option', { name: 'Stacked bars' })).not.toBeInTheDocument();
     expect(within(screen.getByLabelText('Chart')).getByRole('option', { name: 'Pie' })).toBeInTheDocument();
+    expect(within(screen.getByLabelText('Chart')).getByRole('option', { name: 'Calendar' })).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Metric'), 'Happiness');
+    expect(within(screen.getByLabelText('Chart')).queryByRole('option', { name: 'Calendar' })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Metric'), 'Stretched');
+    expect(within(screen.getByLabelText('Chart')).getByRole('option', { name: 'Calendar' })).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('What it shows'), 'scores');
     expect(within(screen.getByLabelText('Chart')).getByRole('option', { name: 'Stacked bars' })).toBeInTheDocument();
+    expect(within(screen.getByLabelText('Chart')).queryByRole('option', { name: 'Calendar' })).not.toBeInTheDocument();
+  });
+
+  it('renders a daily calendar chart widget with an accessible table toggle', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    life.dashboards.mockResolvedValue(ok({
+      dashboards: [{
+        id: 1,
+        name: 'Daily',
+        position: 0,
+        widgets: [widget(1, 'metric', { metricId: 3, chart: 'calendar', position: 0 })],
+      }],
+      limit: 10,
+      widgetLimit: 20,
+    }));
+    renderLife(<LifeDashboardPage t={t} />, '/life/dashboard');
+
+    const region = await screen.findByRole('region', { name: 'Stretched' });
+    expect(await within(region).findByRole('img', { name: 'Stretched' })).toHaveAccessibleDescription(/2 recorded days/);
+    await user.click(within(region).getByRole('button', { name: 'Show as table' }));
+    expect(within(region).getByRole('columnheader', { name: 'Day' })).toBeInTheDocument();
   });
 });

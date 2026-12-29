@@ -47830,7 +47830,8 @@
               "bar",
               "heatmap",
               "stacked",
-              "pie"
+              "pie",
+              "calendar"
             ],
             "nullable": true,
             "example": "line"
@@ -48010,11 +48011,12 @@
               "bar",
               "heatmap",
               "stacked",
-              "pie"
+              "pie",
+              "calendar"
             ],
             "nullable": true,
             "example": "line",
-            "description": "How a `metric` or `scores` widget draws: lines, bars, stacked bars (`scores` widget), pie chart, or a heatmap (a metric tracked quarterly or more often); null for the other kinds"
+            "description": "How a `metric` or `scores` widget draws: lines, bars, stacked bars (`scores` widget), pie chart, heatmap (a metric tracked quarterly or more often), or calendar (a daily metric); null for the other kinds"
           },
           "span": {
             "type": "string",
@@ -48130,11 +48132,12 @@
               "bar",
               "heatmap",
               "stacked",
-              "pie"
+              "pie",
+              "calendar"
             ],
             "nullable": true,
             "example": "line",
-            "description": "How a `metric` or `scores` widget draws: lines, bars, stacked bars (`scores` widget), pie chart, or a heatmap (a metric tracked quarterly or more often); null for the other kinds"
+            "description": "How a `metric` or `scores` widget draws: lines, bars, stacked bars (`scores` widget), pie chart, heatmap (a metric tracked quarterly or more often), or calendar (a daily metric); null for the other kinds"
           },
           "span": {
             "type": "string",

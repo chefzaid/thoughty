@@ -42,12 +42,15 @@ describe('resolveWidgetFields', () => {
     expect(resolveWidgetFields({ kind: 'scores' }, current)).toEqual({ kind: 'scores', metricId: null, logId: null, chart: 'line', span: 'month' });
   });
 
-  it('shows a metric holding numbers, and a heatmap of one tracked quarterly or more often', async () => {
+  it('shows a metric holding numbers, a heatmap tracked quarterly or more often, and a calendar for daily metrics', async () => {
     const fields = { kind: 'metric', metricId: 12, logId: null, chart: 'heatmap', span: null } as const;
     expect(() => assertWidgetMetric(fields, { type: 'rating', frequency: 'month' })).not.toThrow();
     await refused(() => assertWidgetMetric(fields, { type: 'rating', frequency: 'year' }));
     await refused(() => assertWidgetMetric({ ...fields, chart: 'line' }, { type: 'choice', frequency: 'month' }));
     expect(() => assertWidgetMetric({ ...fields, chart: 'line' }, { type: 'number', frequency: 'year' })).not.toThrow();
+    expect(() => assertWidgetMetric({ ...fields, chart: 'calendar' }, { type: 'boolean', frequency: 'day' })).not.toThrow();
+    await refused(() => assertWidgetMetric({ ...fields, chart: 'calendar' }, { type: 'rating', frequency: 'month' }));
+    await refused(() => resolveWidgetFields({ kind: 'scores', chart: 'calendar' }, null));
   });
 });
 
@@ -133,6 +136,10 @@ describe('LifeDashboardsService', () => {
     await expectApiError(service.addWidget(7, 2, { kind: 'metric', metricId: 12, chart: 'stacked' }), BadRequestException, 'LIFE_WIDGET_INVALID');
     await expect(service.addWidget(7, 2, { kind: 'scores', chart: 'stacked', span: 'month' })).resolves.toMatchObject({ kind: 'scores', chart: 'stacked', span: 'month' });
     await expect(service.addWidget(7, 2, { kind: 'metric', metricId: 12, chart: 'pie' })).resolves.toMatchObject({ kind: 'metric', metricId: 12, chart: 'pie' });
+    metrics.findOwn.mockResolvedValueOnce(happinessMetric({ frequency: 'day' }));
+    await expect(service.addWidget(7, 2, { kind: 'metric', metricId: 12, chart: 'calendar' })).resolves.toMatchObject({ kind: 'metric', metricId: 12, chart: 'calendar' });
+    await expectApiError(service.addWidget(7, 2, { kind: 'metric', metricId: 12, chart: 'calendar' }), BadRequestException, 'LIFE_WIDGET_INVALID');
+    await expectApiError(service.addWidget(7, 2, { kind: 'scores', chart: 'calendar', span: 'month' }), BadRequestException, 'LIFE_WIDGET_INVALID');
     widgets.repository.count.mockResolvedValue(LIFE_WIDGET_LIMIT);
     await expectApiError(service.addWidget(7, 2, { kind: 'goals' }), BadRequestException, 'LIFE_WIDGET_LIMIT_REACHED');
   });

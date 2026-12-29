@@ -13353,7 +13353,7 @@ export interface components {
              * @example line
              * @enum {string|null}
              */
-            chart: "line" | "bar" | "heatmap" | "stacked" | "pie" | null;
+            chart: "line" | "bar" | "heatmap" | "stacked" | "pie" | "calendar" | null;
             /**
              * @example null
              * @enum {string|null}
@@ -13463,11 +13463,11 @@ export interface components {
              */
             logId?: number | null;
             /**
-             * @description How a `metric` or `scores` widget draws: lines, bars, stacked bars (`scores` widget), pie chart, or a heatmap (a metric tracked quarterly or more often); null for the other kinds
+             * @description How a `metric` or `scores` widget draws: lines, bars, stacked bars (`scores` widget), pie chart, heatmap (a metric tracked quarterly or more often), or calendar (a daily metric); null for the other kinds
              * @example line
              * @enum {string|null}
              */
-            chart?: "line" | "bar" | "heatmap" | "stacked" | "pie" | null;
+            chart?: "line" | "bar" | "heatmap" | "stacked" | "pie" | "calendar" | null;
             /**
              * @description The periods a `scores` widget reads (the last 12 months, the last 8 quarters, or every year) and a `wheel` widget compares (this one and the one before); null for the other kinds
              * @example month
@@ -13531,11 +13531,11 @@ export interface components {
              */
             logId?: number | null;
             /**
-             * @description How a `metric` or `scores` widget draws: lines, bars, stacked bars (`scores` widget), pie chart, or a heatmap (a metric tracked quarterly or more often); null for the other kinds
+             * @description How a `metric` or `scores` widget draws: lines, bars, stacked bars (`scores` widget), pie chart, heatmap (a metric tracked quarterly or more often), or calendar (a daily metric); null for the other kinds
              * @example line
              * @enum {string|null}
              */
-            chart?: "line" | "bar" | "heatmap" | "stacked" | "pie" | null;
+            chart?: "line" | "bar" | "heatmap" | "stacked" | "pie" | "calendar" | null;
             /**
              * @description The periods a `scores` widget reads (the last 12 months, the last 8 quarters, or every year) and a `wheel` widget compares (this one and the one before); null for the other kinds
              * @example month

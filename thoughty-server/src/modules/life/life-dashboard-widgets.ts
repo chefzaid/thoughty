@@ -59,16 +59,18 @@ export function resolveWidgetFields(changes: CreateLifeWidgetDto | UpdateLifeWid
   if (needs.metric && fields.metricId === null) throw invalid(`A ${kind} widget shows a metric`);
   if (needs.log && fields.logId === null) throw invalid('A log widget shows a log');
   if (kind === 'metric' && fields.chart === 'stacked') throw invalid('A stacked chart compares multiple areas on a scores widget');
+  if (kind === 'scores' && fields.chart === 'calendar') throw invalid('A calendar chart shows a daily metric');
   return fields;
 }
 
 /**
  * Whether a widget can show its metric: one holding numbers (not a choice or a text); a heatmap reads a metric by month
- * or by quarter, so a yearly one has none (`400 LIFE_WIDGET_INVALID`).
+ * or by quarter, so a yearly one has none, and a calendar reads a daily metric (`400 LIFE_WIDGET_INVALID`).
  */
 export function assertWidgetMetric(fields: LifeWidgetFields, metric: Pick<LifeMetric, 'type' | 'frequency'>): void {
   if (!holdsNumbers(metric.type)) throw invalid('A widget shows a metric holding numbers');
   if (fields.chart === 'heatmap' && metric.frequency === 'year') throw invalid('A heatmap shows a metric tracked quarterly or more often');
+  if (fields.chart === 'calendar' && metric.frequency !== 'day') throw invalid('A calendar chart shows a daily metric');
 }
 
 /** The fields a widget has now. */
