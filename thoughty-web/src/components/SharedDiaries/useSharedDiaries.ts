@@ -2,7 +2,13 @@ import { useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
-import { createSharedDiariesService, type DiaryMembers, type ServiceResult, type SharedDiary } from '../../services/api';
+import {
+  createSharedDiariesService,
+  unwrapServiceResult,
+  type DiaryMembers,
+  type ServiceResult,
+  type SharedDiary,
+} from '../../services/api';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
 import { JOURNAL_ENTRY_QUERY_KEYS } from '../../hooks/useEntriesState';
 
@@ -43,11 +49,7 @@ export function useDiaryInvites(enabled = true) {
   const service = useAuthenticatedService(createSharedDiariesService);
   return useQuery({
     queryKey: DIARY_INVITES_QUERY_KEY,
-    queryFn: async () => {
-      const result = await service.invites();
-      if (!result.data) throw new Error(result.error ?? 'sharedDiariesLoadError');
-      return result.data.invites;
-    },
+    queryFn: async () => unwrapServiceResult(await service.invites(), 'sharedDiariesLoadError').invites,
     enabled,
   });
 }
@@ -57,11 +59,7 @@ export function useDiaryMembers(diaryId: number) {
   const service = useAuthenticatedService(createSharedDiariesService);
   return useQuery({
     queryKey: diaryMembersKey(diaryId),
-    queryFn: async () => {
-      const result = await service.members(diaryId);
-      if (!result.data) throw new Error(result.error ?? 'sharedDiariesLoadError');
-      return result.data;
-    },
+    queryFn: async () => unwrapServiceResult(await service.members(diaryId), 'sharedDiariesLoadError'),
   });
 }
 

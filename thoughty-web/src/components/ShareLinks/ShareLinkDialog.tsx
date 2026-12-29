@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { shareLinkUrl, type ShareLinksService, type ShareLinkTarget } from '../../services/api';
 import type { TranslationFunction } from '../../types';
@@ -34,7 +35,7 @@ export interface ShareLinkDialogProps {
 export default function ShareLinkDialog({ isOpen, target, subject, isDark, language, service, onClose, beforeCreate, notice = null, t }: ShareLinkDialogProps) {
     const state = useShareLinks(service, target, isOpen);
     const publicSharing = useFeatureFlag('publicSharing');
-    const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle');
+    const { status: copied, copy: copyToClipboard, reset: resetCopy } = useCopyToClipboard();
     const dialogRef = useRef<HTMLDivElement>(null);
     const firstFieldRef = useRef<HTMLSelectElement>(null);
     const copyRef = useRef<HTMLButtonElement>(null);
@@ -47,9 +48,9 @@ export default function ShareLinkDialog({ isOpen, target, subject, isDark, langu
     useDialogFocus({ isOpen, dialogRef, initialFocusRef: firstFieldRef, onClose });
 
     useEffect(() => {
-        setCopied('idle');
+        resetCopy();
         if (createdUrl) copyRef.current?.focus();
-    }, [createdUrl]);
+    }, [createdUrl, resetCopy]);
 
     if (!isOpen) {
         return null;
@@ -57,12 +58,7 @@ export default function ShareLinkDialog({ isOpen, target, subject, isDark, langu
 
     const handleCopy = async () => {
         if (!createdUrl) return;
-        try {
-            await navigator.clipboard.writeText(createdUrl);
-            setCopied('copied');
-        } catch {
-            setCopied('failed');
-        }
+        await copyToClipboard(createdUrl);
     };
 
     const panelClass = isDark ? 'border-gray-700 bg-gray-800 text-gray-100' : 'border-gray-200 bg-white text-gray-900';

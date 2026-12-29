@@ -10,6 +10,7 @@ import type { Language } from '../../utils/translations';
 import { lifeCellHint, lifeCellText, lifeWords } from '../Life/lifeCells';
 import { formatLifeDay } from '../Life/lifeDates';
 import { unitText } from '../Life/lifeMetricSummary';
+import { lifeLoaded } from '../Life/lifeQueryUtils';
 import { lifeNumberFormat } from '../Life/lifeValues';
 import './OnThisDaySection.css';
 
@@ -52,11 +53,7 @@ function LifeOnThisDaySection({ language, onOpenArea, t }: LifeOnThisDaySectionP
   const today = writersToday();
   const found = useQuery({
     queryKey: ['life', 'onThisDay', today],
-    queryFn: async () => {
-      const result = await service.items(today);
-      if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
-      return result.data;
-    },
+    queryFn: async () => lifeLoaded(await service.items(today)),
   });
   const items = found.data?.items ?? [];
   const values = found.data?.values ?? [];

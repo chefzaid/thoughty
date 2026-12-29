@@ -2,15 +2,16 @@ import { useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useMemoirService } from '../../hooks/useMemoirService';
-import type {
-  AnswerMemoirPhotoRequest,
-  AnswerMemoirRequest,
-  MemoirAnswerResult,
-  MemoirOverview,
-  MemoirPhotoAnswerResult,
-  ServiceResult,
-  StartMemoirRequest,
-  UpdateMemoirRequest,
+import {
+  unwrapServiceResult,
+  type AnswerMemoirPhotoRequest,
+  type AnswerMemoirRequest,
+  type MemoirAnswerResult,
+  type MemoirOverview,
+  type MemoirPhotoAnswerResult,
+  type ServiceResult,
+  type StartMemoirRequest,
+  type UpdateMemoirRequest,
 } from '../../services/api';
 
 export const MEMOIR_QUERY_KEY = ['memoir'] as const;
@@ -22,11 +23,7 @@ export function useMemoir() {
 
   const query = useQuery({
     queryKey: MEMOIR_QUERY_KEY,
-    queryFn: async () => {
-      const result = await memoirService.fetchOverview();
-      if (!result.data) throw new Error(result.error ?? 'Failed to load the memoir');
-      return result.data;
-    },
+    queryFn: async () => unwrapServiceResult(await memoirService.fetchOverview(), 'Failed to load the memoir'),
   });
 
   const applyOverview = useCallback(

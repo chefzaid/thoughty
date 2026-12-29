@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
-import { createPeopleService } from '../../services/api';
+import { createPeopleService, unwrapServiceResult } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { writersToday } from '../../utils/entryDate';
 import type { LifeScoreSpan } from './lifeAreaScores';
@@ -42,11 +42,7 @@ export function useLifeCorrelations(span: LifeScoreSpan, t: TranslationFunction)
   const peopleService = useAuthenticatedService(createPeopleService);
   const mentioned = useQuery({
     queryKey: ['people', 'mentionsByMonth', today],
-    queryFn: async () => {
-      const result = await peopleService.mentionsByMonth(today);
-      if (!result.data) throw new Error(result.error ?? 'personMentionsFailed');
-      return result.data.people;
-    },
+    queryFn: async () => unwrapServiceResult(await peopleService.mentionsByMonth(today), 'personMentionsFailed').people,
   });
   const tracked = useMemo(() => (areas.data?.areas ?? []).filter((area) => !area.archived), [areas.data]);
   const metrics = useMemo(() => inputs.data?.metrics ?? [], [inputs.data]);

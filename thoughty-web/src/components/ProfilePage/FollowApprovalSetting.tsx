@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useFeedService } from '../../hooks/useFeedService';
 import { pluralPhrase } from '../../utils/pluralPhrase';
@@ -6,6 +6,7 @@ import type { Language } from '../../utils/translations';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import SettingSwitch from './SettingSwitch';
 import type { TranslationFunction } from './types';
+import { useImmediateToggleSetting } from './useImmediateToggleSetting';
 
 interface FollowApprovalSettingProps {
   readonly isDark: boolean;
@@ -25,46 +26,28 @@ interface ApprovalState {
  */
 function FollowApprovalSetting({ isDark, language, t }: FollowApprovalSettingProps) {
   const feedService = useFeedService();
-  const [state, setState] = useState<ApprovalState | null>(null);
-  const [loadError, setLoadError] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
   const [confirmingOff, setConfirmingOff] = useState(false);
-  const [notice, setNotice] = useState('');
 
-  useEffect(() => {
-    let active = true;
-    void feedService
-      .fetchFollows()
-      .then(({ data }) => {
-        if (!active) return;
-        setState(
-          data ? { required: data.approvalRequired, waiting: data.requests?.length ?? 0 } : null,
-        );
-        setLoadError(!data);
-      })
-      .catch(() => {
-        if (active) setLoadError(true);
-      });
-    return () => {
-      active = false;
-    };
+  const load = useCallback(async (): Promise<ApprovalState | null> => {
+    const { data } = await feedService.fetchFollows();
+    return data ? { required: data.approvalRequired, waiting: data.requests?.length ?? 0 } : null;
   }, [feedService]);
+  const { state, loadError, saving, saveError, notice, commit } = useImmediateToggleSetting({ load });
 
   const save = async (required: boolean) => {
     setConfirmingOff(false);
-    setSaving(true);
-    setSaveError(false);
-    const { data } = await feedService.setFollowApproval(required);
-    setSaving(false);
-    if (!data) {
-      setSaveError(true);
-      return;
-    }
-    setState({ required: data.required, waiting: data.required ? state?.waiting ?? 0 : 0 });
-    if (data.required) setNotice(t('followApprovalTurnedOn'));
-    else if (data.approved > 0) setNotice(pluralPhrase(t, 'followApprovalApproved', data.approved, language));
-    else setNotice(t('followApprovalTurnedOff'));
+    await commit(
+      async () => (await feedService.setFollowApproval(required)).data ?? null,
+      (data, previous) => {
+        let nextNotice = t('followApprovalTurnedOff');
+        if (data.required) nextNotice = t('followApprovalTurnedOn');
+        else if (data.approved > 0) nextNotice = pluralPhrase(t, 'followApprovalApproved', data.approved, language);
+        return {
+          nextState: { required: data.required, waiting: data.required ? previous?.waiting ?? 0 : 0 },
+          notice: nextNotice,
+        };
+      },
+    );
   };
 
   const toggle = () => {

@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useCallback, useEffect } from 'react';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
+import { unwrapServiceResult } from '../../services/api/base';
 import { createEntryReaderService, type EntryReaderPage } from '../../services/api/entryReaderService';
 
 /** Under the journal's entry queries, so saving, deleting or restoring an entry reads the page again too. */
@@ -19,11 +20,8 @@ export function useEntryReaderPage(scope: string, entryId: number | null) {
   const service = useAuthenticatedService(createEntryReaderService);
   const queryClient = useQueryClient();
 
-  const load = useCallback(async (id: number | null): Promise<EntryReaderPage> => {
-    const result = await service.read(scope, id);
-    if (!result.data) throw new Error(result.error ?? 'readerLoadFailed');
-    return result.data;
-  }, [scope, service]);
+  const load = useCallback(async (id: number | null): Promise<EntryReaderPage> =>
+    unwrapServiceResult(await service.read(scope, id), 'readerLoadFailed'), [scope, service]);
 
   const query = useQuery({
     queryKey: pageKey(scope, entryId),

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useFeedService } from '../../hooks/useFeedService';
 import { pluralPhrase } from '../../utils/pluralPhrase';
@@ -8,6 +8,7 @@ import { useFeedParticipation } from '../FeedParticipation/feedParticipation';
 import SettingSwitch from './SettingSwitch';
 import HelpArticleLink from '../HelpCentre/HelpArticleLink';
 import type { TranslationFunction } from './types';
+import { useImmediateToggleSetting } from './useImmediateToggleSetting';
 
 interface PublicFeedSettingProps {
   readonly isDark: boolean;
@@ -23,41 +24,27 @@ interface PublicFeedSettingProps {
 function PublicFeedSetting({ isDark, language, t }: PublicFeedSettingProps) {
   const feedService = useFeedService();
   const { update } = useFeedParticipation();
-  const [enabled, setEnabled] = useState<boolean | null>(null);
-  const [loadError, setLoadError] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
   const [confirmingOff, setConfirmingOff] = useState(false);
-  const [notice, setNotice] = useState('');
 
-  useEffect(() => {
-    let active = true;
-    void feedService.fetchFeedParticipation().then(({ data }) => {
-      if (!active) return;
-      setEnabled(data ? data.enabled : null);
-      setLoadError(!data);
-      if (data) update(data);
-    });
-    return () => {
-      active = false;
-    };
-  }, [feedService, update]);
+  const load = useCallback(async () => (await feedService.fetchFeedParticipation()).data ?? null, [feedService]);
+  const { state: participation, loadError, saving, saveError, notice, commit } = useImmediateToggleSetting({
+    load,
+    onLoaded: update,
+  });
+  const enabled = participation ? participation.enabled : null;
 
   const save = async (next: boolean) => {
     setConfirmingOff(false);
-    setSaving(true);
-    setSaveError(false);
-    const { data } = await feedService.setFeedParticipation(next);
-    setSaving(false);
-    if (!data) {
-      setSaveError(true);
-      return;
-    }
-    setEnabled(data.enabled);
-    update(data);
-    if (data.enabled) setNotice(t('publicFeedTurnedOn'));
-    else if (data.madePrivate > 0) setNotice(pluralPhrase(t, 'publicFeedMadePrivate', data.madePrivate, language));
-    else setNotice(t('publicFeedTurnedOff'));
+    await commit(
+      async () => (await feedService.setFeedParticipation(next)).data ?? null,
+      (data) => {
+        update(data);
+        let nextNotice = t('publicFeedTurnedOff');
+        if (data.enabled) nextNotice = t('publicFeedTurnedOn');
+        else if (data.madePrivate > 0) nextNotice = pluralPhrase(t, 'publicFeedMadePrivate', data.madePrivate, language);
+        return { nextState: data, notice: nextNotice };
+      },
+    );
   };
 
   const toggle = () => {

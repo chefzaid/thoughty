@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import { createMessagesService } from '../../services/api';
 import SettingSwitch from './SettingSwitch';
 import type { TranslationFunction } from './types';
+import { useImmediateToggleSetting } from './useImmediateToggleSetting';
 
 interface MessageRequestsSettingProps {
   readonly t: TranslationFunction;
@@ -15,36 +16,18 @@ interface MessageRequestsSettingProps {
  */
 function MessageRequestsSetting({ t }: MessageRequestsSettingProps) {
   const service = useAuthenticatedService(createMessagesService);
-  const [enabled, setEnabled] = useState<boolean | null>(null);
-  const [loadError, setLoadError] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
-  const [notice, setNotice] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    void service.requestSetting().then(({ data }) => {
-      if (!active) return;
-      setEnabled(data ? data.enabled : null);
-      setLoadError(!data);
-    });
-    return () => {
-      active = false;
-    };
-  }, [service]);
+  const load = useCallback(async () => (await service.requestSetting()).data?.enabled ?? null, [service]);
+  const { state: enabled, loadError, saving, saveError, notice, commit } = useImmediateToggleSetting({ load });
 
   const toggle = async () => {
     if (enabled === null || saving) return;
-    setSaving(true);
-    setSaveError(false);
-    const { data } = await service.setRequestSetting(!enabled);
-    setSaving(false);
-    if (!data) {
-      setSaveError(true);
-      return;
-    }
-    setEnabled(data.enabled);
-    setNotice(t(data.enabled ? 'messageRequestsTurnedOn' : 'messageRequestsTurnedOff'));
+    await commit(
+      async () => (await service.setRequestSetting(!enabled)).data ?? null,
+      (data) => ({
+        nextState: data.enabled,
+        notice: t(data.enabled ? 'messageRequestsTurnedOn' : 'messageRequestsTurnedOff'),
+      }),
+    );
   };
 
   return (

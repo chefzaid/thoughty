@@ -2,7 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
-import { createWritersCalendarService, type WritersCalendarChoice, type WritersCalendarSettings } from '../../services/api';
+import {
+  createWritersCalendarService,
+  unwrapServiceResult,
+  type WritersCalendarChoice,
+  type WritersCalendarSettings,
+} from '../../services/api';
 import { deviceTimeZone, deviceWeekStart, effectiveCalendar, setWritersCalendar } from '../../utils/writersCalendar';
 import { WritersCalendarContext, type WritersCalendarState } from './writersCalendarContext';
 
@@ -31,11 +36,7 @@ export default function WritersCalendarProvider({ children }: Readonly<{ childre
   const queryClient = useQueryClient();
   const settings = useQuery({
     queryKey: WRITERS_CALENDAR_QUERY_KEY,
-    queryFn: async () => {
-      const result = await service.get();
-      if (!result.data) throw new Error(result.error ?? 'writersCalendarLoadFailed');
-      return result.data;
-    },
+    queryFn: async () => unwrapServiceResult(await service.get(), 'writersCalendarLoadFailed'),
   });
   const stored = settings.data ?? null;
   const calendar = useMemo(

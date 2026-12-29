@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import { useFeedService } from '../../hooks/useFeedService';
-import { createAudiencesService, type FollowedUser, type ReaderList } from '../../services/api';
+import { createAudiencesService, unwrapServiceResult, type FollowedUser, type ReaderList } from '../../services/api';
 
 export const READER_LISTS_QUERY_KEY = ['readerLists'] as const;
 export const APPROVED_FOLLOWERS_QUERY_KEY = ['follows', 'approved'] as const;
@@ -18,11 +18,8 @@ export function useReaderLists(enabled = true) {
   return useQuery({
     queryKey: READER_LISTS_QUERY_KEY,
     enabled,
-    queryFn: async (): Promise<ReaderList[]> => {
-      const result = await service.fetchReaderLists();
-      if (!result.data) throw new Error(result.error ?? 'readerListsLoadError');
-      return result.data.lists;
-    },
+    queryFn: async (): Promise<ReaderList[]> =>
+      unwrapServiceResult(await service.fetchReaderLists(), 'readerListsLoadError').lists,
   });
 }
 
@@ -33,9 +30,8 @@ export function useApprovedFollowers(enabled = true) {
     queryKey: APPROVED_FOLLOWERS_QUERY_KEY,
     enabled,
     queryFn: async (): Promise<FollowedUser[]> => {
-      const result = await feedService.fetchFollows();
-      if (!result.data) throw new Error(result.error ?? 'followsLoadError');
-      return [...result.data.followers].sort((left, right) => left.username.localeCompare(right.username));
+      const data = unwrapServiceResult(await feedService.fetchFollows(), 'followsLoadError');
+      return [...data.followers].sort((left, right) => left.username.localeCompare(right.username));
     },
   });
 }
@@ -46,10 +42,6 @@ export function useEntryAudience(entryId: number | null) {
   return useQuery({
     queryKey: entryAudienceQueryKey(entryId ?? 0),
     enabled: entryId !== null,
-    queryFn: async () => {
-      const result = await service.fetchEntryAudience(entryId ?? 0);
-      if (!result.data) throw new Error(result.error ?? 'audienceLoadError');
-      return result.data;
-    },
+    queryFn: async () => unwrapServiceResult(await service.fetchEntryAudience(entryId ?? 0), 'audienceLoadError'),
   });
 }

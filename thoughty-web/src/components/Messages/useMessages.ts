@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import {
   createMessagesService,
+  unwrapServiceResult,
   type ChatMessage,
   type Conversation,
   type ConversationList,
@@ -28,9 +29,7 @@ export const UNREAD_MESSAGES_POLL_MS = 60_000;
 
 /** Unwraps a service answer for a query: its data, or an error carrying the translation key. */
 async function dataOf<T>(request: Promise<ServiceResult<T>>, fallback: string): Promise<T> {
-  const result = await request;
-  if (!result.data) throw new Error(result.error ?? fallback);
-  return result.data;
+  return unwrapServiceResult(await request, fallback);
 }
 
 /**

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
 import { createLifeOutlooksService, type LifeOutlookDraft } from '../../services/api';
-import type { LifeOutcome } from './useLife';
+import { lifeLoaded, type LifeOutcome } from './lifeQueryUtils';
 
 export const LIFE_OUTLOOKS_KEY = ['life', 'outlooks'] as const;
 
@@ -12,11 +12,7 @@ export function useLifeOutlooks(enabled = true) {
   const service = useAuthenticatedService(createLifeOutlooksService);
   return useQuery({
     queryKey: LIFE_OUTLOOKS_KEY,
-    queryFn: async () => {
-      const result = await service.outlooks();
-      if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
-      return result.data;
-    },
+    queryFn: async () => lifeLoaded(await service.outlooks()),
     enabled,
   });
 }

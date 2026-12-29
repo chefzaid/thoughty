@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
+import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import {
   createAccessTokensService,
   type CreatedPersonalAccessToken,
@@ -20,8 +21,6 @@ interface AccessTokensSectionProps {
   readonly t: TranslationFunction;
 }
 
-type CopyState = 'idle' | 'copied' | 'failed';
-
 /** Where the public API answers, from this page's address. */
 const publicApiUrl = () => `${globalThis.location.origin}/api/v1`;
 
@@ -36,7 +35,7 @@ function AccessTokensSection({ isDark, t }: AccessTokensSectionProps) {
   const [limit, setLimit] = useState(0);
   const [loadError, setLoadError] = useState(false);
   const [created, setCreated] = useState<CreatedPersonalAccessToken | null>(null);
-  const [copy, setCopy] = useState<CopyState>('idle');
+  const { status: copyStatus, copy: copyToClipboard, reset: resetCopy } = useCopyToClipboard();
   const [pendingRevoke, setPendingRevoke] = useState<PersonalAccessToken | null>(null);
   const [revokeError, setRevokeError] = useState('');
   const [status, setStatus] = useState('');
@@ -68,19 +67,14 @@ function AccessTokensSection({ isDark, t }: AccessTokensSectionProps) {
     if (!result.data) return t(result.error ?? 'accessTokenCreateFailed');
     const { token: _secret, ...listed } = result.data;
     setTokens((current) => [listed, ...(current ?? [])]);
-    setCopy('idle');
+    resetCopy();
     setCreated(result.data);
     return null;
   };
 
   const copyToken = async () => {
     if (!created) return;
-    try {
-      await navigator.clipboard.writeText(created.token);
-      setCopy('copied');
-    } catch {
-      setCopy('failed');
-    }
+    await copyToClipboard(created.token);
   };
 
   const dismissCreated = () => {
@@ -137,11 +131,11 @@ function AccessTokensSection({ isDark, t }: AccessTokensSectionProps) {
               />
               <button type="button" className="access-token-primary" onClick={() => void copyToken()}>
                 <span className="codicon codicon-copy" aria-hidden="true" />
-                {copy === 'copied' ? t('accessTokenCopied') : t('accessTokenCopy')}
+                {copyStatus === 'copied' ? t('accessTokenCopied') : t('accessTokenCopy')}
               </button>
               <button type="button" className="access-token-secondary" onClick={dismissCreated}>{t('accessTokenDone')}</button>
             </div>
-            {copy === 'failed' && <p className="access-token-error" role="alert">{t('accessTokenCopyFailed')}</p>}
+            {copyStatus === 'failed' && <p className="access-token-error" role="alert">{t('accessTokenCopyFailed')}</p>}
           </div>
         )}
 

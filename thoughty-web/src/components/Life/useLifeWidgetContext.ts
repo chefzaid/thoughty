@@ -8,6 +8,7 @@ import { writersToday } from '../../utils/entryDate';
 import type { Language } from '../../utils/translations';
 import { useQuietMode } from '../QuietMode/quietMode';
 import { lifeWords } from './lifeCells';
+import { lifeLoaded } from './lifeQueryUtils';
 import type { LifeWidgetContext } from './lifeWidgetContext';
 import { widgetAreaIds } from './lifeWidgets';
 import { useLifeAreas, useLifeInputs } from './useLife';
@@ -48,11 +49,7 @@ export function useLifeWidgetContext(
   const itemLists = useQueries({
     queries: logIds.map((logId) => ({
       queryKey: ['life', 'logItems', logId] as const,
-      queryFn: async () => {
-        const result = await logService.items(logId);
-        if (!result.data) throw new Error(result.error ?? 'lifeLoadFailed');
-        return result.data;
-      },
+      queryFn: async () => lifeLoaded(await logService.items(logId)),
     })),
     combine: (results) => results.map((result) => result.data?.items),
   });

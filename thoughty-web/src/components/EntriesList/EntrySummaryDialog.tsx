@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import type { SummaryGuidance } from '../../services/api/aiService';
 import type { TranslationFunction as TranslationFn } from '../../types';
@@ -31,7 +32,7 @@ export default function EntrySummaryDialog({
     const [summary, setSummary] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const [copied, setCopied] = useState(false);
+    const { copied, copy, reset: resetCopy } = useCopyToClipboard();
     const includeInputRef = useRef<HTMLTextAreaElement>(null);
     const requestIdRef = useRef(0);
     const dialogRef = useRef<HTMLDivElement>(null);
@@ -50,8 +51,8 @@ export default function EntrySummaryDialog({
         setSummary('');
         setLoading(false);
         setError('');
-        setCopied(false);
-    }, [entryId, isOpen]);
+        resetCopy();
+    }, [entryId, isOpen, resetCopy]);
 
     const handleGenerate = useCallback(async () => {
         if (loading) {
@@ -62,7 +63,7 @@ export default function EntrySummaryDialog({
         requestIdRef.current = requestId;
         setLoading(true);
         setError('');
-        setCopied(false);
+        resetCopy();
 
         let result: string | null | undefined = null;
         try {
@@ -88,16 +89,9 @@ export default function EntrySummaryDialog({
             return;
         }
         setSummary(result);
-    }, [entryId, excludeDetails, includeDetails, loading, onSummarize, t]);
+    }, [entryId, excludeDetails, includeDetails, loading, onSummarize, resetCopy, t]);
 
-    const handleCopy = useCallback(async () => {
-        try {
-            await navigator.clipboard.writeText(summary);
-            setCopied(true);
-        } catch {
-            setCopied(false);
-        }
-    }, [summary]);
+    const handleCopy = useCallback(() => copy(summary), [copy, summary]);
 
     if (!isOpen) {
         return null;

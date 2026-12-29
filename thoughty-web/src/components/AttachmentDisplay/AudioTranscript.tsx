@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import type { AttachmentsService } from "../../services/api";
 import type { Attachment } from "../../types";
 import { tintedTextClass } from "../../utils/tintedText";
@@ -50,7 +51,7 @@ function AudioTranscript({
   const [isLoading, setIsLoading] = useState(false);
   /** The translation key of why the last try gave no transcript. */
   const [problem, setProblem] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyToClipboard(1500);
 
   // In a diary on the writer's own model the recording is transcribed on this device, in the background
   const onDevice = aiMode === "local";
@@ -77,10 +78,8 @@ function AudioTranscript({
     recordingTranscriptions.transcribe({ attachments: [attachment], attachmentsService, language: speechLanguage(t("languageCode")) });
   };
 
-  const copyTranscript = async () => {
-    await navigator.clipboard.writeText(shownTranscript);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
+  const copyTranscript = () => {
+    void copy(shownTranscript);
   };
 
   // Transcribing is AI: while AI is switched off a recording without a transcript offers none
