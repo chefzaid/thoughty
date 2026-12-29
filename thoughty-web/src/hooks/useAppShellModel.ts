@@ -32,6 +32,7 @@ import {
   buildPublicShellProps,
   type AboutPageProps,
   type AuthPageProps,
+  type ComparePageProps,
   type AuthenticatedLayoutProps,
   type AuthenticatedRoutesProps,
   type BlogPageProps,
@@ -72,6 +73,7 @@ export interface AppShellModel {
   helpCentrePageProps: HelpCentrePageProps;
   memoirQuestionsPageProps: MemoirQuestionsPageProps;
   journalTemplatesPageProps: JournalTemplatesPageProps;
+  comparePageProps: ComparePageProps;
   legalPageProps: Omit<LegalPageProps, 'page'>;
   verifyEmailPageProps: VerifyEmailPageProps;
   completeSignUpPageProps: CompleteSignUpPageProps;
@@ -359,6 +361,7 @@ export function useAppShellModel(): AppShellModel {
     helpCentrePageProps,
     memoirQuestionsPageProps,
     journalTemplatesPageProps,
+    comparePageProps,
     legalPageProps,
     authPageProps,
     verifyEmailPageProps,
@@ -454,6 +457,7 @@ export function useAppShellModel(): AppShellModel {
     helpCentrePageProps,
     memoirQuestionsPageProps,
     journalTemplatesPageProps,
+    comparePageProps,
     legalPageProps,
     verifyEmailPageProps,
     completeSignUpPageProps,

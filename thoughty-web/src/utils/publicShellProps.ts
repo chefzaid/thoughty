@@ -11,6 +11,7 @@ import type HelpCentrePage from '../components/HelpCentre/HelpCentrePage';
 import type IntroPage from '../components/IntroPage/IntroPage';
 import type JournalTemplatesPage from '../components/PublicLibrary/JournalTemplatesPage';
 import type MemoirQuestionsPage from '../components/PublicLibrary/MemoirQuestionsPage';
+import type ComparePage from '../components/PublicLibrary/ComparePage';
 import type LegalPage from '../components/LegalPage/LegalPage';
 import type UnsubscribePage from '../components/UnsubscribePage/UnsubscribePage';
 import type VerifyEmailPage from '../components/VerifyEmailPage/VerifyEmailPage';
@@ -28,6 +29,7 @@ export type FeedbackPageProps = ComponentProps<typeof FeedbackPage>;
 export type HelpCentrePageProps = ComponentProps<typeof HelpCentrePage>;
 export type MemoirQuestionsPageProps = ComponentProps<typeof MemoirQuestionsPage>;
 export type JournalTemplatesPageProps = ComponentProps<typeof JournalTemplatesPage>;
+export type ComparePageProps = Omit<ComponentProps<typeof ComparePage>, 'target'>;
 export type AuthPageProps = ComponentProps<typeof AuthPage>;
 export type LegalPageProps = ComponentProps<typeof LegalPage>;
 export type VerifyEmailPageProps = ComponentProps<typeof VerifyEmailPage>;
@@ -47,7 +49,7 @@ interface BuildPublicShellPropsParams {
   /** Where a signed-in writer goes from the presentation page; the journal while the settings load. */
   landingView?: ViewType | null;
   publicView: PublicViewType | null;
-  routingState: Pick<AppShellRoutingState, 'handleAuthSuccess' | 'handlePublicViewChange' | 'handleViewChange'>;
+  routingState: Pick<AppShellRoutingState, 'handleAuthSuccess' | 'handleOpenImporter' | 'handlePublicViewChange' | 'handleViewChange'>;
   t: TranslationFunction;
 }
 
@@ -124,6 +126,17 @@ export function buildPublicShellProps({
     onBackHome: () => routingState.handlePublicViewChange('intro'),
   };
 
+  const comparePageProps: ComparePageProps = {
+    theme,
+    t,
+    language,
+    isAuthenticated,
+    onSignUp: () => routingState.handlePublicViewChange('register'),
+    onOpenImport: () => routingState.handleOpenImporter(),
+    onOpenMemoir: () => routingState.handleViewChange('memoir'),
+    onBackHome: () => routingState.handlePublicViewChange('intro'),
+  };
+
   const legalPageProps: Omit<LegalPageProps, 'page'> = {
     theme,
     t,
@@ -179,6 +192,7 @@ export function buildPublicShellProps({
     helpCentrePageProps,
     memoirQuestionsPageProps,
     journalTemplatesPageProps,
+    comparePageProps,
     legalPageProps,
     authPageProps,
     verifyEmailPageProps,

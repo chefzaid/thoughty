@@ -39,6 +39,9 @@ describe('localized public paths', () => {
     expect(getLocalizedPublicPage('/fr')).toEqual({ view: 'intro', language: 'fr' });
     expect(getLocalizedPublicPage('/fr/')).toEqual({ view: 'intro', language: 'fr' });
     expect(getLocalizedPublicPage('/fr/journal-templates/')).toEqual({ view: 'journalTemplates', language: 'fr' });
+    expect(getLocalizedPublicPage('/compare/day-one')).toEqual({ view: 'compareDayOne', language: 'en' });
+    expect(getLocalizedPublicPage('/fr/compare/storyworth')).toEqual({ view: 'compareStoryworth', language: 'fr' });
+    expect(getLocalizedPublicPage('/es/compare/rosebud')).toEqual({ view: 'compareRosebud', language: 'es' });
     expect(getLocalizedPublicPage('/feedback')).toEqual({ view: 'feedback', language: 'en' });
     expect(getLocalizedPublicPage('/es/privacy')).toEqual({ view: 'privacy', language: 'es' });
     expect(getLocalizedPublicPage('/es')).toEqual({ view: 'intro', language: 'es' });

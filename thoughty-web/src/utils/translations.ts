@@ -40,6 +40,7 @@ import { memoirPhotosTranslations } from "./translations.memoirPhotos";
 import { memoirFollowUpsTranslations } from "./translations.memoirFollowUps";
 import { welcomeTranslations } from "./translations.welcome";
 import { publicLibraryTranslations } from "./translations.publicLibrary";
+import { compareTranslations } from "./translations.compare";
 import { reviewTranslations } from "./translations.review";
 import { recycleBinTranslations } from "./translations.recycleBin";
 import { searchTranslations } from "./translations.search";
@@ -251,6 +252,7 @@ const FEATURE_TABLES = [
   appSettingsTranslations,
   publicPagesTranslations,
   publicPagesContactTranslations,
+  compareTranslations,
   searchFiltersTranslations,
   savedSearchesTranslations,
   lifeErasTranslations,

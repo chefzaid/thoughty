@@ -15,6 +15,9 @@ describe('Footer', () => {
                 contact: 'Contact Us',
                 footerMemoirQuestions: 'Memoir questions',
                 footerJournalTemplates: 'Journal templates',
+                footerCompareDayOne: 'vs Day One',
+                footerCompareStoryworth: 'vs Storyworth',
+                footerCompareRosebud: 'vs Rosebud',
                 helpCenterTitle: 'Help center',
             };
             return translations[key] || key;
@@ -36,6 +39,9 @@ describe('Footer', () => {
         expect(screen.getByText('Contact Us')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Memoir questions' })).toHaveAttribute('href', '/memoir-questions');
         expect(screen.getByRole('link', { name: 'Journal templates' })).toHaveAttribute('href', '/journal-templates');
+        expect(screen.getByRole('link', { name: 'vs Day One' })).toHaveAttribute('href', '/compare/day-one');
+        expect(screen.getByRole('link', { name: 'vs Storyworth' })).toHaveAttribute('href', '/compare/storyworth');
+        expect(screen.getByRole('link', { name: 'vs Rosebud' })).toHaveAttribute('href', '/compare/rosebud');
         expect(screen.getByRole('link', { name: 'Help center' })).toHaveAttribute('href', '/help');
     });
 

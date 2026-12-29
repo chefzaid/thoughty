@@ -19,6 +19,7 @@ export {
   type AboutPageProps,
   type AuthPageProps,
   type BlogPageProps,
+  type ComparePageProps,
   type CompleteSignUpPageProps,
   type ResetPasswordPageProps,
   type ContactPageProps,

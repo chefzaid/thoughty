@@ -1,7 +1,7 @@
 // Navigation and view types
 
 export type ViewType = 'welcome' | 'journal' | 'feed' | 'messages' | 'memoir' | 'memoirSimple' | 'tags' | 'people' | 'tasks' | 'profile' | 'diaries' | 'stats' | 'review' | 'life' | 'importExport' | 'recycleBin' | 'moderation' | 'adminAiModels' | 'adminAiUsage' | 'adminAiAccess' | 'adminSettings';
-export type PublicViewType = 'intro' | 'login' | 'register' | 'completeSignUp' | 'resetPassword' | 'verifyEmail' | 'unsubscribe' | 'about' | 'privacy' | 'terms' | 'contact' | 'feedback' | 'blog' | 'memoirQuestions' | 'journalTemplates' | 'help';
+export type PublicViewType = 'intro' | 'login' | 'register' | 'completeSignUp' | 'resetPassword' | 'verifyEmail' | 'unsubscribe' | 'about' | 'privacy' | 'terms' | 'contact' | 'feedback' | 'blog' | 'memoirQuestions' | 'journalTemplates' | 'compareDayOne' | 'compareStoryworth' | 'compareRosebud' | 'help';
 export type DiaryScopedViewType = 'journal' | 'diaries' | 'tasks' | 'stats' | 'importExport';
 export type DiaryReturnViewType = Exclude<DiaryScopedViewType, 'diaries'>;
 export type ImportExportSection = 'export' | 'import' | 'book';
@@ -73,6 +73,9 @@ export const PUBLIC_VIEW_PATHS: Record<PublicViewType, string> = {
   blog: '/blog',
   memoirQuestions: '/memoir-questions',
   journalTemplates: '/journal-templates',
+  compareDayOne: '/compare/day-one',
+  compareStoryworth: '/compare/storyworth',
+  compareRosebud: '/compare/rosebud',
   help: '/help',
 };
 
@@ -159,7 +162,7 @@ export function getViewForPath(pathname: string): ViewType | null {
  * emailed-link pages are not among them.
  */
 export const LOCALIZED_PUBLIC_VIEWS = [
-  'intro', 'about', 'blog', 'memoirQuestions', 'journalTemplates', 'feedback', 'contact', 'privacy', 'terms', 'help',
+  'intro', 'about', 'blog', 'memoirQuestions', 'journalTemplates', 'compareDayOne', 'compareStoryworth', 'compareRosebud', 'feedback', 'contact', 'privacy', 'terms', 'help',
 ] as const satisfies readonly PublicViewType[];
 
 /**

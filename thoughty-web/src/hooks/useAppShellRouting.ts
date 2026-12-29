@@ -148,6 +148,13 @@ export function useAppShellRouting({
     }, { replace: true });
   }, [currentDiaryId, navigate]);
 
+  const handleOpenImporter = useCallback(() => {
+    const nextSearchParams = new URLSearchParams();
+    nextSearchParams.set('diary', formatDiarySearchParam(currentDiaryId));
+    nextSearchParams.set('section', 'import');
+    navigate({ pathname: getPathForView('importExport'), search: toSearchString(nextSearchParams) });
+  }, [currentDiaryId, navigate]);
+
   const handleLogout = useCallback(async () => {
     await logout();
     navigate(getPublicPathForView('intro'), { replace: true });
@@ -160,6 +167,7 @@ export function useAppShellRouting({
     handleImportExportRouteStateChange,
     handleLogout,
     handleManageDiaries,
+    handleOpenImporter,
     handlePublicViewChange,
     handleViewChange,
   };

@@ -25,6 +25,7 @@ const FeedbackPage = lazy(() => import('./components/FeedbackPage/FeedbackPage')
 const HelpCentrePage = lazy(() => import('./components/HelpCentre/HelpCentrePage'));
 const MemoirQuestionsPage = lazy(() => import('./components/PublicLibrary/MemoirQuestionsPage'));
 const JournalTemplatesPage = lazy(() => import('./components/PublicLibrary/JournalTemplatesPage'));
+const ComparePage = lazy(() => import('./components/PublicLibrary/ComparePage'));
 const LegalPage = lazy(() => import('./components/LegalPage/LegalPage'));
 const VerifyEmailPage = lazy(() => import('./components/VerifyEmailPage/VerifyEmailPage'));
 const CompleteSignUpPage = lazy(() => import('./components/CompleteSignUpPage/CompleteSignUpPage'));
@@ -93,6 +94,7 @@ function AppShellScreens({
   helpCentrePageProps,
   memoirQuestionsPageProps,
   journalTemplatesPageProps,
+  comparePageProps,
   legalPageProps,
   verifyEmailPageProps,
   completeSignUpPageProps,
@@ -142,6 +144,11 @@ function AppShellScreens({
 
   if (publicView === 'journalTemplates') {
     return renderPublic(renderLazy(<JournalTemplatesPage {...journalTemplatesPageProps} />), journalTemplatesPageProps.t);
+  }
+
+  if (publicView === 'compareDayOne' || publicView === 'compareStoryworth' || publicView === 'compareRosebud') {
+    const targetMap = { compareDayOne: 'dayOne', compareStoryworth: 'storyworth', compareRosebud: 'rosebud' } as const;
+    return renderPublic(renderLazy(<ComparePage {...comparePageProps} target={targetMap[publicView]} />), comparePageProps.t);
   }
 
   if (publicView === 'privacy' || publicView === 'terms') {

@@ -16,6 +16,7 @@ export function createRoutingState(overrides: Record<string, unknown> = {}) {
     handleImportExportRouteStateChange: vi.fn(),
     handleLogout: vi.fn().mockResolvedValue(undefined),
     handleManageDiaries: vi.fn(),
+    handleOpenImporter: vi.fn(),
     handlePublicViewChange: vi.fn(),
     handleViewChange: vi.fn(),
     ...overrides,
