@@ -2,9 +2,9 @@ import type { Language } from './translations';
 
 /** Factual comparison pages against Day One, Storyworth and Rosebud (EN/FR/ES), plus their footer links. */
 export type CompareTranslationKey =
-  | 'footerCompareDayOne'
-  | 'footerCompareStoryworth'
-  | 'footerCompareRosebud'
+  | 'footerCompareDayOneLink'
+  | 'footerCompareStoryworthLink'
+  | 'footerCompareRosebudLink'
   | 'compareEyebrow'
   | 'compareTableCaption'
   | 'compareColFeature'
@@ -79,9 +79,9 @@ export type CompareTranslationKey =
 
 export const compareTranslations: Record<Language, Record<CompareTranslationKey, string>> = {
   en: {
-    footerCompareDayOne: 'vs Day One',
-    footerCompareStoryworth: 'vs Storyworth',
-    footerCompareRosebud: 'vs Rosebud',
+    footerCompareDayOneLink: 'vs Day One',
+    footerCompareStoryworthLink: 'vs Storyworth',
+    footerCompareRosebudLink: 'vs Rosebud',
     compareEyebrow: 'Comparison',
     compareTableCaption: 'Side-by-side comparison of Thoughty and {competitor}',
     compareColFeature: 'Area',
@@ -155,9 +155,9 @@ export const compareTranslations: Record<Language, Record<CompareTranslationKey,
     compareRosebudCrossLink: 'Explore the free built-in journal templates',
   },
   fr: {
-    footerCompareDayOne: 'vs Day One',
-    footerCompareStoryworth: 'vs Storyworth',
-    footerCompareRosebud: 'vs Rosebud',
+    footerCompareDayOneLink: 'vs Day One',
+    footerCompareStoryworthLink: 'vs Storyworth',
+    footerCompareRosebudLink: 'vs Rosebud',
     compareEyebrow: 'Comparatif',
     compareTableCaption: 'Comparaison factuelle entre Thoughty et {competitor}',
     compareColFeature: 'Critère',
@@ -231,9 +231,9 @@ export const compareTranslations: Record<Language, Record<CompareTranslationKey,
     compareRosebudCrossLink: 'Explorer les modèles de journal gratuits',
   },
   es: {
-    footerCompareDayOne: 'vs Day One',
-    footerCompareStoryworth: 'vs Storyworth',
-    footerCompareRosebud: 'vs Rosebud',
+    footerCompareDayOneLink: 'vs Day One',
+    footerCompareStoryworthLink: 'vs Storyworth',
+    footerCompareRosebudLink: 'vs Rosebud',
     compareEyebrow: 'Comparativa',
     compareTableCaption: 'Comparación objetiva entre Thoughty y {competitor}',
     compareColFeature: 'Aspecto',

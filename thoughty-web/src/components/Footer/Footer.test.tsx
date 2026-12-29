@@ -15,9 +15,9 @@ describe('Footer', () => {
                 contact: 'Contact Us',
                 footerMemoirQuestions: 'Memoir questions',
                 footerJournalTemplates: 'Journal templates',
-                footerCompareDayOne: 'vs Day One',
-                footerCompareStoryworth: 'vs Storyworth',
-                footerCompareRosebud: 'vs Rosebud',
+                footerCompareDayOneLink: 'vs Day One',
+                footerCompareStoryworthLink: 'vs Storyworth',
+                footerCompareRosebudLink: 'vs Rosebud',
                 helpCenterTitle: 'Help center',
             };
             return translations[key] || key;
