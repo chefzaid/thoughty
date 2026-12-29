@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 export type AccountEvent = components['schemas']['AccountEventDto'];
@@ -16,11 +16,7 @@ export const createAccountActivityService = (authFetch: AuthFetchFunction) => ({
 
   setNewBrowserEmail(enabled: boolean): Promise<ServiceResult<NewBrowserEmailState>> {
     return requestJson(
-      authFetch('/api/auth/activity/new-browser-email', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enabled }),
-      }),
+      authFetch('/api/auth/activity/new-browser-email', { method: 'PUT', ...jsonBody({ enabled }) }),
       'newBrowserEmailSaveError',
     );
   },

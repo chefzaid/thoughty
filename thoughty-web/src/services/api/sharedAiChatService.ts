@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 export type SharedAiChatState = components['schemas']['SharedAiChatStateDto'];
@@ -39,11 +39,7 @@ export const createSharedAiChatService = (authFetch: AuthFetchFunction) => ({
 
   addComment(entryId: number, content: string): Promise<ServiceResult<SharedAiChatComment>> {
     return requestJson(
-      authFetch(`/api/entries/${entryId}/ai-chat/comments`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content }),
-      }),
+      authFetch(`/api/entries/${entryId}/ai-chat/comments`, { method: 'POST', ...jsonBody({ content }) }),
       'commentPostError',
     );
   },

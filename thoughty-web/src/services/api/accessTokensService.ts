@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 export type PersonalAccessToken = components['schemas']['PersonalAccessTokenDto'];
@@ -12,8 +12,6 @@ export const ACCESS_TOKEN_SCOPES: readonly AccessTokenScope[] = ['entries:write'
 /** The lifetimes the form offers, in days; null for a token that never expires. */
 export const ACCESS_TOKEN_LIFETIMES: readonly (PersonalAccessTokenDraft['expiresInDays'])[] = [30, 90, 365, null];
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
-
 /** The writer's personal access tokens for the public API. Errors are translation keys, or the API's coded reason. */
 export const createAccessTokensService = (authFetch: AuthFetchFunction) => ({
   list(): Promise<ServiceResult<PersonalAccessTokenList>> {
@@ -22,7 +20,7 @@ export const createAccessTokensService = (authFetch: AuthFetchFunction) => ({
 
   create(draft: PersonalAccessTokenDraft): Promise<ServiceResult<CreatedPersonalAccessToken>> {
     return requestJson(
-      authFetch('/api/access-tokens', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(draft) }),
+      authFetch('/api/access-tokens', { method: 'POST', ...jsonBody(draft) }),
       'accessTokenCreateFailed',
     );
   },

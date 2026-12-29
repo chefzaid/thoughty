@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 export type Conversation = components['schemas']['ConversationSummaryDto'];
@@ -10,8 +10,6 @@ export type UnreadMessages = components['schemas']['UnreadMessagesDto'];
 export type ConversationGroup = components['schemas']['ConversationGroupDto'];
 export type NewGroup = components['schemas']['CreateGroupDto'];
 export type MessageRequestSetting = components['schemas']['MessageRequestSettingDto'];
-
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 /**
  * Messages between writers who follow each other, and in groups: the conversations, one conversation's messages,
@@ -44,8 +42,7 @@ export const createMessagesService = (authFetch: AuthFetchFunction) => ({
     return requestJson(
       authFetch(`/api/conversations/${conversationId}/messages`, {
         method: 'POST',
-        headers: JSON_HEADERS,
-        body: JSON.stringify(entryId === undefined ? { body } : { body, entryId }),
+        ...jsonBody(entryId === undefined ? { body } : { body, entryId }),
       }),
       'messageSendError',
     );
@@ -71,7 +68,7 @@ export const createMessagesService = (authFetch: AuthFetchFunction) => ({
   /** Makes a group with its first message; answers it. */
   createGroup(group: NewGroup): Promise<ServiceResult<Conversation>> {
     return requestJson(
-      authFetch('/api/conversations/groups', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(group) }),
+      authFetch('/api/conversations/groups', { method: 'POST', ...jsonBody(group) }),
       'groupCreateError',
     );
   },
@@ -79,7 +76,7 @@ export const createMessagesService = (authFetch: AuthFetchFunction) => ({
   /** Names the group, or takes its name away with null. */
   renameGroup(conversationId: number, name: string | null): Promise<ServiceResult<Conversation>> {
     return requestJson(
-      authFetch(`/api/conversations/${conversationId}`, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify({ name }) }),
+      authFetch(`/api/conversations/${conversationId}`, { method: 'PATCH', ...jsonBody({ name }) }),
       'groupRenameError',
     );
   },
@@ -99,7 +96,7 @@ export const createMessagesService = (authFetch: AuthFetchFunction) => ({
 
   setRequestSetting(enabled: boolean): Promise<ServiceResult<MessageRequestSetting>> {
     return requestJson(
-      authFetch('/api/conversations/requests/setting', { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ enabled }) }),
+      authFetch('/api/conversations/requests/setting', { method: 'PUT', ...jsonBody({ enabled }) }),
       'messageRequestsSettingSaveError',
     );
   },
@@ -107,7 +104,7 @@ export const createMessagesService = (authFetch: AuthFetchFunction) => ({
   /** Writes to a writer: in the conversation while they follow each other, otherwise as a message request. */
   writeTo(userId: number, body: string): Promise<ServiceResult<Conversation>> {
     return requestJson(
-      authFetch(`/api/conversations/with/${userId}/messages`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ body }) }),
+      authFetch(`/api/conversations/with/${userId}/messages`, { method: 'POST', ...jsonBody({ body }) }),
       'messageSendError',
     );
   },

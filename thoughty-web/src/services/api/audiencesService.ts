@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 /** Who an entry shared with selected people is for: approved followers one by one, and lists. */
@@ -8,8 +8,6 @@ export type EntryAudience = components['schemas']['EntryAudienceDto'];
 export type ReaderList = components['schemas']['ReaderListDto'];
 export type ReaderListDraft = components['schemas']['SaveReaderListDto'];
 export type EntryVisibility = components['schemas']['UpdateVisibilityDto']['visibility'];
-
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 /**
  * Entries shared with selected people: who an entry is for, changing its visibility with its readers, and the
@@ -29,8 +27,7 @@ export const createAudiencesService = (authFetch: AuthFetchFunction) => ({
     return requestJson(
       authFetch(`/api/entries/${entryId}/visibility`, {
         method: 'PATCH',
-        headers: JSON_HEADERS,
-        body: JSON.stringify(audience ? { visibility, audience } : { visibility }),
+        ...jsonBody(audience ? { visibility, audience } : { visibility }),
       }),
       'audienceSaveError',
     );
@@ -42,7 +39,7 @@ export const createAudiencesService = (authFetch: AuthFetchFunction) => ({
 
   createReaderList(draft: ReaderListDraft): Promise<ServiceResult<ReaderList>> {
     return requestJson(
-      authFetch('/api/reader-lists', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(draft) }),
+      authFetch('/api/reader-lists', { method: 'POST', ...jsonBody(draft) }),
       'readerListSaveError',
     );
   },
@@ -50,7 +47,7 @@ export const createAudiencesService = (authFetch: AuthFetchFunction) => ({
   /** Renames the list and sets its members; the entries shared with it follow at once. */
   updateReaderList(id: number, draft: ReaderListDraft): Promise<ServiceResult<ReaderList>> {
     return requestJson(
-      authFetch(`/api/reader-lists/${id}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(draft) }),
+      authFetch(`/api/reader-lists/${id}`, { method: 'PUT', ...jsonBody(draft) }),
       'readerListSaveError',
     );
   },

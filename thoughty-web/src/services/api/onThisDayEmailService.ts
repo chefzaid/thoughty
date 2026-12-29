@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction } from './base';
 import type { components } from '../../generated/openapi';
 import type { OptInEmailService } from './optInEmailService';
 
@@ -13,7 +13,7 @@ export const createOnThisDayEmailService = (authFetch: AuthFetchFunction): OptIn
 
   save(changes) {
     return requestJson(
-      authFetch('/api/on-this-day-email', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes) }),
+      authFetch('/api/on-this-day-email', { method: 'PUT', ...jsonBody(changes) }),
       'onThisDayEmailSaveFailed',
     );
   },

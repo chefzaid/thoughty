@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 export type Person = components['schemas']['PersonResponseDto'];
@@ -7,8 +7,6 @@ export type MentionsOverTime = components['schemas']['MentionsOverTimeResponseDt
 export type MentionPeriod = components['schemas']['MentionPeriodDto'];
 export type MentionsByMonth = components['schemas']['MentionsByMonthResponseDto'];
 type PersonDeleteResult = components['schemas']['SuccessResponseDto'];
-
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 /** The people the writer mentions with `@handle`. Errors are translation keys, or the API's coded reason. */
 export const createPeopleService = (authFetch: AuthFetchFunction) => ({
@@ -22,7 +20,7 @@ export const createPeopleService = (authFetch: AuthFetchFunction) => ({
    */
   update(id: number, body: components['schemas']['UpdatePersonDto']): Promise<ServiceResult<Person>> {
     return requestJson(
-      authFetch(`/api/people/${id}`, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify(body) }),
+      authFetch(`/api/people/${id}`, { method: 'PATCH', ...jsonBody(body) }),
       'personSaveFailed',
     );
   },
@@ -31,7 +29,7 @@ export const createPeopleService = (authFetch: AuthFetchFunction) => ({
   markContacted(id: number, today: string): Promise<ServiceResult<Person>> {
     const body: components['schemas']['MarkPersonContactedDto'] = { today };
     return requestJson(
-      authFetch(`/api/people/${id}/contacted`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }),
+      authFetch(`/api/people/${id}/contacted`, { method: 'POST', ...jsonBody(body) }),
       'reachOutContactFailed',
     );
   },
@@ -40,7 +38,7 @@ export const createPeopleService = (authFetch: AuthFetchFunction) => ({
   merge(id: number, duplicateId: number): Promise<ServiceResult<Person>> {
     const body: components['schemas']['MergePersonDto'] = { duplicateId };
     return requestJson(
-      authFetch(`/api/people/${id}/merge`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }),
+      authFetch(`/api/people/${id}/merge`, { method: 'POST', ...jsonBody(body) }),
       'personMergeFailed',
     );
   },

@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 export type PushDevices = components['schemas']['PushDevicesDto'];
@@ -17,7 +17,7 @@ export const createPushDevicesService = (authFetch: AuthFetchFunction) => ({
 
   add(subscription: PushSubscriptionPayload): Promise<ServiceResult<PushDevices>> {
     return requestJson(
-      authFetch('/api/push-subscriptions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(subscription) }),
+      authFetch('/api/push-subscriptions', { method: 'POST', ...jsonBody(subscription) }),
       'writingReminderPushFailed',
     );
   },

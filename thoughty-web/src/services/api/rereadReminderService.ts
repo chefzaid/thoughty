@@ -1,10 +1,8 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 export type EntryMutationResult = components['schemas']['EntryMutationResponseDto'];
 type SetRereadReminderRequest = components['schemas']['SetRereadReminderDto'];
-
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 /** Asking to reread an entry on a day, and clearing that reminder (removed, or done from Highlights). */
 export const createRereadReminderService = (authFetch: AuthFetchFunction) => ({
@@ -12,7 +10,7 @@ export const createRereadReminderService = (authFetch: AuthFetchFunction) => ({
   set(entryId: number, rereadOn: string, today: string): Promise<ServiceResult<EntryMutationResult>> {
     const body: SetRereadReminderRequest = { rereadOn, today };
     return requestJson(
-      authFetch(`/api/entries/${entryId}/reread-reminder`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(body) }),
+      authFetch(`/api/entries/${entryId}/reread-reminder`, { method: 'PUT', ...jsonBody(body) }),
       'rereadSaveFailed',
     );
   },

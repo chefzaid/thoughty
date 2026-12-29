@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 type Schemas = components['schemas'];
@@ -18,7 +18,7 @@ export const createLifeEventsService = (authFetch: AuthFetchFunction) => ({
   },
   mark(entryId: number, mark: LifeEventMark): Promise<ServiceResult<LifeEvent>> {
     return requestJson(
-      authFetch(`/api/life/events/${entryId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(mark) }),
+      authFetch(`/api/life/events/${entryId}`, { method: 'PUT', ...jsonBody(mark) }),
       'lifeSaveFailed',
     );
   },

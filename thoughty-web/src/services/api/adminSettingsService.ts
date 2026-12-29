@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 type Schemas = components['schemas'];
@@ -8,7 +8,6 @@ export type AdminLimitKey = AdminLimit['key'];
 export type AnnouncementSeverity = Schemas['AdminAnnouncementDto']['severity'];
 export type PublishAnnouncementInput = Schemas['PublishAnnouncementDto'];
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const noteOf = (note: string) => (note.trim() ? { note: note.trim() } : {});
 
 /**
@@ -22,14 +21,14 @@ export const createAdminSettingsService = (authFetch: AuthFetchFunction) => ({
 
   publishAnnouncement(input: PublishAnnouncementInput): Promise<ServiceResult<AdminSettings>> {
     return requestJson(
-      authFetch('/api/admin/settings/announcement', { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(input) }),
+      authFetch('/api/admin/settings/announcement', { method: 'PUT', ...jsonBody(input) }),
       'adminSettingsSaveError',
     );
   },
 
   unpublishAnnouncement(note: string): Promise<ServiceResult<AdminSettings>> {
     return requestJson(
-      authFetch('/api/admin/settings/announcement/unpublish', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(noteOf(note)) }),
+      authFetch('/api/admin/settings/announcement/unpublish', { method: 'POST', ...jsonBody(noteOf(note)) }),
       'adminSettingsSaveError',
     );
   },
@@ -37,21 +36,21 @@ export const createAdminSettingsService = (authFetch: AuthFetchFunction) => ({
   setMaintenance(readOnly: boolean, message: string, note: string): Promise<ServiceResult<AdminSettings>> {
     const body = { readOnly, ...(readOnly && message.trim() ? { message: message.trim() } : {}), ...noteOf(note) };
     return requestJson(
-      authFetch('/api/admin/settings/maintenance', { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(body) }),
+      authFetch('/api/admin/settings/maintenance', { method: 'PUT', ...jsonBody(body) }),
       'adminSettingsSaveError',
     );
   },
 
   setLimit(key: AdminLimitKey, value: number, note: string): Promise<ServiceResult<AdminSettings>> {
     return requestJson(
-      authFetch(`/api/admin/settings/limits/${key}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ value, ...noteOf(note) }) }),
+      authFetch(`/api/admin/settings/limits/${key}`, { method: 'PUT', ...jsonBody({ value, ...noteOf(note) }) }),
       'adminSettingsSaveError',
     );
   },
 
   resetLimit(key: AdminLimitKey, note: string): Promise<ServiceResult<AdminSettings>> {
     return requestJson(
-      authFetch(`/api/admin/settings/limits/${key}/reset`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(noteOf(note)) }),
+      authFetch(`/api/admin/settings/limits/${key}/reset`, { method: 'POST', ...jsonBody(noteOf(note)) }),
       'adminSettingsSaveError',
     );
   },

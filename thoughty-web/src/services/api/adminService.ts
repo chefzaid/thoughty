@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 type Schemas = components['schemas'];
@@ -13,8 +13,6 @@ export type AiDisabledWriter = Schemas['AiDisabledWriterDto'];
 export type AiDisabledWriters = Schemas['AiDisabledWritersResponseDto'];
 export type AiAccessChange = Schemas['AiAccessChangeDto'];
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
-
 /**
  * The Admin area's AI pages: each task's model, AI usage, and AI access per writer (the API answers `403
  * ADMIN_ONLY` to anyone but an admin). Errors are translation keys.
@@ -26,7 +24,7 @@ export const createAdminService = (authFetch: AuthFetchFunction) => ({
 
   setModel(task: AiTask, model: string): Promise<ServiceResult<AiTaskModel>> {
     return requestJson(
-      authFetch(`/api/admin/ai/models/${task}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ model }) }),
+      authFetch(`/api/admin/ai/models/${task}`, { method: 'PUT', ...jsonBody({ model }) }),
       'adminModelSaveError',
     );
   },
@@ -52,11 +50,7 @@ export const createAdminService = (authFetch: AuthFetchFunction) => ({
 
   setAccess(writerId: number, enabled: boolean, note: string): Promise<ServiceResult<AiAccessChange>> {
     return requestJson(
-      authFetch(`/api/admin/ai/access/${writerId}`, {
-        method: 'PUT',
-        headers: JSON_HEADERS,
-        body: JSON.stringify({ enabled, note }),
-      }),
+      authFetch(`/api/admin/ai/access/${writerId}`, { method: 'PUT', ...jsonBody({ enabled, note }) }),
       'adminAccessSaveError',
     );
   },

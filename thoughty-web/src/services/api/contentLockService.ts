@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 export type ContentLockStatus = components['schemas']['ContentLockStatusDto'];
@@ -10,8 +10,6 @@ export type ContentPinChange = { success: true } | TwoFactorChallenge;
 export type Diary = components['schemas']['DiaryResponseDto'];
 export type EntryMutation = components['schemas']['EntryMutationResponseDto'];
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
-
 /** The PIN lock of diaries and entries: the PIN, the unlock it gives, and the locks themselves. */
 export const createContentLockService = (authFetch: AuthFetchFunction) => ({
   status(): Promise<ServiceResult<ContentLockStatus>> {
@@ -20,16 +18,16 @@ export const createContentLockService = (authFetch: AuthFetchFunction) => ({
 
   /** Sets a first PIN, or changes it with a proof (the current PIN, or the password and maybe an emailed code). */
   setPin(pin: string, proof: ContentPinProof = {}): Promise<ServiceResult<ContentPinChange>> {
-    return requestJson(authFetch('/api/content-lock/pin', { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ pin, ...proof }) }), 'pinSaveFailed');
+    return requestJson(authFetch('/api/content-lock/pin', { method: 'PUT', ...jsonBody({ pin, ...proof }) }), 'pinSaveFailed');
   },
 
   /** Removes the PIN and every lock, with the same proof. */
   removePin(proof: ContentPinProof): Promise<ServiceResult<ContentPinChange>> {
-    return requestJson(authFetch('/api/content-lock/pin/remove', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(proof) }), 'pinSaveFailed');
+    return requestJson(authFetch('/api/content-lock/pin/remove', { method: 'POST', ...jsonBody(proof) }), 'pinSaveFailed');
   },
 
   unlock(pin: string): Promise<ServiceResult<ContentUnlock>> {
-    return requestJson(authFetch('/api/content-lock/unlock', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ pin }) }), 'pinUnlockFailed');
+    return requestJson(authFetch('/api/content-lock/unlock', { method: 'POST', ...jsonBody({ pin }) }), 'pinUnlockFailed');
   },
 
   /** Ends the unlock the request carries, on the server too. */
@@ -38,11 +36,11 @@ export const createContentLockService = (authFetch: AuthFetchFunction) => ({
   },
 
   setEntryLocked(entryId: number, locked: boolean): Promise<ServiceResult<EntryMutation>> {
-    return requestJson(authFetch(`/api/entries/${entryId}/lock`, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify({ locked }) }), 'pinLockChangeFailed');
+    return requestJson(authFetch(`/api/entries/${entryId}/lock`, { method: 'PATCH', ...jsonBody({ locked }) }), 'pinLockChangeFailed');
   },
 
   setDiaryLocked(diaryId: number, locked: boolean): Promise<ServiceResult<Diary>> {
-    return requestJson(authFetch(`/api/diaries/${diaryId}/lock`, { method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify({ locked }) }), 'pinLockChangeFailed');
+    return requestJson(authFetch(`/api/diaries/${diaryId}/lock`, { method: 'PATCH', ...jsonBody({ locked }) }), 'pinLockChangeFailed');
   },
 });
 

@@ -1,4 +1,4 @@
-import { requestJson, type AuthFetchFunction, type ServiceResult } from './base';
+import { jsonBody, requestJson, type AuthFetchFunction, type ServiceResult } from './base';
 import type { components } from '../../generated/openapi';
 
 export type EntryDiariesResult = components['schemas']['EntryDiariesResponseDto'];
@@ -9,15 +9,13 @@ export type DiaryDeletionPreview = components['schemas']['DiaryDeletionPreviewDt
 type SetEntryDiariesRequest = components['schemas']['SetEntryDiariesDto'];
 type BulkEntryDiariesRequest = components['schemas']['BulkEntryDiariesDto'];
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
-
 /** The other diaries the writer's entries are shown in besides their home (ADR 0027). */
 export const createEntryDiariesService = (authFetch: AuthFetchFunction) => ({
   /** Shows the entry in exactly these other diaries; its home is left out by the server. */
   set(entryId: number, diaryIds: number[]): Promise<ServiceResult<EntryDiariesResult>> {
     const body: SetEntryDiariesRequest = { diaryIds };
     return requestJson(
-      authFetch(`/api/entries/${entryId}/diaries`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(body) }),
+      authFetch(`/api/entries/${entryId}/diaries`, { method: 'PUT', ...jsonBody(body) }),
       'alsoInSaveFailed',
     );
   },
@@ -26,7 +24,7 @@ export const createEntryDiariesService = (authFetch: AuthFetchFunction) => ({
   bulk(ids: number[], diaryId: number, action: BulkEntryDiariesAction): Promise<ServiceResult<BulkEntryDiariesResult>> {
     const body: BulkEntryDiariesRequest = { ids, diaryId, action };
     return requestJson(
-      authFetch('/api/entries/bulk/diaries', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) }),
+      authFetch('/api/entries/bulk/diaries', { method: 'POST', ...jsonBody(body) }),
       'alsoInSaveFailed',
     );
   },
