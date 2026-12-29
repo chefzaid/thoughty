@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { useDialogFocus } from '../../hooks/useDialogFocus';
 import type { TranslationFunction as TranslationFn } from '../../types';
+import ModalDialog from '../ModalDialog/ModalDialog';
+import { modalDividerClass, modalSecondaryButtonClass } from '../ModalDialog/modalClasses';
 import { canCopyImage, canShareImages } from './shareCardExport';
 import { cardFilename, formatCardDate, toCardText } from './shareCardLayout';
 import { drawShareCard } from './shareCardRenderer';
@@ -58,7 +58,6 @@ function ShareImagePanel({ entry, initialExcerpt, checkPeople = false, isDark, l
   // The card's own title, which the people check can change without touching the entry
   const [cardTitle, setCardTitle] = useState(entry.title?.trim() ?? '');
   const [altText, setAltText] = useState('');
-  const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const titleId = useId();
@@ -69,8 +68,6 @@ function ShareImagePanel({ entry, initialExcerpt, checkPeople = false, isDark, l
   const peopleCheck = usePeopleCheck({ people: useMentionPeople().people, theme: isDark ? 'dark' : 'light', language: resolveLanguage(language), t });
   const copySupported = useMemo(canCopyImage, []);
   const shareSupported = useMemo(canShareImages, []);
-
-  useDialogFocus({ isOpen: true, dialogRef, initialFocusRef: closeRef, onClose });
 
   const text = choices.text.trim();
   useEffect(() => {
@@ -107,26 +104,23 @@ function ShareImagePanel({ entry, initialExcerpt, checkPeople = false, isDark, l
     });
   };
 
-  const panelClass = isDark ? 'border-gray-700 bg-gray-800 text-gray-100' : 'border-gray-200 bg-white text-gray-900';
-  const borderClass = isDark ? 'border-gray-700' : 'border-gray-200';
-  const secondaryButtonClass = isDark
-    ? 'border-gray-600 text-gray-200 hover:bg-gray-700'
-    : 'border-gray-300 text-gray-700 hover:bg-gray-100';
+  const borderClass = modalDividerClass(isDark);
+  const secondaryButtonClass = modalSecondaryButtonClass(isDark);
   const actionsDisabled = exporter.busy || text === '';
   let statusClass = isDark ? 'text-green-300' : 'text-green-700';
   if (exporter.status?.tone === 'error') statusClass = isDark ? 'text-red-300' : 'text-red-700';
 
   // Portaled to the body, so no transformed ancestor in the entry list confines the overlay.
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop: a pointer target only; keyboard users close with Escape or the Close button. */}
-      <button type="button" className="absolute inset-0 cursor-default bg-black/60" onClick={onClose} aria-hidden="true" tabIndex={-1} />
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className={`relative z-10 m-0 flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border p-0 shadow-2xl ${panelClass}`}
+  return (
+    <>
+      <ModalDialog
+        isDark={isDark}
+        onClose={onClose}
+        initialFocusRef={closeRef}
+        labelledBy={titleId}
+        maxWidthClass="max-w-4xl"
+        panelClassName="max-h-[92vh]"
+        portal
       >
         <header className={`flex items-center justify-between border-b px-5 py-4 ${borderClass}`}>
           <h3 id={titleId} className="text-lg font-semibold">{t('shareAsImage')}</h3>
@@ -199,9 +193,8 @@ function ShareImagePanel({ entry, initialExcerpt, checkPeople = false, isDark, l
             {t('shareImageDownload')}
           </button>
         </footer>
-      </div>
+      </ModalDialog>
       {peopleCheck.dialog}
-    </div>,
-    document.body,
+    </>
   );
 }

@@ -23,7 +23,10 @@ export interface ModalDialogProps {
   readonly variant?: 'card' | 'sheet';
   readonly maxWidthClass?: string;
   readonly zIndexClass?: string;
+  readonly overlayClassName?: string;
   readonly panelClassName?: string;
+  /** Optional ref to inspect the dialog surface element (e.g. checking active focus containment). */
+  readonly dialogRef?: RefObject<HTMLElement | null>;
   /** Portals to `document.body` so transformed ancestors cannot trap or layer above the overlay. */
   readonly portal?: boolean;
   /** When provided, renders the dialog container as a `<form noValidate onSubmit={...}>`. */
@@ -48,21 +51,25 @@ export default function ModalDialog({
   variant = 'sheet',
   maxWidthClass = 'max-w-md',
   zIndexClass = 'z-50',
+  overlayClassName,
   panelClassName,
+  dialogRef: externalDialogRef,
   portal = false,
   onSubmit,
   children,
 }: ModalDialogProps) {
-  const dialogRef = useRef<HTMLElement | null>(null);
+  const internalDialogRef = useRef<HTMLElement | null>(null);
+  const dialogRef = externalDialogRef ?? internalDialogRef;
 
   useDialogFocus({ isOpen, dialogRef, initialFocusRef, onClose, returnFocusRef });
 
   if (!isOpen) return null;
 
   const isCard = variant === 'card';
-  const overlayClass = isCard
+  const baseOverlayClass = isCard
     ? `fixed inset-0 ${zIndexClass} flex items-center justify-center`
     : `fixed inset-0 ${zIndexClass} flex items-center justify-center p-4`;
+  const overlayClass = overlayClassName ? `${baseOverlayClass} ${overlayClassName}` : baseOverlayClass;
   const backdropClass = isCard
     ? 'absolute inset-0 bg-black/50 backdrop-blur-sm cursor-default'
     : 'absolute inset-0 cursor-default bg-black/60';

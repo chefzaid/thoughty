@@ -1,8 +1,6 @@
 import { useId, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 
 import { useAuthenticatedService } from '../../hooks/useAuthenticatedService';
-import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { createSharedAiChatService } from '../../services/api';
 import type { TranslationFunction } from '../../types';
 import { longDayName } from '../../utils/calendarNames';
@@ -10,6 +8,8 @@ import { writersDayOf } from '../../utils/entryDate';
 import { translationLanguage } from '../../utils/language';
 import { mutedTextClass } from '../../utils/tintedText';
 import LikeButton from '../FeedPage/LikeButton';
+import ModalDialog from '../ModalDialog/ModalDialog';
+import { modalDividerClass } from '../ModalDialog/modalClasses';
 import ReportEntryDialog from '../Moderation/ReportEntryDialog';
 import SharedAiChatComments from './SharedAiChatComments';
 import { useSharedAiChat } from './useSharedAiChat';
@@ -34,30 +34,26 @@ export default function SharedAiChatDialog({ entryId, username, currentUserId, t
   const service = useAuthenticatedService(createSharedAiChatService);
   const { chat, loading, loadError, actionError, post, remove } = useSharedAiChat(entryId, service);
   const [reporting, setReporting] = useState(false);
-  const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const isDark = theme !== 'light';
   const language = translationLanguage(t);
   const own = chat?.author.id === currentUserId;
 
-  useDialogFocus({ isOpen: true, dialogRef, initialFocusRef: closeRef, onClose });
-
-  const panelClass = isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white';
-  const lineClass = isDark ? 'border-gray-700' : 'border-gray-200';
+  const lineClass = modalDividerClass(isDark);
   const aiBubbleClass = isDark ? 'bg-gray-700 text-gray-100' : 'bg-gray-100 text-gray-900';
 
   // Portaled to the body, so no transformed ancestor in the feed confines the overlay.
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop: a pointer target only; keyboard users close with Escape or the close button. */}
-      <button type="button" className="absolute inset-0 cursor-default bg-black/60" onClick={onClose} aria-hidden="true" tabIndex={-1} />
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className={`feed-page ${theme} relative z-10 flex max-h-[85vh] w-full max-w-2xl flex-col rounded-xl border shadow-2xl ${panelClass}`}
+  return (
+    <>
+      <ModalDialog
+        isDark={isDark}
+        onClose={onClose}
+        initialFocusRef={closeRef}
+        labelledBy={titleId}
+        maxWidthClass="max-w-2xl"
+        panelClassName={`feed-page ${theme} max-h-[85vh] rounded-xl`}
+        portal
       >
         <div className={`flex items-center justify-between gap-3 border-b px-5 py-4 ${lineClass}`}>
           <h2 id={titleId} className="text-lg font-semibold">
@@ -114,7 +110,7 @@ export default function SharedAiChatDialog({ entryId, username, currentUserId, t
             </>
           )}
         </div>
-      </div>
+      </ModalDialog>
       {reporting && chat && (
         <ReportEntryDialog
           entryId={entryId}
@@ -125,7 +121,6 @@ export default function SharedAiChatDialog({ entryId, username, currentUserId, t
           t={t}
         />
       )}
-    </div>,
-    document.body,
+    </>
   );
 }

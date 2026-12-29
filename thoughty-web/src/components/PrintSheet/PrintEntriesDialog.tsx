@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { useDialogFocus } from '../../hooks/useDialogFocus';
 import type { Config, Entry, TranslationFunction as TranslationFn } from '../../types';
 import { isMoodLevel } from '../../utils/entryMood';
 import { resolveLanguage } from '../../utils/language';
 import { pluralPhrase } from '../../utils/pluralPhrase';
 import { mutedTextClass } from '../../utils/tintedText';
+import ModalDialog from '../ModalDialog/ModalDialog';
+import { modalDividerClass, modalSecondaryButtonClass } from '../ModalDialog/modalClasses';
 import { formatEntryDay } from '../ShareLinks/shareLinkText';
 import PrintSheet from './PrintSheet';
 import { printableEntries, type PrintOptions } from './printableEntries';
@@ -33,14 +34,11 @@ export default function PrintEntriesDialog({ what, entries, config, onClose, t }
     const offerTags = printed.some((entry) => entry.tags.length > 0);
     const [options, setOptions] = useState<PrintOptions>({ mood: true, tags: true });
     const [printing, setPrinting] = useState(false);
-    const dialogRef = useRef<HTMLDivElement>(null);
     const printRef = useRef<HTMLButtonElement>(null);
     const titleId = useId();
     const language = resolveLanguage(config.language);
     const isDark = config.theme !== 'light';
     const first = printed[0];
-
-    useDialogFocus({ isOpen: true, dialogRef, initialFocusRef: printRef, onClose });
 
     // The browser tells when its print dialog closes, printed or not
     useEffect(() => {
@@ -61,21 +59,17 @@ export default function PrintEntriesDialog({ what, entries, config, onClose, t }
     const subject = what === 'day'
         ? `${day} · ${pluralPhrase(t, 'printDayCount', printed.length, language)}`
         : [day, first.title?.trim()].filter(Boolean).join(' · ');
-    const panelClass = isDark ? 'border-gray-700 bg-gray-800 text-gray-100' : 'border-gray-200 bg-white text-gray-900';
-    const lineClass = isDark ? 'border-gray-700' : 'border-gray-200';
-    const secondaryButtonClass = isDark ? 'border-gray-600 text-gray-200 hover:bg-gray-700' : 'border-gray-300 text-gray-700 hover:bg-gray-100';
+    const lineClass = modalDividerClass(isDark);
+    const secondaryButtonClass = modalSecondaryButtonClass(isDark);
     const toggle = (key: keyof PrintOptions) => setOptions((current) => ({ ...current, [key]: !current[key] }));
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            {/* Backdrop: a pointer target only; keyboard users close with Escape or Cancel. */}
-            <button type="button" className="absolute inset-0 cursor-default bg-black/60" onClick={onClose} aria-hidden="true" tabIndex={-1} />
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby={titleId}
-                className={`relative z-10 m-0 flex w-full max-w-md flex-col overflow-hidden rounded-lg border p-0 shadow-2xl ${panelClass}`}
+        <>
+            <ModalDialog
+                isDark={isDark}
+                onClose={onClose}
+                initialFocusRef={printRef}
+                labelledBy={titleId}
             >
                 <header className={`border-b px-5 py-4 ${lineClass}`}>
                     <h3 id={titleId} className="text-lg font-semibold">{t(what === 'day' ? 'printDayTitle' : 'printEntryTitle')}</h3>
@@ -116,7 +110,7 @@ export default function PrintEntriesDialog({ what, entries, config, onClose, t }
                         {t('printConfirm')}
                     </button>
                 </footer>
-            </div>
+            </ModalDialog>
             {printing && (
                 <PrintSheet
                     entries={printed}
@@ -128,6 +122,6 @@ export default function PrintEntriesDialog({ what, entries, config, onClose, t }
                     onReady={print}
                 />
             )}
-        </div>
+        </>
     );
 }

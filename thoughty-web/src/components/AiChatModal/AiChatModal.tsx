@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect, useCallback, useContext, useId } from 'react';
-import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { isAiProblem, type AiProblem } from '../../services/api/aiTypes';
 import type { Entry } from '../../types';
 import { diaryAiMode } from '../../utils/diaryAi';
@@ -9,6 +8,7 @@ import { scrollBehavior } from '../../utils/motion';
 import { mutedTextClass } from '../../utils/tintedText';
 import type { TranslationParams } from '../../utils/translations';
 import { useFeatureFlag } from '../FeatureFlags/featureFlags';
+import ModalDialog from '../ModalDialog/ModalDialog';
 import AiChatShareBar from '../SharedAiChat/AiChatShareBar';
 
 interface ChatMessage {
@@ -83,14 +83,12 @@ function AiChatModal({ entry, isOpen, onClose, onSend, onLoadHistory, theme = 'd
   const [error, setError] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const isLight = theme === 'light';
   const keptInBrowser = diaryAiMode(useContext(DiaryAiContext), entry.diary_id) === 'local';
   // A chat kept in this browser never reached the server, so there is no copy of it to share
   const canShare = useFeatureFlag('publicSharing') && shareable && !keptInBrowser;
-
-  useDialogFocus({ isOpen, dialogRef, initialFocusRef: inputRef, onClose });
 
   // Load persisted history from the API when the modal opens or the active entry changes.
   useEffect(() => {
@@ -175,8 +173,6 @@ function AiChatModal({ entry, isOpen, onClose, onSend, onLoadHistory, theme = 'd
     }
   }, [handleSend]);
 
-  if (!isOpen) return null;
-
   const entryPreview = entry.content.length > 200
     ? entry.content.slice(0, 200) + '...'
     : entry.content;
@@ -185,26 +181,17 @@ function AiChatModal({ entry, isOpen, onClose, onSend, onLoadHistory, theme = 'd
     : 'bg-gray-700 text-gray-200 rounded-bl-md';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop: a pointer target only; keyboard users close with Escape or the close button. */}
-      <button
-        type="button"
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm cursor-default"
-        onClick={onClose}
-        aria-hidden="true"
-        tabIndex={-1}
-      />
-
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className={`relative z-10 w-full max-w-2xl mx-4 rounded-xl shadow-2xl border flex flex-col ${
-          isLight ? 'bg-white border-gray-200' : 'bg-gray-800 border-gray-700'
-        }`}
-        style={{ maxHeight: '80vh' }}
-      >
+    <ModalDialog
+      isOpen={isOpen}
+      isDark={!isLight}
+      onClose={onClose}
+      initialFocusRef={inputRef}
+      dialogRef={dialogRef}
+      variant="card"
+      maxWidthClass="max-w-2xl"
+      panelClassName="flex max-h-[80vh] flex-col p-0"
+      labelledBy={titleId}
+    >
         {/* Header */}
         <div className={`flex items-center justify-between px-5 py-4 border-b ${
           isLight ? 'border-gray-200' : 'border-gray-700'
@@ -337,8 +324,7 @@ function AiChatModal({ entry, isOpen, onClose, onSend, onLoadHistory, theme = 'd
             </button>
           </div>
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }
 
