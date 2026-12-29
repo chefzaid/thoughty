@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
-import { useDialogFocus } from '../../hooks/useDialogFocus';
 import type { SummaryGuidance } from '../../services/api/aiService';
 import type { TranslationFunction as TranslationFn } from '../../types';
 import { tintedTextClass } from '../../utils/tintedText';
+import ModalDialog from '../ModalDialog/ModalDialog';
+import { modalDividerClass, modalSecondaryButtonClass } from '../ModalDialog/modalClasses';
 
 interface EntrySummaryDialogProps {
     entryId: number;
@@ -35,10 +36,7 @@ export default function EntrySummaryDialog({
     const { copied, copy, reset: resetCopy } = useCopyToClipboard();
     const includeInputRef = useRef<HTMLTextAreaElement>(null);
     const requestIdRef = useRef(0);
-    const dialogRef = useRef<HTMLDivElement>(null);
     const titleId = useId();
-
-    useDialogFocus({ isOpen, dialogRef, initialFocusRef: includeInputRef, onClose });
 
     useEffect(() => {
         if (!isOpen) {
@@ -93,118 +91,101 @@ export default function EntrySummaryDialog({
 
     const handleCopy = useCallback(() => copy(summary), [copy, summary]);
 
-    if (!isOpen) {
-        return null;
-    }
-
-    const panelClass = isDark
-        ? 'border-gray-700 bg-gray-800 text-gray-100'
-        : 'border-gray-200 bg-white text-gray-900';
+    const dividerClass = modalDividerClass(isDark);
     const inputClass = isDark
         ? 'border-gray-600 bg-gray-900 text-gray-100 placeholder:text-gray-400'
         : 'border-gray-300 bg-white text-gray-900 placeholder:text-gray-500';
-    const secondaryButtonClass = isDark
-        ? 'border-gray-600 text-gray-200 hover:bg-gray-700'
-        : 'border-gray-300 text-gray-700 hover:bg-gray-100';
+    const secondaryButtonClass = modalSecondaryButtonClass(isDark);
 
     const summaryAction = t(summary ? 'regenerateSummary' : 'generateSummary');
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            {/* Backdrop: a pointer target only; keyboard users close with Escape or the Close button. */}
-            <button
-                type="button"
-                className="absolute inset-0 cursor-default bg-black/60"
-                onClick={onClose}
-                aria-hidden="true"
-                tabIndex={-1}
-            />
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby={titleId}
-                className={`relative z-10 m-0 p-0 flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-lg border shadow-2xl ${panelClass}`}
-            >
-                <header className={`flex items-center justify-between border-b px-5 py-4 ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
-                    <h3 id={titleId} className="text-lg font-semibold">
-                        {t('entrySummary')}
-                    </h3>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="rounded p-1 text-gray-500 transition-colors hover:bg-gray-500/10 hover:text-gray-300"
-                        title={t('close')}
-                        aria-label={t('close')}
-                    >
-                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                            <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
-                        </svg>
-                    </button>
-                </header>
-                <div className="space-y-4 overflow-y-auto px-5 py-4">
-                    <label className="block space-y-1.5">
-                        <span className="text-sm font-medium">{t('summaryIncludeDetails')}</span>
-                        <textarea
-                            ref={includeInputRef}
-                            value={includeDetails}
-                            onChange={(event) => setIncludeDetails(event.target.value)}
-                            maxLength={500}
-                            rows={2}
-                            className={`w-full resize-y rounded border px-3 py-2 text-sm outline-none focus:border-sky-500 ${inputClass}`}
-                            placeholder={t('summaryIncludeDetailsPlaceholder')}
-                        />
-                    </label>
-                    <label className="block space-y-1.5">
-                        <span className="text-sm font-medium">{t('summaryExcludeDetails')}</span>
-                        <textarea
-                            value={excludeDetails}
-                            onChange={(event) => setExcludeDetails(event.target.value)}
-                            maxLength={500}
-                            rows={2}
-                            className={`w-full resize-y rounded border px-3 py-2 text-sm outline-none focus:border-sky-500 ${inputClass}`}
-                            placeholder={t('summaryExcludeDetailsPlaceholder')}
-                        />
-                    </label>
-                    {error && (
-                        <p role="alert" className={`text-sm ${tintedTextClass('red', isDark ? 'dark' : 'light')}`}>{error}</p>
-                    )}
-                    {summary && (
-                        <div className={`space-y-3 border-t pt-4 ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
-                            <p className="privacy-text whitespace-pre-wrap text-sm leading-6" aria-live="polite">{summary}</p>
-                            <button
-                                type="button"
-                                onClick={() => void handleCopy()}
-                                className={`inline-flex items-center gap-2 rounded border px-3 py-2 text-sm transition-colors ${secondaryButtonClass}`}
-                            >
-                                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                                    <path d="M8 8h11v11H8z" />
-                                    <path d="M5 16H4V4h12v1" />
-                                </svg>
-                                {copied ? t('summaryCopied') : t('copySummary')}
-                            </button>
-                        </div>
-                    )}
-                </div>
-                <footer className={`flex justify-end gap-3 border-t px-5 py-4 ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className={`rounded border px-4 py-2 text-sm transition-colors ${secondaryButtonClass}`}
-                    >
-                        {t('close')}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => void handleGenerate()}
-                        disabled={loading}
-                        className="rounded bg-sky-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        {loading
-                            ? t('generatingSummary')
-                            : summaryAction}
-                    </button>
-                </footer>
+        <ModalDialog
+            isOpen={isOpen}
+            isDark={isDark}
+            onClose={onClose}
+            initialFocusRef={includeInputRef}
+            labelledBy={titleId}
+            maxWidthClass="max-w-xl"
+        >
+            <header className={`flex items-center justify-between border-b px-5 py-4 ${dividerClass}`}>
+                <h3 id={titleId} className="text-lg font-semibold">
+                    {t('entrySummary')}
+                </h3>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    className="rounded p-1 text-gray-500 transition-colors hover:bg-gray-500/10 hover:text-gray-300"
+                    title={t('close')}
+                    aria-label={t('close')}
+                >
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                        <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                </button>
+            </header>
+            <div className="space-y-4 overflow-y-auto px-5 py-4">
+                <label className="block space-y-1.5">
+                    <span className="text-sm font-medium">{t('summaryIncludeDetails')}</span>
+                    <textarea
+                        ref={includeInputRef}
+                        value={includeDetails}
+                        onChange={(event) => setIncludeDetails(event.target.value)}
+                        maxLength={500}
+                        rows={2}
+                        className={`w-full resize-y rounded border px-3 py-2 text-sm outline-none focus:border-sky-500 ${inputClass}`}
+                        placeholder={t('summaryIncludeDetailsPlaceholder')}
+                    />
+                </label>
+                <label className="block space-y-1.5">
+                    <span className="text-sm font-medium">{t('summaryExcludeDetails')}</span>
+                    <textarea
+                        value={excludeDetails}
+                        onChange={(event) => setExcludeDetails(event.target.value)}
+                        maxLength={500}
+                        rows={2}
+                        className={`w-full resize-y rounded border px-3 py-2 text-sm outline-none focus:border-sky-500 ${inputClass}`}
+                        placeholder={t('summaryExcludeDetailsPlaceholder')}
+                    />
+                </label>
+                {error && (
+                    <p role="alert" className={`text-sm ${tintedTextClass('red', isDark ? 'dark' : 'light')}`}>{error}</p>
+                )}
+                {summary && (
+                    <div className={`space-y-3 border-t pt-4 ${dividerClass}`}>
+                        <p className="privacy-text whitespace-pre-wrap text-sm leading-6" aria-live="polite">{summary}</p>
+                        <button
+                            type="button"
+                            onClick={() => void handleCopy()}
+                            className={`inline-flex items-center gap-2 rounded border px-3 py-2 text-sm transition-colors ${secondaryButtonClass}`}
+                        >
+                            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                                <path d="M8 8h11v11H8z" />
+                                <path d="M5 16H4V4h12v1" />
+                            </svg>
+                            {copied ? t('summaryCopied') : t('copySummary')}
+                        </button>
+                    </div>
+                )}
             </div>
-        </div>
+            <footer className={`flex justify-end gap-3 border-t px-5 py-4 ${dividerClass}`}>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    className={`rounded border px-4 py-2 text-sm transition-colors ${secondaryButtonClass}`}
+                >
+                    {t('close')}
+                </button>
+                <button
+                    type="button"
+                    onClick={() => void handleGenerate()}
+                    disabled={loading}
+                    className="rounded bg-sky-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                    {loading
+                        ? t('generatingSummary')
+                        : summaryAction}
+                </button>
+            </footer>
+        </ModalDialog>
     );
 }

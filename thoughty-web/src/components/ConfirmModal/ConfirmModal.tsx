@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react';
-import { useDialogFocus } from '../../hooks/useDialogFocus';
 import type { TranslationFunction } from '../../utils/translations';
+import ModalDialog from '../ModalDialog/ModalDialog';
+import { modalCardCancelButtonClass } from '../ModalDialog/modalClasses';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -28,68 +29,44 @@ const ConfirmModal = ({
   theme = 'dark',
   t,
 }: ConfirmModalProps) => {
-  const dialogRef = useRef<HTMLDivElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const messageId = useId();
-
-  useDialogFocus({ isOpen, dialogRef, initialFocusRef: cancelButtonRef, onClose });
-
-  if (!isOpen) return null;
-
-  const isLight = theme === 'light';
+  const isDark = theme !== 'light';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop: a pointer target only; keyboard users cancel with Escape or the Cancel button. */}
-      <button
-        type="button"
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm cursor-default"
-        onClick={onClose}
-        aria-hidden="true"
-        tabIndex={-1}
-      />
-
-      <div
-        ref={dialogRef}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={messageId}
-        className={`relative z-10 w-full max-w-md mx-4 p-6 rounded-xl shadow-2xl border ${
-          isLight ? 'bg-white border-gray-200' : 'bg-gray-800 border-gray-700'
-        }`}
-      >
-        <h3
-          id={titleId}
-          className={`text-lg font-semibold mb-3 ${
-            isLight ? 'text-gray-900' : 'text-gray-100'
-          }`}
+    <ModalDialog
+      isOpen={isOpen}
+      isDark={isDark}
+      onClose={onClose}
+      initialFocusRef={cancelButtonRef}
+      role="alertdialog"
+      variant="card"
+      labelledBy={titleId}
+      describedBy={messageId}
+    >
+      <h3 id={titleId} className="text-lg font-semibold mb-3">
+        {title}
+      </h3>
+      <p id={messageId} className={`mb-6 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{message}</p>
+      <div className="flex justify-end gap-3">
+        <button
+          type="button"
+          ref={cancelButtonRef}
+          onClick={onClose}
+          className={`px-4 py-2 rounded-lg font-medium transition-colors ${modalCardCancelButtonClass(isDark)}`}
         >
-          {title}
-        </h3>
-        <p id={messageId} className={`mb-6 ${isLight ? 'text-gray-600' : 'text-gray-400'}`}>{message}</p>
-        <div className="flex justify-end gap-3">
-          <button type="button"
-            ref={cancelButtonRef}
-            onClick={onClose}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-              isLight
-                ? 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                : 'bg-gray-700 hover:bg-gray-600 text-gray-300'
-            }`}
-          >
-            {t('cancel')}
-          </button>
-          <button type="button"
-            onClick={onConfirm}
-            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors"
-          >
-            {confirmLabel ?? t('delete')}
-          </button>
-        </div>
+          {t('cancel')}
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors"
+        >
+          {confirmLabel ?? t('delete')}
+        </button>
       </div>
-    </div>
+    </ModalDialog>
   );
 };
 
