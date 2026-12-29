@@ -1,5 +1,6 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { AppSettingsService } from '@/common/app-settings';
+import { PeriodicWorkerService } from '@/common/worker';
 import { AccountActivityService } from '@/modules/auth/account-activity/account-activity.service';
 import { AccountPurgeService } from './account-purge.service';
 
@@ -11,34 +12,21 @@ const PURGE_SCAN_INTERVAL_MS = 60 * 60 * 1000;
  * maintenance is on.
  */
 @Injectable()
-export class AccountPurgeWorkerService implements OnModuleDestroy {
-  private readonly logger = new Logger(AccountPurgeWorkerService.name);
-  private timer: ReturnType<typeof setInterval> | null = null;
-  private running: Promise<void> | null = null;
-  private stopping = false;
-
+export class AccountPurgeWorkerService extends PeriodicWorkerService {
   constructor(
     private readonly accountPurgeService: AccountPurgeService,
     private readonly accountActivity: AccountActivityService,
-    private readonly appSettings: AppSettingsService,
-  ) {}
-
-  async start(): Promise<void> {
-    this.logger.log(`Starting deleted account purge after ${this.accountPurgeService.purgeAfterDays} days`);
-    await this.scan();
-    if (this.stopping) return;
-    this.timer = setInterval(() => {
-      void this.scan();
-    }, PURGE_SCAN_INTERVAL_MS);
+    appSettings: AppSettingsService,
+  ) {
+    super(appSettings, PURGE_SCAN_INTERVAL_MS);
   }
 
-  async onModuleDestroy(): Promise<void> {
-    this.stopping = true;
-    if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
-    }
-    await this.running;
+  protected startMessage(): string {
+    return `Starting deleted account purge after ${this.accountPurgeService.purgeAfterDays} days`;
+  }
+
+  protected failureMessage(): string {
+    return 'Failed to purge deleted accounts';
   }
 
   /** Removes what has expired (`what`, for the log); a failure is logged and does not hold up the account purge. */
@@ -54,24 +42,7 @@ export class AccountPurgeWorkerService implements OnModuleDestroy {
   }
 
   /** Logs only counts and user ids, never anything that identifies the person behind an account. */
-  private scan(): Promise<void> {
-    if (this.stopping || this.running) {
-      return this.running ?? Promise.resolve();
-    }
-
-    this.running = this.appSettings
-      .whileWritable(() => this.purge())
-      .then(() => undefined)
-      .catch((error: unknown) => {
-        this.logger.error('Failed to purge deleted accounts', error instanceof Error ? error.stack : undefined);
-      })
-      .finally(() => {
-        this.running = null;
-      });
-    return this.running;
-  }
-
-  private async purge(): Promise<void> {
+  protected async runOnce(): Promise<void> {
     await this.removeExpired('expired sign-up requests', () => this.accountPurgeService.purgeExpiredSignUps());
     await this.removeExpired('expired sessions', () => this.accountPurgeService.purgeExpiredSessions());
     await this.removeExpired('account activity events older than a year', () => this.accountActivity.purgeExpired());

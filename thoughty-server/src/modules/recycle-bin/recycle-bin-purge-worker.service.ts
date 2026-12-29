@@ -1,5 +1,6 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { AppSettingsService } from '@/common/app-settings';
+import { PeriodicWorkerService } from '@/common/worker';
 import { RecycleBinService } from './recycle-bin.service';
 
 const PURGE_SCAN_INTERVAL_MS = 60 * 60 * 1000;
@@ -9,53 +10,26 @@ const PURGE_SCAN_INTERVAL_MS = 60 * 60 * 1000;
  * read-only maintenance is on.
  */
 @Injectable()
-export class RecycleBinPurgeWorkerService implements OnModuleDestroy {
-  private readonly logger = new Logger(RecycleBinPurgeWorkerService.name);
-  private timer: ReturnType<typeof setInterval> | null = null;
-  private running: Promise<void> | null = null;
-  private stopping = false;
-
+export class RecycleBinPurgeWorkerService extends PeriodicWorkerService {
   constructor(
     private readonly recycleBinService: RecycleBinService,
-    private readonly appSettings: AppSettingsService,
-  ) {}
-
-  async start(): Promise<void> {
-    this.logger.log('Starting recycle bin cleanup');
-    await this.scan();
-    if (this.stopping) return;
-    this.timer = setInterval(() => {
-      void this.scan();
-    }, PURGE_SCAN_INTERVAL_MS);
+    appSettings: AppSettingsService,
+  ) {
+    super(appSettings, PURGE_SCAN_INTERVAL_MS);
   }
 
-  async onModuleDestroy(): Promise<void> {
-    this.stopping = true;
-    if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
-    }
-    await this.running;
+  protected startMessage(): string {
+    return 'Starting recycle bin cleanup';
   }
 
-  private scan(): Promise<void> {
-    if (this.stopping || this.running) {
-      return this.running ?? Promise.resolve();
-    }
+  protected failureMessage(): string {
+    return 'Failed to empty expired recycle bin entries';
+  }
 
-    this.running = this.appSettings
-      .whileWritable(() => this.recycleBinService.purgeExpired())
-      .then((purged) => {
-        if (purged) {
-          this.logger.log(`Removed ${purged} expired entries from recycle bins`);
-        }
-      })
-      .catch((error: unknown) => {
-        this.logger.error('Failed to empty expired recycle bin entries', error instanceof Error ? error.stack : undefined);
-      })
-      .finally(() => {
-        this.running = null;
-      });
-    return this.running;
+  protected async runOnce(): Promise<void> {
+    const purged = await this.recycleBinService.purgeExpired();
+    if (purged) {
+      this.logger.log(`Removed ${purged} expired entries from recycle bins`);
+    }
   }
 }
