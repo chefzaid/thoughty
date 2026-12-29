@@ -73,6 +73,24 @@ function areaEntries(state: MockAppState, area: { diaryId?: number | null; tags?
   };
 }
 
+/** The writer's entries written during a log item's days, the latest first. */
+function logItemEntries(state: MockAppState, item: { occurredOn: string | null; endedOn: string | null }, limit: number) {
+  if (!item.occurredOn) return { entries: [], hasMore: false };
+  const from = item.occurredOn;
+  const to = item.endedOn ?? item.occurredOn;
+  const matching = ownEntries(state)
+    .filter((entry) => !entry.capsule || entry.capsule.openedAt)
+    .filter((entry) => !isMockEntryLocked(entry, state) || state.contentLock.requestUnlocked)
+    .filter((entry) => entry.date >= from && entry.date <= to)
+    .sort((left, right) => right.date.localeCompare(left.date) || right.index - left.index || right.id - left.id);
+  return {
+    entries: matching.slice(0, limit).map((entry) => ({
+      id: entry.id, date: entry.date, title: entry.title ?? null, excerpt: excerpt(entry), tags: entry.tags, diaryId: entry.diaryId ?? 1,
+    })),
+    hasMore: matching.length > limit,
+  };
+}
+
 function reminderOf(state: MockAppState): Reminder {
   const reminder = state.life.checkInReminder;
   const on = reminder.enabled || reminder.push;
@@ -159,6 +177,14 @@ export async function handleLifeLinkRoutes(context: RouteContext): Promise<boole
     if (!area) return fulfillApiError(route, 404, 'LIFE_AREA_NOT_FOUND', 'Life area not found').then(() => true);
     const limit = Number(new URL(request.url()).searchParams.get('limit') ?? 10);
     await fulfillJson(route, area.diaryId == null && !(area.tags ?? []).length ? { entries: [], hasMore: false } : areaEntries(state, area, limit));
+    return true;
+  }
+  const itemEntriesMatch = /^\/api\/life\/log-items\/(\d+)\/entries$/.exec(pathname);
+  if (itemEntriesMatch && method === 'GET') {
+    const item = life.logItems.find((each) => each.id === Number(itemEntriesMatch[1]));
+    if (!item) return fulfillApiError(route, 404, 'LIFE_LOG_ITEM_NOT_FOUND', 'Log item not found').then(() => true);
+    const limit = Number(new URL(request.url()).searchParams.get('limit') ?? 10);
+    await fulfillJson(route, logItemEntries(state, item, limit));
     return true;
   }
   if (pathname === '/api/life/check-in' && method === 'GET') {

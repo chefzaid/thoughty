@@ -40,6 +40,8 @@ export type LifeCountersTranslationKey =
   | 'lifeItemNoteWrite'
   | 'lifeItemNoteWriteTitle'
   | 'lifeItemNoteSaved'
+  | 'lifeItemDuringTitle'
+  | 'lifeItemDuringEmpty'
   | 'lifeClose'
   | 'lifeReflection'
   | 'lifeReflectionHelp'
@@ -100,6 +102,8 @@ export const lifeCountersTranslations: Record<Language, Record<LifeCountersTrans
     lifeItemNoteWrite: 'Write about it',
     lifeItemNoteWriteTitle: 'An entry about this item',
     lifeItemNoteSaved: 'Entry saved and linked to the item.',
+    lifeItemDuringTitle: 'Written during these days',
+    lifeItemDuringEmpty: 'No other entry written during these days.',
     lifeClose: 'Close',
     lifeReflection: 'Reflection',
     lifeReflectionHelp: 'To end the check-in, a few words on how things are going, from the Life check-in template. It is saved as a private entry for today and kept with today’s check-in.',
@@ -159,6 +163,8 @@ export const lifeCountersTranslations: Record<Language, Record<LifeCountersTrans
     lifeItemNoteWrite: 'Écrire à son sujet',
     lifeItemNoteWriteTitle: 'Une entrée sur cet élément',
     lifeItemNoteSaved: 'Entrée enregistrée et liée à l’élément.',
+    lifeItemDuringTitle: 'Écrites pendant ces jours',
+    lifeItemDuringEmpty: 'Aucune autre entrée écrite pendant ces jours.',
     lifeClose: 'Fermer',
     lifeReflection: 'Réflexion',
     lifeReflectionHelp: 'Pour finir le point, quelques mots sur la façon dont les choses vont, à partir du modèle Bilan de vie. Elle est enregistrée comme entrée privée d’aujourd’hui et gardée avec le point du jour.',
@@ -218,6 +224,8 @@ export const lifeCountersTranslations: Record<Language, Record<LifeCountersTrans
     lifeItemNoteWrite: 'Escribir sobre esto',
     lifeItemNoteWriteTitle: 'Una entrada sobre este elemento',
     lifeItemNoteSaved: 'Entrada guardada y vinculada al elemento.',
+    lifeItemDuringTitle: 'Escritas durante esos días',
+    lifeItemDuringEmpty: 'Ninguna otra entrada escrita durante esos días.',
     lifeClose: 'Cerrar',
     lifeReflection: 'Reflexión',
     lifeReflectionHelp: 'Para terminar el repaso, unas palabras sobre cómo van las cosas, a partir de la plantilla Balance de vida. Se guarda como entrada privada de hoy, junto al repaso del día.',

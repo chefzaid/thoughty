@@ -47,6 +47,17 @@ export function useLifeAreaEntries(areaId: number, limit: number, enabled: boole
   });
 }
 
+/** The writer's entries dated during a log item's days, `limit` of them. */
+export function useLifeItemEntries(itemId: number, limit: number, enabled: boolean) {
+  const service = useAuthenticatedService(createLifeLinkService);
+  return useQuery({
+    queryKey: ['life', 'item-entries', itemId, limit],
+    queryFn: async () => lifeLoaded(await service.itemEntries(itemId, limit)),
+    enabled,
+    placeholderData: (previous) => previous,
+  });
+}
+
 /** What the check-in fills on the writer's day. */
 export function useLifeCheckIn(today: string) {
   const service = useAuthenticatedService(createLifeLinkService);

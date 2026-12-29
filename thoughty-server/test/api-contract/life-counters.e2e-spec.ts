@@ -28,11 +28,14 @@ describeContract('life-counters', (context) => {
     expect(typed).toMatchObject({ period: '2019-03', value: 4, counted: false });
 
     const log = (await call('POST /api/life/areas/{id}/logs', { as: alice, params: { id: area.id }, json: { name: 'Trips' }, status: 201 })).body as { id: number };
-    const item = (await call('POST /api/life/logs/{id}/items', { as: alice, params: { id: log.id }, json: { title: 'Lisbon' }, status: 201 })).body as { id: number };
+    const item = (await call('POST /api/life/logs/{id}/items', { as: alice, params: { id: log.id }, json: { title: 'Lisbon', occurredOn: '2026-05-01', endedOn: '2026-05-04' }, status: 201 })).body as { id: number };
     const story = await createEntry(context, alice, { text: 'The trip to Lisbon', date: '2026-05-02' });
     const link = (await call('POST /api/life/log-items/{id}/entry-links', { as: alice, params: { id: item.id }, json: { entryId: story }, status: 201 })).body as { id: number };
     expect(link).toMatchObject({ entryId: story, metricId: null, period: null, logItemId: item.id, logItemTitle: 'Lisbon', logName: 'Trips' });
     await call('POST /api/life/log-items/{id}/entry-links', { as: bob, params: { id: item.id }, json: { entryId: story }, status: 404, code: 'LIFE_LOG_ITEM_NOT_FOUND' });
+    const during = (await call('GET /api/life/log-items/{id}/entries', { as: alice, params: { id: item.id }, query: { limit: '5' }, status: 200 })).body as { entries: { id: number }[]; hasMore: boolean };
+    expect(during.entries.map((entry) => entry.id)).toEqual([story]);
+    await call('GET /api/life/log-items/{id}/entries', { as: bob, params: { id: item.id }, status: 404, code: 'LIFE_LOG_ITEM_NOT_FOUND' });
 
     const reflection = (await call('POST /api/life/check-in/reflections', { as: alice, json: { day: '2026-05-31', entryId: story }, status: 201 })).body as { id: number; day: string };
     expect(reflection).toMatchObject({ day: '2026-05-31', entryId: story });

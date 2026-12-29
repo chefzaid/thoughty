@@ -29391,6 +29391,101 @@
         ]
       }
     },
+    "/api/life/log-items/{id}/entries": {
+      "get": {
+        "operationId": "LifeLinksController_listLogItemEntries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many entries, the latest first",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The entries written during the item’s days",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifeAreaEntriesResponseDto"
+                },
+                "example": {
+                  "entries": [
+                    {
+                      "id": 120,
+                      "date": "2026-03-04",
+                      "title": "A long walk",
+                      "excerpt": "Walked to the lighthouse and back…",
+                      "tags": [
+                        "sport"
+                      ],
+                      "diaryId": 4
+                    }
+                  ],
+                  "hasMore": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Log item not found (`LIFE_LOG_ITEM_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Log item not found (`LIFE_LOG_ITEM_NOT_FOUND`)",
+                  "error": "Not Found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                  "error": "Service Unavailable",
+                  "code": "SERVICE_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your entries written during a log item’s days (such as a trip)",
+        "tags": [
+          "Life ERP"
+        ]
+      }
+    },
     "/api/life/check-in": {
       "get": {
         "description": "The screen works out which periods are due from `today` (this period and the one before, within each metric’s dates).",

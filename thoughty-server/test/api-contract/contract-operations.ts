@@ -384,6 +384,7 @@ export const CONTRACT_SUITES = {
   // Life ERP slice 8: counters of tags and people, entries about log items, and the check-in's reflections
   'life-counters': [
     'POST /api/life/log-items/{id}/entry-links',
+    'GET /api/life/log-items/{id}/entries',
     'POST /api/life/check-in/reflections',
     'DELETE /api/life/check-in/reflections/{id}',
   ],

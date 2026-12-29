@@ -101,6 +101,19 @@ export class LifeLinksController {
     return this.areaEntries.list(user.userId, id, query.limit);
   }
 
+  @Get('log-items/:id/entries')
+  @ApiOperation({ summary: 'Your entries written during a log item’s days (such as a trip)' })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiResponse({ status: 200, description: 'The entries written during the item’s days', type: LifeAreaEntriesResponseDto })
+  @ApiResponse({ status: 404, description: 'Log item not found (`LIFE_LOG_ITEM_NOT_FOUND`)' })
+  listLogItemEntries(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Query() query: LifeAreaEntriesQueryDto,
+  ): Promise<LifeAreaEntriesResponseDto> {
+    return this.areaEntries.listForLogItem(user.userId, id, query.limit);
+  }
+
   @Get('check-in')
   @ApiOperation({
     summary: 'What the periodic check-in fills: the metrics it asks for across your tracked areas, with their recent values and notes',

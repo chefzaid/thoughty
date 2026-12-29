@@ -157,6 +157,7 @@ export function lifeServiceMock() {
     linkEntry: vi.fn(),
     linkItemEntry: vi.fn(),
     unlinkEntry: vi.fn(),
+    itemEntries: vi.fn().mockResolvedValue(ok({ entries: [], hasMore: false })),
     /** The check-in's reflections (slice 8). */
     keepReflection: vi.fn(),
     dropReflection: vi.fn(),

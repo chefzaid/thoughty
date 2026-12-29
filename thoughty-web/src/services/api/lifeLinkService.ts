@@ -37,6 +37,10 @@ export const createLifeLinkService = (authFetch: AuthFetchFunction) => ({
   areaEntries(areaId: number, limit: number): Promise<ServiceResult<LifeAreaEntries>> {
     return requestJson(authFetch(`/api/life/areas/${areaId}/entries?${new URLSearchParams({ limit: String(limit) })}`), 'lifeAreaEntriesFailed');
   },
+  /** Entries written during a log item's days (such as a trip). */
+  itemEntries(itemId: number, limit: number): Promise<ServiceResult<LifeAreaEntries>> {
+    return requestJson(authFetch(`/api/life/log-items/${itemId}/entries?${new URLSearchParams({ limit: String(limit) })}`), 'lifeAreaEntriesFailed');
+  },
   /** What the check-in fills on the writer's day `today`. */
   checkIn(today: string): Promise<ServiceResult<LifeCheckIn>> {
     return requestJson(authFetch(`/api/life/check-in?${new URLSearchParams({ today })}`), 'lifeLoadFailed');

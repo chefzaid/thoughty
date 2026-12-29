@@ -166,11 +166,21 @@ describe('entries about log items', () => {
     life.createEntry.mockResolvedValue({ success: true, entryId: 131 });
     life.linkItemEntry.mockResolvedValue(ok({ ...story, id: 41, entryId: 131 }));
     life.unlinkEntry.mockResolvedValue(ok({ success: true }));
+    life.itemEntries.mockResolvedValue(ok({
+      entries: [
+        { id: 130, date: '2024-05-10', title: 'The trip', excerpt: 'Already linked', tags: [], diaryId: 7 },
+        { id: 132, date: '2024-05-10', title: 'Pastel de nata', excerpt: 'Coffee in Alfama', tags: ['travel'], diaryId: 7 },
+      ],
+      hasMore: false,
+    }));
     renderLife(<LifeLogsSection areaId={1} diaryId={7} language="en" onReport={onReport} theme="dark" t={t} />, '/life/1');
 
     await user.click(await screen.findByRole('button', { name: 'Entries about Lisbon: 1' }));
     const notes = screen.getByRole('region', { name: 'Entries about Lisbon' });
     expect(within(notes).getByRole('link', { name: 'The trip' })).toHaveAttribute('href', '/journal?entry=130');
+    expect(await within(notes).findByRole('link', { name: 'Pastel de nata' })).toHaveAttribute('href', '/journal?entry=132');
+    expect(within(notes).getByText('Coffee in Alfama')).toHaveClass('privacy-text');
+    expect(within(notes).queryByText('Already linked')).not.toBeInTheDocument();
     await user.click(within(notes).getByRole('button', { name: 'Write about it' }));
     await user.type(within(notes).getByRole('textbox', { name: 'Note' }), 'Tram 28 at dawn');
     await user.click(within(notes).getByRole('button', { name: 'Save the note' }));

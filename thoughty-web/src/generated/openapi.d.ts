@@ -4329,6 +4329,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/life/log-items/{id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your entries written during a log item’s days (such as a trip) */
+        get: operations["LifeLinksController_listLogItemEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/life/check-in": {
         parameters: {
             query?: never;
@@ -47847,6 +47864,82 @@ export interface operations {
                      * @example {
                      *       "statusCode": 404,
                      *       "message": "Life area not found (`LIFE_AREA_NOT_FOUND`)",
+                     *       "error": "Not Found",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED: the `lifeErp` feature is turned off on this server */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 503,
+                     *       "message": "FEATURE_DISABLED: the `lifeErp` feature is turned off on this server",
+                     *       "error": "Service Unavailable",
+                     *       "code": "SERVICE_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    LifeLinksController_listLogItemEntries: {
+        parameters: {
+            query?: {
+                /** @description How many entries, the latest first */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entries written during the item’s days */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "entries": [
+                     *         {
+                     *           "id": 120,
+                     *           "date": "2026-03-04",
+                     *           "title": "A long walk",
+                     *           "excerpt": "Walked to the lighthouse and back…",
+                     *           "tags": [
+                     *             "sport"
+                     *           ],
+                     *           "diaryId": 4
+                     *         }
+                     *       ],
+                     *       "hasMore": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LifeAreaEntriesResponseDto"];
+                };
+            };
+            /** @description Log item not found (`LIFE_LOG_ITEM_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "statusCode": 404,
+                     *       "message": "Log item not found (`LIFE_LOG_ITEM_NOT_FOUND`)",
                      *       "error": "Not Found",
                      *       "code": "NOT_FOUND"
                      *     }

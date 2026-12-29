@@ -149,6 +149,29 @@ describe('LifeAreaEntriesService', () => {
     });
     expect(repository.query).toHaveBeenCalledWith(expect.stringContaining('e.tags && $3::text[]'), [7, 4, ['sport'], 2]);
   });
+
+  it('lists the writer’s entries written during a log item’s days, empty when undated and 404 for another writer', async () => {
+    const { repository } = repositoryDouble();
+    const service = new LifeAreaEntriesService(repository as never, {} as never);
+    repository.query.mockResolvedValueOnce([]);
+    await expectApiError(service.listForLogItem(7, 99), NotFoundException, 'LIFE_LOG_ITEM_NOT_FOUND');
+
+    repository.query.mockResolvedValueOnce([{ occurredOn: null, endedOn: null }]);
+    await expect(service.listForLogItem(7, 10)).resolves.toEqual({ entries: [], hasMore: false });
+
+    const row = (id: number, date: string) => ({ id, date, title: 'Sunset', content: '**Warm** evening', tags: [], diaryId: 1 });
+    repository.query
+      .mockResolvedValueOnce([{ occurredOn: '2026-05-01', endedOn: '2026-05-04' }])
+      .mockResolvedValueOnce([row(1, '2026-05-03'), row(2, '2026-05-01')]);
+    await expect(service.listForLogItem(7, 10, 1)).resolves.toEqual({
+      entries: [{ id: 1, date: '2026-05-03', title: 'Sunset', excerpt: 'Warm evening', tags: [], diaryId: 1 }],
+      hasMore: true,
+    });
+    expect(repository.query).toHaveBeenLastCalledWith(
+      expect.stringContaining('e.date BETWEEN $2::date AND $3::date'),
+      [7, '2026-05-01', '2026-05-04', 2],
+    );
+  });
 });
 
 describe('LifeCheckInService', () => {
