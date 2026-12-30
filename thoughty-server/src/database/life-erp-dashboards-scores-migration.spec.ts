@@ -71,7 +71,7 @@ describePostgres('LifeErpDashboardsScores1793318400000 on PostgreSQL', () => {
     await expect(widget('kind, metric_id', `'goals', ${metricId}`)).rejects.toThrow(/chk_life_dashboard_widgets_metric/);
     await expect(widget('kind', `'log'`)).rejects.toThrow(/chk_life_dashboard_widgets_log/);
     await expect(widget('kind, metric_id', `'metric', ${metricId}`)).rejects.toThrow(/chk_life_dashboard_widgets_chart/);
-    await expect(widget('kind, chart', `'scores', 'pie'`)).rejects.toThrow(/chk_life_dashboard_widgets_chart_kind/);
+    await expect(widget('kind, chart, span', `'scores', 'radar', 'month'`)).rejects.toThrow(/chk_life_dashboard_widgets_chart_kind/);
     await expect(widget('kind, chart', `'scores', 'line'`)).rejects.toThrow(/chk_life_dashboard_widgets_span/);
     await expect(widget('kind, span', `'activity', 'year'`)).rejects.toThrow(/chk_life_dashboard_widgets_span/);
 

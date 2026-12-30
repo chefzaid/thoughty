@@ -106,7 +106,7 @@ describeContract('life', (context) => {
     const download = await call('GET /api/config/download-data', { as: alice, status: 200, contentType: /^application\/json/ });
     const downloaded = (download.body as { lifeErp: Array<{ name: string; metrics: unknown[] }> }).lifeErp.find((item) => item.name === 'Body');
     expect(downloaded?.metrics).toEqual([
-      expect.objectContaining({ name: 'Happiness', archivedAt: expect.any(String), values: [{ periodStart: '2026-03-01', value: 4, text: null, notApplicable: false, marker: 'met Sam', updatedAt: expect.any(String) }] }),
+      expect.objectContaining({ name: 'Happiness', archivedAt: expect.any(String), values: [{ periodStart: '2026-03-01', value: 4, text: null, notApplicable: false, marker: 'met Sam', coverage: null, updatedAt: expect.any(String) }] }),
     ]);
   });
 
